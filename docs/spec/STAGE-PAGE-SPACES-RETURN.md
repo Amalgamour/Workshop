@@ -12,7 +12,7 @@ Branch: `cloud/stage-page-spaces`
 | --- | --- |
 | Base `origin/prima/build` | `ba7065480e4fed9a03e8807a08b574d3e9113667` |
 | Design doc commit | `0c45a1347cd30f363b2979f987b7a8b8c3501f90` |
-| This return commit | *(filled after commit; see branch tip)* |
+| This return commit | `4935afc46d80daf948dc782a7f9fbcf471788c4b` |
 
 ## GitHub link
 
