@@ -13,9 +13,9 @@ Prompts: docs/plan/queues/CODEX-PROMPTS.md. Order follows docs/plan/WORK-PAGE-20
 | Order | Pack | Batch | Status | Folder | Report file | Waits for / return |
 |---|---|---|---|---|---|---|
 | 1 | X1 | done | done | labs/review-draft-page/ | reports/lab/review-draft-page/Codex-20261125-1451.md | returns bf7014adca8095e5d6c23e54adcc3f276b1864ec |
-| 2 | X2 | 1 | batch 1 | labs/review-draft-page/ | reports/lab/review-draft-page/Codex-X2.md | - |
-| 3 | X3 | 1 | batch 1 | labs/stage1-route/ | reports/lab/stage1-route/Codex-X3.md | - |
-| 4 | X6 | 1 | batch 1 | labs/stage1-route/packs/ | reports/lab/stage1-route/Codex-X6.md | - |
+| 2 | X2 | 1 | done, checked PASS | labs/review-draft-page/ | reports/lab/review-draft-page/Codex-X2.md | returns a82a04887fdcdbf71628c72f835c08a12448101d |
+| 3 | X3 | 1 | done, checked PASS | labs/stage1-route/ | reports/lab/stage1-route/Codex-X3.md | returns bc38979b |
+| 4 | X6 | 1 | done, checked PASS | labs/stage1-route/packs/ | reports/lab/stage1-route/Codex-X6.md | returns 3092d49 |
 | 5 | X13 | 2 | ready | labs/stage1-route/packs/ | reports/lab/stage1-route/Codex-X13.md | - |
 | 6 | X19 | 2 | ready | labs/log-audit/ | reports/lab/log-audit/Codex-X19.md | - |
 | 7 | X20 | 2 | ready | labs/intake-0001-0403/ | reports/lab/intake-0001-0403/Codex-X20.md | - |
@@ -30,7 +30,7 @@ Prompts: docs/plan/queues/CODEX-PROMPTS.md. Order follows docs/plan/WORK-PAGE-20
 | 16 | X4 | 5 | held | labs/stage1-route/packs/ | reports/lab/stage1-route/Codex-X4.md | 0423.05.04 closed, and Matthew answers M1 (set-prime), and 0424.05.01 closed or the golden leaves out the book-board line |
 | 17 | X5 | 6 | held | labs/stage1-route/packs/ | reports/lab/stage1-route/Codex-X5.md | 0423.05.04 closed, and Matthew answers work page question 13 (Q5) |
 | 18 | X21 | 6 | held | labs/review-claude-specs/ | reports/lab/review-claude-specs/Codex-X21.md | Claude C4 to C9 returned |
-| 19 | X24 | 6 | held | labs/review-claude-specs/ | reports/lab/review-claude-specs/Codex-X24.md | Claude C21 returned |
+| 19 | X24 | 6 | ready | labs/review-claude-specs/ | reports/lab/review-claude-specs/Codex-X24.md | - (C21 returned 8ac8c9e7) |
 | 20 | X22 | 7 | held | labs/review-claude-specs/ | reports/lab/review-claude-specs/Codex-X22.md | Claude C10 to C15 returned |
 | 21 | X23 | 7 | held | labs/review-claude-specs/ | reports/lab/review-claude-specs/Codex-X23.md | Claude C16 to C19 returned |
 
