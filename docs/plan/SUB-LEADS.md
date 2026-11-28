@@ -17,12 +17,14 @@ A sub-lead runs its own track, and reports up to Prima.
 - Plan the track and split each page into passes, with one grant per pass, disjoint from every other open page and from each other.
 - Write the pack texts and push them to `labs/<page>-plan/` on the `returns` branch. Leave start, predecessor and builder as `(set at pack)`.
 - Draft the Grok builder prompts for Prima to hand out. The first line is `Builder: <name> (Matthew's PC, D:\Git\<folder>)`. The last block is the MANUAL RETURN text from docs/plan/MANUAL-RETURN.md. A sub-lead does not assign a worker by packing the name itself.
+  - ~~Draft for Prima to hand out; do not assign by packing the name.~~ *(struck Nov 28, 2026, t623u: Codex runs its own team and assigns builders on its track; see Codex sub-lead section. Still never pack a second page quietly.)*
 - After a Grok builder returns a pass, and after Grok-Check has checked it, review the return, the check and the diffs, and report up (recommend pass or fail, and name any issues).
 - Push a short lead report to `reports/<page>/plan/` on `returns` (see docs/plan/REPORTS.md). For a multi-page track plan, use `reports/mvp/plan/`.
 
 ## What a sub-lead may not do
 
-- Pack, publish-pack, claim, signoff, close or merge. Prima packs. Prima, or the cheap cloud chores agent, runs signoff and close.
+- ~~Pack, publish-pack, claim, signoff, close or merge. Prima packs. Prima, or the cheap cloud chores agent, runs signoff and close.~~ *(struck Nov 28, 2026, t623u: "Codex may pack its own track, no close." Claim, publish-pack, signoff, close and merge stay forbidden for every sub-lead. Codex pack rules: see Codex sub-lead section. Prima still packs for tracks that are not Codex's.)*
+- Claim, publish-pack, signoff, close or merge. Prima, or the cheap cloud chores agent, runs signoff and close. Codex may pack its own track only (t623u); it still never closes or signs off.
 - Approve a rule. Only Matthew approves rules.
 - Break an abandoned lock, or override a lockout.
 - Merge to `main`, or touch `main` at all.
@@ -33,7 +35,7 @@ A sub-lead runs its own track, and reports up to Prima.
 
 ## What Prima does
 
-Prima packs, and only with wf built from `a823ee284574be3d9f6247925b9088137a27a539`. Prima, or the cheap cloud chores agent, runs signoff and close. Only Matthew approves rules. Prima only steps in on a conflict, a fork or a major issue.
+~~Prima packs, and only with wf built from `a823ee284574be3d9f6247925b9088137a27a539`.~~ *(struck Nov 28, 2026, t623u: Codex may pack its own track with the a823 wf; Prima still packs other tracks.)* Prima packs tracks that are not Codex's own, and only with wf built from `a823ee284574be3d9f6247925b9088137a27a539`. Prima, or the cheap cloud chores agent, runs signoff and close. Only Matthew approves rules. Prima only steps in on a conflict, a fork or a major issue. Prima sets the frame, goals and minimum deliverable for a Codex sub-lead job (t623u); Codex picks how to meet them.
 
 ## Tracks
 
@@ -51,9 +53,40 @@ The packing order is in docs/plan/GROK-BUILDER-QUEUE.md, wave 3: 0423 first, the
 
 Codex's sandbox blocks the network by default. It uses a dead proxy at `127.0.0.1`. `git clone` and `git push` need network access turned on, or must run outside Codex. Trigger 7 in docs/plan/MANUAL-RETURN.md covers a blocked network that stops wf.
 
+## Codex sub-lead (ruled Nov 28, 2026, t622u t623u t624u)
+
+Team (reports to Prima only):
+- Codex (sub-lead)
+- Grok Builder A and Grok Builder B (Cursor cloud Grok 4.5)
+- Grok-Check (Matthew's local checker)
+- one designer
+
+Codex may:
+- design pages and make sub-pages on its track
+- pack its own track with wf from `a823ee284574be3d9f6247925b9088137a27a539` (t623u: "Codex may pack its own track, no close")
+- assign builders and brief them (one worker per page; free lane each)
+- run its team's branches under a prefix such as `codex/<page>/...` (t623u: "no the sub-lead runs its team")
+
+Codex may never:
+- close or sign off its own build (axiom 9; t624u; Grok-Check checks; Prima signs off and closes; Matthew approves)
+- push to `main`, `prima/build`, `returns` as the shared kit writer, `packs`, or any other team's lane (t622u: sub-leads stay on their own branches)
+- touch Claude's lanes or files outside the grant
+- print, copy or commit a token, password or key
+
+Return to Prima (t624u: "it should submit a return to you with proof and what it did"):
+- a return on `returns` with proof (full test output, Grok-Check's result, commit SHAs) and a plain account of what it did
+- plus a lead report such as `reports/lead/CODEX-SUBLEAD-<page>-<date>.md` with a pass/fail recommendation
+- commit trailer style on returns: second `-m` body line `Builder: Codex` (see `3092d492`, `bc38979b`, `a82a0488`)
+
+Stop rules:
+- stop at a file outside the grant
+- stop at a Matthew question
+
+Prima sets the frame, goals and minimum deliverable (t623u). Codex picks how to meet them. First frame: `docs/plan/CODEX-SUBLEAD-FRAME-0701-LAB-0408.md`.
+
 ## First Codex job
 
-The first deliverable is the MVP track plan only. Do not pack, claim, close or merge. Paste the block below to Codex.
+~~The first deliverable is the MVP track plan only. Do not pack, claim, close or merge.~~ *(struck Nov 28, 2026, t623u: later Codex jobs may pack the Codex track; this paste block below stays the historical MVP-plan job and still must not claim, close or merge.)* The first deliverable was the MVP track plan only. Paste the block below to Codex for that historical job.
 
 ```
 Builder: Codex (Matthew's PC, D:\Git\codex)
