@@ -50,6 +50,8 @@ MANUAL RETURN (docs/plan/MANUAL-RETURN.md). You run no wf command, so use this b
 5. Write reports/lead/Grok-A-MANUAL-RETURN-0701-lab-0408.md or reports/lead/Grok-B-MANUAL-RETURN-0701-lab-0408.md with: pack 0701-lab-0408, builder name, the failing step, the error, what was done, files touched, and the commit id. Push to the granted branch. Never force push.
 6. If the push fails too, paste that same report to Matthew in one block (last resort only). Nothing closes because of it. Prima reviews it.
 
+You cannot launch Cursor cloud agents. Write each filled builder prompt to reports/lead/CODEX-BUILDER-PROMPTS-0701-lab-0408.md on your branch, push it, and tell Prima; Prima launches Grok-A and Grok-B from it.
+
 Brief the designer for pack text and Done-when inside this grant. Brief Grok-Check to check the return; never a pass it built; never sign off or close.
 
 Min deliverable: cargo test --test lab_0408 passes on the return with page code; fails as designed on a823 without it (0419 entry 22); Grok-Check recorded; then return to Prima.
