@@ -60,6 +60,14 @@ MANUAL RETURN (docs/plan/MANUAL-RETURN.md). You run no wf command, so use this b
 
 ## Grok-Check brief
 
-Work in `D:\Git\grokcheck\wf-run\work`. Wait for Codex to send Grok-1's exact return SHA and the pack identity. Check only a pass you did not build. Inspect the diff from the pack start and verify `tests/lab_0408.rs` is the only code change. Verify the test uses the shared harness and reaches a real packed, unclaimed pass, then checks the recorded withdrawal and later claim refusal.
+```text
+Checker: Grok-Check (Matthew's PC, D:\Git\grokcheck)
 
-In clean worktrees with separate Cargo target directories, run `cargo test --test lab_0408` at the return SHA and at `a823ee284574be3d9f6247925b9088137a27a539` with only the identical trial applied. Expect exit 0 on the return and a compiled test failure at the withdraw call with `unknown command 'withdraw'` on a823. Send Codex the pack identity, both SHAs, OS, full output and exit code of each run, and your independent verdict for each Done-when line. If the live page has no filed return, label this a branch check and tell Codex. Do not file a formal check against a missing return. Never sign off or close.
+Do the independent branch check for 0701-lab-0408. Work from D:\Git\grokcheck\wf-run\work. The 0701 log on both packs and returns ends at entry 42 for 05.04. This trial has no filed pack or return, so record this as a branch check. Do not use wf check or write to the page log. Never sign off or close.
+
+Run git fetch origin refs/heads/codex/0701-lab-0408/grok-1 and check that FETCH_HEAD is 42304af3c53b7f967a39b75e119c47bbf61e7379. Stop and tell Codex if it differs. Compare that commit to the agreed start 3092d492ecfee67db9372564af501d5dcf2dac75. Verify tests/lab_0408.rs is the only change. Read the trial and confirm it uses the shared harness, exercises a packed, unclaimed pass, checks the withdrawal record, and checks the refusal of a later claim.
+
+Run cargo test --test lab_0408 at 42304af3c53b7f967a39b75e119c47bbf61e7379 and at a823ee284574be3d9f6247925b9088137a27a539 with only the identical tests/lab_0408.rs applied. Use two clean, detached scratch worktrees and separate Cargo target directories. Expect exit 0 on the return. On a823 expect the test to compile, reach the withdraw call, and fail with unknown command 'withdraw'. A failure elsewhere does not meet the Done-when.
+
+Return the full stdout and stderr, exit code, and SHA of each run, along with your OS, findings, and verdict on each Done-when line. Send the result to Codex through Matthew. Keep the candidate and baseline unchanged and make no push.
+```
