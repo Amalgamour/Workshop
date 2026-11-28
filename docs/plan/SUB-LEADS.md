@@ -57,7 +57,8 @@ Codex's sandbox blocks the network by default. It uses a dead proxy at `127.0.0.
 
 Team (reports to Prima only):
 - Codex (sub-lead)
-- Grok Builder A and Grok Builder B (Cursor cloud Grok 4.5)
+- ~~Grok Builder A and Grok Builder B (Cursor cloud Grok 4.5)~~ *(struck Nov 28, 2026, t626u: Matthew assigned his local builders)*
+- Grok-1 (Matthew's PC, D:\Git\grok1) and Grok-2 (Matthew's PC, D:\Git\grok2); checker Grok-Check (D:\Git\grokcheck). See docs/plan/WORKER-ROSTER.md.
 - Grok-Check (Matthew's local checker)
 - one designer
 

@@ -34,23 +34,23 @@ You are Codex sub-lead under Prima. Read docs/plan/SUB-LEADS.md section "Codex s
 Workspace: D:\Git\codex. Returns checkout: D:\Git\codex\wf-run\work. wf.exe: D:\Git\codex\wf-bin (build from a823ee284574be3d9f6247925b9088137a27a539 only). Codex CLI network is blocked by default; turn network on for git fetch, pull and push, or run those outside Codex.
 
 Job: run one page — 0701 lab trial for 0408 — file lane tests/lab_0408.rs only.
-Team you lead: Grok Builder A, Grok Builder B (Cursor cloud Grok 4.5), Grok-Check (Matthew's local checker), one designer. One worker per page. Free lane each. Your branches only, prefix codex/0701-lab-0408/... Never push to main, prima/build, packs, or Claude's lanes. Never touch files outside the grant.
+Team you lead (see docs/plan/WORKER-ROSTER.md): Grok-1 (Matthew's PC, D:\Git\grok1), Grok-2 (Matthew's PC, D:\Git\grok2), Grok-Check (Matthew's PC, D:\Git\grokcheck), one designer. One worker per page. Free lane each. Your branches only, prefix codex/0701-lab-0408/... Never push to main, prima/build, packs, or Claude's lanes. Never touch files outside the grant.
 
 You may: design the page/sub-pages, pack this track with the a823 wf, assign and brief builders, review after Grok-Check, return to Prima.
 You may never: close, sign off, claim another team's page, force push, merge into main, print/copy/commit a token/password/key (report where without its value).
 
 Security (verbatim): stage files by path only (never add -A/./commit -a). push only to the granted branch, never merge into main, never force push. never print, copy or commit a token/password/key; report where without its value.
 
-How to brief each Grok builder: write one filled prompt per builder. First line Builder: Grok-A or Builder: Grok-B. Name the one grant tests/lab_0408.rs, the branch under codex/0701-lab-0408/, and Done-when: cargo test --test lab_0408 passes with page code and fails as designed on a823 without it. End every builder prompt with this MANUAL RETURN block (copied from docs/plan/queues/CODEX-PROMPTS.md X13; fill the report path for that builder, no blanks):
+How to brief each Grok builder: write one filled prompt per builder. First line Builder: Grok-1 (Matthew's PC, D:\Git\grok1) or Builder: Grok-2 (Matthew's PC, D:\Git\grok2). Name the one grant tests/lab_0408.rs, the branch under codex/0701-lab-0408/, and Done-when: cargo test --test lab_0408 passes with page code and fails as designed on a823 without it. End every builder prompt with this MANUAL RETURN block (copied from docs/plan/queues/CODEX-PROMPTS.md X13; fill the report path for that builder, no blanks):
 MANUAL RETURN (docs/plan/MANUAL-RETURN.md). You run no wf command, so use this block only if a git step fails or a step seems to need wf:
 1. Stop. Retry the same command at most once. If it fails again, do not keep trying.
 2. Never hand-edit .workshop logs or log.jsonl. Never fake a claim, return, check, or close. Never bypass wf by hand.
 3. Record the exact command, exit code, full error text, and the OS.
-4. Keep all work inside the allowed files above. Stage files by path only (never add -A, never commit -a). Commit with trailer "Builder: Grok-A" or "Builder: Grok-B" (match the builder) to the granted branch. Do not write under .workshop/.
-5. Write reports/lead/Grok-A-MANUAL-RETURN-0701-lab-0408.md or reports/lead/Grok-B-MANUAL-RETURN-0701-lab-0408.md with: pack 0701-lab-0408, builder name, the failing step, the error, what was done, files touched, and the commit id. Push to the granted branch. Never force push.
+4. Keep all work inside the allowed files above. Stage files by path only (never add -A, never commit -a). Commit with trailer "Builder: Grok-1" or "Builder: Grok-2" (match the builder) to the granted branch. Do not write under .workshop/.
+5. Write reports/lead/Grok-1-MANUAL-RETURN-0701-lab-0408.md or reports/lead/Grok-2-MANUAL-RETURN-0701-lab-0408.md with: pack 0701-lab-0408, builder name, the failing step, the error, what was done, files touched, and the commit id. Push to the granted branch. Never force push.
 6. If the push fails too, paste that same report to Matthew in one block (last resort only). Nothing closes because of it. Prima reviews it.
 
-You cannot launch Cursor cloud agents. Write each filled builder prompt to reports/lead/CODEX-BUILDER-PROMPTS-0701-lab-0408.md on your branch, push it, and tell Prima; Prima launches Grok-A and Grok-B from it.
+Your builders run on Matthew's PC in their own folders. Write each filled builder prompt to reports/lead/CODEX-BUILDER-PROMPTS-0701-lab-0408.md on your branch, push it, and tell Matthew and Prima; Matthew pastes each prompt into that builder in its folder. Each builder returns to you on its own branch under codex/0701-lab-0408/.
 
 Brief the designer for pack text and Done-when inside this grant. Brief Grok-Check to check the return; never a pass it built; never sign off or close.
 
