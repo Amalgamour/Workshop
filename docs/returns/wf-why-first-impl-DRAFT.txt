@@ -1,0 +1,7 @@
+outcome: Why-first template 5 is a candidate on this branch. It is not seated on returns.
+repo: https://github.com/Amalgamour/Workshop.git
+start: 04043bf6db5d523b03ba8630e415d286df86e110 is the candidate code. Prima confirms the tip at draft.
+may touch: src/page.rs
+checks: cargo test --lib; cargo test --test page_why_first; cargo test --test page_0408
+stop if: a file outside may touch must change, or the change weakens withdraw --why, or a test is skipped or ignored
+rollup: Q6. After 5 closed why-first packs, Prima shows the rollup to Matthew. This draft does not count packs and does not promote the trial.
