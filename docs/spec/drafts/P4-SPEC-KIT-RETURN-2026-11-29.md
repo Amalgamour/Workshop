@@ -17,6 +17,8 @@
   - `a3209dd360e6241438b46ed020162ca2b6de36ac` — P4 return: include prior return commits in header list.
   - `c3446bad0d4d7854d211b036c1d97d9a7089e338` — P4 return: sync header commit list before push.
   - `2d08f92508576166c5c887e6202e845f2cd0f355` — P4 return: clean header commit list.
+  -  — P4 return: final header commit list for push.
+- Branch tip (this commit): 
 - Finished: 2026-11-29 1:42 PM EST
 - Model: Cursor-C (grok-4.5)
 
