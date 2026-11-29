@@ -6,11 +6,12 @@
 - branch: `cloud/0424-book-board-candidate-2026-11-29`
 - start SHA: `f1e2481a05a95cb506c3f22dec2e35326dbb437a`
 - commits pushed:
-  - `4219575876e5490ed0383b92c4a08e82c0e525ac` — src/board.rs + tests/page_0424.rs
-  - `b2ab2e98d9667cea37c3f08359c6695da59862cd` — P3-0424-05.02-DRAFT.txt
-  - `fc0b942c6f610f094a52152cc133da06ee9497d8` — P3-0424-BOOK-BOARD-RETURN.md
-  - `0b3680972ec99c8b17d3d02484233315e7399306` — record return SHA in header
-  - `9465ac4c8873dfad97560960e6bce745f9838045` — list header-fill SHA in the return
+  - `4219575876e5490ed0383b92c4a08e82c0e525ac` — 0424 book board: holder, step, next on each readable line
+  - `b2ab2e98d9667cea37c3f08359c6695da59862cd` — 0424: draft text for 05.02 book-board pass
+  - `fc0b942c6f610f094a52152cc133da06ee9497d8` — 0424: cloud return for book-board candidate
+  - `0b3680972ec99c8b17d3d02484233315e7399306` — 0424: record return commit SHA in header
+  - `9465ac4c8873dfad97560960e6bce745f9838045` — 0424: list header-fill SHA in the return
+  - `18672ee41d632ea700b429b325a0abcf51b46375` — 0424: name tip commit in return header list
 - finished: 2026-11-29 13:53:22 EST
 - files on this branch:
   - https://github.com/Amalgamour/Workshop/blob/cloud/0424-book-board-candidate-2026-11-29/src/board.rs
