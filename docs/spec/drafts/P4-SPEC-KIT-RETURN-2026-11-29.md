@@ -15,8 +15,8 @@
   - `98326969670359ffe2b512d61dcf96860c9fa23c` — P4 return: record return commit SHA in header.
   - `389fb91f962343f487f89cdd4cd465ecb312f9dd` — P4 return: list every pushed commit SHA in the header.
   - `a3209dd360e6241438b46ed020162ca2b6de36ac` — P4 return: include prior return commits in header list.
-  - f52e14892b0ad6ed213e49204d29576377d8d79b — this return (filled after commit)
-- Finished: 2026-11-29 ~1:40 PM EST
+  - `c3446bad0d4d7854d211b036c1d97d9a7089e338` — P4 return: sync header commit list before push.
+- Finished: 2026-11-29 1:42 PM EST
 - Model: Cursor-C (grok-4.5)
 
 Files on this branch:
