@@ -6,7 +6,7 @@ Start SHA: `f1e2481a05a95cb506c3f22dec2e35326dbb437a`
 Commits pushed:
 - `4b09ae1ff4df46a2cccbd222027e68ce210b846e` (src + tests)
 - `70855df78763ec2b5fc6eeddf079c1544768708e` (draft + return)
-- branch tip after push also has the header stamp commit
+- `0b4cdb51267b8c71c778e92f76213a6d5d19dc82` (return header stamp)
 
 Finished: 2026-11-29 about 1:55 PM EST  
 Model: Cursor-C (grok-4.5)
