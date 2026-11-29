@@ -1,0 +1,10 @@
+repo: work
+start: candidate 4b09ae1ff4df46a2cccbd222027e68ce210b846e on cloud/wf-withdraw-why-2026-11-29 (Prima confirms this SHA at draft)
+outcome: withdraw requires --why "reason (ref)" in the log; draft treats withdrawn like closed so withdraw-then-repack works
+overview: Catch log row 19: after 0408.05.01, draft still blocked on a withdrawn pass. This pass closes that gap and adds the why. Start is the accepted 0423.05.03 return f1e2481a. Grant stays the four 0408 paths (t461u). Builder: Cursor-C cloud candidate. Checker: Prima after pack. Real pack uses wf draft --file on this text after 0423.05.04 closes.
+axioms: 4.1.9
+w01: Make wf withdraw require --why "reason (ref)", store why next to pass in the log, refuse missing/blank/ref-less why, and keep the printed line starting with withdrew 05.NN. Update help to withdraw <page> <NN> --why T.
+w02: Make draft skip passes whose tail is withdrawn (like closed). Keep blocking draft/pack/open/return/review. Keep old withdraw rows with no why replaying as withdrawn. Extend tests/page_0408.rs (Windows-safe) for why refuse, why in log, withdraw-then-draft-pack 05.02, packed still blocks, and old-log replay.
+may touch: src/cmd.rs, src/lib.rs, src/page.rs, tests/page_0408.rs
+checks: cargo test --lib; cargo test --test page_0408
+stop if: another file must change; lockout weakens; a test is deleted, skipped, or ignored; wf must run on a real page
