@@ -6,7 +6,7 @@ Prompts name a worker as `Builder: <name> (Matthew's PC, <folder>)`.
 t645u (Nov 29, 2026): Grok-1 and Grok-2 stay linked to Codex. Prima's next packs use Grok-3, Grok-4 and Grok-5.
 t646u (Nov 29, 2026): each of those three creates `~/workshop/grokN` and pushes its own `grokN/...` branch space.
 
-This file was extended on Sun Nov 29, 2026, about 2:01 PM EST, for work page `docs/plan/WORK-PAGE-2026-11-29b.md`. That work page is superseded (t651u). Current packs are the wf-issued 05.NN rows below, updated Sun Nov 29, 2026, 2:25 PM EST.
+This file was extended on Sun Nov 29, 2026, about 2:01 PM EST, for work page `docs/plan/WORK-PAGE-2026-11-29b.md`. That work page is superseded (t651u). Current packs are the wf-issued 05.NN rows below, updated Sun Nov 29, 2026, 3:28 PM EST. Claude's branch prefix is now `claude-build/<topic>-<date>` (the `claude/` prefix is retired; origin protects `refs/heads/claude`).
 
 ## Active registry
 
@@ -19,7 +19,7 @@ This file was extended on Sun Nov 29, 2026, about 2:01 PM EST, for work page `do
 | Grok-5 | Grok builder, in Matthew's shell | active from 2026-11-29 | Prima | `~/workshop/grok5` (t646u setup). Older packs also named `D:\Git\grok5`; t626u did not list that folder. | `grok5/...` | 90.50.10.0408.05.02 withdrawn status and leftover --why tests (wf-issued, replaces hand-written G5) | `.workshop/returns/90.50.10.0408.05.02.md` on `grok5/withdrawn-status-and-lab-why-2026-11-29` | Sun Nov 29, 2026, 2:25 PM EST |
 | Grok-Check | checker (`wf check --as Grok-Check`), Matthew's PC | active | the lead of the page it checks | D:\Git\grokcheck | set per page by the lead | none named on this work page | set per page | Nov 28, 2026 (t626u) |
 | Codex | sub-lead, Matthew's PC | active | Prima | D:\Git\codex | `codex/...` | 0701 lab lead (returned to Prima; not filed in wf) | `codex/0701-lab-0408/lead` | Sun Nov 29, 2026, 12:31 PM EST (tip `ed6d685c`) |
-| Claude | fenced lab lanes, Matthew's PC | active (no close or signoff) | Prima | D:\Git\claude | Claude's lab lanes only | none on this work page | lab reports under `labs/` / `reports/` on `returns` | Nov 28, 2026 |
+| Claude | fenced lab lanes, Matthew's PC | active (no close or signoff) | Prima | D:\Git\claude | `claude-build/<topic>-<date>` (`claude/` prefix retired) | 90.50.10.0706.05.03 template-fields design (wf-issued; 05.01 and 05.02 withdrawn unclaimed) | `.workshop/returns/90.50.10.0706.05.03.md` on `claude-build/template-fields-2026-11-29` | Sun Nov 29, 2026, 3:28 PM EST |
 | Cursor-C P1 | Cursor cloud, grok-4.5 | returned | Prima | Cursor VM (no local folder) | `cloud/wf-withdraw-why-2026-11-29` | P1 wf withdraw-with-why | `reports/cloud/2026-11-29/P1-WF-WITHDRAW-WHY-RETURN.md` | Sun Nov 29, 2026, 1:54 PM EST (tip `b382c7c5`) |
 | Cursor-C P2 | Cursor cloud, grok-4.5 | not yet on origin (still running, or not yet pushed) | Prima | Cursor VM (no local folder) | `cloud/0423-0504-candidate-2026-11-29` | P2 0423.05.04 tests | `reports/cloud/2026-11-29/P2-0423-0504-RETURN.md` (when pushed) | Sun Nov 29, 2026, 1:56 PM EST (`git ls-remote` had no head) |
 | Cursor-C P3 | Cursor cloud, grok-4.5 | returned | Prima | Cursor VM (no local folder) | `cloud/0424-book-board-candidate-2026-11-29` | P3 0424 book board | `reports/cloud/2026-11-29/P3-0424-BOOK-BOARD-RETURN.md` | Sun Nov 29, 2026, 1:53 PM EST (tip `57592276`) |
@@ -54,3 +54,4 @@ t644u: builder work goes to Matthew as ready prompts for Grok builder in his she
 - Each worker works on its own branch and returns to its lead (t622u, t625u).
 - Grok-1 and Grok-2 are Codex's builders (t645u). Do not hand them Prima packs while that link holds.
 - Stage files by path only. Never push to `main` or `prima/build` from a builder lane. Never force push.
+- Claude's branch prefix is `claude-build/<topic>-<date>`. The `claude/` prefix is retired: origin protects `refs/heads/claude` at `bcaaee8c`, so no `claude/...` branch can be pushed (directory/file conflict). Never touch the protected `claude` branch; Matthew decides whether to rename it.
