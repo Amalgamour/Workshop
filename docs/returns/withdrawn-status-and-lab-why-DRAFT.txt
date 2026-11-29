@@ -1,0 +1,6 @@
+outcome: wf status treats a withdrawn pass as final. It is not the active pass. The next act is a new 06 note, then draft. The two tests that called withdraw with no why now pass a valid why.
+repo: https://github.com/Amalgamour/Workshop
+start: b769cd92d621f6b61c9c984320f2fea6804425f7 candidate on grok5/withdrawn-status-and-lab-why-2026-11-29. Prima confirms this commit at draft.
+may touch: src/status.rs, tests/page_0423.rs, tests/lab_0408.rs, tests/page_status_withdrawn.rs
+checks: cargo test --lib; cargo test --test page_0408; cargo test --test page_0423; cargo test --test lab_0408; cargo test --test page_status_withdrawn
+stop if: you would edit src/render.rs (later grant; Grok-3 is using it for why-first); you would edit src/board.rs (P3); you would edit tests/common/mod.rs or tests/wf.rs or tests/page_0407.rs (P2); you would edit src/cmd.rs or src/lib.rs or src/page.rs or tests/page_0408.rs or tests/page_0424.rs; you would weaken a lockout or drop a test; you would run wf on a real page or touch .workshop/ or pages/
