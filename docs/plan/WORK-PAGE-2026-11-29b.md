@@ -1,6 +1,13 @@
 # Work page, Sun Nov 29 2026b: three packs for Grok-3, Grok-4 and Grok-5
 
-For Matthew (t644u, t645u, t646u). Written by Prima's executor on Sun Nov 29, about 2:01 PM EST. All times are EST.
+**Superseded by wf packs 90.50.10.0404.05.03 (G3), 90.50.10.0423.05.04 (G4), and 90.50.10.0408.05.02 (G5).** The prompts on this page were written by hand. Do not hand them to a builder. Use the wf packs, and the short hand-off files G3-REPACK.txt, G4-REPACK.txt and G5-REPACK.txt.
+
+Read each pack with `git fetch origin packs`, then:
+- G3: `git show origin/packs:pages/90.50.10.0404/05.03/PACK.md` (also PROMPT.md and AGENTS.md). Packs commit `a8b56fe91ae666178773a9361e112eac41a92e6d`. GitHub: https://github.com/Amalgamour/Workshop/blob/packs/pages/90.50.10.0404/05.03/PACK.md
+- G4: `git show origin/packs:pages/90.50.10.0423/05.04/PACK.md`. Packs commit `e1e821d23707e0cd614c003d816f26c895ba1ace`. GitHub: https://github.com/Amalgamour/Workshop/blob/packs/pages/90.50.10.0423/05.04/PACK.md
+- G5: `git show origin/packs:pages/90.50.10.0408/05.02/PACK.md`. Packs commit `7f80ef6f9e4de35fb009c1509ea9e803989b3f98`. GitHub: https://github.com/Amalgamour/Workshop/blob/packs/pages/90.50.10.0408/05.02/PACK.md
+
+For Matthew (t644u, t645u, t646u, t651u). Written by Prima's executor on Sun Nov 29, about 2:01 PM EST. All times are EST.
 
 This is a plan page. It is not a wf page. It opens no pass by itself.
 
