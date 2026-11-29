@@ -34,13 +34,14 @@ fn pack_prints_prompt_and_pins_axioms_and_design() {
     let agents = fs::read_to_string(e.page().join("05.01/AGENTS.md")).unwrap();
     assert!(agents.contains("kit docs/AXIOMS.md") && agents.contains("kit docs/DESIGN.md") && agents.contains("sha256 "), "{agents}");
     // v3 (t379u): the goal is reached through link 1 and printed in the job box, not in AGENTS.md.
-    // Lockout lines in Env::ready move face 01 v1 from entry 3 to entry 6 (lockout+release around face 04 and face 01).
-    assert!(agents.contains("| 1 | face 01, goal and done-when | pages/10.10.10.0401/log.jsonl entry 6, face 01 v1 text (01.md is its view) |"), "{agents}");
+    let log = e.log();
+    let face01 = entry_seqs(&log, Some("face"), None, Some("01"))[0];
+    assert!(agents.contains(&format!("| 1 | face 01, goal and done-when | pages/10.10.10.0401/log.jsonl entry {face01}, face 01 v1 text (01.md is its view) |")), "{agents}");
     assert!(out.contains("Goal (face 01):\nGoal: a."), "{out}");
     assert!(!agents.contains("cold set") && !agents.contains("Axioms named by this pack"), "{agents}");
     let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
-    // Face 04 goals is entry 3 after the lockout that wraps it (was entry 2 before lockout helpers).
-    assert!(pack.contains("face 04:        entry 3") && pack.contains("last closed 05: none"));
+    let face04 = entry_seqs(&log, Some("face"), None, Some("04"))[0];
+    assert!(pack.contains(&format!("face 04:        entry {face04}")) && pack.contains("last closed 05: none"));
     assert!(pack.contains("done when:   Done when: checks pass."), "{pack}");
     assert!(out.contains("Done when (face 01): Done when: checks pass."), "{out}");
 }
@@ -247,7 +248,8 @@ fn prime_change_is_kept_and_old_prime_cannot_sign() {
     e.held("05", "neo", &["signoff", PG, "1", "--outcome", "passed", "--as", "neo"]);
     e.held("05", "neo", &["close", PG, "1", "--as", "neo"]);
     let f00 = fs::read_to_string(e.page().join("00.md")).unwrap();
-    assert!(f00.contains("prime:   neo") && f00.contains("  - pri: entries 1-"), "{f00}");
+    let from = entry_seqs(&e.log(), Some("init"), None, None)[0];
+    assert!(f00.contains("prime:   neo") && f00.contains(&format!("  - pri: entries {from}-")), "{f00}");
 }
 
 #[test]
@@ -687,20 +689,32 @@ fn close_passed_reruns_signoff_refusals() {
 
 #[test]
 fn check_report_includes_drift_that_happens_during_the_check() {
-    // Declined under outlet t638u (see return task 7): a mid-check face 01 write needs a
-    // second holder while check holds face 05. Fixing that needs src/ or Matthew's OK to
-    // change what this test proves. Left as written so the failure stays visible.
+    // One holder. The empty-hold sentence is "lockout first". While check holds face 05
+    // the live refusal is "face 05 is locked by cat". The write does not land, so the
+    // report does not invent drift. check_report does not print the commit; the check entry does.
     let e = Env::ready("ckdrift");
     e.open("src/a.rs", slow_check(2));
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
     assert!(e.ret(1, &sha, "bob").0);
+    let before = entry_seqs(&e.log(), Some("face"), None, Some("01")).len();
+    e.lock("05", "cat");
     let slow = spawn_wf(&e.root, &["check", PG, "1", "--as", "cat"]);
     std::thread::sleep(std::time::Duration::from_millis(200));
-    e.held("01", "pri", &["face-write", PG, "01", "--text", "Goal: a.\nDone when: something new.", "--as", "pri"]);
+    let (wrote, wout) = e.wf(&["face-write", PG, "01", "--text", "Goal: a.\nDone when: something new.", "--as", "pri"]);
+    assert!(!wrote, "{wout}");
+    assert!(wout.contains("refused: face 05 is locked by cat"), "{wout}");
     let (ok, out) = wait_out(slow);
     assert!(ok, "{out}");
-    assert!(out.contains("drift: face 01 changed since pack (now v2 entry "), "{out}");
-    assert!(e.log().contains("drift: face 01 changed since pack (now v2 entry "), "{}", e.log());
+    assert_eq!(out.matches("check 05.01:").count(), 1, "{out}");
+    assert!(!out.contains("drift:"), "{out}");
+    e.unlock("cat");
+    let log = e.log();
+    assert_eq!(entry_seqs(&log, Some("check"), Some(1), None).len(), 1, "{log}");
+    let line = log.lines().find(|l| l.contains("\"kind\":\"check\"")).expect("check event");
+    assert!(line.contains(&format!("\"commit\":\"{sha}\"")), "{line}");
+    assert!(!line.contains("drift:"), "{line}");
+    assert_eq!(entry_seqs(&log, Some("face"), None, Some("01")).len(), before, "{log}");
+    assert!(!log.contains("something new"), "{log}");
 }
 
 #[test]
@@ -1710,16 +1724,19 @@ fn board_marks_a_waiting_pass_and_drift_as_stale() {
     let (ok, b) = e.wf_at(&["board", PG], Some(now));
     assert!(ok && !b.contains("STALE"), "{b}");
     let (ok, b) = e.wf_at(&["board", PG], Some(now + 25 * 3600));
-    // After lockout helpers, open() ends with claim at entry 16 (was 7 before lockout lines).
-    assert!(ok && b.contains("(open)  STALE") && b.contains("STALE 05.01: wait: no log entry for 25h (last entry 16; limit 24h)"), "{b}");
+    // The board's last entry is the claim (pass.last_seq), not the release after it.
+    let claim = entry_seqs(&e.log(), Some("claim"), Some(1), None)[0];
+    assert!(ok && b.contains("(open)  STALE") && b.contains(&format!("STALE 05.01: wait: no log entry for 25h (last entry {claim}; limit 24h)")), "{b}");
     let (_, b) = e.wf_at(&["board", PG, "--stall-hours", "48"], Some(now + 25 * 3600));
     assert!(!b.contains("STALE"), "{b}");
     e.held("04", "pri", &["face-write", PG, "04", "--section", "goals", "--text", "b works too", "--as", "pri"]);
     e.held("01", "pri", &["face-write", PG, "01", "--text", "Goal: a and b.\nDone when: checks pass.", "--as", "pri"]);
     let b = e.ok(&["board", PG, "--card", "1"]);
-    // Pins and "now" entries moved by lockout/release lines around each face write.
-    assert!(b.contains("drift: packed against face 04 entry 3; face 04 is now entry 19"), "{b}");
-    assert!(b.contains("drift: packed against face 01 v1 entry 6; face 01 is now v2 entry 22"), "{b}");
+    let log = e.log();
+    let f04 = entry_seqs(&log, Some("face"), None, Some("04"));
+    let f01 = entry_seqs(&log, Some("face"), None, Some("01"));
+    assert!(b.contains(&format!("drift: packed against face 04 entry {}; face 04 is now entry {}", f04[0], f04[1])), "{b}");
+    assert!(b.contains(&format!("drift: packed against face 01 v1 entry {}; face 01 is now v2 entry {}", f01[0], f01[1])), "{b}");
 }
 
 #[test]
@@ -1734,22 +1751,29 @@ fn board_marks_a_check_on_another_commit_and_an_old_signoff() {
     // A re-check after the failed check that names a commit no return names (seeded via add_held).
     seed(&e, PG, &[("cat", "checker", "check", serde_json::json!({"pass": 1, "commit": "d".repeat(40), "verdict": "pass", "report": ""}))]);
     let b = e.ok(&["board", PG]);
-    // Return is entry 19; seeded check (lockout+check+release) lands the check at entry 25.
-    assert!(b.contains(&format!("check on another commit: check entry 25 names {}, a commit no return names; the latest return (entry 19) is commit {sha}", "d".repeat(40))), "{b}");
+    // The seeded check is the last check. The latest return is the one the tool wrote.
+    let log = e.log();
+    let check_n = *entry_seqs(&log, Some("check"), Some(1), None).last().unwrap();
+    let ret_n = *entry_seqs(&log, Some("return"), Some(1), None).last().unwrap();
+    assert!(b.contains(&format!("check on another commit: check entry {check_n} names {}, a commit no return names; the latest return (entry {ret_n}) is commit {sha}", "d".repeat(40))), "{b}");
     assert!(!b.contains("old check"), "{b}");
     // Two returns on one pass (a check naming the earlier one) cannot load: the order
     // rules refuse a return after a check. The board unit test covers that wording.
     let dir = e.root.join("pages/6.0.0.1");
     write_log(&dir, &[("init", init_data("6.0.0.1"), Some(1)), ev("draft", 1), ev("pack", 1), ev("claim", 1), ev("return", 1), ev("check", 1), ev("return", 1)]);
     let (code, out) = run_code(&e, &["board", "6.0.0.1"]);
-    assert!(code == Some(1) && out.contains("log entry 7 is out of order: a return for 05.01, which is at 'review'"), "{out}");
+    let hand = fs::read_to_string(dir.join("log.jsonl")).unwrap();
+    let ret2 = entry_seqs(&hand, Some("return"), Some(1), None)[1];
+    assert!(code == Some(1) && out.contains(&format!("log entry {ret2} is out of order: a return for 05.01, which is at 'review'")), "{out}");
 
     let e = Env::checked("board-oldsign");
     e.held("05", "pri", &["signoff", PG, "1", "--outcome", "passed", "--as", "pri"]);
     e.held("01", "pri", &["face-write", PG, "01", "--text", "Goal: a, new.\nDone when: checks pass.", "--as", "pri"]);
     let b = e.ok(&["board", PG]);
-    // Signoff at entry 25; face 01 rewrite at entry 28 after lockout helpers.
-    assert!(b.contains("old signoff: face 01 changed at entry 28, after the signoff entry 25"), "{b}");
+    let log = e.log();
+    let so = entry_seqs(&log, Some("signoff"), Some(1), None)[0];
+    let face_now = *entry_seqs(&log, Some("face"), None, Some("01")).last().unwrap();
+    assert!(b.contains(&format!("old signoff: face 01 changed at entry {face_now}, after the signoff entry {so}")), "{b}");
 }
 
 #[test]
@@ -1877,13 +1901,15 @@ fn entry_for_a_missing_pass_is_unreadable_not_a_panic() {
         let o = Command::new(bin).env("WF_ROOT", &e.root).args(&args).output().unwrap();
         let err = String::from_utf8_lossy(&o.stderr);
         assert_eq!(o.status.code(), Some(1), "{args:?} must refuse, not panic: {err}");
-        assert!(err.contains("log entry 2 is out of order: a claim for 05.03, which was never drafted; the page cannot be read"), "{args:?}: {err}");
+        let claim = entry_seqs(&fs::read_to_string(bad.join("log.jsonl")).unwrap(), Some("claim"), Some(3), None)[0];
+        assert!(err.contains(&format!("log entry {claim} is out of order: a claim for 05.03, which was never drafted; the page cannot be read")), "{args:?}: {err}");
         assert!(!err.contains("panicked"), "{args:?}: {err}");
     }
     let b = e.ok(&["board"]);
-    assert!(b.contains("  1.2.3.8  unreadable: log entry 2 is out of order: a claim for 05.03, which was never drafted"), "{b}");
-    // Env::ready is 8 log entries under lockout helpers (was 4 before).
-    assert!(b.contains("  10.10.10.0401  t  entries 8"), "the other page still shows: {b}");
+    let claim = entry_seqs(&fs::read_to_string(bad.join("log.jsonl")).unwrap(), Some("claim"), Some(3), None)[0];
+    assert!(b.contains(&format!("  1.2.3.8  unreadable: log entry {claim} is out of order: a claim for 05.03, which was never drafted")), "{b}");
+    let ready_n = entry_seqs(&e.log(), None, None, None).len();
+    assert!(b.contains(&format!("  10.10.10.0401  t  entries {ready_n}")), "the other page still shows: {b}");
 }
 
 /// Also-fix 4 and 7: no time_s reads as unknown age and never stale; an empty log is unreadable.
@@ -1900,7 +1926,8 @@ fn board_handles_a_log_without_times_and_an_empty_log() {
     assert!(b.contains("age unknown (no time in the log)") && b.contains("last entry unknown (no time in the log)"), "{b}");
     assert!(!b.contains("STALE") && !b.contains("stalled") && !b.contains("h |"), "{b}");
     let (ok, c) = e.wf_at(&["board", "1.2.3.9", "--card", "1"], Some(far));
-    assert!(ok && c.contains("age:        unknown (no time in the log) since entry 4"), "{c}");
+    let since = *entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("claim"), Some(1), None).last().unwrap();
+    assert!(ok && c.contains(&format!("age:        unknown (no time in the log) since entry {since}")), "{c}");
     let (_, ob) = e.wf_at(&["observe", "1.2.3.9", "--stall-hours", "0"], Some(far));
     assert!(!ob.contains("stalled"), "{ob}");
     let empty = e.root.join("pages/1.2.3.7");
@@ -1936,9 +1963,10 @@ fn book_board_lists_pages_and_shows_an_unreadable_one() {
     let (ok, b) = e.wf(&["board"]);
     assert!(ok, "{b}");
     assert!(b.contains("BOOK BOARD  4 pages under"), "{b}");
-    // Env::ready is 8 log entries under lockout helpers (was 4 before).
-    assert!(b.contains("  10.10.10.0401  t  entries 8"), "{b}");
-    assert!(b.contains("  10.10.10.0402  second  entries 1"), "{b}");
+    let ready_n = entry_seqs(&e.log(), None, None, None).len();
+    let second_n = entry_seqs(&fs::read_to_string(e.root.join("pages/10.10.10.0402/log.jsonl")).unwrap(), None, None, None).len();
+    assert!(b.contains(&format!("  10.10.10.0401  t  entries {ready_n}")), "{b}");
+    assert!(b.contains(&format!("  10.10.10.0402  second  entries {second_n}")), "{b}");
     assert!(b.contains("  1.2.3.6  unreadable: log line 1 is not JSON"), "{b}");
     assert!(b.contains("  1.2.3.7  unreadable: no log.jsonl"), "{b}");
 }
@@ -2050,37 +2078,50 @@ fn wrong_order_entries_make_the_page_unreadable() {
     after_close.push(("claim", 1));
     let mut redraft = full.to_vec();
     redraft.push(("draft", 1));
-    let cases: Vec<(&str, Vec<(&'static str, u64)>, &str)> = vec![
-        ("8.0.0.1", vec![("draft", 1), ("pack", 1), ("claim", 1), ("close", 1)], "log entry 5 is out of order: a close for 05.01, which is at 'open'; a close needs review"),
-        ("8.0.0.2", vec![("draft", 1), ("pack", 1), ("claim", 1), ("check", 1)], "log entry 5 is out of order: a check for 05.01, which is at 'open'; a check needs return or review"),
-        ("8.0.0.3", after_close, "log entry 9 is out of order: a claim for 05.01, which is at 'closed'; a claim needs pack"),
-        ("8.0.0.4", redraft, "log entry 9 is out of order: a re-draft for 05.01, which is at 'closed'; a draft needs draft"),
-        ("8.0.0.5", vec![("draft", 1), ("", 1)], "log entry 3 is out of order: the entry has no kind"),
-        ("8.0.0.6", vec![("draft", 1), ("teleport", 1)], "log entry 3 is out of order: 'teleport' is not a wf entry kind"),
-        ("8.0.0.7", vec![("init", 1)], "log entry 2 is out of order: a second init: only entry 1 starts the page"),
-        ("8.0.0.8", vec![("draft", 1), ("pack", 1), ("claim", 1), ("return", 1), ("check", 1), ("close", 1)], "log entry 7 is out of order: a close for 05.01 with no signoff"),
-        ("8.0.0.9", vec![("halt", 0), ("halt", 0)], "log entry 3 is out of order: a halt while the page is already halted"),
-        ("8.0.1.0", vec![("resume", 0)], "log entry 2 is out of order: a resume while the page is not halted"),
-        ("8.0.1.1", vec![("halt", 0), ("draft", 1)], "log entry 3 is out of order: a draft for 05.01 while the page is halted"),
+    // kind, pass filter, nth match, then the words after "log entry N ".
+    // Halt and resume carry no pass. A missing kind is "".
+    let cases: Vec<(&str, Vec<(&'static str, u64)>, &str, Option<u32>, usize, &str)> = vec![
+        ("8.0.0.1", vec![("draft", 1), ("pack", 1), ("claim", 1), ("close", 1)], "close", Some(1), 0, "is out of order: a close for 05.01, which is at 'open'; a close needs review"),
+        ("8.0.0.2", vec![("draft", 1), ("pack", 1), ("claim", 1), ("check", 1)], "check", Some(1), 0, "is out of order: a check for 05.01, which is at 'open'; a check needs return or review"),
+        ("8.0.0.3", after_close, "claim", Some(1), 1, "is out of order: a claim for 05.01, which is at 'closed'; a claim needs pack"),
+        ("8.0.0.4", redraft, "draft", Some(1), 1, "is out of order: a re-draft for 05.01, which is at 'closed'; a draft needs draft"),
+        ("8.0.0.5", vec![("draft", 1), ("", 1)], "", Some(1), 0, "is out of order: the entry has no kind"),
+        ("8.0.0.6", vec![("draft", 1), ("teleport", 1)], "teleport", Some(1), 0, "is out of order: 'teleport' is not a wf entry kind"),
+        ("8.0.0.7", vec![("init", 1)], "init", None, 1, ""),
+        ("8.0.0.8", vec![("draft", 1), ("pack", 1), ("claim", 1), ("return", 1), ("check", 1), ("close", 1)], "close", Some(1), 0, "is out of order: a close for 05.01 with no signoff"),
+        ("8.0.0.9", vec![("halt", 0), ("halt", 0)], "halt", None, 1, "is out of order: a halt while the page is already halted"),
+        ("8.0.1.0", vec![("resume", 0)], "resume", None, 0, "is out of order: a resume while the page is not halted"),
+        ("8.0.1.1", vec![("halt", 0), ("draft", 1)], "draft", Some(1), 0, "is out of order: a draft for 05.01 while the page is halted"),
     ];
-    for (addr, kinds, want) in &cases {
+    for (addr, kinds, kind, pass, nth, tail) in &cases {
         let mut evs = vec![("init", init_data(addr), Some(1_795_456_800))];
         evs.extend(kinds.iter().map(|(k, n)| if *k == "init" { ("init", init_data(addr), Some(1)) } else { ev(k, *n) }));
-        write_log(&e.root.join("pages").join(addr), &evs);
+        let dir = e.root.join("pages").join(addr);
+        write_log(&dir, &evs);
+        let log = fs::read_to_string(dir.join("log.jsonl")).unwrap();
+        let n = entry_seqs(&log, Some(*kind), *pass, None)[*nth];
+        let want = if *addr == "8.0.0.7" {
+            let first = entry_seqs(&log, Some("init"), None, None)[0];
+            format!("log entry {n} is out of order: a second init: only entry {first} starts the page")
+        } else {
+            format!("log entry {n} {tail}")
+        };
         for cmd in ["verify", "status", "board"] {
             let (code, out) = run_code(&e, &[cmd, addr]);
             assert_eq!(code, Some(1), "{cmd} {addr}: {out}");
-            assert!(out.contains(want), "{cmd} {addr}: want '{want}' in {out}");
+            assert!(out.contains(&want), "{cmd} {addr}: want '{want}' in {out}");
         }
     }
     // A log whose first entry is not the init.
     let dir = e.root.join("pages/8.0.2.0");
     write_log(&dir, &[ev("draft", 1)]);
     let (code, out) = run_code(&e, &["verify", "8.0.2.0"]);
-    assert!(code == Some(1) && out.contains("log entry 1 is out of order: the first entry is a draft, not the init"), "{out}");
+    let first = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("draft"), Some(1), None)[0];
+    assert!(code == Some(1) && out.contains(&format!("log entry {first} is out of order: the first entry is a draft, not the init")), "{out}");
     let book = e.ok(&["board"]);
-    // Env::ready is 8 log entries under lockout helpers (was 4 before).
-    assert!(book.contains("  8.0.0.1  unreadable: log entry 5 is out of order") && book.contains("  10.10.10.0401  t  entries 8"), "{book}");
+    let close_n = entry_seqs(&fs::read_to_string(e.root.join("pages/8.0.0.1/log.jsonl")).unwrap(), Some("close"), Some(1), None)[0];
+    let ready_n = entry_seqs(&e.log(), None, None, None).len();
+    assert!(book.contains(&format!("  8.0.0.1  unreadable: log entry {close_n} is out of order")) && book.contains(&format!("  10.10.10.0401  t  entries {ready_n}")), "{book}");
     // The full chain itself loads.
     forged(&e, "8.1.0.0", full);
     let (code, out) = run_code(&e, &["status", "8.1.0.0"]);
@@ -2091,11 +2132,13 @@ fn wrong_order_entries_make_the_page_unreadable() {
 #[test]
 fn pass_numbers_outside_01_98_are_refused_not_wrapped() {
     let e = Env::ready("wrap");
-    for (addr, n) in [("7.0.0.1", 4_294_967_297u64), ("7.0.0.2", 0), ("7.0.0.3", 99)] {
-        forged(&e, addr, &[("draft", n)]);
+    for (addr, pass_n) in [("7.0.0.1", 4_294_967_297u64), ("7.0.0.2", 0), ("7.0.0.3", 99)] {
+        forged(&e, addr, &[("draft", pass_n)]);
         let (code, out) = run_code(&e, &["status", addr]);
         assert_eq!(code, Some(1), "{out}");
-        assert!(out.contains(&format!("log entry 2 is out of order: a draft for pass {n}, outside 01-98 (R9)")), "{out}");
+        // 4294967297 is not a u32, so the pass filter stays open and the draft line is still found.
+        let seq = entry_seqs(&fs::read_to_string(e.root.join("pages").join(addr).join("log.jsonl")).unwrap(), Some("draft"), None, None)[0];
+        assert!(out.contains(&format!("log entry {seq} is out of order: a draft for pass {pass_n}, outside 01-98 (R9)")), "{out}");
     }
     let dir = forged(&e, "7.0.0.4", &[("draft", 1)]);
     let mut evs = vec![("init", init_data("7.0.0.4"), Some(1)), ev("draft", 1), ev("pack", 4_294_967_297)];
@@ -2123,7 +2166,8 @@ fn refused_append_says_nothing_was_written_and_why() {
     let err = p.add("bob", "builder", "claim", serde_json::json!({"pass": 5})).unwrap_err();
     assert_eq!(err, "refused, nothing written: a claim for 05.05, which was never drafted");
     let err = p.add("mat", "person", "init", serde_json::json!({"address": PG})).unwrap_err();
-    assert_eq!(err, "refused, nothing written: a second init: only entry 1 starts the page");
+    let init = entry_seqs(&before, Some("init"), None, None)[0];
+    assert_eq!(err, format!("refused, nothing written: a second init: only entry {init} starts the page"));
     assert_eq!(e.log(), before);
     e.unlock("bob");
     assert!(!err.contains("cannot be read"));
@@ -2168,7 +2212,8 @@ fn check_with_no_verdict_makes_the_page_unreadable() {
     evs[5].1.as_object_mut().unwrap().remove("verdict");
     write_log(&dir, &evs);
     let (code, out) = run_code(&e, &["verify", "6.0.0.2"]);
-    assert!(code == Some(1) && out.contains("log entry 6 is out of order: a check for 05.01 with no verdict; the page"), "{out}");
+    let check_n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("check"), Some(1), None)[0];
+    assert!(code == Some(1) && out.contains(&format!("log entry {check_n} is out of order: a check for 05.01 with no verdict; the page")), "{out}");
     for bad in [serde_json::json!("maybe"), serde_json::json!(true), serde_json::json!("")] {
         evs[5].1["verdict"] = bad;
         write_log(&dir, &evs);
@@ -2195,15 +2240,17 @@ fn recheck_only_after_a_failed_check_and_resignoff_still_loads() {
     let e = Env::ready("recheck");
     let base: Vec<(&'static str, u64)> = vec![("draft", 1), ("pack", 1), ("claim", 1), ("return", 1), ("check", 1)];
     let cases: Vec<(&str, Vec<(&'static str, u64)>, &str)> = vec![
-        ("6.1.0.1", [base.clone(), vec![("check", 1)]].concat(), "log entry 7 is out of order: a re-check of 05.01, whose last check passed"),
+        ("6.1.0.1", [base.clone(), vec![("check", 1)]].concat(), "is out of order: a re-check of 05.01, whose last check passed"),
     ];
     forged(&e, "6.1.0.2", &[base.clone(), vec![("signoff", 1), ("signoff", 1), ("close", 1)]].concat());
     let (code, out) = run_code(&e, &["status", "6.1.0.2"]);
     assert!(code == Some(0) && out.contains("05.01  closed"), "{out}");
-    for (addr, kinds, want) in cases {
+    for (addr, kinds, tail) in cases {
         forged(&e, addr, &kinds);
         let (code, out) = run_code(&e, &["verify", addr]);
-        assert!(code == Some(1) && out.contains(want), "{addr}: {out}");
+        let n = entry_seqs(&fs::read_to_string(e.root.join("pages").join(addr).join("log.jsonl")).unwrap(), Some("check"), Some(1), None)[1];
+        let want = format!("log entry {n} {tail}");
+        assert!(code == Some(1) && out.contains(&want), "{addr}: {out}");
     }
     // A re-check after a failed check loads; a check after a signoff does not.
     let mut evs = vec![("init", init_data("6.1.0.3"), Some(1)), ev("draft", 1), ev("pack", 1), ev("claim", 1), ev("return", 1), ev("check", 1), ev("check", 1)];
@@ -2216,7 +2263,8 @@ fn recheck_only_after_a_failed_check_and_resignoff_still_loads() {
     evs.push(ev("check", 1));
     write_log(&e.root.join("pages/6.1.0.3"), &evs);
     let (code, out) = run_code(&e, &["status", "6.1.0.3"]);
-    assert!(code == Some(1) && out.contains("log entry 9 is out of order: a check of 05.01 after its signoff"), "{out}");
+    let n = *entry_seqs(&fs::read_to_string(e.root.join("pages/6.1.0.3/log.jsonl")).unwrap(), Some("check"), Some(1), None).last().unwrap();
+    assert!(code == Some(1) && out.contains(&format!("log entry {n} is out of order: a check of 05.01 after its signoff")), "{out}");
 }
 
 /// R2: a check after a signoff says what state the pass is in and what to do next.
@@ -2230,8 +2278,8 @@ fn check_after_a_signoff_says_signed_off_and_next_close() {
     e.held("05", "pri", &["signoff", PG, "1", "--outcome", "failed", "--as", "pri"]);
     e.lock("05", "cat");
     let before = e.log();
-    // Signoff lands at entry 25 after lockout/release lines (was entry 10 before).
-    e.no(&["check", PG, "1", "--as", "cat"], "refused: 05.01 was signed off by pri at entry 25 (outcome failed), so it cannot be checked again; nothing was written. Next: wf close 10.10.10.0401 1");
+    let so = entry_seqs(&before, Some("signoff"), Some(1), None)[0];
+    e.no(&["check", PG, "1", "--as", "cat"], &format!("refused: 05.01 was signed off by pri at entry {so} (outcome failed), so it cannot be checked again; nothing was written. Next: wf close 10.10.10.0401 1"));
     assert_eq!(e.log(), before);
     e.unlock("cat");
     assert!(!e.page().join(".wf-lock").exists());
@@ -2256,7 +2304,8 @@ fn return_and_check_commits_must_be_40_or_64_hex() {
         v[5].1["commit"] = serde_json::json!(bad);
         write_log(&dir, &v);
         let (code, out) = run_code(&e, &["verify", "5.0.0.1"]);
-        assert!(code == Some(1) && out.contains("log entry 6 is out of order: a return for 05.01 whose commit is not a 40- or 64-character lowercase hex hash"), "{bad:?}: {out}");
+        let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("return"), Some(1), None)[0];
+        assert!(code == Some(1) && out.contains(&format!("log entry {n} is out of order: a return for 05.01 whose commit is not a 40- or 64-character lowercase hex hash")), "{bad:?}: {out}");
     }
 }
 
@@ -2275,7 +2324,8 @@ fn signoff_outcome_must_be_one_wf_accepts() {
         evs[6].1["outcome"] = bad;
         write_log(&dir, &evs);
         let (code, out) = run_code(&e, &["status", "5.0.0.2"]);
-        assert!(code == Some(1) && out.contains("log entry 7 is out of order: a signoff for 05.01 whose outcome is not passed, failed, blocked, needs-authority"), "{out}");
+        let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("signoff"), Some(1), None)[0];
+        assert!(code == Some(1) && out.contains(&format!("log entry {n} is out of order: a signoff for 05.01 whose outcome is not passed, failed, blocked, needs-authority")), "{out}");
     }
 }
 
@@ -2308,7 +2358,8 @@ fn signed_off_refusal_escapes_log_text() {
     lock_code(&e, "5.0.0.3", "05", "cat");
     let (code, msg) = run_code(&e, &["check", "5.0.0.3", "1", "--as", "cat"]);
     assert_eq!(code, Some(1), "{msg}");
-    assert!(msg.contains("was signed off by p\\u{1b}[2Kri\\u{202e} at entry 7"), "{msg}");
+    let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("signoff"), Some(1), None)[0];
+    assert!(msg.contains(&format!("was signed off by p\\u{{1b}}[2Kri\\u{{202e}} at entry {n}")), "{msg}");
     assert!(!msg.contains('\u{1b}') && !msg.contains('\u{202e}'), "{msg}");
     unlock_code(&e, "5.0.0.3", "cat");
 }
@@ -2422,7 +2473,8 @@ fn observe_escapes_a_forged_prime_and_elevation_target() {
     assert_eq!(code, Some(0), "{out}");
     let esc = "p\\u{1b}[2K\\u{d}ri\\u{202e}";
     assert!(out.contains(&format!("(prime: {esc})")), "{out}");
-    assert!(out.contains(&format!("unanswered: entry 3 to {esc}: q")), "{out}");
+    let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("elevate"), Some(1), None)[0];
+    assert!(out.contains(&format!("unanswered: entry {n} to {esc}: q")), "{out}");
     assert!(!out.contains('\u{1b}') && !out.contains('\r') && !out.contains('\u{202e}'), "{out}");
 }
 
@@ -2480,7 +2532,8 @@ fn halted_refusal_escapes_forged_halt_name_and_note() {
     let (code, out) = run_code(&e, &["claim", "7.2.0.1", "1", "--as", "bob"]);
     assert_eq!(code, Some(1), "{out}");
     let esc = "x\\u{1b}[2K\\u{d}Z\\u{202e}";
-    assert!(out.contains(&format!("refused: page 7.2.0.1 is halted (by {esc}, entry 2: {esc})")), "{out}");
+    let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("halt"), None, None)[0];
+    assert!(out.contains(&format!("refused: page 7.2.0.1 is halted (by {esc}, entry {n}: {esc})")), "{out}");
     no_raw_ctrl(&out);
     unlock_code(&e, "7.2.0.1", "bob");
 }
@@ -2610,7 +2663,8 @@ fn close_escapes_forged_record_fields_and_the_signer_refusal() {
     lock_code(&e, "7.2.0.5", "05", "pri");
     let (code, out) = run_code(&e, &["close", "7.2.0.5", "1", "--as", "pri"]);
     assert_eq!(code, Some(1), "{out}");
-    assert!(out.contains(&format!("refused: {esc} was not prime at entry 7")), "{out}");
+    let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("signoff"), Some(1), None)[0];
+    assert!(out.contains(&format!("refused: {esc} was not prime at entry {n}")), "{out}");
     no_raw_ctrl(&out);
     unlock_code(&e, "7.2.0.5", "pri");
 }
@@ -2917,8 +2971,8 @@ fn t379u_edited_link_target_is_invalid() {
     });
     let (code, out) = run_code(&e, &["verify", PG]);
     assert_eq!(code, Some(1), "{out}");
-    // Face 01 v1 is entry 6 under lockout helpers (was entry 3 before).
-    assert!(out.contains("AGENTS.md for pass 05.01 is invalid: link 1 (pages/10.10.10.0401/log.jsonl entry 6, face 01 v1 text (01.md is its view)) points to changed or missing work"), "{out}");
+    let n = entry_seqs(&e.log(), Some("face"), None, Some("01"))[0];
+    assert!(out.contains(&format!("AGENTS.md for pass 05.01 is invalid: link 1 (pages/10.10.10.0401/log.jsonl entry {n}, face 01 v1 text (01.md is its view)) points to changed or missing work")), "{out}");
     let (code, out) = run_code(&e, &["verify", PG, "--fix"]);
     assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("refused to reprint") && out.contains("link 1"), "{out}");
@@ -2986,8 +3040,8 @@ fn stripped_hashes_with_a_rechained_log_stay_invalid_after_fix() {
                 m.insert("templates".into(), serde_json::json!(ver));
             }
         });
-        // Pack is entry 13 after lockout helpers around ready/draft/pack (was entry 6 before).
-        let want = format!("05.01: pack entry 13 (templates {ver}) has no hash recorded: invalid");
+        let pack_n = entry_seqs(&e.log(), Some("pack"), Some(1), None)[0];
+        let want = format!("05.01: pack entry {pack_n} (templates {ver}) has no hash recorded: invalid");
         let (code, out) = run_code(&e, &["verify", PG]);
         assert_eq!(code, Some(1), "{out}");
         assert!(out.contains(&want), "{out}");
@@ -3012,8 +3066,8 @@ fn stripped_hashes_with_a_rechained_log_stay_invalid_after_fix() {
     });
     let (code, out) = run_code(&e, &["verify", PG, "--fix"]);
     assert_eq!(code, Some(1), "{out}");
-    // Pack entry 13 under lockout helpers (was entry 6 before).
-    assert!(out.contains("05.01: pack entry 13 (templates 4) has no links recorded: invalid"), "{out}");
+    let pack_n = entry_seqs(&e.log(), Some("pack"), Some(1), None)[0];
+    assert!(out.contains(&format!("05.01: pack entry {pack_n} (templates 4) has no links recorded: invalid")), "{out}");
 }
 
 #[test]

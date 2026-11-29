@@ -190,6 +190,34 @@ impl Drop for Env {
     }
 }
 
+/// Seqs of log lines that match. `None` skips that filter.
+/// A missing `kind` matches `Some("")`. A pass that is not a u32 matches only when `pass` is `None`.
+pub fn entry_seqs(log: &str, kind: Option<&str>, pass: Option<u32>, face: Option<&str>) -> Vec<u64> {
+    let mut out = Vec::new();
+    for line in log.lines() {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else { continue };
+        if let Some(k) = kind {
+            if v.get("kind").and_then(|x| x.as_str()).unwrap_or("") != k {
+                continue;
+            }
+        }
+        if let Some(p) = pass {
+            if v.get("data").and_then(|d| d.get("pass")).and_then(|x| x.as_u64()) != Some(u64::from(p)) {
+                continue;
+            }
+        }
+        if let Some(f) = face {
+            if v.get("data").and_then(|d| d.get("face")).and_then(|x| x.as_str()).unwrap_or("") != f {
+                continue;
+            }
+        }
+        if let Some(seq) = v.get("seq").and_then(|x| x.as_u64()) {
+            out.push(seq);
+        }
+    }
+    out
+}
+
 /// Which face a live work event needs. `None` means the kind is not lockout-gated.
 fn lock_face_for(kind: &str, data: &serde_json::Value) -> Option<&'static str> {
     match kind {
