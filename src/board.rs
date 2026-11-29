@@ -484,8 +484,32 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
                 Ok(p) => {
                     let c = |tail: &str| p.passes.values().filter(|x| x.tail == tail).count();
                     let attn = attention(&p, &render::edited(&p), stall_hours, t).len();
-                    format!("  {}  {}  entries {}, last {} | draft {}, ready {}, working {}, waiting check {}, checked {}, closed {} | attention {}{}",
+                    // Highest pass whose tail is neither closed nor withdrawn (05.02: withdrawn is not current).
+                    let cur = p.passes.values().filter(|x| x.tail != "closed" && x.tail != "withdrawn").max_by_key(|x| x.nn);
+                    let (holder, step, next) = match cur {
+                        None => (
+                            "none".to_string(),
+                            "none".to_string(),
+                            if p.halt.is_some() {
+                                format!("halted. {}", how_to_resume(&p))
+                            } else {
+                                format!("Prime writes a 06 note, then wf draft {}", p.addr)
+                            },
+                        ),
+                        Some(x) => {
+                            let holder = e(x.claim.as_deref().unwrap_or("none"));
+                            let step = e(&x.tail);
+                            let next = if p.halt.is_some() {
+                                format!("halted. {}", how_to_resume(&p))
+                            } else {
+                                pass_next(&p, x)
+                            };
+                            (holder, step, next)
+                        }
+                    };
+                    format!("  {}  {}  entries {}, last {} | holder {} | step {} | next: {} | draft {}, ready {}, working {}, waiting check {}, checked {}, closed {} | attention {}{}",
                         e(&name), clip(&p.title, 30), p.events.len(), p.events.last().map(|ev| when(ev.time)).unwrap_or_else(|| UNKNOWN.into()),
+                        holder, step, e(&next),
                         c("draft"), c("pack"), c("open"), c("return"), c("review"), c("closed"), attn, if p.halt.is_some() { ", HALTED" } else { "" })
                 }
             }
