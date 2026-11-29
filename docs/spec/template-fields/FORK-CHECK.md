@@ -9,7 +9,7 @@ This check was made by the builder. It is not proof (axiom 9). Grok-Check, or an
 | # | Risk | Where | Why it would fork | Fix | State |
 |---|---|---|---|---|---|
 | R1 | **Sidecar field list** (TOML or JSON beside the template, hashed as the store) | TF first draft `6e834364` (TF §1 fork 1) | A second store of fields outside the page and its log | Fields are face 02 cards on the template page (SEQADDR-FIT.md §1) | fixed in TF; none in this folder |
-| R2 | **Homemade short id** (`job.why`) as identity | TF first draft (TF §1 fork 2) | An id scheme beside SeqAddr | Template id = address plus title (R31); field = `<address> 02 <card-key>` (IDENTITY.md §1) | fixed in TF; none here |
+| R2 | **Homemade short id** (`job.why`) as identity | TF first draft (TF §1 fork 2) | An id scheme beside SeqAddr | Template id = address plus title (R31); field = `<address>.02.<card-key>`, the seqAddr.md §8 card address (IDENTITY.md §1) | fixed in TF; none here |
 | R3 | **`wf show-template` opens a new object** | TF first draft (TF §1 fork 3) | A new object type | Showing = opening the page; any command is a view (PRESENT.md) | fixed in TF; none here |
 | R4 | **v1-v5 kit as the long-term version system** | TF first draft (TF §1 fork 4) | A second version store beside 05.CC | Files frozen; 05 line is the only store after migration (MIGRATION.md §4) | fixed in TF; none here |
 | R5 | **Dotted keys** `job.why`, `stamp.address`, `changed.files` used as field keys | TF §8-§9 (still in the corrected draft) | A key grammar that is not SeqAddr's card key (heading in title form, SEQ §5.3). Two key grammars would drift (axiom 2) | Card keys in SEQ form: `job-why`, `stamp-address`, `changed-files` (KINDS.md §1; WORKED-*.md) | **found in TF, fixed in this design** |
@@ -22,6 +22,7 @@ This check was made by the builder. It is not proof (axiom 9). Grok-Check, or an
 | R12 | **`0050-0099` as the templates home** | SEQ §6 hint | Would put job work on system-only pages (SEQ §10.1 rule 3) | Not chosen; Q13 | none: raised, not used |
 | R13 | **Printed PACK, PROMPT and RETURN-TEMPLATE as a source** | PRESENT.md | A second source of truth | They stay views (KD §3) | none found |
 | R14 | **`side: record`** as a new kind | QUESTIONS.md Q16 | Could split templates into two systems | It is a value on the same `side` line, on the same card, on the same page | none: one shape (axiom 2) |
+| R15 | **Space-separated field pointer**: the template address, the face number and the card key written with spaces between them | IDENTITY.md §1, SEQADDR-FIT.md §2 and R2 of this table, as written in 05.03 (found in the 05.03 check, catch 46) | A second pointer grammar beside SeqAddr's own card address (seqAddr.md §8 `face-part`). Two forms for one address would drift (axioms 2 and 8; t661u) | The dotted form `<address>.02.<card-key>`, citing seqAddr.md §8 (IDENTITY.md §1; SEQADDR-FIT.md §2; R2) | **found in my 05.03 design, fixed in 05.04** |
 
 ## Result
 

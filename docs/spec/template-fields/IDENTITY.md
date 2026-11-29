@@ -10,7 +10,7 @@ Matthew (t660u, TF:63): "We also need what kind of face a template can be, and w
 - Once an address is given a title, the pairing is fixed forever. Even a retired page keeps it (R31 item 1).
 - A title may be reused on another address. A retired page does not block its title (R34 item 3). So the **title alone is never the id**. The address is the anchor (SEQ §2.1).
 - A link to a template is a link to the page (address plus title). Following it gives the current page, not a frozen wording (R32 item 1; R30).
-- **Field identity:** `<template address> 02 <card-key>`. The card key is the heading in title form, unique on face 02 (SEQ §5.3). A field has no id of its own outside its page.
+- **Field identity:** `<template address>.02.<card-key>`, for example `90.50.10.NNNN.02.job-why`. This is SeqAddr's own card address, not a new form: `face-part = face [ "." counter ] [ "." tail ] [ "." card [ "." brand ] ]` (seqAddr.md §8). The card key is the heading in title form, unique on face 02 (SEQ §5.3). A field has no id of its own outside its page.
 
 ## 2. Allowed faces (what a template can be)
 
@@ -55,7 +55,7 @@ The exact layout is still F9 (F00:47). The rows are fields. The layout is not ch
 
 ## 5. Q9: where template pages live (proposed default, not seated)
 
-- **Default:** a **templates band** inside the stage map of the same book. It has a normal NN00 register, work on NN01-NN98 (in a new-template band, NN02-NN98, SPS §1.3), and NN99 continuation. **The hundreds digit is left open** until Matthew names it.
+- **Default:** a **templates band** inside the stage map of the same book. It has a normal NN00 register and NN99 continuation. **Where job pages sit inside a new band is open.** SPS §1.3 marks the earlier NN02-NN98 proposal DROPPED and says where job pages sit is "not closed in this doc" (STAGE-PAGE-SPACES.md lines 64 and 66). seqAddr.md §10.1 rule 4 says job pages sit on NN01-NN98. This design picks neither. **The hundreds digit is left open** until Matthew names it.
 - **Why:**
   - Templates must live in a band like any other page (t661u).
   - Only N0 (plan and docs), N4 (dev) and N7 (labs) are named. Everything else is TBD (SPS §2).

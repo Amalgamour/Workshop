@@ -39,7 +39,7 @@ Every piece below reuses an existing design. If a row has no existing design to 
 
 - **No schema store.** The field list is the face 02 cards of the template page, and those are printed from its log (KD §3). No TOML, JSON or other file is authority.
 - **No file format.** Cards use the SeqAddr card form (SEQ §5.3). wf v0 still stores faces as markdown views of `log.jsonl` (KD §3). That is today's page store, not a new one.
-- **No id scheme.** A template is named by address plus title. A field is named by its card key on that page. Together they read as `<address> 02 <card-key>`, the normal way to point at a card on a face (SEQ §5.3: "The same key on two faces is the same card").
+- **No id scheme.** A template is named by address plus title. A field is named by its card key on that page. Together they read as `<address>.02.<card-key>`, for example `90.50.10.NNNN.02.job-why`. That is SeqAddr's own card address, the `face-part` of the grammar (seqAddr.md §8), not a second pointer form. The card key is SeqAddr's too (SEQ §5.3: "The same key on two faces is the same card").
 - **No new version store.** Versions are the template page's 05 line (R24). The kit's `templates/vN/` folders stay until migration and then become views (MIGRATION.md).
 - **No new thousands meaning.** Q9 leaves the hundreds digit open and assigns no thousand (SPSN Note 4).
 
