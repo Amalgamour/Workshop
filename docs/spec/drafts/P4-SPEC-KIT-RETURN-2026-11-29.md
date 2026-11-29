@@ -6,25 +6,27 @@
 
 - Pack id: P4 Stage 2+ spec kit (drafts only)
 - Branch: `cloud/stage2-spec-kit-2026-11-29`
-- Start SHA (origin/prima/build): 
+- Start SHA (origin/prima/build): `24a8485b7dee15feb5b07c0fe7e5dfbd555a36bc`
 - Commits pushed:
-  -  — P4 draft: 00 registry field research (Follow-up B).
-  -  — P4 draft: NN00 register and NN01 master templates.
-  -  — P4 drafts: SeqAddr amendment, R9/05.00 exception, rulings to record.
-  -  — P4 return: Stage 2+ spec kit drafts.
-  -  — P4 return: record return commit SHA in header.
-  -  — P4 return: list every pushed commit SHA in the header.
-  -  — P4 return: include prior return commits in header list.
-  -  — P4 return: sync header commit list before push.
-  -  — P4 return: clean header commit list.
-  -  — P4 return: final header commit list for push.
-  -  — P4 return: name branch tip SHA in header.
-  -  — P4 return: repair header commit list and tip line.
-  -  — P4 return: set branch tip to repair commit.
-  -  — P4 return: refresh full commit list before final tip stamp.
-  -  — P4 return: stamp branch tip SHA.
-- Branch tip: 
-- Finished: 2026-11-29 1:45 PM EST
+  - `c29c148b812d2eef414fd0801c538fb05ea8682f` — P4 draft: 00 registry field research (Follow-up B).
+  - `93a9ec005d9694817867874aba41a2f4b217fee8` — P4 draft: NN00 register and NN01 master templates.
+  - `ea83538676dde51761b0bcac1a64617798829765` — P4 drafts: SeqAddr amendment, R9/05.00 exception, rulings to record.
+  - `f52e14892b0ad6ed213e49204d29576377d8d79b` — P4 return: Stage 2+ spec kit drafts.
+  - `98326969670359ffe2b512d61dcf96860c9fa23c` — P4 return: record return commit SHA in header.
+  - `389fb91f962343f487f89cdd4cd465ecb312f9dd` — P4 return: list every pushed commit SHA in the header.
+  - `a3209dd360e6241438b46ed020162ca2b6de36ac` — P4 return: include prior return commits in header list.
+  - `c3446bad0d4d7854d211b036c1d97d9a7089e338` — P4 return: sync header commit list before push.
+  - `2d08f92508576166c5c887e6202e845f2cd0f355` — P4 return: clean header commit list.
+  - `c53043fdb39767d215e33b2acf59712353d58499` — P4 return: final header commit list for push.
+  - `594da4bf50c9a142ade39476ae90fc18cc40d353` — P4 return: name branch tip SHA in header.
+  - `ea2c90a72b1917aebe59610d19fead85037d89a6` — P4 return: repair header commit list and tip line.
+  - `e21b56b2a78c49e835d60fa6bfbebbce51b010d4` — P4 return: set branch tip to repair commit.
+  - `3f399efe235d65c00b7bff996e0138ce951905e6` — P4 return: refresh full commit list before final tip stamp.
+  - `ca7d2cf586a7f932a7d48dad1c388138160521a9` — P4 return: stamp branch tip SHA.
+  - `850768655f0f8372ac564affc7c2b5741f38c6e8` — P4 return: finalize header SHAs for push.
+  - `4b216e527976b929881057a3be02fb3922c39e19` — P4 return: note actual branch tip in issues.
+- Branch tip: `4b216e527976b929881057a3be02fb3922c39e19`
+- Finished: 2026-11-29 1:48 PM EST
 - Model: Cursor-C (grok-4.5)
 
 Files on this branch:
@@ -250,7 +252,7 @@ None partly done or declined.
 
 ## 5. Issues found
 
-5. Branch tip after final header commit:  (one commit after the header's listed tip, if they differ).
+5. Branch tip after this header rewrite will advance by the fix commit; see `git rev-parse` on the branch.
 1. M5 recording conflict: `docs/plan/STAGE-PAGE-SPACES-FRAME.md` line 24 and `docs/spec/STAGE-PAGE-SPACES.md` line 19 say the 05 board is `05.00`; `docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md` line 51 still says M5 "Not resolved".
 2. No DIRECTOR-WORDS file on `prima/build` holds a verbatim Matthew quote for M5 option D or for M1 "Yes".
 3. Follow-up C / Q2 job-range clash still open until Matthew answers NN02-NN98 (`seqAddr.md` line 328 vs Q2).
