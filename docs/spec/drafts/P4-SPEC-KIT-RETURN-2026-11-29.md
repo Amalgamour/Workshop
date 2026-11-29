@@ -19,7 +19,8 @@
   - `2d08f92508576166c5c887e6202e845f2cd0f355` — P4 return: clean header commit list.
   - `c53043fdb39767d215e33b2acf59712353d58499` — P4 return: final header commit list for push.
   - `594da4bf50c9a142ade39476ae90fc18cc40d353` — P4 return: name branch tip SHA in header.
-- Branch tip before header-fix commit: `594da4bf50c9a142ade39476ae90fc18cc40d353`
+  - `ea2c90a72b1917aebe59610d19fead85037d89a6` — P4 return: repair header commit list and tip line.
+- Branch tip: `ea2c90a72b1917aebe59610d19fead85037d89a6`
 - Finished: 2026-11-29 1:45 PM EST
 - Model: Cursor-C (grok-4.5)
 
