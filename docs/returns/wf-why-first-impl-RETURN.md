@@ -7,8 +7,8 @@ Branch: grok3/wf-why-first-impl-2026-11-29
 Start SHA: b382c7c5debf274502d1d1f9371815f37915eb96
 Commits pushed:
 - 04043bf6db5d523b03ba8630e415d286df86e110 (src, templates/v5, tests)
-- the return commit is recorded by the one header stamp after this file
-Finished: 2026-11-29 2:36 PM EST
+- 8faf3ae3d6bbaeac11a4c02ea1fc9ea36c22e2f8 (return, draft, hook)
+Finished: 2026-11-29 2:40 PM EST
 
 SETUP:
 Local folder: C:\Users\misg\workshop\grok3
