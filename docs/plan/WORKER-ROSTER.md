@@ -1,12 +1,34 @@
 # Worker roster
 
-Who works where, and who they report to.
+Who works where, who they report to, and which lane they are on.
 Source: Matthew, t626u (Nov 28, 2026): "My pc has grok1/ grok2/ grok3/ grokcheck/".
 Prompts name a worker as `Builder: <name> (Matthew's PC, <folder>)`.
+t645u (Nov 29, 2026): Grok-1 and Grok-2 stay linked to Codex. Prima's next packs use Grok-3, Grok-4 and Grok-5.
+t646u (Nov 29, 2026): each of those three creates `~/workshop/grokN` and pushes its own `grokN/...` branch space.
 
-## Matthew's PC (WHITE01)
+This file was extended on Sun Nov 29, 2026, about 2:01 PM EST, for work page `docs/plan/WORK-PAGE-2026-11-29b.md`.
 
-| Name | Folder | Role | Reports to |
+## Active registry
+
+| builder | model/where it runs | status | in charge | local folder | branch space | current pack | return path | last updated (EST) |
+|---|---|---|---|---|---|---|---|---|
+| Grok-1 | Grok builder, Matthew's PC | linked to Codex; last lab returned | Codex | D:\Git\grok1 | `codex/0701-lab-0408/grok-1` (repo shows this; otherwise set by Codex) | 0701 lab trial for 0408 (evidence in, not yet filed in wf) | branch `codex/0701-lab-0408/grok-1` (lab file `tests/lab_0408.rs`); lead return on `codex/0701-lab-0408/lead` | Sat Nov 28, 2026, 1:20 PM EST (tip `42304af3`) |
+| Grok-2 | Grok builder, Matthew's PC | linked to Codex; last lab was a stale manual return | Codex | D:\Git\grok2 | `codex/0701-lab-0408/grok-2` (repo shows this; otherwise set by Codex) | 0701 lab trial for 0408 (manual return only; stale) | branch `codex/0701-lab-0408/grok-2` | Sat Nov 28, 2026, 1:13 PM EST (tip `6c8de695`) |
+| Grok-3 | Grok builder, in Matthew's shell | active from 2026-11-29 | Prima | `~/workshop/grok3` (t646u setup). Earlier roster also lists `D:\Git\grok3` (t626u). | `grok3/...` | why-first + decline outlet in wf (candidate) | `docs/returns/wf-why-first-impl-RETURN.md` on `grok3/wf-why-first-impl-2026-11-29` | Sun Nov 29, 2026, 2:01 PM EST |
+| Grok-4 | Grok builder, in Matthew's shell | active from 2026-11-29 | Prima | `~/workshop/grok4` (t646u setup). Older packs also named `D:\Git\grok4`; t626u did not list that folder. | `grok4/...` | pack-only delegate role (candidate) | `docs/returns/wf-pack-only-role-RETURN.md` on `grok4/wf-pack-only-role-2026-11-29` | Sun Nov 29, 2026, 2:01 PM EST |
+| Grok-5 | Grok builder, in Matthew's shell | active from 2026-11-29 | Prima | `~/workshop/grok5` (t646u setup). Older packs also named `D:\Git\grok5`; t626u did not list that folder. | `grok5/...` | Stage 1 follow-through after P1 (candidate) | `docs/returns/withdrawn-status-and-lab-why-RETURN.md` on `grok5/withdrawn-status-and-lab-why-2026-11-29` | Sun Nov 29, 2026, 2:01 PM EST |
+| Grok-Check | checker (`wf check --as Grok-Check`), Matthew's PC | active | the lead of the page it checks | D:\Git\grokcheck | set per page by the lead | none named on this work page | set per page | Nov 28, 2026 (t626u) |
+| Codex | sub-lead, Matthew's PC | active | Prima | D:\Git\codex | `codex/...` | 0701 lab lead (returned to Prima; not filed in wf) | `codex/0701-lab-0408/lead` | Sun Nov 29, 2026, 12:31 PM EST (tip `ed6d685c`) |
+| Claude | fenced lab lanes, Matthew's PC | active (no close or signoff) | Prima | D:\Git\claude | Claude's lab lanes only | none on this work page | lab reports under `labs/` / `reports/` on `returns` | Nov 28, 2026 |
+| Cursor-C P1 | Cursor cloud, grok-4.5 | returned | Prima | Cursor VM (no local folder) | `cloud/wf-withdraw-why-2026-11-29` | P1 wf withdraw-with-why | `reports/cloud/2026-11-29/P1-WF-WITHDRAW-WHY-RETURN.md` | Sun Nov 29, 2026, 1:54 PM EST (tip `b382c7c5`) |
+| Cursor-C P2 | Cursor cloud, grok-4.5 | not yet on origin (still running, or not yet pushed) | Prima | Cursor VM (no local folder) | `cloud/0423-0504-candidate-2026-11-29` | P2 0423.05.04 tests | `reports/cloud/2026-11-29/P2-0423-0504-RETURN.md` (when pushed) | Sun Nov 29, 2026, 1:56 PM EST (`git ls-remote` had no head) |
+| Cursor-C P3 | Cursor cloud, grok-4.5 | returned | Prima | Cursor VM (no local folder) | `cloud/0424-book-board-candidate-2026-11-29` | P3 0424 book board | `reports/cloud/2026-11-29/P3-0424-BOOK-BOARD-RETURN.md` | Sun Nov 29, 2026, 1:53 PM EST (tip `57592276`) |
+
+P4 and P5 (Cursor-C grok-4.5) already returned and were copied onto `prima/build` as drafts. They are not current writers.
+
+## Matthew's PC (WHITE01), standing names
+
+| Name | Folder (t626u) | Role | Reports to |
 |---|---|---|---|
 | Grok-1 | D:\Git\grok1 | builder | Codex (sub-lead), from Nov 28, 2026 |
 | Grok-2 | D:\Git\grok2 | builder | Codex (sub-lead), from Nov 28, 2026 |
@@ -15,16 +37,20 @@ Prompts name a worker as `Builder: <name> (Matthew's PC, <folder>)`.
 | Codex | D:\Git\codex | sub-lead | Prima |
 | Claude | D:\Git\claude | fenced lab lanes (no close or signoff) | Prima |
 
-Older packs also name Grok-4 (D:\Git\grok4) and Grok-5 (D:\Git\grok5). Those folders are not on Matthew's t626u list. Do not assign them until he confirms.
+t645u assigns Grok-4 and Grok-5 to Prima for the 2026-11-29b packs. Their shell folders for those packs are `~/workshop/grok4` and `~/workshop/grok5` (t646u).
 
 ## Cloud
 
 | Name | Where | Role | Reports to |
 |---|---|---|---|
-| Cursor cloud Grok 4.5 | Cursor VM, one branch per job | cheap drafts, audits, docs | Prima |
+| Cursor cloud Grok 4.5 | Cursor VM, one branch per job | cheap drafts, audits, docs; now a fallback (t644u) | Prima |
+
+t644u: builder work goes to Matthew as ready prompts for Grok builder in his shell. That is far cheaper than Cursor cloud agents.
 
 ## Rules
 
-- One worker per page. Every worker has a free lane.
+- One worker per page. Every worker has a free lane (its own branch and its own files, with no overlap).
 - A checker never checks its own build.
 - Each worker works on its own branch and returns to its lead (t622u, t625u).
+- Grok-1 and Grok-2 are Codex's builders (t645u). Do not hand them Prima packs while that link holds.
+- Stage files by path only. Never push to `main` or `prima/build` from a builder lane. Never force push.

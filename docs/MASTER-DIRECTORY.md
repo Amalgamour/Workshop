@@ -20,7 +20,9 @@ Most-used files for day-to-day work. All links are on `prima/build` unless noted
 
 | What | Link |
 | --- | --- |
-| Latest work page (Sun Nov 29 packs) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29.md |
+| Latest work page (Sun Nov 29b, Grok-3/4/5 packs) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29b.md |
+| Prior work page (Sun Nov 29, P1-P5) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29.md |
+| Worker roster (active lanes) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORKER-ROSTER.md |
 | Week startup page (Nov 26) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-26-WEEK.md |
 | Nov 30 lab page | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-30.md |
 | Stage 1 status | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/STAGE1-STATUS-AND-SUBLEAD-2026-11-28.md |
@@ -243,12 +245,13 @@ No `labs/` or `reports/` on `workflow`.
 | Where do wf page logs live? | Branch `returns`, path `.workshop/logs/<page>/log.jsonl`. Packs also keep a copy at `pages/<page>/log.jsonl` on `packs`. |
 | Where do worker reports go? | Branch `returns`, under `reports/` (page folders, `lab/`, `lead/`, `mvp/`). |
 | Where do research drafts go? | Branches `research/*`, under `labs/research/…`. |
-| Where is the current day's work page? | `prima/build` → `docs/plan/WORK-PAGE-2026-11-29.md`. |
+| Where is the current day's work page? | `prima/build` → `docs/plan/WORK-PAGE-2026-11-29b.md`. Prior packs: `docs/plan/WORK-PAGE-2026-11-29.md`. |
+| Where is the builder roster? | `prima/build` → `docs/plan/WORKER-ROSTER.md`. |
 | Where is the Nov 30 lab page? | `prima/build` → `docs/plan/WORK-PAGE-2026-11-30.md`. |
 | Where are lab queues and prompts? | `prima/build` → `docs/plan/queues/`. |
 | Where is the catch log? | `prima/build` → `docs/quality/CATCH-LOG.md`. |
 | Where are kernel / axiom docs? | `prima/build` → `kernel/` and `docs/spec/Axioms.md`. |
-| Where is the live wf tool code? | Branch `returns` (`src/`, `tests/`). Older line: `workflow`. Accepted 0423.05.03 helpers: `pass/90.50.10.0423.05.03`. |
+| Where is the live wf tool code? | Branch `returns` (`src/`, `tests/`). Older line: `workflow`. Accepted 0423.05.03 helpers: `pass/90.50.10.0423.05.03`. P1 withdraw-with-why candidate (not yet promoted): `cloud/wf-withdraw-why-2026-11-29` at `b382c7c5`. |
 | Where are published packs? | Branch `packs` → `pages/`. |
 | Where is the 0701 lab_0408 tree? | Branches `codex/0701-lab-0408/*`. |
 | Where do weekly metrics live? | In a Google Sheet outside GitHub (no link here). A short usage note is also in `docs/usage/` on `prima/build`. |
