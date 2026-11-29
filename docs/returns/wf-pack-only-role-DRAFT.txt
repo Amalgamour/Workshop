@@ -1,7 +1,0 @@
-outcome: A sub-lead can pack one page without being made Prime. The Prime stays Prime. The delegate may pack, and may not close or sign off.
-repo: https://github.com/Amalgamour/Workshop
-start: 4884d832bfd402eda9176d9728237512a99f5b50 Prima confirms this start at draft. Candidate commit on grok4/wf-pack-only-role-2026-11-29. It adds the pack-delegate role. It is not the live start until Prima confirms it.
-may touch: src/pack_delegate.rs, src/lib.rs, src/page.rs, src/cmd.rs, tests/page_pack_delegate.rs, docs/returns/wf-pack-only-role-RETURN.md, docs/returns/wf-pack-only-role-CMD-HOOK.md, docs/returns/wf-pack-only-role-DRAFT.txt
-checks: cargo test --lib; cargo test --test page_pack_delegate; cargo test --test page_0408
-stop if: a file outside may touch must change; the delegate would be made Prime; the delegate would close or sign off; src/cmd.rs would change beyond the one-line pack() hook; a P1 withdraw test would be weakened, skipped, or deleted
-w01: Seat the pack() hook. In src/cmd.rs replace only line 365, must_be(p, who, "prime")?;, with crate::pack_delegate::must_may_pack(p, who)?; as written in docs/returns/wf-pack-only-role-CMD-HOOK.md.

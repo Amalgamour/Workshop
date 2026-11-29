@@ -14,7 +14,7 @@ pub fn may_pack(p: &Page, who: &str) -> bool {
 }
 
 /// The check `pack()` should use. `src/cmd.rs` still calls `must_be(..., "prime")`
-/// until the hook in `docs/returns/wf-pack-only-role-CMD-HOOK.md` is seated.
+/// until a later pass seats the hook written in the 90.50.10.0423.05.04 return.
 pub fn must_may_pack(p: &Page, who: &str) -> Res<()> {
     if may_pack(p, who) {
         return Ok(());
