@@ -7,10 +7,10 @@ Branch: grok5/withdrawn-status-and-lab-why-2026-11-29
 Start SHA: b382c7c5debf274502d1d1f9371815f37915eb96
 Commits pushed:
 - b769cd92d621f6b61c9c984320f2fea6804425f7 status and tests
-- RETURN_SHA_STAMP draft and this return
-Tip: the one stamp commit after RETURN_SHA_STAMP. That stamp lists this SHA. There is no third stamp.
+- 131ad412720ca02aeea10d630b450bd0cb6d380c draft and this return
+Tip: the stamp commit whose parent is 131ad412720ca02aeea10d630b450bd0cb6d380c. That stamp is the branch tip. Its own hash is not written again. No third stamp.
 
-Finished: 2026-11-29 2:21 PM EST
+Finished: 2026-11-29 2:23 PM EST
 
 SETUP:
 - Local folder: C:\Users\misg\workshop\grok5
