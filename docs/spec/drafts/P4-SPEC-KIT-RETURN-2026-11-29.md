@@ -8,9 +8,11 @@
 - Branch: `cloud/stage2-spec-kit-2026-11-29`
 - Start SHA (origin/prima/build): `24a8485b7dee15feb5b07c0fe7e5dfbd555a36bc`
 - Commits pushed:
-  - `c29c148b812d2eef414fd0801c538fb05ea8682f` — 00 registry research
-  - `93a9ec005d9694817867874aba41a2f4b217fee8` — NN00 / NN01 templates
-  - `ea83538676dde51761b0bcac1a64617798829765` — SeqAddr amendment, R9 exception, rulings draft
+  - `c29c148b812d2eef414fd0801c538fb05ea8682f` — P4 draft: 00 registry field research (Follow-up B).
+  - `93a9ec005d9694817867874aba41a2f4b217fee8` — P4 draft: NN00 register and NN01 master templates.
+  - `ea83538676dde51761b0bcac1a64617798829765` — P4 drafts: SeqAddr amendment, R9/05.00 exception, rulings to record.
+  - `f52e14892b0ad6ed213e49204d29576377d8d79b` — P4 return: Stage 2+ spec kit drafts.
+  - `98326969670359ffe2b512d61dcf96860c9fa23c` — P4 return: record return commit SHA in header.
   - f52e14892b0ad6ed213e49204d29576377d8d79b — this return (filled after commit)
 - Finished: 2026-11-29 ~1:40 PM EST
 - Model: Cursor-C (grok-4.5)
