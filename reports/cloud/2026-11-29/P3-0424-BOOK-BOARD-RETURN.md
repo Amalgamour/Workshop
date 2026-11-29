@@ -12,6 +12,7 @@
   - `0b3680972ec99c8b17d3d02484233315e7399306` — 0424: record return commit SHA in header
   - `9465ac4c8873dfad97560960e6bce745f9838045` — 0424: list header-fill SHA in the return
   - `18672ee41d632ea700b429b325a0abcf51b46375` — 0424: name tip commit in return header list
+  - `6b12f57329690d806fc211ffb1fa0266390b3571` — 0424: sync commit list through prior tip
 - finished: 2026-11-29 13:53:22 EST
 - files on this branch:
   - https://github.com/Amalgamour/Workshop/blob/cloud/0424-book-board-candidate-2026-11-29/src/board.rs
