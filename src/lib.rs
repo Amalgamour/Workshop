@@ -8,6 +8,7 @@ mod chars;
 mod cmd;
 mod git;
 pub mod log;
+pub mod pack_delegate;
 pub mod page;
 pub mod render;
 mod status;
@@ -22,10 +23,11 @@ const HELP: &str = "wf - Workshop workflow tool (see README.md)
 Every command that writes needs --as <name> (or set WF_AS).
   init-page <page> --title T --person P --prime L --grant \"src/,tests/x.rs\" --grant-ref t300u [--system --system-ref tNNNu]
   set-prime <page> <name> --ref tNNNu         person or current prime
+  set-pack-delegate <page> <name> --ref tNNNu [--revoke]   person or prime; a pack-delegate may pack, and may not close or sign off
   grant <page> --paths \"a,b\" --ref t301u [--answers <entry>]   person
   face-write <page> <01|02|04|06|08> --text T | --file F [--section goals|decisions|responses]
   draft <page> --file pack.txt [--pass NN] [--overlap-ok NN --why T]  prime; pins 04, 06, last closed 05
-  pack <page> <NN> [--overlap-ok NN --why T]    prime; checks, then prints the prompt box
+  pack <page> <NN> [--overlap-ok NN --why T]    prime or a pack-delegate; the delegate may not close or sign off; checks, then prints the prompt box
   claim <page> <NN>                             builder; first claim wins
   withdraw <page> <NN> --why T                  prime; a packed pass with no claim; tail becomes withdrawn
   return <page> <NN> --branch B --commit SHA --file PATH   the claim holder's ping
@@ -43,7 +45,7 @@ Every command that writes needs --as <name> (or set WF_AS).
   observe <page> [--stall-hours 24] [--record T]   observer signals; --record files a finding
   verify <page> [--fix]                         check the log chain and every view file
   pack ... --branch returns                     use the one shared returns branch (t401u)
-  publish-pack <page> [<NN>]                    prime: commit pages/<page> by path, push to packs (never forced)
+  publish-pack <page> [<NN>]                    prime: commit pages/<page> by path, push to packs (never forced); a pack-delegate may not
   return ... --push                             builder: merge the commit into the branch, record, push it
   intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
   board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
@@ -214,6 +216,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         ));
     }
     if c == "publish-pack" {
+        pack_delegate::refuse_if_delegate(&p, &who, c)?;
         return cmd::publish_pack(&root, addr, &a);
     }
     if c == "check" {
@@ -237,8 +240,12 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         return render::write_after_append(&p);
     }
     need_who(&who)?;
+    if matches!(c, "signoff" | "close" | "set-prime" | "withdraw" | "grant") {
+        pack_delegate::refuse_if_delegate(&p, &who, c)?;
+    }
     match c {
         "set-prime" => cmd::set_prime(&mut p, &a, &who),
+        "set-pack-delegate" => pack_delegate::set_pack_delegate(&mut p, &a, &who),
         "grant" => cmd::grant(&mut p, &a, &who),
         "face-write" => cmd::face_write(&mut p, &a, &who),
         "draft" => cmd::draft(&mut p, &a, &who),
@@ -329,5 +336,20 @@ mod lock_tests {
         assert!(start.elapsed() >= Duration::from_millis(60));
         assert!(err.contains("another wf command is writing"));
         let _ = fs::remove_dir_all(&d);
+    }
+}
+
+#[cfg(test)]
+mod pack_delegate_help_tests {
+    use super::*;
+
+    #[test]
+    fn help_says_a_pack_delegate_may_pack_and_may_not_close() {
+        assert!(HELP.contains("set-pack-delegate <page> <name> --ref tNNNu [--revoke]"));
+        assert!(HELP.contains("a pack-delegate may pack, and may not close or sign off"));
+        assert!(HELP.contains("prime or a pack-delegate; the delegate may not close or sign off"));
+        assert!(HELP.contains("pack <page> <NN> [--overlap-ok NN --why T]"));
+        let a = Args::parse(&[]);
+        assert!(writes("set-pack-delegate", &a));
     }
 }

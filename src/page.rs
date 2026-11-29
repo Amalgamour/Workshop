@@ -64,6 +64,8 @@ pub struct Page {
     pub title: String,
     pub person: String,
     pub prime: String,
+    /// Live pack-delegate. None when none was granted, or the last entry revoked it.
+    pub pack_delegate: Option<String>,
     /// (name, from seq, to seq)
     pub primes: Vec<(String, u64, u64)>,
     pub grant: Vec<String>,
@@ -196,8 +198,8 @@ pub fn face01_drift(p: &Page, pack: &Value) -> Option<String> {
 
 /// Entry kinds that only make sense for a pass that was drafted first.
 /// Every entry kind wf writes. Anything else in a log is refused.
-const KINDS: [&str; 20] = ["init", "prime", "grant", "face", "draft", "pack", "claim", "withdraw", "return-refused", "return",
-    "check", "signoff", "close", "elevate", "answer", "finding", "halt", "resume", "lockout", "release"];
+const KINDS: [&str; 21] = ["init", "prime", "grant", "face", "draft", "pack", "claim", "withdraw", "return-refused", "return",
+    "check", "signoff", "close", "elevate", "answer", "finding", "halt", "resume", "lockout", "release", "pack-delegate"];
 
 /// Kinds that belong to one pass (data.pass, 01-98).
 const PASS_KINDS: [&str; 10] = ["draft", "pack", "claim", "withdraw", "return-refused", "return", "check", "signoff", "close", "elevate"];
@@ -415,6 +417,9 @@ impl Page {
         if let Some(why) = self.lock_order(kind, actor, role, d, replay) {
             return Err(why);
         }
+        if kind == "pack-delegate" {
+            return crate::pack_delegate::check_entry(self, actor, d);
+        }
         if !PASS_KINDS.contains(&kind) {
             return Ok(());
         }
@@ -503,6 +508,7 @@ impl Page {
                 }
                 self.grant_refs.push(s(d, "ref"));
             }
+            "pack-delegate" => crate::pack_delegate::fold(self, d),
             "face" => {
                 let f = self.faces.entry(s(d, "face")).or_default();
                 f.version += 1;
