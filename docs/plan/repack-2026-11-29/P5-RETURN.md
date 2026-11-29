@@ -6,10 +6,10 @@
 - Branch: `cloud/stage1-repack-kit-2026-11-29`
 - Start SHA (origin/prima/build at switch): `24a8485b7dee15feb5b07c0fe7e5dfbd555a36bc`
 - Commits pushed on this branch (oldest first):
-  - `19bf8eaad96759c38b4274047872b0b5477749a2` — kit files
-  - `03c2f102138317867fa58396f66e6e53e457cbde` — return body
-  - `54997ee573c2aa0199f2f8e249b162c3f79b8dd3` — first header SHA fill
-  - tip after push: see `git log --oneline origin/prima/build..cloud/stage1-repack-kit-2026-11-29`
+  -  — P5 Stage 1 repack kit: withdraw whys, drafts, pin, commands, board, readiness, master directory
+  -  — P5 return: Stage 1 repack kit handback
+  -  — P5 return: record return commit SHA in header
+  -  — P5 return: list all kit and return commits in header
 - Finished: 2026-11-29 about 1:40 PM EST
 - Files on this branch:
 
