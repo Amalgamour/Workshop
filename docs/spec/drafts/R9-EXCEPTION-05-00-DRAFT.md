@@ -132,7 +132,7 @@ A later granted pass must add or flip tests like:
 | T2 | `Address::parse("….06.00")` | `crates/seqaddr-core/tests/grammar.rs` lines 285-286 (today R9) | Still R9 |
 | T3 | `Address::parse("….05.99")` | same grammar test | Still R9 |
 | T4 | `Address::parse("….05.01")` and `….05.98` | grammar.rs line 287 | Still Ok |
-| T5 | put/tail at `….05.00` as if it were a pass body | `tests/tails.rs` lines 215, 247 (today R9) | Board semantics only — **UNKNOWN** exact API; must not create a pass slot |
+| T5 | put/tail at `….05.00` as if it were a pass body | `crates/seqaddr-core/tests/tails.rs` lines 215, 247 (today R9) | Board semantics only — **UNKNOWN** exact API; must not create a pass slot |
 | T6 | wf `pass_number_ok(0)` / draft pass 0 | `src/cmd.rs` 128-131 | Still refused |
 | T7 | Resolve plain `….05` still returns seat after t511, not only board | resolve path today at `resolve.rs` 182-188 | Seat and board must not collide — **UNKNOWN** design; test must lock the chosen read |
 | T8 | Round-trip: print of counter 0 for face 05 reads back as `05.00` | related risk in FIRE-SALE PROTOTYPES H8 | Parse accepts the printed form |

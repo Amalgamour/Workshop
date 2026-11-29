@@ -31,7 +31,7 @@ What the repo already says about face 00 and registries.
 | `docs/spec/face00.md` | §0, lines 14-24 | Face 00 holds stamp, type, and registry. |
 | `docs/spec/face00.md` | §1, lines 57-66 | Stamp fields: address, title, type, state, why-draft, axioms, lineage. |
 | `docs/spec/face00.md` | §3.1, lines 166-171 | Common registry fields include `faces` and `why-NN`. |
-| `docs/spec/face00.md` | §3.2, lines 190-204 | Per-type fields. Band type: `role`, `default-type`, `lead`, `contents` (compute), `continues` (compute). |
+| `docs/spec/face00.md` | §3.2, lines 190-207 | Per-type fields. Band type: `role`, `default-type`, `lead`, `contents` (compute), `continues` (compute). |
 | `docs/spec/face00.md` | §3.3, lines 232-240 | Page 0000 fields: `level`, `parent`, `continues`. |
 | `docs/spec/examples/face00/10.11.40.0400.dev.seq` | lines 1-30 | Worked band example: type `band`, role `dev`, default-type `workflow`, lead `3MP`. |
 | `docs/spec/examples/face00/10.11.40.0000.seq` | lines 1-20 | Book door example: face 00 only; `kind := book door`. |

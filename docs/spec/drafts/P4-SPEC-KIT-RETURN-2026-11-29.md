@@ -7,29 +7,15 @@
 - Pack id: P4 Stage 2+ spec kit (drafts only)
 - Branch: `cloud/stage2-spec-kit-2026-11-29`
 - Start SHA (origin/prima/build): `24a8485b7dee15feb5b07c0fe7e5dfbd555a36bc`
-- Commits pushed:
-  - `c29c148b812d2eef414fd0801c538fb05ea8682f` — P4 draft: 00 registry field research (Follow-up B).
-  - `93a9ec005d9694817867874aba41a2f4b217fee8` — P4 draft: NN00 register and NN01 master templates.
-  - `ea83538676dde51761b0bcac1a64617798829765` — P4 drafts: SeqAddr amendment, R9/05.00 exception, rulings to record.
-  - `f52e14892b0ad6ed213e49204d29576377d8d79b` — P4 return: Stage 2+ spec kit drafts.
-  - `98326969670359ffe2b512d61dcf96860c9fa23c` — P4 return: record return commit SHA in header.
-  - `389fb91f962343f487f89cdd4cd465ecb312f9dd` — P4 return: list every pushed commit SHA in the header.
-  - `a3209dd360e6241438b46ed020162ca2b6de36ac` — P4 return: include prior return commits in header list.
-  - `c3446bad0d4d7854d211b036c1d97d9a7089e338` — P4 return: sync header commit list before push.
-  - `2d08f92508576166c5c887e6202e845f2cd0f355` — P4 return: clean header commit list.
-  - `c53043fdb39767d215e33b2acf59712353d58499` — P4 return: final header commit list for push.
-  - `594da4bf50c9a142ade39476ae90fc18cc40d353` — P4 return: name branch tip SHA in header.
-  - `ea2c90a72b1917aebe59610d19fead85037d89a6` — P4 return: repair header commit list and tip line.
-  - `e21b56b2a78c49e835d60fa6bfbebbce51b010d4` — P4 return: set branch tip to repair commit.
-  - `3f399efe235d65c00b7bff996e0138ce951905e6` — P4 return: refresh full commit list before final tip stamp.
-  - `ca7d2cf586a7f932a7d48dad1c388138160521a9` — P4 return: stamp branch tip SHA.
-  - `850768655f0f8372ac564affc7c2b5741f38c6e8` — P4 return: finalize header SHAs for push.
-  - `4b216e527976b929881057a3be02fb3922c39e19` — P4 return: note actual branch tip in issues.
-  - `fb65cefb064bda4064a2aefe99fa9cfc0ea50fbb` — P4 return: restore commit SHAs in header.
-  - `56cb3aaf7b6995c3ee92164df098979e2c8c1962` — P4 return: include restore commit in header list.
-- Branch tip: `56cb3aaf7b6995c3ee92164df098979e2c8c1962`
-- Finished: 2026-11-29 1:48 PM EST
+- Commits pushed (by range; do not tip-chase in this file):
+  - Content drafts: `c29c148b`..`ea835386` (research, NN00/NN01 templates, SeqAddr amendment, R9 exception, rulings)
+  - First return: `f52e1489`
+  - Return header sync noise: `98326969`..`3643bf69` (tip at independent check)
+  - After check: one fix commit on this branch (see `git log -1 --oneline`)
+- Branch tip: use `git rev-parse origin/cloud/stage2-spec-kit-2026-11-29` (not copied here)
+- Finished: 2026-11-29 1:48 PM EST; check fixes ~2:00 PM EST
 - Model: Cursor-C (grok-4.5)
+- Check: `docs/spec/drafts/P4-CHECK-2026-11-29.md` on `cloud/check-p4-2026-11-29` (`48012345`)
 
 Files on this branch:
 
@@ -304,5 +290,33 @@ None partly done or declined.
 ## 9. Checker line
 
 Checker: compare each task's Why against the pack's own reason in section 6 of docs/plan/WORK-PAGE-2026-11-29.md. Mark match, partial or miss, with one line on what differs.
+
+---
+
+## 10. Fixes after check
+
+Independent check: **PASS WITH FIXES**.
+Cite: `docs/spec/drafts/P4-CHECK-2026-11-29.md` on `cloud/check-p4-2026-11-29` (commit `48012345`).
+Checked tip: `3643bf69`.
+
+### Findings and changes
+
+| # | Finding | Change in this commit |
+| --- | --- | --- |
+| 1 | Return header tip/list lagged the branch | Header now names commits by **range** (`c29c148b`..`ea835386`, `f52e1489`, `98326969`..`3643bf69`). Tip is not copied into the file. |
+| 2 | T5 cited `tests/tails.rs` | Path fixed to `crates/seqaddr-core/tests/tails.rs` lines 215, 247 (`R9-EXCEPTION-05-00-DRAFT.md`). |
+| 3 | Inventory cited `face00.md` 190-204 for band lead/contents/continues | Cite widened to lines **190-207** (`00-REGISTRY-FIELDS-2026-11-29.md`). |
+
+Earlier return sections are left as written (lineage).
+
+### Five partial whys — what I would say differently
+
+Checker marked tasks 3, 5, 9, 10, 12 as **partial** vs pack §6. The task text above stays. If rewritten before the task:
+
+1. **Task 3:** I would lead with axiom **7** and **8** (use what is written; connect to it), not 6/2 first.
+2. **Task 5:** I would say Note 2 field types and properties (axioms **4** and **8**), not only frame/fractal/leads.
+3. **Task 9:** I would name axiom **7** and the 0418 block: M5 needs the exception written before that pass can move.
+4. **Task 10:** I would lead with axiom **1**: rulings must be written where they govern (DIRECTOR-RULINGS), then lineage.
+5. **Task 12:** I would cite t635u and axioms **4** and **6**: always return, with why and lineage, not only the checker surface.
 
 End of return.
