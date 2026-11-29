@@ -11,6 +11,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "why_first.rs"]
+pub(crate) mod why_first;
+
 const CARD_WORDS: [&str; 4] = ["accepted", "carried", "discarded", "candidate"];
 pub(crate) const OUTCOMES: [&str; 4] = ["passed", "failed", "blocked", "needs-authority"];
 const RETURN_KEYS: [&str; 7] = ["done", "changed", "noticed", "proof", "not done", "unprompted", "overflow"];
@@ -54,7 +57,12 @@ fn job_word(v: &Value) -> &str {
 fn jobs_not_done(ret: &Value) -> Vec<String> {
     ret["jobs"]
         .as_object()
-        .map(|m| m.iter().filter(|(_, v)| matches!(job_word(v), "need" | "blocked")).map(|(k, _)| k.clone()).collect())
+        .map(|m| {
+            m.iter()
+                .filter(|(_, v)| matches!(job_word(v), "need" | "blocked" | "declined" | "partly-done"))
+                .map(|(k, _)| k.clone())
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -655,16 +663,31 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
         let v = f.get(k).and_then(|v| v.as_str()).unwrap_or("");
         need(!v.is_empty() && !v.starts_with('<'), format!("the return has no '{k}:' line filled in"))?;
     }
-    if x.pack.as_ref().and_then(|pk| pk.get("templates")).and_then(|v| v.as_str()) == Some("4") {
+    let ver = x.pack.as_ref().and_then(|pk| pk.get("templates")).and_then(|v| v.as_str()).unwrap_or("1");
+    if ver == "4" || ver == "5" {
         let v = f.get("design review").and_then(|v| v.as_str()).unwrap_or("");
         need(!v.is_empty() && !v.starts_with('<'), "the return has no 'design review:' line filled in. t416u: novel work is reviewed against the design documents before the return is complete")?;
     }
+    let texts: Vec<(String, String)> = jobs(&x.fields)
+        .iter()
+        .map(|(k, _)| (k.clone(), f.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string()))
+        .collect();
+    // Version 5 uses the why-block when any job is not the old one-line shape.
+    // The old one-line shape stays accepted so the frozen harness can still return.
+    let why_first = ver == "5" && texts.iter().any(|(_, v)| !why_first::is_legacy_job(v));
+    if why_first {
+        why_first::require_pack_review(f.get("pack review").and_then(|v| v.as_str()))?;
+    }
     let mut out = Map::new();
-    for (k, _) in jobs(&x.fields) {
-        let v = f.get(&k).and_then(|v| v.as_str()).unwrap_or("");
-        let st = v.split_whitespace().next().unwrap_or("");
-        need(["done", "need", "blocked"].contains(&st), format!("job {} must start with done, need or blocked", chars::escape_line(&k)))?;
-        out.insert(k, v.into());
+    for (k, v) in texts {
+        if why_first {
+            let job = why_first::parse_job(&k, &v)?;
+            out.insert(k, job.canonical().into());
+        } else {
+            let st = v.split_whitespace().next().unwrap_or("");
+            need(["done", "need", "blocked"].contains(&st), format!("job {} must start with done, need or blocked", chars::escape_line(&k)))?;
+            out.insert(k, v.into());
+        }
     }
     Ok(out)
 }
@@ -709,9 +732,10 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
             p.add(who, "builder", "return", json!({"pass": n, "branch": branch, "commit": c, "file": file, "hash": sha(&text),
                 "text": text, "changed": git_changed, "jobs": jobs}))?;
             for (k, v) in &jobs {
-                let v = v.as_str().unwrap_or("");
-                if !v.starts_with("done") {
-                    p.add("wf", "tool", "elevate", json!({"pass": n, "to": "prime", "item": format!("{k} {v}")}))?;
+                let text = v.as_str().unwrap_or("");
+                // done stays put. declined, partly-done, need, and blocked elevate.
+                if job_word(v) != "done" {
+                    p.add("wf", "tool", "elevate", json!({"pass": n, "to": "prime", "item": format!("{k} {text}")}))?;
                 }
             }
             println!("return filed on 05.{n:02}. Next: a checker runs wf check {} {n} --as <checker>", p.addr);
@@ -923,6 +947,7 @@ fn check_report(p: &Page, pk: &Value, r: &Value, results: &[(String, (bool, Stri
         }
     }
     rep += &format!("  frame {}: changed {}\n", if frame_ok { "ok" } else { "FAIL" }, render::git_changed_text(r));
+    // Q5. The report prints the job, including why and status. A fake why is not a failed check.
     for (k, v) in r["jobs"].as_object().cloned().unwrap_or_default() {
         rep += &format!("  job {}: {}\n", chars::escape_line(&k), chars::escape_line(v.as_str().unwrap_or("")));
     }
@@ -1044,8 +1069,19 @@ pub fn signoff(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     }
     let mut cards = Map::new();
     for (k, v) in ret["jobs"].as_object().cloned().unwrap_or_default() {
-        let done = v.as_str().unwrap_or("").starts_with("done");
-        let w = match outcome { "passed" => "accepted", "failed" => "discarded", _ if done => "accepted", _ => "carried" };
+        let word = job_word(&v);
+        let done = word == "done";
+        // Q8. A declined or partly-done job defaults to carried, even on a passed outcome.
+        let w = if matches!(word, "declined" | "partly-done") {
+            "carried"
+        } else {
+            match outcome {
+                "passed" => "accepted",
+                "failed" => "discarded",
+                _ if done => "accepted",
+                _ => "carried",
+            }
+        };
         cards.insert(k, w.into());
     }
     let defaults = cards.clone();
@@ -1096,6 +1132,23 @@ pub fn close(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     p.add(who, "tool", "close", json!({"pass": n, "outcome": s(&d, "outcome"), "cards": d["cards"], "record": record, "record_hash": sha(&record)}))?;
     print!("{}", chars::escape_text(&record));
     Ok(())
+}
+
+/// Q3. Prime or the person records an override of a decline.
+/// The kind override-decline is not in src/page.rs yet, so the append is refused.
+/// The lines that would seat it are in docs/returns/wf-why-first-impl-PAGE-HOOK.md.
+/// This does not rewrite the old job line.
+#[allow(dead_code)] // the CLI cannot call this until src/page.rs seats the kind
+pub fn override_decline(p: &mut Page, a: &Args, who: &str) -> Res<()> {
+    let role = prime_or_person(p, who)?;
+    let n = nn(a, 1)?;
+    p.pass(n)?;
+    let job = a.req("job")?;
+    need(job.len() == 3 && job.starts_with('w'), "give --job wNN")?;
+    let status = a.req("status")?;
+    need(why_first::STATUSES.contains(&status), format!("status must be one of {}", why_first::STATUSES.join(", ")))?;
+    let why = why_ref(a.req("why")?, "why")?;
+    p.add(who, role, "override-decline", json!({"pass": n, "job": job, "status": status, "why": why}))
 }
 
 pub fn elevate(p: &mut Page, a: &Args, who: &str) -> Res<()> {
@@ -1260,6 +1313,52 @@ mod tests {
         assert_eq!(ok["w01"], "done - x");
         let v3 = super::parse_return(&filled_return(None), &pass_on(Some("3")), "abc").unwrap();
         assert_eq!(v3["w01"], "done - x");
+    }
+
+    #[test]
+    fn v5_why_block_is_parsed_and_a_legacy_line_still_parses() {
+        let mut fields = serde_json::Map::new();
+        fields.insert("w01".into(), serde_json::json!("set a"));
+        fields.insert("w02".into(), serde_json::json!("set b"));
+        let mut pass = pass_on(Some("5"));
+        pass.fields = fields;
+        let block = "pack: abc\ndone: d\nchanged: c\nnoticed: n\n\
+w01:\n  why: The first job records the reason.\n  status: declined\n  did: none\n  issues: the ask is incomplete\n\
+w02:\n  why: The next job can still finish.\n  status: done\n  did: src/a.rs\n  issues: none\n\
+pack review: w01 declined, w02 done\nproof: p\ndesign review: docs/AXIOMS.md matches\n\
+not done: w01\nunprompted: none\noverflow: none\n";
+        let jobs = super::parse_return(&block, &pass, "abc").unwrap();
+        assert!(jobs["w01"].as_str().unwrap().starts_with("declined why:"), "{}", jobs["w01"]);
+        assert!(jobs["w02"].as_str().unwrap().starts_with("done why:"), "{}", jobs["w02"]);
+        let ret = serde_json::json!({"jobs": jobs});
+        let not_done = super::jobs_not_done(&ret);
+        assert_eq!(not_done, vec!["w01".to_string()]);
+        let missing = "pack: abc\ndone: d\nchanged: c\nnoticed: n\n\
+w01:\n  status: done\n  did: src/a.rs\n  issues: none\n\
+pack review: none\nproof: p\ndesign review: docs/AXIOMS.md matches\n\
+not done: none\nunprompted: none\noverflow: none\n";
+        let err = super::parse_return(&missing, &pass_on(Some("5")), "abc").unwrap_err();
+        assert!(err.contains("has no 'why:'"), "{err}");
+        let no_review = block.replace("pack review: w01 declined, w02 done\n", "");
+        let err = super::parse_return(&no_review, &pass, "abc").unwrap_err();
+        assert!(err.contains("pack review"), "{err}");
+        let legacy = super::parse_return(&filled_return(Some("docs/AXIOMS.md and docs/DESIGN.md match")), &pass_on(Some("5")), "abc").unwrap();
+        assert_eq!(legacy["w01"], "done - x");
+    }
+
+    #[test]
+    fn override_decline_is_refused_until_the_kind_is_seated() {
+        let dir = std::env::temp_dir().join(format!("wf-cmd-override-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut p = crate::page::Page { dir: dir.clone(), addr: "1.2.3.4".into(), prime: "pri".into(), person: "mat".into(), ..Default::default() };
+        p.passes.insert(1, crate::page::Pass { nn: 1, tail: "return".into(), ..Default::default() });
+        let a = crate::Args::parse(&["1.2.3.4", "1", "--job", "w01", "--status", "done", "--why", "rework landed (t638u)"].map(str::to_string).to_vec());
+        let err = super::override_decline(&mut p, &a, "pri").unwrap_err();
+        assert!(err.contains("override-decline"), "{err}");
+        assert!(err.contains("not a wf entry kind"), "{err}");
+        assert!(!dir.join("log.jsonl").exists(), "nothing was written");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
