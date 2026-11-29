@@ -6,9 +6,9 @@ Pack id: wf-pack-only-role-2026-11-29
 Branch: grok4/wf-pack-only-role-2026-11-29
 Start SHA: b382c7c5debf274502d1d1f9371815f37915eb96
 Role commit: 4884d832bfd402eda9176d9728237512a99f5b50
-Return commit: filled by the one follow-up commit.
-Tip: that follow-up. Its SHA is not written here. No third stamp.
-Finished: 2026-11-29 14:27 EST
+Return commit: 6fac4bfd7aae04f25b2a14f7efdb4fcf08ed01b6
+Tip: the follow-up commit whose parent is 6fac4bfd7aae04f25b2a14f7efdb4fcf08ed01b6. This commit lists the return SHA. Its own SHA is git rev-parse HEAD on this branch. No third stamp.
+Finished: 2026-11-29 14:29 EST
 cargo --version: cargo 1.99.1 (5f94df478 2026-08-27)
 rustc --version: rustc 1.99.1 (58cf8f9c3 2026-10-13)
 
@@ -50,7 +50,7 @@ Proof: --lib 60 passed, finished in 0.27s. page_pack_delegate 6 passed, finished
 
 Done when: the pack() hook is written, and this return is pushed.
 Proof: docs/returns/wf-pack-only-role-CMD-HOOK.md. Old line and new line are quoted in task 7.
-Push: this branch only, after the follow-up commit. No force.
+Push: this branch only, after this follow-up commit. No force.
 
 ## 3. Tasks
 
@@ -188,7 +188,7 @@ The hook is not applied. End-to-end wf pack as a delegate waits on a later pass 
 
 (1) Why: This task exists to leave a draft a later real pass can pack, with every REQUIRED field, and with src/cmd.rs only as the hook. It serves axiom 5 Frame (outcome, start, may touch, checks, stop if) and axiom 6 Lineage (the candidate commit is named, and Prima confirms it). Axiom 7: start is a candidate until Prima confirms, so it is not invented as the live start.
 
-(2) Did: done. docs/returns/wf-pack-only-role-DRAFT.txt. Every REQUIRED field is filled: outcome, repo, start, may touch, checks, stop if. None are blank. start names 4884d832bfd402eda9176d9728237512a99f5b50 and says Prima confirms it at draft. may touch is this pack's file list plus src/cmd.rs. Done when met when this file is committed with the return.
+(2) Did: done. docs/returns/wf-pack-only-role-DRAFT.txt. Every REQUIRED field is filled: outcome, repo, start, may touch, checks, stop if. None are blank. start names 4884d832bfd402eda9176d9728237512a99f5b50 and says Prima confirms it at draft. may touch is this pack's file list plus src/cmd.rs. The draft and this return were committed in 6fac4bfd7aae04f25b2a14f7efdb4fcf08ed01b6. Done when met.
 
 (3) Issues: none
 
