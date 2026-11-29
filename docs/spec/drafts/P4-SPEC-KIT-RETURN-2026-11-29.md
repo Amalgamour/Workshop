@@ -250,6 +250,7 @@ None partly done or declined.
 
 ## 5. Issues found
 
+5. Branch tip after final header commit:  (one commit after the header's listed tip, if they differ).
 1. M5 recording conflict: `docs/plan/STAGE-PAGE-SPACES-FRAME.md` line 24 and `docs/spec/STAGE-PAGE-SPACES.md` line 19 say the 05 board is `05.00`; `docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md` line 51 still says M5 "Not resolved".
 2. No DIRECTOR-WORDS file on `prima/build` holds a verbatim Matthew quote for M5 option D or for M1 "Yes".
 3. Follow-up C / Q2 job-range clash still open until Matthew answers NN02-NN98 (`seqAddr.md` line 328 vs Q2).
