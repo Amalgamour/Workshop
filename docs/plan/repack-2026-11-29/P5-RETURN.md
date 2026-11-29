@@ -24,7 +24,7 @@
 | 0418-05.02-DRAFT.txt | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/plan/repack-2026-11-29/0418-05.02-DRAFT.txt |
 | 0701-05.05-DRAFT.txt | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/plan/repack-2026-11-29/0701-05.05-DRAFT.txt |
 | PIN-MOVE-CHECKLIST.md | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/plan/repack-2026-11-29/PIN-MOVE-CHECKLIST.md |
-| DIRECTOR-COMMANDS.md | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/plan/repack-2026-11-29/DIRECTOR-COMMANDS.md |
+| PRIMA-PROXY-STEPS.md (was DIRECTOR-COMMANDS.md) | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/plan/repack-2026-11-29/PRIMA-PROXY-STEPS.md |
 | STAGE1-BOARD-2026-11-29.md | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/plan/repack-2026-11-29/STAGE1-BOARD-2026-11-29.md |
 | 0498-READINESS.md | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/plan/repack-2026-11-29/0498-READINESS.md |
 | MASTER-DIRECTORY.md | https://github.com/Amalgamour/Workshop/blob/cloud/stage1-repack-kit-2026-11-29/docs/MASTER-DIRECTORY.md |
@@ -242,3 +242,21 @@ None. All twelve tasks done.
 ## 9. Checker line
 
 Checker: compare each task's Why against the pack's own reason in section 6 of docs/plan/WORK-PAGE-2026-11-29.md. Mark match, partial or miss, with one line on what differs.
+
+## 10. Fixes after check
+
+Independent check: **PASS WITH FIXES**.
+Check file: `docs/plan/repack-2026-11-29/P5-CHECK.md` on `cloud/check-p5-2026-11-29` (`3ccb3cf6`).
+Checked tip range for the original kit: `19bf8ea..600a30e` (kit + return + header polish). Do not chase SHAs further.
+
+### Check findings (short)
+
+1. Return header did not list every pushed SHA including tip; six polish commits after the handback only rewrote the SHA list.
+2. `DIRECTOR-COMMANDS.md` still read as if Matthew types person-only `wf`. Matthew ruled (t641u, t642u) that Prima runs those as his proxy, under construction.
+3. `MASTER-DIRECTORY.md` had drifted: origin grew past the map-time 32 heads (P5/P4 kit and check branches).
+
+### What changed in this fix commit
+
+1. `git mv` `DIRECTOR-COMMANDS.md` → `PRIMA-PROXY-STEPS.md`. Rewrote as Prima-proxy steps. Each command notes: run by Prima as Director proxy, under construction (t641u). Kept each ruling cite. Noted that the 0407 grant (t628u) and the 0426 set-prime (M1) are already being run by Prima today.
+2. Refreshed `docs/MASTER-DIRECTORY.md` against live `git ls-remote --heads origin` (36 heads at refresh; added the new cloud kit/check branches; updated packs/returns dates).
+3. This section only. Earlier return sections stay as lineage. Header file table points at the new proxy-steps name. Commits of the original pack are named by range `19bf8ea..600a30e`, not by re-listing every polish SHA.

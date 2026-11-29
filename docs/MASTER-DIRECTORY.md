@@ -39,7 +39,7 @@ Most-used files for day-to-day work. All links are on `prima/build` unless noted
 
 ## 2. Branches
 
-32 heads on origin (`git ls-remote --heads origin` at map time).
+36 heads on origin (`git ls-remote --heads origin` at this refresh).
 `Protected` = yes only for the named protected set (and listed even if missing).
 
 ### Release / main
@@ -64,8 +64,8 @@ Most-used files for day-to-day work. All links are on `prima/build` unless noted
 
 | Branch | Holds | Who writes | Last commit | Protected |
 | --- | --- | --- | --- | --- |
-| `packs` | Published page packs only (`pages/`) | Prima, `t` | 2026-11-25 | no |
-| `returns` | Live wf kit + lab folders + reports + logs | Mathias (Matthew), Prima | 2026-11-28 | no |
+| `packs` | Published page packs only (`pages/`) | Prima, `t` | 2026-11-29 | no |
+| `returns` | Live wf kit + lab folders + reports + logs | Mathias (Matthew), Prima | 2026-11-29 | no |
 | `workflow` | Older wf-next kit (pre-returns line) | Prima, Grok builders | 2026-11-18 | no |
 | `wf-functional` | Minimum GitHub loop (t400u–t402u) | Prima | 2026-11-19 | no |
 | `pass/90.50.10.0416.05.01` | One pass return + log for 0416 | Mathias | 2026-11-23 | no |
@@ -76,6 +76,10 @@ Most-used files for day-to-day work. All links are on `prima/build` unless noted
 
 | Branch | Holds | Who writes | Last commit | Protected |
 | --- | --- | --- | --- | --- |
+| `cloud/stage1-repack-kit-2026-11-29` | P5 Stage 1 repack and ops kit | Cursor-C | 2026-11-29 | no |
+| `cloud/stage2-spec-kit-2026-11-29` | P4 Stage 2+ spec kit | Cursor-C | 2026-11-29 | no |
+| `cloud/check-p5-2026-11-29` | Independent check of P5 | Cursor-C | 2026-11-29 | no |
+| `cloud/check-p4-2026-11-29` | Independent check of P4 | Cursor-C | 2026-11-29 | no |
 | `cloud/stage-page-spaces` | Stage page-spaces cloud work | Cursor-C | 2026-11-29 | no |
 | `cloud/wf-why-first` | Why-first / withdraw-why cloud work | Cursor-C | 2026-11-29 | no |
 | `cleanup/cloud-salvage-2026-11-28` | Salvage of older cloud branches | Cursor-C / Prima | 2026-11-28 | no |
@@ -266,6 +270,7 @@ For Prima to decide. Not fixed here.
 9. **NEW 2026-11-29: older cloud scratch heads are gone.** Prior map had `cloud/design`, `cloud/pack`, `cloud/pack-probe`, `cloud/test`. They are not in today's `git ls-remote --heads origin`. `cleanup/cloud-salvage-2026-11-28` likely took them.
 10. **NEW 2026-11-29: many short-lived plan/spec/codex heads.** `plan/*`, `spec/*`, `review/*`, `docs/master-directory-*`, `codex/0701-lab-0408/*`, `cloud/stage-page-spaces`, `cloud/wf-why-first` are candidate or lab lanes, not live kit.
 11. **NEW 2026-11-29: 0426 still missing from Stage 1 PAGES.csv** while logs and a held pack exist (status doc L34, L63).
+12. **NEW after P5 check:** pack and check lanes `cloud/stage1-repack-kit-2026-11-29`, `cloud/stage2-spec-kit-2026-11-29`, `cloud/check-p5-2026-11-29`, `cloud/check-p4-2026-11-29` are on origin. `packs` and `returns` moved again on Nov 29.
 
 Safety note: no secrets printed. `docs/design/agents-pieces/11-secrets.md` exists on `prima/build` (name only; contents not copied).
 
@@ -285,5 +290,6 @@ How to refresh:
 3. `git ls-tree -r --name-only origin/<branch>`
 4. `git log -1 --format=%cd origin/<branch>`
 
-Generation date: **2026-11-29**.
+Generation date: **2026-11-29** (refreshed after P5 check).
 Mapped from `prima/build` SHA: **`24a8485b7dee15feb5b07c0fe7e5dfbd555a36bc`**.
+Head count at this refresh: **36**.
