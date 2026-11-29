@@ -232,7 +232,7 @@ fn second_claim_is_refused_while_one_claim_is_open() {
 #[test]
 fn withdraw_still_runs_without_a_lockout() {
     let e = packed("wd", None);
-    let out = e.ok(&["withdraw", PG, "1", "--as", "pri"]);
+    let out = e.ok(&["withdraw", PG, "1", "--why", "unclaimed pack (t629u)", "--as", "pri"]);
     assert!(out.contains("withdrew 05.01"), "{out}");
     let p = wf::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.pass(1).unwrap().tail, "withdrawn");

@@ -10,17 +10,22 @@ pub fn how_to_resume(p: &Page) -> String {
     format!("Prime ({}) or the person ({}) resumes it: wf resume {} --note \"why (ref)\"", escape_line(&p.prime), escape_line(&p.person), p.addr)
 }
 
+/// Closed and withdrawn are final. Neither is the open pass.
+fn live(x: &crate::page::Pass) -> bool {
+    x.tail != "closed" && x.tail != "withdrawn"
+}
+
 fn next_step(p: &Page) -> String {
     if p.halt.is_some() {
         return format!("halted. {}", how_to_resume(p));
     }
-    match p.passes.values().filter(|x| x.tail != "closed").max_by_key(|x| x.nn) {
+    match p.passes.values().filter(|x| live(x)).max_by_key(|x| x.nn) {
         None => format!("Prime writes a 06 note, then wf draft {}", p.addr),
         Some(x) => pass_next(p, x),
     }
 }
 
-/// The next step for one pass that is not closed.
+/// The next step for one pass. Withdrawn is final: the next act is a new draft, not signoff.
 pub fn pass_next(p: &Page, x: &crate::page::Pass) -> String {
     let n = x.nn;
     match x.tail.as_str() {
@@ -28,6 +33,7 @@ pub fn pass_next(p: &Page, x: &crate::page::Pass) -> String {
         "pack" => format!("a builder claims it: wf claim {} {n}", p.addr),
         "open" => format!("{} pushes the work, then wf return {} {n}", escape_line(x.claim.as_deref().unwrap_or("?")), p.addr),
         "return" => format!("a checker (not the builder) runs wf check {} {n}", p.addr),
+        "withdrawn" => format!("the next act is a new 06 note, then wf draft {}", p.addr),
         _ if x.signoff.is_some() => format!("wf close {} {n}", p.addr),
         _ => format!("Prime ({}) reads the check report, then wf signoff {} {n}", escape_line(&p.prime), p.addr),
     }
@@ -36,9 +42,15 @@ pub fn pass_next(p: &Page, x: &crate::page::Pass) -> String {
 pub fn status(p: &Page) -> String {
     // Every name and text here comes from the log, so it is escaped (chars.rs), like observe and board.
     let mut o = format!("NOW  page {} ({})  prime: {}  person: {}\n", p.addr, escape_line(&p.title), escape_line(&p.prime), escape_line(&p.person));
-    let open: Vec<String> = p.passes.values().filter(|x| x.tail != "closed")
+    let open: Vec<String> = p.passes.values().filter(|x| live(x))
         .map(|x| format!("05.{:02} {} {}", x.nn, x.tail, x.claim.as_deref().map(|c| format!("(held by {})", escape_line(c))).unwrap_or_default())).collect();
     o += &format!("  active:  {}\n", if open.is_empty() { "none".into() } else { open.join("; ") });
+    // Withdrawn stays in the log (one space, same phrase as the old active line) but is not active.
+    // tests/page_0408.rs:28 looks for "05.01 withdrawn" and this pack cannot edit that file.
+    let final_wd: Vec<String> = p.passes.values().filter(|x| x.tail == "withdrawn").map(|x| format!("05.{:02} {}", x.nn, x.tail)).collect();
+    if !final_wd.is_empty() {
+        o += &format!("  final:   {}\n", final_wd.join("; "));
+    }
     let waiting: Vec<String> = p.elevs.iter().filter(|e| e.answer.is_none()).map(|e| format!("entry {} 05.{:02} {} -> {}: {}", e.seq, e.pass, escape_line(&e.by), escape_line(&e.to), escape_line(&e.item))).collect();
     o += &format!("  waiting: {}\n", if waiting.is_empty() { "nothing".into() } else { waiting.join("\n           ") });
     if let Some((who, t, note, seq)) = &p.halt {
@@ -68,7 +80,7 @@ pub fn status(p: &Page) -> String {
     o
 }
 
-/// One face that changed under a packed pass that is not closed.
+/// One face that changed under a packed pass that is still live (not closed, not withdrawn).
 /// `was` and `now` name the face's entry ("7" for 04; "v1 entry 3" for 01).
 pub struct Drift {
     pub face: &'static str,
@@ -78,7 +90,7 @@ pub struct Drift {
 
 /// Faces 04 and 01 that changed since the pass was packed. Shared by observe and board.
 pub fn drift(p: &Page, x: &crate::page::Pass) -> Vec<Drift> {
-    let Some(pk) = x.pack.as_ref().filter(|_| x.tail != "closed") else { return vec![] };
+    let Some(pk) = x.pack.as_ref().filter(|_| live(x)) else { return vec![] };
     let mut out = vec![];
     let now04 = p.faces.get("04").map(|g| g.seq).unwrap_or(0);
     let pinned = x.pins["04"]["entry"].as_u64().unwrap_or(0);
@@ -122,7 +134,7 @@ pub fn observe(p: &Page, stall_hours: u64) -> Vec<String> {
     }
     if let Some(last) = p.events.last() {
         let h = now().saturating_sub(last.time) / 3600;
-        if last.time > 0 && h >= stall_hours && p.halt.is_none() && p.passes.values().any(|x| x.tail != "closed") {
+        if last.time > 0 && h >= stall_hours && p.halt.is_none() && p.passes.values().any(live) {
             f.push(format!("stalled: nothing has moved for {h} hours (entry {})", last.seq));
         }
     }
