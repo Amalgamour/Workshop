@@ -13,6 +13,7 @@
   - `ea83538676dde51761b0bcac1a64617798829765` — P4 drafts: SeqAddr amendment, R9/05.00 exception, rulings to record.
   - `f52e14892b0ad6ed213e49204d29576377d8d79b` — P4 return: Stage 2+ spec kit drafts.
   - `98326969670359ffe2b512d61dcf96860c9fa23c` — P4 return: record return commit SHA in header.
+  - `389fb91f962343f487f89cdd4cd465ecb312f9dd` — P4 return: list every pushed commit SHA in the header.
   - f52e14892b0ad6ed213e49204d29576377d8d79b — this return (filled after commit)
 - Finished: 2026-11-29 ~1:40 PM EST
 - Model: Cursor-C (grok-4.5)
