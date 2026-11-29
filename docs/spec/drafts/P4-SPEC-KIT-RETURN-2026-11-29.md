@@ -25,7 +25,8 @@
   - `ca7d2cf586a7f932a7d48dad1c388138160521a9` — P4 return: stamp branch tip SHA.
   - `850768655f0f8372ac564affc7c2b5741f38c6e8` — P4 return: finalize header SHAs for push.
   - `4b216e527976b929881057a3be02fb3922c39e19` — P4 return: note actual branch tip in issues.
-- Branch tip: `4b216e527976b929881057a3be02fb3922c39e19`
+  - `fb65cefb064bda4064a2aefe99fa9cfc0ea50fbb` — P4 return: restore commit SHAs in header.
+- Branch tip: `fb65cefb064bda4064a2aefe99fa9cfc0ea50fbb`
 - Finished: 2026-11-29 1:48 PM EST
 - Model: Cursor-C (grok-4.5)
 
