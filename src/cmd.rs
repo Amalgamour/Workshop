@@ -290,7 +290,8 @@ pub fn draft(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     let allow = overlap_ok_flag(p, a)?;
     // A pass at draft cannot be overlapped. An open pass (pack, open, return, review)
     // may, when Prime names it with --overlap-ok and a why.
-    for x in p.passes.values().filter(|x| x.nn != n && x.tail != "closed") {
+    // withdrawn is final like closed (catch 19): withdraw-then-repack may draft the next pass.
+    for x in p.passes.values().filter(|x| x.nn != n && x.tail != "closed" && x.tail != "withdrawn") {
         if allow.as_ref().map(|(okn, _)| *okn) == Some(x.nn) {
             continue;
         }
@@ -463,7 +464,8 @@ pub fn withdraw(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     let x = p.pass(n)?;
     tail_is(x, &["pack"])?;
     need(x.claim.is_none(), format!("refused: 05.{n:02} already has a claim"))?;
-    p.add(who, "prime", "withdraw", json!({"pass": n}))?;
+    let why = why_ref(a.req("why")?, "why")?;
+    p.add(who, "prime", "withdraw", json!({"pass": n, "why": why}))?;
     println!("withdrew 05.{n:02}. The pass stays in the log. A later claim is refused.");
     Ok(())
 }
