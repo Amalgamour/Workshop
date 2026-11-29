@@ -5,11 +5,10 @@ Frame: `docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md` @ `prima/build` `97195c88`
 
 ## Commit and link
 
-- Design doc commit: `598923f8df979f57c7f438009f338830ab8671b0`, local branch `claude/project-management-design`, cut from `origin/prima/build` `97195c88`.
-- **Not pushed. Stop rule hit.** `git push origin HEAD:claude/project-management-design` was refused by GitHub with "directory file conflict". Origin already has a branch named `claude` (`refs/heads/claude` at `bcaaee8c`). Git cannot hold `claude` and `claude/<anything>` at once. `claude` is also on the protected list (`docs/MASTER-DIRECTORY.md:13-14`).
-- So the granted branch cannot exist on origin. I did not pick another name, did not retry, and did not touch `claude`.
-- The link the frame asks for would be https://github.com/Amalgamour/Workshop/blob/claude/project-management-design/docs/spec/PROJECT-MANAGEMENT-DESIGN.md. **It will not resolve until a branch name is granted that does not collide.**
-- Needed from Prima: one branch name to push to, for example `lab/claude-project-management-design` or `prima-design/claude-project-management` (UNKNOWN which you want). Then I push both commits there unchanged, except for this section and the link.
+- Design doc commit: `598923f8df979f57c7f438009f338830ab8671b0`, cut from `origin/prima/build` `97195c88`.
+- Pushed to `claude-build/project-management-design-2026-11-28`, the branch Prima granted (Nov 29) after the first push failed.
+- First push (Nov 28): `git push origin HEAD:claude/project-management-design` was refused with "directory file conflict". Origin has a branch named `claude` (`bcaaee8c`), and git cannot hold `claude` and `claude/<anything>` at once. Prima then retired the `claude/` prefix for new Claude branches. Renaming `claude` is Matthew's call.
+- Link: https://github.com/Amalgamour/Workshop/blob/claude-build/project-management-design-2026-11-28/docs/spec/PROJECT-MANAGEMENT-DESIGN.md
 
 ## Files touched
 
