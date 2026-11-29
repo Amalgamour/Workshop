@@ -34,6 +34,7 @@ Proposed contents (proposal, not seated law):
 Cite for today's nearest practice: Stage 1 door `0400` holds the band list by hand on face 01 and drafts no job passes (`STAGE-PLAN-90.50.10.md` §3; frame "How Stage 1 is laid out today"). SeqAddr: every page at or above `0100` ending in `00` is a band head holding the band's definition and contents (`docs/spec/seqAddr.md` §6.1).
 
 **UNKNOWN:** whether the register is written only by hand, only by compute, or both, once face-00 registry work exists (`RELEASE-CHECK-90.50.10.md` 0400 table, registry rows).
+Reply: The register should be controlled by the compute, the compute is the heart of the system.  A prime can create a band for work.  But it should all be templated.  So we need the templates done up. 
 
 ### 1.2 NN01 — master authority, lead, frame
 
@@ -76,6 +77,7 @@ Cite: Director Q2 words in the frame (master plan on `0401`, else `0400`; templa
 | Register | New (Q2). | NN00's role under the template. Same page as the band head; richer role name. |
 
 **UNKNOWN:** whether Matthew retires the spoken word "door" for Stage 2+, or keeps "door" as a synonym of register/band head.
+Reply: Door is a symbol of the band's sentinels that is the NN00 and NN99 on a band.  The 00 is the registry with different field types.  Each field type has properties to control it. We might need research to solve what we should have for our starting properties for a 00 registry page.  This band registries are a sub of the 00 registry of the books/shelfs/desks.  If a sentinel exists in book on a page it's a NN00 or NN99 for the next piece.  NN00 is the door into the location. NN99 points to the continuation.  Which is a NN00<>NN99<>NN00... and so on. 
 
 ---
 
@@ -112,6 +114,7 @@ Empty room is intentional. "Lots of room" means do not pack the thousand tight (
 | 1900–1999 | UNKNOWN | Reserved room. `1999` is that band's continuation if the band is ever named; not a Stage 2 job page by default (`seqAddr.md` §6.1, §10.1 rule 6). |
 
 **UNKNOWN:** whether later Stage 2 work should open a second workflow band inside 1100–1900 (each with its own NN00/NN01) or stay inside 1000–1099 and overflow via `1099` to the next free hundred (`seqAddr.md` §7.1). Not chosen here.
+Reply: Yes the 2nd stage workflow should start at 1100-1900 with 1000-1099 being the stage dev plan and any additional pages.  Stage 3 would start at 2000 stage 4 3000 and so on. 
 
 ---
 
@@ -165,7 +168,7 @@ Stage 0 and Stage 1 stay where they already are (Stage 1 = `0400–0499` on this
 - Whether Stage 8 at `7000–7999` creates naming confusion with the lab band `0700–0799` (different thousands; same second digit). Propose they stay distinct by full page number; flag for Matthew if he wants stages to avoid D=7.
 
 Old "and so on" under t434 meant `0400, 1400, 2400…9400` (`seqAddr.md` §11.1 rule 4). **Superseded** by the Sat Nov 28 words for stage starts at 1000 / 2000 / ….
-
+Reply: If we reach the end of the book at 9998, then 9999 would point to the next point in the series which would start it's work at 0100 and go in 1000 stage spaces.  We don't use thousands as a location to take meaning that is held at the hundreds with a NN00 entry sentinel. 
 ---
 
 ## 5. Labs
@@ -192,6 +195,8 @@ Cost: splits reusable labs; fights t432u's "only need 30 labs for all of it" and
 ### 5.3 What needs Matthew
 
 **UNKNOWN / ask only if he wants to change the seated lab ruling:** confirm labs remain `0700–0799` for Stage 2+, or name a per-stage lab band pattern. Default under existing words: keep `0700–0799`.
+Reply:  Labs should normally go in the N7 space so where should a lab for stage 2 start?  Answer for before reading my reply and ask with the why.  
+Answer: It should live at 1700-1799.  1000-1999 is stage 2 N7 is the normal place for labs.  So labs band would be 1700-1799
 
 ---
 
