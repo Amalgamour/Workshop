@@ -58,6 +58,11 @@ impl Env {
     pub fn unlock(&self, who: &str) {
         self.ok(&["release", PG, "--as", who]);
     }
+    /// Release without asserting. For cleanup after a test left views unprinted on purpose
+    /// (release then refuses "view files differ"). Catch 16 / reprint_failure.
+    pub fn try_unlock(&self, who: &str) -> (bool, String) {
+        self.wf(&["release", PG, "--as", who])
+    }
     /// Lock, run one write, release. The page ends with no holder, as it did before 0423.
     pub fn held(&self, face: &str, who: &str, args: &[&str]) -> String {
         self.lock(face, who);

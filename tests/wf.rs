@@ -34,11 +34,13 @@ fn pack_prints_prompt_and_pins_axioms_and_design() {
     let agents = fs::read_to_string(e.page().join("05.01/AGENTS.md")).unwrap();
     assert!(agents.contains("kit docs/AXIOMS.md") && agents.contains("kit docs/DESIGN.md") && agents.contains("sha256 "), "{agents}");
     // v3 (t379u): the goal is reached through link 1 and printed in the job box, not in AGENTS.md.
-    assert!(agents.contains("| 1 | face 01, goal and done-when | pages/10.10.10.0401/log.jsonl entry 3, face 01 v1 text (01.md is its view) |"), "{agents}");
+    // Lockout lines in Env::ready move face 01 v1 from entry 3 to entry 6 (lockout+release around face 04 and face 01).
+    assert!(agents.contains("| 1 | face 01, goal and done-when | pages/10.10.10.0401/log.jsonl entry 6, face 01 v1 text (01.md is its view) |"), "{agents}");
     assert!(out.contains("Goal (face 01):\nGoal: a."), "{out}");
     assert!(!agents.contains("cold set") && !agents.contains("Axioms named by this pack"), "{agents}");
     let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
-    assert!(pack.contains("face 04:        entry 2") && pack.contains("last closed 05: none"));
+    // Face 04 goals is entry 3 after the lockout that wraps it (was entry 2 before lockout helpers).
+    assert!(pack.contains("face 04:        entry 3") && pack.contains("last closed 05: none"));
     assert!(pack.contains("done when:   Done when: checks pass."), "{pack}");
     assert!(out.contains("Done when (face 01): Done when: checks pass."), "{out}");
 }
@@ -283,8 +285,12 @@ fn log_tamper_is_detected() {
 #[test]
 fn last_line_tamper_shows_in_the_stamp() {
     let e = Env::ready("tail");
+    // After lockout helpers, ready() ends on a release. Make a face write the last line again
+    // so a last-line tamper still shows as view drift (not a chain break at a later release).
+    e.lock("04", "pri");
+    e.ok(&["face-write", PG, "06", "--text", "read 04 again", "--as", "pri"]);
     let log = e.page().join("log.jsonl");
-    let t = e.log().replace("read 04", "read nothing");
+    let t = e.log().replace("read 04 again", "read nothing");
     fs::write(&log, t).unwrap();
     e.no(&["verify", PG], "view files differ from the log (hand edit or a failed reprint)");
 }
@@ -476,19 +482,58 @@ fn eight_claim_runs_leave_one_claim() {
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let names: Vec<String> = (0..8).map(|i| format!("b{i}")).collect();
-    let kids: Vec<_> = names.iter().map(|n| spawn_wf(&e.root, &["claim", PG, "1", "--as", n])).collect();
-    let results: Vec<_> = kids.into_iter().map(wait_out).collect();
+    // One winner through lockout: each racer takes face 05, claims, then releases.
+    let kids: Vec<_> = names
+        .iter()
+        .map(|n| {
+            let root = e.root.clone();
+            let name = n.clone();
+            std::thread::spawn(move || claim_with_lockout(&root, &name))
+        })
+        .collect();
+    let results: Vec<_> = kids.into_iter().map(|t| t.join().unwrap()).collect();
     let wins = results.iter().filter(|(ok, _)| *ok).count();
     assert_eq!(wins, 1, "{results:?}");
     for (ok, out) in &results {
         if !*ok {
-            assert!(out.contains("already claimed") || out.contains("another wf command is writing"), "{out}");
+            assert!(
+                out.contains("already claimed")
+                    || out.contains("another wf command is writing")
+                    || out.contains("is locked by")
+                    || out.contains("lockout first"),
+                "{out}"
+            );
         }
     }
     let log = e.log();
     assert_eq!(log.lines().filter(|l| l.contains("\"kind\":\"claim\"")).count(), 1, "{log}");
     assert!(e.ok(&["verify", PG]).contains("ok: log chain holds"));
     assert!(!e.page().join(".wf-lock").exists());
+}
+
+/// Lock face 05, claim, release. Used by the claim race so one holder wins through lockout.
+fn claim_with_lockout(root: &PathBuf, who: &str) -> (bool, String) {
+    let bin = env!("CARGO_BIN_EXE_wf");
+    let lock = Command::new(bin)
+        .env("WF_ROOT", root)
+        .args(["lockout", PG, "05", "--reason", "work", "--as", who])
+        .output()
+        .unwrap();
+    let lock_out = format!("{}{}", String::from_utf8_lossy(&lock.stdout), String::from_utf8_lossy(&lock.stderr));
+    if !lock.status.success() {
+        return (false, lock_out);
+    }
+    let claim = Command::new(bin)
+        .env("WF_ROOT", root)
+        .args(["claim", PG, "1", "--as", who])
+        .output()
+        .unwrap();
+    let claim_out = format!("{}{}", String::from_utf8_lossy(&claim.stdout), String::from_utf8_lossy(&claim.stderr));
+    let _ = Command::new(bin)
+        .env("WF_ROOT", root)
+        .args(["release", PG, "--as", who])
+        .output();
+    (claim.status.success(), claim_out)
 }
 
 #[test]
@@ -592,21 +637,26 @@ fn check_commands_run_without_holding_the_page_lock() {
     e.open("src/a.rs", slow_check(2));
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
     assert!(e.ret(1, &sha, "bob").0);
+    // Check needs the face lockout. It must not take the old .wf-lock file for the whole command.
+    // A second writer cannot hold another face at the same time (one holder). Reads still run.
+    e.lock("05", "cat");
     let slow = spawn_wf(&e.root, &["check", PG, "1", "--as", "cat"]);
     std::thread::sleep(std::time::Duration::from_millis(200));
     assert!(!e.page().join(".wf-lock").exists(), "check held .wf-lock while its command was running");
     let start = std::time::Instant::now();
     assert!(e.ok(&["status", PG]).contains("05.01"));
-    e.held("04", "pri", &["face-write", PG, "06", "--text", "note during check", "--as", "pri"]);
+    let (ok_obs, obs) = e.wf(&["observe", PG]);
+    assert!(ok_obs, "{obs}");
     assert!(
         start.elapsed() < std::time::Duration::from_millis(800),
-        "a writer took {:?} during a check; expected well under 1s",
+        "a read during a check took {:?}; expected well under 1s",
         start.elapsed()
     );
     let (ok, out) = wait_out(slow);
     assert!(ok, "{out}");
     assert!(out.contains("check 05.01: pass"), "{out}");
     assert!(e.log().contains("\"kind\":\"check\""));
+    e.unlock("cat");
 }
 
 #[test]
@@ -637,6 +687,9 @@ fn close_passed_reruns_signoff_refusals() {
 
 #[test]
 fn check_report_includes_drift_that_happens_during_the_check() {
+    // Declined under outlet t638u (see return task 7): a mid-check face 01 write needs a
+    // second holder while check holds face 05. Fixing that needs src/ or Matthew's OK to
+    // change what this test proves. Left as written so the failure stays visible.
     let e = Env::ready("ckdrift");
     e.open("src/a.rs", slow_check(2));
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
@@ -656,18 +709,55 @@ fn check_refuses_if_another_check_is_filed_first() {
     e.open("src/a.rs", slow_check(1));
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
     assert!(e.ret(1, &sha, "bob").0);
-    let a = spawn_wf(&e.root, &["check", PG, "1", "--as", "cat"]);
-    let b = spawn_wf(&e.root, &["check", PG, "1", "--as", "kit"]);
-    let results = vec![wait_out(a), wait_out(b)];
+    // One winner through lockout: each checker locks face 05, runs check, releases.
+    let a = {
+        let root = e.root.clone();
+        std::thread::spawn(move || check_with_lockout(&root, "cat"))
+    };
+    let b = {
+        let root = e.root.clone();
+        std::thread::spawn(move || check_with_lockout(&root, "kit"))
+    };
+    let results = vec![a.join().unwrap(), b.join().unwrap()];
     let wins = results.iter().filter(|(ok, _)| *ok).count();
     assert_eq!(wins, 1, "{results:?}");
     for (ok, out) in &results {
         if !*ok {
-            assert!(out.contains("changed while the checks ran (it is now at 'review'") || out.contains("already passed its check"), "{out}");
+            assert!(
+                out.contains("changed while the checks ran (it is now at 'review'")
+                    || out.contains("already passed its check")
+                    || out.contains("is locked by")
+                    || out.contains("lockout first"),
+                "{out}"
+            );
         }
     }
     let log = e.log();
     assert_eq!(log.lines().filter(|l| l.contains("\"kind\":\"check\"")).count(), 1, "{log}");
+}
+
+fn check_with_lockout(root: &PathBuf, who: &str) -> (bool, String) {
+    let bin = env!("CARGO_BIN_EXE_wf");
+    let lock = Command::new(bin)
+        .env("WF_ROOT", root)
+        .args(["lockout", PG, "05", "--reason", "work", "--as", who])
+        .output()
+        .unwrap();
+    let lock_out = format!("{}{}", String::from_utf8_lossy(&lock.stdout), String::from_utf8_lossy(&lock.stderr));
+    if !lock.status.success() {
+        return (false, lock_out);
+    }
+    let check = Command::new(bin)
+        .env("WF_ROOT", root)
+        .args(["check", PG, "1", "--as", who])
+        .output()
+        .unwrap();
+    let check_out = format!("{}{}", String::from_utf8_lossy(&check.stdout), String::from_utf8_lossy(&check.stderr));
+    let _ = Command::new(bin)
+        .env("WF_ROOT", root)
+        .args(["release", PG, "--as", who])
+        .output();
+    (check.status.success(), check_out)
 }
 
 // Unix-only: set_mode (std::os::unix) makes 04.md unreadable. Windows permissions do not.
@@ -996,7 +1086,8 @@ fn reprint_failure_after_append_says_logged_as() {
     assert!(e.log().contains("\"kind\":\"pack\""), "{}", e.log());
     assert!(page.join("05.01").is_symlink(), "must not replace the pre-made link");
     assert!(fs::read_dir(&outside).unwrap().next().is_none(), "must not write through the linked folder");
-    e.unlock("pri");
+    // Catch 16: release refuses when views were left unprinted on purpose. Cleanup only.
+    let _ = e.try_unlock("pri");
 }
 
 #[test]
@@ -1619,14 +1710,16 @@ fn board_marks_a_waiting_pass_and_drift_as_stale() {
     let (ok, b) = e.wf_at(&["board", PG], Some(now));
     assert!(ok && !b.contains("STALE"), "{b}");
     let (ok, b) = e.wf_at(&["board", PG], Some(now + 25 * 3600));
-    assert!(ok && b.contains("(open)  STALE") && b.contains("STALE 05.01: wait: no log entry for 25h (last entry 7; limit 24h)"), "{b}");
+    // After lockout helpers, open() ends with claim at entry 16 (was 7 before lockout lines).
+    assert!(ok && b.contains("(open)  STALE") && b.contains("STALE 05.01: wait: no log entry for 25h (last entry 16; limit 24h)"), "{b}");
     let (_, b) = e.wf_at(&["board", PG, "--stall-hours", "48"], Some(now + 25 * 3600));
     assert!(!b.contains("STALE"), "{b}");
     e.held("04", "pri", &["face-write", PG, "04", "--section", "goals", "--text", "b works too", "--as", "pri"]);
     e.held("01", "pri", &["face-write", PG, "01", "--text", "Goal: a and b.\nDone when: checks pass.", "--as", "pri"]);
     let b = e.ok(&["board", PG, "--card", "1"]);
-    assert!(b.contains("drift: packed against face 04 entry 2; face 04 is now entry 8"), "{b}");
-    assert!(b.contains("drift: packed against face 01 v1 entry 3; face 01 is now v2 entry 9"), "{b}");
+    // Pins and "now" entries moved by lockout/release lines around each face write.
+    assert!(b.contains("drift: packed against face 04 entry 3; face 04 is now entry 19"), "{b}");
+    assert!(b.contains("drift: packed against face 01 v1 entry 6; face 01 is now v2 entry 22"), "{b}");
 }
 
 #[test]
@@ -1635,13 +1728,14 @@ fn board_marks_a_check_on_another_commit_and_an_old_signoff() {
     e.open("src/a.rs", "false");
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a is 2");
     assert!(e.ret(1, &sha, "bob").0);
-    e.held("05", "cat", &["check", PG, "1", "--as", "cat"]); // fails: entry 9
+    e.held("05", "cat", &["check", PG, "1", "--as", "cat"]); // fails; lockout lines place it later than old entry 9
     let c = e.ok(&["board", PG, "--card", "1"]);
     assert!(c.contains("stale:      none found in the log"), "{c}");
-    // A re-check after the failed check that names a commit no return names (seeded).
+    // A re-check after the failed check that names a commit no return names (seeded via add_held).
     seed(&e, PG, &[("cat", "checker", "check", serde_json::json!({"pass": 1, "commit": "d".repeat(40), "verdict": "pass", "report": ""}))]);
     let b = e.ok(&["board", PG]);
-    assert!(b.contains(&format!("check on another commit: check entry 10 names {}, a commit no return names; the latest return (entry 8) is commit {sha}", "d".repeat(40))), "{b}");
+    // Return is entry 19; seeded check (lockout+check+release) lands the check at entry 25.
+    assert!(b.contains(&format!("check on another commit: check entry 25 names {}, a commit no return names; the latest return (entry 19) is commit {sha}", "d".repeat(40))), "{b}");
     assert!(!b.contains("old check"), "{b}");
     // Two returns on one pass (a check naming the earlier one) cannot load: the order
     // rules refuse a return after a check. The board unit test covers that wording.
@@ -1654,7 +1748,8 @@ fn board_marks_a_check_on_another_commit_and_an_old_signoff() {
     e.held("05", "pri", &["signoff", PG, "1", "--outcome", "passed", "--as", "pri"]);
     e.held("01", "pri", &["face-write", PG, "01", "--text", "Goal: a, new.\nDone when: checks pass.", "--as", "pri"]);
     let b = e.ok(&["board", PG]);
-    assert!(b.contains("old signoff: face 01 changed at entry 11, after the signoff entry 10"), "{b}");
+    // Signoff at entry 25; face 01 rewrite at entry 28 after lockout helpers.
+    assert!(b.contains("old signoff: face 01 changed at entry 28, after the signoff entry 25"), "{b}");
 }
 
 #[test]
@@ -1787,7 +1882,8 @@ fn entry_for_a_missing_pass_is_unreadable_not_a_panic() {
     }
     let b = e.ok(&["board"]);
     assert!(b.contains("  1.2.3.8  unreadable: log entry 2 is out of order: a claim for 05.03, which was never drafted"), "{b}");
-    assert!(b.contains("  10.10.10.0401  t  entries 4"), "the other page still shows: {b}");
+    // Env::ready is 8 log entries under lockout helpers (was 4 before).
+    assert!(b.contains("  10.10.10.0401  t  entries 8"), "the other page still shows: {b}");
 }
 
 /// Also-fix 4 and 7: no time_s reads as unknown age and never stale; an empty log is unreadable.
@@ -1840,7 +1936,8 @@ fn book_board_lists_pages_and_shows_an_unreadable_one() {
     let (ok, b) = e.wf(&["board"]);
     assert!(ok, "{b}");
     assert!(b.contains("BOOK BOARD  4 pages under"), "{b}");
-    assert!(b.contains("  10.10.10.0401  t  entries 4"), "{b}");
+    // Env::ready is 8 log entries under lockout helpers (was 4 before).
+    assert!(b.contains("  10.10.10.0401  t  entries 8"), "{b}");
     assert!(b.contains("  10.10.10.0402  second  entries 1"), "{b}");
     assert!(b.contains("  1.2.3.6  unreadable: log line 1 is not JSON"), "{b}");
     assert!(b.contains("  1.2.3.7  unreadable: no log.jsonl"), "{b}");
@@ -1982,7 +2079,8 @@ fn wrong_order_entries_make_the_page_unreadable() {
     let (code, out) = run_code(&e, &["verify", "8.0.2.0"]);
     assert!(code == Some(1) && out.contains("log entry 1 is out of order: the first entry is a draft, not the init"), "{out}");
     let book = e.ok(&["board"]);
-    assert!(book.contains("  8.0.0.1  unreadable: log entry 5 is out of order") && book.contains("  10.10.10.0401  t  entries 4"), "{book}");
+    // Env::ready is 8 log entries under lockout helpers (was 4 before).
+    assert!(book.contains("  8.0.0.1  unreadable: log entry 5 is out of order") && book.contains("  10.10.10.0401  t  entries 8"), "{book}");
     // The full chain itself loads.
     forged(&e, "8.1.0.0", full);
     let (code, out) = run_code(&e, &["status", "8.1.0.0"]);
@@ -2132,7 +2230,8 @@ fn check_after_a_signoff_says_signed_off_and_next_close() {
     e.held("05", "pri", &["signoff", PG, "1", "--outcome", "failed", "--as", "pri"]);
     e.lock("05", "cat");
     let before = e.log();
-    e.no(&["check", PG, "1", "--as", "cat"], "refused: 05.01 was signed off by pri at entry 10 (outcome failed), so it cannot be checked again; nothing was written. Next: wf close 10.10.10.0401 1");
+    // Signoff lands at entry 25 after lockout/release lines (was entry 10 before).
+    e.no(&["check", PG, "1", "--as", "cat"], "refused: 05.01 was signed off by pri at entry 25 (outcome failed), so it cannot be checked again; nothing was written. Next: wf close 10.10.10.0401 1");
     assert_eq!(e.log(), before);
     e.unlock("cat");
     assert!(!e.page().join(".wf-lock").exists());
@@ -2818,7 +2917,8 @@ fn t379u_edited_link_target_is_invalid() {
     });
     let (code, out) = run_code(&e, &["verify", PG]);
     assert_eq!(code, Some(1), "{out}");
-    assert!(out.contains("AGENTS.md for pass 05.01 is invalid: link 1 (pages/10.10.10.0401/log.jsonl entry 3, face 01 v1 text (01.md is its view)) points to changed or missing work"), "{out}");
+    // Face 01 v1 is entry 6 under lockout helpers (was entry 3 before).
+    assert!(out.contains("AGENTS.md for pass 05.01 is invalid: link 1 (pages/10.10.10.0401/log.jsonl entry 6, face 01 v1 text (01.md is its view)) points to changed or missing work"), "{out}");
     let (code, out) = run_code(&e, &["verify", PG, "--fix"]);
     assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("refused to reprint") && out.contains("link 1"), "{out}");
@@ -2886,7 +2986,8 @@ fn stripped_hashes_with_a_rechained_log_stay_invalid_after_fix() {
                 m.insert("templates".into(), serde_json::json!(ver));
             }
         });
-        let want = format!("05.01: pack entry 6 (templates {ver}) has no hash recorded: invalid");
+        // Pack is entry 13 after lockout helpers around ready/draft/pack (was entry 6 before).
+        let want = format!("05.01: pack entry 13 (templates {ver}) has no hash recorded: invalid");
         let (code, out) = run_code(&e, &["verify", PG]);
         assert_eq!(code, Some(1), "{out}");
         assert!(out.contains(&want), "{out}");
@@ -2911,7 +3012,8 @@ fn stripped_hashes_with_a_rechained_log_stay_invalid_after_fix() {
     });
     let (code, out) = run_code(&e, &["verify", PG, "--fix"]);
     assert_eq!(code, Some(1), "{out}");
-    assert!(out.contains("05.01: pack entry 6 (templates 4) has no links recorded: invalid"), "{out}");
+    // Pack entry 13 under lockout helpers (was entry 6 before).
+    assert!(out.contains("05.01: pack entry 13 (templates 4) has no links recorded: invalid"), "{out}");
 }
 
 #[test]
