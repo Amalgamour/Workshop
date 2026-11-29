@@ -8,7 +8,7 @@
 - commits pushed:
   - `4219575876e5490ed0383b92c4a08e82c0e525ac` — src/board.rs + tests/page_0424.rs
   - `b2ab2e98d9667cea37c3f08359c6695da59862cd` — P3-0424-05.02-DRAFT.txt
-  - this return file's commit is the branch tip at push (`git rev-parse cloud/0424-book-board-candidate-2026-11-29`)
+  - `fc0b942c6f610f094a52152cc133da06ee9497d8` — P3-0424-BOOK-BOARD-RETURN.md
 - finished: 2026-11-29 13:53:22 EST
 - files on this branch:
   - https://github.com/Amalgamour/Workshop/blob/cloud/0424-book-board-candidate-2026-11-29/src/board.rs
