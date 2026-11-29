@@ -254,6 +254,7 @@ None partly done or declined.
 
 ## 5. Issues found
 
+5. Branch tip at push: `63cb8002385d0a10371fe2f2902b8d0cb68c27a7`.
 5. Branch tip after this header rewrite will advance by the fix commit; see `git rev-parse` on the branch.
 1. M5 recording conflict: `docs/plan/STAGE-PAGE-SPACES-FRAME.md` line 24 and `docs/spec/STAGE-PAGE-SPACES.md` line 19 say the 05 board is `05.00`; `docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md` line 51 still says M5 "Not resolved".
 2. No DIRECTOR-WORDS file on `prima/build` holds a verbatim Matthew quote for M5 option D or for M1 "Yes".
