@@ -11,7 +11,7 @@
   - `c29c148b812d2eef414fd0801c538fb05ea8682f` — 00 registry research
   - `93a9ec005d9694817867874aba41a2f4b217fee8` — NN00 / NN01 templates
   - `ea83538676dde51761b0bcac1a64617798829765` — SeqAddr amendment, R9 exception, rulings draft
-  - RETURN_COMMIT_SHA — this return (filled after commit)
+  - f52e14892b0ad6ed213e49204d29576377d8d79b — this return (filled after commit)
 - Finished: 2026-11-29 ~1:40 PM EST
 - Model: Cursor-C (grok-4.5)
 
