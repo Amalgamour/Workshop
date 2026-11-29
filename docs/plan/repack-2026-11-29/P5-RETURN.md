@@ -5,11 +5,12 @@
 - Pack id: P5
 - Branch: `cloud/stage1-repack-kit-2026-11-29`
 - Start SHA (origin/prima/build at switch): `24a8485b7dee15feb5b07c0fe7e5dfbd555a36bc`
-- Commits pushed on this branch (oldest first):
-  -  — P5 Stage 1 repack kit: withdraw whys, drafts, pin, commands, board, readiness, master directory
-  -  — P5 return: Stage 1 repack kit handback
-  -  — P5 return: record return commit SHA in header
-  -  — P5 return: list all kit and return commits in header
+- Commits pushed on this branch (oldest first; tip may add one header polish commit):
+  - `19bf8eaad96759c38b4274047872b0b5477749a2` — P5 Stage 1 repack kit: withdraw whys, drafts, pin, commands, board, readiness, master directory
+  - `03c2f102138317867fa58396f66e6e53e457cbde` — P5 return: Stage 1 repack kit handback
+  - `54997ee573c2aa0199f2f8e249b162c3f79b8dd3` — P5 return: record return commit SHA in header
+  - `fefdca6152d9167b694bc6454dcfca79446b225d` — P5 return: list all kit and return commits in header
+  - `767f84213af357af507d02abbc9d5782baca9ab9` — P5 return: sync header commit list to git log
 - Finished: 2026-11-29 about 1:40 PM EST
 - Files on this branch:
 
