@@ -1,0 +1,23 @@
+# Return 90.50.10.0423.05.05
+pack: 1b025662d8be19fda5f15211929eaa2705d3271b13fe242d97dbd904ad652a92
+done: <what you did, in plain words>
+changed: <your summary of creates, modifies and deletes; the tool takes the list from git>
+noticed: <what you noticed, or none>
+w01: <done | need | blocked> - SETUP. Create grok4/0423-old-tests-under-lock-2026-11-29 from 44ffb16396741b452577e014c3c6a0c67f92bcd6 and push it. Confirm cargo build succeeds with your own CARGO_TARGET_DIR. The return records the local folder, the start SHA, the target dir, the OS, cargo --version and git --version.
+w02: <done | need | blocked> - Read, read-only: the P2 return at the start (tasks 4, 6, 7, 9, 11, 12); the 0423.05.03 return named there; tests/common/mod.rs helpers (lockout, held, add_held, try_unlock); src/cmd.rs check() and the lockout rule in src/page.rs (read only). Cite each spot with file:line and say in one line why the drift test cannot pass as written under one holder.
+w03: <done | need | blocked> - Baseline. At the start commit run cargo test --lib, cargo test --test wf, cargo test --test page_0407 and cargo test --no-fail-fast, each with your own target dir. Put the result lines and every failing test name in the return.
+w04: <done | need | blocked> - Rewrite check_report_includes_drift_that_happens_during_the_check (Prima ruling). It asserts: the mid-check face 01 write is refused with lockout first; the check files exactly one report; the report names no drift (because none happened) and names the commit it checked; the log after has no face 01 entry from the refused write. Keep the test name, or rename it and say why. Say in the return what the test proved before and what it proves now, and why that is not a weakening.
+w05: <done | need | blocked> - Entry-number lookups. List every assertion in tests/wf.rs and tests/page_0407.rs that hard-codes a log entry number (P2 retargeted many of them). Add one small helper in tests/common/mod.rs that finds an entry seq by kind and pass (and face, where it matters), and use it so each assertion reads its number from the log. Keep each assertion's meaning; the return lists old text and new text for each.
+w06: <done | need | blocked> - Race tests stay one-winner. Confirm eight_claim_runs_leave_one_claim and check_refuses_if_another_check_is_filed_first still prove exactly one winner through the lock after your w05 changes. If either changed, say why.
+w07: <done | need | blocked> - page_0407. Confirm tests/page_0407.rs still proves the band-door list for open, closed, halted and unreadable states with the lookups. cargo test --test page_0407 passes.
+w08: <done | need | blocked> - reprint_failure_after_append_says_logged_as (catch 16). Confirm it passes on Linux with try_unlock, or name why not. Do not weaken the lockout.
+w09: <done | need | blocked> - Weakening check. Search your diff against the start for #[ignore], removed #[test] functions, new cfg attributes, removed asserts and loosened strings. List what you found (expect none). Any assertion whose text changed is listed with old and new text.
+w10: <done | need | blocked> - Pack-only hook, need report. Do not edit src/cmd.rs. Write the hook anchored by content: inside pub fn pack, replace the line must_be(p, who, "prime")?; with crate::pack_delegate::must_may_pack(p, who)?; and give its line at three commits: b382c7c5 (365), grok3 tip 2d288532 (373), and this start 44ffb163 (look it up). Say what must land first (src/pack_delegate.rs from 05.04 at 14f8adbd, and Grok-3's cmd.rs pass), and who should seat it. End this job need.
+w11: <done | need | blocked> - Question, not code: close (src/cmd.rs close, about line 1071 at b382c7c5) and publish-pack have no who-check. Write the question for Matthew in plain words: who may close and publish-pack today, what could go wrong, the options, and which you would pick and why. End this job need.
+w12: <done | need | blocked> - Full suite. Run cargo test --no-fail-fast at your tip with your own target dir. Compare to the w03 list: fixed, still failing, new. No new failure. Name OS-only failures with the reason.
+w13: <done | need | blocked> - Look back over every why, then write and push the official wf return file this pack names, in the why-first form. Commit by path, trailer Builder: Grok-4, push only grok4/0423-old-tests-under-lock-2026-11-29.
+proof: <commits, tests run and what they showed>
+design review: <the design files you compared your work against (at least docs/AXIOMS.md and docs/DESIGN.md in the kit), what matched, and any place it differs; t416u>
+not done: <what you did not do, and why, or none>
+unprompted: <anything you did that was not asked, or none>
+overflow: <ideas past this job, or none>
