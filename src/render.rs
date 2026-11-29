@@ -215,10 +215,16 @@ fn broken_links(p: &Page, pk: &Value) -> Vec<(String, String, bool)> {
         .collect()
 }
 
-/// One line per open pass locked under t381u (a kit rule file changed mid pass), for status and observe.
+/// Closed and withdrawn are final. A pass is live only while it can still run.
+fn live_pass(x: &Pass) -> bool {
+    x.tail != "closed" && x.tail != "withdrawn"
+}
+
+/// One line per live pass locked under t381u (a kit rule file changed mid pass), for status and observe.
+/// A withdrawn pass is final, so a later rule change is not a lock on it.
 pub fn rule_locks(p: &Page) -> Vec<String> {
     let mut out = Vec::new();
-    for x in p.passes.values().filter(|x| x.tail != "closed") {
+    for x in p.passes.values().filter(|x| live_pass(x)) {
         let Some(pk) = &x.pack else { continue };
         for (n, path, rule_changed) in broken_links(p, pk) {
             if rule_changed {
@@ -435,17 +441,23 @@ fn folder_state(dir: &Path, folder: &str) -> (String, String) {
     }
 }
 
-/// Halt, else the newest pass that is not closed, else `closed`, else `init`.
-/// Those words are the tails and entry kinds the log already folded. Not `dropped`.
+/// Halt, else the newest live pass's tail, else `closed` if any pass closed,
+/// else `withdrawn` when every pass is withdrawn, else `init`.
+/// Live means not closed and not withdrawn. The words are tails and entry kinds
+/// the log already folded. Not `dropped`. `withdrawn` is that leftover tail:
+/// the page has no live pass and no closed pass.
 fn log_state(p: &Page) -> String {
     if p.halt.is_some() {
         return "halted".into();
     }
-    if let Some(x) = p.passes.values().filter(|x| x.tail != "closed").max_by_key(|x| x.nn) {
+    if let Some(x) = p.passes.values().filter(|x| live_pass(x)).max_by_key(|x| x.nn) {
         return x.tail.clone();
     }
     if p.passes.values().any(|x| x.tail == "closed") {
         return "closed".into();
+    }
+    if p.passes.values().any(|x| x.tail == "withdrawn") {
+        return "withdrawn".into();
     }
     "init".into()
 }
@@ -556,7 +568,9 @@ pub fn hash_faults(p: &Page) -> Res<Vec<String>> {
         if let Some(f) = reuse_fault(p, x, pk) {
             out.push(f);
         }
-        if x.tail != "closed" {
+        // Mid-pass only. A withdrawn pass is final, so a later link change is not a fault.
+        // missing_hash_fault, reuse_fault, and the HASHED loop below still run for it.
+        if live_pass(x) {
             for (n, path, rule_changed) in broken_links(p, pk) {
                 if rule_changed {
                     // Director t381u: "It never changes mid pass only after review and before a new draft starts".
