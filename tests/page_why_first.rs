@@ -48,6 +48,52 @@ fn v5_return_missing_why_is_refused_and_logged() {
     assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
 }
 
+/// A plain draft records template 4. A draft that names 5 records 5. Any other value is refused.
+#[test]
+fn plain_draft_packs_as_4_and_a_draft_naming_5_packs_as_5() {
+    let plain = Env::ready("yf-t4");
+    plain.draft("src/a.rs", "cargo --version");
+    plain.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    assert!(plain.log().contains("\"templates\":\"4\""), "{}", plain.log());
+    let named = Env::ready("yf-t5");
+    named.draft_jobs("src/a.rs", "cargo --version", "templates: 5\nw01: set a to 2");
+    named.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    assert!(named.log().contains("\"templates\":\"5\""), "{}", named.log());
+    let bad = Env::ready("yf-t9");
+    bad.draft_jobs("src/a.rs", "cargo --version", "templates: 9\nw01: set a to 2");
+    bad.held_no("05", "pri", &["pack", PG, "1", "--as", "pri"], "not 1, 2, 3, 4, or 5");
+}
+
+/// A version 5 return with one old job line is refused, and the log records return-refused.
+#[test]
+fn v5_return_with_one_legacy_line_is_refused_and_logged() {
+    let e = Env::ready("yf-legacy");
+    open_one(&e, "w01: set a to 2");
+    let hash = pack_hash(&e);
+    let sha = commit_return(
+        &e,
+        &body(&hash, "w01: done - a is 2\n", Some("the job has no why block")),
+    );
+    let (ok, out) = e.ret(1, &sha, "bob");
+    assert!(!ok, "{out}");
+    assert!(out.contains("has no 'why:'"), "{out}");
+    assert!(out.contains("return refused (recorded)"), "{out}");
+    assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
+}
+
+/// A version 4 return with no pack review is still judged by the old first-word rule.
+#[test]
+fn v4_return_without_pack_review_uses_the_v4_rule() {
+    let e = Env::ready("yf-v4rule");
+    open_old(&e, "4");
+    let body = "pack: hash-4\ndone: set a\nchanged: modify src/a.rs\nnoticed: none\nw01: finished\nproof: tests\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n";
+    let sha = commit_return(&e, body);
+    let (ok, out) = e.ret(1, &sha, "bob");
+    assert!(!ok, "{out}");
+    assert!(out.contains("must start with done, need or blocked"), "{out}");
+    assert!(!out.contains("pack review"), "{out}");
+}
+
 /// A version 4 pack still accepts the old first-word job line.
 #[test]
 fn v4_return_in_the_old_shape_is_accepted() {
@@ -61,6 +107,45 @@ fn v4_return_in_the_old_shape_is_accepted() {
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(ok, "{out}");
     assert!(e.log().contains("\"kind\":\"return\""), "{}", e.log());
+}
+
+/// A partly-done job with a real why is accepted, stays not-done, and a passed signoff needs cards and a note.
+#[test]
+fn partly_done_job_is_not_done_and_passed_signoff_needs_cards_and_note() {
+    let e = Env::ready("yf-part");
+    open_one(&e, "w01: set a to 2");
+    let hash = pack_hash(&e);
+    let jobs = block("w01", "The job was started and is not finished.", "partly-done", "src/a.rs", "the rest is still open");
+    let sha = commit_return(&e, &body(&hash, &jobs, Some("partly done, with a why")));
+    assert!(e.ret(1, &sha, "bob").0, "return");
+    let out = e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
+    assert!(out.contains("jobs not done: w01"), "{out}");
+    e.held_no(
+        "05",
+        "pri",
+        &["signoff", PG, "1", "--outcome", "passed", "--as", "pri"],
+        "jobs not done: w01",
+    );
+    e.held(
+        "05",
+        "pri",
+        &[
+            "signoff",
+            PG,
+            "1",
+            "--outcome",
+            "passed",
+            "--cards",
+            "w01=carried",
+            "--note",
+            "carry the unfinished ask (t638u)",
+            "--as",
+            "pri",
+        ],
+    );
+    let log = e.log();
+    assert!(log.contains("\"w01\":\"carried\""), "{log}");
+    assert!(log.contains("partly-done why:"), "{log}");
 }
 
 /// A declined job is not done. Check still passes. A passed signoff without cards is refused.
@@ -158,7 +243,7 @@ fn after_a_declined_job_the_next_job_can_still_be_done() {
 }
 
 fn open_one(e: &Env, jobs: &str) {
-    e.draft_jobs("src/a.rs", "cargo --version", jobs);
+    e.draft_jobs("src/a.rs", "cargo --version", &format!("templates: 5\n{jobs}"));
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
 }

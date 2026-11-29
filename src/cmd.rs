@@ -368,6 +368,25 @@ fn refuse_overlap(p: &Page, n: u32, mine: &[String], allow: Option<u32>) -> Res<
     need(hits.is_empty(), format!("refused: may touch overlaps open pass {}", hits.join("; ")))
 }
 
+/// What a new pack records as its template version.
+/// A plain draft records "4". The draft may name 1, 2, 3, 4, or 5.
+/// Template 5 stays a candidate until a draft names it. render::TEMPLATE_VER
+/// stays the newest known version and is not the live default.
+fn pack_templates(fields: &Map<String, Value>) -> Res<String> {
+    let raw = fields.get("templates").and_then(|v| v.as_str()).unwrap_or("").trim();
+    if raw.is_empty() {
+        return Ok("4".to_string());
+    }
+    if matches!(raw, "1" | "2" | "3" | "4" | "5") {
+        Ok(raw.to_string())
+    } else {
+        Err(format!(
+            "refused: template version '{}' is not 1, 2, 3, 4, or 5",
+            chars::escape_line(raw)
+        ))
+    }
+}
+
 pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
     must_be(p, who, "prime")?;
@@ -414,10 +433,11 @@ pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         ("may_touch", g("may touch")), ("checks", g("checks")), ("done_when", done_when.clone()), ("stop_if", g("stop if")),
         ("pin04", pin_text(&x.pins["04"])), ("pin06", pin_text(&x.pins["06"])), ("pin05", pin_text(&x.pins["05"])),
         ("src01", src01.clone()), ("src_axioms", sax.clone()), ("src_design", sds.clone())])?;
+    let templates = pack_templates(f)?;
     let seq = p.events.len() as u64 + 1;
     let mut d = json!({"pass": n, "pack_text": text, "pack_hash": sha(&text), "branch": branch, "return_file": rfile, "start": start,
         "seq": seq, "time": crate::log::iso(crate::log::now()), "face01": f01.text, "done_when": done_when,
-        "templates": render::TEMPLATE_VER, "links": render::pack_links(p)?,
+        "templates": templates, "links": render::pack_links(p)?,
         "remote": git::git(&repo(root, &x), &["remote", "get-url", "origin"]).unwrap_or_default(),
         "kit_branch": std::env::var("WF_KIT_BRANCH").unwrap_or_default(),
         "sources": {"01": src01, "axioms": sax, "design": sds}});
@@ -672,15 +692,18 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
         .iter()
         .map(|(k, _)| (k.clone(), f.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string()))
         .collect();
-    // Version 5 uses the why-block when any job is not the old one-line shape.
-    // The old one-line shape stays accepted so the frozen harness can still return.
-    let why_first = ver == "5" && texts.iter().any(|(_, v)| !why_first::is_legacy_job(v));
+    // Version 5 always uses the why-block. A one-line job has no why, so it is refused.
+    // Versions 1 to 4 keep the first-word rule. A plain draft packs as 4, so the harness stays on that rule.
+    let why_first = ver == "5";
     if why_first {
         why_first::require_pack_review(f.get("pack review").and_then(|v| v.as_str()))?;
     }
     let mut out = Map::new();
     for (k, v) in texts {
         if why_first {
+            if why_first::is_legacy_job(&v) {
+                return Err(format!("job {} has no 'why:' line filled in", chars::escape_line(&k)));
+            }
             let job = why_first::parse_job(&k, &v)?;
             out.insert(k, job.canonical().into());
         } else {
@@ -1316,7 +1339,7 @@ mod tests {
     }
 
     #[test]
-    fn v5_why_block_is_parsed_and_a_legacy_line_still_parses() {
+    fn v5_why_block_is_parsed_and_a_legacy_line_is_refused() {
         let mut fields = serde_json::Map::new();
         fields.insert("w01".into(), serde_json::json!("set a"));
         fields.insert("w02".into(), serde_json::json!("set b"));
@@ -1342,8 +1365,25 @@ not done: none\nunprompted: none\noverflow: none\n";
         let no_review = block.replace("pack review: w01 declined, w02 done\n", "");
         let err = super::parse_return(&no_review, &pass, "abc").unwrap_err();
         assert!(err.contains("pack review"), "{err}");
-        let legacy = super::parse_return(&filled_return(Some("docs/AXIOMS.md and docs/DESIGN.md match")), &pass_on(Some("5")), "abc").unwrap();
-        assert_eq!(legacy["w01"], "done - x");
+        let mut legacy_text = filled_return(Some("docs/AXIOMS.md and docs/DESIGN.md match"));
+        legacy_text = legacy_text.replace("proof: p\n", "pack review: the job has no why\nproof: p\n");
+        let err = super::parse_return(&legacy_text, &pass_on(Some("5")), "abc").unwrap_err();
+        assert!(err.contains("has no 'why:'"), "{err}");
+    }
+
+    #[test]
+    fn pack_templates_defaults_to_4_and_refuses_an_unknown_value() {
+        let mut plain = serde_json::Map::new();
+        assert_eq!(super::pack_templates(&plain).unwrap(), "4");
+        plain.insert("templates".into(), serde_json::json!(""));
+        assert_eq!(super::pack_templates(&plain).unwrap(), "4");
+        plain.insert("templates".into(), serde_json::json!("5"));
+        assert_eq!(super::pack_templates(&plain).unwrap(), "5");
+        plain.insert("templates".into(), serde_json::json!("4"));
+        assert_eq!(super::pack_templates(&plain).unwrap(), "4");
+        plain.insert("templates".into(), serde_json::json!("9"));
+        let err = super::pack_templates(&plain).unwrap_err();
+        assert!(err.contains("not 1, 2, 3, 4, or 5"), "{err}");
     }
 
     #[test]

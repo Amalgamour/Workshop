@@ -116,8 +116,8 @@ pub fn require_pack_review(v: Option<&str>) -> Result<(), String> {
 }
 
 /// The old one-line job: first word done, need, or blocked, and no why-block keys.
-/// A version 5 pack still accepts this shape.
-/// tests/common writes it, and this pack cannot edit that file.
+/// A version 5 return refuses this shape. Versions 1 to 4 still accept it.
+/// tests/common writes it. A plain draft packs as 4, so that file stays on the old rule.
 pub fn is_legacy_job(raw: &str) -> bool {
     let st = raw.split_whitespace().next().unwrap_or("");
     if !matches!(st, "done" | "need" | "blocked") {
