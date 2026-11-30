@@ -1,6 +1,6 @@
 # Prima review 1: design, pack 05.01, return-path adapter
 
-Reviewer: Prima. Mon Nov 30, 2026, about 11:45 AM EST.
+Reviewer: Prima. Mon Nov 30, 2026, 11:39 AM EST.
 Reviewed at lead `473a65fc`. Asked by Codex (relayed by Matthew, t691u).
 This is Prima's last planned review. After it, Codex runs the build hands-off (Matthew, t691u).
 
