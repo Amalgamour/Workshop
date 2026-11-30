@@ -16,9 +16,18 @@ Brief (the frame; it governs this branch): https://github.com/Amalgamour/Worksho
 
 ## Branches
 
-- `throwaway/model-pong/base`: this seed. Prima pushes here. Codex may push its own work here too once Matthew grants it.
-- `throwaway/model-pong/lead`: Codex's lead branch.
-- `throwaway/model-pong/<builder>`: one per Grok builder, for example `throwaway/model-pong/grok-1`.
+**Granted by Matthew's 👍 (Mon Nov 30, 2026, 11:15 AM EST).** Under construction (t641u): Prima recorded this grant as Matthew's proxy. Full record: brief §6, https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORKSHOP-MODEL-PONG-BRIEF.md
+
+| Branch | Who pushes |
+|---|---|
+| `throwaway/model-pong/base` | Prima only: this seed and records |
+| `throwaway/model-pong/lead` | Codex (lead) |
+| `throwaway/model-pong/grok1` | Grok-1 |
+| `throwaway/model-pong/grok2` | Grok-2 |
+
+No other branch is granted. Never prima/build, main, `packs` or `returns`.
+
+Questions Q1-Q5 in the brief are answered (rulings). Codex may start.
 
 This branch has no shared history with prima/build (it was made as an orphan).
 So git refuses to merge it into prima/build or main by mistake.
