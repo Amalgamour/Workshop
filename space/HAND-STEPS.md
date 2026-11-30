@@ -50,6 +50,7 @@ Why: a hand step shows a gap in the compute. We want to see the gaps, not just t
 | <a id="h35"></a>H35 | Mon Nov 30, 2026 | 1701.05.02 | Codex ran the scratch assertions without a test child, ran the exact packed check with approval, and drove both keyboard pairs in Edge. Matthew's two-person play is pending. | The default sandbox refused the Node child with `spawn EPERM`. The browser probe can exercise keys but has one operator. | Codex | [Entry 55](pages/90.50.10.1701/log.jsonl#L55) | [Game check](reports/1701-05.02-CHECK.md) |
 | <a id="h36"></a>H36 | Mon Nov 30, 2026 | Break trial | Codex made a disposable repository and ran four refusal trials. | The live page has no safe place for deliberately rejected operations. The separate fixture has no remote. | Codex | [Entry 58](pages/90.50.10.1701/log.jsonl#L58) | [Break log](BREAK-LOG.md) |
 | <a id="h37"></a>H37 | Mon Nov 30, 2026 | 1701 closeout | Codex joined the check and break evidence to the page and published the game link and closeout by path. | The model keeps the deliverable on the worker branch and relies on ordinary Git for lead publication. | Codex | [Entry 59](pages/90.50.10.1701/log.jsonl#L59) | [Space index](README.md) |
+| <a id="h38"></a>H38 | Mon Nov 30, 2026 | 1701.05.03 | Codex prepared the solo-rally design and sealed the follow-up. Matthew relays the release to Grok-2 in SH. | wf has no dispatch into the SH session. | Codex and Matthew | [Entry 61](pages/90.50.10.1701/log.jsonl#L61) | [Solo design](reports/1701-05.03-DESIGN.md) |
 
 ## Board flag evidence
 

@@ -15,3 +15,5 @@ The Workshop model completed a live work loop, then used the same loop to build 
 The live lab page is 90.50.10.1701. Each published pass carries a PACK.md, PROMPT.md, and RETURN-TEMPLATE.md. [Pass view](pages/90.50.10.1701/05.md) · [Page log](pages/90.50.10.1701/log.jsonl)
 
 The Workshop MVP gate passed before the game was released. Both passes closed passed. [Workshop close at entry 45](pages/90.50.10.1701/log.jsonl#L45) · [Game close at entry 57](pages/90.50.10.1701/log.jsonl#L57)
+
+The two-hand solo follow-up is open on 05.03. The download above is the checked 05.02 build. [Solo design](reports/1701-05.03-DESIGN.md) · [Sealed follow-up](pages/90.50.10.1701/05.03/PACK.md)
