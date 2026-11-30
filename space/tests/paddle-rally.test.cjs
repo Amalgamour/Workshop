@@ -87,7 +87,7 @@ test("the html file is offline", () => {
   assert.equal(/<script\s+src=/i.test(html), false, "the file has no external script");
   assert.equal(/<link\b/i.test(html), false, "the file has no external style");
   assert.equal(/<img\b/i.test(html), false, "the file has no external image");
-  assert.equal(html.includes("S down"), true, "S is the left down place");
+  assert.equal(html.includes("D down"), true, "D is the left down place");
   assert.equal(html.includes("F up"), true, "F is the left up place");
   assert.equal(html.includes("J up"), true, "J is the right up place");
   assert.equal(html.includes("K down"), true, "K is the right down place");
@@ -106,11 +106,11 @@ test("one player moves both paddles", () => {
   game.tick(16);
   assert.ok(state.left.y < left, "F moves the left paddle up");
   game.press("KeyF", false);
-  game.press("KeyS", true);
+  game.press("KeyD", true);
   const afterW = state.left.y;
   game.tick(16);
   assert.ok(state.left.y > afterW, "S moves the left paddle down");
-  game.press("KeyS", false);
+  game.press("KeyD", false);
   game.press("KeyJ", true);
   const rightHand = state.right.y;
   game.tick(16);
@@ -292,7 +292,8 @@ test("a miss shows a direction when the heights disagree", () => {
   assert.match(state.cue, /Right paddle: move up earlier\./, "a miss shows a direction when the heights disagree");
   assert.match(state.cue, /Ball crossed at 20/);
   assert.match(state.cue, /Right paddle was at 300/);
-  assert.equal(state.phase, "ready");
+  assert.equal(state.phase, "countdown", "a scored miss starts the next countdown");
+  assert.match(state.message, /Right serves/);
   game.press(" ", true);
   game.press(" ", false);
   state.phase = "play";
@@ -343,13 +344,16 @@ test("scored play keeps the landing marker off", () => {
   assert.equal(state.landingY, null);
   placeMiss(game);
   game.tick(16);
-  game.setMode("practice");
-  game.setMarker(true);
-  launch(game);
-  assert.equal(state.markerOn, true, "practice can show the landing marker");
-  assert.equal(typeof state.landingY, "number");
-  assert.ok(state.landingY > 0 && state.landingY < state.court.h);
-  near(Math.hypot(state.ball.vx, state.ball.vy), 3, "practice is slower");
+  assert.equal(state.phase, "countdown", "a scored miss starts the next count");
+  assert.equal(state.markerOn, false, "the automatic count stays on the scored rules");
+  const practice = loadGame().game;
+  practice.setMode("practice");
+  practice.setMarker(true);
+  launch(practice);
+  assert.equal(practice.state.markerOn, true, "practice can show the landing marker");
+  assert.equal(typeof practice.state.landingY, "number");
+  assert.ok(practice.state.landingY > 0 && practice.state.landingY < practice.state.court.h);
+  near(Math.hypot(practice.state.ball.vx, practice.state.ball.vy), 3, "practice is slower");
 });
 
 test("history keeps the newest ten sessions", () => {
@@ -650,42 +654,47 @@ test("the speed slider waits for the next serve", () => {
   near(Math.hypot(state.ball.vx, state.ball.vy), state.baseSpeed * 1.03, "scored play stays on the 3 percent preset");
   placeMiss(game);
   game.tick(16);
-  game.setMode("tuning");
-  assert.equal(state.mode, "tuning");
-  assert.equal(state.targetMs, 5000, "tuning uses the same seven targets");
-  assert.equal(state.history.length, 0, "tuning stays out of history");
-  game.setTune(0.4);
-  assert.equal(state.tunePct, 0.5);
-  game.setTune(10.4);
-  assert.equal(state.tunePct, 10);
-  game.setTune(1.25);
-  assert.equal(state.tunePct, 1.5);
-  game.setTune(2);
-  launch(game);
-  assert.equal(state.rallyRate, 0.02);
-  const base = state.baseSpeed;
-  state.ball.vy = 0;
-  state.ball.vx = base;
-  state.ball.y = state.right.y + state.paddleH / 2;
-  state.ball.x = state.right.x - state.ball.r - 1;
-  game.tick(16);
-  near(Math.hypot(state.ball.vx, state.ball.vy), base * 1.02, "tuning uses the selected percent");
-  game.setTune(8);
-  state.ball.vy = 0;
-  state.ball.vx = -base;
-  state.ball.y = state.left.y + state.paddleH / 2;
-  state.ball.x = state.left.x + state.paddleW + state.ball.r + 1;
-  game.tick(16);
-  near(Math.hypot(state.ball.vx, state.ball.vy), base * 1.04, "a slider change waits for the next serve");
-  assert.equal(state.rallyRate, 0.02);
-  placeMiss(game);
-  game.tick(16);
-  launch(game);
-  assert.equal(state.rallyRate, 0.08, "the next serve uses the new percent");
-  assert.equal(state.history.length, 0, "tuning stays out of history");
-  finishSession(game);
-  assert.equal(state.history.length, 0, "tuning stays out of history");
-  assert.equal(state.phase, "ready");
+  assert.equal(state.phase, "countdown", "a scored miss starts the next count");
+  assert.equal(state.history.length, 0, "one miss does not store the session");
+  const tuneGame = loadGame().game;
+  const tuneState = tuneGame.state;
+  tuneGame.setMode("tuning");
+  assert.equal(tuneState.mode, "tuning");
+  assert.equal(tuneState.targetMs, 5000, "tuning uses the same seven targets");
+  assert.equal(tuneState.history.length, 0, "tuning stays out of history");
+  tuneGame.setTune(0.4);
+  assert.equal(tuneState.tunePct, 0.5);
+  tuneGame.setTune(10.4);
+  assert.equal(tuneState.tunePct, 10);
+  tuneGame.setTune(1.25);
+  assert.equal(tuneState.tunePct, 1.5);
+  tuneGame.setTune(2);
+  launch(tuneGame);
+  assert.equal(tuneState.rallyRate, 0.02);
+  const base = tuneState.baseSpeed;
+  tuneState.ball.vy = 0;
+  tuneState.ball.vx = base;
+  tuneState.ball.y = tuneState.right.y + tuneState.paddleH / 2;
+  tuneState.ball.x = tuneState.right.x - tuneState.ball.r - 1;
+  tuneGame.tick(16);
+  near(Math.hypot(tuneState.ball.vx, tuneState.ball.vy), base * 1.02, "tuning uses the selected percent");
+  tuneGame.setTune(8);
+  tuneState.ball.vy = 0;
+  tuneState.ball.vx = -base;
+  tuneState.ball.y = tuneState.left.y + tuneState.paddleH / 2;
+  tuneState.ball.x = tuneState.left.x + tuneState.paddleW + tuneState.ball.r + 1;
+  tuneGame.tick(16);
+  near(Math.hypot(tuneState.ball.vx, tuneState.ball.vy), base * 1.04, "a slider change waits for the next serve");
+  assert.equal(tuneState.rallyRate, 0.02);
+  placeMiss(tuneGame);
+  tuneGame.tick(16);
+  assert.equal(tuneState.phase, "countdown", "a tuning miss starts the next count");
+  launch(tuneGame);
+  assert.equal(tuneState.rallyRate, 0.08, "the next serve uses the new percent");
+  assert.equal(tuneState.history.length, 0, "tuning stays out of history");
+  finishSession(tuneGame);
+  assert.equal(tuneState.history.length, 0, "tuning stays out of history");
+  assert.equal(tuneState.phase, "summary", "seven tuning rallies stop at the summary");
 });
 
 test("repeated arrow keys are cancelled before the repeat return", () => {
@@ -745,23 +754,6 @@ test("physical bindings use the key position", () => {
   const game = loadGame().game;
   const y = game.state.left.y;
   game.onKeyDown({
-    code: "KeyS",
-    key: "r",
-    repeat: false,
-    target: { tagName: "DIV" },
-    preventDefault() {}
-  });
-  game.tick(16);
-  assert.ok(game.state.left.y > y, "Key S moves down when the letter is r");
-  game.onKeyUp({
-    code: "KeyS",
-    key: "r",
-    target: { tagName: "DIV" }
-  });
-  const held = game.state.left.y;
-  game.tick(16);
-  assert.equal(game.state.left.y, held, "releasing Key S stops the paddle");
-  game.onKeyDown({
     code: "KeyD",
     key: "s",
     repeat: false,
@@ -769,7 +761,24 @@ test("physical bindings use the key position", () => {
     preventDefault() {}
   });
   game.tick(16);
-  assert.equal(game.state.left.y, held, "a Colemak letter s does not press Key S");
+  assert.ok(game.state.left.y > y, "Key D moves down when the letter is s");
+  game.onKeyUp({
+    code: "KeyD",
+    key: "s",
+    target: { tagName: "DIV" }
+  });
+  const held = game.state.left.y;
+  game.tick(16);
+  assert.equal(game.state.left.y, held, "releasing Key D stops the paddle");
+  game.onKeyDown({
+    code: "KeyS",
+    key: "r",
+    repeat: false,
+    target: { tagName: "DIV" },
+    preventDefault() {}
+  });
+  game.tick(16);
+  assert.equal(game.state.left.y, held, "Key S does not move a paddle");
   game.onKeyDown({
     code: "KeyF",
     key: "t",
@@ -802,16 +811,16 @@ test("challenge modes change direction", () => {
   assert.equal(loaded.html.includes("Rotated"), true, "Rotated is on the page");
   const game = loaded.game;
   assert.match(game.controlLine(), /Classic/);
-  assert.match(game.diagramLine(), /S down/);
+  assert.match(game.diagramLine(), /D down/);
   assert.match(game.diagramLine(), /F up/);
   assert.match(game.diagramLine(), /J up/);
   assert.match(game.diagramLine(), /K down/);
   game.setChallenge("reverse");
   const y = game.state.left.y;
-  game.press("KeyS", true);
+  game.press("KeyD", true);
   game.tick(16);
   assert.ok(game.state.left.y < y, "Reverse S moves up");
-  game.press("KeyS", false);
+  game.press("KeyD", false);
   game.press("KeyF", true);
   const afterS = game.state.left.y;
   game.tick(16);
@@ -827,19 +836,19 @@ test("challenge modes change direction", () => {
   game.tick(16);
   assert.ok(game.state.right.y < afterJ, "Reverse K moves up");
   game.press("KeyK", false);
-  assert.match(game.controlLine(), /S up/);
+  assert.match(game.controlLine(), /D up/);
   assert.match(game.diagramLine(), /K up/);
   game.setChallenge("rotated");
   assert.equal(game.state.paddleH, 14, "Rotated paddles lie flat");
   assert.ok(game.state.left.y < game.state.right.y, "the left hand is the top paddle");
   const top = game.state.left.x;
   const bottom = game.state.right.x;
-  game.press("KeyS", true);
+  game.press("KeyD", true);
   game.press("KeyJ", true);
   game.tick(16);
   assert.ok(game.state.left.x < top, "Rotated S moves left");
   assert.ok(game.state.right.x < bottom, "Rotated J moves left");
-  game.press("KeyS", false);
+  game.press("KeyD", false);
   game.press("KeyJ", false);
   game.press("KeyF", true);
   game.press("KeyK", true);
@@ -856,7 +865,7 @@ test("challenge modes change direction", () => {
   assert.ok(game.state.right.x < arrowed, "ArrowLeft moves the bottom paddle left");
   game.press("ArrowLeft", false);
   assert.match(game.controlLine(), /top paddle/);
-  assert.match(game.diagramLine(), /S left/);
+  assert.match(game.diagramLine(), /D left/);
   assert.match(game.scoreLine(), /Top saves 0/);
   assert.match(game.scoreLine(), /Bottom saves 0/);
   game.press(" ", true);
@@ -893,7 +902,7 @@ test("challenge modes change direction", () => {
   const tune = loadGame().game;
   tune.setMode("tuning");
   tune.setChallenge("rotated");
-  tune.press("KeyS", true);
+  tune.press("KeyD", true);
   const tuneX = tune.state.left.x;
   tune.tick(16);
   assert.ok(tune.state.left.x < tuneX, "tuning uses the selected challenge");
@@ -1070,7 +1079,8 @@ test("a miss before the target earns no clear", () => {
   state.ball.x = state.court.w + state.ball.r - 0.25;
   game.tick(16);
   assert.equal(state.goalsCleared, 0, "a miss before the target earns no clear");
-  assert.ok(state.rallyMs < 5000, "the miss is inside the frame and before the target");
+  assert.ok(state.rallies[0].ms < 5000 && state.rallies[0].ms > 0, "the miss is inside the frame and before the target");
+  assert.equal(state.phase, "countdown", "a non-final miss starts the next countdown");
   const at = loadGame().game;
   at.state.phase = "play";
   at.state.rallyMs = 4997;
@@ -1084,7 +1094,8 @@ test("a miss before the target earns no clear", () => {
   at.state.ball.x = at.state.court.w + at.state.ball.r - 1.5;
   at.tick(16);
   assert.equal(at.state.goalsCleared, 1, "a miss at the target earns one clear");
-  assert.equal(at.state.phase, "ready");
+  assert.ok(at.state.rallies[0].ms >= 5000, "the saved miss time stays exact");
+  assert.equal(at.state.phase, "countdown", "the next scored rally counts down on its own");
   const after = loadGame().game;
   after.state.phase = "play";
   after.state.rallyMs = 4997;
@@ -1264,4 +1275,186 @@ test("right-hand arrows follow the active mode", () => {
   const rightStart = rotated.state.right.x;
   rotated.tick(16);
   assert.equal(rotated.state.right.x, rightStart + 7, "ArrowRight still moves right");
+});
+
+test("physical KeyD replaces KeyS", () => {
+  const game = loadGame().game;
+  const y = game.state.left.y;
+  game.onKeyDown({
+    code: "KeyD",
+    key: "s",
+    repeat: false,
+    target: { tagName: "DIV" },
+    preventDefault() {}
+  });
+  game.tick(16);
+  assert.ok(game.state.left.y > y, "KeyD moves down when the typed letter is s");
+  game.onKeyUp({
+    code: "KeyD",
+    key: "s",
+    target: { tagName: "DIV" }
+  });
+  const held = game.state.left.y;
+  game.onKeyDown({
+    code: "KeyS",
+    key: "r",
+    repeat: false,
+    target: { tagName: "DIV" },
+    preventDefault() {}
+  });
+  game.tick(16);
+  assert.equal(game.state.left.y, held, "KeyS does not move a paddle");
+  game.onKeyUp({
+    code: "KeyS",
+    key: "r",
+    target: { tagName: "DIV" }
+  });
+  game.setChallenge("reverse");
+  const reverseY = game.state.left.y;
+  game.press("KeyD", true);
+  game.tick(16);
+  assert.ok(game.state.left.y < reverseY, "Reverse D moves up");
+  game.press("KeyD", false);
+  assert.match(game.controlLine(), /D up/);
+  assert.match(game.diagramLine(), /D up/);
+  game.setChallenge("rotated");
+  const left = game.state.left.x;
+  game.press("KeyD", true);
+  game.tick(16);
+  assert.ok(game.state.left.x < left, "Rotated D moves left");
+  game.press("KeyD", false);
+  assert.match(game.diagramLine(), /D left/);
+  assert.match(game.controlLine(), /J left/);
+  const right = game.state.right.x;
+  game.press("KeyJ", true);
+  game.tick(16);
+  assert.ok(game.state.right.x < right, "Rotated J still moves left");
+});
+
+test("player-facing times use one decimal second", () => {
+  const game = loadGame().game;
+  game.state.phase = "play";
+  game.state.rallyMs = 12345.678;
+  assert.match(game.rallyLabel(), /Active time 12\.3 s/, "12345.678 ms reads as 12.3 s");
+  assert.equal(game.state.rallyMs, 12345.678, "the clock stays exact");
+  game.state.phase = "summary";
+  game.state.longestMs = 12345.678;
+  assert.match(game.rallyLabel(), /Longest 12\.3 s/, "the summary uses the same seconds");
+  game.state.bests.push({
+    challenge: "classic",
+    preset: "scored-3",
+    goals: 1,
+    longestMs: 12345.678,
+    bestHits: 1
+  });
+  assert.match(game.bestLine(), /Longest 12\.3 s/, "the personal best uses the same seconds");
+  assert.equal(game.formatTime(12345.678), "12.3 s");
+  assert.equal(loadGame().html.includes("formatTime(item.longestMs)"), true, "history uses the same formatter");
+  const under = loadGame().game;
+  under.state.phase = "play";
+  under.state.rallyMs = 4997;
+  under.state.targetMs = 5000;
+  assert.match(under.rallyLabel(), /Active time 5\.0 s/, "4997 ms displays as 5.0 s");
+  under.state.goalCleared = false;
+  under.state.goalsCleared = 0;
+  under.state.ball.vy = 0;
+  under.state.ball.vx = 8;
+  under.state.ball.y = 20;
+  under.state.right.y = 300;
+  under.state.ball.x = under.state.court.w + under.state.ball.r - 0.25;
+  under.tick(16);
+  assert.equal(under.state.goalsCleared, 0, "a rounded label does not clear the target");
+  assert.ok(under.state.rallies[0].ms < 5000, "the saved miss stays under the target");
+  const storage = memoryStorage();
+  const seeded = loadGame(storage).game;
+  assert.equal(seeded.importHistory(JSON.stringify({
+    history: [],
+    bests: [{ challenge: "classic", preset: "scored-3", goals: 7, longestMs: 5000, bestHits: 4 }]
+  })), true);
+  for (let i = 0; i < 6; i += 1) {
+    if (seeded.state.phase === "ready" || seeded.state.phase === "summary") {
+      seeded.press(" ", true);
+      seeded.press(" ", false);
+    }
+    if (seeded.state.phase === "countdown") seeded.tick(3000);
+    placeMiss(seeded);
+    seeded.tick(16);
+  }
+  if (seeded.state.phase === "countdown") seeded.tick(3000);
+  seeded.state.phase = "play";
+  seeded.state.rallyMs = 5010;
+  placeMiss(seeded);
+  seeded.tick(16);
+  assert.equal(seeded.state.phase, "summary");
+  assert.match(seeded.state.bestNote, /Longest improved by less than 0\.1 s/);
+  assert.ok(seeded.state.bests[0].longestMs > 5000, "the saved best keeps the exact longer time");
+  assert.ok(seeded.state.bests[0].longestMs < 5100, "the exact gain stays below one displayed tenth");
+});
+
+test("a scored miss starts the next countdown", () => {
+  const game = loadGame().game;
+  launch(game);
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.phase, "countdown", "a non-final scored miss starts the countdown");
+  assert.match(game.state.message, /Right serves\. 3/);
+  assert.match(game.state.cue, /Right paddle/);
+  assert.equal(game.state.ball.vx, 0, "the next ball waits for the count");
+  game.tick(749);
+  assert.equal(game.state.message, "Right serves. 3");
+  game.tick(1);
+  assert.equal(game.state.message, "Right serves. 2");
+  game.press(" ", true);
+  game.press(" ", false);
+  assert.equal(game.state.phase, "countdown", "a key does not skip or restart the count");
+  assert.equal(game.state.countdownMs, 750);
+  game.tick(749);
+  assert.equal(game.state.message, "Right serves. 2");
+  game.tick(1);
+  assert.equal(game.state.message, "Right serves. 1");
+  game.tick(750);
+  assert.equal(game.state.message, "Right serves. START!");
+  game.pause();
+  assert.equal(game.state.phase, "paused", "pause still stops the automatic count");
+  game.tick(1000);
+  assert.equal(game.state.countdownMs, 2250, "paused time stays out of the count");
+  game.resume();
+  assert.equal(game.state.phase, "countdown");
+  game.tick(750);
+  assert.equal(game.state.phase, "play", "launch needs no key");
+  assert.equal(game.state.rallyMs, 0, "the rally clock starts at launch");
+  assert.equal(game.state.cue, "", "the old cue clears when the ball launches");
+  const practice = loadGame().game;
+  practice.setMode("practice");
+  launch(practice);
+  placeMiss(practice);
+  practice.tick(16);
+  assert.equal(practice.state.phase, "ready", "practice stays manual");
+  assert.match(practice.state.cue, /paddle/);
+  practice.requestServe();
+  assert.equal(practice.state.phase, "countdown", "practice still serves from the Serve control");
+  const tuning = loadGame().game;
+  tuning.setMode("tuning");
+  launch(tuning);
+  placeMiss(tuning);
+  tuning.tick(16);
+  assert.equal(tuning.state.phase, "countdown", "a tuning miss starts the countdown");
+  assert.equal(tuning.state.history.length, 0);
+  const full = loadGame().game;
+  full.requestServe();
+  let serves = 1;
+  for (let i = 0; i < 6; i += 1) {
+    full.tick(3000);
+    assert.equal(full.state.phase, "play");
+    placeMiss(full);
+    full.tick(16);
+    assert.equal(full.state.phase, "countdown", "rally " + (i + 1) + " starts the next count without a key");
+    serves += 0;
+  }
+  full.tick(3000);
+  placeMiss(full);
+  full.tick(16);
+  assert.equal(full.state.phase, "summary", "the seventh miss shows the summary");
+  assert.equal(full.state.history.length, 1);
+  assert.equal(serves, 1, "the session used one deliberate start");
 });

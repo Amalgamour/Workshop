@@ -54,8 +54,10 @@
   #rally, #hands, #scores, #status, #cue, #storage, #controls, #bests {
     min-height: 28px;
     font-size: 20px;
+    line-height: 26px;
   }
-  #cue, #bests { min-height: 52px; }
+  #hands { min-height: 52px; }
+  #rally, #status, #cue, #bests { min-height: 78px; }
   #diagram {
     min-height: 84px;
     margin: 0 0 10px;
@@ -70,10 +72,10 @@
   <h1>Paddle Rally</h1>
   <canvas id="court" width="800" height="450"></canvas>
   <p id="scores">Left saves 0. Right saves 0.</p>
-  <p id="controls">Classic. Left hand: S down, F up. Right hand: J up, K down.</p>
+  <p id="controls">Classic. Left hand: D down, F up. Right hand: J up, K down.</p>
   <pre id="diagram">Left hand          Right hand
 F up               J up
-S down             K down</pre>
+D down             K down</pre>
   <p id="keys">One player. Serve starts the count. Space does the same from the court. Seven rallies make a scored session. Arrow keys follow J and K.</p>
   <p id="bests">No personal best yet.</p>
   <p id="rally">Rally 1 of 7. Target 5 seconds. Left serves.</p>
@@ -350,6 +352,11 @@ function createPaddleRally(storage) {
     return String(Math.round(n * 10) / 10);
   }
 
+  function formatSeconds(ms) {
+    var tenths = Math.round(ms / 100);
+    return (tenths / 10).toFixed(1) + " s";
+  }
+
   function raiseBest(challenge, preset, goals, longestMs, bestHits) {
     if (!isChallenge(challenge) || typeof preset !== "string" || !preset) return false;
     if (!isNum(goals) || !isNum(longestMs) || !isNum(bestHits)) return false;
@@ -407,7 +414,9 @@ function createPaddleRally(storage) {
       found.goals = goals;
     }
     if (longest > found.longestMs) {
-      notes.push("Longest improved by " + formatNum(longest - found.longestMs) + " ms.");
+      var gain = longest - found.longestMs;
+      if (Math.round(gain / 100) === 0) notes.push("Longest improved by less than 0.1 s.");
+      else notes.push("Longest improved by " + formatSeconds(gain) + ".");
       found.longestMs = longest;
     }
     if (hits > found.bestHits) {
@@ -459,28 +468,28 @@ function createPaddleRally(storage) {
 
   function controlLine() {
     if (state.challenge === "reverse") {
-      return "Reverse. Left hand: S up, F down. Right hand: J down, K up.";
+      return "Reverse. Left hand: D up, F down. Right hand: J down, K up.";
     }
     if (rotated()) {
-      return "Rotated. Left hand on the top paddle: S left, F right. Right hand on the bottom paddle: J left, K right.";
+      return "Rotated. Left hand on the top paddle: D left, F right. Right hand on the bottom paddle: J left, K right.";
     }
-    return "Classic. Left hand: S down, F up. Right hand: J up, K down.";
+    return "Classic. Left hand: D down, F up. Right hand: J up, K down.";
   }
 
   function diagramLine() {
     if (state.challenge === "reverse") {
-      return "Left hand          Right hand\nF down             J down\nS up               K up";
+      return "Left hand          Right hand\nF down             J down\nD up               K up";
     }
     if (rotated()) {
-      return "Top paddle         Bottom paddle\nS left             J left\nF right            K right";
+      return "Top paddle         Bottom paddle\nD left             J left\nF right            K right";
     }
-    return "Left hand          Right hand\nF up               J up\nS down             K down";
+    return "Left hand          Right hand\nF up               J up\nD down             K down";
   }
 
   function bestLine() {
     var found = findBest(state.challenge, PRESET);
     if (!found) return "No personal best yet.";
-    var text = "Personal best. " + found.challenge + ". " + found.preset + ". Goals " + found.goals + ". Longest " + found.longestMs + " ms. Best rally " + found.bestHits + ".";
+    var text = "Personal best. " + found.challenge + ". " + found.preset + ". Goals " + found.goals + ". Longest " + formatSeconds(found.longestMs) + ". Best rally " + found.bestHits + ".";
     if (state.bestNote) text += " " + state.bestNote;
     return text;
   }
@@ -505,14 +514,14 @@ function createPaddleRally(storage) {
 
   function rallyLabel() {
     if (state.phase === "summary") {
-      return "Seven rallies complete. Goals " + state.goalsCleared + " of 7. Hits " + state.totalHits + ". Best rally " + state.bestHits + ". Longest " + state.longestMs + " ms.";
+      return "Seven rallies complete. Goals " + state.goalsCleared + " of 7. Hits " + state.totalHits + ". Best rally " + state.bestHits + ". Longest " + formatSeconds(state.longestMs) + ".";
     }
     var mode = state.mode === "practice" ? "Practice. " : (state.mode === "tuning" ? "Tuning. " : "");
     var live = state.phase === "play" || (state.phase === "paused" && state.pausedFrom === "play");
     var rallyNo = state.goalsPlayed + 1;
     if (rallyNo > 7) rallyNo = 7;
     if (live) {
-      return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " This rally " + state.rallyHits + " hits. Active time " + state.rallyMs + " ms.";
+      return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " This rally " + state.rallyHits + " hits. Active time " + formatSeconds(state.rallyMs) + ".";
     }
     return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " " + serverName() + " serves.";
   }
@@ -637,24 +646,26 @@ function createPaddleRally(storage) {
     state.ball.vy = 0;
     state.landingX = null;
     state.landingY = null;
-    if (state.mode === "practice" || state.mode === "tuning") {
+    if (state.mode === "practice") {
       state.phase = "ready";
-      state.message = serverName() + " serves. " + state.cue;
+      state.message = serverName() + " serves. Space starts the count.";
       return;
     }
-    state.rallies.push(sample);
     state.totalHits += sample.hits;
     if (sample.hits > state.bestHits) state.bestHits = sample.hits;
     if (sample.ms > state.longestMs) state.longestMs = sample.ms;
-    if (state.rallies.length >= 7) {
+    if (state.mode === "scored") state.rallies.push(sample);
+    if (state.goalsPlayed >= 7) {
       state.phase = "summary";
       state.message = "Seven rallies complete. Goals " + state.goalsCleared + " of 7.";
-      saveSession();
-      if (state.bestNote) state.message += " " + state.bestNote;
-    } else {
-      state.phase = "ready";
-      state.message = serverName() + " serves. " + state.cue;
+      if (state.mode === "scored") {
+        saveSession();
+        if (state.bestNote) state.message += " " + state.bestNote;
+      }
+      return;
     }
+    state.phase = "ready";
+    serve();
   }
 
   function hit(side) {
@@ -820,7 +831,6 @@ function createPaddleRally(storage) {
     state.rallyHits = 0;
     state.rallyMs = 0;
     state.goalCleared = false;
-    state.cue = "";
     clearCross();
     state.countdownMs = 0;
     state.phase = "countdown";
@@ -831,6 +841,7 @@ function createPaddleRally(storage) {
   }
 
   function launch() {
+    state.cue = "";
     var index = state.rallyIndex;
     var path = PATHS[Math.floor(index / 2) % PATHS.length];
     var vy = path.vy * (state.baseSpeed / SCORED_BASE);
@@ -854,7 +865,7 @@ function createPaddleRally(storage) {
   }
 
   function bindName(key) {
-    if (key === "KeyS" || key === "s") return "s";
+    if (key === "KeyD" || key === "d") return "d";
     if (key === "KeyF" || key === "f") return "f";
     if (key === "KeyJ" || key === "j") return "j";
     if (key === "KeyK" || key === "k") return "k";
@@ -1032,18 +1043,18 @@ function createPaddleRally(storage) {
   function movePaddles(scale) {
     var speed = 7 * scale;
     if (rotated()) {
-      if (state.keys.s) state.left.x -= speed;
+      if (state.keys.d) state.left.x -= speed;
       if (state.keys.f) state.left.x += speed;
       if (state.keys.j || state.keys.left || state.keys.up) state.right.x -= speed;
       if (state.keys.k || state.keys.right || state.keys.down) state.right.x += speed;
     } else if (state.challenge === "reverse") {
-      if (state.keys.s) state.left.y -= speed;
+      if (state.keys.d) state.left.y -= speed;
       if (state.keys.f) state.left.y += speed;
       if (state.keys.j || state.keys.up) state.right.y += speed;
       if (state.keys.k || state.keys.down) state.right.y -= speed;
     } else {
       if (state.keys.f) state.left.y -= speed;
-      if (state.keys.s) state.left.y += speed;
+      if (state.keys.d) state.left.y += speed;
       if (state.keys.j || state.keys.up) state.right.y -= speed;
       if (state.keys.k || state.keys.down) state.right.y += speed;
     }
@@ -1214,7 +1225,8 @@ function createPaddleRally(storage) {
     controlLine: controlLine,
     diagramLine: diagramLine,
     bestLine: bestLine,
-    sessionLabel: sessionLabel
+    sessionLabel: sessionLabel,
+    formatTime: formatSeconds
   };
 }
 
@@ -1238,6 +1250,7 @@ if (typeof document !== "undefined") {
   var cueLine = document.getElementById("cue");
   var storageLine = document.getElementById("storage");
   var historyList = document.getElementById("history");
+  var historyShown = "";
   var exportBox = document.getElementById("export");
   var importBox = document.getElementById("import");
   var markerBox = document.getElementById("marker");
@@ -1252,7 +1265,7 @@ if (typeof document !== "undefined") {
       if (!side || !side.opportunities) return "saves unavailable";
       return side.saves + " of " + side.opportunities;
     }
-    var text = item.id + ". Best " + item.bestHits + " hits. Longest " + item.longestMs + " ms. Left " + brief(item.left) + ". Right " + brief(item.right) + ".";
+    var text = item.id + ". Best " + item.bestHits + " hits. Longest " + game.formatTime(item.longestMs) + ". Left " + brief(item.left) + ". Right " + brief(item.right) + ".";
     if (item.preset) text += " Preset " + item.preset + ".";
     if (typeof item.goalsCleared === "number") text += " Goals " + item.goalsCleared + " of 7.";
     var label = game.sessionLabel(item);
@@ -1315,13 +1328,20 @@ if (typeof document !== "undefined") {
     diagramLine.textContent = game.diagramLine();
     bestsLine.textContent = game.bestLine();
     storageLine.textContent = s.storageOk ? "" : "This browser kept the sessions in the page only. Use export before you close it.";
-    exportBox.value = game.exportHistory();
-    historyList.textContent = "";
+    var exported = game.exportHistory();
+    if (exportBox.value !== exported) exportBox.value = exported;
+    var historyParts = [];
     var i;
-    for (i = 0; i < s.history.length; i++) {
-      var li = document.createElement("li");
-      li.textContent = historyItemText(s.history[i]);
-      historyList.appendChild(li);
+    for (i = 0; i < s.history.length; i++) historyParts.push(historyItemText(s.history[i]));
+    var historyText = historyParts.join("\n");
+    if (historyText !== historyShown) {
+      historyShown = historyText;
+      historyList.textContent = "";
+      for (i = 0; i < historyParts.length; i++) {
+        var li = document.createElement("li");
+        li.textContent = historyParts[i];
+        historyList.appendChild(li);
+      }
     }
     ctx.fillStyle = "#123056";
     ctx.fillRect(0, 0, s.court.w, s.court.h);
@@ -1381,9 +1401,9 @@ if (typeof document !== "undefined") {
     ctx.font = "16px system-ui, sans-serif";
     var banner = "Target " + (s.targetMs / 1000) + "s";
     if (s.goalCleared) banner += " cleared";
-    if (s.challenge === "reverse") banner += ". S up. F down. J down. K up.";
-    else if (s.challenge === "rotated") banner += ". Top S left F right. Bottom J left K right.";
-    else banner += ". S down. F up. J up. K down.";
+    if (s.challenge === "reverse") banner += ". D up. F down. J down. K up.";
+    else if (s.challenge === "rotated") banner += ". Top D left F right. Bottom J left K right.";
+    else banner += ". D down. F up. J up. K down.";
     ctx.fillText(banner, s.court.w / 2, 16);
     if (s.phase === "countdown") {
       ctx.font = "64px system-ui, sans-serif";
