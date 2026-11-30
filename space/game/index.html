@@ -16,19 +16,25 @@
     margin: 0 auto;
     padding: 16px;
   }
-  h1 {
+  h1, h2 {
     margin: 0 0 8px;
-    font-size: 28px;
     font-weight: 650;
   }
-  p {
-    margin: 0 0 10px;
+  h1 { font-size: 28px; }
+  h2 { font-size: 22px; margin-top: 16px; }
+  p, li, label, button {
     font-size: 18px;
   }
-  #score {
-    font-size: 28px;
-    font-weight: 700;
+  p { margin: 0 0 10px; }
+  button {
+    background: #123056;
+    color: #f6f1e7;
+    border: 2px solid #2ec4b6;
+    padding: 8px 12px;
+    margin: 0 8px 8px 0;
+    font-family: inherit;
   }
+  label { margin-right: 12px; }
   canvas {
     display: block;
     width: 100%;
@@ -36,34 +42,87 @@
     background: #123056;
     border: 4px solid #2ec4b6;
   }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 72px;
+    font: 16px ui-monospace, monospace;
+    background: #071526;
+    color: #f6f1e7;
+    border: 2px solid #2ec4b6;
+  }
+  #rally, #hands, #status, #cue { font-size: 20px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Paddle Rally</h1>
-  <p id="keys">Left player: W and S. Right player: Up and Down. Space serves, or starts a fresh match after a win. First to seven.</p>
-  <p id="score">Left 0. Right 0.</p>
+  <p id="keys">One player. Left hand: W and S. Right hand: Up and Down. Space serves. Seven rallies make a scored session.</p>
+  <p id="compare">Hand comparison in Paddle Rally. These numbers are hand performance in this game. Rally order, speed, controls, and practice change them.</p>
+  <p>
+    <button type="button" id="scored">Scored</button>
+    <button type="button" id="practice">Practice</button>
+    <label><input type="checkbox" id="marker"> Practice landing marker</label>
+  </p>
+  <p id="rally">Rally 1 of 7. Ready to serve.</p>
+  <p id="hands">In-game hand performance. Left saves unavailable. Right saves unavailable.</p>
   <p id="status">Space serves.</p>
+  <p id="cue"></p>
+  <p id="storage"></p>
   <canvas id="court" width="800" height="450"></canvas>
+  <p><button type="button" id="resume">Resume</button></p>
+  <h2>Last ten scored sessions</h2>
+  <ol id="history"></ol>
+  <h2>Export</h2>
+  <textarea id="export" readonly></textarea>
+  <h2>Import</h2>
+  <textarea id="import"></textarea>
+  <p><button type="button" id="import-now">Import</button></p>
 </main>
 <script id="paddle-rally">
 "use strict";
 
-function createPaddleRally() {
+function createPaddleRally(storage) {
   var court = { w: 800, h: 450 };
   var paddleW = 14;
   var paddleH = 80;
+  var SCORED_BASE = 6;
+  var PRACTICE_BASE = 3;
+  var STORAGE_KEY = "paddle-rally-history-v1";
+  var PATHS = [{ vy: 3 }, { vy: -2 }, { vy: 1.5 }];
+  var store = storage || null;
   var state = {
     court: court,
     paddleW: paddleW,
     paddleH: paddleH,
-    left: { x: 28, y: (court.h - paddleH) / 2, score: 0 },
-    right: { x: court.w - 28 - paddleW, y: (court.h - paddleH) / 2, score: 0 },
+    left: { x: 28, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0 },
+    right: { x: court.w - 28 - paddleW, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0 },
     ball: { x: court.w / 2, y: court.h / 2, vx: 0, vy: 0, r: 8 },
     phase: "ready",
-    winner: "",
+    mode: "scored",
     keys: Object.create(null),
-    message: "Space serves."
+    message: "Space serves.",
+    cue: "",
+    cueBallY: null,
+    cuePaddleY: null,
+    baseSpeed: SCORED_BASE,
+    rallyHits: 0,
+    rallyMs: 0,
+    rallyIndex: 0,
+    rallies: [],
+    totalHits: 0,
+    bestHits: 0,
+    longestMs: 0,
+    history: [],
+    sessionsDone: 0,
+    sessionId: "",
+    sessionSaved: false,
+    serveToRight: true,
+    markerWanted: false,
+    markerOn: false,
+    landingX: null,
+    landingY: null,
+    storageOk: !!store
   };
 
   function clamp(paddle) {
@@ -78,42 +137,313 @@ function createPaddleRally() {
     return hitX && hitY;
   }
 
-  function scorePoint(side) {
-    var who = side === "left" ? state.left : state.right;
-    who.score += 1;
-    state.ball.x = court.w / 2;
-    state.ball.y = court.h / 2;
-    state.ball.vx = 0;
-    state.ball.vy = 0;
-    if (who.score >= 7) {
-      state.phase = "won";
-      state.winner = side;
-      state.message = (side === "left" ? "Left" : "Right") + " wins. Space starts a fresh match.";
-    } else {
-      state.phase = "ready";
-      state.winner = "";
-      state.message = "Space serves.";
+  function isNum(n) {
+    return typeof n === "number" && isFinite(n);
+  }
+
+  function isValidSession(item) {
+    return !!item &&
+      typeof item.id === "string" && item.id.length > 0 &&
+      isNum(item.hits) && isNum(item.bestHits) && isNum(item.longestMs) &&
+      !!item.left && isNum(item.left.saves) && isNum(item.left.opportunities) &&
+      !!item.right && isNum(item.right.saves) && isNum(item.right.opportunities);
+  }
+
+  function copySession(item) {
+    return {
+      id: item.id,
+      hits: item.hits,
+      bestHits: item.bestHits,
+      longestMs: item.longestMs,
+      left: { saves: item.left.saves, opportunities: item.left.opportunities },
+      right: { saves: item.right.saves, opportunities: item.right.opportunities }
+    };
+  }
+
+  function maxSessionNumber(list) {
+    var maxN = 0;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var match = /^session-(\d+)$/.exec(list[i].id);
+      if (match) maxN = Math.max(maxN, Number(match[1]));
+    }
+    return maxN;
+  }
+
+  function dedupeAndTrim(list) {
+    var byId = Object.create(null);
+    var order = [];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!isValidSession(item)) continue;
+      if (Object.prototype.hasOwnProperty.call(byId, item.id)) {
+        var old = order.indexOf(item.id);
+        if (old >= 0) order.splice(old, 1);
+      }
+      byId[item.id] = copySession(item);
+      order.push(item.id);
+    }
+    order = order.slice(-10);
+    var out = [];
+    for (i = 0; i < order.length; i++) out.push(byId[order[i]]);
+    return out;
+  }
+
+  function persist() {
+    if (!store) {
+      state.storageOk = false;
+      return;
+    }
+    try {
+      store.setItem(STORAGE_KEY, JSON.stringify({
+        sessionsDone: state.sessionsDone,
+        history: state.history
+      }));
+      state.storageOk = true;
+    } catch (err) {
+      state.storageOk = false;
     }
   }
 
-  function serve() {
-    state.phase = "play";
-    state.winner = "";
-    state.ball.x = court.w / 2;
-    state.ball.y = court.h / 2;
-    state.ball.vx = 6;
-    state.ball.vy = 3;
-    state.message = "First to seven.";
+  function loadFromStore() {
+    if (!store) return;
+    var raw;
+    try {
+      raw = store.getItem(STORAGE_KEY);
+    } catch (err) {
+      state.storageOk = false;
+      return;
+    }
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.history)) return;
+      state.history = dedupeAndTrim(data.history);
+      var done = isNum(data.sessionsDone) ? data.sessionsDone : 0;
+      state.sessionsDone = Math.max(done, maxSessionNumber(state.history));
+    } catch (err) {
+      state.storageOk = false;
+    }
   }
 
-  function restart() {
-    state.left.score = 0;
-    state.right.score = 0;
-    state.winner = "";
+  function noteChance(side, saved) {
+    var stats = side === "left" ? state.left : state.right;
+    stats.opportunities += 1;
+    if (saved) stats.saves += 1;
+  }
+
+  function sideText(name, stats) {
+    if (!stats.opportunities) return name + " saves unavailable";
+    return name + " " + stats.saves + " of " + stats.opportunities;
+  }
+
+  function handLine() {
+    return "In-game hand performance. " + sideText("Left", state.left) + ". " + sideText("Right", state.right) + ".";
+  }
+
+  function rallyLabel() {
+    if (state.mode === "practice") {
+      if (state.phase === "play" || state.phase === "paused") {
+        return "Practice. This rally " + state.rallyHits + " hits. Active time " + state.rallyMs + " ms.";
+      }
+      return "Practice. Ready to serve.";
+    }
+    if (state.phase === "summary") {
+      return "Seven rallies complete. Hits " + state.totalHits + ". Best rally " + state.bestHits + ". Longest " + state.longestMs + " ms.";
+    }
+    if (state.phase === "play" || state.phase === "paused") {
+      return "Rally " + (state.rallies.length + 1) + " of 7. This rally " + state.rallyHits + " hits. Active time " + state.rallyMs + " ms.";
+    }
+    return "Rally " + (state.rallies.length + 1) + " of 7. Ready to serve.";
+  }
+
+  function recordCue(side) {
+    var paddle = side === "left" ? state.left : state.right;
+    var name = side === "left" ? "Left" : "Right";
+    state.cueBallY = state.ball.y;
+    state.cuePaddleY = paddle.y;
+    var line = name + " paddle was at " + Math.round(paddle.y) + ". Ball crossed at " + Math.round(state.ball.y) + ".";
+    if (state.ball.y < paddle.y) {
+      line += " " + name + " paddle: move up earlier.";
+    } else if (state.ball.y > paddle.y + paddleH) {
+      line += " " + name + " paddle: move down earlier.";
+    }
+    state.cue = line;
+  }
+
+  function beginSession() {
+    state.sessionSaved = false;
+    state.rallies = [];
+    state.totalHits = 0;
+    state.bestHits = 0;
+    state.longestMs = 0;
+    state.rallyHits = 0;
+    state.rallyMs = 0;
+    state.rallyIndex = 0;
+    state.left.saves = 0;
+    state.left.opportunities = 0;
+    state.right.saves = 0;
+    state.right.opportunities = 0;
+    state.cue = "";
+    state.cueBallY = null;
+    state.cuePaddleY = null;
+    state.sessionId = "session-" + (state.sessionsDone + 1);
+    state.serveToRight = state.sessionsDone % 2 === 0;
     state.phase = "ready";
+    state.ball.x = court.w / 2;
+    state.ball.y = court.h / 2;
     state.ball.vx = 0;
     state.ball.vy = 0;
-    serve();
+    state.markerOn = state.mode === "practice" && state.markerWanted;
+    state.landingX = null;
+    state.landingY = null;
+    state.message = "Space serves.";
+  }
+
+  function saveSession() {
+    if (state.sessionSaved) return;
+    state.sessionSaved = true;
+    var record = {
+      id: state.sessionId,
+      hits: state.totalHits,
+      bestHits: state.bestHits,
+      longestMs: state.longestMs,
+      left: { saves: state.left.saves, opportunities: state.left.opportunities },
+      right: { saves: state.right.saves, opportunities: state.right.opportunities }
+    };
+    var order = [];
+    var i;
+    for (i = 0; i < state.history.length; i++) order.push(state.history[i]);
+    order.push(record);
+    state.history = dedupeAndTrim(order);
+    state.sessionsDone += 1;
+    persist();
+  }
+
+  function endRally(side) {
+    if (state.phase !== "play") return;
+    noteChance(side, false);
+    recordCue(side);
+    var sample = { hits: state.rallyHits, ms: state.rallyMs, side: side };
+    state.ball.x = court.w / 2;
+    state.ball.y = court.h / 2;
+    state.ball.vx = 0;
+    state.ball.vy = 0;
+    state.landingX = null;
+    state.landingY = null;
+    if (state.mode === "practice") {
+      state.phase = "ready";
+      state.message = state.cue;
+      return;
+    }
+    state.rallies.push(sample);
+    state.totalHits += sample.hits;
+    if (sample.hits > state.bestHits) state.bestHits = sample.hits;
+    if (sample.ms > state.longestMs) state.longestMs = sample.ms;
+    if (state.rallies.length >= 7) {
+      state.phase = "summary";
+      state.message = "Seven rallies complete.";
+      saveSession();
+    } else {
+      state.phase = "ready";
+      state.message = state.cue;
+    }
+  }
+
+  function hit(side) {
+    var paddle = side === "left" ? state.left : state.right;
+    var b = state.ball;
+    state.rallyHits += 1;
+    noteChance(side, true);
+    b.vy += (b.y - (paddle.y + paddleH / 2)) / 20;
+    var speed = state.baseSpeed * (1 + 0.005 * state.rallyHits);
+    var sign = side === "left" ? 1 : -1;
+    var mag = Math.hypot(b.vx, b.vy);
+    if (mag < 1e-9) {
+      b.vx = sign * speed;
+      b.vy = 0;
+    } else {
+      b.vx = sign * Math.abs((b.vx / mag) * speed);
+      b.vy = (b.vy / mag) * speed;
+    }
+    if (side === "right") b.x = paddle.x - b.r - 0.1;
+    else b.x = paddle.x + paddleW + b.r + 0.1;
+  }
+
+  function bounceWalls() {
+    var b = state.ball;
+    if (b.y - b.r <= 0) {
+      b.y = b.r;
+      b.vy = Math.abs(b.vy);
+    } else if (b.y + b.r >= court.h) {
+      b.y = court.h - b.r;
+      b.vy = -Math.abs(b.vy);
+    }
+  }
+
+  function predictLanding() {
+    var b = state.ball;
+    if (!(state.mode === "practice" && state.markerOn) || state.phase !== "play" || b.vx === 0) {
+      state.landingX = null;
+      state.landingY = null;
+      return;
+    }
+    var x = b.x;
+    var y = b.y;
+    var vx = b.vx;
+    var vy = b.vy;
+    var targetX = vx > 0 ? state.right.x : state.left.x + paddleW;
+    var guard = 0;
+    while (guard < 20) {
+      guard += 1;
+      if (Math.abs(vx) < 1e-9) break;
+      var dx = targetX - x;
+      if ((vx > 0 && dx <= 0) || (vx < 0 && dx >= 0)) break;
+      var time = dx / vx;
+      var nextY = y + vy * time;
+      var limit = vy > 0 ? court.h - b.r : b.r;
+      if (vy !== 0 && ((vy > 0 && nextY > limit) || (vy < 0 && nextY < limit))) {
+        var timeWall = (limit - y) / vy;
+        if (!(timeWall >= 0) || timeWall >= time) {
+          y = nextY;
+          x = targetX;
+          break;
+        }
+        x = x + vx * timeWall;
+        y = limit;
+        vy = -vy;
+        continue;
+      }
+      y = nextY;
+      x = targetX;
+      break;
+    }
+    state.landingX = targetX;
+    state.landingY = y;
+  }
+
+  function serve() {
+    if (state.phase !== "ready") return;
+    var index = state.rallyIndex;
+    var path = PATHS[Math.floor(index / 2) % PATHS.length];
+    var toRight = state.serveToRight;
+    if (index % 2 === 1) toRight = !toRight;
+    state.baseSpeed = state.mode === "practice" ? PRACTICE_BASE : SCORED_BASE;
+    var vy = path.vy * (state.baseSpeed / SCORED_BASE);
+    var vx = Math.sqrt(Math.max(0, state.baseSpeed * state.baseSpeed - vy * vy));
+    state.ball.x = court.w / 2;
+    state.ball.y = court.h / 2;
+    state.ball.vx = toRight ? vx : -vx;
+    state.ball.vy = vy;
+    state.rallyHits = 0;
+    state.rallyMs = 0;
+    state.cue = "";
+    state.phase = "play";
+    state.rallyIndex = index + 1;
+    state.markerOn = state.mode === "practice" && state.markerWanted;
+    state.message = state.mode === "practice" ? "Practice rally." : "Rally in play.";
+    predictLanding();
   }
 
   function keyName(key) {
@@ -126,63 +456,192 @@ function createPaddleRally() {
   function press(key, down) {
     var name = keyName(key);
     state.keys[name] = !!down;
+    // Resume is a button. A held Space key must not start the clock again.
     if (down && name === "space") {
-      if (state.phase === "won") {
-        restart();
+      if (state.phase === "summary") {
+        beginSession();
+        serve();
       } else if (state.phase === "ready") {
         serve();
       }
     }
   }
 
-  function tick() {
-    var speed = 7;
+  function pause() {
+    if (state.phase !== "play") return;
+    state.phase = "paused";
+    state.keys = Object.create(null);
+    state.message = "Paused. Choose Resume to continue.";
+  }
+
+  function resume() {
+    if (state.phase !== "paused") return;
+    state.phase = "play";
+    state.message = "Rally in play.";
+  }
+
+  function setMode(mode) {
+    if (mode !== "scored" && mode !== "practice") return;
+    if (state.phase !== "ready" && state.phase !== "summary") {
+      state.message = "Finish the rally before changing mode.";
+      return;
+    }
+    if (state.mode === mode && state.phase !== "summary") return;
+    state.mode = mode;
+    beginSession();
+  }
+
+  function setMarker(on) {
+    state.markerWanted = !!on;
+    state.markerOn = state.mode === "practice" && state.markerWanted;
+    predictLanding();
+  }
+
+  function exportHistory() {
+    return JSON.stringify({ history: state.history });
+  }
+
+  function importHistory(text) {
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      state.message = "Import did not change the saved sessions.";
+      return false;
+    }
+    var incoming = null;
+    if (parsed && Array.isArray(parsed.history)) incoming = parsed.history;
+    else if (Array.isArray(parsed)) incoming = parsed;
+    if (!incoming) {
+      state.message = "Import did not change the saved sessions.";
+      return false;
+    }
+    var valid = [];
+    var i;
+    for (i = 0; i < incoming.length; i++) {
+      if (isValidSession(incoming[i])) valid.push(incoming[i]);
+    }
+    if (incoming.length > 0 && valid.length === 0) {
+      state.message = "Import did not change the saved sessions.";
+      return false;
+    }
+    var merged = [];
+    for (i = 0; i < state.history.length; i++) merged.push(state.history[i]);
+    for (i = 0; i < valid.length; i++) merged.push(valid[i]);
+    state.history = dedupeAndTrim(merged);
+    var maxN = maxSessionNumber(state.history);
+    if (maxN > state.sessionsDone) state.sessionsDone = maxN;
+    persist();
+    state.message = "Imported the newest scored sessions.";
+    return true;
+  }
+
+  function movePaddles(scale) {
+    var speed = 7 * scale;
     if (state.keys.w) state.left.y -= speed;
     if (state.keys.s) state.left.y += speed;
     if (state.keys.up) state.right.y -= speed;
     if (state.keys.down) state.right.y += speed;
     clamp(state.left);
     clamp(state.right);
-    if (state.phase !== "play") return;
-    var b = state.ball;
-    b.x += b.vx;
-    b.y += b.vy;
-    if (b.y - b.r <= 0) {
-      b.y = b.r;
-      b.vy = Math.abs(b.vy);
-    }
-    if (b.y + b.r >= court.h) {
-      b.y = court.h - b.r;
-      b.vy = -Math.abs(b.vy);
-    }
-    if (b.vx > 0 && overlaps(state.right)) {
-      b.vx = -Math.abs(b.vx);
-      b.vy += (b.y - (state.right.y + paddleH / 2)) / 20;
-      b.x = state.right.x - b.r - 0.1;
-    } else if (b.vx < 0 && overlaps(state.left)) {
-      b.vx = Math.abs(b.vx);
-      b.vy += (b.y - (state.left.y + paddleH / 2)) / 20;
-      b.x = state.left.x + paddleW + b.r + 0.1;
-    }
-    if (b.x - b.r >= court.w) scorePoint("left");
-    else if (b.x + b.r <= 0) scorePoint("right");
   }
 
-  return { state: state, press: press, tick: tick };
+  function integrate(scale) {
+    var b = state.ball;
+    var dist = Math.hypot(b.vx, b.vy) * scale;
+    // Short steps so a fast ball still meets a paddle it crosses.
+    var steps = Math.max(1, Math.ceil(dist / (paddleW / 2)));
+    var step = scale / steps;
+    var i;
+    for (i = 0; i < steps; i++) {
+      if (state.phase !== "play") return;
+      b.x += b.vx * step;
+      b.y += b.vy * step;
+      bounceWalls();
+      if (b.vx > 0 && overlaps(state.right)) hit("right");
+      else if (b.vx < 0 && overlaps(state.left)) hit("left");
+      if (state.phase !== "play") return;
+      if (b.x - b.r >= court.w) endRally("right");
+      else if (b.x + b.r <= 0) endRally("left");
+    }
+  }
+
+  function tick(dt) {
+    if (typeof dt !== "number" || !(dt > 0)) dt = 16;
+    if (state.phase === "paused") return;
+    movePaddles(dt / 16);
+    if (state.phase !== "play") return;
+    state.rallyMs += dt;
+    integrate(dt / 16);
+    predictLanding();
+  }
+
+  loadFromStore();
+  beginSession();
+
+  return {
+    state: state,
+    press: press,
+    tick: tick,
+    pause: pause,
+    resume: resume,
+    setMode: setMode,
+    setMarker: setMarker,
+    exportHistory: exportHistory,
+    importHistory: importHistory,
+    handLine: handLine,
+    rallyLabel: rallyLabel
+  };
 }
 
 if (typeof document !== "undefined") {
-  var game = createPaddleRally();
+  var browserStore = null;
+  try {
+    var probe = window.localStorage;
+    probe.setItem("paddle-rally-history-v1-probe", "1");
+    probe.removeItem("paddle-rally-history-v1-probe");
+    browserStore = probe;
+  } catch (err) {
+    browserStore = null;
+  }
+  var game = createPaddleRally(browserStore);
   window.paddleRally = game;
   var canvas = document.getElementById("court");
-  var scoreLine = document.getElementById("score");
+  var rallyLine = document.getElementById("rally");
+  var handsLine = document.getElementById("hands");
   var statusLine = document.getElementById("status");
+  var cueLine = document.getElementById("cue");
+  var storageLine = document.getElementById("storage");
+  var historyList = document.getElementById("history");
+  var exportBox = document.getElementById("export");
+  var importBox = document.getElementById("import");
+  var markerBox = document.getElementById("marker");
   var ctx = canvas.getContext("2d");
+  var last = 0;
+
+  function historyItemText(item) {
+    function brief(side) {
+      if (!side || !side.opportunities) return "saves unavailable";
+      return side.saves + " of " + side.opportunities;
+    }
+    return item.id + ". Best " + item.bestHits + " hits. Longest " + item.longestMs + " ms. Left " + brief(item.left) + ". Right " + brief(item.right) + ".";
+  }
 
   function draw() {
     var s = game.state;
-    scoreLine.textContent = "Left " + s.left.score + ". Right " + s.right.score + ".";
+    rallyLine.textContent = game.rallyLabel();
+    handsLine.textContent = game.handLine();
     statusLine.textContent = s.message;
+    cueLine.textContent = s.cue || "";
+    storageLine.textContent = s.storageOk ? "" : "This browser kept the sessions in the page only. Use export before you close it.";
+    exportBox.value = game.exportHistory();
+    historyList.textContent = "";
+    var i;
+    for (i = 0; i < s.history.length; i++) {
+      var li = document.createElement("li");
+      li.textContent = historyItemText(s.history[i]);
+      historyList.appendChild(li);
+    }
     ctx.fillStyle = "#123056";
     ctx.fillRect(0, 0, s.court.w, s.court.h);
     ctx.strokeStyle = "#2ec4b6";
@@ -197,21 +656,21 @@ if (typeof document !== "undefined") {
     ctx.fillRect(s.left.x, s.left.y, s.paddleW, s.paddleH);
     ctx.fillStyle = "#2ec4b6";
     ctx.fillRect(s.right.x, s.right.y, s.paddleW, s.paddleH);
+    if (s.landingY !== null && s.landingX !== null) {
+      ctx.fillStyle = "#f4d35e";
+      ctx.fillRect(s.landingX - 6, s.landingY - 3, 12, 6);
+    }
     ctx.fillStyle = "#f6f1e7";
     ctx.beginPath();
     ctx.arc(s.ball.x, s.ball.y, s.ball.r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = "64px system-ui, sans-serif";
+    ctx.font = "24px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(String(s.left.score), s.court.w * 0.25, 80);
-    ctx.fillText(String(s.right.score), s.court.w * 0.75, 80);
-    if (s.message) {
-      ctx.font = "24px system-ui, sans-serif";
-      ctx.fillText(s.message, s.court.w / 2, s.court.h - 28);
-    }
+    ctx.fillText(s.message, s.court.w / 2, s.court.h - 28);
   }
 
   window.addEventListener("keydown", function (event) {
+    if (event.repeat) return;
     if (event.key === " " || event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
     }
@@ -220,9 +679,31 @@ if (typeof document !== "undefined") {
   window.addEventListener("keyup", function (event) {
     game.press(event.key, false);
   });
+  window.addEventListener("blur", function () { game.pause(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) game.pause();
+  });
+  document.getElementById("resume").addEventListener("click", function () {
+    last = 0;
+    game.resume();
+  });
+  document.getElementById("scored").addEventListener("click", function () { game.setMode("scored"); });
+  document.getElementById("practice").addEventListener("click", function () { game.setMode("practice"); });
+  markerBox.addEventListener("change", function () { game.setMarker(markerBox.checked); });
+  document.getElementById("import-now").addEventListener("click", function () {
+    game.importHistory(importBox.value);
+  });
 
-  function frame() {
-    game.tick();
+  function frame(now) {
+    if (document.hidden) game.pause();
+    if (!last || game.state.phase === "paused" || document.hidden) {
+      last = now;
+    } else {
+      var dt = now - last;
+      last = now;
+      if (dt > 100) dt = 100;
+      game.tick(dt);
+    }
     draw();
     window.requestAnimationFrame(frame);
   }
