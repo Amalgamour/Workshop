@@ -1,0 +1,9 @@
+# Lessons from the Workshop model
+
+| What worked | What still took a hand step | Evidence |
+| --- | --- | --- |
+| The Workshop went first. A sealed job led to a claim, an in-space return, an independent check, and a close. | The sealed legacy pack needed a narrow return-path adapter. Fresh packs can print the in-space path at seal time. | [Adapter check](reports/1701-05.01-CANDIDATE-CHECK.md) and [Workshop close](pages/90.50.10.1701/log.jsonl#L45) |
+| One worker at a time kept the history traceable. Each return pinned a Git commit and listed its changes. | Matthew relayed the prompts to local SH sessions. Codex reconciled generated files from the worker workflow checkouts and pushed the authoritative page. Line-ending-only changes in the worker views were excluded after comparison. | [Hand step H32](HAND-STEPS.md#h32), [hand step H34](HAND-STEPS.md#h34), and [game return](pages/90.50.10.1701/log.jsonl#L52) |
+| A green check plus a deliberate break for each assertion showed that the tests caught the intended failures. The game opened directly from disk. | The sandbox blocked Node's test child until the exact check had approval. The Edge probe exercised both key pairs. Two people still need to play together on Matthew's keyboard. | [Game check](reports/1701-05.02-CHECK.md) |
+| The pack, claim, and return guards rejected all four invalid operations in a disposable pass. | Two refusals appeared only in the terminal. The other two produced log entries, so the audit trail differed by operation. | [Break log](BREAK-LOG.md) |
+| The GitHub page can trace the work from the seal to the closed pass and the exact HTML. | Publishing the generated page and choosing a download link use ordinary Git and GitHub. | [Space index](README.md) and [closeout tag](pages/90.50.10.1701/log.jsonl#L59) |
