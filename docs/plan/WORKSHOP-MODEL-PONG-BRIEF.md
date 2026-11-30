@@ -4,6 +4,7 @@ state: brief. Not a pack. Not law.
 made: Sun Nov 29, 2026, about 9:00 PM EST, by Prima.
 source: Matthew, t684u (8:55 PM EST), t685u (8:57 PM EST), t686u (8:58 PM EST).
 updated: Sun Nov 29, 2026, about 9:00 PM EST, by Prima: added the throwaway branch, the handed-in files, wf, and hand steps.
+updated: Mon Nov 30, 2026, about 11:16 AM EST, by Prima: Q1-Q5 answered by Matthew's 👍 (11:15 AM EST); grant record added.
 lead: Codex. Builders: Grok only.
 rule t676u: Prima gives the MVP, the links and the points to think about. Codex designs and writes the packs.
 
@@ -174,33 +175,49 @@ This is not a plan. These are the questions. Codex answers them in its design.
 
 ---
 
-## 6. Open questions for Matthew
+## 6. Questions for Matthew: ANSWERED
 
-Each has Prima's proposed answer. A 👍 takes the proposed answer.
+**ANSWERED by Matthew (👍, Mon Nov 30, 2026, 11:15 AM EST).** A 👍 takes every proposed answer.
+So Q1-Q5 below are rulings. Each answer is the proposed answer word for word, now marked "Ruled" (earlier text: prima/build 45361042).
+Codex may start. There is no hold on this section.
+
+### Grant record
+
+**Under construction (t641u):** Prima recorded this grant as Matthew's proxy. There is no wf page for it yet, so it is written here.
+Granted by Matthew's 👍 on Q1 (Mon Nov 30, 2026, 11:15 AM EST). Push only to these branches, never forced:
+
+| Branch | Who pushes | What for |
+|---|---|---|
+| `throwaway/model-pong/lead` | Codex (lead) | Design, packs, wf pages and logs, checks of the record |
+| `throwaway/model-pong/grok1` | Grok-1 (`D:\Git\grok1`) | Its returns |
+| `throwaway/model-pong/grok2` | Grok-2 (`D:\Git\grok2`) | Its returns |
+| `throwaway/model-pong/base` | Prima only | The seed, handed-in files and this kind of record |
+
+No other branch is granted. Never prima/build, main, `packs` or `returns`.
 
 **Q1. What address do the model's wf pages use?**
-Proposed: one lab page, 90.50.10.1701, title model-pong, in the Stage 2 lab band (1700-1799). Codex adds more pages after it if needed (1702, 1703, ...).
-Builders push to `throwaway/model-pong/<builder>`; Codex to `throwaway/model-pong/lead`. Matthew grants those branches.
+Ruled (proposed, then taken by 👍): one lab page, 90.50.10.1701, title model-pong, in the Stage 2 lab band (1700-1799). Codex adds more pages after it if needed (1702, 1703, ...).
+Builders push to `throwaway/model-pong/<builder>`; Codex to `throwaway/model-pong/lead`. Matthew grants those branches. (Granted: see the grant record above.)
 Why: it is a lab, not Stage 1 work, so it stays out of the Stage 1 bands. The pages live only on the throwaway branch, so nothing collides with the real 1700 band later.
 Axioms: 8 (it joins by a written link to this brief), 6 (its lineage starts at HANDED-IN.md). 7: the 1700 register page does not exist; the model does not make it in the real Workshop.
 
 **Q2. How does Matthew test Pong?**
-Proposed: open the file's GitHub link, click "Download raw file", double-click it.
+Ruled (proposed, then taken by 👍): open the file's GitHub link, click "Download raw file", double-click it.
 Why: no code commands and no repo settings to change.
 GitHub Pages could come later, but it needs a settings change on the repo.
 Axiom: 3 (the person leads the play-test, nothing else).
 
 **Q3. Which Groks?**
-Proposed: Grok-1 and Grok-2, which already belong to Codex.
+Ruled (proposed, then taken by 👍): Grok-1 and Grok-2, which already belong to Codex.
 Why: Grok-3, 4 and 5 stay free for the real Workshop.
 Axiom: 1 (Codex works inside the builders it was granted, t645u).
 
 **Q4. Which wf does the model run?**
-Proposed: the a823 wf that builders already run. If wf must change for the model (for example where it publishes), Codex changes its own copy in `space/`, never the handed-in copy or the real wf. Each change is recorded, with its why.
+Ruled (proposed, then taken by 👍): the a823 wf that builders already run. If wf must change for the model (for example where it publishes), Codex changes its own copy in `space/`, never the handed-in copy or the real wf. Each change is recorded, with its why.
 Why: Matthew wants the Workshop management system used (t685u). a823 is the pin builders already have. Changes to a copy stay throwaway.
 Axioms: 2 (inherit, write only the difference), 6 (the change is a new step, visible), 3C (the compute leads the record).
 
 **Q5. Who records hand steps that happen before wf runs?**
-Proposed: whoever did the step, in the same log. Prima's seed step is row H00.
+Ruled (proposed, then taken by 👍): whoever did the step, in the same log. Prima's seed step is row H00.
 Why: t686u wants every gap seen, including the first ones.
 Axiom: 7 (a gap is marked, not hidden).
