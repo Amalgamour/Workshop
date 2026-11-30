@@ -199,7 +199,19 @@ fn rule_change_after_withdraw_is_not_a_fault() {
     let v = e.ok(&["verify", PG]);
     assert!(!v.contains("changed mid pass"), "{v}");
     assert!(!v.contains("is invalid"), "{v}");
-    assert!(v.contains("link 2 changed after the pass closed (history, not failed)"), "{v}");
+    assert!(v.contains("link 2 changed after the pass was withdrawn (history, not failed)"), "{v}");
+}
+
+/// One withdrawn packed pass and one broken link. The log has no closed pass.
+/// The hash note names withdrawn and does not say the pass closed.
+#[test]
+fn withdrawn_hash_note_does_not_say_closed() {
+    let e = withdraw_packed("wd-note");
+    packed_under_other_axioms(&e, 1);
+    e.ok(&["verify", PG, "--fix"]);
+    let v = e.ok(&["verify", PG]);
+    assert!(v.contains("after the pass was withdrawn"), "{v}");
+    assert!(!v.contains("after the pass closed"), "{v}");
 }
 
 #[test]

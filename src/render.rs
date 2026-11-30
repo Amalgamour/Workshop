@@ -622,7 +622,14 @@ pub fn hash_notes(p: &Page) -> Vec<String> {
                 line += &format!("; links {} hold", a.len());
             } else {
                 let names = broken.iter().map(|(n, _, _)| format!("link {n}")).collect::<Vec<_>>().join(", ");
-                line += &format!("; {names} changed after the pass closed (history, not failed)");
+                // A closed pass keeps the closed sentence. A withdrawn pass is final too,
+                // so its note names withdrawn. Any other tail keeps the closed sentence.
+                let when = if x.tail == "withdrawn" {
+                    "changed after the pass was withdrawn (history, not failed)"
+                } else {
+                    "changed after the pass closed (history, not failed)"
+                };
+                line += &format!("; {names} {when}");
             }
         }
         out.push(line);
