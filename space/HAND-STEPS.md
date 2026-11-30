@@ -13,4 +13,4 @@ Why: a hand step shows a gap in the compute. We want to see the gaps, not just t
 
 | Id | When (EST) | Page and pass | What was done by hand | Why the compute could not do it | Who did it | wf log tag (entry) | Link |
 |---|---|---|---|---|---|---|---|
-| H00 | Sun Nov 29, 2026, about 9:05 PM | none (seed) | Prima made this branch and copied the handed-in files by a shell script, not by wf. | wf has no command to seed a new space or copy design files in. | Prima | none: no wf page exists yet (7) | `HANDED-IN.md` |
+| H00 | Sun Nov 29, 2026, about 9:00 PM | none (seed) | Prima made this branch and copied the handed-in files by a shell script, not by wf. | wf has no command to seed a new space or copy design files in. | Prima | none: no wf page exists yet (7) | `HANDED-IN.md` |

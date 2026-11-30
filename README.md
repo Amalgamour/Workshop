@@ -3,7 +3,7 @@
 **This branch is throwaway.** It is a small model of Workshop, built to learn from and then break.
 It never merges into prima/build or main.
 
-made: Sun Nov 29, 2026, about 9:05 PM EST, by Prima. Source: Matthew, t684u and t685u.
+made: Sun Nov 29, 2026, about 9:00 PM EST, by Prima. Source: Matthew, t684u and t685u.
 Brief (the frame; it governs this branch): https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORKSHOP-MODEL-PONG-BRIEF.md
 
 ## What is here
