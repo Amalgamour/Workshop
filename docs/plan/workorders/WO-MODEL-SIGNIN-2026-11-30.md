@@ -234,7 +234,8 @@ Where Claude later needs a new ruling, it will give two or three options, a reco
 | Mon Nov 30, 2026, 2:42 PM | Prima | Revised this page for t707u and t708u. Phase 1 is research and design. |
 | Mon Nov 30, 2026, 2:45 PM | Matthew (t709u), Codex | Codex reviewed the work order. Matthew asked Prima to fold the five points into the page and the Claude prompt. |
 | Mon Nov 30, 2026, 2:46 PM | Prima | Folded t709u into this page. Claude issue still pending Matthew's paste of §9. |
-| | | After Claude's return: Prima review, then Matthew reviews the design and picks a host. |
+| Mon Nov 30, 2026, about 3:28 PM | Claude | Phase 1 returned on `claude-build/signin-core-2026-11-30`, tip `f5627346`, from `35cc5d31`. Five files under `docs/spec/drafts/signin/`. |
+| Mon Nov 30, 2026, 3:31 PM | Prima | Prime review **PASS** (with notes): `docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md`. Catch 65 (git author is Mathias). QUESTIONS.md Q1–Q9 are ready for Matthew. No host, no spend. |
 
 ---
 
