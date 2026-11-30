@@ -1,6 +1,6 @@
 # Throwaway Workshop and Paddle Rally
 
-The Workshop model completed a live work loop, then used the same loop to build a one-file offline Pong game. On GitHub, choose **Download raw file** and double-click the downloaded HTML in Windows. The left paddle uses W and S. The right paddle uses Up and Down. Press Space to serve or restart after a win. First to seven wins. [Download Paddle Rally](https://github.com/Amalgamour/Workshop/blob/d9df6e4fe94c8cc48c9efbe4e3aa299ad5fc5d5e/space/game/index.html)
+The Workshop model built a one-file offline paddle game and then a solo version for both hands. On GitHub, choose **Download raw file** and double-click the saved HTML in Windows. Use W/S for the left paddle, Up/Down for the right, and Space to serve. Each hit adds 0.5% of base speed. Seven completed rallies show your hits, longest active rally, and saves by side. Keep the file at the same location for local history, or use offline history export/import. [Download solo Paddle Rally](https://github.com/Amalgamour/Workshop/blob/c526873d16b42f6771d7d919e1d5389495c7fe9e/space/game/index.html)
 
 | Open | What it shows |
 | --- | --- |
@@ -16,4 +16,4 @@ The live lab page is 90.50.10.1701. Each published pass carries a PACK.md, PROMP
 
 The Workshop MVP gate passed before the game was released. Both passes closed passed. [Workshop close at entry 45](pages/90.50.10.1701/log.jsonl#L45) · [Game close at entry 57](pages/90.50.10.1701/log.jsonl#L57)
 
-The two-hand solo candidate passed its 17 tests. Independent checks found history import and miss-cue defects, so 05.03 closed failed. The download above is the checked 05.02 build. [Solo design](reports/1701-05.03-DESIGN.md) · [Solo check](reports/1701-05.03-CHECK.md) · [05.04 repair](pages/90.50.10.1701/05.04/PACK.md)
+The first solo candidate (05.03) closed failed after independent checks found history import and miss-cue defects. The 05.04 repair closed passed. Its 20 tests include three regressions for those defects. [Solo design](reports/1701-05.03-DESIGN.md) · [Repair check](reports/1701-05.04-CHECK.md) · [Original two-player download](https://github.com/Amalgamour/Workshop/blob/d9df6e4fe94c8cc48c9efbe4e3aa299ad5fc5d5e/space/game/index.html)
