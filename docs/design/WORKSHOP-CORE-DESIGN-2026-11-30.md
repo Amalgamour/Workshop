@@ -13,7 +13,7 @@ designer: Claude (design only, never code, t724u). Builders are the Groks, from 
 - **Superseded:** the earlier version (Claude's draft, called v1/v2 here) that was copied verbatim into this file at `ed6141c0` and `ccf7b3e7` is **superseded by v4**. Git history keeps it.
 - **Status:** proposal, not seated. Not a ruling.
 - **Target, not today:** this is where Workshop is going. Today's system is wf on GitHub (pin `3a88c649`). See "Prima notes" at the end for how we get there.
-- **Rulings since:** t743u (5:45 PM EST): two separate books. t744u (5:47 PM EST): the template book is seated when a kernel-level template book is finished. **D2** (template book = book `00.00.02` "templates" on the kernel desk) is **reported via Claude v4, confirm**: Prima has not seen Matthew's own words, and v4 says the exact time was not recorded.
+- **Rulings since:** t743u (5:45 PM EST): two separate books. t744u (5:47 PM EST): the template book is seated when a kernel-level template book is finished. **D2** (template book = book `00.00.02` "templates" on the kernel desk) is **confirmed by Matthew 6:34 PM EST**, in his words: "Yes, the template book is 00.00.02". D1, D3 and D4 "(5:40 PM EST)" in v4 match Matthew's t741u, 5:40 PM EST: "your answers are good to me".
 - **Doc alignment:** `docs/plan/DOC-ALIGNMENT-2026-11-30.md` lists the master files that point here and Prima's view on each open item.
 
 ---
@@ -278,7 +278,7 @@ These were Prima's answers to the four "Still open" items in the first version. 
 - **Next step:** a template book spec toward this (see `docs/plan/DOC-ALIGNMENT-2026-11-30.md`, item 7).
 
 1. **Guardian: own process, or a module in the clerk?** Agree with Claude: a **module inside the clerk binary**, with its own tests and **no write handle**. It gets read-only views of the template book and the library, and returns a verdict. Why: one binary is simpler to run on one small VPS, and keeping the guardian without any write path still keeps the writer from checking itself (axiom 9). If a later trial shows the module can reach the write path, split it into its own process.
-2. *(Template-book half superseded by D2 in v4, reported via Claude v4, confirm. v4 explains that "below 0100" names pages inside a book, not a book. The slot-page half stands and is still open.)* **Where do the template book and slot pages live?** Prima's proposal: the template book lives in **static pages below `0100`**, and each pack page gets its **own slot pages**. This is the band question (sign-in **Q3**, card 2). It is **still Matthew's call**. Why: templates change rarely and are read by everyone, so they belong with the other fixed low pages. Slots change with each pack, so they sit with the pack page they serve.
+2. *(Template-book half superseded by D2 in v4, confirmed by Matthew 6:34 PM EST. v4 explains that "below 0100" names pages inside a book, not a book. The slot-page half stands and is still open.)* **Where do the template book and slot pages live?** Prima's proposal: the template book lives in **static pages below `0100`**, and each pack page gets its **own slot pages**. This is the band question (sign-in **Q3**, card 2). It is **still Matthew's call**. Why: templates change rarely and are read by everyone, so they belong with the other fixed low pages. Slots change with each pack, so they sit with the pack page they serve.
 3. **Grants when Matthew is away from a keyboard.** Keep **today's record shape**: an `--as matthew` entry marked **"typed by Prima as proxy (t641u)"**, citing his message id and the EST time of his yes. This is how P3's grant and today's unlock (0424 entry 29) were recorded. **Later:** the shop board holds a **queue** of grants, so Matthew gives a one-tap yes and the clerk records it as his. Why: the record already shows who typed it and whose yes it was, so nothing claims more than it shows.
 4. **During construction.** **wf on GitHub keeps running** until the clerk takes over **claim and return**. Until then wf stays the authority for pack, claim, return, check, close and publish-pack. The sign-in service only shows live card state. Why: the clerk can't be trusted to write until it is built and tested locally (WO-SIGNIN-LOCAL-BUILD).
 
@@ -286,7 +286,7 @@ These were Prima's answers to the four "Still open" items in the first version. 
 
 ### v4 notes (Prima, about 6:10 PM EST)
 
-**D2 needs confirming.** v4 lists D2 as "Matthew, 2026-11-30, after 5:47 PM EST; exact time not recorded". Prima has not seen his words. Until Matthew confirms it (or gives the message id), treat D2 as **reported via Claude v4, confirm**.
+**D2 confirmed by Matthew 6:34 PM EST.** v4 lists D2 as "Matthew, 2026-11-30, after 5:47 PM EST; exact time not recorded". Matthew confirmed it in answer to Prima's question: "Yes, the template book is 00.00.02". **5:40 PM approval is real:** Matthew t741u, 5:40 PM EST: "your answers are good to me". That is the approval v4 cites for D1, D3 and D4.
 
 **N2. Which faces on a pack page hold the assignment and the sessions? Facts first.**
 
