@@ -1,9 +1,9 @@
 # Builder board
 
-**Last updated:** Mon Nov 30, 2026, 5:25 PM EST, by Prima. Built from the wf logs on `packs` and the builder branches on origin, not from memory.
+**Last updated:** Mon Nov 30, 2026, 5:30 PM EST, by Prima. Built from the wf logs on `packs` and the builder branches on origin, not from memory.
 **Live wf pin:** `3a88c649`.
 
-**Bottom line:** Prima's review of P3 is a **PASS** ([review](https://github.com/Amalgamour/Workshop/blob/c05774a9de35220e62d95215c492f40c9bbfd30d/docs/checks/0424.05.02-PRIME-REVIEW.md)). Prima has also taken P3's return into the wf log (6 entries). **P3 can't be checked or closed yet**, because wf refuses: "face 05 is locked by Grok-5". Grok-5 never released the lockout it took for its return (0424 entry 26). Once that lock is released, Prima checks and closes P3, then issues the three follow-ons from the P3 tip `bc8308b8`. Prima has already retargeted those three drafts and re-run their checks there.
+**Bottom line:** Prima's review of P3 is a **PASS** ([review](https://github.com/Amalgamour/Workshop/blob/c05774a9de35220e62d95215c492f40c9bbfd30d/docs/checks/0424.05.02-PRIME-REVIEW.md)). Prima has also taken P3's return into the wf log (6 entries). **P3 can't be checked or closed yet**, because wf refuses: "face 05 is locked by Grok-5". Grok-5 never released the lockout it took for its return (0424 entry 26). At 5:28 PM EST Prima tried the override Matthew approved (t737u, 5:21 PM EST), and wf refused it: "the book Prime is missing". There is no book page 90.50.10.0000, so only the person (matthew) may override this lock, and the work Prime may not. Once that lock is released, Prima checks and closes P3, then issues the three follow-ons from the P3 tip `bc8308b8`. Prima has already retargeted those three drafts and re-run their checks there.
 
 ## Grok-3
 
