@@ -12,7 +12,7 @@ designer: Claude (design only, never code, t724u). Builders are the Groks, from 
 - **Date added:** Mon Nov 30, 2026, about 5:45 PM EST, by Prima.
 - **Status:** proposal, not seated. Not a ruling.
 - **Target, not today:** this is where Workshop is going. Today's system is wf on GitHub (pin `3a88c649`). See "Prima notes" at the end for how we get there.
-- **Ruling since:** t743u (5:45 PM EST): the template book is a **new, separate book**, not the work book renamed. See "Prima notes".
+- **Ruling since:** t743u (5:45 PM EST): the template book is a **new, separate book**, not the work book renamed. Seated when a kernel-level template book is finished (t744u, 5:47 PM EST). See "Prima notes".
 - **Doc alignment:** `docs/plan/DOC-ALIGNMENT-2026-11-30.md` lists the master files that now point here.
 
 The text between the two lines below is the design exactly as shared. Prima did not edit it. (One line, "Fix list the clerk sends backcommit: ...", runs a caption into its example. That is how it arrived.)
@@ -107,6 +107,14 @@ These are Prima's answers to the four "Still open" items. They are proposals. Ma
 - The **work book** stays. It is the record of building the Workshop project.
 - The **template book** is its own, new book. The compute (clerk) uses it to get templates and send them to models, and the guardian checks hand-ins against it.
 - It is **not a rename** of the work book. The design line above, "The work book is now the template book" (under "Seven edits"), is **overruled by t743u**. That line is left as Claude drew it, so the copy stays verbatim.
+
+**Matthew, t744u (Mon Nov 30, 2026, 5:47 PM EST): when the template book is seated, and what it does.** In his words: "Yes, when we have a kernel level template book finished. It should have the instructions for how to act and what to pull for each piece of work. It really runs the WMS so as a workorder in a 05.nn I can watch it check the faces what is on it see the past runs. So any page can be pulled up viewed and see how it connects. It's an ambitious project we are building."
+
+- **When seated:** when a **kernel-level template book is finished**. Until then it is a goal, not a seated book.
+- **What it holds:** for each piece of work, the instructions for **how to act** and **what to pull**.
+- **What it does:** it really runs the WMS (the work management system).
+- **The goal:** any work order in a `05.NN` can be watched as it checks faces, showing what is on them and its past runs. Any page can be pulled up to see how it connects.
+- **Next step:** a template book spec toward this (see `docs/plan/DOC-ALIGNMENT-2026-11-30.md`, item 7).
 
 1. **Guardian: own process, or a module in the clerk?** Agree with Claude: a **module inside the clerk binary**, with its own tests and **no write handle**. It gets read-only views of the template book and the library, and returns a verdict. Why: one binary is simpler to run on one small VPS, and keeping the guardian without any write path still keeps the writer from checking itself (axiom 9). If a later trial shows the module can reach the write path, split it into its own process.
 2. **Where do the template book and slot pages live?** Prima's proposal: the template book lives in **static pages below `0100`**, and each pack page gets its **own slot pages**. This is the band question (sign-in **Q3**, card 2). It is **still Matthew's call**. Why: templates change rarely and are read by everyone, so they belong with the other fixed low pages. Slots change with each pack, so they sit with the pack page they serve.
