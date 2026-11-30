@@ -12,6 +12,7 @@ sources: `kernel/QUESTIONS.md` (Q1-Q14), `kernel/CONFLICTS.md` (K01-K18, W01-W15
 - The built things are: 54 booked faces (43 kernel and 11 sample), and the components core, compute, app, kernel builder and seqpage. Counts are rough, and the "Blocks" line shows what was counted.
 - Citation keys are the same as in `DESIGN.md`. `[v2:N]` is the Director's page `seqaddr.director.2026-11-09.v2.md`.
 - **Don't re-ask:** v2 clash 1 (title in the address versus the stamp) was dismissed. It is listed last as held (O34).
+- **Nov 30 2026 (Prima):** the core design proposal `WORKSHOP-CORE-DESIGN-2026-11-30.md` has four open items of its own (guardian placement, where the template book and slot pages live, proxy grant record shape, construction). They are answered as proposals in its "Prima notes" and listed in `docs/plan/DOC-ALIGNMENT-2026-11-30.md`. They are not given O-numbers here yet.
 
 ---
 

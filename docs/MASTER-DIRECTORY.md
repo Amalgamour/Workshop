@@ -12,6 +12,8 @@ Protected names (Prima never edits these):
 `main`, `workshop`, `Observer`, `prima/assignments`, `sof/gm-kit`, `claude`.
 Of those, only `claude` exists on origin right now.
 
+> **Partial update, Mon Nov 30, 2026 (Prima, about 5:45 PM EST):** two rows added to section 1 (core design, builder board). The branch tables, folder maps and the "Latest work page" rows below are still the Nov 29 map and are **stale**. A full refresh (section 6) has not been run.
+
 ---
 
 ## 1. Start here
@@ -20,6 +22,8 @@ Most-used files for day-to-day work. All links are on `prima/build` unless noted
 
 | What | Link |
 | --- | --- |
+| Core design, target architecture (**proposal, not seated**, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md |
+| Builder board (live, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/BUILDER-BOARD.md |
 | Latest work page (Sun Nov 29b, Grok-3/4/5 packs) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29b.md |
 | Prior work page (Sun Nov 29, P1-P5) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29.md |
 | Worker roster (active lanes) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORKER-ROSTER.md |

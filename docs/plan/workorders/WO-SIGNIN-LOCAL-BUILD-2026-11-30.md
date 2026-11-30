@@ -6,6 +6,8 @@ updated: Mon Nov 30, 2026, about 4:44 PM EST, by Prima: recorded Checker-1's iss
 source: Matthew, t723u (4:11 PM EST), local build and test before the VPS purchase; t724u (4:18 PM EST), Grok builders only, Claude's design is input ideas only.
 lead: Prima. Builders: Grok-3, Grok-4, Grok-5, via wf-issued packs. Packer: Checker-1. Claude is not a builder on this work.
 
+> **Note, Nov 30 2026, about 5:45 PM EST (Prima):** the target architecture is now `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md` (**proposal, not seated**). There, sign-in runs through the one clerk, not as a second writer. This work order is unchanged: it is a construction step, and wf stays the authority until the clerk takes over claim and return. Whether this local service later folds into the clerk is open for Matthew (`docs/plan/DOC-ALIGNMENT-2026-11-30.md`).
+
 This page follows the shape of `docs/plan/workorders/WO-MODEL-SIGNIN-2026-11-30.md` (t706u).
 
 ---
@@ -148,7 +150,7 @@ Full write-up: `docs/checks/SIGNIN-PHASE1-RULINGS.md`. WHC checkout prep (not th
 **Card 1 (Matthew, t717s3210, 3:36 PM EST), plus the later Q1 ruling:**
 
 - **Q1.** Prep for the WHC self-managed VPS 2G (about C$18.99/mo, CAD). He will set it up himself later this week, after talking with his wife. A local home server may come later. DigitalOcean Toronto is the fallback. **Nothing is bought. This Phase 2 is the local build and test that must come first** (t723u).
-- **Q7.** A. One writer per page, as a temporary named override of `format.md` §1.2. The later goal stays one compute that runs both.
+- **Q7.** A. One writer per page, as a temporary named override of `format.md` §1.2. The later goal stays one compute that runs both. *Proposed resolved by core design, pending seat (Nov 30, Prima): sign-in through the one clerk removes this exception. Ruling A stands for this Phase 2 until Matthew seats it.*
 - **Q4.** For now (testing), Prima may register slots and revoke keys. Later, he authorizes or revokes from the shop board.
 - **Q5.** Builders may also see their own paths, machine names, and git emails, not other builders'. (This is the widget-card B he answered, recorded in the rulings. It is not Claude's original QUESTIONS.md B, which was "every signed-in slot sees everything.")
 - **Q6.** A. A lead pulls a redacted export. No GitHub write key on the host (or on this local process).

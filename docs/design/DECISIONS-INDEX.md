@@ -209,6 +209,8 @@ why: each decision appears here once, with every place it is written, so repeats
 | D128 | Link kinds, owner class, note fields. | decisions.md:609-611 | open (O36, O8, O37) |
 | D129 | Does the kernel steer routing, or only hold agreements? | kernel-design.md:153-162 | open (O31) |
 
+> **Not counted, Nov 30 2026 (Prima):** the core design proposal `WORKSHOP-CORE-DESIGN-2026-11-30.md` (one writer, guardian gate, template book, sign-in through the clerk) is waiting for Matthew. It has no D-number yet and is not in the totals below. It would touch the "Books and compute" and "Workflow loop" rows if seated.
+
 ## Totals
 
 Counted from the tables above. "spec + ruling" (D48) counts as spec.

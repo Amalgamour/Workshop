@@ -11,7 +11,7 @@ Claude's questions: `docs/spec/drafts/signin/QUESTIONS.md` on `claude-build/sign
 | Q | Decision |
 |---|---|
 | **Q1** Host | **Answered (t719u–t722u, 3:41–3:49 PM EST):** prep for [WHC self-managed VPS 2G](https://whc.ca/self-managed-virtual-private-servers/) (about C$18.99/mo, CAD billing, Canadian vendor), pending purchase by Matthew later this week after he talks with his wife. A VPS is preferred because it can do more (clock, shop board later, wf tools, backups, repo mirror). A local home server may come later. **DigitalOcean Toronto is the fallback. Nothing is bought yet.** Prep: `docs/plan/hosting/WHC-VPS-SETUP-PREP.md`. Earlier (3:36 PM) he had asked for the options; research remains in §3–§5. |
-| **Q7** One compute vs two writers | **A.** One writer per page, as a temporary named override of `format.md` §1.2. The later goal stays one compute that runs both. Not a new standing law. |
+| **Q7** One compute vs two writers | **A.** One writer per page, as a temporary named override of `format.md` §1.2. The later goal stays one compute that runs both. Not a new standing law. **Nov 30, about 5:45 PM EST (Prima): proposed resolved by core design, pending seat.** The core design (`docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`, proposal, not seated) runs sign-in through the one clerk, which removes this two-writer exception. Until Matthew seats it, ruling A above stands for the local build. |
 | **Q4** Who registers and revokes | **For now (testing):** Prima may register slots and revoke keys. **Later:** he authorizes or revokes models from the shop board (see §2). |
 | **Q5** Who may see paths, machines, git emails | **B.** Builders may also see their own paths, machine names, and git emails. Not other builders'. You and Prima still see them all. |
 | **Q6** Git mirror | **A.** A lead pulls a redacted export and commits it. The host holds no GitHub write key. |
@@ -123,4 +123,6 @@ He still picks. Nothing is signed up.
 
 - Q1 is answered as a prep-for ruling. Purchase is pending, by Matthew, later this week. Nothing is bought.
 - Card 2: Q2 (one slot name), Q3 (page band), Q9 (secret-pattern list).
+- Q3 is also the core design's "where do the template book and slot pages live" question. Prima's proposal is in that file's "Prima notes". Still Matthew's call.
+- Q7: proposed resolved by the core design, pending seat (see the Q7 row in §1).
 - UNKNOWN, to confirm at checkout: billed price and term (C$18.99 vs C$22.99); whether Ubuntu 24.04 LTS is listed; whether the OS-only 2G cart offers a Toronto region; the External Backups add-on price; whether checkout accepts a public SSH key; the SSH port on a new self-managed 2G (WHC Cloud/Dedicated help says 2243, not 22).
