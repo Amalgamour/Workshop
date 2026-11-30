@@ -17,3 +17,5 @@ The live lab page is 90.50.10.1701. Each published pass carries a PACK.md, PROMP
 The Workshop MVP gate passed before the game was released. Both passes closed passed. [Workshop close at entry 45](pages/90.50.10.1701/log.jsonl#L45) · [Game close at entry 57](pages/90.50.10.1701/log.jsonl#L57)
 
 The first solo candidate (05.03) closed failed after independent checks found history import and miss-cue defects. The 05.04 repair closed passed. Its 20 tests include three regressions for those defects. [Solo design](reports/1701-05.03-DESIGN.md) · [Repair check](reports/1701-05.04-CHECK.md) · [Original two-player download](https://github.com/Amalgamour/Workshop/blob/d9df6e4fe94c8cc48c9efbe4e3aa299ad5fc5d5e/space/game/index.html)
+
+Matthew play-tested the solo build. The brain-themed court, timed challenges, tuning control, and arrow-key fix are packed in 05.05. [Play-test changes](reports/1701-05.05-DESIGN.md) · [05.05 pack](pages/90.50.10.1701/05.05/PACK.md)
