@@ -1,8 +1,8 @@
 # Throwaway Workshop and Paddle Rally
 
-The Workshop model built a one-file offline paddle game and then a solo version with Classic, Reverse and Rotated challenges. On GitHub, choose **Download raw file** and double-click the saved HTML in Windows. Pick a challenge and use **Serve** to start the countdown. In Classic, use the physical S/F positions for the left hand and J/K for the right. The on-screen diagram shows the directions for each mode.
+The Workshop model built a one-file offline paddle game and then a solo version with Classic, Reverse and Rotated challenges. On GitHub, choose **Download raw file** and double-click the saved HTML in Windows. Pick a challenge and use **Serve** to start the countdown. In Classic, use the physical D/F positions for the left hand and J/K for the right. The on-screen diagram shows the directions for each mode.
 
-Seven rallies take you through goals from 5 to 35 seconds. The side that missed serves next. Scored play adds 3% of base speed per hit. Tuning lets you try other rates. Scored history tracks the last ten sessions and keeps personal bests by mode. [Download the accepted solo game](https://github.com/Amalgamour/Workshop/blob/cb7f33cf14302bc8cc29d2d3f33224e1d3e395f1/space/game/index.html)
+Seven rallies take you through goals from 5 to 35 seconds. The side that missed serves next. Scored play adds 3% of base speed per hit. Tuning lets you try other rates. Scored history tracks the last ten sessions and keeps personal bests by mode. [Download the accepted solo game](https://github.com/Amalgamour/Workshop/blob/fce27379fa88c5473e04e3cd7cfc0b0669325326/space/game/index.html)
 
 | Open | What it shows |
 | --- | --- |
@@ -22,4 +22,6 @@ The first solo candidate (05.03) closed failed after independent checks found hi
 
 The 05.05 arcade candidate closed failed after Edge and a timing probe exposed two acceptance defects. Pass 05.06 carries both repairs plus physical home-row controls, challenge modes, and personal bests by mode. [05.05 check](reports/1701-05.05-CHECK.md) · [05.06 pack](pages/90.50.10.1701/05.06/PACK.md)
 
-The 05.06 challenge candidate closed failed because the mode selection needs a clear start path and the right-hand arrows bypassed Reverse. The 05.07 repair closed passed and is the current download. [05.06 check](reports/1701-05.06-CHECK.md) · [05.07 check](reports/1701-05.07-CHECK.md)
+The 05.06 challenge candidate closed failed because the mode selection needs a clear start path and the right-hand arrows bypassed Reverse. The 05.07 repair closed passed. [05.06 check](reports/1701-05.06-CHECK.md) · [05.07 check](reports/1701-05.07-CHECK.md)
+
+The 05.08 play-test repair closed passed and is the current download. Start once in scored or tuning play. Later rallies count down automatically. Hemi Wars Classic first-to-seven scoring is packed in 05.09. The separate animation page is 90.50.10.1703. [05.08 check](reports/1701-05.08-CHECK.md) · [Classic rules pack](pages/90.50.10.1701/05.09/PACK.md) · [Animation pack](pages/90.50.10.1703/05.01/PACK.md)
