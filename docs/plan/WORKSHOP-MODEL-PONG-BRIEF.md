@@ -3,7 +3,7 @@
 state: brief. Not a pack. Not law.
 made: Sun Nov 29, 2026, about 9:00 PM EST, by Prima.
 source: Matthew, t684u (8:55 PM EST), t685u (8:57 PM EST), t686u (8:58 PM EST).
-updated: Sun Nov 29, 2026, about 9:05 PM EST, by Prima: added the throwaway branch, the handed-in files, wf, and hand steps.
+updated: Sun Nov 29, 2026, about 9:00 PM EST, by Prima: added the throwaway branch, the handed-in files, wf, and hand steps.
 lead: Codex. Builders: Grok only.
 rule t676u: Prima gives the MVP, the links and the points to think about. Codex designs and writes the packs.
 
