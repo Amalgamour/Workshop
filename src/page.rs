@@ -112,16 +112,18 @@ pub fn check_addr(a: &str) -> Res<()> {
     if ok { Ok(()) } else { Err(format!("bad page address '{}': use letters, digits, dots, - or _", crate::chars::escape_line(a))) }
 }
 
-/// Text from "done when:" (any case) to the end of each line that has it, joined; or "none".
+/// Text after "done when:" (any case) and one following space, to the end of each such line, joined; or "none".
+/// The stored face line keeps its own label. The template prints the label again.
 pub fn done_when_lines(text: &str) -> String {
     const NEEDLE: &str = "done when:";
     let mut found = Vec::new();
     for line in text.lines() {
         let lower = line.to_lowercase();
         if let Some(pos) = lower.find(NEEDLE) {
-            let start = lower[..pos].chars().count();
+            let start = lower[..pos].chars().count() + NEEDLE.chars().count();
             let byte = line.char_indices().nth(start).map(|(i, _)| i).unwrap_or(line.len());
-            found.push(&line[byte..]);
+            let rest = &line[byte..];
+            found.push(rest.strip_prefix(' ').unwrap_or(rest));
         }
     }
     if found.is_empty() { "none".into() } else { found.join("\n") }
@@ -629,15 +631,16 @@ mod tests {
 
     #[test]
     fn done_when_lines_reads_face_01() {
-        assert_eq!(done_when_lines("Goal: a.\nDone when: checks pass.\n"), "Done when: checks pass.");
+        assert_eq!(done_when_lines("Goal: a.\nDone when: checks pass.\n"), "checks pass.");
         assert_eq!(done_when_lines("Goal: a.\n"), "none");
         // This page's real one-line face 01: "Done when:" sits mid-line, not at the start.
+        // The returned text drops that label and one space, and keeps the source tail.
         let real = "Goal: the workflow kit (wf) any model can pull and run. MVP: every step of a pass runs through wf; refusals hold; README and AGENTS.md are enough for a fresh model. Done when: cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u.";
         assert_eq!(
             done_when_lines(real),
-            "Done when: cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u."
+            "cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u."
         );
-        assert_eq!(done_when_lines("GOAL and then DONE WHEN: Yes."), "DONE WHEN: Yes.");
+        assert_eq!(done_when_lines("GOAL and then DONE WHEN: Yes."), "Yes.");
     }
 
     #[test]

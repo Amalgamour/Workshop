@@ -28,15 +28,20 @@ pub const T_PROMPT_V3: &str = include_str!("../templates/v3/prompt.txt");
 pub const T_BUILDER_V3: &str = include_str!("../templates/v3/builder.txt");
 /// v4 (t416u): the v3 agents and prompt, and a return that asks for a design review line.
 pub const T_RETURN_V4: &str = include_str!("../templates/v4/return.txt");
+/// v5 (why-first trial): its own agents and prompt, and a return with why, status, did, issues, and pack review.
+pub const T_AGENTS_V5: &str = include_str!("../templates/v5/agents.txt");
+pub const T_PROMPT_V5: &str = include_str!("../templates/v5/prompt.txt");
+pub const T_RETURN_V5: &str = include_str!("../templates/v5/return.txt");
 /// Version written into new pack entries. Missing or "1" means v1 (8eb1fdb).
-pub const TEMPLATE_VER: &str = "4";
+/// Q6: after 5 closed why-first packs, Prima shows the rollup to Matthew. This candidate does not count them.
+pub const TEMPLATE_VER: &str = "5";
 pub const AXIOMS: &str = include_str!("../docs/AXIOMS.md");
 pub const DESIGN: &str = include_str!("../docs/DESIGN.md");
 /// The kit rules (roles, commands, checker notes): link 4 of a v3 AGENTS.md.
 pub const KIT_AGENTS: &str = include_str!("../AGENTS.md");
 
 /// Agents, prompt and return templates for one pack.
-/// Only a missing field or the string "1" mean v1; only the string "2" means v2; "3" means v3; "4" means v4.
+/// Only a missing field or the string "1" mean v1; only the string "2" means v2; "3" means v3; "4" means v4; "5" means v5.
 /// Any other value is refused, and the message names the page and the pack entry.
 pub fn packed_templates(pk: &Value, addr: &str) -> Res<(&'static str, &'static str, &'static str)> {
     let seq = pk.get("seq").and_then(|v| v.as_u64());
@@ -50,6 +55,7 @@ pub fn packed_templates(pk: &Value, addr: &str) -> Res<(&'static str, &'static s
         Some(Value::String(s)) if s == "2" => Ok((T_AGENTS, T_PROMPT, T_RETURN)),
         Some(Value::String(s)) if s == "3" => Ok((T_AGENTS_V3, T_PROMPT_V3, T_RETURN)),
         Some(Value::String(s)) if s == "4" => Ok((T_AGENTS_V3, T_PROMPT_V3, T_RETURN_V4)),
+        Some(Value::String(s)) if s == "5" => Ok((T_AGENTS_V5, T_PROMPT_V5, T_RETURN_V5)),
         Some(v) => Err(format!("unknown template version {v}{loc}")),
     }
 }
@@ -71,6 +77,7 @@ pub fn pass_name(p: &Page, nn: u32) -> String {
 }
 
 pub fn jobs(f: &serde_json::Map<String, Value>) -> Vec<(String, String)> {
+    // Q2: a job string may include `reason: ...`. The clause stays in the string. Card types are not seated.
     f.iter().filter(|(k, _)| k.len() == 3 && k.starts_with('w')).map(|(k, v)| (k.clone(), v.as_str().unwrap_or("").to_string())).collect()
 }
 
@@ -298,7 +305,20 @@ pub fn return_template(p: &Page, x: &Pass) -> Res<String> {
     let pk = x.pack.as_ref().cloned().unwrap_or(Value::Null);
     let (_, _, tmpl) = packed_templates(&pk, &p.addr)?;
     let mut v = pass_vals(p, x);
-    let lines = jobs(&x.fields).iter().map(|(k, j)| format!("{k}: <done | need | blocked> - {j}")).collect::<Vec<_>>().join("\n");
+    let ver5 = pk.get("templates").and_then(|v| v.as_str()) == Some("5");
+    let lines = if ver5 {
+        jobs(&x.fields)
+            .iter()
+            .map(|(k, j)| {
+                format!(
+                    "{k}: {j}\n  why: <Why do you think this task exists? Answer against pack axioms>\n  status: <done | partly-done | declined | need | blocked>\n  did: <files, SHAs, or none>\n  issues: <problems, or none>"
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    } else {
+        jobs(&x.fields).iter().map(|(k, j)| format!("{k}: <done | need | blocked> - {j}")).collect::<Vec<_>>().join("\n")
+    };
     v.push(("job_lines", lines));
     fill(tmpl, &v)
 }
@@ -482,7 +502,7 @@ pub fn views(p: &Page) -> Res<BTreeMap<String, String>> {
             if agents_from(pk).is_none() {
                 m.insert(d.clone() + "AGENTS.md", agents(p, x)?);
             }
-            if s(pk, "templates") == "3" || s(pk, "templates") == "4" {
+            if s(pk, "templates") == "3" || s(pk, "templates") == "4" || s(pk, "templates") == "5" {
                 m.insert(d.clone() + "BUILDER-PROMPT.md", fill(T_BUILDER_V3, &pass_vals(p, x))?);
             }
             m.insert(d + "RETURN-TEMPLATE.md", return_template(p, x)?);
@@ -899,7 +919,78 @@ mod tests {
         assert_eq!(p, p3);
         assert_eq!(r, T_RETURN_V4);
         assert!(r.contains("design review: <the design files you compared your work against (at least docs/AXIOMS.md and docs/DESIGN.md in the kit), what matched, and any place it differs; t416u>"), "{r}");
-        assert_eq!(TEMPLATE_VER, "4");
+        assert!(!r.contains("pack review:"), "v4 return stays without pack review");
+    }
+
+    fn pass_for(templates: &str) -> (crate::page::Page, crate::page::Pass) {
+        let mut fields = serde_json::Map::new();
+        fields.insert("w01".into(), json!("set a to 2"));
+        let page = crate::page::Page {
+            addr: "90.50.10.0001".into(),
+            title: "t".into(),
+            prime: "pri".into(),
+            person: "mat".into(),
+            ..Default::default()
+        };
+        let pass = crate::page::Pass {
+            nn: 1,
+            fields,
+            pack: Some(json!({
+                "templates": templates,
+                "pack_hash": "abc",
+                "start": "s",
+                "branch": "b",
+                "return_file": "r",
+                "seq": 1,
+                "time": "t",
+                "face01": "Goal: a.",
+                "done_when": "none",
+                "sources": {}
+            })),
+            ..Default::default()
+        };
+        (page, pass)
+    }
+
+    #[test]
+    fn v5_selects_the_why_first_return_and_template_ver_is_5() {
+        let (a, p, r) = packed_templates(&json!({"templates": "5"}), "90.50.10.0001").unwrap();
+        assert_eq!(a, T_AGENTS_V5);
+        assert_eq!(p, T_PROMPT_V5);
+        assert_eq!(r, T_RETURN_V5);
+        assert!(r.contains("pack review:"), "{r}");
+        assert!(r.contains("design review:"), "{r}");
+        let review = r.find("pack review:").unwrap();
+        let proof = r.find("proof:").unwrap();
+        assert!(review < proof, "pack review sits before proof");
+        assert!(a.contains("Write the why before the status"));
+        assert!(p.contains("Do not write a fake why"));
+        assert_eq!(TEMPLATE_VER, "5");
+        let (a4, p4, r4) = packed_templates(&json!({"templates": "4"}), "90.50.10.0001").unwrap();
+        assert_eq!(a4, T_AGENTS_V3);
+        assert_eq!(p4, T_PROMPT_V3);
+        assert_eq!(r4, T_RETURN_V4);
+    }
+
+    #[test]
+    fn v5_return_template_prints_the_four_part_stub_and_v4_keeps_the_old_line() {
+        let (page, pass) = pass_for("5");
+        let text = return_template(&page, &pass).unwrap();
+        assert!(text.contains("w01: set a to 2\n  why: <Why do you think this task exists? Answer against pack axioms>"), "{text}");
+        assert!(text.contains("status: <done | partly-done | declined | need | blocked>"), "{text}");
+        assert!(text.contains("did: <files, SHAs, or none>"), "{text}");
+        assert!(text.contains("issues: <problems, or none>"), "{text}");
+        assert!(!text.contains("<done | need | blocked> -"), "{text}");
+        let review = text.find("pack review:").unwrap();
+        let proof = text.find("proof:").unwrap();
+        assert!(review < proof, "{text}");
+        let (page4, pass4) = pass_for("4");
+        let old = return_template(&page4, &pass4).unwrap();
+        assert!(old.contains("w01: <done | need | blocked> - set a to 2"), "{old}");
+        assert!(!old.contains("pack review:"), "{old}");
+        let (page2, pass2) = pass_for("2");
+        let v2 = return_template(&page2, &pass2).unwrap();
+        assert!(v2.contains("w01: <done | need | blocked> - set a to 2"), "{v2}");
     }
 
     #[test]

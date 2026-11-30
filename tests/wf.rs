@@ -39,8 +39,8 @@ fn pack_prints_prompt_and_pins_axioms_and_design() {
     assert!(!agents.contains("cold set") && !agents.contains("Axioms named by this pack"), "{agents}");
     let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
     assert!(pack.contains("face 04:        entry 2") && pack.contains("last closed 05: none"));
-    assert!(pack.contains("done when:   Done when: checks pass."), "{pack}");
-    assert!(out.contains("Done when (face 01): Done when: checks pass."), "{out}");
+    assert!(pack.contains("done when:   checks pass."), "{pack}");
+    assert!(out.contains("Done when (face 01): checks pass."), "{out}");
 }
 
 #[test]
@@ -334,7 +334,7 @@ fn json_str(line: &str, key: &str) -> String {
 }
 
 const REAL_FACE_01: &str = "Goal: the workflow kit (wf) any model can pull and run. MVP: every step of a pass runs through wf; refusals hold; README and AGENTS.md are enough for a fresh model. Done when: cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u.";
-const REAL_DONE_WHEN: &str = "Done when: cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u.";
+const REAL_DONE_WHEN: &str = "cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u.";
 
 #[test]
 fn pack_reads_inline_done_when_from_real_face_01() {
@@ -513,7 +513,7 @@ fn check_reads_done_when_from_the_pack_and_notes_drift() {
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a is 2");
     assert!(e.ret(1, &sha, "bob").0);
     let out = e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
-    assert!(out.contains("done when (01): Done when: checks pass. -> checks ok; the checker judges the rest"), "{out}");
+    assert!(out.contains("done when (01): checks pass. -> checks ok; the checker judges the rest"), "{out}");
     assert!(!out.contains("Done when: a is 3 and b is 9."), "{out}");
     assert!(out.contains("drift: face 01 changed since pack (now v2 entry "), "{out}");
     let obs = e.ok(&["observe", PG]);
