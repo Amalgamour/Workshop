@@ -1,6 +1,7 @@
 <!--
 source: Claude's Workshop Core Design v4, drawn from Matthew's starting sketch, shared by Matthew to Prima on Mon Nov 30, 2026 (t745u, 6:02 PM EST). Earlier versions: t738u sketch, t740u design file.
 updated: Mon Nov 30, 2026, about 6:10 PM EST, by Prima: body replaced with a markdown rendering of v4.
+updated: Mon Nov 30, 2026, about 6:47 PM EST, by Prima: D8-D10 (N16-N18) recorded in Prima notes from Claude's v6 note (t750u). v6 file pending from Matthew. v4 body untouched. Status stays proposal, not seated.
 status: PROPOSAL, NOT SEATED. Not a ruling. No R-number. Nothing here is built.
 target: this is the TARGET architecture, not today's system. Today wf on GitHub is still the authority for pack, claim, return, check, close and publish-pack.
 designer: Claude (design only, never code, t724u). Builders are the Groks, from Checker-1 packs.
@@ -8,12 +9,12 @@ designer: Claude (design only, never code, t724u). Builders are the Groks, from 
 
 # Workshop Core Design (proposal, not seated)
 
-- **Source:** Claude, drawn from Matthew's sketch, 2026-11-30. Current version: **v4**, shared by Matthew (t745u, 6:02 PM EST).
+- **Source:** Claude, drawn from Matthew's sketch, 2026-11-30. Current filed version: **v4**, shared by Matthew (t745u, 6:02 PM EST). **v6 file pending from Matthew.** D8, D9 and D10 from Claude's v6 note are recorded in Prima notes (t750u).
 - **Original v4 file (verbatim HTML):** `docs/design/WORKSHOP-CORE-DESIGN-v4-2026-11-30.html`. The body below is a markdown rendering of its text. Prima added no claims to the body. Small layout changes only: the drawing is listed as boxes and line labels, and a few all-caps labels are in normal case.
 - **Superseded:** the earlier version (Claude's draft, called v1/v2 here) that was copied verbatim into this file at `ed6141c0` and `ccf7b3e7` is **superseded by v4**. Git history keeps it.
 - **Status:** proposal, not seated. Not a ruling.
 - **Target, not today:** this is where Workshop is going. Today's system is wf on GitHub (pin `3a88c649`). See "Prima notes" at the end for how we get there.
-- **Rulings since:** t743u (5:45 PM EST): two separate books. t744u (5:47 PM EST): the template book is seated when a kernel-level template book is finished. **D2** (template book = book `00.00.02` "templates" on the kernel desk) is **confirmed by Matthew 6:34 PM EST**, in his words: "Yes, the template book is 00.00.02". D1, D3 and D4 "(5:40 PM EST)" in v4 match Matthew's t741u, 5:40 PM EST: "your answers are good to me".
+- **Rulings since:** t743u (5:45 PM EST): two separate books. t744u (5:47 PM EST): the template book is seated when a kernel-level template book is finished. **D2** (template book = book `00.00.02` "templates" on the kernel desk) is **confirmed by Matthew 6:34 PM EST**, in his words: "Yes, the template book is 00.00.02". D1, D3 and D4 "(5:40 PM EST)" in v4 match Matthew's t741u, 5:40 PM EST: "your answers are good to me". **N14** ruled t746u (6:35 PM EST): guardian checks on face 02, next to each field. **D8, D9 and D10** (from N16-N18) recorded from Claude's v6 note: answered in chat with Claude, Nov 30, exact time not recorded; passed on to Prima at 6:46 PM EST (t750u). The v6 file itself is pending from Matthew.
 - **Doc alignment:** `docs/plan/DOC-ALIGNMENT-2026-11-30.md` lists the master files that point here and Prima's view on each open item.
 
 ---
@@ -259,7 +260,7 @@ v1 to v4
 
 ---
 
-## Prima notes (Prima, Mon Nov 30, 2026, about 5:45 PM EST; v4 notes added about 6:10 PM EST)
+## Prima notes (Prima, Mon Nov 30, 2026, about 5:45 PM EST; v4 notes added about 6:10 PM EST; v6 rulings added about 6:47 PM EST)
 
 These were Prima's answers to the four "Still open" items in the first version. v4 folds them in as D1, D3, D4 and A1. They are kept here as written. Matthew rules. Nothing here is seated.
 
@@ -313,5 +314,20 @@ So: **05 is used** (passes, claim, lock). **06 is not free**: wf uses it for Pri
 - **Not 09.** Giving 09 a meaning would be a new face job and needs Matthew's ruling. Not needed if 06 is used as the spec says.
 - In v4's example view, the "R" (return) row would sit on its pass counter: the spec's list of proposals awaiting the Director (E9) says a return lives "on its counter" (`decisions.md:612`; a proposal there, not settled).
 
-This is a proposal. Matthew rules.
+This was Prima's proposal. Matthew has now ruled on it: see D8 below. D8 keeps assignment on `05.NN` and sessions on `06.NN`, and not 09, and refines the notes half so `06.NN` holds both notes and sessions.
 
+### v6 notes (Prima, about 6:47 PM EST)
+
+The v6 file itself has not reached Prima yet (**v6 file pending from Matthew**). These rulings come from Claude's note, passed on by Matthew. Matthew answered N16-N18 in chat with Claude, Nov 30, exact time not recorded; passed on to Prima at 6:46 PM EST (t750u). Status stays proposal, not seated. The v4 body above is left as Claude wrote it until the v6 file arrives.
+
+**D8 (from N16).** wf's prime notes on face 06 stay as written. Each note and each session is its own `06.NN` counter. Sessions continue the numbering after the last note, and every entry is marked note or session. In Matthew's words: "I agree. We use the counter on face 06 so it holds a .nn so we can store additional notes."
+
+D8 **refines Prima's N2 proposal**. N2 already put the assignment on the pass counter `05.NN` and sessions on `06.NN`, and said not to use 09. That still stands. The refinement is that `06.NN` holds both notes and sessions: each note is its own counter, not a note inside Prime's own session counter, and sessions pick up the number after the last note.
+
+**D9 (from N17).** Every run (hand-in, verdict, release, re-open) is an entry on the pass counter `05.NN`. There is no counter per run. In Matthew's words: "I agree"
+
+**D10 (from N18).** The clerk sends the whole face 02 table, each field with its check, plus 01 and 03. The guardian still runs every check. In Matthew's words: "yes that is good"
+
+D10 agrees with the N14 ruling (t746u): checks live on face 02, next to each field. Sending the whole table does not stop the guardian running every check.
+
+Still open: where the slot pages live; N1-N13 except N2 and N14; and N15. Each still has Prima's view beside it in `docs/plan/DOC-ALIGNMENT-2026-11-30.md`. No new questions.

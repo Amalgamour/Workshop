@@ -209,7 +209,7 @@ why: each decision appears here once, with every place it is written, so repeats
 | D128 | Link kinds, owner class, note fields. | decisions.md:609-611 | open (O36, O8, O37) |
 | D129 | Does the kernel steer routing, or only hold agreements? | kernel-design.md:153-162 | open (O31) |
 
-> **Not counted, Nov 30 2026 (Prima):** the core design proposal `WORKSHOP-CORE-DESIGN-2026-11-30.md` (one writer, guardian gate, template book, sign-in through the clerk) is waiting for Matthew. It has no D-number yet and is not in the totals below. It would touch the "Books and compute" and "Workflow loop" rows if seated. Since then, Matthew ruled (t743u, 5:45 PM EST) that the template book is a new book separate from the work book; see the design's "Prima notes".
+> **Not counted, Nov 30 2026 (Prima):** the core design proposal `WORKSHOP-CORE-DESIGN-2026-11-30.md` (one writer, guardian gate, template book, sign-in through the clerk) is waiting for Matthew. It has no D-number yet and is not in the totals below. It would touch the "Books and compute" and "Workflow loop" rows if seated. Since then, Matthew ruled (t743u, 5:45 PM EST) that the template book is a new book separate from the work book; see the design's "Prima notes". Also recorded in those Prima notes, and not given index D-numbers: D2 confirmed (6:34 PM EST); N14 (t746u, checks on face 02); and D8-D10 from N16-N18 (t750u). Status stays proposal, not seated. The design's D8-D10 are not these index D-numbers.
 
 ## Totals
 

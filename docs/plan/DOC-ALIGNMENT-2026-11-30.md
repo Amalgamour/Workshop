@@ -2,7 +2,7 @@
 
 state: alignment note. Not a ruling. Nothing here seats the design.
 made: Mon Nov 30, 2026, about 5:45 PM EST, by Prima.
-updated: Mon Nov 30, 2026, about 5:50 PM EST, by Prima: Matthew's t743u ruling (two separate books) recorded in item 7 and the WORK-BOOK note. Updated again about 5:50 PM EST for t744u (when the template book is seated, what it runs). Updated about 6:36 PM EST: N14 ruled (t746u, checks on face 02). Updated about 6:35 PM EST: D2 confirmed by Matthew (6:34 PM EST) and the 5:40 PM approval confirmed (t741u). Updated about 6:10 PM EST: Claude's v4 swapped in (t745u), N2 answered from the wf code, §4 added with Prima's view on N1–N15 and slot pages.
+updated: Mon Nov 30, 2026, about 5:50 PM EST, by Prima: Matthew's t743u ruling (two separate books) recorded in item 7 and the WORK-BOOK note. Updated again about 5:50 PM EST for t744u (when the template book is seated, what it runs). Updated about 6:47 PM EST: D8-D10 recorded from Claude's v6 note (t750u, N16-N18); v6 file pending from Matthew. Updated about 6:36 PM EST: N14 ruled (t746u, checks on face 02). Updated about 6:35 PM EST: D2 confirmed by Matthew (6:34 PM EST) and the 5:40 PM approval confirmed (t741u). Updated about 6:10 PM EST: Claude's v4 swapped in (t745u), N2 answered from the wf code, §4 added with Prima's view on N1–N15 and slot pages.
 source: Matthew, t739u ("update our master files to make them align better so our documentation doesn't go stale") and t740u (the core design file).
 design: `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`, drawn by Claude from Matthew's sketch. **Proposal, not seated. It is the target, not today's system.**
 base: `prima/build` at `030ea62797f8f1165c971321ef63f0b08c071f0f`.
@@ -24,7 +24,7 @@ Rules kept: no R-numbered ruling changed, no seated face touched, no code touche
 | `docs/checks/SIGNIN-PHASE1-RULINGS.md` | Q7 row: appended "proposed resolved by core design, pending seat". Ruling A text kept. §6: Q3 linked to the design's template-book question; Q7 noted. | Q7 stays ruling A until Matthew seats the design. |
 | `docs/plan/workorders/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md` | Top note: target is the core design; this work order is a construction step and is unchanged. Q7 line: same "pending seat" mark. | Whether the local service later folds into the clerk (see §2, item 5). |
 | `docs/design/ROADMAP-2026-11-18.md` | Marked **stale in parts**: §2 "Where we are now" is the Nov 18 state. Pointed to the core design. | §3 stages not yet checked against the design. |
-| `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md` | **New.** First the design verbatim. **Now (6:10 PM EST) the body is a markdown rendering of Claude's v4** (t745u); the earlier version is superseded and kept in git history. Header (proposal, not seated) and "Prima notes" kept, with v4 notes and the N2 answer added. | Not seated. D2 confirmed by Matthew 6:34 PM EST. |
+| `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md` | **New.** First the design verbatim. **Now (6:10 PM EST) the body is a markdown rendering of Claude's v4** (t745u); the earlier version is superseded and kept in git history. Header (proposal, not seated) and "Prima notes" kept, with v4 notes and the N2 answer added. **About 6:47 PM EST:** D8-D10 recorded in Prima notes (t750u). v4 body untouched. | Not seated. D2 confirmed. N14 ruled. D8-D10 recorded (t750u). **v6 file pending from Matthew.** |
 | `docs/design/WORKSHOP-CORE-DESIGN-v4-2026-11-30.html` | **New.** Claude's v4 file, verbatim (t745u, 6:02 PM EST). | Not seated. |
 
 Not edited (checked, left alone this pass):
@@ -59,13 +59,20 @@ Not edited (checked, left alone this pass):
 - **D2 confirmed by Matthew 6:34 PM EST:** "Yes, the template book is 00.00.02". The template book is book `00.00.02`, titled "templates", on the kernel desk.
 - v4 marks D1, D3 and D4 "(5:40 PM EST)" and says Prima's answers were "approved at 5:40 PM EST". **Confirmed:** Matthew t741u, 5:40 PM EST: "your answers are good to me".
 
-## 4. Open items in v4, with Prima's view
+## 3a. v6 rulings recorded (t750u)
+
+- Claude's v6 file has not reached Prima yet (**v6 file pending from Matthew**). The v4 body is left as Claude wrote it.
+- Matthew answered N16-N18 in chat with Claude, Nov 30, exact time not recorded; passed on to Prima at 6:46 PM EST (t750u).
+- Those answers are recorded as **D8, D9 and D10** in the core design's Prima notes. Status stays proposal, not seated.
+- Still open: slot pages; N1-N13 except N2 and N14; and N15.
+
+## 4. Open items in v4, with Prima's view (N2, N14, and N16-N18 now decided)
 
 | Item | v4 proposes | Prima's view |
 |---|---|---|
 | Slot pages | Each pack's slot pages go with that pack's page. | **Agree** (this is Prima's own proposal): slots change with each pack. |
 | N1 register | Its own desk book on the kernel desk; Matthew picks the number. | **Agree.** One place for a revoke. Add: key hashes and revocation detail never go in the redacted export (Q6). |
-| N2 faces for assignment and sessions | Prima names them. | **Answered from facts** (core design, "v4 notes"): assignment on the pass counter `05.NN` (wf already keeps claim and lock there); sessions on `06.NN`, one counter per session, which is the spec's own job for 06 (`seqAddr.md:155`). Not 09 (unassigned; a new job needs a ruling). |
+| N2 faces for assignment and sessions | Prima names them. | **RULED, refined by D8 (N16).** Assignment stays on the pass counter `05.NN`. Sessions stay on `06.NN`. Not 09. D8 refines the notes half: each note and each session is its own `06.NN` counter (not notes inside Prime's own session counter); sessions continue after the last note; every entry is marked note or session; wf's prime notes on face 06 stay as written. Answered in chat with Claude, Nov 30, exact time not recorded; passed on to Prima at 6:46 PM EST (t750u). His words: "I agree. We use the counter on face 06 so it holds a .nn so we can store additional notes." |
 | N3 failed check | Writer re-opens the claim for the same worker, unless Prime reassigns. | **Agree.** No pack sits in Working with nobody holding it. |
 | N4 auto-release in today's wf | Yes, a small wf pass Prima packs. | **Agree.** Pack it only when a builder can start that day (catch 69). Until then, prompts say `wf release` after `wf return`. |
 | N5 proxy grant before the tap | In force, shown "proxy, not yet confirmed"; new slot registration waits for his yes. | **Agree, with one condition:** a proxy grant is filed only on Matthew's own message, cited by id. With no message from him, there is no proxy grant. |
@@ -77,8 +84,11 @@ Not edited (checked, left alone this pass):
 | N11 past runs | Read from the page log; no separate list. | **Agree.** |
 | N12 pull content or address | Content as of an exact entry (seq and hash), with the address. | **Agree.** Add: the content still passes the secret scan and the Q5 who-sees-what rule before it is sent. |
 | N13 who sees the view | Matthew and Prima all; workers and checkers their own, no private fields. | **Agree.** Same as Q5. |
-| N14 template layout | One page per piece of work; 02 fields, 03 act and pull, **01 the guardian's checks**, 04 why, 08 map. | **RULED by Matthew, t746u (6:35 PM EST): checks on face 02, next to each field, not face 01.** His words: "Yes I agree 02 is better for where the guardian works." Overrules v4's face 01. Why: the spec gives 02 "templates, formats, exact processes" and 01 "agents: the meaning of the page" (`seqAddr.md:150-151`); field and check in one table can't drift. Page band still waits on Q30. |
-| N15 title or address | Title in the stamp on `00.00.02.0000`; address stays `00.00.02`. | **Agree.** Doesn't decide kernel Q28 early. |
+| N14 template layout | One page per piece of work; 02 fields, 03 act and pull, **01 the guardian's checks**, 04 why, 08 map. | **RULED by Matthew, t746u (6:35 PM EST): checks on face 02, next to each field, not face 01.** His words: "Yes I agree 02 is better for where the guardian works." Overrules v4's face 01. Why: the spec gives 02 "templates, formats, exact processes" and 01 "agents: the meaning of the page" (`seqAddr.md:150-151`); field and check in one table can't drift. Page band still waits on Q30. **Agrees with D10 (N18, t750u):** the clerk sends the whole face 02 table, each field with its check, plus 01 and 03, and the guardian still runs every check. |
+| N15 title or address | Title in the stamp on `00.00.02.0000`; address stays `00.00.02`. | **Agree.** Doesn't decide kernel Q28 early. Still open. |
+| N16 face 06 notes and sessions | (v6) wf's prime notes on face 06 stay as written. Each note and each session is its own `06.NN` counter. Sessions continue after the last note, and every entry is marked note or session. | **Decided as D8.** Answered in chat with Claude, Nov 30, exact time not recorded; passed on to Prima at 6:46 PM EST (t750u). His words: "I agree. We use the counter on face 06 so it holds a .nn so we can store additional notes." Refines N2, as in the N2 row. |
+| N17 runs on the pass counter | (v6) Every run (hand-in, verdict, release, re-open) is an entry on `05.NN`. There is no counter per run. | **Decided as D9.** Answered in chat with Claude, Nov 30, exact time not recorded; passed on to Prima at 6:46 PM EST (t750u). His words: "I agree" |
+| N18 what the clerk sends | (v6) The clerk sends the whole face 02 table, each field with its check, plus 01 and 03. The guardian still runs every check. | **Decided as D10.** Answered in chat with Claude, Nov 30, exact time not recorded; passed on to Prima at 6:46 PM EST (t750u). His words: "yes that is good" Agrees with N14 (checks on face 02). |
 
 ## 5. Honesty notes
 
@@ -86,4 +96,5 @@ Not edited (checked, left alone this pass):
 - "Proposed resolved" on Q7 means only that the proposal removes the exception. Ruling A still stands.
 - The MASTER-DIRECTORY note says the update is partial. The full refresh was not run.
 - The v4 `.md` body is a rendering of Claude's text. Where the rendering and the HTML differ, the HTML is the original.
-- The N2 answer cites the wf code at `3a88c649` and the spec. It is a proposal; Matthew rules.
+- The N2 facts still cite the wf code at `3a88c649` and the spec. N2 is now decided, refined by D8 (t750u). The one change from Prima's proposal: each note is its own `06.NN` counter, not a note inside Prime's own session counter.
+- The v6 file is pending from Matthew. The v4 body is left as Claude wrote it until that file arrives.
