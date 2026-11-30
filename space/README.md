@@ -16,4 +16,4 @@ The live lab page is 90.50.10.1701. Each published pass carries a PACK.md, PROMP
 
 The Workshop MVP gate passed before the game was released. Both passes closed passed. [Workshop close at entry 45](pages/90.50.10.1701/log.jsonl#L45) · [Game close at entry 57](pages/90.50.10.1701/log.jsonl#L57)
 
-The two-hand solo follow-up is open on 05.03. The download above is the checked 05.02 build. [Solo design](reports/1701-05.03-DESIGN.md) · [Sealed follow-up](pages/90.50.10.1701/05.03/PACK.md)
+The two-hand solo candidate passed its 17 tests. Independent checks found history import and miss-cue defects, so 05.03 closed failed. The download above is the checked 05.02 build. [Solo design](reports/1701-05.03-DESIGN.md) · [Solo check](reports/1701-05.03-CHECK.md) · [05.04 repair](pages/90.50.10.1701/05.04/PACK.md)
