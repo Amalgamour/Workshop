@@ -2,7 +2,7 @@
 
 state: work order. Not a pack. Not law. No pack has been issued, and no builder has been started.
 made: Mon Nov 30, 2026, about 4:12 PM EST, by Prima.
-updated: Mon Nov 30, 2026, about 4:19 PM EST, by Prima: t724u. Claude does not write our code. Grok builders build it. Checker-1 builds packs (t676u).
+updated: Mon Nov 30, 2026, about 4:44 PM EST, by Prima: recorded Checker-1's issue rules (relayed t725u, approved by Matthew 👍 4:43 PM EST) as adopted for the 0427 packs.
 source: Matthew, t723u (4:11 PM EST), local build and test before the VPS purchase; t724u (4:18 PM EST), Grok builders only, Claude's design is input ideas only.
 lead: Prima. Builders: Grok-3, Grok-4, Grok-5, via wf-issued packs. Packer: Checker-1. Claude is not a builder on this work.
 
@@ -62,17 +62,17 @@ t676u: Prima states the MVP, the linking material, and what to think about. Chec
 
 2. **This work order.** Prima writes and revises this page on `prima/build`. No pack is issued, and no branch is created, from this commit.
 
-3. **Matthew reviews this page** (the proposed page, pack split, and branches in §8, and the Checker-1 prompt in §11). A 👍 means Prima may issue Checker-1 the packer prompt.
+3. **Matthew reviews this page** (the proposed page, pack split, and branches in §8, the Checker-1 prompt in §10, and the issue rules in §7). A 👍 on the packer prompt means Prima may issue Checker-1 that prompt.
 
-4. **Checker-1 designs and builds the packs** (t676u), from the prompt in §11. It may adjust the §8 proposal, with a why. It does not issue the packs, and it does not start a Grok builder.
+4. **Checker-1 designs and builds the 05.01 pack only, for now** (t676u), from the prompt in §10, following the adopted issue rules in §7. It names the `prima/build` tip the pack starts from, and it names `--branch`. It may adjust the §8 proposal, with a why. It does not issue the pack, does not create a branch, does not start a Grok builder, and does not draft 05.02 or 05.03 yet.
 
-5. **Prima reviews the pack drafts**, then **wf issues** them, one at a time, so two packs never grant the same files at once.
+5. **Prima reviews the 05.01 draft**, then **wf issues** it, one pack at a time. 05.02 and 05.03 wait for the previous close. After a close, Checker-1 retargets the next pack's start and the `git diff --exit-code` SHA, and names `--branch`. For 05.02, it also names the T4/T7 scratch ref in the issue note.
 
 6. **The named Grok builder implements that pack** on the pack's branch, on Windows (Matthew's PC, PowerShell 5.1, `curl.exe`) and so the same code can be built on the Linux box. TEST-PLAN.md: the suite runs on both OSes; Linux decides on a disagreement (catch 16). See §6 for a Windows-wrapper risk. Git author is the builder, not a machine user (catch 65) and not a leftover test identity (catch 63). Push only the granted branch. No force. RETURN.md cites the base commit and branch only. The final SHA and immutable links go in the builder's reply, not inside that file.
 
-7. **A checker who did not build that pack** runs the tests that pack claims. Axiom 9: the builder of the service must not be its judge. Secrets stay in environment variables and are never printed or pasted into a report.
+7. **A checker who did not build that pack** runs the tests that pack claims. That checker is not Checker-1 and not the builder (adopted issue rules, §7; axiom 9). Prima's proposed slots are in §8.4. Secrets stay in environment variables and are never printed or pasted into a report.
 
-8. **Prima reviews each return.** After the local MVP is in good enough shape, Matthew can look at the local board (see §10). The VPS purchase stays his, later this week.
+8. **Prima reviews each return.** After the local MVP is in good enough shape, Matthew can look at the local board (see §9). The VPS purchase stays his, later this week.
 
 ---
 
@@ -116,7 +116,7 @@ Sources (immutable):
 | **T7** | Delayed, missing, or mismatched wf return; commit-only is not a return; proxy row if a proxy record exists. | Run as written, on the scratch test page. |
 | **T8** | Secrets stay out of logs, dumps, the mirror, the board, and card JSON. Secret-like reported fields are refused. | Run as written. Never print a test secret. |
 | **T9** | Revoke: old key refused; session stays open; new key works. | Run as written. Prima may register and revoke in this test pass (Q4 ruling). |
-| **T10** | Process restart and restore from backup: sessions stay; `host-start` / `restore` entries name the gap. | Local process restart, and a restore from the hourly-style backup, are required. A full machine reboot is good if it is safe to do; it is not a reason to ask Matthew to type commands (see §10). |
+| **T10** | Process restart and restore from backup: sessions stay; `host-start` / `restore` entries name the gap. | Local process restart, and a restore from the hourly-style backup, are required. A full machine reboot is good if it is safe to do; it is not a reason to ask Matthew to type commands (see §9). |
 | **T11** | Who sees what. | Apply the **Q5 ruling**, not Claude's original Q5-B wording: builders may see **their own** paths, machine names, and git emails, not other builders'. Matthew and Prima see them all. The redacted export has none of them. |
 
 ### Codex's five t709u points
@@ -158,6 +158,18 @@ Full write-up: `docs/checks/SIGNIN-PHASE1-RULINGS.md`. WHC checkout prep (not th
 
 **Who builds (t724u, 4:18 PM EST).** Claude does not write our code. Claude's Phase 1 design is input ideas only. Prima's Grok builders (Grok-3, Grok-4, Grok-5) build the service. If packs are needed, Checker-1 designs and builds them (t676u). Prima reviews and wf issues.
 
+**Issue rules for the 0427 packs (Checker-1's proposal, relayed by Matthew at t725u, 4:42 PM EST; approved by Matthew 👍 at 4:43 PM EST; adopted).** These are not a Matthew-authored ruling. They are Checker-1's proposed issue rules, which Matthew okayed. Adopted wording:
+
+> Issue one pack at a time. 05.01 first, from the prima/build tip she names. 05.02 and 05.03 wait for the previous close, then she retargets start and the git diff --exit-code SHA. She names --branch. She names the T4/T7 scratch ref in the 05.02 issue note. A checker who did not build the pack runs the tests. Checker-1 does not build the service and does not check these packs.
+>
+> No branch was created. No pack was issued. No sign-in code was written by Checker-1 or by Claude.
+
+"She" is Checker-1, as pack builder and issue-proposer. Prima still reviews and wf issues (t676u).
+
+**Independent test checker (Prima's proposal, for Matthew to keep or change).** For each pack, a Grok who did not build that pack runs the tests: **Grok-4 checks 05.01** (Grok-3 builds); **Grok-3 checks 05.02** (Grok-4 builds); **Grok-4 checks 05.03** (Grok-3 builds). Checker-1 does not check these packs. Grok-5 is not asked while `0424.05.02` is open (and `0408.05.05` is already next). Prima reviews the check; she is not the named test checker unless no other Grok is free.
+
+Why: axiom 9, the builder of the service must not be its judge, and a second Grok is a real trial. Checker-1 already designed the pack, so it should not also judge the build. Grok-5 already holds an open pass (roster: one worker, one pass).
+
 **Card 2 still open (Q2, Q3, Q9).** Until Matthew answers, this build **assumes the Phase 1 defaults** (and each pack says so in the return):
 
 - **Q2 default A:** one name for the slot and `WF_AS`; the match ignores case. Keep wf's current case (for example `Grok-4`). UNKNOWN whether names should be lowercase everywhere (`identity.rs:23-24`).
@@ -197,14 +209,28 @@ Why this split, against the axioms:
 - **Axiom 1:** Matthew granted who may write the code (t724u: the Groks, not Claude). A page and a pack are how that grant is written down.
 - **Axiom 2:** one writer per pass, and one grant of files; sequential packs on one crate so two writers do not share `crates/signin/` at once. A named split is the difference from "one giant pack."
 - **Axiom 6:** each pack leaves a return and a SHA; the next pack starts from that tip. We do not pretend later work was in the first pass.
-- **Axiom 9:** Checker-1 designs the packs but does not build the service; a checker who did not build a pack runs its tests. Splitting lets each pack be tried on its own.
+- **Axiom 9:** Checker-1 designs the packs but does not build the service and does not check these packs; a Grok who did not build that pack runs its tests (§8.4). Splitting lets each pack be tried on its own.
 
 Checker-1 may change the split, the builders, or the page, if it gives a why. It must not overlap an open or held follow-on's files, and it must not assign Grok-5 a second open pack.
 
 ### 8.3 Branches (names only, not created)
 
-- Each issued pack gets its own builder branch, the standing way, for example `grok3/signin-0427-05-01-2026-11-30`, named in the pack when Prima issues it. Builders push only that branch. No force.
+- Each issued pack gets its own builder branch, the standing way, for example `grok3/signin-0427-05-01-2026-11-30`. Checker-1 **names `--branch`** in the pack draft (adopted issue rules). Prima issues after review. Builders push only that branch. No force.
 - An optional integration branch, `grok/signin-local-2026-11-30`, may be created later from `origin/prima/build` when the first pack is issued, if Prima wants a single place to land closed packs. **Not created in this pass.**
+
+### 8.4 Independent test checker (proposal)
+
+Adopted rule: a checker who did not build the pack runs the tests. Checker-1 does not check these packs.
+
+Prima's proposed slots, unless Matthew says otherwise:
+
+| Pack | Builds | Checks the tests |
+|---|---|---|
+| 0427.05.01 | Grok-3 | **Grok-4** |
+| 0427.05.02 | Grok-4 | **Grok-3** |
+| 0427.05.03 | Grok-3 | **Grok-4** |
+
+Grok-5 is not asked while `0424.05.02` is open. Prima reviews each check and is not the named test checker unless no other Grok is free. Why: axiom 9 (a trial by someone who did not build it); Checker-1 already packed, so it should not also judge; Grok-5 already holds an open pass.
 
 ---
 
@@ -231,25 +257,29 @@ UNKNOWN: whether the first local tests may use plain HTTP on `127.0.0.1` only, o
 ```
 Builder: Checker-1. This is Prima, Matthew's chief engineer.
 
-This is a packer pass under t676u, not a code-building pass. You design and build the wf packs. You do not write the sign-in service, you do not issue the packs, and you do not start a Grok builder. Prima reviews, then wf issues.
+This is a packer pass under t676u, not a code-building pass, and not a check pass. You design and build the 05.01 pack draft only, now. You do not write the sign-in service. You do not check these packs. You do not issue the pack, you do not create a branch, and you do not start a Grok builder. You do not draft 05.02 or 05.03 yet. Prima reviews, then wf issues, one pack at a time.
 
 Matthew (t723u, Mon Nov 30, 2026, 4:11 PM EST): the sign-in service must be built and tested on his computer first, before he buys the whc.ca VPS.
 
 Matthew (t724u, 4:18 PM EST): "No you build it with the groks If you need to setup a branch of work for this that is file. If you need to build packs use checker. But you take it's ideas and have groks build it. Claude doesn't get to write our code. It can't be trusted."
+
+Your issue rules (relayed by Matthew at t725u, 4:42 PM EST; approved by Matthew 👍 at 4:43 PM EST; adopted for the 0427 packs) are:
+
+Issue one pack at a time. 05.01 first, from the prima/build tip you name. 05.02 and 05.03 wait for the previous close, then you retarget start and the git diff --exit-code SHA. You name --branch. You name the T4/T7 scratch ref in the 05.02 issue note (not in this 05.01 draft). A checker who did not build the pack runs the tests. You do not build the service and you do not check these packs.
+
+No branch was created. No pack was issued. No sign-in code was written by Checker-1 or by Claude. Keep that true in this pass.
 
 Claude's Phase 1 design is input ideas only, not law, and not a spec Claude implements. Grok-3, Grok-4, and Grok-5 build the issued packs. You pack for them.
 
 Read this work order end to end:
 https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/workorders/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md
 
-MVP (also in the work order §3)
+MVP (also in the work order §3; 05.01 covers the foundation slice in §8)
 - Register and revoke a slot (Prima may do both in this test pass, Q4 ruling).
 - Punch in and punch out (pause or stop). Punch-out is not a return. A builder can stop without a return.
-- Card states: assigned, working, paused or stopped, return reported, ready for check.
-- Punch-clock check before assign, warn-first, check and reserve in one SQLite transaction.
-- SQLite WAL. A redacted export. No GitHub write key on the process.
-- The service never writes wf. wf stays authority. Ready-for-check only on a matching wf return (page, pass, pack hash, branch, commit SHA).
-- A stale clock record must never release a wf claim by itself. A pushed commit is not a filed return.
+- Card states for this pack: assigned, working, paused or stopped (return reported and ready for check wait for 05.03).
+- SQLite WAL. No GitHub write key on the process. No secrets in records.
+- The service never writes wf. wf stays authority.
 - Same Rust binary, runnable on Matthew's Windows PC and on the Linux box, later deployable to a WHC Ubuntu VPS. Do not deploy or buy anything.
 
 Linking material (read these; treat Phase 1 files as input ideas)
@@ -261,20 +291,23 @@ Linking material (read these; treat Phase 1 files as input ideas)
 - Prime review: https://github.com/Amalgamour/Workshop/blob/bf01be6d7335baa688d00c4bd3a8350facd2b53e/docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md
 - Rulings (Card 1, shop board, Q1 host, Q5 wording, Card 2 still open): https://github.com/Amalgamour/Workshop/blob/prima/build/docs/checks/SIGNIN-PHASE1-RULINGS.md
 - Codex's five t709u points: punch-out vs return and the card states; two assigners, warn vs refuse, check+reserve one operation, stale clock never releases a wf claim; reported vs verified fields, revoke, no secrets; complete handoff with delay, duplicates, mismatch, and retry rules; RETURN.md cites base and branch only, SHA in the reply.
-- Catch 66: on 0707.05.05 a full-suite wrapper ended with echo, exited 0, and hid cargo's failure (wf 127 passed, 6 failed). Each pack must tell the builder to capture cargo's own exit and paste it beside the names. Linux decides on a disagreement (catch 16).
+- Catch 66: on 0707.05.05 a full-suite wrapper ended with echo, exited 0, and hid cargo's failure (wf 127 passed, 6 failed). The 05.01 pack must tell the builder to capture cargo's own exit and paste it beside the names. Linux decides on a disagreement (catch 16).
 - Roster, so you do not overlap held work: 0404.05.06 held for Grok-3; 0423.05.08 held for Grok-4; 0408.05.05 queued for Grok-5 after P3; Grok-5's 0424.05.02 (P3) is open. https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORKER-ROSTER.md
 
-What to think about
-- Propose or confirm a work page. Prima's default is 90.50.10.0427, title sign-in, because 0424–0426 are already named or in use, and 0498/0499 are not job slots for this. Confirm 0427 is unused. Slot-page bands stay open (Q3). This page is only the wf work page for the build.
-- Split the MVP into a few sequential packs on one grant (proposed: crates/signin/ and docs/spec/drafts/signin-local/), because two packs must not touch the same files at once. Prima's default split is in work order §8: 05.01 foundation to Grok-3; 05.02 assign to Grok-4 after 05.01 closes; 05.03 match/export/visibility to Grok-3 after 05.02 closes. Do not give Grok-5 a second open pack. Do not grant wf src/ or the held follow-on files.
+What to think about, for this 05.01 draft only
+- Confirm a work page. Prima's default is 90.50.10.0427, title sign-in, because 0424–0426 are already named or in use, and 0498/0499 are not job slots for this. Confirm 0427 is unused. Stop if it is not. Slot-page bands stay open (Q3). This page is only the wf work page for the build.
+- Draft 05.01 only: foundation (crate, SQLite WAL, register/revoke, punch in/out, states assigned / working / paused / stopped, no secrets, local start notes). Proposed builder: Grok-3. Proposed tests to make runnable: T8 (as far as punch-in fields), T9, T10 (process restart). Proposed grant: crates/signin/ and docs/spec/drafts/signin-local/. Do not grant wf src/ or the held follow-on files.
+- Name the origin/prima/build tip the pack starts from (fetch and read the tip; write the full SHA). Name --branch (a name only, for example grok3/signin-0427-05-01-2026-11-30). Do not create that branch.
+- Note, but do not draft, that 05.02 and 05.03 wait for the previous close; after each close you will retarget start and the git diff --exit-code SHA, name --branch, and (for 05.02 only) name the T4/T7 scratch ref in the issue note.
+- Name the independent test checker for 05.01. Prima's default is Grok-4 (work order §8.4). You do not check this pack. The builder does not check this pack.
 - If a Phase 1 idea conflicts with a ruling or an axiom, name it in the pack. Do not silently make it law. Q5 is the rulings wording (builders see their own paths, not everyone else's), not Claude's original Q5-B. Card 2 Q2, Q3, Q9 stay assumed defaults A until Matthew answers.
-- Shop-board GUI is not this MVP. The service must still expose the live card state the board will read.
-- RETURN.md for each builder pack cites base and branch only. The tip SHA goes in the reply.
-- Workers, not Matthew, run setup. Packs should leave start notes a worker can run.
+- Shop-board GUI is not this MVP. The service must still expose the live card state the board will later read.
+- RETURN.md for the builder pack cites base and branch only. The tip SHA goes in the builder's reply.
+- Workers, not Matthew, run setup. The pack should leave start notes a worker can run.
 - Do not create branches, issue packs, spend, or stand up a host.
 
 What to hand back
-- Pack drafts for Prima to review (page, passes, grants, builders, branches as names only, done-when, and what to think about). A why for any change from §8.
+- The 05.01 pack draft for Prima to review: page, pass, grant, builder, the prima/build start tip, --branch as a name only, done-when, named test checker, and what to think about. A why for any change from §8.
 - Confirmation that no branch was created, no pack was issued, and no sign-in code was written by you or by Claude.
 ```
 
@@ -288,5 +321,8 @@ What to hand back
 | Mon Nov 30, 2026, 4:12 PM | Prima | Wrote the first version of this work order, with Claude as the default builder. That was a mistake (catch 68). |
 | Mon Nov 30, 2026, 4:18 PM | Matthew (t724u) | Claude does not write our code and cannot be trusted. Phase 1 design is input ideas only. Grok-3, Grok-4, and Grok-5 build it. If packs are needed, use Checker-1. Prima may set up a work branch. |
 | Mon Nov 30, 2026, 4:19 PM | Prima | Revised this page: Grok builders via wf-issued packs; Checker-1 packer prompt; proposed page 90.50.10.0427 and a three-pack split. No branch created, no pack issued. |
+| Mon Nov 30, 2026, 4:42 PM | Checker-1, relayed by Matthew (t725u) | Proposed issue rules: one pack at a time; 05.01 first from the prima/build tip she names; 05.02 and 05.03 wait for the previous close, then she retargets start and the git diff --exit-code SHA; she names --branch; she names the T4/T7 scratch ref in the 05.02 issue note; a checker who did not build the pack runs the tests; Checker-1 does not build the service and does not check these packs. No branch created, no pack issued, no sign-in code written by Checker-1 or Claude. This is Checker-1's proposal, not a Matthew-authored ruling. |
+| Mon Nov 30, 2026, 4:43 PM | Matthew (👍) | Approved those issue rules. They will be used unless he says otherwise. |
+| Mon Nov 30, 2026, 4:44 PM | Prima | Recorded the approved issue rules as adopted for the 0427 packs. Updated the §10 prompt to 05.01 only. Proposed independent test checkers in §8.4 (Grok-4 for 05.01 and 05.03, Grok-3 for 05.02). No branch created, no pack issued. |
 
-After Matthew's review: he pastes §10, or says 👍, and Checker-1 drafts the packs. Prima reviews and issues them one at a time. Then the named Grok builds. A different checker runs the tests. Only then does the later VPS setup use this binary.
+After Matthew's review of this revision: he pastes §10, or says 👍 on the packer prompt, and Checker-1 drafts 05.01 only. Prima reviews and issues it. Grok-3 builds (default). Grok-4 runs the tests (default). Only after 05.01 closes do 05.02 and 05.03 get retargeted.
