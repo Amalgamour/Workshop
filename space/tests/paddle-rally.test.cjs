@@ -52,7 +52,8 @@ function placeLeftMiss(game) {
   state.ball.x = -state.ball.r - 1;
 }
 
-function finishSession(game) {
+function finishSession(game, dt) {
+  if (typeof dt !== "number" || !(dt > 0)) dt = 16;
   if (game.state.phase === "summary") {
     game.press(" ", true);
     game.press(" ", false);
@@ -63,7 +64,7 @@ function finishSession(game) {
       game.press(" ", false);
     }
     placeMiss(game);
-    game.tick(16);
+    game.tick(dt);
   }
 }
 
@@ -184,7 +185,7 @@ test("seven rallies complete the session", () => {
   finishSession(game);
   assert.equal(game.state.phase, "summary", "seven rallies complete the session");
   assert.equal(game.state.history.length, 1, "the session is stored once");
-  assert.equal(game.state.history[0].id, "session-1");
+  assert.match(game.state.history[0].id, /^s-1-\d+-[a-z0-9]+$/, "a session name is not the local counter");
   placeMiss(game);
   game.tick(16);
   assert.equal(game.state.history.length, 1, "a second pass does not store another copy");
@@ -288,17 +289,26 @@ test("scored play keeps the landing marker off", () => {
 
 test("history keeps the newest ten sessions", () => {
   const game = loadGame().game;
-  for (let i = 0; i < 11; i++) finishSession(game);
+  const ids = [];
+  for (let i = 0; i < 11; i++) {
+    finishSession(game);
+    ids.push(game.state.history[game.state.history.length - 1].id);
+  }
   assert.equal(game.state.history.length, 10, "history keeps the newest ten sessions");
-  assert.equal(game.state.history[0].id, "session-2");
-  assert.equal(game.state.history[9].id, "session-11");
+  assert.equal(game.state.history[0].id, ids[1]);
+  assert.equal(game.state.history[9].id, ids[10]);
   assert.equal(game.state.history[0].bestHits, 0);
   assert.ok(game.state.history[0].longestMs >= 16);
+  for (let i = 1; i < game.state.history.length; i++) {
+    assert.ok(game.state.history[i].completedAt > game.state.history[i - 1].completedAt);
+  }
 });
 
 test("import keeps one copy of a session id", () => {
   const game = loadGame().game;
   finishSession(game);
+  const id = game.state.history[0].id;
+  const hits = game.state.history[0].hits;
   const text = game.exportHistory();
   const parsed = JSON.parse(text);
   parsed.history[0].hits = 99;
@@ -306,11 +316,26 @@ test("import keeps one copy of a session id", () => {
   parsed.history[0].longestMs = 80;
   assert.equal(game.importHistory(JSON.stringify(parsed)), true);
   assert.equal(game.state.history.length, 1, "import keeps one copy of a session id");
-  assert.equal(game.state.history[0].hits, 99);
+  assert.equal(game.state.history[0].hits, hits, "reimporting the same session adds nothing");
+  assert.equal(game.state.history[0].id, id);
   assert.equal(game.importHistory("nope"), false);
   assert.equal(game.state.history.length, 1, "a bad import leaves history in place");
   assert.equal(game.importHistory(JSON.stringify({ history: [{ id: "bad" }] })), false);
-  assert.equal(game.state.history[0].id, "session-1");
+  assert.equal(game.state.history[0].id, id);
+  const fresh = loadGame().game;
+  const legacy = {
+    id: "session-1",
+    hits: 3,
+    bestHits: 2,
+    longestMs: 40,
+    left: { saves: 1, opportunities: 2 },
+    right: { saves: 0, opportunities: 5 }
+  };
+  assert.equal(fresh.importHistory(JSON.stringify({ history: [legacy] })), true);
+  assert.equal(fresh.state.history.length, 1);
+  assert.equal(fresh.state.history[0].id, "session-1");
+  assert.equal(fresh.state.history[0].hits, 3);
+  assert.equal(fresh.state.history[0].longestMs, 40);
 });
 
 test("history stays after the page is opened again", () => {
@@ -321,7 +346,7 @@ test("history stays after the page is opened again", () => {
   assert.equal(first.state.history.length, 1);
   const second = create(storage);
   assert.equal(second.state.history.length, 1, "history stays after the page is opened again");
-  assert.equal(second.state.history[0].id, "session-1");
+  assert.equal(second.state.history[0].id, first.state.history[0].id);
   assert.equal(second.state.history[0].longestMs, first.state.history[0].longestMs);
   assert.equal(second.state.history[0].right.opportunities, 7);
 });
@@ -339,7 +364,69 @@ test("storage refusal still exports", () => {
   const other = loadGame().create(memoryStorage());
   assert.equal(other.importHistory(text), true);
   assert.equal(other.state.history.length, 1);
-  assert.equal(other.state.history[0].id, "session-1");
+  assert.equal(other.state.history[0].id, game.state.history[0].id);
+});
+
+test("an import keeps a session from another install", () => {
+  const first = loadGame(memoryStorage()).game;
+  const second = loadGame(memoryStorage()).game;
+  finishSession(first, 16);
+  finishSession(second, 32);
+  assert.equal(first.importHistory(second.exportHistory()), true);
+  assert.equal(first.state.history.length, 2, "an import keeps a session from another install");
+  assert.notEqual(first.state.history[0].id, first.state.history[1].id);
+  const durations = first.state.history.map((item) => item.longestMs).sort((a, b) => a - b);
+  assert.deepEqual(durations, [16, 32]);
+  const order = first.state.history.map((item) => item.id).join(",");
+  assert.equal(first.importHistory(second.exportHistory()), true);
+  assert.equal(first.state.history.length, 2, "reimporting the same session adds nothing");
+  assert.equal(first.state.history.map((item) => item.id).join(","), order);
+});
+
+test("an older backup does not remove a newer session", () => {
+  const game = loadGame().game;
+  finishSession(game);
+  const backup = game.exportHistory();
+  const ids = [game.state.history[0].id];
+  for (let i = 0; i < 11; i++) {
+    finishSession(game);
+    ids.push(game.state.history[game.state.history.length - 1].id);
+  }
+  assert.equal(game.state.history.length, 10);
+  assert.equal(game.state.history[0].id, ids[2]);
+  assert.equal(game.state.history[9].id, ids[11]);
+  const before = game.state.history.map((item) => item.id).join(",");
+  assert.equal(game.importHistory(backup), true);
+  assert.equal(
+    game.state.history.map((item) => item.id).join(","),
+    before,
+    "an older backup does not remove a newer session"
+  );
+  for (let i = 1; i < game.state.history.length; i++) {
+    assert.ok(game.state.history[i].completedAt > game.state.history[i - 1].completedAt);
+  }
+});
+
+test("a miss uses the ball height at the playable crossing", () => {
+  const game = loadGame().game;
+  const state = game.state;
+  game.press(" ", true);
+  game.press(" ", false);
+  state.ball.vx = 8;
+  state.ball.vy = 2;
+  state.ball.y = 100;
+  state.ball.x = state.right.x - state.ball.r - 4;
+  state.right.y = 300;
+  game.tick(16);
+  state.right.y = 10;
+  let guard = 0;
+  while (state.phase === "play" && guard < 50) {
+    game.tick(16);
+    guard += 1;
+  }
+  assert.match(state.cue, /Ball crossed at 101/, "a miss uses the ball height at the playable crossing");
+  assert.match(state.cue, /Right paddle was at 300/);
+  assert.equal(/move up earlier|move down earlier/.test(state.cue), true);
 });
 
 test("the next scored session starts on the other side", () => {

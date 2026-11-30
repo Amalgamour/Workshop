@@ -117,6 +117,10 @@ function createPaddleRally(storage) {
     sessionsDone: 0,
     sessionId: "",
     sessionSaved: false,
+    clock: 0,
+    crossSide: "",
+    crossBallY: null,
+    crossPaddleY: null,
     serveToRight: true,
     markerWanted: false,
     markerOn: false,
@@ -150,7 +154,7 @@ function createPaddleRally(storage) {
   }
 
   function copySession(item) {
-    return {
+    var copy = {
       id: item.id,
       hits: item.hits,
       bestHits: item.bestHits,
@@ -158,6 +162,15 @@ function createPaddleRally(storage) {
       left: { saves: item.left.saves, opportunities: item.left.opportunities },
       right: { saves: item.right.saves, opportunities: item.right.opportunities }
     };
+    if (isNum(item.completedAt)) copy.completedAt = item.completedAt;
+    return copy;
+  }
+
+  function stamp() {
+    var now = Date.now();
+    if (!(now > state.clock)) now = state.clock + 1;
+    state.clock = now;
+    return now;
   }
 
   function maxSessionNumber(list) {
@@ -177,16 +190,22 @@ function createPaddleRally(storage) {
     for (i = 0; i < list.length; i++) {
       var item = list[i];
       if (!isValidSession(item)) continue;
-      if (Object.prototype.hasOwnProperty.call(byId, item.id)) {
-        var old = order.indexOf(item.id);
-        if (old >= 0) order.splice(old, 1);
-      }
+      if (Object.prototype.hasOwnProperty.call(byId, item.id)) continue;
       byId[item.id] = copySession(item);
       order.push(item.id);
     }
-    order = order.slice(-10);
+    var ranked = order.slice();
+    ranked.sort(function (a, b) {
+      var ia = order.indexOf(a);
+      var ib = order.indexOf(b);
+      var ka = isNum(byId[a].completedAt) ? byId[a].completedAt : ia;
+      var kb = isNum(byId[b].completedAt) ? byId[b].completedAt : ib;
+      if (ka !== kb) return ka - kb;
+      return ia - ib;
+    });
+    ranked = ranked.slice(-10);
     var out = [];
-    for (i = 0; i < order.length; i++) out.push(byId[order[i]]);
+    for (i = 0; i < ranked.length; i++) out.push(byId[ranked[i]]);
     return out;
   }
 
@@ -261,12 +280,21 @@ function createPaddleRally(storage) {
   function recordCue(side) {
     var paddle = side === "left" ? state.left : state.right;
     var name = side === "left" ? "Left" : "Right";
-    state.cueBallY = state.ball.y;
-    state.cuePaddleY = paddle.y;
-    var line = name + " paddle was at " + Math.round(paddle.y) + ". Ball crossed at " + Math.round(state.ball.y) + ".";
-    if (state.ball.y < paddle.y) {
+    var ballY = state.ball.y;
+    var paddleY = paddle.y;
+    if (state.crossSide === side && state.crossBallY !== null && state.crossPaddleY !== null) {
+      ballY = state.crossBallY;
+      paddleY = state.crossPaddleY;
+    }
+    state.cueBallY = ballY;
+    state.cuePaddleY = paddleY;
+    state.crossSide = "";
+    state.crossBallY = null;
+    state.crossPaddleY = null;
+    var line = name + " paddle was at " + Math.round(paddleY) + ". Ball crossed at " + Math.round(ballY) + ".";
+    if (ballY < paddleY) {
       line += " " + name + " paddle: move up earlier.";
-    } else if (state.ball.y > paddle.y + paddleH) {
+    } else if (ballY > paddleY + paddleH) {
       line += " " + name + " paddle: move down earlier.";
     }
     state.cue = line;
@@ -288,7 +316,10 @@ function createPaddleRally(storage) {
     state.cue = "";
     state.cueBallY = null;
     state.cuePaddleY = null;
-    state.sessionId = "session-" + (state.sessionsDone + 1);
+    state.crossSide = "";
+    state.crossBallY = null;
+    state.crossPaddleY = null;
+    state.sessionId = "s-" + (state.sessionsDone + 1) + "-" + stamp() + "-" + Math.random().toString(36).slice(2);
     state.serveToRight = state.sessionsDone % 2 === 0;
     state.phase = "ready";
     state.ball.x = court.w / 2;
@@ -306,6 +337,7 @@ function createPaddleRally(storage) {
     state.sessionSaved = true;
     var record = {
       id: state.sessionId,
+      completedAt: stamp(),
       hits: state.totalHits,
       bestHits: state.bestHits,
       longestMs: state.longestMs,
@@ -439,6 +471,9 @@ function createPaddleRally(storage) {
     state.rallyHits = 0;
     state.rallyMs = 0;
     state.cue = "";
+    state.crossSide = "";
+    state.crossBallY = null;
+    state.crossPaddleY = null;
     state.phase = "play";
     state.rallyIndex = index + 1;
     state.markerOn = state.mode === "practice" && state.markerWanted;
@@ -546,6 +581,19 @@ function createPaddleRally(storage) {
     clamp(state.right);
   }
 
+  function notePlane(side, x0, y0, x1, y1) {
+    if (state.crossSide) return;
+    var paddle = side === "left" ? state.left : state.right;
+    var plane = side === "right" ? paddle.x - state.ball.r : paddle.x + paddleW + state.ball.r;
+    var crossed = side === "right" ? x0 < plane && x1 >= plane : x0 > plane && x1 <= plane;
+    if (!crossed) return;
+    var dx = x1 - x0;
+    var t = dx === 0 ? 1 : (plane - x0) / dx;
+    state.crossSide = side;
+    state.crossBallY = y0 + (y1 - y0) * t;
+    state.crossPaddleY = paddle.y;
+  }
+
   function integrate(scale) {
     var b = state.ball;
     var dist = Math.hypot(b.vx, b.vy) * scale;
@@ -555,11 +603,31 @@ function createPaddleRally(storage) {
     var i;
     for (i = 0; i < steps; i++) {
       if (state.phase !== "play") return;
+      var x0 = b.x;
+      var y0 = b.y;
       b.x += b.vx * step;
       b.y += b.vy * step;
+      var x1 = b.x;
+      var y1 = b.y;
+      var movingRight = b.vx > 0;
       bounceWalls();
-      if (b.vx > 0 && overlaps(state.right)) hit("right");
-      else if (b.vx < 0 && overlaps(state.left)) hit("left");
+      var saved = false;
+      if (b.vx > 0 && overlaps(state.right)) {
+        hit("right");
+        saved = true;
+      } else if (b.vx < 0 && overlaps(state.left)) {
+        hit("left");
+        saved = true;
+      }
+      if (saved) {
+        state.crossSide = "";
+        state.crossBallY = null;
+        state.crossPaddleY = null;
+      } else if (movingRight) {
+        notePlane("right", x0, y0, x1, y1);
+      } else if (!movingRight && b.vx < 0) {
+        notePlane("left", x0, y0, x1, y1);
+      }
       if (state.phase !== "play") return;
       if (b.x - b.r >= court.w) endRally("right");
       else if (b.x + b.r <= 0) endRally("left");
