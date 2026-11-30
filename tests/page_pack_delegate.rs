@@ -70,7 +70,9 @@ fn delegate_may_pack_and_cannot_signoff_close_set_prime_withdraw_grant_or_publis
     assert!(wf::pack_delegate::may_pack(&p, "Codex"));
     assert!(!wf::pack_delegate::may_pack(&p, "bob"));
     assert_eq!(p.prime, "pri");
-    // wf pack as Codex waits on the cmd.rs hook. This test uses may_pack.
+    let out = e.held("05", "Codex", &["pack", PG, "1", "--as", "Codex"]);
+    assert!(out.contains("PROMPT") || e.log().contains("\"kind\":\"pack\""), "{out}");
+    assert!(e.log().contains("\"kind\":\"pack\""));
     e.held_no("05", "bob", &["pack", PG, "1", "--as", "bob"], "only the prime");
     e.no(&["signoff", PG, "1", "--outcome", "passed", "--as", "Codex"], "may not signoff");
     e.no(&["close", PG, "1", "--as", "Codex"], "may not close");

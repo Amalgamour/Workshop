@@ -362,7 +362,7 @@ fn refuse_overlap(p: &Page, n: u32, mine: &[String], allow: Option<u32>) -> Res<
 
 pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
-    must_be(p, who, "prime")?;
+    crate::pack_delegate::must_may_pack(p, who)?;
     not_halted(p)?;
     let n = nn(a, 1)?;
     let x = p.pass(n)?.clone();
