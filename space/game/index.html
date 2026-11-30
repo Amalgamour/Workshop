@@ -74,7 +74,7 @@
   <pre id="diagram">Left hand          Right hand
 F up               J up
 S down             K down</pre>
-  <p id="keys">One player. Space serves. Seven rallies make a scored session. Arrow keys also move the right hand.</p>
+  <p id="keys">One player. Serve starts the count. Space does the same from the court. Seven rallies make a scored session. Arrow keys follow J and K.</p>
   <p id="bests">No personal best yet.</p>
   <p id="rally">Rally 1 of 7. Target 5 seconds. Left serves.</p>
   <p id="status">Left serves. Space starts the count.</p>
@@ -85,6 +85,7 @@ S down             K down</pre>
     <button type="button" id="scored">Scored</button>
     <button type="button" id="practice">Practice</button>
     <button type="button" id="tuning">Tuning</button>
+    <button type="button" id="serve">Serve</button>
     <label><input type="checkbox" id="marker"> Practice landing marker</label>
   </p>
   <p>
@@ -879,13 +880,13 @@ function createPaddleRally(storage) {
     state.keys[name] = !!down;
     // Resume is a button. A held Space key must not start the clock again.
     if (down && name === "space" && state.phase !== "countdown" && state.phase !== "paused") {
-      if (state.phase === "summary") {
-        beginSession();
-        serve();
-      } else if (state.phase === "ready") {
-        serve();
-      }
+      requestServe();
     }
+  }
+
+  function requestServe() {
+    if (state.phase === "summary") beginSession();
+    if (state.phase === "ready") serve();
   }
 
   function releaseKeys() {
@@ -1033,24 +1034,18 @@ function createPaddleRally(storage) {
     if (rotated()) {
       if (state.keys.s) state.left.x -= speed;
       if (state.keys.f) state.left.x += speed;
-      if (state.keys.j) state.right.x -= speed;
-      if (state.keys.k) state.right.x += speed;
-      if (state.keys.left) state.right.x -= speed;
-      if (state.keys.right) state.right.x += speed;
+      if (state.keys.j || state.keys.left || state.keys.up) state.right.x -= speed;
+      if (state.keys.k || state.keys.right || state.keys.down) state.right.x += speed;
     } else if (state.challenge === "reverse") {
       if (state.keys.s) state.left.y -= speed;
       if (state.keys.f) state.left.y += speed;
-      if (state.keys.j) state.right.y += speed;
-      if (state.keys.k) state.right.y -= speed;
-      if (state.keys.up) state.right.y -= speed;
-      if (state.keys.down) state.right.y += speed;
+      if (state.keys.j || state.keys.up) state.right.y += speed;
+      if (state.keys.k || state.keys.down) state.right.y -= speed;
     } else {
       if (state.keys.f) state.left.y -= speed;
       if (state.keys.s) state.left.y += speed;
-      if (state.keys.j) state.right.y -= speed;
-      if (state.keys.k) state.right.y += speed;
-      if (state.keys.up) state.right.y -= speed;
-      if (state.keys.down) state.right.y += speed;
+      if (state.keys.j || state.keys.up) state.right.y -= speed;
+      if (state.keys.k || state.keys.down) state.right.y += speed;
     }
     clamp(state.left);
     clamp(state.right);
@@ -1215,6 +1210,7 @@ function createPaddleRally(storage) {
     releaseKeys: releaseKeys,
     setTune: setTune,
     setChallenge: setChallenge,
+    requestServe: requestServe,
     controlLine: controlLine,
     diagramLine: diagramLine,
     bestLine: bestLine,
@@ -1428,6 +1424,7 @@ if (typeof document !== "undefined") {
   document.getElementById("scored").addEventListener("click", function () { game.setMode("scored"); });
   document.getElementById("practice").addEventListener("click", function () { game.setMode("practice"); });
   document.getElementById("tuning").addEventListener("click", function () { game.setMode("tuning"); });
+  document.getElementById("serve").addEventListener("click", function () { game.requestServe(); });
   var tuneBox = document.getElementById("tune");
   var tuneRead = document.getElementById("tune-read");
   tuneBox.addEventListener("input", function () {

@@ -1143,3 +1143,125 @@ test("a miss before the target earns no clear", () => {
   spinAt.tick(16);
   assert.equal(spinAt.state.goalsCleared, 1, "Rotated counts the goal at the miss");
 });
+
+test("a Serve control starts the countdown", () => {
+  const loaded = loadGame();
+  assert.equal(loaded.html.includes('id="serve"'), true, "a Serve control is on the page");
+  const game = loaded.game;
+  assert.equal(game.state.mode, "scored");
+  assert.equal(game.state.phase, "ready");
+  game.requestServe();
+  assert.equal(game.state.phase, "countdown", "Serve starts a scored rally");
+  assert.equal(game.state.message, "Left serves. 3");
+  assert.equal(game.state.ball.vx, 0, "Serve leaves the ball still");
+  const practice = loadGame().game;
+  practice.setMode("practice");
+  practice.requestServe();
+  assert.equal(practice.state.phase, "countdown", "Serve starts practice");
+  const tuning = loadGame().game;
+  tuning.setMode("tuning");
+  tuning.requestServe();
+  assert.equal(tuning.state.phase, "countdown", "Serve starts tuning");
+  const reverse = loadGame().game;
+  reverse.setChallenge("reverse");
+  reverse.requestServe();
+  assert.equal(reverse.state.phase, "countdown", "Serve starts Reverse");
+  assert.equal(reverse.state.challenge, "reverse");
+  const rotated = loadGame().game;
+  rotated.setChallenge("rotated");
+  rotated.requestServe();
+  assert.equal(rotated.state.phase, "countdown", "Serve starts Rotated");
+  assert.match(rotated.state.message, /Top serves/);
+  const focused = loadGame().game;
+  focused.setChallenge("reverse");
+  let prevented = false;
+  focused.onKeyDown({
+    key: " ",
+    code: "Space",
+    repeat: false,
+    target: { tagName: "BUTTON", id: "reverse" },
+    preventDefault() { prevented = true; }
+  });
+  assert.equal(prevented, false, "Space on a focused mode button stays with that button");
+  assert.equal(focused.state.phase, "ready", "a focused mode button does not serve");
+  focused.requestServe();
+  assert.equal(focused.state.phase, "countdown", "Serve still starts after Reverse");
+  const slider = loadGame().game;
+  let owned = false;
+  slider.onKeyDown({
+    key: "ArrowRight",
+    code: "ArrowRight",
+    repeat: false,
+    target: { tagName: "INPUT" },
+    preventDefault() { owned = true; }
+  });
+  assert.equal(owned, false, "a focused setting keeps its arrow key");
+  assert.equal(slider.state.phase, "ready");
+  const court = loadGame().game;
+  court.onKeyDown({
+    key: " ",
+    code: "Space",
+    repeat: false,
+    target: { tagName: "DIV" },
+    preventDefault() {}
+  });
+  assert.equal(court.state.phase, "countdown", "Space on the court still starts the countdown");
+});
+
+test("right-hand arrows follow the active mode", () => {
+  const game = loadGame().game;
+  game.setChallenge("reverse");
+  const y = game.state.right.y;
+  game.press("ArrowUp", true);
+  game.tick(16);
+  assert.equal(game.state.right.y, y + 7, "ArrowUp follows Reverse J and moves down");
+  game.press("ArrowUp", false);
+  const jStart = game.state.right.y;
+  game.press("KeyJ", true);
+  game.tick(16);
+  assert.equal(game.state.right.y, jStart + 7, "Reverse J still moves down");
+  game.press("KeyJ", false);
+  const downStart = game.state.right.y;
+  game.press("ArrowDown", true);
+  game.tick(16);
+  assert.equal(game.state.right.y, downStart - 7, "ArrowDown follows Reverse K and moves up");
+  game.press("ArrowDown", false);
+  const both = game.state.right.y;
+  game.press("ArrowUp", true);
+  game.press("KeyJ", true);
+  game.tick(16);
+  assert.equal(game.state.right.y, both + 7, "Reverse ArrowUp and J are one down step");
+  game.press("ArrowUp", false);
+  game.press("KeyJ", false);
+  const classic = loadGame().game;
+  const classicY = classic.state.right.y;
+  classic.press("ArrowUp", true);
+  classic.tick(16);
+  assert.equal(classic.state.right.y, classicY - 7, "Classic ArrowUp still moves up");
+  classic.press("ArrowUp", false);
+  classic.press("ArrowDown", true);
+  const classicDown = classic.state.right.y;
+  classic.tick(16);
+  assert.equal(classic.state.right.y, classicDown + 7, "Classic ArrowDown still moves down");
+  const rotated = loadGame().game;
+  rotated.setChallenge("rotated");
+  const x = rotated.state.right.x;
+  rotated.press("ArrowUp", true);
+  rotated.tick(16);
+  assert.equal(rotated.state.right.x, x - 7, "Rotated ArrowUp follows J and moves left");
+  rotated.press("ArrowUp", false);
+  rotated.press("ArrowDown", true);
+  const afterUp = rotated.state.right.x;
+  rotated.tick(16);
+  assert.equal(rotated.state.right.x, afterUp + 7, "Rotated ArrowDown follows K and moves right");
+  rotated.press("ArrowDown", false);
+  rotated.press("ArrowLeft", true);
+  const leftStart = rotated.state.right.x;
+  rotated.tick(16);
+  assert.equal(rotated.state.right.x, leftStart - 7, "ArrowLeft still moves left");
+  rotated.press("ArrowLeft", false);
+  rotated.press("ArrowRight", true);
+  const rightStart = rotated.state.right.x;
+  rotated.tick(16);
+  assert.equal(rotated.state.right.x, rightStart + 7, "ArrowRight still moves right");
+});
