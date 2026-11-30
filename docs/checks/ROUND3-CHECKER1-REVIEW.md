@@ -1,6 +1,6 @@
 # Round 3: Prima's full review of Checker-1's checks
 
-Written by Prima, Sun Nov 29, 2026, about 8:40 PM EST, for Matthew (t680u-t682u). Proxy wf steps are under construction (t641u). Nothing is signed off or closed. This is held for Matthew.
+Written by Prima, Sun Nov 29, 2026, about 8:38 PM EST, for Matthew (t680u-t682u). Proxy wf steps are under construction (t641u). Nothing is signed off or closed. This is held for Matthew.
 
 ## 1. What Checker-1 did
 
@@ -97,7 +97,7 @@ What limited it: it ran only the pack's named tests, not the full suite (it says
 
 ## 6. Time
 
-Correction (8:40 PM EST): the first push of this file read Checker-1's commit time and trailer wrong (catch 58). Fixed here.
+Correction (8:38 PM EST): the first push of this file read Checker-1's commit time and trailer wrong (catch 58). Fixed here.
 
 - **Checker-1:** 8:17-8:25 PM EST (about 8 minutes for four returns), committed at 8:27 PM EST. The Grok code commits were 8:06-8:11 PM EST.
-- **Prima:** 8:33-8:42 PM EST (about 9 minutes), with full suites run in parallel.
+- **Prima:** 8:33-8:39 PM EST (about 6 minutes), with full suites run in parallel.
