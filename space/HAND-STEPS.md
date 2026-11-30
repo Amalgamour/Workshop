@@ -37,6 +37,7 @@ Why: a hand step shows a gap in the compute. We want to see the gaps, not just t
 | <a id="h22"></a>H22 | Mon Nov 30, 2026, about 12:13 PM | 1701.05.01 | Interrupted the shorter combined run after more than three minutes without output. A small readiness probe passed. An adapter-only request returned a proposal. | The headless runner produced neither tests nor a candidate return for this pack. | Codex | [Entry 31](pages/90.50.10.1701/log.jsonl#L31) | [Runner observations](reports/1701-05.01-STOP.md#manual-dispatch) |
 | <a id="h23"></a>H23 | Mon Nov 30, 2026, 12:14 PM | 1701.05.01 | Matthew confirmed he must paste Codex's prompts into his local Grok SH sessions. Codex prepared the pasteable prompts. | The model has no connection to Matthew's builder sessions. | Matthew and Codex | [Entry 32](pages/90.50.10.1701/log.jsonl#L32) | [Grok-1](packs/GROK-1.md), [Grok-2](packs/GROK-2.md) |
 | <a id="h24"></a>H24 | Mon Nov 30, 2026, 12:14 PM | 1701.05.01 | Published the updated handoffs and runner findings by exact Git paths. | The stock publish command has no route to the throwaway lead branch. | Codex | [Entry 33](pages/90.50.10.1701/log.jsonl#L33) | [Space index](README.md) |
+| <a id="h25"></a>H25 | Mon Nov 30, 2026, 12:16 PM | 1701.05.01 | Pasted the builder prompt into his SH session and confirmed Grok-1 was running. | wf records the pack and claim. It has no connection to this SH session. | Matthew | [Entry 34](pages/90.50.10.1701/log.jsonl#L34) | [Grok-1 prompt](packs/GROK-1.md) |
 
 ## Board flag evidence
 
