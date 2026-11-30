@@ -1,0 +1,660 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Workshop Core Design</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 30px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+</style>
+
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · core design · v4</div>
+    <h1>Workshop Core Design</h1>
+    <p>One front door, one writer, two books. People and models work from anywhere. Everything they hand in goes through the guardian, then the compute clerk records it. The <b>template book</b> tells the clerk what to send and the guardian what to check. The <b>work book</b> stays the record of building the Workshop project.</p>
+    <div class="titleblock">
+      <span>Drawn by Claude from Matthew's starting sketch</span>
+      <span>v4 · 2026-11-30</span>
+      <span>Folds in t743u (5:45 PM EST), t744u (5:47 PM EST) and Matthew's 00.00.02 ruling</span>
+      <span class="status">Status: proposal, not seated</span>
+    </div>
+  </header>
+
+  <!-- ============ SYSTEM DRAWING ============ -->
+  <section>
+    <div class="eyebrow">The system</div>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 915" role="img" aria-label="Workshop system diagram. People and models outside reach one front door, the Workshop Management System. Hand-ins go to an inbox, then into the compute clerk, one binary holding a guardian module with no write handle and the writer. The writer records into the SeqAddr library, the work book and the template book, sends fix lists back, and issues packs. The template book feeds the clerk its forms and the guardian its checks. Sign-in feeds sessions and keys to the clerk. Host infrastructure, a redacted mirror and off-host backups are shown.">
+          <defs>
+            <marker id="a-submit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-submit" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-write" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path class="m-write" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-issue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-ident" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-ident" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-fix" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a-tmpl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="m-tmpl" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <text class="t-zone" x="40" y="16">OUTSIDE · PEOPLE AND MODELS, WORKING FROM ANYWHERE</text>
+
+          <!-- Row A: actors -->
+          <rect class="box-actor" x="40" y="26" width="220" height="74" rx="37"/>
+          <text class="t-title" x="150" y="57" text-anchor="middle">Person / director</text>
+          <text class="t-sub" x="150" y="76" text-anchor="middle">Matthew · grants all authority</text>
+
+          <rect class="box-actor" x="330" y="26" width="220" height="74" rx="6"/>
+          <text class="t-title" x="440" y="57" text-anchor="middle">Prime / lead</text>
+          <text class="t-sub" x="440" y="76" text-anchor="middle">writes packs · assigns · closes</text>
+
+          <rect class="box-actor" x="620" y="26" width="220" height="74" rx="6"/>
+          <text class="t-title" x="730" y="57" text-anchor="middle">Sub-lead / checker</text>
+          <text class="t-sub" x="730" y="76" text-anchor="middle">checks returns · never its own</text>
+
+          <rect class="box-actor" x="910" y="26" width="220" height="74" rx="6"/>
+          <text class="t-title" x="1020" y="57" text-anchor="middle">Worker (builder)</text>
+          <text class="t-sub" x="1020" y="76" text-anchor="middle">fills faces from its forms</text>
+
+          <line class="e e-ident" x1="100" y1="100" x2="100" y2="148" marker-end="url(#a-ident)"/>
+          <line class="e e-read" x1="200" y1="150" x2="200" y2="102" marker-end="url(#a-read)"/>
+          <text class="t-edge l-ident" x="150" y="122" text-anchor="middle">grants</text>
+          <text class="t-edge l-read" x="150" y="138" text-anchor="middle">board</text>
+
+          <line class="e e-submit" x1="390" y1="100" x2="390" y2="148" marker-end="url(#a-submit)"/>
+          <line class="e e-read" x1="490" y1="150" x2="490" y2="102" marker-end="url(#a-read)"/>
+          <text class="t-edge l-submit" x="440" y="122" text-anchor="middle">packs, close</text>
+          <text class="t-edge l-read" x="440" y="138" text-anchor="middle">forms, fixes</text>
+
+          <line class="e e-submit" x1="680" y1="100" x2="680" y2="148" marker-end="url(#a-submit)"/>
+          <line class="e e-read" x1="780" y1="150" x2="780" y2="102" marker-end="url(#a-read)"/>
+          <text class="t-edge l-submit" x="730" y="122" text-anchor="middle">check notes</text>
+          <text class="t-edge l-read" x="730" y="138" text-anchor="middle">returns, fixes</text>
+
+          <line class="e e-submit" x1="970" y1="100" x2="970" y2="148" marker-end="url(#a-submit)"/>
+          <line class="e e-read" x1="1070" y1="150" x2="1070" y2="102" marker-end="url(#a-read)"/>
+          <text class="t-edge l-submit" x="1020" y="122" text-anchor="middle">returns</text>
+          <text class="t-edge l-read" x="1020" y="138" text-anchor="middle">packs, fixes</text>
+
+          <!-- Row B: front door -->
+          <rect class="box-wms" x="40" y="150" width="1100" height="50" rx="4"/>
+          <text class="t-title" x="590" y="172" text-anchor="middle">Workshop Management System</text>
+          <text class="t-sub" x="590" y="190" text-anchor="middle">the only door in · every call signs in first · run by the template book · serves the board and the work-order view</text>
+
+          <rect class="host" x="20" y="222" width="1140" height="580" rx="8"/>
+
+          <!-- Row C -->
+          <rect class="box" x="40" y="262" width="220" height="80" rx="6"/>
+          <text class="t-title" x="150" y="290" text-anchor="middle">Sign-in / model register</text>
+          <text class="t-sub" x="150" y="309" text-anchor="middle">slot · key id · punch clock</text>
+          <text class="t-sub" x="150" y="326" text-anchor="middle">who may act, and since when</text>
+
+          <rect class="box" x="320" y="262" width="240" height="80" rx="6"/>
+          <text class="t-title" x="440" y="290" text-anchor="middle">Submissions inbox</text>
+          <text class="t-sub" x="440" y="309" text-anchor="middle">hand-ins wait in order</text>
+          <text class="t-sub" x="440" y="326" text-anchor="middle">nothing recorded yet</text>
+
+          <rect class="box" x="920" y="262" width="220" height="80" rx="6"/>
+          <text class="t-title" x="1030" y="290" text-anchor="middle">Packs assigned</text>
+          <text class="t-sub" x="1030" y="309" text-anchor="middle">pack + blank faces</text>
+          <text class="t-sub" x="1030" y="326" text-anchor="middle">made from the template book</text>
+
+          <line class="e e-ident" x1="150" y1="202" x2="150" y2="260" marker-start="url(#a-ident)" marker-end="url(#a-ident)"/>
+          <text class="t-edge l-ident" x="142" y="236" text-anchor="end">checks key</text>
+
+          <line class="e e-submit" x1="400" y1="200" x2="400" y2="260" marker-end="url(#a-submit)"/>
+          <text class="t-edge l-submit" x="408" y="236">hand in</text>
+
+          <line class="e e-issue" x1="1030" y1="262" x2="1030" y2="202" marker-end="url(#a-issue)"/>
+          <text class="t-edge l-issue" x="1038" y="236">delivers</text>
+
+          <!-- Row D: clerk binary with guardian module and writer -->
+          <rect class="box-clerk" x="320" y="400" width="520" height="160" rx="6"/>
+          <text class="t-title" x="580" y="422" text-anchor="middle">Compute clerk · one binary</text>
+
+          <rect class="box-guard" x="336" y="436" width="214" height="108" rx="5"/>
+          <text class="t-title t-guard" x="443" y="460" text-anchor="middle">Guardian module</text>
+          <text class="t-sub" x="443" y="479" text-anchor="middle">checks each hand-in against</text>
+          <text class="t-sub" x="443" y="495" text-anchor="middle">its template · reads the library</text>
+          <text class="t-sub" x="443" y="515" text-anchor="middle">no write handle</text>
+
+          <rect class="box-inner" x="610" y="436" width="214" height="108" rx="5"/>
+          <text class="t-title" x="717" y="460" text-anchor="middle">Writer</text>
+          <text class="t-sub" x="717" y="479" text-anchor="middle">the only write handle</text>
+          <text class="t-sub" x="717" y="495" text-anchor="middle">server time · hash chain</text>
+          <text class="t-sub" x="717" y="511" text-anchor="middle">fills forms · check-and-reserve</text>
+          <text class="t-sub" x="717" y="527" text-anchor="middle">drops the claim on a return</text>
+
+          <line class="e e-submit" x1="440" y1="342" x2="440" y2="434" marker-end="url(#a-submit)"/>
+          <text class="t-edge l-submit" x="448" y="378">in order</text>
+
+          <line class="e e-submit" x1="550" y1="490" x2="608" y2="490" marker-end="url(#a-submit)"/>
+          <text class="t-edge l-submit" x="580" y="482" text-anchor="middle">verdict</text>
+
+          <polyline class="e e-ident" points="150,342 150,480 318,480" marker-end="url(#a-ident)"/>
+          <text class="t-edge l-ident" x="235" y="472" text-anchor="middle">sessions, keys</text>
+
+          <line class="e e-fix" x1="700" y1="436" x2="700" y2="202" marker-end="url(#a-fix)"/>
+          <text class="t-edge l-fix" x="708" y="300">fix list</text>
+
+          <line class="e e-read" x1="790" y1="436" x2="790" y2="202" marker-end="url(#a-read)"/>
+          <text class="t-edge l-read" x="798" y="292">board,</text>
+          <text class="t-edge l-read" x="798" y="307">views</text>
+
+          <polyline class="e e-issue" points="824,490 1030,490 1030,344" marker-end="url(#a-issue)"/>
+          <text class="t-edge l-issue" x="930" y="482" text-anchor="middle">issues packs</text>
+
+          <!-- Row E: three books -->
+          <rect class="box-store" x="320" y="620" width="240" height="96" rx="6"/>
+          <text class="t-title" x="440" y="648" text-anchor="middle">SeqAddr library</text>
+          <text class="t-sub" x="440" y="668" text-anchor="middle">pages · faces · logs</text>
+          <text class="t-sub" x="440" y="686" text-anchor="middle">every work order and its runs</text>
+
+          <rect class="box-store" x="600" y="620" width="240" height="96" rx="6"/>
+          <text class="t-title" x="720" y="648" text-anchor="middle">Work book</text>
+          <text class="t-sub" x="720" y="668" text-anchor="middle">the record of building</text>
+          <text class="t-sub" x="720" y="686" text-anchor="middle">the Workshop project</text>
+          <text class="t-sub" x="720" y="704" text-anchor="middle">stays as it is (t743u)</text>
+
+          <rect class="box-tmpl" x="920" y="620" width="220" height="96" rx="6"/>
+          <text class="t-title t-tmpl" x="1030" y="648" text-anchor="middle">Template book · 00.00.02</text>
+          <text class="t-sub" x="1030" y="668" text-anchor="middle">how to act · what to pull</text>
+          <text class="t-sub" x="1030" y="686" text-anchor="middle">what to fill · what is checked</text>
+          <text class="t-sub" x="1030" y="704" text-anchor="middle">changes only by a recorded pack</text>
+
+          <polyline class="e e-write" points="640,544 640,590 440,590 440,616" marker-end="url(#a-write)"/>
+          <text class="t-edge l-write" x="448" y="608">writes</text>
+
+          <line class="e e-write" x1="720" y1="544" x2="720" y2="616" marker-end="url(#a-write)"/>
+          <text class="t-edge l-write" x="728" y="604">writes</text>
+
+          <polyline class="e e-write" points="800,544 800,590 990,590 990,616" marker-end="url(#a-write)"/>
+          <text class="t-edge l-write" x="895" y="582" text-anchor="middle">writes (pack only)</text>
+
+          <polyline class="e e-tmpl" points="1080,620 1080,525 842,525" marker-end="url(#a-tmpl)"/>
+          <text class="t-edge l-tmpl" x="960" y="518" text-anchor="middle">forms + checks</text>
+
+          <!-- Infrastructure -->
+          <text class="t-zone" x="40" y="586">BUILT INTO THE HOST</text>
+          <rect class="chip" x="40" y="596" width="220" height="40" rx="4"/>
+          <text class="t-chip" x="52" y="612">Server clock</text>
+          <text class="t-sub" x="52" y="628">the time of record, not the client's</text>
+          <rect class="chip" x="40" y="644" width="220" height="40" rx="4"/>
+          <text class="t-chip" x="52" y="660">Hash chain</text>
+          <text class="t-sub" x="52" y="676">seq + prev on every entry</text>
+          <rect class="chip" x="40" y="692" width="220" height="40" rx="4"/>
+          <text class="t-chip" x="52" y="708">Key store</text>
+          <text class="t-sub" x="52" y="724">hashed, shown once, revoke = entry</text>
+          <rect class="chip" x="40" y="740" width="220" height="40" rx="4"/>
+          <text class="t-chip" x="52" y="756">Restart record</text>
+          <text class="t-sub" x="52" y="772">host-start entry names the gap</text>
+
+          <rect class="chip" x="320" y="740" width="240" height="40" rx="4"/>
+          <text class="t-chip" x="332" y="756">Request ids</text>
+          <text class="t-sub" x="332" y="772">a retry never writes twice</text>
+          <rect class="chip" x="600" y="740" width="240" height="40" rx="4"/>
+          <text class="t-chip" x="612" y="756">Secret scan</text>
+          <text class="t-sub" x="612" y="772">key-shaped text is refused</text>
+          <rect class="chip" x="920" y="740" width="220" height="40" rx="4"/>
+          <text class="t-chip" x="932" y="756">Backup job</text>
+          <text class="t-sub" x="932" y="772">hourly copy of the store</text>
+
+          <text class="t-zone" x="1010" y="826" text-anchor="end">HOST · ONE SERVER (DEFAULT: SMALL VPS, TORONTO · Q1 OPEN)</text>
+
+          <!-- Outside the host -->
+          <rect class="box" x="320" y="844" width="240" height="60" rx="6"/>
+          <text class="t-title" x="440" y="869" text-anchor="middle">GitHub mirror (stand-in)</text>
+          <text class="t-sub" x="440" y="888" text-anchor="middle">redacted export a lead pulls</text>
+
+          <rect class="box" x="920" y="844" width="220" height="60" rx="6"/>
+          <text class="t-title" x="1030" y="869" text-anchor="middle">Off-host backup</text>
+          <text class="t-sub" x="1030" y="888" text-anchor="middle">restore writes a restore entry</text>
+
+          <polyline class="e e-read" points="320,700 296,700 296,874 318,874" marker-end="url(#a-read)"/>
+          <text class="t-edge l-read" x="288" y="862" text-anchor="end">export (read)</text>
+
+          <line class="e e-read" x1="1030" y1="780" x2="1030" y2="842" marker-end="url(#a-read)"/>
+          <text class="t-edge l-read" x="1038" y="836">hourly</text>
+        </svg>
+      </div>
+      <figcaption>Every hand-in takes one path: the front door, the inbox, the guardian module, the writer, then a book. The guardian and the writer share one binary (D1), but only the writer holds a write handle. The template book (teal) is the one source the clerk reads to make forms and the guardian reads to check them. The work book is a separate book: the record of building the Workshop project.</figcaption>
+    </figure>
+
+    <ul class="legend" aria-label="Legend">
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--submit)" stroke-width="2"/><path d="M34,2 L42,7 L34,12 z" fill="var(--submit)"/></svg><span><b>Hand in.</b> A filled face on its way to be recorded. It isn't a record yet.</span></li>
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--write)" stroke-width="3"/><path d="M34,2 L42,7 L34,12 z" fill="var(--write)"/></svg><span><b>Write.</b> Only the writer draws this line.</span></li>
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--tmpl)" stroke-width="2.2"/><path d="M34,2 L42,7 L34,12 z" fill="var(--tmpl)"/></svg><span><b>Template.</b> Instructions the clerk sends out and the guardian checks against.</span></li>
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--issue)" stroke-width="2"/><path d="M34,2 L42,7 L34,12 z" fill="var(--issue)"/></svg><span><b>Issue.</b> A pack and its blank faces going out to a worker.</span></li>
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--fix)" stroke-width="2" stroke-dasharray="6 4"/><path d="M34,2 L42,7 L34,12 z" fill="var(--fix)"/></svg><span><b>Fix list.</b> What the guardian found, sent back by the writer.</span></li>
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--ident)" stroke-width="2"/><path d="M34,2 L42,7 L34,12 z" fill="var(--ident)"/></svg><span><b>Identity.</b> Grants, keys, sessions and the punch clock.</span></li>
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><line x1="2" y1="7" x2="34" y2="7" stroke="var(--read)" stroke-width="2"/><path d="M34,2 L42,7 L34,12 z" fill="var(--read)"/></svg><span><b>Read.</b> Views and copies. Nothing changes.</span></li>
+      <li><svg viewBox="0 0 44 14" aria-hidden="true"><rect x="2" y="2" width="40" height="10" rx="2" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/></svg><span><b>Host.</b> Everything inside the dashed line runs on one server.</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ TWO BOOKS ============ -->
+  <section>
+    <div class="eyebrow">Two books (t743u)</div>
+    <h2>The work book records what was built. The template book says how to do the work.</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th class="col-work">Work book</th><th class="col-tmpl">Template book</th></tr></thead>
+        <tbody>
+          <tr><td class="rowhead">What it is</td><td>The record of building the Workshop project.</td><td>A new, separate book. For each piece of work it holds how to act, what to pull, what to fill in and what gets checked.</td></tr>
+          <tr><td class="rowhead">Who reads it</td><td>Everyone, through the board.</td><td>The clerk, to make the forms it sends to models. The guardian, to check hand-ins.</td></tr>
+          <tr><td class="rowhead">Who writes it</td><td>The writer, as the work is recorded.</td><td>The writer, and only when it records a pack that changes a template.</td></tr>
+          <tr><td class="rowhead">How it changes</td><td>It stays as it is (t743u) and grows by entries.</td><td>Only through a recorded pack.</td></tr>
+          <tr><td class="rowhead">Seated when</td><td>Unchanged by this design.</td><td>A kernel-level template book is finished (t744u). See N9 for a proposed test of "finished".</td></tr>
+          <tr><td class="rowhead">Where it lives</td><td>Unchanged by this design.</td><td>Book <code>00.00.02</code>, titled "templates": a desk book on the kernel desk, with no shelf. It's numbered 02 because 02 is the schema job (D2).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ TEMPLATE ANATOMY ============ -->
+  <section>
+    <div class="eyebrow">What one template holds (t744u)</div>
+    <h2>Act, pull, fill, check</h2>
+    <p>A template is the whole instruction for one piece of work, not just a blank form. The clerk sends a model the first three parts. The guardian keeps the fourth. Because both read the same template, the form and its check can't drift apart. This is what "paint by numbers" means here: the model never has to guess what goes where.</p>
+    <div class="two">
+      <div class="stack">
+        <div class="part">
+          <div class="tag">1 · Act: how to do it</div>
+          <p>The work in your pack is done. Push your branch, then fill in this face and hand it in. Don't release your claim. The clerk does that when it records your return.</p>
+        </div>
+        <div class="part">
+          <div class="tag">2 · Pull: what to read first</div>
+          <ul>
+            <li>Your pack's page: its goal, allowed paths and the tests to run</li>
+            <li>Your assignment on this work order</li>
+            <li>Your latest session</li>
+            <li>The fix list from any earlier run on this order</li>
+          </ul>
+        </div>
+        <div class="part">
+          <div class="tag">Where each part sits (proposal N14)</div>
+          <p>Each template is one page in <code>00.00.02</code>, and each part goes on the face that already has that job: <b>02 schema</b> holds the fill fields, <b>03 operate</b> holds act and pull, <b>01 law</b> holds the guardian's checks, <b>04</b> holds the why, and <b>08 map</b> links the pages it pulls. Face 03 is allowed on any page of a desk book (D35).</p>
+        </div>
+        <div class="fixnote"><span>Fix list the writer sends back</span>commit: "a1b2c3" is 6 characters. Give the full 40-character SHA from <code>git rev-parse HEAD</code>.</div>
+      </div>
+      <div class="stack">
+        <div class="eyebrow">3 · Fill and 4 · Check · example: return face</div>
+        <div class="tablewrap narrow">
+          <table>
+            <thead><tr><th>Field</th><th>What to fill in</th><th>Guardian checks</th></tr></thead>
+            <tbody>
+              <tr><td><code>branch</code></td><td>The branch you pushed to</td><td class="gcell">is your granted branch</td></tr>
+              <tr><td><code>commit</code></td><td>Full SHA of your last commit</td><td class="gcell">40 hex; exists on that branch</td></tr>
+              <tr><td><code>files</code></td><td>Every path you changed, one per line</td><td class="gcell">all inside the pack's paths</td></tr>
+              <tr><td><code>tests</code></td><td>Each test you ran and its result, or "not run"</td><td class="gcell">"passed" only with output</td></tr>
+              <tr><td><code>why</code></td><td>One sentence on how this meets the pack's goal</td><td class="gcell">present, not empty</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORK-ORDER VIEW ============ -->
+  <section>
+    <div class="eyebrow">The view the template book drives (t744u)</div>
+    <h2>Watching a work order</h2>
+    <p>For any work order at <code>05.NN</code>, Matthew can watch the guardian check each face, see what is on it, and see every past run. Any page can be pulled up to show how it connects to the others. The view is built from the log and the template book, so it can't show anything the record doesn't hold.</p>
+
+    <div class="app" role="group" aria-label="Mock of the work-order view, with example data">
+      <div class="app-bar">
+        <h3>Work order 05.03</h3>
+        <span class="meta">on pack page 4200 · template: 00.00.02 · return face v2 · slot grok-3</span>
+        <span class="pill p-live">Working · checking a return</span>
+        <span class="example">Example data</span>
+      </div>
+      <div class="app-grid">
+        <div class="pane">
+          <div class="pane-h">Faces on this order</div>
+          <ul class="faces">
+            <li><span class="n">01</span><span>Title</span><span class="s"><span class="pill p-pass">filled</span></span></li>
+            <li><span class="n">02</span><span>Fields</span><span class="s"><span class="pill p-pass">filled</span></span></li>
+            <li><span class="n">05</span><span>Assignment</span><span class="s">grok-3 · fencing 14</span></li>
+            <li><span class="n">06</span><span>Sessions</span><span class="s">2 · one open</span></li>
+            <li class="sel"><span class="n">R</span><span>Return</span><span class="s"><span class="pill p-live">checking now</span></span></li>
+            <li><span class="n">08</span><span>wf pass</span><span class="s">linked (construction)</span></li>
+          </ul>
+          <p class="t-sub" style="font-size:12px;color:var(--muted)">Face numbers are placeholders until N2 is answered.</p>
+        </div>
+
+        <div class="pane">
+          <div class="pane-h">Return face · run 3 · live check against return face v2</div>
+          <div class="tablewrap narrow">
+            <table class="checks">
+              <thead><tr><th>Field</th><th>On the face</th><th>Guardian</th></tr></thead>
+              <tbody>
+                <tr><td><code>branch</code></td><td class="v">grok3/wo-0503</td><td><span class="pill p-pass">pass</span></td></tr>
+                <tr><td><code>commit</code></td><td class="v">a1b2c3</td><td><span class="pill p-fix">fix</span> 6 characters, needs 40</td></tr>
+                <tr><td><code>files</code></td><td class="v">3 paths</td><td><span class="pill p-pass">pass</span></td></tr>
+                <tr><td><code>tests</code></td><td class="v">cargo test · 41 passed · output attached</td><td><span class="pill p-live">checking</span></td></tr>
+                <tr><td><code>why</code></td><td class="v">Adds the missing release step…</td><td><span class="pill p-pass">pass</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-h">Past runs · newest first</div>
+          <ul class="runs">
+            <li><span class="t">18:02</span><span class="d">Run 3: return handed in. <span class="pill p-live">checking</span></span></li>
+            <li><span class="t">17:40</span><span class="d">Run 2: return refused. One file is outside the pack's paths. <span class="pill p-ref">refused</span></span></li>
+            <li><span class="t">17:05</span><span class="d">Session 06.02 punched in.</span></li>
+            <li><span class="t">16:20</span><span class="d">Session 06.01, paused at 16:58.</span></li>
+            <li><span class="t">16:12</span><span class="d">Assigned to grok-3, fencing 14.</span></li>
+            <li><span class="t">16:02</span><span class="d">Ready, using return face v2.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="conn">
+        <div class="pane-h">How this page connects · click any page to pull it up with its own connections</div>
+        <div class="scroll">
+          <svg viewBox="0 0 900 230" role="img" aria-label="Connections of work order 05.03: part of pack page 4200; filled from template return face v2; worked in session 06.02 by slot grok-3; recorded in the work book; linked to its wf pass during construction; to be checked by a check note.">
+            <defs>
+              <marker id="c-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+              <marker id="c-tmpl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="m-tmpl" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
+            <rect class="box-guard" x="360" y="93" width="180" height="44" rx="6"/>
+            <text class="t-title" x="450" y="120" text-anchor="middle">Work order 05.03</text>
+
+            <rect class="box" x="30" y="20" width="200" height="40" rx="6"/><text class="t-chip" x="130" y="44" text-anchor="middle">Pack page 4200</text>
+            <rect class="box-tmpl" x="30" y="170" width="200" height="40" rx="6"/><text class="t-chip" x="130" y="194" text-anchor="middle">00.00.02 · return face v2</text>
+            <rect class="box" x="670" y="20" width="200" height="40" rx="6"/><text class="t-chip" x="770" y="44" text-anchor="middle">Session 06.02 · grok-3</text>
+            <rect class="box" x="670" y="170" width="200" height="40" rx="6"/><text class="t-chip" x="770" y="194" text-anchor="middle">wf pass (face 08)</text>
+            <rect class="box-store" x="360" y="8" width="180" height="36" rx="6"/><text class="t-chip" x="450" y="30" text-anchor="middle">Work book entry</text>
+            <rect class="box" x="360" y="186" width="180" height="36" rx="6"/><text class="t-chip" x="450" y="208" text-anchor="middle">Check note (pending)</text>
+
+            <polyline class="e e-read" points="230,40 300,40 300,105 358,105" marker-end="url(#c-arrow)"/>
+            <text class="t-edge l-read" x="248" y="32">part of</text>
+            <polyline class="e e-tmpl" points="230,190 300,190 300,125 358,125" marker-end="url(#c-tmpl)"/>
+            <text class="t-edge l-tmpl" x="240" y="182">filled from</text>
+            <polyline class="e e-read" points="668,40 600,40 600,105 542,105" marker-end="url(#c-arrow)"/>
+            <text class="t-edge l-read" x="652" y="32" text-anchor="end">worked in</text>
+            <polyline class="e e-read" points="668,190 600,190 600,125 542,125" marker-end="url(#c-arrow)"/>
+            <text class="t-edge l-read" x="652" y="182" text-anchor="end">linked to</text>
+            <line class="e e-read" x1="450" y1="46" x2="450" y2="91" marker-start="url(#c-arrow)"/>
+            <text class="t-edge l-read" x="458" y="72">recorded in</text>
+            <line class="e e-read" x1="450" y1="139" x2="450" y2="184" marker-end="url(#c-arrow)"/>
+            <text class="t-edge l-read" x="458" y="166">checked by</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <p class="note">Example data. The addresses, times and values are made up to show the shape of the view. With this view, the P3 lock on 2026-11-30 (0424, entries 26–29) would have shown up at a glance: a return recorded with the lock still held.</p>
+  </section>
+
+  <!-- ============ PACK MOVES ============ -->
+  <section>
+    <div class="eyebrow">How one pack moves</div>
+    <h2>Seven states, six moves, one gate on each hand-in</h2>
+    <figure>
+      <div class="scroll strip">
+        <svg viewBox="0 0 1180 96" role="img" aria-label="Pack states in order: Draft, Ready, Assigned, Working, Returned, Checked, Closed. The guardian checks four of the six moves. A failed check sends a fix list and the state does not change.">
+          <defs>
+            <marker id="s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <g>
+            <rect class="box" x="20" y="40" width="140" height="44" rx="6"/><text class="t-title" x="90" y="67" text-anchor="middle">Draft</text>
+            <rect class="box" x="185" y="40" width="140" height="44" rx="6"/><text class="t-title" x="255" y="67" text-anchor="middle">Ready</text>
+            <rect class="box" x="350" y="40" width="140" height="44" rx="6"/><text class="t-title" x="420" y="67" text-anchor="middle">Assigned</text>
+            <rect class="box" x="515" y="40" width="140" height="44" rx="6"/><text class="t-title" x="585" y="67" text-anchor="middle">Working</text>
+            <rect class="box" x="680" y="40" width="140" height="44" rx="6"/><text class="t-title" x="750" y="67" text-anchor="middle">Returned</text>
+            <rect class="box" x="845" y="40" width="140" height="44" rx="6"/><text class="t-title" x="915" y="67" text-anchor="middle">Checked</text>
+            <rect class="box-inner" x="1010" y="40" width="150" height="44" rx="6" style="stroke-width:2.2"/><text class="t-title" x="1085" y="67" text-anchor="middle">Closed</text>
+          </g>
+          <line class="e e-read" x1="160" y1="62" x2="183" y2="62" marker-end="url(#s-arrow)"/>
+          <line class="e e-read" x1="325" y1="62" x2="348" y2="62" marker-end="url(#s-arrow)"/>
+          <line class="e e-read" x1="490" y1="62" x2="513" y2="62" marker-end="url(#s-arrow)"/>
+          <line class="e e-read" x1="655" y1="62" x2="678" y2="62" marker-end="url(#s-arrow)"/>
+          <line class="e e-read" x1="820" y1="62" x2="843" y2="62" marker-end="url(#s-arrow)"/>
+          <line class="e e-read" x1="985" y1="62" x2="1008" y2="62" marker-end="url(#s-arrow)"/>
+          <circle class="g-dot" cx="172" cy="24" r="10"/><text class="g-txt" x="172" y="28" text-anchor="middle">G</text>
+          <circle class="g-dot" cx="667" cy="24" r="10"/><text class="g-txt" x="667" y="28" text-anchor="middle">G</text>
+          <circle class="g-dot" cx="832" cy="24" r="10"/><text class="g-txt" x="832" y="28" text-anchor="middle">G</text>
+          <circle class="g-dot" cx="997" cy="24" r="10"/><text class="g-txt" x="997" y="28" text-anchor="middle">G</text>
+        </svg>
+      </div>
+      <figcaption><b style="color:var(--guard)">G</b> marks a move the guardian checks. If a check fails, the pack stays where it is and the sender gets a fix list. If the checker fails a return, the pack goes back to Working with the checker's notes (see N3).</figcaption>
+    </figure>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Move</th><th>Who acts</th><th>Guardian checks</th><th>Writer records</th></tr></thead>
+        <tbody>
+          <tr><td class="mv">Draft → Ready</td><td>Prime hands in the pack</td><td class="gcell">every pack field filled; paths and goal named; template version given</td><td>the pack entry, marked ready</td></tr>
+          <tr><td class="mv">Ready → Assigned</td><td>Prime asks; the clerk decides</td><td>none: the writer's own check-and-reserve refuses on conflicts C0–C9</td><td>the assignment, with a fencing number</td></tr>
+          <tr><td class="mv">Assigned → Working</td><td>Worker punches in</td><td>none: sign-in checks the key and slot</td><td>session <code>06.NN</code>, with server time</td></tr>
+          <tr><td class="mv">Working → Returned</td><td>Worker hands in the return face</td><td class="gcell">the return template, field by field; claim still held</td><td>the return, and <b>drops the worker's claim and lock in the same step</b>, so there's no release for the worker to forget. On a refusal, it records the refusal and its fix list, and the claim stays held.</td></tr>
+          <tr><td class="mv">Returned → Checked</td><td>Checker or sub-lead hands in a check note</td><td class="gcell">checker is not the builder; every claim cites evidence</td><td>the check, pass or fail</td></tr>
+          <tr><td class="mv">Checked → Closed</td><td>Prime closes</td><td class="gcell">the check passed; nothing on the pack is still open</td><td>the close; the next export can include it</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ DECIDED ============ -->
+  <section>
+    <div class="eyebrow">Decided</div>
+    <h2>Rulings folded in</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Question</th><th>Decision</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>D1. Where does the guardian run?</td><td>A module inside the clerk binary, with its own tests and no write handle. It reads templates and the library and never writes. (5:40 PM EST)</td><td>One binary is one thing to host, start and back up. What matters is the write handle, not the process: a guardian that can't write can't record its own pass.</td></tr>
+          <tr><td>D2. Where does the template book live? (Matthew, 2026-11-30, after 5:47 PM EST; exact time not recorded)</td><td>At book address <code>00.00.02</code>, titled "templates". This is a desk book on the kernel desk (<code>DD.00.BB</code> with no shelf). Slot pages are not covered by this ruling (see Open).</td><td>The template book is part of how the shop itself works, so it belongs on the kernel desk. It's numbered 02 because 02 is the schema job (D24), and templates are the shop's schema for each piece of work.</td></tr>
+          <tr><td>D3. How is a grant made while Matthew is away?</td><td>Keep today's record shape. Prima files the entry <code>--as matthew</code>, marked "typed by Prima as proxy", citing Matthew's message id and the EST time. Later, the board queues the grant for Matthew's one-tap yes. (5:40 PM EST)</td><td>The record already works, so a new shape would be a second way to say the same thing. The citation traces the grant to Matthew's words, and the one-tap yes later makes it his direct act.</td></tr>
+          <tr><td>D4. What runs during construction?</td><td>wf keeps running on GitHub until the clerk takes over claim and return. This drawing is the target, not today's system. (5:40 PM EST)</td><td>The shop keeps producing work while the clerk is built. Nothing moves to the clerk until it has passed its tests.</td></tr>
+          <tr><td>A1. Who releases the claim?</td><td>When the writer records a return, it drops the worker's claim and lock itself.</td><td>On 2026-11-30 Grok-5 returned P3 but left the lock on (0424, entry 26), and only Matthew's override cleared it (entry 29). A step the system can do shouldn't depend on a model remembering it.</td></tr>
+          <tr><td>D5. Is the template book the work book? (t743u, 5:45 PM EST)</td><td>No. There are two separate books. The work book stays the record of building the Workshop project. The template book is a new book that the compute uses to make what it sends to the models, and it changes only through a recorded pack.</td><td>A record of what happened and the instructions for what to do next change for different reasons. If they shared a book, editing an instruction would look like editing history.</td></tr>
+          <tr><td>D6. What is the template book for? (t744u, 5:47 PM EST)</td><td>For each piece of work it holds how to act and what to pull, and it runs the Workshop Management System. It is seated once a kernel-level template book is finished. The goal is that Matthew can watch any <code>05.NN</code> work order check its faces, see what's on them and see its past runs, and can pull up any page to see its connections.</td><td>If the instructions live in templates, then changing how the shop works is a recorded pack, not a code change. The view lets a person check the shop by watching it, not by asking a model.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ OPEN ============ -->
+  <section>
+    <div class="eyebrow">Open · Matthew's call</div>
+    <h2>Where the slot pages live</h2>
+    <p><b>Prima's proposal:</b> each pack's slot pages go with that pack's own page. <b>Why (Prima):</b> slots change with each pack, so they sit with the pack page they serve. The template-book half of this question is settled by D2.</p>
+    <p class="note">v2 and v3 wrongly put the template book at "0000–0019". Under R17 that range is the static section of pages inside every book, not a book address. That answer told you which pages, but not which book. D2 replaces it with a real book address, <code>00.00.02</code>.</p>
+  </section>
+
+  <!-- ============ QUESTIONS ============ -->
+  <section>
+    <div class="eyebrow">Questions, each with a proposed answer</div>
+    <h2>New in v4: N14–N15. From v3: N8–N13. From v2: N1–N7.</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Question</th><th>Proposed answer</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b>N14 (new).</b> How are templates laid out inside <code>00.00.02</code>?</td><td>One page per piece of work. Each part goes on the face that already has its job: 02 schema holds the fields, 03 operate holds act and pull, 01 law holds the guardian's checks, 04 holds the why, and 08 map links the pages it pulls. Which page numbers to use (static 0000–0019, working 0020–0099, or 0100 and up) depends on Q30, the four-way split below 0100.</td><td>Reusing the face jobs adds no new meanings (t661u). The guardian then reads its checks from face 01, the same way every other rule is read. Face 03 is allowed on any page of a desk book (D35).</td></tr>
+          <tr><td><b>N15 (new).</b> Is "templates" part of the address or the book's title?</td><td>The title. It goes in the stamp on <code>00.00.02.0000</code>, the book's identity page, and the address stays <code>00.00.02</code>.</td><td>seqAddr §1.5 puts a container's title on its 0000 page. The name-in-address form (as in <code>00.00.axioms</code>) is still open as kernel Q28, so using it here would make that choice early.</td></tr>
+          <tr><td><b>N8.</b> Is the work book a book inside the SeqAddr library, or a store of its own?</td><td>A book inside the library, at its own address, written by the same writer on the same hash chain.</td><td>"Separate book" needs a separate address, not a second database. One chain keeps one history (axiom 2).</td></tr>
+          <tr><td><b>N9.</b> What counts as a "finished" kernel-level template book, the condition for seating it (t744u)?</td><td>It has a template for every hand-in in the moves table (pack, assignment, session, return, check note, close), plus a template for writing templates. One test pack runs Draft to Closed using only those templates, and someone who didn't write them checks the run.</td><td>This turns "finished" into a test (axiom 9). A template for templates means template changes are themselves paint by numbers.</td></tr>
+          <tr><td><b>N10.</b> Does the template book hold screens, such as the work-order view, or only instructions?</td><td>Only instructions: act, pull, fill, check. The management system builds every view from the log and the templates.</td><td>Changing a screen shouldn't need a recorded pack, and a view built from the record can't drift from it.</td></tr>
+          <tr><td><b>N11.</b> What is a "past run"?</td><td>Every hand-in on the order and its verdict, read from the page's log in order. There is no separate run list.</td><td>The log already holds all of it, and a second list would drift (axiom 2).</td></tr>
+          <tr><td><b>N12.</b> When a template says "pull page X", does the clerk send the content or only the address?</td><td>The content, as of an exact entry (seq and hash), with the address beside it.</td><td>The model works from what was true when the form was made, and the guardian and checker can cite that same entry. It's the same rule as linking to an exact commit, never a branch tip.</td></tr>
+          <tr><td><b>N13.</b> Who sees the work-order view?</td><td>Matthew and Prima see all of it. A worker sees its own orders and a checker sees the orders it checks, both without private fields (paths, machines, emails).</td><td>This is the same rule as sign-in Q5.</td></tr>
+          <tr><td>N1. Where does the model register live (slot names, key ids, revocations)?</td><td>In its own desk book on the kernel desk, next to <code>00.00.02</code>. Matthew picks its number. (v2 said "a page below 0100", which named a page, not a book.)</td><td>A key outlives any pack, and a revocation must take effect everywhere from one place.</td></tr>
+          <tr><td>N2. Which faces on a pack page hold the assignment and the sessions?</td><td>Prima names them. Prima's note shows face 05 carries the wf lock on 0424 today. Whether 06 is free is UNKNOWN.</td><td>Reusing a face number with a new meaning forks the address space (t661u).</td></tr>
+          <tr><td>N3. With auto-release, what happens to the claim when a check fails?</td><td>The writer re-opens the claim for the same worker in the same step, unless Prime reassigns.</td><td>The lock moves whenever the state moves, so a pack is never left in Working with nobody holding it.</td></tr>
+          <tr><td>N4. Should today's wf get the auto-release now?</td><td>Yes, as a small wf pass that Prima packs. Until then, builder prompts tell each worker to run <code>wf release</code> after <code>wf return</code>, as Prima's note does.</td><td>wf keeps running for a while (D4), so the stuck lock can happen again.</td></tr>
+          <tr><td>N5. Is a proxy grant in force while it waits for Matthew's tap?</td><td>Yes, shown as "proxy, not yet confirmed", with a revoke entry if he says no. Registering a new model slot is the exception and waits for his yes.</td><td>This keeps today's speed. Registering a worker hands out new authority (axiom 1).</td></tr>
+          <tr><td>N6. How do we prove the guardian has no write handle?</td><td>Through types: the guardian gets a read-only store type, and only the writer can build a write handle. A test fails the build if the guardian uses the write type, and a checker reviews that boundary.</td><td>Inside one binary (D1), "no write handle" only holds if the compiler enforces it.</td></tr>
+          <tr><td>N7. Which template version does the guardian check against?</td><td>The version named in the pack when it went Ready.</td><td>A worker filled in the form it was given. Changing the rules mid-pack would refuse correct work.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>These are proposals, not decisions. Each one needs Matthew's yes, given directly or through Prima as proxy (D3).</p>
+  </section>
+
+  <!-- ============ CHANGES ============ -->
+  <section>
+    <div class="eyebrow">Changes by version</div>
+    <h2>v1 to v4</h2>
+    <ul class="plain">
+      <li><b>v1:</b> added the checker, the guardian gate, worker returns on the same hand-in path, a legend and the host infrastructure. No line skips the clerk, and sign-in feeds the clerk (one writer).</li>
+      <li><b>v2:</b> folded in Prima's answers, approved at 5:40 PM EST, and added auto-release on return and questions N1–N7.</li>
+      <li><b>v3:</b>
+        <ul class="plain" style="margin-top:6px">
+          <li>v1's line "The work book is now the template book" is withdrawn, as overruled by t743u. Two separate books are drawn instead.</li>
+          <li>The template book feeds the clerk (forms) and the guardian (checks).</li>
+          <li>The guardian is drawn as a module inside the clerk binary, next to the writer (D1).</li>
+          <li>Added the template's four parts (act, pull, fill, check) and the work-order view (t744u).</li>
+          <li>The template book's location is moved back to open, as Matthew's call.</li>
+          <li>Added questions N8–N13.</li>
+        </ul>
+      </li>
+      <li><b>v4:</b> D2 is decided: the template book is book <code>00.00.02</code>, titled "templates", on the kernel desk. The wrong "0000–0019" answer is withdrawn, because that range is a section of pages inside a book, not a book address. N1 now proposes a desk book for the register. Added N14 (which faces hold which template parts) and N15 (title or address). Slot pages are still open.</li>
+    </ul>
+  </section>
+</main>
+
+</body></html>
