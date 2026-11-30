@@ -3,16 +3,16 @@
 From week page section 5 "Pin move".
 Cite: `docs/plan/WORK-PAGE-2026-11-26-WEEK.md` lines 96–101.
 Matthew said the pin move is "good" (t628u).
-Where the live pin is recorded is still open (default: face 08 of door 90.50.10.0400). Mark UNKNOWN until ruled.
+**Done Mon Nov 30, 2026, 1:18 PM EST.** Matthew okayed the pin (answer to t701s3132): live pin `3a88c649a3a83b3612286597b095be50fa5fa5c8`, recorded on face 08 of door 90.50.10.0400 (entry 7; Matthew kept that default at 12:55 PM EST). Steps 1-3 done; step 4 (Grok folders) prompted, waiting on Checker-1's confirm.
 Catch 16: the Linux box run decides.
 
 ## Today's SHAs
 
 | Name | SHA | Role |
 | --- | --- | --- |
-| Old pin (live today) | `a823ee284574be3d9f6247925b9088137a27a539` | Builders still pack and run against this |
+| Old pin (retired Nov 30, 1:18 PM EST) | `a823ee284574be3d9f6247925b9088137a27a539` | Retired; kept on the box at /workspace/workshop-build/wf-bin-a823 |
 | Chain start (0423.05.03 return) | `f1e2481a05a95cb506c3f22dec2e35326dbb437a` | N2 default A; accepted helpers; not yet the live pin |
-| New pin | UNKNOWN until step 1 | Last accepted commit in the chain after 0408.05.02 closes |
+| New pin (live) | `3a88c649a3a83b3612286597b095be50fa5fa5c8` | 0423.05.07 merge tip; box binary /workspace/workshop-build/wf-bin-3a88c649/bin/wf |
 
 ---
 

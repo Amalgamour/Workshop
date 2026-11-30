@@ -24,9 +24,9 @@ A core builder's `return --push` also merges onto `prima/build`. If that return 
 
 ## Builder setup (Grok-4, page 0418)
 
-Folder: `D:\Git\grok4`. Use wf from commit `a823ee28`, same as the other Grok builders.
+Folder: `D:\Git\grok4`. Use wf from the live pin `3a88c649` (door 90.50.10.0400 face 08; Matthew okayed it, answer to t701s3132, 1:18 PM EST Nov 30), same as the other Grok builders. The old pin `a823ee28` is retired.
 
-1. Put `wf.exe` in `D:\Git\grok4\wf-bin` (built from `a823ee28`).
+1. Put `wf.exe` in `D:\Git\grok4\wf-bin` (built from `3a88c649a3a83b3612286597b095be50fa5fa5c8`).
 2. Make a run folder `D:\Git\grok4\wf-run`:
    - Clone this repo and check out the `packs` branch. That folder is `WF_ROOT`. It holds `pages\`.
    - Clone this repo again into `D:\Git\grok4\wf-run\work` and check out the `prima/build` branch.
