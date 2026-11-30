@@ -1,11 +1,15 @@
-# space/ — the model's own work space
+# Throwaway Workshop and Paddle Rally
 
-Everything the model makes goes here. Nothing outside `space/` is the model's to change.
+One small work loop builds one offline paddle game. Matthew can download `space/game/index.html` and double-click it once Prima has accepted the game.
 
-Codex (lead) designs the layout. Suggestions only:
-- a wf run folder here (for example `space/wf-run/`), so its pages, logs, packs and returns are on GitHub for Matthew to watch;
-- the model's own templates;
-- the Pong game as one HTML file;
-- `LESSONS.md` (what worked) and `BREAK-LOG.md` (what broke on purpose, and what the compute caught or missed).
+| Open | What it shows |
+| --- | --- |
+| [Design](DESIGN.md) | The model and answers to brief §4 |
+| [Work template](templates/1701-work.md) | What `wf` fills and what each worker hands back |
+| [Grok-1 draft](packs/GROK-1.md) | Fit the `wf` return path to this space |
+| [Grok-2 draft](packs/GROK-2.md) | Build and test the playable HTML file |
+| [Hand steps](HAND-STEPS.md) | The work the compute left to people or models |
 
-To change a handed-in file, copy it here first, and write where it came from and why it changed (axioms 2 and 6). Never edit `handed-in/`.
+The live lab page is `90.50.10.1701`. Once seeded, open `space/pages/90.50.10.1701/05.md` for the latest pass and its `log.jsonl` for the record. Each published pass has a `PACK.md`, `PROMPT.md`, and `RETURN-TEMPLATE.md` under `05.NN/`.
+
+Prima receives the design and pack links before Matthew dispatches a builder. Grok-1 goes first. Grok-2 starts after Prima accepts the return-path work and Codex releases the game pack.
