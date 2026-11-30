@@ -5,6 +5,7 @@ made: Sun Nov 29, 2026, about 9:00 PM EST, by Prima.
 source: Matthew, t684u (8:55 PM EST), t685u (8:57 PM EST), t686u (8:58 PM EST).
 updated: Sun Nov 29, 2026, about 9:00 PM EST, by Prima: added the throwaway branch, the handed-in files, wf, and hand steps.
 updated: Mon Nov 30, 2026, about 11:16 AM EST, by Prima: Q1-Q5 answered by Matthew's 👍 (11:15 AM EST); grant record added.
+updated: Mon Nov 30, 2026, 6:37 PM EST, by Prima: current Hemi Wars design filed (t748u, t749u). See hemi-wars-design-2026-11-30.html.
 lead: Codex. Builders: Grok only.
 rule t676u: Prima gives the MVP, the links and the points to think about. Codex designs and writes the packs.
 
@@ -93,6 +94,12 @@ Its lineage is written in `HANDED-IN.md` (axiom 6).
 - Every hand step is in `space/HAND-STEPS.md` and tagged in the wf log.
 - The record shows each pack, each return, who did it, and why.
 - A short lessons file says what worked and what broke.
+
+### Current Hemi Wars design (t748u, t749u)
+
+Matthew judged the current game design good on Mon Nov 30, 2026 at 6:37 PM EST (t748u) and said to file it (t749u).
+The file is `hemi-wars-design-2026-11-30.html` in this folder (title inside: Paddle Rally). A short note is in `hemi-wars-design-2026-11-30.md`.
+Earlier Pong builds on the throwaway model-pong branches are kept.
 
 ---
 

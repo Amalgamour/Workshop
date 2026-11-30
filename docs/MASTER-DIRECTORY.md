@@ -13,6 +13,8 @@ Protected names (Prima never edits these):
 Of those, only `claude` exists on origin right now.
 
 > **Partial update, Mon Nov 30, 2026 (Prima, about 5:45 PM EST):** two rows added to section 1 (core design, builder board). The branch tables, folder maps and the "Latest work page" rows below are still the Nov 29 map and are **stale**. A full refresh (section 6) has not been run.
+>
+> **Partial update, Mon Nov 30, 2026 (Prima, about 6:45 PM EST):** one row added to section 1 and one to section 4 for the current Hemi Wars design (t748u, t749u).
 
 ---
 
@@ -24,6 +26,7 @@ Most-used files for day-to-day work. All links are on `prima/build` unless noted
 | --- | --- |
 | Core design, target architecture (**proposal, not seated**, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md |
 | Builder board (live, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/BUILDER-BOARD.md |
+| Current Hemi Wars design (Paddle Rally, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/hemi-wars-design-2026-11-30.html |
 | Latest work page (Sun Nov 29b, Grok-3/4/5 packs) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29b.md |
 | Prior work page (Sun Nov 29, P1-P5) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29.md |
 | Worker roster (active lanes) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORKER-ROSTER.md |
@@ -252,6 +255,7 @@ No `labs/` or `reports/` on `workflow`.
 | Where is the current day's work page? | `prima/build` → `docs/plan/WORK-PAGE-2026-11-29b.md`. Prior packs: `docs/plan/WORK-PAGE-2026-11-29.md`. |
 | Where is the builder roster? | `prima/build` → `docs/plan/WORKER-ROSTER.md`. |
 | Where is the Nov 30 lab page? | `prima/build` → `docs/plan/WORK-PAGE-2026-11-30.md`. |
+| Where is the current Hemi Wars game design? | `prima/build` → `docs/plan/hemi-wars-design-2026-11-30.html`. Short note: `docs/plan/hemi-wars-design-2026-11-30.md`. The Pong model brief is `docs/plan/WORKSHOP-MODEL-PONG-BRIEF.md`. |
 | Where are lab queues and prompts? | `prima/build` → `docs/plan/queues/`. |
 | Where is the catch log? | `prima/build` → `docs/quality/CATCH-LOG.md`. |
 | Where are kernel / axiom docs? | `prima/build` → `kernel/` and `docs/spec/Axioms.md`. |
