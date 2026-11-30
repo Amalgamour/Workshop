@@ -4,7 +4,7 @@ Written by Prima, Sun Nov 29, 2026, about 8:40 PM EST, for Matthew (t680u-t682u)
 
 ## 1. What Checker-1 did
 
-- **Commit:** `6636ec7243375fabe89d86d5a02b335d61c34d9e` on `checker1/check-and-draft-2026-11-29`, 7:27 PM EST commit time. The reports say they were checked 8:17-8:25 PM EST. That is later than the commit time, so the clocks disagree; see §6. Trailer: none. The commit adds five files under `docs/checks/` and nothing else:
+- **Commit:** `6636ec7243375fabe89d86d5a02b335d61c34d9e` on `checker1/check-and-draft-2026-11-29`, 8:27 PM EST commit time (git shows 19:27 -0600). The reports say they were checked 8:17-8:25 PM EST, which fits. Trailer: `Builder: Checker-1`. The commit adds five files under `docs/checks/` and nothing else:
   - `0707.05.03-RETURNS-FOUND.md`
   - `90.50.10.0404.05.05-CHECK.md`: PASS
   - `90.50.10.0423.05.06-CHECK.md`: PASS
@@ -44,7 +44,7 @@ Safety checks on all three Grok branches and Checker-1's commit:
 - Only the may-touch files and the return changed, so nothing was swept in by a bulk add.
 - Each branch descends from its start commit, so nothing was force-pushed.
 - Each push went only to its own branch.
-- Builders carry the `Builder: Grok-N` trailer.
+- Builders carry the `Builder: Grok-N` trailer, and Checker-1 carries `Builder: Checker-1`.
 - No secret patterns appear in any added line.
 
 ### 3.1 0404.05.05 (Grok-3): what both missed
@@ -97,5 +97,7 @@ What limited it: it ran only the pack's named tests, not the full suite (it says
 
 ## 6. Time
 
-- **Checker-1:** its reports say 8:17-8:25 PM EST (about 8 minutes for four returns). Its commit shows 7:27 PM EST; one clock is off.
+Correction (8:40 PM EST): the first push of this file read Checker-1's commit time and trailer wrong (catch 58). Fixed here.
+
+- **Checker-1:** 8:17-8:25 PM EST (about 8 minutes for four returns), committed at 8:27 PM EST. The Grok code commits were 8:06-8:11 PM EST.
 - **Prima:** 8:33-8:42 PM EST (about 9 minutes), with full suites run in parallel.
