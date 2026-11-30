@@ -6,10 +6,10 @@ One small work loop builds one offline paddle game. Matthew can download `space/
 | --- | --- |
 | [Design](DESIGN.md) | The model and answers to brief §4 |
 | [Work template](templates/1701-work.md) | What `wf` fills and what each worker hands back |
-| [Grok-1 draft](packs/GROK-1.md) | Fit the `wf` return path to this space |
+| [Grok-1 pack](pages/90.50.10.1701/05.01/PACK.md) and [hand-off draft](packs/GROK-1.md) | Fit the `wf` return path to this space |
 | [Grok-2 draft](packs/GROK-2.md) | Build and test the playable HTML file |
 | [Hand steps](HAND-STEPS.md) | The work the compute left to people or models |
 
-The live lab page is `90.50.10.1701`. Once seeded, open `space/pages/90.50.10.1701/05.md` for the latest pass and its `log.jsonl` for the record. Each published pass has a `PACK.md`, `PROMPT.md`, and `RETURN-TEMPLATE.md` under `05.NN/`.
+The live lab page is `90.50.10.1701`. Open [the pass view](pages/90.50.10.1701/05.md) or [the page log](pages/90.50.10.1701/log.jsonl). Each published pass has a `PACK.md`, `PROMPT.md`, and `RETURN-TEMPLATE.md` under `05.NN/`.
 
 Prima receives the design and pack links before Matthew dispatches a builder. Grok-1 goes first. Grok-2 starts after Prima accepts the return-path work and Codex releases the game pack.

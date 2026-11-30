@@ -29,11 +29,15 @@ Use `space/` as `WF_ROOT`. The code repo is its parent, so a pack uses `repo: ..
 
 Use `--branch` with the exact granted branch on every `wf` call. Keep `wf publish-pack`, `wf intake`, and `wf return --push` out of this flow. Use regular `git fetch` and explicit, path-staged commits and pushes to the granted ref. The builder's code commit starts from the sealed start SHA. The live page checkout stays on the lead branch because committing newly generated views in the code commit would widen its diff.
 
-On Matthew's PC, the assigned worker may run its `wf` handoff in Codex's isolated lead checkout during its turn. First push the code and return file to the worker's branch. Codex fetches that exact ref into the lead checkout and verifies the expected page tip before yielding the terminal. The actor runs its own `wf` command there. Codex verifies and publishes the generated files at each handoff. Prima checks in the same isolated checkout and Codex publishes the resulting views. This keeps one page log and one pusher for each branch. Keep `handed-in/` as the seed copy with its original blobs.
+On Matthew's PC, the assigned worker may run its `wf` handoff in Codex's isolated lead checkout during its turn. First push the code and return file to the worker's branch. Codex fetches that exact ref into the lead checkout and verifies the expected page tip before yielding the terminal. The actor runs its own `wf` command there. Codex verifies and publishes the generated files at each handoff.
+
+Prima checks on the box using a fresh checkout at the exact lead SHA and the pinned worker SHA. Hold other page writes during this turn. Prima returns the `wf`-generated page delta as a Git patch against that lead SHA. Codex applies those bytes to the named page paths, verifies the chain and generated views, and publishes the result. Log the transport in `HAND-STEPS.md`. This keeps one public page log and one pusher per branch. Keep `handed-in/` as the seed copy with its original blobs.
 
 ## 4. How Grok receives work
 
 Codex writes a short draft and seals it in `wf`. Matthew pastes a short pointer to the released pack, exact branch, and start. Every pack asks the builder to write its own why in its return before making the first change. Each job carries a concrete Done-when and a stop condition. The two builders work in order, with one writer on the lab page at a time.
+
+Use the model-specific handoff to set up the checkout. The a823 `BUILDER-PROMPT.md` setup examples still point at the shared workflow. The sealed job, scope and return template are in `PACK.md`, `PROMPT.md`, `AGENTS.md` and `RETURN-TEMPLATE.md`.
 
 Grok-1 gets the return-path work in 05.01. The stock binary can seal and claim this pack. The pack records `model return root: space` in its draft and says where the scoped return file belongs. Grok-1 builds the candidate and pushes it for Prima's bootstrap review. Prima tries the positive and negative cases in scratch. Only after Prima accepts the candidate does Grok-1 use it to file the real 05.01 return. Leave the sealed pack bytes as issued.
 
