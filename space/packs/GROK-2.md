@@ -3,7 +3,7 @@
 ```text
 Builder: Grok-2 (Matthew's PC, D:\Git\grok2)
 
-Start when Codex dispatches the sealed 90.50.10.1701.05.02 pack. Work in the isolated Grok-2 checkout at the sealed start SHA. Push only throwaway/model-pong/grok2. Your code lane is space/game/index.html and space/tests/paddle-rally.test.cjs.
+Hold until Matthew pastes Codex's release with the sealed 90.50.10.1701.05.02 pack and start SHA. Work in a fresh throwaway checkout in your SH workspace. Claim through wf after release. Push only throwaway/model-pong/grok2. Your code lane is space/game/index.html and space/tests/paddle-rally.test.cjs.
 
 Before editing, write your own why for w01. Include it in the w01 return line.
 

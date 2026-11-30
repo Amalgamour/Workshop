@@ -35,7 +35,7 @@ Codex checks each builder return in a clean scratch checkout at its exact SHA. C
 
 ## 4. How Grok receives work
 
-Codex writes a short draft, seals it in `wf`, and dispatches the local Grok runner with the released pack, exact branch, and start. Every pack asks the builder to write its own why in its return before making the first change. Each job carries a concrete Done-when and a stop condition. The two builders work in order, with one writer on the lab page at a time.
+Codex writes a short draft, seals it in `wf`, and gives Matthew the prompt, including the released pack, exact branch, and start. Matthew pastes it into the builder's SH session. This relay is a hand step until the model can dispatch to those sessions. Every pack asks the builder to write its own why in its return before making the first change. Each job carries a concrete Done-when and a stop condition. The two builders work in order, with one writer on the lab page at a time.
 
 Use the model-specific handoff to set up the checkout. The a823 `BUILDER-PROMPT.md` setup examples still point at the shared workflow. The sealed job, scope and return template are in `PACK.md`, `PROMPT.md`, `AGENTS.md` and `RETURN-TEMPLATE.md`.
 
