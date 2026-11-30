@@ -288,6 +288,8 @@ These were Prima's answers to the four "Still open" items in the first version. 
 
 **D2 confirmed by Matthew 6:34 PM EST.** v4 lists D2 as "Matthew, 2026-11-30, after 5:47 PM EST; exact time not recorded". Matthew confirmed it in answer to Prima's question: "Yes, the template book is 00.00.02". **5:40 PM approval is real:** Matthew t741u, 5:40 PM EST: "your answers are good to me". That is the approval v4 cites for D1, D3 and D4.
 
+**N14 ruled by Matthew, t746u (6:35 PM EST): the guardian's checks go on face 02, next to each field, not on face 01.** In his words: "Yes I agree 02 is better for where the guardian works." This overrules v4's N14 line "01 law holds the guardian's checks" (left as Claude wrote it above). Face 02 holds each fill field with its check beside it; 03 still holds act and pull, 04 the why, 08 the map. Why (Prima's proposal he agreed to): the spec gives 02 "templates, formats, exact processes" and 01 "agents: the meaning of the page" (`seqAddr.md:150-151`), and keeping a field and its check in one table stops them drifting apart.
+
 **N2. Which faces on a pack page hold the assignment and the sessions? Facts first.**
 
 What wf at the live pin `3a88c649` does today:
