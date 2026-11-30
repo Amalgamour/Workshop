@@ -1,9 +1,10 @@
 # Work order: Phase 2 — build the sign-in service and test it locally
 
-state: work order. Not a pack. Not law. No builder has been started.
+state: work order. Not a pack. Not law. No pack has been issued, and no builder has been started.
 made: Mon Nov 30, 2026, about 4:12 PM EST, by Prima.
-source: Matthew, t723u (4:11 PM EST): the sign-in service must be built and tested on his computer before he buys the whc.ca VPS.
-lead: Prima. Recommended builder: Claude (who designed Phase 1). A Grok builder is the alternative. Matthew picks.
+updated: Mon Nov 30, 2026, about 4:19 PM EST, by Prima: t724u. Claude does not write our code. Grok builders build it. Checker-1 builds packs (t676u).
+source: Matthew, t723u (4:11 PM EST), local build and test before the VPS purchase; t724u (4:18 PM EST), Grok builders only, Claude's design is input ideas only.
+lead: Prima. Builders: Grok-3, Grok-4, Grok-5, via wf-issued packs. Packer: Checker-1. Claude is not a builder on this work.
 
 This page follows the shape of `docs/plan/workorders/WO-MODEL-SIGNIN-2026-11-30.md` (t706u).
 
@@ -15,7 +16,13 @@ Matthew (t723u, 4:11 PM EST):
 
 > Do we have the signup designed and tested? We want it ready for setting up on a service. We should set it up on my computer first. So we can test locally before we go for the purchase of VPS.
 
-Phase 1 is done: research and design only. Claude's branch `claude-build/signin-core-2026-11-30` tip `f5627346aa6d9228938c7112e363685a18ff7267`, from `prima/build` `35cc5d31`. Five files under `docs/spec/drafts/signin/`. Prima's review **PASS** (with notes) at `bf01be6d`. No sign-in service code exists yet. The TEST-PLAN was written, not run.
+And (t724u, 4:18 PM EST):
+
+> No you build it with the groks If you need to setup a branch of work for this that is file. If you need to build packs use checker. But you take it's ideas and have groks build it. Claude doesn't get to write our code. It can't be trusted.
+
+Phase 1 is design only. Claude's branch `claude-build/signin-core-2026-11-30` tip `f5627346aa6d9228938c7112e363685a18ff7267`, from `prima/build` `35cc5d31`. Five files under `docs/spec/drafts/signin/`. Prima's review **PASS** (with notes) at `bf01be6d`. **Those files are input ideas**, not seated law, and not a spec Claude implements. No sign-in service code exists yet. The TEST-PLAN was written, not run.
+
+The first version of this work order (commit `32b56b25`) recommended Claude as the default code builder. That was a mistake (catch 68). This page now follows t724u.
 
 He has chosen to prep for a WHC self-managed VPS 2G (Q1, t719u–t722u), and will talk with his wife and set up hosting himself later this week. **Nothing is bought yet.** This Phase 2 builds and tests the service **locally** (his Windows PC, and the Linux box), with the same Rust binary later going to that VPS. It does not buy, sign up, or stand up a host.
 
@@ -23,15 +30,17 @@ He has chosen to prep for a WHC self-managed VPS 2G (Q1, t719u–t722u), and wil
 
 ## 2. Goal (Phase 2)
 
-Build the Rust sign-in service from Claude's DESIGN, so it runs locally on Matthew's Windows PC and on the Linux box. The same binary is what we later deploy to the whc.ca VPS (Ubuntu). Prove it with the Phase 1 test plan before any purchase.
+Grok builders, under Prima, build the Rust sign-in service, taking Claude's Phase 1 DESIGN as **input ideas**. The service must run locally on Matthew's Windows PC and on the Linux box. The same binary is what we later deploy to the whc.ca VPS (Ubuntu). Prove it with the Phase 1 test plan before any purchase.
 
 The hosted-service idea stays: this local process is the source of **live work-card state** while we test. wf stays the authority for claims, filed returns, checks, and close. A punch-out is not a return. A pushed commit alone is not a filed return. A stale clock record must never release a wf claim by itself (t709u).
+
+If a Phase 1 draft conflicts with a ruling or an axiom, the pack and the builder raise it. They do not silently follow the draft.
 
 ---
 
 ## 3. MVP
 
-From DESIGN.md and the Phase 1 rulings, the first local build must do all of this:
+From the Phase 1 ideas (DESIGN.md) and the Phase 1 rulings, the first local build must do all of this:
 
 - A person (for this test pass: Prima, per the Q4 ruling) can **register** a slot and **revoke** a key. The secret is shown once, stored only as a hash, and never appears in a log, card, view, or export.
 - A builder can **punch in** and **punch out** (pause or stop). Punch-out is not a return. A builder can stop without filing a return.
@@ -47,49 +56,44 @@ Not in this MVP (later, already ruled): the shop-board GUI, wf back-link and cla
 
 ## 4. What must be done, and how
 
-1. **Matthew's go-ahead (done).** t723u, 4:11 PM EST: build and test on his computer first, before the VPS purchase.
+t676u: Prima states the MVP, the linking material, and what to think about. Checker-1 designs and builds the packs with wf. Prima reviews, then wf issues. Grok-3, Grok-4, and Grok-5 build the issued packs. Claude writes no code and no packs.
 
-2. **This work order (this pass).** Prima writes this page on `prima/build`. No builder is started from this commit.
+1. **Matthew's go-ahead (done).** t723u, 4:11 PM EST: build and test on his computer first, before the VPS purchase. t724u, 4:18 PM EST: Groks build it; Checker-1 packs if needed; Claude does not write the code.
 
-3. **Matthew reviews, picks the builder, pastes the prompt in §10.**
-   Default builder: Claude. Alternative: a Grok builder. See §8.
+2. **This work order.** Prima writes and revises this page on `prima/build`. No pack is issued, and no branch is created, from this commit.
 
-4. **The builder implements the DESIGN on a new branch.**
-   Who: the builder Matthew picks, under Prima.
-   How:
-   - Read the Phase 1 files at tip `f5627346`, and the rulings, end to end. Do not invent a second design.
-   - Branch from current `origin/prima/build`, for example `claude-build/signin-local-2026-11-30` (or `grokN/signin-local-2026-11-30`).
-   - Write only under **`crates/signin/`** (proposed default path: the crate has its own `Cargo.toml` and is built by that path, so the workspace `Cargo.toml` need not change) and **`docs/spec/drafts/signin-local/`** (notes and RETURN.md). Do not edit the Phase 1 drafts under `docs/spec/drafts/signin/`. Do not edit wf `src/`, `returns`, `packs`, or other crates.
-   - One Rust binary, SQLite WAL, HTTPS + JSON as RESEARCH.md §4 and the TEST-PLAN assume. Endpoint names may follow DESIGN.md §5–§6; the test pass lines do not change if names move.
-   - Apply the Phase 1 rulings in §7. For still-open Card 2 questions, use the defaults in §7 until Matthew says otherwise.
-   - Set a true git author for the builder (catch 65: the Phase 1 tip was authored Mathias; catch 63: do not leave a test identity on). Push only the granted branch. No force. RETURN.md cites the base commit and branch only. The final SHA and immutable links go in the builder's reply, not inside that file.
+3. **Matthew reviews this page** (the proposed page, pack split, and branches in §8, and the Checker-1 prompt in §11). A 👍 means Prima may issue Checker-1 the packer prompt.
 
-5. **The builder proves the binary on both OSes.**
-   Build and run on Windows (Matthew's PC, PowerShell 5.1, `curl.exe`) and on the Linux box. TEST-PLAN.md says the full suite runs on both; Linux decides on a disagreement (catch 16). See §6 for a Windows-wrapper risk.
+4. **Checker-1 designs and builds the packs** (t676u), from the prompt in §11. It may adjust the §8 proposal, with a why. It does not issue the packs, and it does not start a Grok builder.
 
-6. **A checker who did not build it runs T1–T11.**
-   Axiom 9, and TEST-PLAN.md's opening: the builder of the service must not be its judge. Prima names the checker after the return. Secrets stay in environment variables and are never printed or pasted into a report.
+5. **Prima reviews the pack drafts**, then **wf issues** them, one at a time, so two packs never grant the same files at once.
 
-7. **Prima reviews the return**, then Matthew can look at the local board (see §9). The VPS purchase stays his, later this week, only after this local work is in good enough shape to deploy.
+6. **The named Grok builder implements that pack** on the pack's branch, on Windows (Matthew's PC, PowerShell 5.1, `curl.exe`) and so the same code can be built on the Linux box. TEST-PLAN.md: the suite runs on both OSes; Linux decides on a disagreement (catch 16). See §6 for a Windows-wrapper risk. Git author is the builder, not a machine user (catch 65) and not a leftover test identity (catch 63). Push only the granted branch. No force. RETURN.md cites the base commit and branch only. The final SHA and immutable links go in the builder's reply, not inside that file.
+
+7. **A checker who did not build that pack** runs the tests that pack claims. Axiom 9: the builder of the service must not be its judge. Secrets stay in environment variables and are never printed or pasted into a report.
+
+8. **Prima reviews each return.** After the local MVP is in good enough shape, Matthew can look at the local board (see §10). The VPS purchase stays his, later this week.
 
 ---
 
 ## 5. Out of scope (Phase 2)
 
+- Claude writing any of the service code, or any pack, or any grant. Claude's Phase 1 files stay input ideas, unread as law.
 - Buying, signing up for, or standing up the whc.ca VPS, or any other host. No spend. No contact with a vendor from this pass.
 - Generating SSH keys, or asking Matthew for a password.
 - Editing wf to add the back-link or to refuse a claim without a session (Q8: later packs, refusal only after T1–T11 pass).
 - Building the shop-board GUI (later, on the same host).
-- Seating the Phase 1 design as law, or opening a live wf page for this service.
+- Seating the Phase 1 design as law, or opening a live wf page for this service, in this work-order commit.
 - Writing to `returns`, `packs`, or `prima/build` from the service. A test wf page, if T4/T5/T7 need one, lives on a **scratch branch** Prima names (never those three).
 - Putting tokens, passwords, or keys in any log, card, view, export, commit, or prompt.
-- Starting a builder from this work-order commit.
+- Creating work branches, packing, or starting a Grok builder from this work-order commit. The names in §8 are proposals only.
+- Giving Grok-5 a new open pack while `0424.05.02` is still open.
 
 ---
 
 ## 6. Acceptance tests
 
-The Phase 1 TEST-PLAN is the test list. It was not run, because nothing was built. Phase 2 is done when a checker who did not build the service has run these against a local host, on Windows and on Linux, and the pass lines hold. Timing numbers in the plan stay **ESTIMATE** until measured.
+The Phase 1 TEST-PLAN is the test list (input ideas, still the list we mean to prove). It was not run, because nothing was built. Phase 2 is done when a checker who did not build the service has run these against a local host, on Windows and on Linux, and the pass lines hold. Timing numbers in the plan stay **ESTIMATE** until measured.
 
 Sources (immutable):
 
@@ -99,6 +103,7 @@ Sources (immutable):
 - Questions: https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/QUESTIONS.md
 - Phase 1 return: https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/RETURN.md
 - Prime review: https://github.com/Amalgamour/Workshop/blob/bf01be6d7335baa688d00c4bd3a8350facd2b53e/docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md
+- Rulings: https://github.com/Amalgamour/Workshop/blob/prima/build/docs/checks/SIGNIN-PHASE1-RULINGS.md
 
 | Test | What it proves | Local Phase 2 note |
 |---|---|---|
@@ -111,12 +116,12 @@ Sources (immutable):
 | **T7** | Delayed, missing, or mismatched wf return; commit-only is not a return; proxy row if a proxy record exists. | Run as written, on the scratch test page. |
 | **T8** | Secrets stay out of logs, dumps, the mirror, the board, and card JSON. Secret-like reported fields are refused. | Run as written. Never print a test secret. |
 | **T9** | Revoke: old key refused; session stays open; new key works. | Run as written. Prima may register and revoke in this test pass (Q4 ruling). |
-| **T10** | Process restart and restore from backup: sessions stay; `host-start` / `restore` entries name the gap. | Local process restart, and a restore from the hourly-style backup, are required. A full machine reboot is good if it is safe to do; it is not a reason to ask Matthew to type commands (see §9). |
+| **T10** | Process restart and restore from backup: sessions stay; `host-start` / `restore` entries name the gap. | Local process restart, and a restore from the hourly-style backup, are required. A full machine reboot is good if it is safe to do; it is not a reason to ask Matthew to type commands (see §10). |
 | **T11** | Who sees what. | Apply the **Q5 ruling**, not Claude's original Q5-B wording: builders may see **their own** paths, machine names, and git emails, not other builders'. Matthew and Prima see them all. The redacted export has none of them. |
 
 ### Codex's five t709u points
 
-These were already in the Phase 1 design. The local build must still prove them:
+The local build must still prove these (they were folded into Phase 1 as ideas, and Matthew asked that they be kept):
 
 | # | Point | Proved by |
 |---|---|---|
@@ -124,7 +129,7 @@ These were already in the Phase 1 design. The local build must still prove them:
 | 2 | Two assigners; warn vs refuse; check + reserve one operation; disconnect / stale / restart; stale clock never releases a wf claim. | T2, T3, T4, T10 |
 | 3 | Authenticated slot + server time vs client-reported machine / folder / binary hash / git identity, each marked; revoke; no secrets. | T8, T9, T11; DESIGN §3 |
 | 4 | Complete handoff, with delay, duplicates, mismatch, and retry rules. | T5 (local form now, full host form later), T6, T7 |
-| 5 | RETURN.md cites base and branch only; the final SHA and immutable links stay in the builder's reply. | The Phase 2 RETURN.md |
+| 5 | RETURN.md cites base and branch only; the final SHA and immutable links stay in the builder's reply. | Each pack's RETURN.md |
 
 ### Windows-local testing risk (catch 66)
 
@@ -151,25 +156,55 @@ Full write-up: `docs/checks/SIGNIN-PHASE1-RULINGS.md`. WHC checkout prep (not th
 
 **Shop board (t718u, 3:39 PM EST).** Customer-management software, run like an auto body shop. A Kanban board of pages and work orders shows the signed-in model, pulled from this sign-in service. For now Prima assigns slot names in prompts. Models punch in and out; each pack becomes a return tied to the slot. Later he authorizes or revokes from the board. The GUI itself is **not** this Phase 2 MVP. This service must still expose the live card state the board will read.
 
-**Card 2 still open (Q2, Q3, Q9).** Until Matthew answers, this build **assumes the Phase 1 defaults** (and says so in the return):
+**Who builds (t724u, 4:18 PM EST).** Claude does not write our code. Claude's Phase 1 design is input ideas only. Prima's Grok builders (Grok-3, Grok-4, Grok-5) build the service. If packs are needed, Checker-1 designs and builds them (t676u). Prima reviews and wf issues.
+
+**Card 2 still open (Q2, Q3, Q9).** Until Matthew answers, this build **assumes the Phase 1 defaults** (and each pack says so in the return):
 
 - **Q2 default A:** one name for the slot and `WF_AS`; the match ignores case. Keep wf's current case (for example `Grok-4`). UNKNOWN whether names should be lowercase everywhere (`identity.rs:23-24`).
-- **Q3 default A:** leave the band open. Use test addresses on a scratch book, marked draft. Do not pick a hundreds digit.
+- **Q3 default A:** leave the band open for **slot pages and the work-card template**. Use test addresses on a scratch book, marked draft. Do not pick a hundreds digit for those. This is separate from the proposed Stage 1 **work page** in §8, which is the page the packs live on.
 - **Q9 default A:** short secret-pattern scan (`ghp_`, `github_pat_`, `sk-`, `xai-`, and a private-key block). A match is refused and not stored.
 
 ---
 
-## 8. Recommended builder
+## 8. Proposed page, pack split, and branches (not created in this pass)
 
-**Default: Claude**, on Matthew's PC, in a worktree under `D:\Git\claude` (not `D:\Git\claude` itself: catch 13). Branch prefix `claude-build/`.
+These are proposals for Checker-1 and Matthew to confirm. Nothing below is packed, branched, or granted yet.
 
-Why: Claude wrote the DESIGN, RESEARCH, TEST-PLAN, and QUESTIONS. Building from its own design is one reading, not a second invention (axiom 2). The Phase 1 review already passed that design.
+### 8.1 Work page
 
-**The checker must not be Claude** (axiom 9; TEST-PLAN.md opening). Prima will name a checker after the return.
+**Propose `90.50.10.0427`, title `sign-in`.**
 
-**Alternative: a Grok builder**, if Claude is occupied. It reads the same design tip `f5627346` and this work order, and uses a `grokN/signin-local-2026-11-30` branch. Same grant, same tests, same RETURN.md rule.
+Why: sign-in is core work, so it belongs in Stage 1, band 0400-0499, on a new page in order after the last used number. `0424` is book-board (Grok-5's open `0424.05.02`). `0425` is book-prime (not started, already named). `0426` is already in use. `0498` is the tie-together page. `0499` is the band's continuation, not a job slot. Slot-page addresses stay open (Q3); this page is only the **wf work page** for building the service (axiom 2: do not invent a second place for the same work; axiom 1: a new page number is a proposal until it is issued).
 
-A 👍 on this page means: proceed with Claude as the builder, and with the Card 2 defaults above.
+Checker-1 must confirm `0427` is unused when it drafts the first pack, and stop if it is not.
+
+Proposed grant for every pack on this page, unless a pack has a tighter reason: `crates/signin/` (the crate has its own `Cargo.toml` and is built by that path) and `docs/spec/drafts/signin-local/`. Do not edit Phase 1 drafts under `docs/spec/drafts/signin/`. Do not edit wf `src/`, `returns`, `packs`, or other crates. That keeps these packs off the files in the held follow-ons.
+
+### 8.2 Pack split
+
+The grant is the same crate, so the packs must be **sequential** (axiom 2; wf `pack` refuses overlapping files unless Prime names `--overlap-ok`). Do not issue two of these at once.
+
+| Pack | Scope | Tests it should make runnable | Proposed builder | Why that builder |
+|---|---|---|---|---|
+| **0427.05.01** | Crate skeleton, SQLite WAL, register and revoke, punch in and out, states assigned / working / paused / stopped, no secrets in records, local start notes for a worker. | T8 (as far as punch-in fields), T9, T10 (process restart) | **Grok-3** | No open pack. Its held follow-on `0404.05.06` waits on P3 and grants `src/page.rs` and `tests/wf.rs`, not this crate. |
+| **0427.05.02** | Assign: punch-clock check, check and reserve in one transaction, conflicts C0–C9, two assigners, warn-first. After 05.01 is closed. | T1, T2, T3, T4, T6 | **Grok-4** | No open pack. Its held follow-on `0423.05.08` waits on P3 and grants `src/cmd.rs` and `tests/page_pack_delegate.rs`, not this crate. Note: its rebuild on pin `3a88c649` is not yet confirmed (roster). |
+| **0427.05.03** | Return-report and match, redacted export, who-sees-what (Q5 ruling), secret scan (Q9 default). After 05.02 is closed. | T5 (local form), T7, T8 remainder, T11 | **Grok-3**, after 05.01 is done and 05.02 is closed — unless Grok-5 is free of `0424.05.02` *and* of the already-queued `0408.05.05` | **Do not give Grok-5 a new open pack while `0424.05.02` is open** (roster: one worker, one pass; DESIGN C1). After P3 it already has `0408.05.05` next. So 05.03 defaults to Grok-3, a second look at the crate after Grok-4's assign pass. |
+
+Held follow-ons to steer around, not to pack into this work: `0404.05.06` (Grok-3), `0423.05.08` (Grok-4), `0408.05.05` (Grok-5, after P3), and Grok-5's **open** `0424.05.02` (P3). The proposed grants do not touch those files.
+
+Why this split, against the axioms:
+
+- **Axiom 1:** Matthew granted who may write the code (t724u: the Groks, not Claude). A page and a pack are how that grant is written down.
+- **Axiom 2:** one writer per pass, and one grant of files; sequential packs on one crate so two writers do not share `crates/signin/` at once. A named split is the difference from "one giant pack."
+- **Axiom 6:** each pack leaves a return and a SHA; the next pack starts from that tip. We do not pretend later work was in the first pass.
+- **Axiom 9:** Checker-1 designs the packs but does not build the service; a checker who did not build a pack runs its tests. Splitting lets each pack be tried on its own.
+
+Checker-1 may change the split, the builders, or the page, if it gives a why. It must not overlap an open or held follow-on's files, and it must not assign Grok-5 a second open pack.
+
+### 8.3 Branches (names only, not created)
+
+- Each issued pack gets its own builder branch, the standing way, for example `grok3/signin-0427-05-01-2026-11-30`, named in the pack when Prima issues it. Builders push only that branch. No force.
+- An optional integration branch, `grok/signin-local-2026-11-30`, may be created later from `origin/prima/build` when the first pack is issued, if Prima wants a single place to land closed packs. **Not created in this pass.**
 
 ---
 
@@ -180,72 +215,67 @@ Prima or the assigned workers run setup. **Do not ask Matthew to run commands un
 What workers do:
 
 1. Install what the binary needs (Rust, and a local TLS front if HTTPS on localhost needs one). He should not be asked to install a toolchain.
-2. Build the crate: `cargo build --manifest-path crates/signin/Cargo.toml` (or the path the builder actually used).
+2. Build the crate: `cargo build --manifest-path crates/signin/Cargo.toml` (or the path the pack actually used).
 3. Start the service against a local SQLite file. Leave it running, or leave a start/stop shortcut that a worker uses.
 4. Hand him only a **local board URL** (and, if needed, a bookmark or shortcut). He opens it in a browser, the way he would later open the VPS board.
-5. For punch-in tests, workers or the builder use `curl` (TEST-PLAN.md already has PowerShell and bash shapes). He does not have to type those.
+5. For punch-in tests, workers or the Grok builder use `curl` (TEST-PLAN.md already has PowerShell and bash shapes). He does not have to type those.
 
 If something is unavoidable on WHITE01 (for example, only he can allow a firewall prompt, or start a process after a reboot when no worker session is open), ask **one short step**, in plain words, with a shortcut already made. Do not paste a recipe of cargo or systemd commands into the chat for him to retype.
 
-UNKNOWN: whether the first local tests may use plain HTTP on `127.0.0.1` only, or must be HTTPS as TEST-PLAN.md writes. Default: follow the plan (HTTPS). If localhost TLS blocks the first run, the builder says so and does not silently switch.
+UNKNOWN: whether the first local tests may use plain HTTP on `127.0.0.1` only, or must be HTTPS as TEST-PLAN.md writes. Default: follow the plan (HTTPS). If localhost TLS blocks the first run, the pack or the builder says so and does not silently switch.
 
 ---
 
-## 10. Builder prompt (paste as one block)
+## 10. Checker-1 prompt (paste as one block)
 
 ```
-Builder: Claude (default; Matthew's PC, worktree under D:\Git\claude, not D:\Git\claude itself — catch 13).
-If Matthew picked a Grok builder instead, use that builder's folder and a grokN/signin-local-2026-11-30 branch, and keep every other rule.
+Builder: Checker-1. This is Prima, Matthew's chief engineer.
 
-This is Prima, Matthew's chief engineer. This is Phase 2: build and test the sign-in service locally. Do not start until this prompt is pasted. Do not buy, sign up for, or stand up a host. Do not spend money. Do not generate SSH keys. Do not contact a vendor. Do not edit wf sources, and do not write wf pages on returns, packs, or prima/build.
+This is a packer pass under t676u, not a code-building pass. You design and build the wf packs. You do not write the sign-in service, you do not issue the packs, and you do not start a Grok builder. Prima reviews, then wf issues.
 
-Matthew (t723u, Mon Nov 30, 2026, 4:11 PM EST): the sign-in service must be built and tested on his computer first, before he buys the whc.ca VPS. "Do we have the signup designed and tested? We want it ready for setting up on a service. We should set it up on my computer first. So we can test locally before we go for the purchase of VPS."
+Matthew (t723u, Mon Nov 30, 2026, 4:11 PM EST): the sign-in service must be built and tested on his computer first, before he buys the whc.ca VPS.
 
-Phase 1 is design only, already reviewed PASS. Read these end to end before writing code. Do not invent a second design.
+Matthew (t724u, 4:18 PM EST): "No you build it with the groks If you need to setup a branch of work for this that is file. If you need to build packs use checker. But you take it's ideas and have groks build it. Claude doesn't get to write our code. It can't be trusted."
 
-Work order (this pass):
+Claude's Phase 1 design is input ideas only, not law, and not a spec Claude implements. Grok-3, Grok-4, and Grok-5 build the issued packs. You pack for them.
+
+Read this work order end to end:
 https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/workorders/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md
 
-Phase 1 files, tip f5627346aa6d9228938c7112e363685a18ff7267:
-https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/DESIGN.md
-https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/TEST-PLAN.md
-https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/RESEARCH.md
-https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/QUESTIONS.md
-https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/RETURN.md
+MVP (also in the work order §3)
+- Register and revoke a slot (Prima may do both in this test pass, Q4 ruling).
+- Punch in and punch out (pause or stop). Punch-out is not a return. A builder can stop without a return.
+- Card states: assigned, working, paused or stopped, return reported, ready for check.
+- Punch-clock check before assign, warn-first, check and reserve in one SQLite transaction.
+- SQLite WAL. A redacted export. No GitHub write key on the process.
+- The service never writes wf. wf stays authority. Ready-for-check only on a matching wf return (page, pass, pack hash, branch, commit SHA).
+- A stale clock record must never release a wf claim by itself. A pushed commit is not a filed return.
+- Same Rust binary, runnable on Matthew's Windows PC and on the Linux box, later deployable to a WHC Ubuntu VPS. Do not deploy or buy anything.
 
-Prime review:
-https://github.com/Amalgamour/Workshop/blob/bf01be6d7335baa688d00c4bd3a8350facd2b53e/docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md
+Linking material (read these; treat Phase 1 files as input ideas)
+- Design: https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/DESIGN.md
+- Test plan (T1–T11): https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/TEST-PLAN.md
+- Research: https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/RESEARCH.md
+- Questions: https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/QUESTIONS.md
+- Phase 1 return: https://github.com/Amalgamour/Workshop/blob/f5627346aa6d9228938c7112e363685a18ff7267/docs/spec/drafts/signin/RETURN.md
+- Prime review: https://github.com/Amalgamour/Workshop/blob/bf01be6d7335baa688d00c4bd3a8350facd2b53e/docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md
+- Rulings (Card 1, shop board, Q1 host, Q5 wording, Card 2 still open): https://github.com/Amalgamour/Workshop/blob/prima/build/docs/checks/SIGNIN-PHASE1-RULINGS.md
+- Codex's five t709u points: punch-out vs return and the card states; two assigners, warn vs refuse, check+reserve one operation, stale clock never releases a wf claim; reported vs verified fields, revoke, no secrets; complete handoff with delay, duplicates, mismatch, and retry rules; RETURN.md cites base and branch only, SHA in the reply.
+- Catch 66: on 0707.05.05 a full-suite wrapper ended with echo, exited 0, and hid cargo's failure (wf 127 passed, 6 failed). Each pack must tell the builder to capture cargo's own exit and paste it beside the names. Linux decides on a disagreement (catch 16).
+- Roster, so you do not overlap held work: 0404.05.06 held for Grok-3; 0423.05.08 held for Grok-4; 0408.05.05 queued for Grok-5 after P3; Grok-5's 0424.05.02 (P3) is open. https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORKER-ROSTER.md
 
-Rulings (Card 1, shop board, Q1 host, Card 2 still open):
-https://github.com/Amalgamour/Workshop/blob/prima/build/docs/checks/SIGNIN-PHASE1-RULINGS.md
-
-What to build
-- A Rust binary from DESIGN.md, runnable on Windows 10/11 (PowerShell 5.1, curl.exe) and on Linux. The same binary is what we later deploy to a WHC Ubuntu VPS. You are not deploying it.
-- MVP: register and revoke a slot (Prima may do both in this test pass); punch in and punch out (pause or stop); card states assigned, working, paused or stopped, return reported, ready for check; punch-clock check before assign, warn-first, with check and reserve in one SQLite transaction; SQLite WAL; a redacted export; no GitHub write key; the service never writes wf. wf stays authority. Ready-for-check only on a matching wf return (page, pass, pack hash, branch, commit SHA).
-- Punch-out is not a return. A builder can stop without a return. A pushed commit is not a filed return. A stale clock record must never release a wf claim by itself.
-- Trust marks: verified, cross-checked, reported, as DESIGN.md §3. Q5 ruling: builders may see their own paths, machine names, and git emails, not other builders'. Matthew and Prima see them all. Do not use Claude's original QUESTIONS.md Q5-B ("every signed-in slot sees everything").
-- Q7 is a temporary named override: one writer per page. Q8 wf changes are not this pass. Q2, Q3, Q9 are still open: use defaults A (one slot name, match ignores case; leave the band open; short secret-pattern scan). Say in the return that those three are assumed defaults.
-- Shop board GUI is not this pass. Expose the live card state the board will later read.
-
-Branch and files
-- From origin/prima/build, branch claude-build/signin-local-2026-11-30 (or grokN/signin-local-2026-11-30).
-- Write only under crates/signin/ (proposed path: the crate has its own Cargo.toml and is built by that path) and docs/spec/drafts/signin-local/ (notes and RETURN.md).
-- Do not edit docs/spec/drafts/signin/ (Phase 1 drafts). Do not edit wf src/, other crates, returns, or packs.
-- Set your git author to the builder, not the machine user (catch 65) and not a leftover test identity (catch 63). Push only this branch. No force.
-- RETURN.md cites the base commit and branch only. Put the final SHA and immutable file links in your reply, not in that file.
-
-Tests
-- TEST-PLAN.md T1–T11 are the acceptance tests. You may run them while you build. A checker who is not you will rerun them (axiom 9).
-- Run on Windows and Linux. Capture cargo's own exit code; do not end a wrapper with a bare echo (catch 66: Checker-1's wrapper exited 0 while cargo had failed, wf 127 passed / 6 failed). Linux decides on a disagreement (catch 16).
-- T5 in this phase is the local handoff (service on his PC or the Linux box; the lead opens the local board and the exact return link; no SHA relayed). The full cloud-to-VPS handoff waits until a host exists.
-- If T4/T5/T7 need a test wf page, use only a scratch branch Prima has named, never returns, packs, or prima/build. If that branch is not named yet, say so and do not invent a write onto a protected branch.
-- Never print or commit a secret. Test keys live in environment variables.
+What to think about
+- Propose or confirm a work page. Prima's default is 90.50.10.0427, title sign-in, because 0424–0426 are already named or in use, and 0498/0499 are not job slots for this. Confirm 0427 is unused. Slot-page bands stay open (Q3). This page is only the wf work page for the build.
+- Split the MVP into a few sequential packs on one grant (proposed: crates/signin/ and docs/spec/drafts/signin-local/), because two packs must not touch the same files at once. Prima's default split is in work order §8: 05.01 foundation to Grok-3; 05.02 assign to Grok-4 after 05.01 closes; 05.03 match/export/visibility to Grok-3 after 05.02 closes. Do not give Grok-5 a second open pack. Do not grant wf src/ or the held follow-on files.
+- If a Phase 1 idea conflicts with a ruling or an axiom, name it in the pack. Do not silently make it law. Q5 is the rulings wording (builders see their own paths, not everyone else's), not Claude's original Q5-B. Card 2 Q2, Q3, Q9 stay assumed defaults A until Matthew answers.
+- Shop-board GUI is not this MVP. The service must still expose the live card state the board will read.
+- RETURN.md for each builder pack cites base and branch only. The tip SHA goes in the reply.
+- Workers, not Matthew, run setup. Packs should leave start notes a worker can run.
+- Do not create branches, issue packs, spend, or stand up a host.
 
 What to hand back
-- The branch, the base SHA, and (in the reply only) the tip SHA and immutable links.
-- How to start the binary on Windows and on Linux, in a short note a worker can run, not a recipe for Matthew.
-- Which T1–T11 you ran, on which OS, with cargo's exit code, and any UNKNOWN or ESTIMATE left.
-- Confirmation that no host was stood up and no Phase 1 draft was edited.
+- Pack drafts for Prima to review (page, passes, grants, builders, branches as names only, done-when, and what to think about). A why for any change from §8.
+- Confirmation that no branch was created, no pack was issued, and no sign-in code was written by you or by Claude.
 ```
 
 ---
@@ -255,6 +285,8 @@ What to hand back
 | When (EST) | Who | What |
 |---|---|---|
 | Mon Nov 30, 2026, 4:11 PM | Matthew (t723u) | The sign-in service must be built and tested on his computer before he buys the whc.ca VPS. |
-| Mon Nov 30, 2026, 4:12 PM | Prima | Wrote this work order. No builder started. Recommended builder: Claude. Card 2 defaults assumed until he answers. |
+| Mon Nov 30, 2026, 4:12 PM | Prima | Wrote the first version of this work order, with Claude as the default builder. That was a mistake (catch 68). |
+| Mon Nov 30, 2026, 4:18 PM | Matthew (t724u) | Claude does not write our code and cannot be trusted. Phase 1 design is input ideas only. Grok-3, Grok-4, and Grok-5 build it. If packs are needed, use Checker-1. Prima may set up a work branch. |
+| Mon Nov 30, 2026, 4:19 PM | Prima | Revised this page: Grok builders via wf-issued packs; Checker-1 packer prompt; proposed page 90.50.10.0427 and a three-pack split. No branch created, no pack issued. |
 
-After Matthew's review: he pastes §10 (or names a Grok builder). Then the builder works, a different checker runs T1–T11, Prima reviews, and only then does the later VPS setup use this binary.
+After Matthew's review: he pastes §10, or says 👍, and Checker-1 drafts the packs. Prima reviews and issues them one at a time. Then the named Grok builds. A different checker runs the tests. Only then does the later VPS setup use this binary.
