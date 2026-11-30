@@ -22,13 +22,14 @@ const WIDTH: usize = 90;
 /// (tail, column, body-shop side label, who owes the next move).
 /// Build stage, pending Director answer (WF-BOARD.md Q1): tool words are the columns,
 /// the body-shop words are side labels only.
-pub const COLUMNS: [(&str, &str, &str, &str); 6] = [
+pub const COLUMNS: [(&str, &str, &str, &str); 7] = [
     ("draft", "Draft", "estimate", "Prime: wf pack"),
     ("pack", "Ready", "ready for a bay", "any builder: wf claim"),
     ("open", "Working", "in the bay", "the builder who claimed it"),
     ("return", "Waiting check", "waiting QC", "a checker who is not the builder"),
     ("review", "Checked", "QC done", "Prime: wf signoff, then wf close"),
     ("closed", "Closed", "delivered", "nobody"),
+    ("withdrawn", "Withdrawn", "released", "nobody"),
 ];
 
 /// Build stage, pending Director answer (WF-BOARD.md Q2): an open pass is STALE after
@@ -170,10 +171,11 @@ fn open_questions(p: &Page, nn: u32) -> usize {
     p.elevs.iter().filter(|q| q.pass == nn && q.answer.is_none()).count()
 }
 
-/// Why a pass is stale (WF-BOARD.md section 5). Empty when it is not. Closed passes are never stale.
+/// Why a pass is stale (WF-BOARD.md section 5). Empty when it is not.
+/// Closed and withdrawn passes are never stale: the same early return, before age or drift.
 pub fn stale(p: &Page, x: &Pass, stall_hours: u64, t: u64) -> Vec<String> {
     let mut why = vec![];
-    if x.tail == "closed" {
+    if x.tail == "closed" || x.tail == "withdrawn" {
         return why;
     }
     // A missing time is never read as stale.
