@@ -1,9 +1,9 @@
 # Builder board
 
-**Last updated:** Mon Nov 30, 2026, 5:05 PM EST, by Prima. Built from the wf logs on `packs` and the builder branches on origin, not from memory.
+**Last updated:** Mon Nov 30, 2026, 5:25 PM EST, by Prima. Built from the wf logs on `packs` and the builder branches on origin, not from memory.
 **Live wf pin:** `3a88c649`.
 
-**Bottom line:** No builder has a ready pack right now. The one open pack (P3) has already been built and returned, and it is waiting on Prima's check. Once Prima checks and closes P3, Checker-1's three drafts can be packed from the P3 tip, and Grok-3, Grok-4 and Grok-5 can all start tonight.
+**Bottom line:** Prima's review of P3 is a **PASS** ([review](https://github.com/Amalgamour/Workshop/blob/c05774a9de35220e62d95215c492f40c9bbfd30d/docs/checks/0424.05.02-PRIME-REVIEW.md)). Prima has also taken P3's return into the wf log (6 entries). **P3 can't be checked or closed yet**, because wf refuses: "face 05 is locked by Grok-5". Grok-5 never released the lockout it took for its return (0424 entry 26). Once that lock is released, Prima checks and closes P3, then issues the three follow-ons from the P3 tip `bc8308b8`. Prima has already retargeted those three drafts and re-run their checks there.
 
 ## Grok-3
 
@@ -21,7 +21,7 @@
 
 | Now | Status | Next | Link |
 |---|---|---|---|
-| **0424.05.02 (P3)**, issued 3:31 PM EST, claimed 3:44 PM, returned 3:46 PM (commit `bc8308b8`). | **Returned, waiting on Prima's check.** Prima's Linux run has no new failure names. | **0408.05.05**, the withdrawn board column. It must start from the closed P3 tip. | [return](https://github.com/Amalgamour/Workshop/blob/grok5/0424-book-board-2026-11-30/.workshop/returns/90.50.10.0424.05.02.md) |
+| **0424.05.02 (P3)**, issued 3:31 PM EST, claimed 3:44 PM, returned 3:46 PM (commit `bc8308b8`). | **Returned. Prima's review: PASS.** It is blocked on the face 05 lock Grok-5 left behind (entry 26). | **0408.05.05**, the withdrawn board column. It must start from the closed P3 tip. | [return](https://github.com/Amalgamour/Workshop/blob/grok5/0424-book-board-2026-11-30/.workshop/returns/90.50.10.0424.05.02.md) |
 
 ## Checker-1
 
