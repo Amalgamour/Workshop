@@ -41,7 +41,13 @@ Use the model-specific handoff to set up the checkout. The a823 `BUILDER-PROMPT.
 
 Grok-1 gets the return-path work in 05.01. The stock binary can seal and claim this pack. The pack records `model return root: space` in its draft and says where the scoped return file belongs. Grok-1 builds and pushes the candidate. Codex checks Prima's six conditions before Grok-1 uses it to file the live 05.01 return. Leave the sealed pack bytes as issued.
 
-Grok-2 gets the game in 05.02. The accepted 05.01 return is its code start. The accepted model binary seals this pack with the actual in-space return path printed. Only Grok-2 writes `space/game/index.html` and `space/tests/paddle-rally.test.cjs`.
+### Workshop MVP gate before the game
+
+Use 05.01 to prove the Workshop on a real job. Before releasing 05.02, confirm that the model holds a paired work template, the compute sealed a hand-out from it, Grok-1 claimed and filed a real `wf return` under `space/`, and the published page shows the return, independent check, and close. Confirm that someone opening the page on GitHub can trace the template, pack, builder's why, return and verdict. Every step the compute could not do has a linked hand-step entry.
+
+If 05.01 closes without demonstrating one of those points, give the missing proof its own Workshop pass before releasing the game. The game is the first job after the Workshop MVP gate, and it demonstrates that the same workflow can build a playable artifact.
+
+Grok-2 gets the game after the gate passes. The accepted Workshop code is its start. The accepted model binary seals the game pack with the actual in-space return path printed. Only Grok-2 writes `space/game/index.html` and `space/tests/paddle-rally.test.cjs`.
 
 ## 5. How Codex checks returns
 

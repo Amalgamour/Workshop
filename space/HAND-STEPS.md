@@ -38,6 +38,7 @@ Why: a hand step shows a gap in the compute. We want to see the gaps, not just t
 | <a id="h23"></a>H23 | Mon Nov 30, 2026, 12:14 PM | 1701.05.01 | Matthew confirmed he must paste Codex's prompts into his local Grok SH sessions. Codex prepared the pasteable prompts. | The model has no connection to Matthew's builder sessions. | Matthew and Codex | [Entry 32](pages/90.50.10.1701/log.jsonl#L32) | [Grok-1](packs/GROK-1.md), [Grok-2](packs/GROK-2.md) |
 | <a id="h24"></a>H24 | Mon Nov 30, 2026, 12:14 PM | 1701.05.01 | Published the updated handoffs and runner findings by exact Git paths. | The stock publish command has no route to the throwaway lead branch. | Codex | [Entry 33](pages/90.50.10.1701/log.jsonl#L33) | [Space index](README.md) |
 | <a id="h25"></a>H25 | Mon Nov 30, 2026, 12:16 PM | 1701.05.01 | Pasted the builder prompt into his SH session and confirmed Grok-1 was running. | wf records the pack and claim. It has no connection to this SH session. | Matthew | [Entry 34](pages/90.50.10.1701/log.jsonl#L34) | [Grok-1 prompt](packs/GROK-1.md) |
+| <a id="h26"></a>H26 | Mon Nov 30, 2026, 12:18 PM | 1701.05.01 | Matthew clarified the build order. Codex wrote and published the Workshop MVP release gate. | wf seals assigned work from the supplied fields. It cannot decide when the model has earned the next job. | Matthew and Codex | [Entry 35](pages/90.50.10.1701/log.jsonl#L35) | [MVP gate](DESIGN.md#workshop-mvp-gate-before-the-game) |
 
 ## Board flag evidence
 
