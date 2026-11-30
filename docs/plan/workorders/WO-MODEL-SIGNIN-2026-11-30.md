@@ -222,6 +222,20 @@ Where Claude later needs a new ruling, it will give two or three options, a reco
 - B: Refuse every named conflict from the first build, with check and reservation as one operation.
 - Why A: he said "refuses or warns". Codex asked for a split, not a single gate. Warn first so a mistaken clock does not halt the shop, and so a clock record cannot override a wf claim.
 
+### Phase 1 design rulings (Claude's QUESTIONS.md)
+
+Matthew, t717s3210, 3:36 PM EST, Card 1; and t718u, 3:39 PM EST, shop board. Full write-up: `docs/checks/SIGNIN-PHASE1-RULINGS.md`. Claude's branch was not edited.
+
+- **Q1 (host):** not picked. He asked what we need from a hosted service, named his whc.ca account and idle websites, and asked for the options. Prima's research is in the rulings file. Recommended default: a small DigitalOcean Toronto VPS (~$7 USD/mo, ESTIMATE) that can run both the clock and, later, the shop board. His existing WHC shared plan cannot run the clock (WHC AUP: no continuous background process, 60-second cap). A WHC self-managed VPS 2G (C$18.99/mo advertised) can, if he prefers one Canadian vendor. He still picks. No signup from this pass.
+- **Q7:** A. One writer per page, as a temporary named override of `format.md` §1.2. Later goal remains one compute that runs both.
+- **Q4:** For now (testing), Prima may register slots and revoke keys. Later, he authorizes or revokes models from the shop board.
+- **Q5:** B. Builders may also see their own paths, machine names, and git emails (not other builders').
+- **Q6:** A. A lead pulls a redacted export. No GitHub write key on the host.
+- **Q8:** A. Both later wf packs; claim refusal only after tests T1–T11 pass.
+- **Shop board (t718u):** the shop management software is customer-management software, run like an auto body shop. A Kanban board of pages and work orders shows the signed-in model on each card, pulled from the sign-in service. For now Prima assigns slot names in prompts. Models punch in and out, and each pack becomes a return tied to that slot. Later he authorizes or revokes from this board (Q4). The same small VPS should serve the clock and this board.
+
+Card 2 (Q2, Q3, Q9) is still open.
+
 ---
 
 ## 8. Status
@@ -236,6 +250,9 @@ Where Claude later needs a new ruling, it will give two or three options, a reco
 | Mon Nov 30, 2026, 2:46 PM | Prima | Folded t709u into this page. Claude issue still pending Matthew's paste of §9. |
 | Mon Nov 30, 2026, about 3:28 PM | Claude | Phase 1 returned on `claude-build/signin-core-2026-11-30`, tip `f5627346`, from `35cc5d31`. Five files under `docs/spec/drafts/signin/`. |
 | Mon Nov 30, 2026, 3:31 PM | Prima | Prime review **PASS** (with notes): `docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md`. Catch 65 (git author is Mathias). QUESTIONS.md Q1–Q9 are ready for Matthew. No host, no spend. |
+| Mon Nov 30, 2026, 3:36 PM | Matthew (t717s3210) | Card 1: Q7 A; Q4 Prima may register and revoke for testing, later from the shop software; Q5 B (builders see their own); Q6 A; Q8 A. Q1 not picked: he has a whc.ca account and idle sites, and asked what we need and for the options. |
+| Mon Nov 30, 2026, 3:39 PM | Matthew (t718u) | Shop management is a Kanban shop board of pages and work orders, showing the signed-in model from the sign-in service. For now Prima assigns slot names in prompts; packs become returns tied to the slot. Later he authorizes or revokes from the board (Q4). |
+| Mon Nov 30, 2026, 3:40 PM | Prima | Recorded the rulings and Q1 hosting research (including WHC) in `docs/checks/SIGNIN-PHASE1-RULINGS.md`. Recommended default: DigitalOcean Toronto, one small VPS for the clock and later the shop board. Q1 still his pick. No host, no spend. |
 
 ---
 
