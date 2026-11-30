@@ -1,6 +1,6 @@
 # Throwaway Workshop design
 
-Lead and Prime for the model: Codex. Independent checker and closing Prime: Prima. Builders: Grok-1 and Grok-2. Authority and page address come from the approved [brief §6](https://github.com/Amalgamour/Workshop/blob/5a20af6/docs/plan/WORKSHOP-MODEL-PONG-BRIEF.md#L178-L223). Seed and reference lineage are in [HANDED-IN.md](../HANDED-IN.md).
+Lead and Prime for the model: Codex. Builders: Grok-1 and Grok-2. Matthew assigned Codex dispatch, independent checking of the builders’ work, signoff, and close on the throwaway page (t691u). Prima approved the design and first pack in [review 1](reports/PRIMA-REVIEW-1.md). Authority and page address come from the approved [brief §6](https://github.com/Amalgamour/Workshop/blob/5a20af6/docs/plan/WORKSHOP-MODEL-PONG-BRIEF.md#L178-L223). Seed and reference lineage are in [HANDED-IN.md](../HANDED-IN.md).
 
 ## 1. The smallest loop
 
@@ -17,7 +17,7 @@ Use the handed-in a823 kit as the base. Its return path is hardcoded at the Git 
 | Frame, assign, and dispatch serially | Codex | Face 01, face 06, pack hash, exact start and branch |
 | Render, claim, validate scope and return fields, run checks, append records | `wf` | Page log and printed views |
 | Give a why, build, test, and hand back | Assigned Grok builder | Scoped commit and return file |
-| Independently test, judge Done-when, sign off, and close | Prima | Check, signoff, and close entries |
+| Independently test, judge Done-when, sign off, and close | Codex | Check, signoff, and close entries plus a report in `space/reports/` |
 
 ## 3. Where it lives and how it travels
 
@@ -31,21 +31,21 @@ Use `--branch` with the exact granted branch on every `wf` call. Keep `wf publis
 
 On Matthew's PC, the assigned worker may run its `wf` handoff in Codex's isolated lead checkout during its turn. First push the code and return file to the worker's branch. Codex fetches that exact ref into the lead checkout and verifies the expected page tip before yielding the terminal. The actor runs its own `wf` command there. Codex verifies and publishes the generated files at each handoff.
 
-Prima checks on the box using a fresh checkout at the exact lead SHA and the pinned worker SHA. Hold other page writes during this turn. Prima returns the `wf`-generated page delta as a Git patch against that lead SHA. Codex applies those bytes to the named page paths, verifies the chain and generated views, and publishes the result. Log the transport in `HAND-STEPS.md`. This keeps one public page log and one pusher per branch. Keep `handed-in/` as the seed copy with its original blobs.
+Codex checks each builder return in a clean scratch checkout at its exact SHA. Codex records the check through `wf` in the isolated lead checkout and publishes the generated views with its report. Keep `handed-in/` as the seed copy with its original blobs.
 
 ## 4. How Grok receives work
 
-Codex writes a short draft and seals it in `wf`. Matthew pastes a short pointer to the released pack, exact branch, and start. Every pack asks the builder to write its own why in its return before making the first change. Each job carries a concrete Done-when and a stop condition. The two builders work in order, with one writer on the lab page at a time.
+Codex writes a short draft, seals it in `wf`, and dispatches the local Grok runner with the released pack, exact branch, and start. Every pack asks the builder to write its own why in its return before making the first change. Each job carries a concrete Done-when and a stop condition. The two builders work in order, with one writer on the lab page at a time.
 
 Use the model-specific handoff to set up the checkout. The a823 `BUILDER-PROMPT.md` setup examples still point at the shared workflow. The sealed job, scope and return template are in `PACK.md`, `PROMPT.md`, `AGENTS.md` and `RETURN-TEMPLATE.md`.
 
-Grok-1 gets the return-path work in 05.01. The stock binary can seal and claim this pack. The pack records `model return root: space` in its draft and says where the scoped return file belongs. Grok-1 builds the candidate and pushes it for Prima's bootstrap review. Prima tries the positive and negative cases in scratch. Only after Prima accepts the candidate does Grok-1 use it to file the real 05.01 return. Leave the sealed pack bytes as issued.
+Grok-1 gets the return-path work in 05.01. The stock binary can seal and claim this pack. The pack records `model return root: space` in its draft and says where the scoped return file belongs. Grok-1 builds and pushes the candidate. Codex checks Prima's six conditions before Grok-1 uses it to file the live 05.01 return. Leave the sealed pack bytes as issued.
 
 Grok-2 gets the game in 05.02. The accepted 05.01 return is its code start. The accepted model binary seals this pack with the actual in-space return path printed. Only Grok-2 writes `space/game/index.html` and `space/tests/paddle-rally.test.cjs`.
 
-## 5. How Prima checks returns
+## 5. How Codex checks returns
 
-Prima checks the packed scope and each Done-when against the real return. For each automated test, save a green run and an expected red run with one deliberate break in a scratch copy. The red run must reach the intended assertion. Record the rule that caught it. After the check, Codex gives Prime back to `prima` through `wf` for signoff and close, then Prima gives Codex Prime again before a later draft. Codex publishes the tool-generated record.
+Codex checks the packed scope and each Done-when against the real return. For each automated test, save a green run and an expected red run with one deliberate break in a scratch copy. The red run must reach the intended assertion. Record the rule that caught it. Codex files the check, signs off, and closes the pass on `90.50.10.1701` only.
 
 ## 6. What Matthew opens
 
@@ -55,7 +55,7 @@ The [space index](README.md) leads to the design and template. Open [`05.md`](pa
 
 The [hand-step register](HAND-STEPS.md) holds who, what, why the compute could not do it, and the relevant link. Known gaps are turning the recorded grant into the initial `wf` entry, authoring the work fields, handing the prompt to a model, explicit Git publication, deciding test sufficiency, and Matthew's play-test.
 
-The actor supplies the hand-step details to Codex. Codex adds the row on the lead branch and uses a face 06 note to tag it with `HAND Hnn` and the row path. Prima can tag a check or signoff it files with the same ID. Rows link back to the GitHub log entry. Tag before drafting or after packing so the draft retains its face 06 pin. The lead publishes the generated tag with its row in the same Git transaction when possible. Keep pre-page rows pending until `wf` creates the page, then add their tags and entry links.
+The actor supplies the hand-step details to Codex. Codex adds the row on the lead branch and uses a face 06 note to tag it with `HAND Hnn` and the row path. Rows link back to the GitHub log entry. Tag before drafting or after packing so the draft retains its face 06 pin. The lead publishes the generated tag with its row in the same Git transaction when possible. Keep pre-page rows pending until `wf` creates the page, then add their tags and entry links.
 
 ## 8. What gets recorded
 

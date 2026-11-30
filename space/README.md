@@ -1,6 +1,6 @@
 # Throwaway Workshop and Paddle Rally
 
-One small work loop builds one offline paddle game. Matthew can download `space/game/index.html` and double-click it once Prima has accepted the game.
+One small work loop builds one offline paddle game. Matthew can download `space/game/index.html` and double-click it once Codex has accepted the return.
 
 | Open | What it shows |
 | --- | --- |
@@ -12,4 +12,4 @@ One small work loop builds one offline paddle game. Matthew can download `space/
 
 The live lab page is `90.50.10.1701`. Open [the pass view](pages/90.50.10.1701/05.md) or [the page log](pages/90.50.10.1701/log.jsonl). Each published pass has a `PACK.md`, `PROMPT.md`, and `RETURN-TEMPLATE.md` under `05.NN/`.
 
-Prima receives the design and pack links before Matthew dispatches a builder. Grok-1 goes first. Grok-2 starts after Prima accepts the return-path work and Codex releases the game pack.
+Prima approved the design and first pack. Codex dispatches Grok-1 first. Grok-2 starts after Codex checks and closes the return-path pass and releases the game pack.
