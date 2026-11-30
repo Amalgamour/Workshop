@@ -1,0 +1,13 @@
+repo: work
+start: eae3ca96bf9363a1e4c8b550bafa3b369e570ae4 (candidate cloud/0423-0504-candidate-2026-11-29; Prima confirms it at draft)
+outcome: The old wf and page_0407 suites run under the live lockout rule. Helpers keep the real lock. Assertion text that only moved with lockout lines is retargeted under N1 default A. Race tests still want exactly one winner, now through face lockout. No test is deleted, skipped, ignored, or weakened. One race (drift during check) stays named: it needs a second holder or a src change.
+overview: Builder: Cursor-C (grok-4.5). Pack P2 candidate for 90.50.10.0423.05.04. Start is the accepted 05.03 return f1e2481a. This draft is for Prima to pack the real pass after the page_0407 grant is run and N1 is kept as A. may touch is tests only. Live lockout is unchanged.
+axioms: 1.6.7.9
+w01: Keep tests/common/mod.rs helpers on the live lock (lockout, held, add_held). Add try_unlock for cleanup when views were left unprinted on purpose (catch 16).
+w02: Retarget class (a) assertions in tests/wf.rs where lockout lines moved entry numbers. List old text, new text, and the lockout line that moved each one. Do not change meaning.
+w03: Make class (b) claim and check races pick one winner through face lockout (lock, act, release). Keep exactly one claim or check in the log. Leave check_report_includes_drift_that_happens_during_the_check named if a mid-check face 01 write still needs a second holder.
+w04: Fix tests/page_0407.rs to take the lock via add_held so the band-door list still proves open, closed, halted, and unreadable states.
+w05: Fix or name reprint_failure_after_append_says_logged_as on Linux (catch 16). Do not weaken the lockout rule.
+may touch: tests/common/mod.rs, tests/wf.rs, tests/page_0407.rs
+checks: cargo test --test wf; cargo test --test page_0407; cargo test --no-fail-fast
+stop if: a fix needs src/ or any path outside may touch; the only way to pass weakens the lockout or a test; an assertion change would change what a test means
