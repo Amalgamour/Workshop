@@ -226,7 +226,7 @@ Where Claude later needs a new ruling, it will give two or three options, a reco
 
 Matthew, t717s3210, 3:36 PM EST, Card 1; and t718u, 3:39 PM EST, shop board. Full write-up: `docs/checks/SIGNIN-PHASE1-RULINGS.md`. Claude's branch was not edited.
 
-- **Q1 (host):** not picked. He asked what we need from a hosted service, named his whc.ca account and idle websites, and asked for the options. Prima's research is in the rulings file. Recommended default: a small DigitalOcean Toronto VPS (~$7 USD/mo, ESTIMATE) that can run both the clock and, later, the shop board. His existing WHC shared plan cannot run the clock (WHC AUP: no continuous background process, 60-second cap). A WHC self-managed VPS 2G (C$18.99/mo advertised) can, if he prefers one Canadian vendor. He still picks. No signup from this pass.
+- **Q1 (host):** answered, t719u–t722u, 3:41–3:49 PM EST. He prefers a VPS because it can do more (clock, shop board later, wf tools, backups, repo mirror). He compared prices in CAD and chose to **prep for** the WHC self-managed VPS 2G (about C$18.99/mo, CAD billing, Canadian vendor). He will talk with his wife and set up hosting himself later this week. A local home server may come later. **DigitalOcean Toronto is the fallback. Nothing is bought yet.** Prep: `docs/plan/hosting/WHC-VPS-SETUP-PREP.md`. Full write-up: `docs/checks/SIGNIN-PHASE1-RULINGS.md`.
 - **Q7:** A. One writer per page, as a temporary named override of `format.md` §1.2. Later goal remains one compute that runs both.
 - **Q4:** For now (testing), Prima may register slots and revoke keys. Later, he authorizes or revokes models from the shop board.
 - **Q5:** B. Builders may also see their own paths, machine names, and git emails (not other builders').
@@ -253,6 +253,8 @@ Card 2 (Q2, Q3, Q9) is still open.
 | Mon Nov 30, 2026, 3:36 PM | Matthew (t717s3210) | Card 1: Q7 A; Q4 Prima may register and revoke for testing, later from the shop software; Q5 B (builders see their own); Q6 A; Q8 A. Q1 not picked: he has a whc.ca account and idle sites, and asked what we need and for the options. |
 | Mon Nov 30, 2026, 3:39 PM | Matthew (t718u) | Shop management is a Kanban shop board of pages and work orders, showing the signed-in model from the sign-in service. For now Prima assigns slot names in prompts; packs become returns tied to the slot. Later he authorizes or revokes from the board (Q4). |
 | Mon Nov 30, 2026, 3:40 PM | Prima | Recorded the rulings and Q1 hosting research (including WHC) in `docs/checks/SIGNIN-PHASE1-RULINGS.md`. Recommended default: DigitalOcean Toronto, one small VPS for the clock and later the shop board. Q1 still his pick. No host, no spend. |
+| Mon Nov 30, 2026, 3:41–3:49 PM | Matthew (t719u–t722u) | Prefers a VPS (clock, shop board later, wf tools, backups, repo mirror). Chose to prep for the WHC self-managed VPS 2G (about C$18.99/mo, CAD). He will talk with his wife and set up hosting himself later this week. A local home server may come later. Nothing bought. DigitalOcean Toronto kept as fallback. |
+| Mon Nov 30, 2026, 3:51 PM | Prima | Recorded the Q1 ruling. Wrote `docs/plan/hosting/WHC-VPS-SETUP-PREP.md` (checkout picks, what to hand Prima, setup checklist). No signup, no keys, no spend. |
 
 ---
 

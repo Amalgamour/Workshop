@@ -1,6 +1,6 @@
 # Sign-in Phase 1: Matthew's rulings and Q1 hosting research
 
-Written by Prima, Mon Nov 30, 2026, about 3:40 PM EST. Follows the Prime review at `docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md`. Claude's branch is not edited. No host is stood up, and no money is spent.
+Written by Prima, Mon Nov 30, 2026, about 3:40 PM EST. Updated about 3:51 PM EST for the Q1 host ruling (t719u–t722u). Follows the Prime review at `docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md`. Claude's branch is not edited. No host is stood up, and no money is spent.
 
 Claude's questions: `docs/spec/drafts/signin/QUESTIONS.md` on `claude-build/signin-core-2026-11-30` at `f5627346`.
 
@@ -10,7 +10,7 @@ Claude's questions: `docs/spec/drafts/signin/QUESTIONS.md` on `claude-build/sign
 
 | Q | Decision |
 |---|---|
-| **Q1** Host | **Not picked.** He asked what we need from a hosted service. He has an account at [whc.ca](https://whc.ca) (Web Hosting Canada) and a couple of idle websites. He wants the options. Research is in §3–§5 below. |
+| **Q1** Host | **Answered (t719u–t722u, 3:41–3:49 PM EST):** prep for [WHC self-managed VPS 2G](https://whc.ca/self-managed-virtual-private-servers/) (about C$18.99/mo, CAD billing, Canadian vendor), pending purchase by Matthew later this week after he talks with his wife. A VPS is preferred because it can do more (clock, shop board later, wf tools, backups, repo mirror). A local home server may come later. **DigitalOcean Toronto is the fallback. Nothing is bought yet.** Prep: `docs/plan/hosting/WHC-VPS-SETUP-PREP.md`. Earlier (3:36 PM) he had asked for the options; research remains in §3–§5. |
 | **Q7** One compute vs two writers | **A.** One writer per page, as a temporary named override of `format.md` §1.2. The later goal stays one compute that runs both. Not a new standing law. |
 | **Q4** Who registers and revokes | **For now (testing):** Prima may register slots and revoke keys. **Later:** he authorizes or revokes models from the shop board (see §2). |
 | **Q5** Who may see paths, machines, git emails | **B.** Builders may also see their own paths, machine names, and git emails. Not other builders'. You and Prima still see them all. |
@@ -115,10 +115,12 @@ Why C:
 
 He still picks. Nothing is signed up.
 
+**Q1 ruling (t719u–t722u, 3:41–3:49 PM EST):** He prefers a VPS because it can do more (clock, shop board later, wf tools, backups, repo mirror). After comparing prices in CAD, he chose to **prep for option B**, the WHC self-managed VPS 2G (about C$18.99/mo, CAD billing, Canadian vendor). He will talk with his wife and set up hosting himself later this week. A local home server may come later when it makes more sense. **Nothing is bought yet.** Option C, DigitalOcean Toronto, is kept as a fallback. Checkout prep: `docs/plan/hosting/WHC-VPS-SETUP-PREP.md`.
+
 ---
 
 ## 6. What is still open
 
-- Q1: he picks a host after this research (A is not a clock host; B, C, or D can be).
+- Q1 is answered as a prep-for ruling. Purchase is pending, by Matthew, later this week. Nothing is bought.
 - Card 2: Q2 (one slot name), Q3 (page band), Q9 (secret-pattern list).
-- UNKNOWN: his exact WHC plan, whether a WHC VPS can be placed in Toronto, and the WHC VPS backup add-on price.
+- UNKNOWN, to confirm at checkout: billed price and term (C$18.99 vs C$22.99); whether Ubuntu 24.04 LTS is listed; whether the OS-only 2G cart offers a Toronto region; the External Backups add-on price; whether checkout accepts a public SSH key; the SSH port on a new self-managed 2G (WHC Cloud/Dedicated help says 2243, not 22).
