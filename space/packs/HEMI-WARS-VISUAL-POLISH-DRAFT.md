@@ -1,6 +1,6 @@
 # Hemi Wars visual polish pack draft
 
-Page 90.50.10.1704. The checked start candidate is f395e82a44a24d527e39b259dbdd5247ce30bb55 from 1704.05.02. Confirm the branch tip and next pass number at sealing. Draft for Matthew's review. Matthew's latest play-test notes are below. Keep the pack unsealed for review.
+Page 90.50.10.1704. This brief supplies the scoped design for [1704.05.03](../pages/90.50.10.1704/05.03/PACK.md). Start at f395e82a44a24d527e39b259dbdd5247ce30bb55, the checked 1704.05.02 return.
 
 Goal: Keep the ring clear and make the round clock, glove paddles and ball easier to read at game speed. Keep the checked match timing and scoring boundaries and add the revised speed rules below. Deliver the existing single-file offline release.
 
@@ -31,7 +31,7 @@ Show the current ball speed and saves this round in Dev Mode. Label the sliders 
 
 For a base speed of 6 and a selected 3%, a paddle save adds 0.18 and a scoring wall adds 0.36 to the current speed. Five consecutive back-wall punches from 6 give 7.80. The launch multiplier for each round sets its starting speed. The increments use the original base speed in every round.
 
-## Proposed cards
+## Implementation cards
 
 1. Move the Classic clock into the centered ring header shown in Matthew's markup. Use a small round label and a bold, high-contrast number with tabular digits, for example Round 1 and 60.0 s. Count down the current round from 60.0 s to 0.0 s. Reset to 60.0 s for each new round and hold it during the pre-round count and pauses. Keep the header the same size through play and the final decision. Remove the duplicate clock inside the court and the other match-total clock. Keep an accessible equivalent without live-announcing tenths.
 2. Keep the court clear until the final decision. Hide the referee body, arms, reach line, glove marker, and any empty end-score boxes during the opening, Ready, countdown, play, pause and between-round breaks. Clear them again on Rematch. Only the final decision may show referee art. The approved spirit referee and connected victory pose belong to their checked integration. The block figure is temporary and must never obstruct play.
@@ -39,9 +39,9 @@ For a base speed of 6 and a selected 3%, a paddle save adds 0.18 and a scoring w
 4. Replace the solid paddle bars with compact red and blue glove paddles. Give them a readable cuff, light edge and inner highlight. Match the visible contact face to the existing collision bounds. Keep the current dimensions and collision bounds. Use the movement curve in the next card. Give the ball a warm, high-contrast fill and thin edge. Use a subtle glove tint on a save and a separate receiving-corner tint on a punch. Use a static tint in reduced-motion play. Keep the totals hidden and leave sound triggers to their own integration.
 5. Give each Classic paddle its own held-direction timer. For the first 100 ms of a continuous directional hold, use the current 100% movement speed. From 100 through 300 ms, ramp linearly to 200%. Hold at 200% thereafter. At 200 ms the instantaneous speed is 150%. Use elapsed active input time and integrate over the interval, so movement does not depend on frame rate or key repeat. Releasing, reversing, or pressing both directions clears the boost. Clear movement on game focus loss, pause, match reset, and when a slider takes keyboard focus. Use physical D/F and J/K and the existing aliases. Track direction per paddle so aliases do not stack speed or restart an uninterrupted same-direction hold. Clamp to existing court bounds. Keep alternate-mode tuning as checked for this pass.
 6. Implement the Classic round launch speeds, both Dev Mode sliders, the speed readout and the scoring-wall gain described above. Retain the checked horn boundary, hidden totals and fixed stage.
-7. Options to review before sealing. A visible Pause/Resume action can reuse the checked pause behavior. A separate Rotated art pass can draw top and bottom corner colors directly within the viewport.
+Pause/Resume UI, Rotated artwork, the new boxer poses, spirit art and sound integration are later work. The current decision sequence stays. Use the current result-only referee art until the checked spirit integration.
 
-## Proposed Done-when
+## Done-when
 
 - Offline Edge at 480 x 720 and 900 x 720 shows both gloves, the ball, the top clock and the primary controls. Check normal and reduced motion. Inspect both paddle edges and compare the rendered contact face with the checked collision bounds.
 - Check the top header in all three rounds. It shows 60.0 s before live play, drops in tenths while playing, holds when paused, and never shows negative time. At 480 x 720 and 900 x 720 the clock, controls and stage do not shift. No second clock appears inside the court.
