@@ -1,6 +1,6 @@
 # Hemi Wars Classic sound cues
 
-[Workshop page 90.50.10.1705](../../pages/90.50.10.1705/05.md), title hemi-wars-sound. Matthew initialized the page. Pass 05.01 is on hold until the animation repair passes. See [the sound hold](../../pages/90.50.10.1705/06.md). Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
+[Workshop page 90.50.10.1705](../../pages/90.50.10.1705/05.md), title hemi-wars-sound. Matthew initialized the page. The animation repair passed. Use [sound pass 05.02](../../pages/90.50.10.1705/05.02/PACK.md). Older seal 05.01 remains in the log and is retired from dispatch. Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
 
 ## Cue sheet
 
