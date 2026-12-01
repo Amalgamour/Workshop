@@ -1,17 +1,17 @@
 # Hemi Wars Classic polish intake
 
-Proposed Workshop page 90.50.10.1704, title hemi-wars-polish. Awaiting person or Prima proxy initialization. Codex leads the throwaway polish track. The first design items are timed boxing and a spirit referee. Implementation assignment awaits the live page.
+[Workshop page 90.50.10.1704](../pages/90.50.10.1704/05.md), title hemi-wars-polish. Matthew initialized the page. Codex leads the throwaway polish track. Grok-2 takes the first mechanics pack.
 
 Start from checked game commit d62a4ecd49e946ee91f98b135306c1f886a940d5. The baseline is the offline single-file Hemi Wars Classic game. The release check records the tests and Windows Edge evidence for that starting point. [Game baseline](https://github.com/Amalgamour/Workshop/blob/d62a4ecd49e946ee91f98b135306c1f886a940d5/space/game/index.html) · [Release check](../reports/1701-05.12-CHECK.md)
 
 Page 1701 holds the original build and its seated 05 reconstruction work. Track play-test feedback and future polish here. The gaming website is the intended release destination after Matthew reviews the polished build. The release site and publication are pending.
 
-## Proposed file grant
+## File grant
 
 - space/game/index.html
 - space/tests/paddle-rally.test.cjs
 
-Use the design and checks below for the first scoped pack once the page is initialized. Use the existing throwaway builder branches and check the live claims before dispatching any worker. Expand the proposed grant through Matthew or Prima if an accepted change needs additional files.
+Use the design below with the first pass boundary. Use the existing throwaway builder branches and check the live claims before dispatching any worker. Expand the proposed grant through Matthew or Prima if an accepted change needs additional files.
 
 ## Play-test queue
 
@@ -64,3 +64,13 @@ Revision prompt
 - Recheck the stable stage in offline Edge at 480 x 720 and 900 x 720. Keep the final result and primary controls visible within the same stage.
 
 Match audio is designed and previewed on the separate [Classic sound page brief](../reports/classic-sound/CUES.md). Pin its checked return before integrating replacement cues.
+
+## First pass boundary
+
+1704.05.01 starts from Grok-2 branch commit 95ad5b4bd08fca096f140b75e94e98fcd8cca9d2. Its game and test files match the accepted 1701 release. The later docs in that commit belong to the independent rebuild and stay outside this pass. Change only the game HTML and its tests, plus the standard wf return.
+
+Implement the live ball, round clock, hidden scoring, final decision and Dev Mode as specified above. Use 60 seconds of live play per round, three rounds, a 3% base-speed increment per paddle save in normal play, base-speed resets only at round boundaries, and a draw for tied final totals. Show total match time left and the current round while playing. Stop the clock for the countdown and breaks. Serve once at the start. Use the existing countdown for automatic transitions into rounds two and three. A scoring wall gives one punch and reflects the ball without resetting it or altering its speed. A normal wall is quiet and scores nothing. At an exact horn tie, the horn wins.
+
+Use the existing local art and cues for this mechanics pass. Preserve the final announcement order. Reveal the hits-landed totals after the final horn, then run the existing result presentation. Skip the lift on a draw. The new spirit, boxer poses and audio have their own inputs and will be integrated after checks. Keep the checked alternate modes, physical controls, fixed stage, offline file, mute and reduced-motion behavior. Dev Mode uses the selected additive rate starting on the next paddle save, with no retroactive speed change and no normal record writes. Release mode always uses the standard rate even with stale dev state.
+
+Return green Node tests and deliberate red controls for a miss resetting play, a premature score leak, and a dev setting affecting release play or records. Use an isolated test copy for negative controls. In Edge from disk, verify the 480 x 720 and 900 x 720 layouts, a final decision for both corners, a draw, rematch, and dev-on and release-off behavior. Fast-forward the clock with deterministic fixtures for repeated end-to-end checks and document the timing evidence.
