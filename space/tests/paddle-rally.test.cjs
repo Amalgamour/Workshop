@@ -65,6 +65,20 @@ function launch(game) {
   if (game.state.phase === "countdown") game.tick(3000);
 }
 
+function runOut(game) {
+  for (let round = 0; round < 3; round += 1) {
+    if (game.state.phase === "ready") game.requestServe();
+    if (game.state.phase === "countdown") game.tick(3000);
+    game.state.ball.vx = 0;
+    game.state.ball.vy = 0;
+    game.tick(60000);
+  }
+}
+
+function flushRing(game) {
+  for (let i = 0; i < 400; i += 1) game.tick(16);
+}
+
 function finishSession(game, dt) {
   if (typeof dt !== "number" || !(dt > 0)) dt = 16;
   if (game.state.phase === "summary") {
@@ -98,7 +112,11 @@ test("the html file is offline", () => {
   assert.equal(html.includes("K down"), true, "K is the right down place");
   assert.equal(html.includes("Rotated"), true, "Rotated is a challenge");
   assert.equal(html.includes("Seven rallies"), true, "seven rallies are visible");
-  assert.equal(html.includes("First to 7"), true, "classic is first to 7 punches");
+  assert.equal(html.includes("Three rounds of 60 seconds"), true, "classic is three timed rounds");
+  const markup = html.slice(0, html.indexOf('<script id="paddle-rally">'));
+  assert.equal(markup.includes("dev-mode"), false, "release markup has no dev switch");
+  assert.equal(markup.includes("dev-gain"), false, "release markup has no dev slider");
+  assert.equal(html.includes("Speed gain per paddle save"), true, "the test build can label the dev slider");
   assert.equal(html.includes("Timed Rally"), true, "timed rally stays on the page");
   assert.equal(html.includes("id=\"rematch\""), true, "rematch is a visible control");
   assert.equal(html.includes("Hand comparison in Paddle Rally"), true, "the comparison name is visible");
@@ -428,6 +446,7 @@ test("history stays after the page is opened again", () => {
   const storage = memoryStorage();
   const create = loadGame().create;
   const first = create(storage);
+  first.setRules("timed");
   finishSession(first);
   assert.equal(first.state.history.length, 1);
   const second = create(storage);
@@ -1476,246 +1495,324 @@ test("a scored miss starts the next countdown", () => {
   assert.equal(serves, 1, "the session used one deliberate start");
 });
 
-test("a confirmed miss scores one punch for the other side", () => {
+test("a scoring wall keeps play moving", () => {
   const game = loadGame(undefined, "raw").game;
   game.requestServe();
   if (game.state.phase === "countdown") game.tick(3000);
+  const speed = Math.hypot(game.state.ball.vx, game.state.ball.vy);
   placeMiss(game);
   game.tick(16);
-  assert.equal(game.state.left.punches, 1, "a right miss gives red one punch");
+  assert.equal(game.state.phase, "play", "a miss keeps play moving");
+  assert.equal(game.state.left.punches, 1, "a right wall gives red one punch");
   assert.equal(game.state.right.punches, 0, "the missed side does not score");
-  assert.equal(game.state.phase, "countdown", "a non-final miss starts the next countdown");
+  assert.equal(game.state.countdownMs, 0, "a punch does not start a countdown");
+  assert.ok(game.state.ball.x < game.state.court.w, "the ball comes back inside");
+  assert.ok(game.state.ball.vx < 0, "the ball reflects off the right wall");
+  near(Math.hypot(game.state.ball.vx, game.state.ball.vy), 12, "the wall keeps the current speed");
+  assert.notEqual(game.state.ball.x, game.state.court.w / 2, "the ball is not reset to center");
+  const punches = game.state.left.punches;
+  game.tick(16);
+  assert.equal(game.state.left.punches, punches, "the same crossing does not score twice");
+  assert.equal(game.state.phase, "play", "play continues after the punch");
   assert.match(game.state.cue, /Red landed a punch\./, "the cue names the boxer who scored");
-  assert.match(game.state.cue, /\d+\.\d s/, "the cue shows the rally time to one decimal");
-  assert.equal(game.state.lastRallyMs > 0, true, "the stored rally time stays exact");
-  assert.match(game.rallyLabel(), /Last rally \d+\.\d s/);
-  assert.match(game.scoreLine(), /Red 1\. Blue 0\./);
-  const shown = game.state.cue;
-  const exact = game.state.lastRallyMs;
-  assert.equal(shown.includes(String(exact)), false, "the display does not print the raw millisecond count");
-  if (game.state.phase === "countdown") game.tick(3000);
-  const red = game.state.left.punches;
-  const blue = game.state.right.punches;
-  game.state.phase = "play";
-  game.state.ball.vx = 12;
-  game.state.ball.vy = 0;
-  game.state.ball.y = game.state.right.y + 20;
-  game.state.ball.x = game.state.right.x - game.state.ball.r - 0.2;
-  game.tick(16);
-  assert.equal(game.state.phase, "play", "a save keeps the rally alive");
-  assert.equal(game.state.left.punches, red, "a save scores nothing for red");
-  assert.equal(game.state.right.punches, blue, "a save scores nothing for blue");
+  assert.doesNotMatch(game.scoreLine(), /Red \d/, "the score line hides the total");
+  assert.doesNotMatch(game.rallyLabel(), /Red \d/, "the rally line hides the total");
+  assert.doesNotMatch(game.state.message, /Red \d|Blue \d/, "the status hides the total");
+  assert.equal(game.state.ringWinner, "", "the banner stays empty");
+  assert.equal(game.state.ringRed, 0, "the red box hides the total");
+  assert.equal(game.state.ringBlue, 0, "the blue box hides the total");
+  assert.equal(game.state.punchEvents, 1, "one wall plays one punch");
+  assert.equal(game.state.lastSound, "punch", "the sound is the punch");
+  assert.equal(game.state.ringRedPose, "jab", "the scorer jabs");
+  assert.equal(game.state.ringBluePose, "react", "the other boxer reacts");
+
   placeLeftMiss(game);
   game.tick(16);
-  assert.equal(game.state.right.punches, 1, "a left miss gives blue one punch");
+  assert.equal(game.state.right.punches, 1, "a left wall gives blue one punch");
   assert.equal(game.state.left.punches, 1, "red keeps the earlier punch");
+  assert.equal(game.state.phase, "play", "the second punch stays in play");
+  assert.ok(game.state.ball.vx > 0, "the ball reflects off the left wall");
+  near(Math.hypot(game.state.ball.vx, game.state.ball.vy), 12, "the second wall keeps the speed");
   assert.match(game.state.cue, /Blue landed a punch/);
-  assert.equal(game.state.phase, "countdown", "the missed side's countdown starts");
-  const held = game.state.countdownMs;
-  game.press(" ", true);
-  game.press(" ", false);
-  assert.equal(game.state.countdownMs, held, "no key skips the countdown");
-  assert.match(game.controlLine(), /D down/);
-  assert.match(game.controlLine(), /F up/);
-  assert.match(game.controlLine(), /J up/);
-  assert.match(game.controlLine(), /K down/);
+  assert.equal(game.state.ringRed, 0, "the totals stay hidden after blue scores");
+  assert.equal(game.state.ringBlue, 0, "the blue total stays hidden");
+
+  const quiet = loadGame(undefined, "raw").game;
+  quiet.requestServe();
+  quiet.tick(3000);
+  quiet.state.ball.x = quiet.state.court.w / 2;
+  quiet.state.ball.y = quiet.state.ball.r;
+  quiet.state.ball.vx = 0;
+  quiet.state.ball.vy = -6;
+  quiet.tick(16);
+  assert.equal(quiet.state.left.punches, 0, "a normal wall scores nothing");
+  assert.equal(quiet.state.right.punches, 0, "a normal wall scores nothing for blue");
+  assert.ok(quiet.state.ball.vy > 0, "a normal wall reflects");
+  assert.equal(quiet.state.phase, "play", "a normal wall stays in play");
+  assert.equal(quiet.state.punchEvents, 0, "a normal wall is quiet");
+
+  const save = loadGame(undefined, "raw").game;
+  save.requestServe();
+  save.tick(3000);
+  const before = save.state.left.punches + save.state.right.punches;
+  const earned = Math.hypot(save.state.ball.vx, save.state.ball.vy);
+  save.state.ball.vy = 0;
+  save.state.ball.vx = earned;
+  save.state.ball.y = save.state.right.y + save.state.paddleH / 2;
+  save.state.ball.x = save.state.right.x - save.state.ball.r - 1;
+  save.tick(16);
+  assert.equal(save.state.phase, "play", "a save keeps the rally alive");
+  assert.equal(save.state.left.punches, before, "a save scores nothing");
+  assert.equal(save.state.right.punches, before, "a save scores nothing for blue");
+  near(Math.hypot(save.state.ball.vx, save.state.ball.vy), earned * 1.03, "a save uses the 3 percent gain");
+  assert.equal(speed > 0, true, "the opened rally had speed");
 });
 
-test("first to seven ends on either side and rematch resets", () => {
+test("the round clock stops for the countdown and the horn wins a tie", () => {
   const game = loadGame(undefined, "raw").game;
-  for (let i = 0; i < 7; i += 1) {
-    if (game.state.phase === "ready") game.requestServe();
-    if (game.state.phase === "countdown") game.tick(3000);
-    placeMiss(game);
-    game.tick(16);
-  }
-  assert.equal(game.state.phase, "won", "seven punches end the match");
-  assert.equal(game.state.left.punches, 7, "red reached seven");
-  assert.equal(game.state.right.punches, 0, "blue stayed at zero");
-  flushRing(game);
-  assert.match(game.state.message, /Red wins/);
-  assert.equal(game.state.ball.vx, 0, "the last point does not launch another rally");
   game.requestServe();
-  game.press(" ", true);
-  game.press(" ", false);
-  assert.equal(game.state.phase, "won", "the last point waits for a deliberate rematch");
-  assert.equal(game.state.left.punches, 7, "serve does not clear the winning total");
-  game.rematch();
-  assert.equal(game.state.phase, "ready", "rematch returns to a ready match");
-  assert.equal(game.state.left.punches, 0, "rematch clears red");
-  assert.equal(game.state.right.punches, 0, "rematch clears blue");
-  assert.equal(game.state.ball.vx, 0, "rematch does not launch the ball");
-  for (let i = 0; i < 6; i += 1) {
-    game.requestServe();
-    game.tick(3000);
-    placeMiss(game);
-    game.tick(16);
-    game.tick(3000);
-    placeLeftMiss(game);
-    game.tick(16);
-  }
-  assert.equal(game.state.left.punches, 6, "red can reach six");
-  assert.equal(game.state.right.punches, 6, "blue can reach six");
-  assert.equal(game.state.phase, "countdown", "a tied match continues");
   game.tick(3000);
-  placeLeftMiss(game);
-  game.tick(16);
-  assert.equal(game.state.phase, "won", "blue wins from a 6 to 6 match");
-  assert.equal(game.state.left.punches, 6);
-  assert.equal(game.state.right.punches, 7);
-  flushRing(game);
-  assert.match(game.state.message, /Blue wins\. Red 6\. Blue 7\./);
-  game.rematch();
-  for (let i = 0; i < 6; i += 1) {
-    game.requestServe();
-    game.tick(3000);
-    placeLeftMiss(game);
-    game.tick(16);
-    game.tick(3000);
-    placeMiss(game);
-    game.tick(16);
-  }
-  game.tick(3000);
-  placeMiss(game);
-  game.tick(16);
-  assert.equal(game.state.phase, "won", "red wins from a 6 to 6 match");
-  assert.equal(game.state.left.punches, 7);
-  assert.equal(game.state.right.punches, 6);
-  flushRing(game);
-  assert.match(game.state.message, /Red wins\. Red 7\. Blue 6\./);
-  assert.equal(game.state.history[game.state.history.length - 1].rules, "boxing", "a boxing result is marked boxing");
-  assert.equal(game.state.history[game.state.history.length - 1].preset, "boxing");
+  assert.match(game.roundLine(), /Round 1\. 180\.0 s left\./, "the match opens with three minutes");
+  assert.match(game.rallyLabel(), /Round 1\. 180\.0 s left\./, "the rally shows the same clock");
+  game.state.ball.vx = 0;
+  game.state.ball.vy = 0;
+  game.tick(1000);
+  assert.equal(game.state.matchMs, 1000, "play time is stored in milliseconds");
+  assert.equal(game.state.round, 1, "the first round stays up");
+  game.pause();
+  game.tick(5000);
+  assert.equal(game.state.matchMs, 1000, "pause stops the match clock");
+  game.resume();
+  game.tick(1000);
+  assert.equal(game.state.matchMs, 2000, "resume continues the match clock");
+  game.state.roundMs = 59000;
+  game.state.matchMs = 59000;
+  game.state.ball.vx = 0;
+  game.state.ball.vy = 0;
+  game.tick(1000);
+  assert.equal(game.state.phase, "countdown", "the horn opens the next round");
+  assert.equal(game.state.round, 2, "the second round is next");
+  assert.equal(game.state.matchMs, 60000, "the first round stores sixty seconds");
+  assert.match(game.roundLine(), /Round 2\. 120\.0 s left\./, "the countdown shows the time left");
+  const held = game.state.matchMs;
+  game.tick(2000);
+  assert.equal(game.state.matchMs, held, "the countdown does not spend match time");
+  assert.equal(game.state.phase, "countdown", "the countdown is still running");
+  game.tick(1000);
+  assert.equal(game.state.phase, "play", "the next round starts by itself");
+  assert.equal(game.state.matchMs, held, "launch waits to spend match time");
+  assert.equal(game.state.baseSpeed, 6, "the new round resets base speed");
+  assert.equal(game.state.rallyHits, 0, "the new round clears the rally count");
+  assert.equal(game.state.fight, "FIGHT!", "the first bell still owns FIGHT");
+
+  const tied = loadGame(undefined, "raw").game;
+  tied.requestServe();
+  tied.tick(3000);
+  tied.state.roundMs = 60000 - 16;
+  tied.state.matchMs = 60000 - 16;
+  tied.state.ball.y = 20;
+  tied.state.ball.x = tied.state.court.w - tied.state.ball.r - 6;
+  tied.state.ball.vx = 6;
+  tied.state.ball.vy = 0;
+  tied.tick(16);
+  assert.equal(tied.state.left.punches, 0, "a hit on the horn does not score");
+  assert.equal(tied.state.right.punches, 0, "the horn awards nothing");
+  assert.equal(tied.state.phase, "countdown", "the horn ends the round");
+  assert.equal(tied.state.round, 2, "the tie advances the round");
+
+  const early = loadGame(undefined, "raw").game;
+  early.requestServe();
+  early.tick(3000);
+  early.state.roundMs = 60000 - 17;
+  early.state.matchMs = 60000 - 17;
+  early.state.ball.y = 20;
+  early.state.ball.x = early.state.court.w - early.state.ball.r - 6;
+  early.state.ball.vx = 6;
+  early.state.ball.vy = 0;
+  early.tick(16);
+  assert.equal(early.state.left.punches, 1, "a hit before the horn scores");
+  assert.equal(early.state.phase, "play", "time still remains in the round");
 });
 
-test("scored classic drops the test mode", () => {
+test("three rounds name both winners, a draw, and a rematch", () => {
+  const red = loadGame(memoryStorage(), "raw").game;
+  red.requestServe();
+  red.tick(3000);
+  placeMiss(red);
+  red.tick(16);
+  assert.equal(red.state.left.punches, 1, "red has the only punch");
+  runOut(red);
+  assert.equal(red.state.phase, "won", "the final horn ends the match");
+  assert.equal(red.state.matchMs, 180000, "three rounds store three minutes");
+  assert.equal(red.state.ball.vx, 0, "the final horn freezes the ball");
+  assert.equal(namedWinner(red.state.message), false, "the winner waits for the glove");
+  assert.doesNotMatch(red.scoreLine(), /Red \d/, "the totals wait for the tally");
+  assert.equal(red.state.ringWinner, "", "the banner waits");
+  flushRing(red);
+  assert.match(red.state.message, /Red wins\. Red 1\. Blue 0\./, "red wins the match");
+  assert.match(red.rallyLabel(), /Red wins\. Red 1\. Blue 0\./, "the rally uses the same result");
+  assert.match(red.scoreLine(), /Red 1\. Blue 0\./, "the totals appear after the horn");
+  assert.equal(red.state.ringWinner, "Red wins", "the banner names red");
+  assert.equal(red.state.ringReferee, "lift-red", "the referee lifts red");
+  assert.equal(red.state.ringLift, "raised", "the winning glove is up");
+  assert.equal(red.state.ringRed, 1, "the overhead shows the red total");
+  assert.equal(red.state.ringBlue, 0, "the overhead shows the blue total");
+  const redNames = red.ringTrace().map((item) => item.name);
+  const redPunch = redNames.lastIndexOf("punch");
+  const redBell = redNames.lastIndexOf("bell");
+  const redTally = redNames.lastIndexOf("tally-done");
+  const redGlove = redNames.lastIndexOf("glove");
+  const redText = redNames.lastIndexOf("winner-text");
+  assert.ok(redPunch < redBell && redBell < redTally && redTally < redGlove && redGlove < redText, "the punch, bell, tally and lift finish first");
+  assert.equal(red.ringTrace()[redGlove].winnerText, "", "winner text waits until the glove is up");
+  assert.equal(red.state.history.length, 1, "a release match is stored");
+  assert.equal(red.state.history[0].rules, "boxing", "a boxing result is marked boxing");
+  assert.equal(red.state.history[0].preset, "boxing");
+  assert.equal(red.state.history[0].red, 1, "the record keeps the red total");
+  assert.equal(red.state.history[0].blue, 0, "the record keeps the blue total");
+  red.requestServe();
+  assert.equal(red.state.phase, "won", "the finished match waits for rematch");
+  red.rematch();
+  assert.equal(red.state.phase, "ready", "rematch returns to a ready match");
+  assert.equal(red.state.round, 1, "rematch starts at round one");
+  assert.equal(red.state.matchMs, 0, "rematch clears the match clock");
+  assert.equal(red.state.roundMs, 0, "rematch clears the round clock");
+  assert.equal(red.state.left.punches, 0, "rematch clears red");
+  assert.equal(red.state.right.punches, 0, "rematch clears blue");
+  assert.equal(red.state.ringWinner, "", "rematch clears the banner");
+  assert.equal(red.state.ringReferee, "idle", "rematch lowers the glove");
+  assert.equal(red.state.ringRed, 0, "rematch clears the red overhead");
+  assert.equal(red.state.ringBlue, 0, "rematch clears the blue overhead");
+  assert.equal(namedWinner(red.state.message), false, "rematch clears the winner words");
+  assert.equal(red.state.ball.vx, 0, "rematch does not launch the ball");
+
+  const blue = loadGame(undefined, "raw").game;
+  blue.requestServe();
+  blue.tick(3000);
+  placeLeftMiss(blue);
+  blue.tick(16);
+  runOut(blue);
+  flushRing(blue);
+  assert.match(blue.state.message, /Blue wins\. Red 0\. Blue 1\./, "blue wins the match");
+  assert.equal(blue.state.ringWinner, "Blue wins", "the banner names blue");
+  assert.equal(blue.state.ringReferee, "lift-blue", "the referee lifts blue");
+  assert.equal(blue.state.ringBlue, 1, "the overhead shows the blue total");
+  assert.equal(blue.state.ringRed, 0, "the overhead shows the red total");
+
+  const draw = loadGame(undefined, "raw").game;
+  draw.requestServe();
+  draw.tick(3000);
+  placeMiss(draw);
+  draw.tick(16);
+  placeLeftMiss(draw);
+  draw.tick(16);
+  runOut(draw);
+  flushRing(draw);
+  assert.match(draw.state.message, /Draw\. Red 1\. Blue 1\./, "equal totals are a draw");
+  assert.equal(draw.state.ringWinner, "Draw", "the banner says draw");
+  assert.equal(draw.state.ringReferee, "idle", "a draw does not lift a glove");
+  assert.equal(draw.state.ringLift, "down", "both gloves stay down");
+  assert.equal(draw.ringTrace().some((item) => item.name === "glove"), false, "a draw skips the lift");
+  assert.equal(draw.state.ringRed, 1, "a draw still shows the red total");
+  assert.equal(draw.state.ringBlue, 1, "a draw still shows the blue total");
+});
+
+test("dev mode changes the next save and stays out of the records", () => {
   const game = loadGame(memoryStorage(), "raw").game;
-  game.setMode("tuning");
-  game.setTune(10);
-  game.setChallenge("rotated");
-  game.setRules("boxing");
-  assert.equal(game.state.mode, "scored", "classic leaves tuning");
-  assert.equal(game.state.rules, "boxing", "classic uses boxing rules");
-  assert.equal(game.state.challenge, "classic", "classic restores the classic orientation");
-  assert.equal(game.state.tunePct, 10, "the slider value can stay stored");
-  assert.equal(game.state.markerOn, false, "tuning does not show a practice marker");
+  assert.equal(game.state.releaseSwitch, false, "the release switch starts off");
+  game.setDev(true);
+  game.setDevGain(10);
+  assert.equal(game.state.devOn, false, "release ignores the dev switch");
+  assert.equal(game.state.devPct, 3, "release ignores a dev gain");
+  game.state.devOn = true;
+  game.state.devPct = 10;
+  game.state.pendingRate = 0.1;
+  game.state.rallyRate = 0.1;
   game.requestServe();
-  if (game.state.phase === "countdown") game.tick(3000);
-  assert.equal(game.state.phase, "play", "serve launches the classic match");
-  assert.equal(game.state.baseSpeed, 6, "classic uses the scored base speed");
-  assert.equal(game.state.rallyRate, 0.03, "classic uses the 3 percent ramp");
-  assert.match(game.controlLine(), /D down/, "classic uses the classic hand places");
-  const base = game.state.baseSpeed;
+  game.tick(3000);
+  assert.equal(game.state.rallyRate, 0.03, "launch in release uses 3 percent");
+  const earned = Math.hypot(game.state.ball.vx, game.state.ball.vy);
   game.state.ball.vy = 0;
-  game.state.ball.vx = base;
+  game.state.ball.vx = earned;
   game.state.ball.y = game.state.right.y + game.state.paddleH / 2;
   game.state.ball.x = game.state.right.x - game.state.ball.r - 1;
   game.tick(16);
-  near(Math.hypot(game.state.ball.vx, game.state.ball.vy), base * 1.03, "the live rally uses 3 percent");
+  near(Math.hypot(game.state.ball.vx, game.state.ball.vy), earned * 1.03, "a release save uses 3 percent");
+  const bestsBefore = game.state.bests.length;
+  runOut(game);
+  assert.equal(game.state.history.length, 1, "release still stores the match");
+  assert.equal(game.state.bests.length, bestsBefore, "the match does not invent a best");
 
-  const practice = loadGame(memoryStorage(), "raw").game;
-  practice.setMode("practice");
-  practice.setMarker(true);
-  practice.setChallenge("reverse");
-  practice.setRules("boxing");
-  assert.equal(practice.state.mode, "scored", "classic leaves practice");
-  assert.equal(practice.state.challenge, "classic", "classic leaves the practice orientation");
-  assert.equal(practice.state.markerOn, false, "the practice marker leaves with the mode");
-  practice.requestServe();
-  if (practice.state.phase === "countdown") practice.tick(3000);
-  assert.equal(practice.state.baseSpeed, 6, "classic replaces the practice base speed");
-  assert.equal(practice.state.rallyRate, 0.03, "classic replaces the practice ramp");
-  assert.equal(practice.state.markerOn, false, "the marker stays off after serve");
-  for (let i = 0; i < 7; i += 1) {
-    if (practice.state.phase === "ready") practice.requestServe();
-    if (practice.state.phase === "countdown") practice.tick(3000);
-    placeMiss(practice);
-    practice.tick(16);
-  }
-  assert.equal(practice.state.phase, "won", "the restored classic match can reach seven");
-  assert.equal(practice.state.history.length, 1, "scored classic stores one boxing record");
-  assert.equal(practice.state.history[0].rules, "boxing");
-  assert.equal(practice.state.history[0].preset, "boxing");
-  assert.equal(practice.state.mode, "scored", "the stored match was scored");
-  practice.rematch();
-  assert.equal(practice.state.mode, "scored", "rematch keeps scored mode");
-  assert.equal(practice.state.rules, "boxing", "rematch keeps boxing rules");
-  assert.equal(practice.state.challenge, "classic", "rematch keeps the classic orientation");
-  assert.equal(practice.state.left.punches, 0, "rematch clears the punches");
-  assert.equal(practice.state.right.punches, 0, "rematch clears both sides");
-  practice.requestServe();
-  practice.tick(3000);
-  assert.equal(practice.state.baseSpeed, 6, "rematch keeps the scored base speed");
-  assert.equal(practice.state.rallyRate, 0.03, "rematch keeps the 3 percent ramp");
+  const stale = memoryStorage();
+  stale.setItem("paddle-rally-dev-v1", JSON.stringify({ on: true, pct: 10 }));
+  const release = loadGame(stale, "raw").game;
+  release.requestServe();
+  release.tick(3000);
+  assert.equal(release.state.devOn, false, "release ignores a stored dev preference");
+  assert.equal(release.state.rallyRate, 0.03, "a stored dev gain does not change release");
+  const releaseSpeed = Math.hypot(release.state.ball.vx, release.state.ball.vy);
+  release.state.ball.vy = 0;
+  release.state.ball.vx = releaseSpeed;
+  release.state.ball.y = release.state.right.y + release.state.paddleH / 2;
+  release.state.ball.x = release.state.right.x - release.state.ball.r - 1;
+  release.tick(16);
+  near(Math.hypot(release.state.ball.vx, release.state.ball.vy), releaseSpeed * 1.03, "the stored preference stays at 3 percent");
 
-  const timed = loadGame(memoryStorage(), "raw").game;
-  timed.setMode("practice");
-  timed.setMarker(true);
-  timed.setTune(10);
-  timed.setMode("tuning");
-  timed.setChallenge("rotated");
-  timed.setRules("timed");
-  assert.equal(timed.state.mode, "scored", "timed rally leaves tuning");
-  assert.equal(timed.state.rules, "timed", "timed rally uses timed rules");
-  assert.equal(timed.state.challenge, "classic", "timed rally restores the original challenge");
-  assert.equal(timed.state.markerOn, false, "timed rally clears the practice marker");
-  timed.requestServe();
-  timed.tick(3000);
-  assert.equal(timed.state.baseSpeed, 6, "timed rally uses the scored base speed");
-  assert.equal(timed.state.rallyRate, 0.03, "timed rally uses the 3 percent ramp");
-  const resting = loadGame(memoryStorage(), "raw").game;
-  resting.setRules("timed");
-  resting.setChallenge("reverse");
-  assert.equal(resting.state.challenge, "reverse", "reverse stays separately usable");
-  assert.equal(resting.state.mode, "scored", "reverse stays scored");
-  resting.setChallenge("rotated");
-  assert.equal(resting.state.challenge, "rotated", "rotated stays separately usable");
-  resting.setMode("practice");
-  assert.equal(resting.state.mode, "practice", "practice stays separately usable");
-  resting.setMode("tuning");
-  resting.setTune(8);
-  resting.requestServe();
-  resting.tick(3000);
-  assert.equal(resting.state.mode, "tuning", "tuning stays separately usable");
-  assert.equal(resting.state.rallyRate, 0.08, "tuning still uses its own ramp");
-
-  const tuneOnly = loadGame(memoryStorage(), "raw").game;
-  tuneOnly.setMode("tuning");
-  tuneOnly.setTune(10);
-  finishSession(tuneOnly);
-  assert.equal(tuneOnly.state.history.length, 0, "tuning does not create a scored record");
-  const practiceOnly = loadGame(memoryStorage(), "raw").game;
-  practiceOnly.setMode("practice");
-  practiceOnly.setMarker(true);
-  finishSession(practiceOnly);
-  assert.equal(practiceOnly.state.history.length, 0, "practice does not create a scored record");
-  const leaked = loadGame(memoryStorage(), "boxing").game;
-  leaked.state.mode = "tuning";
-  for (let i = 0; i < 7; i += 1) {
-    if (leaked.state.phase === "ready") leaked.requestServe();
-    if (leaked.state.phase === "countdown") leaked.tick(3000);
-    placeMiss(leaked);
-    leaked.tick(16);
-  }
-  assert.equal(leaked.state.phase, "won", "an unscored boxing finish can still reach seven");
-  assert.equal(leaked.state.history.length, 0, "an unscored mode does not write a boxing record");
-
-  const storage = memoryStorage();
-  const prior = loadGame(storage).game;
-  finishSession(prior);
-  assert.equal(prior.state.history.length, 1, "a scored timed session is stored");
-  const opened = loadGame(storage).game;
-  assert.equal(opened.state.history.length, 1, "saved history stays readable");
-  assert.equal(opened.state.history[0].id, prior.state.history[0].id);
-  assert.equal(opened.state.history[0].preset, "scored-3");
+  const dev = loadGame(memoryStorage(), "raw").game;
+  dev.setReleaseSwitch(true);
+  dev.setDev(true);
+  assert.equal(dev.state.devOn, true, "the test build can enter dev mode");
+  dev.requestServe();
+  dev.tick(3000);
+  dev.setDev(false);
+  assert.equal(dev.state.devOn, true, "dev mode stays on during play");
+  assert.match(dev.state.message, /Finish the round/, "play refuses the dev switch");
+  const base = dev.state.baseSpeed;
+  dev.state.ball.vy = 0;
+  dev.state.ball.vx = base;
+  dev.state.ball.y = dev.state.right.y + dev.state.paddleH / 2;
+  dev.state.ball.x = dev.state.right.x - dev.state.ball.r - 1;
+  dev.tick(16);
+  const afterThree = Math.hypot(dev.state.ball.vx, dev.state.ball.vy);
+  near(afterThree, base * 1.03, "dev mode starts at 3 percent");
+  dev.setDevGain(0.5);
+  near(Math.hypot(dev.state.ball.vx, dev.state.ball.vy), afterThree, "the slider waits for the next save");
+  dev.state.ball.vy = 0;
+  dev.state.ball.vx = -afterThree;
+  dev.state.ball.y = dev.state.left.y + dev.state.paddleH / 2;
+  dev.state.ball.x = dev.state.left.x + dev.state.paddleW + dev.state.ball.r + 1;
+  dev.tick(16);
+  const afterHalf = Math.hypot(dev.state.ball.vx, dev.state.ball.vy);
+  near(afterHalf, afterThree + base * 0.005, "the next save uses half a percent");
+  const wallSpeed = afterHalf;
+  dev.state.ball.y = 20;
+  dev.state.ball.x = dev.state.court.w + 1;
+  dev.state.ball.vx = wallSpeed;
+  dev.state.ball.vy = 0;
+  dev.tick(16);
+  near(Math.hypot(dev.state.ball.vx, dev.state.ball.vy), wallSpeed, "a scoring wall keeps the earned speed");
+  dev.setDevGain(10);
+  near(Math.hypot(dev.state.ball.vx, dev.state.ball.vy), wallSpeed, "ten percent waits for the next save");
+  dev.state.ball.vy = 0;
+  dev.state.ball.vx = -wallSpeed;
+  dev.state.ball.y = dev.state.left.y + dev.state.paddleH / 2;
+  dev.state.ball.x = dev.state.left.x + dev.state.paddleW + dev.state.ball.r + 1;
+  dev.tick(16);
+  near(Math.hypot(dev.state.ball.vx, dev.state.ball.vy), wallSpeed + base * 0.1, "the following save uses ten percent");
+  const devBests = dev.state.bests.length;
+  runOut(dev);
+  assert.equal(dev.state.history.length, 0, "a dev match stays out of history");
+  assert.equal(dev.state.bests.length, devBests, "a dev match stays out of personal bests");
+  dev.rematch();
+  dev.setDev(false);
+  assert.equal(dev.state.devOn, false, "rematch can leave dev mode");
+  runOut(dev);
+  assert.equal(dev.state.history.length, 1, "leaving dev mode stores the next match");
 });
 
 function serveRally(game) {
   if (game.state.phase === "ready") game.requestServe();
   if (game.state.phase === "countdown") game.tick(3000);
-}
-
-function flushRing(game) {
-  for (let i = 0; i < 300; i += 1) game.tick(16);
 }
 
 test("ring plays one punch for one miss", () => {
@@ -1727,8 +1824,8 @@ test("ring plays one punch for one miss", () => {
   assert.equal(game.state.punchEvents, 1, "one miss plays one punch");
   assert.equal(game.state.left.punches, 1, "the miss scores one punch");
   assert.equal(game.state.right.punches, 0, "the missed side does not score");
-  assert.equal(game.state.ringRed, 1, "the ring shows that one punch");
-  assert.equal(game.state.ringBlue, 0, "the ring leaves the other total alone");
+  assert.equal(game.state.ringRed, 0, "the ring hides that punch");
+  assert.equal(game.state.ringBlue, 0, "the ring hides the other total");
   assert.equal(game.state.ringRedPose, "jab", "the scorer jabs");
   assert.equal(game.state.ringBluePose, "react", "the other boxer reacts");
   assert.equal(game.state.soundStarts, soundsBefore + 1, "one miss plays one sound");
@@ -1736,12 +1833,12 @@ test("ring plays one punch for one miss", () => {
   game.tick(16);
   assert.equal(game.state.punchEvents, 1, "a later tick does not add a punch");
   assert.equal(game.state.soundStarts, soundsBefore + 1, "a later tick does not add a sound");
-  serveRally(game);
-  placeMiss(game);
+  placeLeftMiss(game);
   game.tick(16);
   assert.equal(game.state.punchEvents, 2, "the next miss plays one more punch");
-  assert.equal(game.state.left.punches, 2, "the next miss scores one more punch");
-  assert.equal(game.state.ringRed, 2, "the ring follows the second punch");
+  assert.equal(game.state.left.punches, 1, "red keeps the first punch");
+  assert.equal(game.state.right.punches, 1, "the next wall scores one punch");
+  assert.equal(game.state.phase, "play", "the next punch stays in play");
 
   const intro = loadGame(undefined, "raw").game;
   intro.startIntro();
@@ -1774,6 +1871,7 @@ test("ring plays one punch for one miss", () => {
   opener.tick(400);
   assert.equal(opener.state.soundStarts, 1, "the bell does not repeat");
   assert.equal(opener.state.fight, "FIGHT!", "FIGHT stays up until the next punch");
+  assert.match(opener.roundLine(), /Round 1\./, "the clock is up during FIGHT");
 
   const mute = loadGame(undefined, "raw").game;
   mute.setMuted(true);
@@ -1783,7 +1881,7 @@ test("ring plays one punch for one miss", () => {
   mute.tick(16);
   assert.equal(mute.state.left.punches, 1, "mute still scores");
   assert.equal(mute.state.punchEvents, 1, "mute still plays one punch");
-  assert.equal(mute.state.ringRed, 1, "mute still shows the punch");
+  assert.equal(mute.state.ringRed, 0, "mute still hides the punch");
   assert.equal(mute.state.ringRedPose, "jab", "mute still jabs");
   assert.equal(mute.state.ringBluePose, "react", "mute still shows the reaction");
   assert.equal(mute.state.soundStarts, mutedBefore, "mute plays no sound");
@@ -1793,111 +1891,24 @@ test("ring plays one punch for one miss", () => {
   reduced.startIntro();
   assert.equal(reduced.state.intro, "ready", "reduced motion skips the intro");
   assert.equal(reduced.state.introLine, "", "reduced motion keeps the question off");
-  for (let i = 0; i < 7; i += 1) {
-    serveRally(reduced);
-    placeMiss(reduced);
-    reduced.tick(16);
-  }
+  reduced.requestServe();
+  reduced.tick(3000);
+  placeMiss(reduced);
   reduced.tick(16);
-  assert.equal(reduced.state.left.punches, 7, "reduced motion still reaches seven");
+  runOut(reduced);
+  assert.equal(reduced.state.left.punches, 1, "reduced motion still keeps the punch");
   assert.equal(reduced.state.phase, "won", "reduced motion still ends the match");
+  assert.equal(namedWinner(reduced.state.message), false, "reduced motion still waits for the reveal tick");
+  reduced.tick(16);
   assert.equal(reduced.state.ringReferee, "lift-red", "reduced motion still lifts the winner");
   assert.equal(reduced.state.ringWinner, "Red wins", "reduced motion still names the winner");
-  assert.equal(reduced.state.ringRed, 7, "reduced motion settles the winning total");
+  assert.equal(reduced.state.ringRed, 1, "reduced motion settles the winning total");
   assert.equal(reduced.state.ringBlue, 0, "reduced motion settles the other total");
   const reducedNames = reduced.ringTrace().map((item) => item.name);
   const reducedGlove = reducedNames.lastIndexOf("glove");
   const reducedText = reducedNames.lastIndexOf("winner-text");
   assert.ok(reducedGlove >= 0 && reducedGlove < reducedText, "reduced motion contacts the glove before the winner text");
   assert.equal(reduced.ringTrace()[reducedGlove].winnerText, "", "reduced motion waits to name the winner");
-  assert.equal(reduced.ringTrace()[reducedGlove].lift, "contact", "reduced motion still contacts the glove");
-});
-
-test("ring lifts the glove of the side that reached seven", () => {
-  const game = loadGame(undefined, "raw").game;
-  for (let i = 0; i < 6; i += 1) {
-    serveRally(game);
-    placeMiss(game);
-    game.tick(16);
-    serveRally(game);
-    placeLeftMiss(game);
-    game.tick(16);
-  }
-  serveRally(game);
-  placeMiss(game);
-  game.tick(16);
-  flushRing(game);
-  assert.equal(game.state.ringReferee, "lift-red", "the referee raises the side that reached seven");
-  assert.equal(game.state.ringLift, "raised", "the winning glove is up");
-  assert.equal(game.state.ringWinner, "Red wins", "winner text follows the lift");
-  assert.equal(game.state.ringRed, 7, "the overhead shows red at seven");
-  assert.equal(game.state.ringBlue, 6, "the overhead shows blue at six");
-  assert.equal(game.state.left.punches, 7, "scoring still owns the red total");
-  assert.equal(game.state.right.punches, 6, "scoring still owns the blue total");
-  assert.equal(game.state.phase, "won", "the match stays finished");
-  assert.match(game.state.message, /Red wins\. Red 7\. Blue 6\./, "the result names the same winner");
-  const trace = game.ringTrace();
-  const names = trace.map((item) => item.name);
-  const punchAt = names.lastIndexOf("punch");
-  const punchDoneAt = names.lastIndexOf("punch-done");
-  const bellAt = names.lastIndexOf("bell");
-  const tallyAt = names.lastIndexOf("tally-done");
-  const gloveAt = names.lastIndexOf("glove");
-  const raisedAt = names.lastIndexOf("raised");
-  const textAt = names.lastIndexOf("winner-text");
-  assert.ok(punchAt < punchDoneAt && punchDoneAt < bellAt && bellAt < tallyAt && tallyAt < gloveAt && gloveAt < raisedAt && raisedAt < textAt, "the seventh punch finishes before the bell, the tally, and the lift");
-  assert.equal(trace[tallyAt].redShown, 7, "both totals settle before the glove");
-  assert.equal(trace[tallyAt].blueShown, 6, "both totals settle before the glove");
-  assert.equal(trace[gloveAt].lift, "contact", "the referee contacts the glove");
-  assert.equal(trace[gloveAt].referee, "lift-red", "contact uses the winning glove");
-  assert.equal(trace[gloveAt].winnerText, "", "winner text waits until the glove is up");
-  assert.equal(trace[raisedAt].winnerText, "", "the raise still waits to name the winner");
-  assert.equal(trace[textAt].winnerText, "Red wins", "the text follows the raise");
-  game.rematch();
-  assert.equal(game.state.phase, "ready", "rematch returns to the ring");
-  assert.equal(game.state.intro, "ready", "rematch does not replay the intro");
-  assert.equal(game.state.introLine, "", "rematch clears the question");
-  assert.equal(game.state.fight, "", "rematch clears FIGHT");
-  assert.equal(game.state.ringWinner, "", "rematch clears the winner line");
-  assert.equal(game.state.ringReferee, "idle", "rematch lowers the glove");
-  assert.equal(game.state.ringRed, 0, "rematch clears the red overhead");
-  assert.equal(game.state.ringBlue, 0, "rematch clears the blue overhead");
-  assert.equal(game.state.left.punches, 0, "rematch clears the punches");
-  const sounds = game.state.soundStarts;
-  flushRing(game);
-  assert.equal(game.state.ringWinner, "", "a later tick does not restore the winner");
-  assert.equal(game.state.fight, "", "a later tick does not restore FIGHT");
-  assert.equal(game.state.intro, "ready", "a later tick does not restart the question");
-  assert.equal(game.state.soundStarts, sounds, "a later tick does not replay the bell");
-  for (let i = 0; i < 6; i += 1) {
-    serveRally(game);
-    placeLeftMiss(game);
-    game.tick(16);
-    serveRally(game);
-    placeMiss(game);
-    game.tick(16);
-  }
-  serveRally(game);
-  placeLeftMiss(game);
-  game.tick(16);
-  flushRing(game);
-  assert.equal(game.state.ringReferee, "lift-blue", "a blue seven lifts the blue glove");
-  assert.equal(game.state.ringWinner, "Blue wins", "a blue seven names blue");
-  assert.equal(game.state.ringBlue, 7, "the overhead shows blue at seven");
-  assert.equal(game.state.ringRed, 6, "the overhead shows red at six");
-  assert.equal(game.state.right.punches, 7, "scoring still owns the blue win");
-  assert.equal(game.state.left.punches, 6, "scoring still owns the red six");
-  assert.match(game.state.message, /Blue wins\. Red 6\. Blue 7\./);
-  const blueTrace = game.ringTrace();
-  const blueNames = blueTrace.map((item) => item.name);
-  const blueGlove = blueNames.lastIndexOf("glove");
-  const blueText = blueNames.lastIndexOf("winner-text");
-  assert.ok(blueGlove < blueText, "the blue glove is contacted before the winner text");
-  assert.equal(blueTrace[blueGlove].referee, "lift-blue", "contact uses the blue glove");
-  assert.equal(blueTrace[blueGlove].winnerText, "", "blue winner text waits for the lift");
-  assert.equal(blueTrace[blueGlove].redShown, 6, "the blue decision waits for both totals");
-  assert.equal(blueTrace[blueGlove].blueShown, 7, "the blue decision waits for both totals");
-  assert.equal(blueTrace[blueText].winnerText, "Blue wins");
 });
 
 test("the court stays inside the one ring", () => {
@@ -1913,85 +1924,5 @@ test("the court stays inside the one ring", () => {
 });
 
 function namedWinner(text) {
-  return /Red wins|Blue wins/.test(text);
+  return /Red wins|Blue wins|Draw/.test(text);
 }
-
-test("the winner text waits for the glove lift", () => {
-  const game = loadGame(undefined, "raw").game;
-  for (let i = 0; i < 6; i += 1) {
-    serveRally(game);
-    placeMiss(game);
-    game.tick(16);
-    serveRally(game);
-    placeLeftMiss(game);
-    game.tick(16);
-  }
-  serveRally(game);
-  placeMiss(game);
-  game.tick(16);
-  assert.equal(namedWinner(game.state.message), false, "the winner waits for the glove");
-  assert.equal(namedWinner(game.rallyLabel()), false, "the rally waits for the glove");
-  assert.equal(game.state.phase, "won", "the final miss locks the match");
-  assert.equal(game.state.left.punches, 7, "the final miss locks red");
-  assert.equal(game.state.right.punches, 6, "the final miss locks blue");
-  assert.equal(game.state.ringWinner, "", "the banner waits");
-  game.requestServe();
-  assert.equal(game.state.phase, "won", "the locked match does not serve");
-  let saw = null;
-  for (let i = 0; i < 300; i += 1) {
-    game.tick(16);
-    if (!saw && namedWinner(game.state.message)) {
-      const names = game.ringTrace().map((item) => item.name);
-      saw = {
-        message: game.state.message,
-        last: names[names.length - 1],
-        punch: names.lastIndexOf("punch"),
-        bell: names.lastIndexOf("bell"),
-        tally: names.lastIndexOf("tally-done"),
-        glove: names.lastIndexOf("glove"),
-        text: names.lastIndexOf("winner-text")
-      };
-    }
-  }
-  assert.ok(saw, "the status names the winner after the lift");
-  assert.equal(saw.last, "winner-text", "the status follows the winner text");
-  assert.ok(saw.punch < saw.bell && saw.bell < saw.tally && saw.tally < saw.glove && saw.glove < saw.text, "the punch, bell, tally and lift finish first");
-  assert.match(game.state.message, /Red wins\. Red 7\. Blue 6\./);
-  assert.match(game.rallyLabel(), /Red wins\. Red 7\. Blue 6\./);
-  assert.equal(game.state.ringWinner, "Red wins");
-  game.rematch();
-  assert.equal(game.state.ringWinner, "", "rematch clears the banner");
-  assert.equal(namedWinner(game.state.message), false, "rematch clears the winner words");
-  for (let i = 0; i < 6; i += 1) {
-    serveRally(game);
-    placeLeftMiss(game);
-    game.tick(16);
-    serveRally(game);
-    placeMiss(game);
-    game.tick(16);
-  }
-  serveRally(game);
-  placeLeftMiss(game);
-  game.tick(16);
-  assert.equal(namedWinner(game.state.message), false, "the blue winner also waits");
-  flushRing(game);
-  assert.match(game.state.message, /Blue wins\. Red 6\. Blue 7\./);
-  assert.equal(game.state.ringReferee, "lift-blue");
-  assert.equal(game.state.ringWinner, "Blue wins");
-
-  const quiet = loadGame(undefined, "raw").game;
-  quiet.setMuted(true);
-  quiet.setReduced(true);
-  for (let i = 0; i < 7; i += 1) {
-    serveRally(quiet);
-    placeMiss(quiet);
-    quiet.tick(16);
-  }
-  assert.equal(namedWinner(quiet.state.message), false, "reduced motion still waits for the reveal tick");
-  assert.equal(quiet.state.left.punches, 7, "reduced motion still locks the score");
-  const sounds = quiet.state.soundStarts;
-  quiet.tick(16);
-  assert.match(quiet.state.message, /Red wins\. Red 7\. Blue 0\./, "reduced motion names the winner after the lift");
-  assert.equal(quiet.state.ringReferee, "lift-red");
-  assert.equal(quiet.state.soundStarts, sounds, "mute plays no sound");
-});
