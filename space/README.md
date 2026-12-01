@@ -25,3 +25,5 @@ The 05.05 arcade candidate closed failed after Edge and a timing probe exposed t
 The 05.06 challenge candidate closed failed because the mode selection needs a clear start path and the right-hand arrows bypassed Reverse. The 05.07 repair closed passed. [05.06 check](reports/1701-05.06-CHECK.md) · [05.07 check](reports/1701-05.07-CHECK.md)
 
 The 05.08 play-test repair closed passed and is the current download. Start once in scored or tuning play. Later rallies count down automatically. Hemi Wars Classic first-to-seven scoring is packed in 05.09. The separate animation page is 90.50.10.1703. [05.08 check](reports/1701-05.08-CHECK.md) · [Classic rules pack](pages/90.50.10.1701/05.09/PACK.md) · [Animation pack](pages/90.50.10.1703/05.01/PACK.md)
+
+Both first Classic returns have been checked. The scoring pass and standalone animation pass closed failed. The two focused repairs are open before integration. [Scoring check](reports/1701-05.09-CHECK.md) · [Animation check](reports/1703-05.01-CHECK.md) · [Integration plan](reports/CLASSIC-ANIMATION-MERGE-DRAFT.md)
