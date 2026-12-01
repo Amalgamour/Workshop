@@ -654,6 +654,7 @@ function createPaddleRally(storage) {
 
   function saveBoxing() {
     if (state.sessionSaved) return;
+    if (state.mode !== "scored") return;
     state.sessionSaved = true;
     var record = {
       id: state.sessionId,
@@ -982,9 +983,10 @@ function createPaddleRally(storage) {
       state.message = "Finish the rally before changing rules.";
       return;
     }
-    if (state.rules === name && state.phase === "ready" && (name !== "boxing" || state.challenge === "classic")) return;
+    if (state.rules === name && state.mode === "scored" && state.challenge === "classic" && state.phase === "ready") return;
     state.rules = name;
-    if (name === "boxing") state.challenge = "classic";
+    state.mode = "scored";
+    state.challenge = "classic";
     beginSession();
   }
 
