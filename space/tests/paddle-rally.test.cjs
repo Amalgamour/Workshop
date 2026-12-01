@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-function loadGame(storage) {
+function loadGame(storage, rules) {
   const htmlPath = path.join(__dirname, "..", "game", "index.html");
   const html = fs.readFileSync(htmlPath, "utf8");
   const open = '<script id="paddle-rally">';
@@ -14,7 +14,11 @@ function loadGame(storage) {
   assert.ok(start >= 0 && end > start, "the game script is inside the html file");
   const code = html.slice(start + open.length, end);
   const create = new Function(`"use strict";\n${code}\nreturn createPaddleRally;`)();
-  return { html, create, game: create(storage) };
+  const game = create(storage);
+  if (rules !== "raw" && typeof game.setRules === "function") {
+    game.setRules(rules === "boxing" ? "boxing" : "timed");
+  }
+  return { html, create, game };
 }
 
 function memoryStorage() {
@@ -93,7 +97,9 @@ test("the html file is offline", () => {
   assert.equal(html.includes("K down"), true, "K is the right down place");
   assert.equal(html.includes("Rotated"), true, "Rotated is a challenge");
   assert.equal(html.includes("Seven rallies"), true, "seven rallies are visible");
-  assert.equal(html.includes("First to seven"), false, "a scored session is seven rallies");
+  assert.equal(html.includes("First to 7"), true, "classic is first to 7 punches");
+  assert.equal(html.includes("Timed Rally"), true, "timed rally stays on the page");
+  assert.equal(html.includes("id=\"rematch\""), true, "rematch is a visible control");
   assert.equal(html.includes("Hand comparison in Paddle Rally"), true, "the comparison name is visible");
   assert.equal(html.includes("hand performance"), true, "hand performance is visible");
 });
@@ -986,6 +992,7 @@ test("personal bests stay by mode and preset", () => {
   const storage = memoryStorage();
   const create = loadGame().create;
   const first = create(storage);
+  if (typeof first.setRules === "function") first.setRules("timed");
   clearSeven(first);
   const second = create(storage);
   assert.equal(second.state.bests[0].goals, first.state.bests[0].goals, "a personal best stays after reopen");
@@ -1457,4 +1464,112 @@ test("a scored miss starts the next countdown", () => {
   assert.equal(full.state.phase, "summary", "the seventh miss shows the summary");
   assert.equal(full.state.history.length, 1);
   assert.equal(serves, 1, "the session used one deliberate start");
+});
+
+test("a confirmed miss scores one punch for the other side", () => {
+  const game = loadGame(undefined, "raw").game;
+  game.requestServe();
+  if (game.state.phase === "countdown") game.tick(3000);
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.left.punches, 1, "a right miss gives red one punch");
+  assert.equal(game.state.right.punches, 0, "the missed side does not score");
+  assert.equal(game.state.phase, "countdown", "a non-final miss starts the next countdown");
+  assert.match(game.state.cue, /Red landed a punch\./, "the cue names the boxer who scored");
+  assert.match(game.state.cue, /\d+\.\d s/, "the cue shows the rally time to one decimal");
+  assert.equal(game.state.lastRallyMs > 0, true, "the stored rally time stays exact");
+  assert.match(game.rallyLabel(), /Last rally \d+\.\d s/);
+  assert.match(game.scoreLine(), /Red 1\. Blue 0\./);
+  const shown = game.state.cue;
+  const exact = game.state.lastRallyMs;
+  assert.equal(shown.includes(String(exact)), false, "the display does not print the raw millisecond count");
+  if (game.state.phase === "countdown") game.tick(3000);
+  const red = game.state.left.punches;
+  const blue = game.state.right.punches;
+  game.state.phase = "play";
+  game.state.ball.vx = 12;
+  game.state.ball.vy = 0;
+  game.state.ball.y = game.state.right.y + 20;
+  game.state.ball.x = game.state.right.x - game.state.ball.r - 0.2;
+  game.tick(16);
+  assert.equal(game.state.phase, "play", "a save keeps the rally alive");
+  assert.equal(game.state.left.punches, red, "a save scores nothing for red");
+  assert.equal(game.state.right.punches, blue, "a save scores nothing for blue");
+  placeLeftMiss(game);
+  game.tick(16);
+  assert.equal(game.state.right.punches, 1, "a left miss gives blue one punch");
+  assert.equal(game.state.left.punches, 1, "red keeps the earlier punch");
+  assert.match(game.state.cue, /Blue landed a punch/);
+  assert.equal(game.state.phase, "countdown", "the missed side's countdown starts");
+  const held = game.state.countdownMs;
+  game.press(" ", true);
+  game.press(" ", false);
+  assert.equal(game.state.countdownMs, held, "no key skips the countdown");
+  assert.match(game.controlLine(), /D down/);
+  assert.match(game.controlLine(), /F up/);
+  assert.match(game.controlLine(), /J up/);
+  assert.match(game.controlLine(), /K down/);
+});
+
+test("first to seven ends on either side and rematch resets", () => {
+  const game = loadGame(undefined, "raw").game;
+  for (let i = 0; i < 7; i += 1) {
+    if (game.state.phase === "ready") game.requestServe();
+    if (game.state.phase === "countdown") game.tick(3000);
+    placeMiss(game);
+    game.tick(16);
+  }
+  assert.equal(game.state.phase, "won", "seven punches end the match");
+  assert.equal(game.state.left.punches, 7, "red reached seven");
+  assert.equal(game.state.right.punches, 0, "blue stayed at zero");
+  assert.match(game.state.message, /Red wins/);
+  assert.equal(game.state.ball.vx, 0, "the last point does not launch another rally");
+  game.requestServe();
+  game.press(" ", true);
+  game.press(" ", false);
+  assert.equal(game.state.phase, "won", "the last point waits for a deliberate rematch");
+  assert.equal(game.state.left.punches, 7, "serve does not clear the winning total");
+  game.rematch();
+  assert.equal(game.state.phase, "ready", "rematch returns to a ready match");
+  assert.equal(game.state.left.punches, 0, "rematch clears red");
+  assert.equal(game.state.right.punches, 0, "rematch clears blue");
+  assert.equal(game.state.ball.vx, 0, "rematch does not launch the ball");
+  for (let i = 0; i < 6; i += 1) {
+    game.requestServe();
+    game.tick(3000);
+    placeMiss(game);
+    game.tick(16);
+    game.tick(3000);
+    placeLeftMiss(game);
+    game.tick(16);
+  }
+  assert.equal(game.state.left.punches, 6, "red can reach six");
+  assert.equal(game.state.right.punches, 6, "blue can reach six");
+  assert.equal(game.state.phase, "countdown", "a tied match continues");
+  game.tick(3000);
+  placeLeftMiss(game);
+  game.tick(16);
+  assert.equal(game.state.phase, "won", "blue wins from a 6 to 6 match");
+  assert.equal(game.state.left.punches, 6);
+  assert.equal(game.state.right.punches, 7);
+  assert.match(game.state.message, /Blue wins\. Red 6\. Blue 7\./);
+  game.rematch();
+  for (let i = 0; i < 6; i += 1) {
+    game.requestServe();
+    game.tick(3000);
+    placeLeftMiss(game);
+    game.tick(16);
+    game.tick(3000);
+    placeMiss(game);
+    game.tick(16);
+  }
+  game.tick(3000);
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.phase, "won", "red wins from a 6 to 6 match");
+  assert.equal(game.state.left.punches, 7);
+  assert.equal(game.state.right.punches, 6);
+  assert.match(game.state.message, /Red wins\. Red 7\. Blue 6\./);
+  assert.equal(game.state.history[game.state.history.length - 1].rules, "boxing", "a boxing result is marked boxing");
+  assert.equal(game.state.history[game.state.history.length - 1].preset, "boxing");
 });

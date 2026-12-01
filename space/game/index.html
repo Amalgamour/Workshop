@@ -76,18 +76,20 @@
   <pre id="diagram">Left hand          Right hand
 F up               J up
 D down             K down</pre>
-  <p id="keys">One player. Serve starts the count. Space does the same from the court. Seven rallies make a scored session. Arrow keys follow J and K.</p>
+  <p id="keys">One player controls both corners. First to 7 punches wins. Seven rallies stay in Timed Rally. Serve starts the count. Space does the same from the court. Arrow keys follow J and K.</p>
   <p id="bests">No personal best yet.</p>
   <p id="rally">Rally 1 of 7. Target 5 seconds. Left serves.</p>
   <p id="status">Left serves. Space starts the count.</p>
   <p>
     <button type="button" id="classic">Classic</button>
+    <button type="button" id="timed">Timed Rally</button>
     <button type="button" id="reverse">Reverse</button>
     <button type="button" id="rotated">Rotated</button>
     <button type="button" id="scored">Scored</button>
     <button type="button" id="practice">Practice</button>
     <button type="button" id="tuning">Tuning</button>
     <button type="button" id="serve">Serve</button>
+    <button type="button" id="rematch">Rematch</button>
     <label><input type="checkbox" id="marker"> Practice landing marker</label>
   </p>
   <p>
@@ -130,12 +132,15 @@ function createPaddleRally(storage) {
     court: court,
     paddleW: paddleW,
     paddleH: paddleH,
-    left: { x: 28, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0 },
-    right: { x: court.w - 28 - paddleW, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0 },
+    left: { x: 28, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0, punches: 0 },
+    right: { x: court.w - 28 - paddleW, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0, punches: 0 },
     ball: { x: court.w / 2, y: court.h / 2, vx: 0, vy: 0, r: 8 },
     phase: "ready",
     mode: "scored",
+    rules: "boxing",
     challenge: "classic",
+    lastRallyMs: 0,
+    winner: "",
     bests: [],
     bestNote: "",
     keys: Object.create(null),
@@ -246,6 +251,11 @@ function createPaddleRally(storage) {
     if (item.challenge === "classic" || item.challenge === "reverse" || item.challenge === "rotated") {
       copy.challenge = item.challenge;
     }
+    if (item.rules === "boxing" || item.rules === "timed") copy.rules = item.rules;
+    if (isNum(item.red)) copy.red = item.red;
+    if (isNum(item.blue)) copy.blue = item.blue;
+    if (isNum(item.left.punches)) copy.left.punches = item.left.punches;
+    if (isNum(item.right.punches)) copy.right.punches = item.right.punches;
     return copy;
   }
 
@@ -459,6 +469,7 @@ function createPaddleRally(storage) {
   }
 
   function scoreLine() {
+    if (state.rules === "boxing") return "Red " + state.left.punches + ". Blue " + state.right.punches + ".";
     return endName("left") + " saves " + state.left.saves + ". " + endName("right") + " saves " + state.right.saves + ".";
   }
 
@@ -513,6 +524,14 @@ function createPaddleRally(storage) {
   }
 
   function rallyLabel() {
+    if (state.rules === "boxing") {
+      var totals = "Red " + state.left.punches + ". Blue " + state.right.punches + ".";
+      if (state.phase === "won") return "First to 7. " + state.message;
+      var live = state.phase === "play" || (state.phase === "paused" && state.pausedFrom === "play");
+      if (live) return "First to 7. " + totals + " Active time " + formatSeconds(state.rallyMs) + ".";
+      if (state.lastRallyMs > 0) return "First to 7. " + totals + " Last rally " + formatSeconds(state.lastRallyMs) + ".";
+      return "First to 7 punches wins. " + totals;
+    }
     if (state.phase === "summary") {
       return "Seven rallies complete. Goals " + state.goalsCleared + " of 7. Hits " + state.totalHits + ". Best rally " + state.bestHits + ". Longest " + formatSeconds(state.longestMs) + ".";
     }
@@ -577,8 +596,12 @@ function createPaddleRally(storage) {
     state.rallyIndex = 0;
     state.left.saves = 0;
     state.left.opportunities = 0;
+    state.left.punches = 0;
     state.right.saves = 0;
     state.right.opportunities = 0;
+    state.right.punches = 0;
+    state.lastRallyMs = 0;
+    state.winner = "";
     state.cue = "";
     state.cueBallY = null;
     state.cuePaddleY = null;
@@ -629,6 +652,33 @@ function createPaddleRally(storage) {
     persist();
   }
 
+  function saveBoxing() {
+    if (state.sessionSaved) return;
+    state.sessionSaved = true;
+    var record = {
+      id: state.sessionId,
+      completedAt: stamp(),
+      hits: state.totalHits,
+      bestHits: state.bestHits,
+      longestMs: state.longestMs,
+      goalsCleared: 0,
+      preset: "boxing",
+      rules: "boxing",
+      challenge: "classic",
+      red: state.left.punches,
+      blue: state.right.punches,
+      left: { saves: state.left.saves, opportunities: state.left.opportunities, punches: state.left.punches },
+      right: { saves: state.right.saves, opportunities: state.right.opportunities, punches: state.right.punches }
+    };
+    var order = [];
+    var i;
+    for (i = 0; i < state.history.length; i++) order.push(state.history[i]);
+    order.push(record);
+    state.history = dedupeAndTrim(order);
+    state.sessionsDone += 1;
+    persist();
+  }
+
   function endRally(side) {
     if (state.phase !== "play") return;
     noteChance(side, false);
@@ -646,6 +696,26 @@ function createPaddleRally(storage) {
     state.ball.vy = 0;
     state.landingX = null;
     state.landingY = null;
+    if (state.rules === "boxing") {
+      var scorer = side === "left" ? "right" : "left";
+      var scored = scorer === "left" ? state.left : state.right;
+      scored.punches += 1;
+      state.totalHits += sample.hits;
+      if (sample.hits > state.bestHits) state.bestHits = sample.hits;
+      if (sample.ms > state.longestMs) state.longestMs = sample.ms;
+      state.lastRallyMs = sample.ms;
+      state.cue = (scorer === "left" ? "Red" : "Blue") + " landed a punch. " + formatSeconds(sample.ms) + ".";
+      if (state.left.punches >= 7 || state.right.punches >= 7) {
+        state.phase = "won";
+        state.winner = state.left.punches > state.right.punches ? "left" : "right";
+        state.message = (state.winner === "left" ? "Red" : "Blue") + " wins. Red " + state.left.punches + ". Blue " + state.right.punches + ".";
+        saveBoxing();
+        return;
+      }
+      state.phase = "ready";
+      serve();
+      return;
+    }
     if (state.mode === "practice") {
       state.phase = "ready";
       state.message = serverName() + " serves. Space starts the count.";
@@ -896,8 +966,26 @@ function createPaddleRally(storage) {
   }
 
   function requestServe() {
+    if (state.phase === "won") return;
     if (state.phase === "summary") beginSession();
     if (state.phase === "ready") serve();
+  }
+
+  function rematch() {
+    if (state.phase !== "won") return;
+    beginSession();
+  }
+
+  function setRules(name) {
+    if (name !== "boxing" && name !== "timed") return;
+    if (state.phase !== "ready" && state.phase !== "summary" && state.phase !== "won") {
+      state.message = "Finish the rally before changing rules.";
+      return;
+    }
+    if (state.rules === name && state.phase === "ready" && (name !== "boxing" || state.challenge === "classic")) return;
+    state.rules = name;
+    if (name === "boxing") state.challenge = "classic";
+    beginSession();
   }
 
   function releaseKeys() {
@@ -958,11 +1046,12 @@ function createPaddleRally(storage) {
 
   function setMode(mode) {
     if (mode !== "scored" && mode !== "practice" && mode !== "tuning") return;
-    if (state.phase !== "ready" && state.phase !== "summary") {
+    if (state.phase !== "ready" && state.phase !== "summary" && state.phase !== "won") {
       state.message = "Finish the rally before changing mode.";
       return;
     }
-    if (state.mode === mode && state.phase !== "summary") return;
+    if (state.rules === "timed" && state.mode === mode && state.phase !== "summary" && state.phase !== "won") return;
+    state.rules = "timed";
     state.mode = mode;
     beginSession();
   }
@@ -973,12 +1062,13 @@ function createPaddleRally(storage) {
       state.message = "Finish the rally before changing the challenge.";
       return;
     }
-    if (state.mode === "scored" && state.phase !== "summary" && (state.goalsPlayed > 0 || state.rallies.length > 0)) {
+    if (state.rules === "timed" && state.mode === "scored" && state.phase !== "summary" && (state.goalsPlayed > 0 || state.rallies.length > 0)) {
       state.message = "The challenge stays fixed for this scored session.";
       return;
     }
-    if (state.challenge === name && state.phase !== "summary") return;
+    if (state.challenge === name && state.phase !== "summary" && state.phase !== "won" && (name === "classic" || state.rules === "timed")) return;
     state.challenge = name;
+    if (name === "reverse" || name === "rotated") state.rules = "timed";
     beginSession();
   }
 
@@ -1222,6 +1312,8 @@ function createPaddleRally(storage) {
     setTune: setTune,
     setChallenge: setChallenge,
     requestServe: requestServe,
+    rematch: rematch,
+    setRules: setRules,
     controlLine: controlLine,
     diagramLine: diagramLine,
     bestLine: bestLine,
@@ -1264,6 +1356,11 @@ if (typeof document !== "undefined") {
     function brief(side) {
       if (!side || !side.opportunities) return "saves unavailable";
       return side.saves + " of " + side.opportunities;
+    }
+    if (item.rules === "boxing" || item.preset === "boxing") {
+      var red = typeof item.red === "number" ? item.red : (item.left && item.left.punches) || 0;
+      var blue = typeof item.blue === "number" ? item.blue : (item.right && item.right.punches) || 0;
+      return item.id + ". Boxing. Red " + red + ". Blue " + blue + ". Longest " + game.formatTime(item.longestMs) + ".";
     }
     var text = item.id + ". Best " + item.bestHits + " hits. Longest " + game.formatTime(item.longestMs) + ". Left " + brief(item.left) + ". Right " + brief(item.right) + ".";
     if (item.preset) text += " Preset " + item.preset + ".";
@@ -1347,14 +1444,22 @@ if (typeof document !== "undefined") {
     ctx.fillRect(0, 0, s.court.w, s.court.h);
     drawHalf("left");
     drawHalf("right");
-    ctx.fillStyle = "rgba(246, 241, 231, 0.24)";
     ctx.font = "132px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    var leftTotal = s.rules === "boxing" ? s.left.punches : s.left.saves;
+    var rightTotal = s.rules === "boxing" ? s.right.punches : s.right.saves;
     if (s.challenge === "rotated") {
+      ctx.fillStyle = "rgba(246, 241, 231, 0.24)";
       ctx.fillText(String(s.left.saves), s.court.w / 2, s.court.h * 0.28);
       ctx.fillText(String(s.right.saves), s.court.w / 2, s.court.h * 0.78);
+    } else if (s.rules === "boxing") {
+      ctx.fillStyle = "#ffb4c0";
+      ctx.fillText(String(leftTotal), s.court.w * 0.26, s.court.h * 0.52);
+      ctx.fillStyle = "#b7d4ff";
+      ctx.fillText(String(rightTotal), s.court.w * 0.74, s.court.h * 0.52);
     } else {
+      ctx.fillStyle = "rgba(246, 241, 231, 0.24)";
       ctx.fillText(String(s.left.saves), s.court.w * 0.26, s.court.h * 0.52);
       ctx.fillText(String(s.right.saves), s.court.w * 0.74, s.court.h * 0.52);
     }
@@ -1399,8 +1504,8 @@ if (typeof document !== "undefined") {
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#f6f1e7";
     ctx.font = "16px system-ui, sans-serif";
-    var banner = "Target " + (s.targetMs / 1000) + "s";
-    if (s.goalCleared) banner += " cleared";
+    var banner = s.rules === "boxing" ? "First to 7" : ("Target " + (s.targetMs / 1000) + "s");
+    if (s.rules !== "boxing" && s.goalCleared) banner += " cleared";
     if (s.challenge === "reverse") banner += ". D up. F down. J down. K up.";
     else if (s.challenge === "rotated") banner += ". Top D left F right. Bottom J left K right.";
     else banner += ". D down. F up. J up. K down.";
@@ -1438,7 +1543,9 @@ if (typeof document !== "undefined") {
     last = 0;
     game.resume();
   });
-  document.getElementById("classic").addEventListener("click", function () { game.setChallenge("classic"); });
+  document.getElementById("classic").addEventListener("click", function () { game.setRules("boxing"); });
+  document.getElementById("timed").addEventListener("click", function () { game.setRules("timed"); });
+  document.getElementById("rematch").addEventListener("click", function () { game.rematch(); });
   document.getElementById("reverse").addEventListener("click", function () { game.setChallenge("reverse"); });
   document.getElementById("rotated").addEventListener("click", function () { game.setChallenge("rotated"); });
   document.getElementById("scored").addEventListener("click", function () { game.setMode("scored"); });
