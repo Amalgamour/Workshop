@@ -312,3 +312,212 @@ test("approved sprite and offline page", function () {
   assert.equal(hash, SPRITE_SHA);
   assert.equal(png.length, 1051505);
 });
+
+function contactOf(move) {
+  let hit = null;
+  for (const sample of move.path) if (sample.contact) hit = sample;
+  return hit;
+}
+
+function strikeIssue(moves) {
+  const jab = moves.jab;
+  const up = moves.uppercut;
+  if (!jab || !up || !jab.path || !up.path) return "missing path";
+  const jabHit = contactOf(jab);
+  const upHit = contactOf(up);
+  if (!jabHit || !upHit) return "missing contact";
+  if (Math.abs(jabHit.y - jab.from.y) > 6) return "jab leaves the straight line";
+  if (jabHit.x - jab.from.x < 40) return "jab is too short";
+  const back = jab.path[jab.path.length - 1];
+  if (back.frame !== "guard" || back.x !== jab.from.x || back.y !== jab.from.y) return "jab does not return";
+  let dipped = false;
+  for (const sample of up.path) if (sample.y > up.from.y + 20) dipped = true;
+  if (!dipped) return "upper dip";
+  if (!(upHit.y < up.from.y - 40)) return "upper rise";
+  if (upHit.x === jabHit.x && upHit.y === jabHit.y) return "same contact";
+  const upBack = up.path[up.path.length - 1];
+  if (upBack.frame !== "guard" || upBack.x !== up.from.x || upBack.y !== up.from.y) return "upper does not return";
+  if (jab.ms !== 280 || up.ms !== 420) return "timing";
+  return "";
+}
+
+function gearIssue(recolor) {
+  const brain = recolor(251, 140, 170, 255, 180, 0);
+  if (brain[0] !== 251 || brain[1] !== 140 || brain[2] !== 170) return "brain shifted";
+  const skin = recolor(240, 180, 150, 255, 420, 0);
+  if (skin[0] !== 240 || skin[1] !== 180 || skin[2] !== 150) return "skin shifted";
+  const speck = recolor(242, 10, 20, 255, 180, 0);
+  if (speck[0] !== 242 || speck[1] !== 10 || speck[2] !== 20) return "speck shifted";
+  const glove = recolor(242, 10, 20, 255, 420, 12);
+  if (glove[0] !== 6 || glove[1] !== 85 || glove[2] !== 232) return "glove stayed";
+  const shade = recolor(160, 40, 30, 255, 420, 100);
+  if (shade[0] !== 6 || shade[1] !== 85 || shade[2] !== 232) return "shade stayed";
+  const shorts = recolor(140, 12, 8, 255, 640, 0);
+  if (shorts[0] !== 6 || shorts[1] !== 85 || shorts[2] !== 232) return "shorts stayed";
+  const stripe = recolor(250, 248, 246, 255, 640, 0);
+  if (stripe[0] !== 250 || stripe[1] !== 248 || stripe[2] !== 246) return "stripe shifted";
+  return "";
+}
+
+function victoryIssue(moves, feet) {
+  const victory = moves.victory;
+  if (!victory || victory.face !== "smile") return "no smile";
+  if (!victory.hold) return "victory does not hold";
+  if (!victory.anchor || !(victory.anchor.y < victory.from.y - 40)) return "glove not raised";
+  if (!victory.path || !victory.path[0] || victory.path[0].frame !== "victory") return "no victory frame";
+  if (victory.path[0].x !== victory.anchor.x || victory.path[0].y !== victory.anchor.y) return "anchor not on glove";
+  if (victory.feet !== 863) return "feet moved";
+  if (feet !== 863) return "feet export moved";
+  return "";
+}
+
+function brokenPaths(moves) {
+  const copy = JSON.parse(JSON.stringify(moves));
+  copy.uppercut.path = copy.jab.path.map(function (sample) { return Object.assign({}, sample); });
+  return copy;
+}
+
+function brokenGear() {
+  return function () { return [6, 85, 232, 255]; };
+}
+
+function brokenVictory(moves) {
+  const copy = JSON.parse(JSON.stringify(moves));
+  copy.victory.feet = 800;
+  return copy;
+}
+
+test("pose checkers reject one broken case each", function () {
+  const ring = loadRing();
+  assert.equal(strikeIssue(brokenPaths(ring.moves)), "upper dip");
+  assert.equal(gearIssue(brokenGear()), "brain shifted");
+  assert.equal(victoryIssue(brokenVictory(ring.moves), ring.feet), "feet moved");
+});
+
+test("pose regressions", function () {
+  const ring = loadRing();
+  let moves = ring.moves;
+  let recolor = ring.recolorGear;
+  let feet = ring.feet;
+  const mode = process.env.POSE_BREAK || "";
+  if (mode === "paths") moves = brokenPaths(moves);
+  if (mode === "gear") recolor = brokenGear();
+  if (mode === "victory") moves = brokenVictory(moves);
+  assert.equal(strikeIssue(moves), "");
+  assert.equal(gearIssue(recolor), "");
+  assert.equal(victoryIssue(moves, feet), "");
+});
+
+test("four poses stay reusable", function () {
+  const html = fs.readFileSync(HTML_PATH, "utf8");
+  assert.equal(html.includes(".boxer.red.jab { transform"), false);
+  assert.equal(html.includes('id="btn-jab-red"'), true);
+  assert.equal(html.includes('id="btn-victory-blue"'), true);
+  assert.equal(html.includes('data-anchor="glove"'), true);
+  assert.equal(html.includes('"hit":"data:image/png;base64,'), true);
+  assert.equal(html.includes('"hit-blue"'), false);
+  const h = harness();
+  h.ring.play({ type: "pose", side: "red", name: "jab" });
+  assert.equal(h.ring.state().redShown, 0);
+  assert.equal(h.ring.state().winnerText, "");
+  assert.equal(h.ring.state().courtOffset, 0);
+  assert.equal(h.ring.state().redMove.frame, "jab-mid");
+  assert.equal(h.ring.state().redMove.showAnchor, false);
+  h.advance(140);
+  assert.equal(h.ring.state().redMove.frame, "jab-hit");
+  assert.equal(h.ring.state().redMove.anchorX, 699);
+  assert.equal(h.ring.state().redMove.anchorY, 412);
+  assert.equal(h.ring.state().redMove.showAnchor, true);
+  assert.equal(h.ring.state().redMove.feet, 863);
+  h.advance(140);
+  assert.equal(h.ring.state().redMove.frame, "guard");
+  assert.equal(h.ring.state().phase, "idle");
+  h.ring.play({ type: "pose", side: "blue", name: "uppercut" });
+  assert.equal(h.ring.state().blueMove.frame, "upper-dip");
+  assert.equal(h.ring.state().blueMove.mirror, -1);
+  assert.equal(h.ring.state().blueMove.anchorY, 498);
+  h.advance(200);
+  assert.equal(h.ring.state().blueMove.frame, "upper-hit");
+  assert.equal(h.ring.state().blueMove.anchorX, 324);
+  assert.equal(h.ring.state().blueMove.anchorY, 300);
+  assert.equal(h.ring.state().blueMove.showAnchor, true);
+  h.advance(220);
+  assert.equal(h.ring.state().blueMove.frame, "guard");
+  h.ring.play({ type: "pose", side: "red", name: "hit" });
+  const redHit = h.ring.state().redMove;
+  assert.equal(redHit.frame, "hit");
+  assert.equal(redHit.face, "grimace");
+  assert.equal(redHit.mirror, 1);
+  assert.equal(redHit.recoil, 14);
+  assert.equal(redHit.showAnchor, true);
+  h.ring.play({ type: "pose", side: "blue", name: "hit" });
+  const blueHit = h.ring.state().blueMove;
+  assert.equal(blueHit.frame, "hit");
+  assert.equal(blueHit.face, "grimace");
+  assert.equal(blueHit.mirror, -1);
+  assert.equal(blueHit.recoil, 14);
+  assert.equal(h.ring.state().redMove.frame, "guard");
+  assert.equal(h.Ring.moves.hit.path[0].frame, "hit");
+  h.ring.play({ type: "pose", side: "red", name: "victory" });
+  const win = h.ring.state().redMove;
+  assert.equal(win.face, "smile");
+  assert.equal(win.frame, "victory");
+  assert.equal(win.anchorX, 615);
+  assert.equal(win.anchorY, 302);
+  assert.equal(win.feet, 863);
+  assert.equal(win.showAnchor, true);
+  assert.equal(h.queue.length, 0);
+  h.advance(1000);
+  assert.equal(h.ring.state().redMove.frame, "victory");
+  const beforePunch = h.ring.trace().length;
+  h.ring.play({ type: "punch", side: "red" });
+  h.advance(h.Ring.DUR.punchMotion);
+  const punchNames = Array.from(h.ring.trace().slice(beforePunch), function (event) { return event.name; });
+  assert.equal(punchNames.indexOf("pose-start"), -1);
+  assert.equal(punchNames.indexOf("pose-peak"), -1);
+  assert.equal(h.ring.state().redPose, "idle");
+  assert.equal(h.ring.state().redShown, 1);
+  assert.equal(h.ring.state().courtOffset, 0);
+});
+
+test("pose reset and reduced motion clear the old cue", function () {
+  const h = harness();
+  h.ring.play({ type: "pose", side: "red", name: "jab" });
+  h.advance(40);
+  h.ring.play({ type: "pose", side: "red", name: "uppercut" });
+  h.advance(200);
+  assert.equal(h.ring.state().redMove.frame, "upper-hit");
+  h.advance(40);
+  assert.equal(h.ring.state().redMove.frame, "upper-hit");
+  h.advance(180);
+  assert.equal(h.ring.state().redMove.frame, "guard");
+  assert.equal(names(h.ring).filter(function (name) { return name === "pose-end"; }).length, 1);
+  h.ring.play({ type: "pose", side: "blue", name: "victory" });
+  h.ring.reset();
+  assert.equal(h.queue.length, 0);
+  assert.equal(h.ring.state().blueMove.frame, "guard");
+  assert.equal(h.ring.state().redMove.feet, 863);
+  h.advance(1000);
+  const after = Array.from(h.ring.trace().slice(-1), function (event) { return event.name; });
+  assert.deepEqual(after, ["reset"]);
+  h.ring.play({ type: "pose", side: "red", name: "jab" });
+  h.advance(10);
+  h.ring.setReduced(true);
+  assert.equal(h.queue.length, 0);
+  assert.equal(h.ring.state().redMove.frame, "jab-hit");
+  assert.equal(h.ring.state().redMove.recoil, 0);
+  h.advance(500);
+  assert.equal(h.ring.state().redMove.frame, "jab-hit");
+  const quiet = harness();
+  quiet.ring.setReduced(true);
+  quiet.ring.play({ type: "pose", side: "blue", name: "hit" });
+  assert.equal(quiet.queue.length, 0);
+  assert.equal(quiet.ring.state().blueMove.frame, "hit");
+  assert.equal(quiet.ring.state().blueMove.face, "grimace");
+  assert.equal(quiet.ring.state().blueMove.recoil, 0);
+  assert.equal(quiet.ring.state().blueMove.mirror, -1);
+  quiet.ring.play({ type: "decision", red: 7, blue: 6, opportunities: 7, winner: "red" });
+  assert.equal(quiet.ring.state().winnerText, "Red wins");
+  assert.equal(quiet.ring.state().redMove.frame, "guard");
+  assert.equal(quiet.queue.length, 0);
+});
