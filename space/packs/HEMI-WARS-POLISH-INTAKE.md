@@ -20,6 +20,7 @@ Use the design and checks below for the first scoped pack once the page is initi
 | | P01 | The referee is a stick figure. | Finish a Classic match. | A slim brain spirit appears for the final decision and raises the winning boxer's arm. | Sprite draft ready for review |
 | P02 | The ball resets on every miss and the match ends at seven. | Miss with either paddle. | The ball stays live across misses in a three-round timed boxing match. | Drafted |
 | P03 | The score is shown throughout play. | Open the Classic ring. | Clock and round number during play. Hits landed appear after round three. | Drafted |
+| P04 | Matthew needs to tune the speed ramp in the revised Classic rules. | Play three-round Classic in the test build. | A labeled Dev Mode speed slider with an off switch for release. | Drafted |
 
 When a change is ready to pack, give it an observable Done-when and identify which checked behavior it touches. For a regression, reproduce it on the checked baseline and verify the repair in the returned build. Record play-test evidence for visual or interaction polish.
 
@@ -30,6 +31,12 @@ Classic is a three-round boxing match. Use 60 seconds of live play per round as 
 The red and blue back walls are scoring surfaces. A paddle save deflects the ball and lands no punch. When the ball crosses a scoring wall, award exactly one hit landed to the opposite boxer. Reflect the ball into play from that collision and continue the same clock and acceleration. No re-serve, countdown or reposition on a miss. Preserve the checked Classic paddle-hit acceleration within the round. Back-wall impacts preserve the built-up speed. Keep collision resolution ordered even at higher speeds so a single crossing cannot count twice or skip a paddle. A hit at or after the final horn does not score.
 
 During rounds and the breaks, omit cumulative hit totals and any winner announcement from the court, score boxes, status and accessibility text. At the final horn freeze scoring and play. Reveal both totals as hits landed, then bring in the referee spirit. The ref takes the winning boxer's inside glove and raises that arm before announcing the winner. Mirror the pose for either boxer and keep the boxer planted. On a draw, keep both gloves down. Preserve the sequence in muted and reduced-motion play. Rematch clears the timer, totals, and referee.
+
+### Dev Mode speed slider
+
+Provide a clearly labeled Dev Mode switch in the test build. When switched on, show a Classic slider labeled "Speed gain per paddle save" with a live percentage readout. Reuse the existing tuning range of 0.5% to 10% in 0.5 percentage-point steps, starting at the checked 3%. The tester still plays the three-round Classic rules with the same clock, scoring, wall bounce and decision. Apply changes on the next paddle save. Use the selected rate for future speed increments and preserve speed already earned. Keep Dev Mode matches out of normal history and personal bests. Enter or leave Dev Mode from Ready or Rematch, so a match cannot switch record categories midstream.
+
+Gate the dev controls with a release configuration switch. With it off, the Dev Mode entry and slider are absent from the UI and keyboard tab order. The release always uses the standard Classic ramp, even if the browser retains an older dev preference. Verify both builds. In the test build, play two slider settings and measure the next save's speed increment, then verify no dev match gets written to ordinary records. In the release build, confirm the 3% increment and ordinary record saving.
 
 ### Draft referee art
 
