@@ -2299,6 +2299,19 @@ test("the release page hides the referee until the decision", () => {
   assert.equal(html.includes('input.min = "0"'), true, "the save slider can reach zero");
 });
 
+test("the round clock sits in the painted header", () => {
+  const html = loadGame().html;
+  const floorAt = html.indexOf('id="ring-floor"');
+  const clockAt = html.indexOf('id="fight-line"');
+  const courtAt = html.indexOf('id="court"');
+  assert.ok(clockAt > floorAt && clockAt < courtAt, "the clock is in the ring-floor header above the court, floor " + floorAt + " clock " + clockAt + " court " + courtAt);
+  assert.equal(html.includes("#ring-floor #fight-line"), true, "the header slot styles the clock");
+  const winnerAt = html.indexOf("#ring-winner {");
+  const winnerEnd = html.indexOf("}", winnerAt);
+  const winnerTop = html.indexOf("top: 46px;", winnerAt);
+  assert.ok(winnerTop > winnerAt && winnerTop < winnerEnd, "the verdict starts below the clock slot");
+});
+
 test("a save gain of zero is allowed", () => {
   const dev = loadGame(memoryStorage(), "raw").game;
   dev.setReleaseSwitch(true);

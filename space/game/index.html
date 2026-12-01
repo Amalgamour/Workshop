@@ -69,7 +69,7 @@
 
   #ring { margin: 0 0 10px; position: relative; }
   #ring, #ring * { box-sizing: border-box; }
-  #intro-line, #fight-line {
+  #intro-line, #layout-gap {
     height: 32px;
     min-height: 32px;
     margin: 0 0 8px;
@@ -79,17 +79,40 @@
     text-align: center;
     overflow: hidden;
   }
-  #fight-line { white-space: nowrap; }
-  #fight-line .round-name {
+  #ring-floor #fight-line {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    z-index: 5;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 11rem);
+    height: 28px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 28px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    background: #fffdf8;
+    color: #1c140f;
+    pointer-events: none;
+  }
+  #ring-floor #fight-line:empty { visibility: hidden; }
+  #ring-floor #fight-line .round-name {
     font-size: 14px;
     font-weight: 600;
     margin-right: 8px;
+    color: #1c140f;
   }
-  #fight-line .round-clock {
+  #ring-floor #fight-line .round-clock {
     font-size: 22px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: #fffdf8;
+    color: #1c140f;
   }
   #skip-intro { margin-bottom: 8px; visibility: visible; }
   #ring[data-intro="ready"] #skip-intro { visibility: hidden; }
@@ -126,7 +149,7 @@
   #ring .overhead.blue { right: 6%; border: 3px solid #1565c0; }
   #ring-winner {
     position: absolute;
-    top: 10px;
+    top: 46px;
     left: 50%;
     z-index: 4;
     transform: translateX(-50%);
@@ -274,9 +297,10 @@
   <!-- animation 4d493b4e969271bdfe27a2f5943d2b64615e47b4 -->
   <section id="ring" data-intro="conflict">
     <p id="intro-line">Who is stronger?</p>
-    <p id="fight-line"></p>
+    <p id="layout-gap" aria-hidden="true"></p>
     <button type="button" id="skip-intro">Skip</button>
     <div id="ring-floor" data-still="true">
+      <p id="fight-line"></p>
       <p id="score-red" class="overhead red" aria-label="Red score"></p>
       <p id="ring-winner" aria-live="polite"></p>
       <p id="score-blue" class="overhead blue" aria-label="Blue score"></p>
