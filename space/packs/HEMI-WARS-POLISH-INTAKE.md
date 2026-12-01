@@ -1,6 +1,6 @@
 # Hemi Wars Classic polish intake
 
-Proposed Workshop page 90.50.10.1704, title hemi-wars-polish. Awaiting person or Prima proxy initialization. Codex leads the throwaway polish track. First pass and builder are pending Matthew's requested changes.
+Proposed Workshop page 90.50.10.1704, title hemi-wars-polish. Awaiting person or Prima proxy initialization. Codex leads the throwaway polish track. The first design items are timed boxing and a spirit referee. Implementation assignment awaits the live page.
 
 Start from checked game commit d62a4ecd49e946ee91f98b135306c1f886a940d5. The baseline is the offline single-file Hemi Wars Classic game. The release check records the tests and Windows Edge evidence for that starting point. [Game baseline](https://github.com/Amalgamour/Workshop/blob/d62a4ecd49e946ee91f98b135306c1f886a940d5/space/game/index.html) · [Release check](../reports/1701-05.12-CHECK.md)
 
@@ -11,12 +11,37 @@ Page 1701 holds the original build and its seated 05 reconstruction work. Track 
 - space/game/index.html
 - space/tests/paddle-rally.test.cjs
 
-Prepare one scoped pack when Matthew supplies the first changes. Use the existing throwaway builder branches and check the live claims before dispatching any worker. Expand the proposed grant through Matthew or Prima if an accepted change needs additional files.
+Use the design and checks below for the first scoped pack once the page is initialized. Use the existing throwaway builder branches and check the live claims before dispatching any worker. Expand the proposed grant through Matthew or Prima if an accepted change needs additional files.
 
 ## Play-test queue
 
 | ID | What Matthew observed | How to reproduce | Desired result | Status |
 | --- | --- | --- | --- | --- |
-| | | | | Awaiting first play-test notes |
+| | P01 | The referee is a stick figure. | Finish a Classic match. | A slim brain spirit appears for the final decision and raises the winning boxer's arm. | Sprite draft ready for review |
+| P02 | The ball resets on every miss and the match ends at seven. | Miss with either paddle. | The ball stays live across misses in a three-round timed boxing match. | Drafted |
+| P03 | The score is shown throughout play. | Open the Classic ring. | Clock and round number during play. Hits landed appear after round three. | Drafted |
 
 When a change is ready to pack, give it an observable Done-when and identify which checked behavior it touches. For a regression, reproduce it on the checked baseline and verify the repair in the returned build. Record play-test evidence for visual or interaction polish.
+
+## First polish design
+
+Classic is a three-round boxing match. Use 60 seconds of live play per round as the first tuning value. Show the current round and time remaining in the match above the ring. Pause that clock between rounds. Use the existing countdown to launch each round. Provisional defaults are to start each new round at base speed, carry landed hits through all three rounds, and call an equal final total a draw.
+
+The red and blue back walls are scoring surfaces. A paddle save deflects the ball and lands no punch. When the ball crosses a scoring wall, award exactly one hit landed to the opposite boxer. Reflect the ball into play from that collision and continue the same clock and acceleration. No re-serve, countdown or reposition on a miss. Preserve the checked Classic paddle-hit acceleration within the round. Back-wall impacts preserve the built-up speed. Keep collision resolution ordered even at higher speeds so a single crossing cannot count twice or skip a paddle. A hit at or after the final horn does not score.
+
+During rounds and the breaks, omit cumulative hit totals and any winner announcement from the court, score boxes, status and accessibility text. At the final horn freeze scoring and play. Reveal both totals as hits landed, then bring in the referee spirit. The ref takes the winning boxer's inside glove and raises that arm before announcing the winner. Mirror the pose for either boxer and keep the boxer planted. On a draw, keep both gloves down. Preserve the sequence in muted and reduced-motion play. Rematch clears the timer, totals, and referee.
+
+### Draft referee art
+
+[Transparent spirit referee pose sheet](../reports/hemi-wars-spirit-referee-draft.png). SHA-256 4824110329ce3bdd729bd62aa0d47492f34fc174d023045b9f8420909e59cf2d. Built-in ImageGen, with Matthew's current result-screen screenshot used as the style and scale reference. Draft poses are neutral hover, reach and lift. Mirror the reach and lift for the other side. Crop to a shared body anchor so the referee stays put during the pose change. Align the referee's hand with the boxer's glove and use a separate boxer-arm pose so the body does not rise.
+
+Generation prompt
+
+> Use case: stylized-concept. Asset type: game sprite pose sheet for Hemi Wars Classic. The input screenshot is style and scale reference only. Generate a new unique character, a slim anthropomorphic brain spirit who referees a retro arcade boxing game. Match the crisp intentional 16-bit pixel clusters, chunky dark outlines and limited palette used by the two brain boxers at the edges of the reference. Make the referee recognizable as a folded brain in a natural narrow silhouette with an expressive calm face, thin but substantial arms, pale mint and ivory markings on a black and white striped official's shirt, tapering into a short wispy ghost tail in place of legs. Spectral cyan accent, opaque readable core, subtle halo, purely neutral neither red nor blue. Three separate full-body sprites of the SAME referee at the same pixel scale and baseline in a wide row with generous equal spacing: left sprite neutral hovering with hands low; middle sprite reaching one arm horizontally toward image-left at boxer-glove level, hand posed to take the glove; right sprite raising that same image-left arm high, with a clear point of hand contact for a separately layered boxer glove. The right-winning poses can use mirrored assets. Clear silhouette and readable at small size. True alpha-transparent background, with no checkerboard painted in. Render only these three referee sprites. No other characters, ring, props, UI, labels, pose borders, watermarks or text.
+
+### Checks to carry into the pack
+
+- Save on either paddle and verify no punch. Miss on each side and verify one punch for the other corner, an immediate return toward play, and no loss of accumulated speed. Repeat at high speed and near a corner to catch double scores and missed collisions.
+- Advance the clock through all three rounds. Verify the timer and round indicator, paused inter-round countdowns, scores carried across breaks, a locked final score, and no points added after the final horn.
+- Check the rendered court and accessible announcements. Only the final result exposes the totals. The referee appears only after the final horn. Check both glove lifts, a draw, muted and reduced-motion play, and a clean rematch.
+- Recheck the stable stage in offline Edge at 480 x 720 and 900 x 720. Keep the final result and primary controls visible within the same stage.
