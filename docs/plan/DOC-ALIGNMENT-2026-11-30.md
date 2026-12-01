@@ -2,7 +2,7 @@
 
 state: alignment note. Not a ruling. Nothing here seats the design.
 made: Mon Nov 30, 2026, about 5:45 PM EST, by Prima.
-updated: Mon Nov 30, 2026, about 5:50 PM EST, by Prima: Matthew's t743u ruling (two separate books) recorded in item 7 and the WORK-BOOK note. Updated again about 5:50 PM EST for t744u (when the template book is seated, what it runs). Updated about 6:47 PM EST: D8-D10 recorded from Claude's v6 note (t750u, N16-N18); v6 file pending from Matthew. Updated about 6:36 PM EST: N14 ruled (t746u, checks on face 02). Updated about 6:35 PM EST: D2 confirmed by Matthew (6:34 PM EST) and the 5:40 PM approval confirmed (t741u). Updated about 6:10 PM EST: Claude's v4 swapped in (t745u), N2 answered from the wf code, §4 added with Prima's view on N1–N15 and slot pages.
+updated: Mon Nov 30, 2026, about 5:50 PM EST, by Prima: Matthew's t743u ruling (two separate books) recorded in item 7 and the WORK-BOOK note. Updated again about 5:50 PM EST for t744u (when the template book is seated, what it runs). Updated about 6:47 PM EST: D8-D10 recorded from Claude's v6 note (t750u, N16-N18); v6 file pending from Matthew. Updated about 6:36 PM EST: N14 ruled (t746u, checks on face 02). Updated about 6:35 PM EST: D2 confirmed by Matthew (6:34 PM EST) and the 5:40 PM approval confirmed (t741u). Updated about 6:10 PM EST: Claude's v4 swapped in (t745u), N2 answered from the wf code, §4 added with Prima's view on N1–N15 and slot pages. Updated Tue Dec 1, 2026, about 1:07 PM EST (12:07 PM CST), by Prima: Matthew's eight rulings on the v16 review (widget t765s3441, 12:03 PM CST / 1:03 PM EST) recorded in §3b. v16 stays a proposal, not seated. The v4 body is still the filed design body.
 source: Matthew, t739u ("update our master files to make them align better so our documentation doesn't go stale") and t740u (the core design file).
 design: `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`, drawn by Claude from Matthew's sketch. **Proposal, not seated. It is the target, not today's system.**
 base: `prima/build` at `030ea62797f8f1165c971321ef63f0b08c071f0f`.
@@ -26,6 +26,7 @@ Rules kept: no R-numbered ruling changed, no seated face touched, no code touche
 | `docs/design/ROADMAP-2026-11-18.md` | Marked **stale in parts**: §2 "Where we are now" is the Nov 18 state. Pointed to the core design. | §3 stages not yet checked against the design. |
 | `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md` | **New.** First the design verbatim. **Now (6:10 PM EST) the body is a markdown rendering of Claude's v4** (t745u); the earlier version is superseded and kept in git history. Header (proposal, not seated) and "Prima notes" kept, with v4 notes and the N2 answer added. **About 6:47 PM EST:** D8-D10 recorded in Prima notes (t750u). v4 body untouched. | Not seated. D2 confirmed. N14 ruled. D8-D10 recorded (t750u). **v6 file pending from Matthew.** |
 | `docs/design/WORKSHOP-CORE-DESIGN-v4-2026-11-30.html` | **New.** Claude's v4 file, verbatim (t745u, 6:02 PM EST). | Not seated. |
+| `docs/plan/CORE-DESIGN-v16-REVIEW-2026-12-01.md` | **New, Dec 1, about 1:10 PM EST.** Prima's review of Claude's v16, plus Matthew's eight rulings (t765s3441, 12:03 PM CST / 1:03 PM EST). | v16 stays a proposal, not seated. The v4 body is still the filed design. A v17 ask to Claude is in the review. |
 
 Not edited (checked, left alone this pass):
 
@@ -66,6 +67,25 @@ Not edited (checked, left alone this pass):
 - Those answers are recorded as **D8, D9 and D10** in the core design's Prima notes. Status stays proposal, not seated.
 - Still open: slot pages; N1-N13 except N2 and N14; and N15.
 
+## 3b. v16 review rulings (t765s3441, Dec 1, 1:03 PM EST)
+
+Claude's v16 (Dec 1) was reviewed against our recorded decisions. The review is `docs/plan/CORE-DESIGN-v16-REVIEW-2026-12-01.md`. **v16 stays a proposal, not seated.** The filed design body is still v4, with Prima notes through D8-D10. Claude's v16 branch is not merged.
+
+Matthew answered the eight conflicts on widget t765s3441, Tue Dec 1, 2026, at 12:03 PM CST (1:03 PM EST). Where he typed his own words, they are quoted. For C7, C8 and C9 he accepted Prima's proposed answers on the widget.
+
+1. **C2, addresses.** His words: "It depends on the authority a model has. A worker should never have access to anything more then the book they are assigned to. Leads possible can, or it might turn into a compute guardian layer we never expose. We'll decide that later." A worker sees only the book it is assigned to. What a lead may see is decided later. The clerk still keeps full addresses inside. Today's wf still uses full addresses until the clerk takes over (D4).
+2. **C3, registration.** His words: "for now you can we'll want a compute automated process for procuring more workers if needed in the future, but during constrction lead has authority to do it." During construction the lead (Prima) may register. Later, an automated compute process will procure more workers if needed. This updates sign-in Q4 for the construction period.
+3. **C4, page 0010 registry.** His words: "ignore it has 50 questions I might of wrote the wrong thing." Drop Claude's page 0010 registry (D13, D17's book-0010 half, and D22). Face 00 stays the registry (R19, R25, R36).
+4. **C7, secret scan.** He accepted Prima's answer. Build one read-only secret check before the clerk's first write. The full scan stays the guardian's job later. The Q9 pattern list is still needed.
+5. **C8, keys and close.** He accepted Prima's answer. Label the key store "later". Close and publish-pack stay Prime-only, and stay in wf, until keys exist. Key hashes never go in an export.
+6. **C9, GitHub mirror.** He accepted Prima's answer. Keep the GitHub mirror. Claude's D47 is overruled. Sign-in Q6 stands.
+7. **C12, updating a page.** His words: "If it can't be updated that will break the page design. some fields lock some can be edited and we track the changes. Think Google docs for tracting a pages changes." Some fields lock, some can be edited, and every change is tracked, like Google Docs version history. Prima's proposed reading of how this fits R30, R32 and R34 is in the review: freeze means the locked fields (as R36 already says); editable fields track changes the Google Docs way (R29); the past is not rewritten (axiom 6). That reading is not a rewrite of R30, R32 or R34.
+8. **C14, cloud sign-in.** His words: "We can setup it so when my computer is on we test the server there first. So make it so cloud can sign in." Cloud Groks must be able to sign in. The first server test runs on Matthew's PC when that computer is on. A VPS is still later (D11). Nothing is bought yet.
+
+Still open from v16: S1 and S2 (Prima's proposals, pending Matthew), and lead-level address access. Wording fixes and Prima's dropped conditions N1, N3, N6 and N12 go in the v17 ask to Claude, which is in the review.
+
+Pointer files updated in this same pass: `DECISIONS-INDEX.md`, `OPEN.md`, `QUESTIONS-FOR-DIRECTOR.md`, and `SIGNIN-PHASE1-RULINGS.md`. The core design `.md` body was not changed.
+
 ## 4. Open items in v4, with Prima's view (N2, N14, and N16-N18 now decided)
 
 | Item | v4 proposes | Prima's view |
@@ -98,3 +118,4 @@ Not edited (checked, left alone this pass):
 - The v4 `.md` body is a rendering of Claude's text. Where the rendering and the HTML differ, the HTML is the original.
 - The N2 facts still cite the wf code at `3a88c649` and the spec. N2 is now decided, refined by D8 (t750u). The one change from Prima's proposal: each note is its own `06.NN` counter, not a note inside Prime's own session counter.
 - The v6 file is pending from Matthew. The v4 body is left as Claude wrote it until that file arrives.
+- Dec 1: Claude's v16 was reviewed and is not the filed body. Matthew ruled on the eight conflicts (t765s3441). Those rulings are in §3b and in the review file. They do not seat the design.

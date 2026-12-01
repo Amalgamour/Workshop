@@ -1,6 +1,6 @@
 # Sign-in Phase 1: Matthew's rulings and Q1 hosting research
 
-Written by Prima, Mon Nov 30, 2026, about 3:40 PM EST. Updated about 3:51 PM EST for the Q1 host ruling (t719u–t722u). Follows the Prime review at `docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md`. Claude's branch is not edited. No host is stood up, and no money is spent.
+Written by Prima, Mon Nov 30, 2026, about 3:40 PM EST. Updated about 3:51 PM EST for the Q1 host ruling (t719u–t722u). Updated Tue Dec 1, 2026, about 1:07 PM EST (12:07 PM CST) for Matthew's v16-review rulings (widget t765s3441, 12:03 PM CST / 1:03 PM EST): Q4 construction registration, Q6 kept, Q9 gets a first read-only check, and cloud sign-in on the local test host. Follows the Prime review at `docs/checks/SIGNIN-PHASE1-PRIME-REVIEW.md`. Claude's branch is not edited. No host is stood up, and no money is spent.
 
 Claude's questions: `docs/spec/drafts/signin/QUESTIONS.md` on `claude-build/signin-core-2026-11-30` at `f5627346`.
 
@@ -10,11 +10,11 @@ Claude's questions: `docs/spec/drafts/signin/QUESTIONS.md` on `claude-build/sign
 
 | Q | Decision |
 |---|---|
-| **Q1** Host | **Answered (t719u–t722u, 3:41–3:49 PM EST):** prep for [WHC self-managed VPS 2G](https://whc.ca/self-managed-virtual-private-servers/) (about C$18.99/mo, CAD billing, Canadian vendor), pending purchase by Matthew later this week after he talks with his wife. A VPS is preferred because it can do more (clock, shop board later, wf tools, backups, repo mirror). A local home server may come later. **DigitalOcean Toronto is the fallback. Nothing is bought yet.** Prep: `docs/plan/hosting/WHC-VPS-SETUP-PREP.md`. Earlier (3:36 PM) he had asked for the options; research remains in §3–§5. |
+| **Q1** Host | **Answered (t719u–t722u, 3:41–3:49 PM EST):** prep for [WHC self-managed VPS 2G](https://whc.ca/self-managed-virtual-private-servers/) (about C$18.99/mo, CAD billing, Canadian vendor), pending purchase by Matthew later this week after he talks with his wife. A VPS is preferred because it can do more (clock, shop board later, wf tools, backups, repo mirror). A local home server may come later. **DigitalOcean Toronto is the fallback. Nothing is bought yet.** **Dec 1, 1:03 PM EST (t765s3441):** cloud Groks must be able to sign in. The first server test runs on Matthew's PC when that computer is on. His words: "We can setup it so when my computer is on we test the server there first. So make it so cloud can sign in." A VPS is still later. Nothing is bought yet. Prep: `docs/plan/hosting/WHC-VPS-SETUP-PREP.md`. Earlier (3:36 PM) he had asked for the options; research remains in §3–§5. |
 | **Q7** One compute vs two writers | **A.** One writer per page, as a temporary named override of `format.md` §1.2. The later goal stays one compute that runs both. Not a new standing law. **Nov 30, about 5:45 PM EST (Prima): proposed resolved by core design, pending seat.** The core design (`docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`, proposal, not seated) runs sign-in through the one clerk, which removes this two-writer exception. Until Matthew seats it, ruling A above stands for the local build. |
-| **Q4** Who registers and revokes | **For now (testing):** Prima may register slots and revoke keys. **Later:** he authorizes or revokes models from the shop board (see §2). |
+| **Q4** Who registers and revokes | **For now (testing):** Prima may register slots and revoke keys. **Later:** he authorizes or revokes models from the shop board (see §2). **Dec 1, 1:03 PM EST (t765s3441):** during construction the lead (Prima) may register. Later, an automated compute process will procure more workers if needed. His words: "for now you can we'll want a compute automated process for procuring more workers if needed in the future, but during constrction lead has authority to do it." |
 | **Q5** Who may see paths, machines, git emails | **B.** Builders may also see their own paths, machine names, and git emails. Not other builders'. You and Prima still see them all. |
-| **Q6** Git mirror | **A.** A lead pulls a redacted export and commits it. The host holds no GitHub write key. |
+| **Q6** Git mirror | **A.** A lead pulls a redacted export and commits it. The host holds no GitHub write key. **Dec 1, 1:03 PM EST (t765s3441):** Q6 stands. Keep the GitHub mirror. Claude's core-design D47 is overruled. Key hashes never go in the export. |
 | **Q8** Later wf passes | **A.** Both later packs: first the wf back-link, then claim refusal only after tests T1–T11 pass. |
 
 Card 2 (Q2, Q3, Q9) is still open.
@@ -121,8 +121,8 @@ He still picks. Nothing is signed up.
 
 ## 6. What is still open
 
-- Q1 is answered as a prep-for ruling. Purchase is pending, by Matthew, later this week. Nothing is bought.
-- Card 2: Q2 (one slot name), Q3 (page band), Q9 (secret-pattern list).
+- Q1 is answered as a prep-for ruling. Purchase is pending, by Matthew, later this week. Nothing is bought. **Dec 1, t765s3441:** the first server test runs on Matthew's PC when it is on, and cloud Groks must be able to sign in.
+- Card 2: Q2 (one slot name), Q3 (page band), Q9 (secret-pattern list). **Dec 1, t765s3441:** Q9 still needs the pattern list, and one read-only secret check must run before the clerk's first write. The full scan stays the guardian's job later.
 - Q3 is also the core design's "where do the template book and slot pages live" question. Prima's proposal is in that file's "Prima notes". Still Matthew's call.
 - Q7: proposed resolved by the core design, pending seat (see the Q7 row in §1).
 - UNKNOWN, to confirm at checkout: billed price and term (C$18.99 vs C$22.99); whether Ubuntu 24.04 LTS is listed; whether the OS-only 2G cart offers a Toronto region; the External Backups add-on price; whether checkout accepts a public SSH key; the SSH port on a new self-managed 2G (WHC Cloud/Dedicated help says 2243, not 22).
