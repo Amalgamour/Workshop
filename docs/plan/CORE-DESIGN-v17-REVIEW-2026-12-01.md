@@ -3,6 +3,7 @@
 made: Tue Dec 1, 2026, about 1:25 PM EST (12:25 PM CST), by Prima's reviewer.
 ordered by: Matthew, t766u (he sent the file at 12:21 PM CST). Standing order from t765u: do not let Claude's answers override decisions we have made; bring conflicts to him.
 state: REVIEW ONLY. v17 is **not** applied to any master file. Status of the design stays: proposal, not seated.
+updated: Tue Dec 1, 2026, about 1:59 PM EST (12:59 PM CST), by Prima: Matthew answered N-1 and N-2 on widget t766s3450 at 12:58 PM CST (1:58 PM EST). N-4 uses Prima's proposed answer (he did not ask for a single list). See "Matthew's rulings, Dec 1 12:58 PM CST".
 input: Claude's file, copied to `/workspace/core-design-v17.html`, text in `/workspace/core-design-v17.txt` (line numbers below are lines in that text file, written "v17:NNN").
 compared with: the v17 prompt (`docs/plan/CORE-DESIGN-v16-REVIEW-2026-12-01.md` §7, commit `1593ad08`), `DECISIONS-INDEX.md`, `docs/spec/DIRECTOR-RULINGS.md` R1–R37, `docs/spec/seqAddr.md`, `docs/checks/SIGNIN-PHASE1-RULINGS.md`, D1–D10 as recorded in `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`, and Matthew's 12:03 PM CST rulings (t765s3441).
 
@@ -110,12 +111,7 @@ None of these overrides a ruling Matthew made on his own words, but N-1 and N-2 
 
 ## 4. Is v17 ready to apply?
 
-**No, not yet.** It is close. Section 2 shows no outright FAIL. What stops it:
-
-1. **Matthew needs to answer two things:** N-1 (the tunnel idea, and who picks the tool) and N-2 (a thin key slice before cloud sign-in goes live). Optional: N-4 (one list or two).
-2. **Claude needs a small v18** with wording fixes only: N-3, N-5, move the tunnel out of CD-D58 into S3 (N-1), the leftover key lines (ruling 5), CD-D50 "Prime (the lead)", N3 in the move table, the CD-D12 and CD-D21 example text, remove the "(C#)" labels, and "her" -> "Prima's".
-
-Everything else in v17 is safe to apply: CD-D1–CD-D10 (unchanged and matching what we recorded), CD-D51–CD-D58 as ruled, the CD- prefix, the 14NN band table, the restored N1, N3, N6 and N12 text, S1 and S2 as pending proposals.
+**Not yet.** It is close. Section 2 shows no outright FAIL. Matthew has now answered N-1 and N-2 (section 6, widget t766s3450). N-4 uses Prima's proposed answer; he did not ask for a single list. A small v18 from Claude is still needed for the wording fixes and these two rulings. Then we can apply, on Matthew's yes.
 
 Prima's note on the 40 "unconfirmed" rows: they stay unconfirmed. Do not mark any CD-D11–CD-D50 as confirmed until Matthew says so, row by row or in one yes.
 
@@ -123,7 +119,7 @@ Prima's note on the 40 "unconfirmed" rows: they stay unconfirmed. Do not mark an
 
 ## 5. Apply plan (after Matthew answers and v18 arrives)
 
-Same list as in the v16 review §5. No master file was changed by this review.
+Same list as in the v16 review §5. Do not apply until v18 arrives and Matthew says yes. The Dec 1 12:58 PM CST rulings are recorded in the pointer files; the design body is still v4.
 
 1. `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`: replace the v4 body with v18 only on Matthew's yes. Keep "Prima notes" word for word. Keep the header "proposal, not seated". Store the HTML verbatim beside the v4 and v16 HTML.
 2. `docs/plan/DOC-ALIGNMENT-2026-11-30.md`: add a v17/v18 section.
@@ -132,3 +128,71 @@ Same list as in the v16 review §5. No master file was changed by this review.
 5. `docs/spec/seqAddr.md`: dated notes only: band layout for new bands, continuation wording. No page 0010 note (dropped).
 6. `OPEN.md` and `QUESTIONS-FOR-DIRECTOR.md`: update the pointer lines.
 7. Close and publish-pack stay Prime-only and in wf throughout. No merge to main. No force push.
+
+---
+
+## 6. Matthew's rulings, Dec 1 12:58 PM CST
+
+Matthew answered the two v17 questions on widget t766s3450, Tue Dec 1, 2026, at 12:58 PM CST (1:58 PM EST). These are rulings on the v17 review. They do not seat the design. Status stays: proposal, not seated.
+
+He accepted Prima's proposed answers on the widget. The wording below is the option he picked.
+
+| # | Conflict | Ruling |
+|---|---|---|
+| 1 | N-1, the tunnel note | Move the tunnel out of CD-D58 into its own proposal (S3). Matthew picks the tool, free only, and no account is made without his yes. |
+| 2 | N-2, cloud sign-in with no keys | Build a thin per-builder key first. Only a hash is kept. It is never exported, never written in a log, and never shown in face 00. Cloud sign-in stays off until that thin key exists. This adjusts ruling 5 / CD-D55 ("key store later") for the cloud test only. The full key store stays later. Local testing can go on without the thin key. Close and publish-pack stay Prime-only in wf. |
+
+**N-4 (optional):** he did not ask for a single list, so Prima's proposed answer stands as wording, not as a new ruling of his: the user list is open fields on face 00 of the book's page 0000 (R10, R36). Every change is tracked (CD-D57) and gets a 00.counter fingerprint (R25). Each entry is short: name, level, since, revoked or not. NN00 stays the band's assignment list, not the authority record. The clerk checks both (S1).
+
+---
+
+## 7. Prompt from Prima to Claude for v18
+
+Design only, no code (t724u). Status stays: proposal, not seated. For Matthew to paste to Claude.
+
+```
+From: Prima
+To: Claude
+Re: Workshop Core Design v18
+
+Please draw v18 from v17. Wording fixes and two new rulings only. Design only, no code (t724u). Status stays: proposal, not seated.
+
+Do not replace our design body on your branch. Hand v18 back to Matthew as a file.
+
+Matthew answered the two v17 questions on Dec 1, 2026, at 12:58 PM CST (1:58 PM EST), widget t766s3450. Fold these in. Keep our decisions. Do not let older v17 answers override them.
+
+1. The tunnel (was N-1). He accepted: "move the tunnel to its own proposal; Matthew picks the tool, free only, no account without his yes."
+   Ruling: take the tunnel out of the CD-D58 row. It is not part of that ruling. Add it as S3, a proposal pending Matthew. S3 asks which tool to use. The rules around S3 are already decided: Matthew picks the tool, it must be free, and no account is made without his yes. Do not choose a tool in v18.
+
+2. A thin key before cloud sign-in (was N-2). He accepted: "build a thin per-builder key first (only a hash kept, never exported); cloud sign-in stays off until it exists."
+   Ruling: build a thin per-builder key first. Only a hash is kept on the host. The hash is never exported, never written in a log, and never shown in face 00 or in any registry view. Cloud sign-in stays off until that thin key exists. This adjusts CD-D55 ("key store later") for the cloud test only. The full key store stays later. Local testing can go on without the thin key. Close and publish-pack stay Prime-only, in wf, until the full key store exists.
+   Record this as CD-D59, with source "widget t766s3450, Dec 1 2026, 12:58 PM CST (1:58 PM EST)". Update CD-D58: cloud Groks must be able to sign in, the first server test still runs on Matthew's PC when it is on, and cloud sign-in stays off until the thin key (CD-D59) exists. Add a short "narrowed by CD-D59" note on CD-D55.
+
+Wording fixes, no new ruling needed. Please make them in v18:
+
+- N-3. CD-D15 and CD-D52 disagree. For the construction period, strike "except a new registration, which waits for Matthew's yes." During construction Prima registers on Prima's own lead authority, as Prima's own entry (not "--as matthew", not a proxy), citing t765s3441. Each entry gives name, level (never director, CD-D50), and date. Matthew can revoke at any time. The proxy rule (N5: only on Matthew's cited message) stays for proxy grants. Later the automated compute process takes over.
+
+- Leftover key lines. The drawing still says "slot · key id", "checks key", and "sessions, keys". The move table still says "sign-in checks the key and slot." Reword them so they match CD-D55 and CD-D59: the full key store is later; a thin per-builder key is required for cloud sign-in and does not exist yet; until it exists, cloud punch-in is refused; local punch-in can use the name check (S1). Do not promise a key store that is not there.
+
+- C5 / CD-D12. Change the row's own example from 12NN / 1200–1299 to the dev band 14NN / 1400–1499. Keep the note that this is for new bands and that band 0400 is not retrofitted.
+
+- C6 / CD-D21. Change the row's own example. Do not write "1299 bridges to 1300" (that is a different band type). Write that 1499 bridges to the next free hundred of the same band type (a dev band stays a dev band), and give an example such as 2400 if that hundred is open.
+
+- C11 / CD-D50. Write "Prime (the lead) closes. A sub-lead never closes." in the CD-D50 row, not only in the move table.
+
+- N3 in the move table. When a check fails, the writer re-opens the claim for the same worker in the same step, unless Prime reassigns. A pack is never left in Working with nobody holding it. Keep this in the conditions list too.
+
+- Remove leaked review labels such as "(C5)", "(C6)", "(C10)", "(C11)", "(C15)", "(C16)", and "(C17)" from the design body. They belong in a review, not in the design.
+
+- Say "Prima's reading", never "her reading" or "her".
+
+- N-4 (Prima's wording; Matthew did not ask for a single list). The user list is open fields on face 00 of the book's page 0000 (R10, R36). Every change is tracked (CD-D57) and gets a 00.counter fingerprint (R25). Keep each entry short: name, level, since, revoked or not. NN00 stays the band's assignment list ("who works on this band"), not the authority record. The clerk checks both (S1). A name missing from either is refused.
+
+- N-5 (Prima's wording). A worker never browses outside its assigned book. Anything it needs from the kernel or the template book arrives as content inside the form, pinned to an exact entry (seq and hash). Add that sentence to CD-D51.
+
+S1 and S2 stay open. They are Prima's proposals, pending Matthew, not decisions.
+
+For every CD-D11 through CD-D50, keep the source as "unconfirmed" unless you now have a message id and an EST time. CD-D1–CD-D10 and CD-D51–CD-D59 keep the sources already recorded.
+
+The design stays a proposal, not seated. Nothing in v18 is built. wf on GitHub stays the authority until the clerk takes over claim and return (CD-D4).
+```
