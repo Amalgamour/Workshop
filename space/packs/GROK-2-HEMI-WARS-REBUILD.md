@@ -2,6 +2,14 @@
 
 Reconstruct the checked release from a blank folder. This pass writes the instructions for that reconstruction. The actual rebuild is a separate test of the seated pack.
 
+## Candidate for the seated 05
+
+This is the candidate master pack for face 05 of page 90.50.10.1701. The restart path is the page's wf-generated 05 view, then the chosen seated pass and its pinned master build prompt. The checked master is what a new builder starts from next time.
+
+Write BUILD-AND-VERIFY.md as the complete, paste-ready build prompt for a fresh model given an empty folder. Start it with that assignment and the final deliverable. Include all instructions needed to implement the checked release, including the relevant exact rules, design, asset pins, build order and tests. SPEC.md and DESIGN.md are detailed supporting records. The model should be able to use the master prompt by itself, with its listed art inputs, without the supporting records, old game code, old tests or a replay of the earlier passes. Include any needed fixtures and expected outcomes. Keep pack history and evidence as references.
+
+Make the candidate discoverable from face 05 through your standard wf return. In the done field write "Candidate seated 05 master: space/reports/hemi-wars-rebuild/BUILD-AND-VERIFY.md". In the proof field give the master file SHA-256 and the expected input set for the fresh trial. wf records the returned commit alongside this text on face 05. Do not edit the generated 05.md, add a second seat, or mark the candidate approved. Under R2, R20 and R22-R24, a fresh builder must try the candidate from an empty folder before Codex records an approved seat. Keep the earlier passes in the page lineage.
+
 ## Evidence to read
 
 - [Checked game source](https://github.com/Amalgamour/Workshop/blob/d62a4ecd49e946ee91f98b135306c1f886a940d5/space/game/index.html)
@@ -16,7 +24,7 @@ Use the checked game as evidence while writing these documents. The blank-folder
 
 Read 1701.05.01 through 1701.05.12 in the 05 face and its page log at the sealed lead snapshot. For each pass, read the PACK.md, return, check and close evidence where present. Follow each recorded return commit for evidence stored on a worker branch. Also read space/LESSONS.md, space/BREAK-LOG.md, and the hand-step rows those checks cite. Read the pinned 1703 animation return where 05.11 draws from it.
 
-The output is one build plan in BUILD-AND-VERIFY.md, with SPEC.md and DESIGN.md as its named references. The reader follows one sequence and uses the other two files for exact rules and design details. Put each lesson where it changes a build step, test, or workflow instruction. Add a traceability table to the plan with one row per pass. Each row needs the evidence citation, what the pass taught, where the plan applies it, and what would catch a regression or prove the workflow holds. When a lesson was superseded, say what replaced it and point to the controlling evidence. The table is an audit of the plan, so all twelve rows must point back to actionable instructions.
+The output is one build plan in BUILD-AND-VERIFY.md, with SPEC.md and DESIGN.md as its named references. The master prompt carries the exact rules and design details a fresh builder needs. The other two files preserve the detailed specification and design evidence. Put each lesson where it changes a build step, test, or workflow instruction. Add a traceability table to the plan with one row per pass. Each row needs the evidence citation, what the pass taught, where the plan applies it, and what would catch a regression or prove the workflow holds. When a lesson was superseded, say what replaced it and point to the controlling evidence. The table is an audit of the plan, so all twelve rows must point back to actionable instructions.
 
 Use these topics as a reading map. Confirm them against the actual returns and checks.
 
