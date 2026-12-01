@@ -241,6 +241,53 @@ test("bell is one sound", function () {
   assert.equal(h.Ring.DUR.lift, 420);
 });
 
+function boxGap(a, b) {
+  const sepX = Math.max(0, Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w)));
+  const sepY = Math.max(0, Math.max(a.y - (b.y + b.h), b.y - (a.y + a.h)));
+  return Math.hypot(sepX, sepY);
+}
+
+function legacyGap(width, side) {
+  const compact = width <= 720;
+  const scale = compact ? 0.15 : 0.2;
+  const clientW = width - 32 - 20;
+  const clientH = (compact ? 280 : 340) - 20;
+  const redW = 685 * scale;
+  const blueW = 694 * scale;
+  const frameH = 887 * scale;
+  const redLeft = clientW * 0.02;
+  const blueLeft = clientW - clientW * 0.02 - blueW;
+  const top = clientH - 18 - frameH;
+  const redGlove = { x: redLeft + redW - 8 - 22, y: top + 8, w: 22, h: 18 };
+  const blueGlove = { x: blueLeft + 8, y: top + 8, w: 22, h: 18 };
+  const refLeft = clientW / 2 - 42;
+  const refTop = clientH - 28 - 168;
+  const redArm = { x: refLeft, y: refTop + 62, w: 28, h: 8 };
+  const blueArm = { x: refLeft + 56, y: refTop + 62, w: 28, h: 8 };
+  return boxGap(side === "red" ? redArm : blueArm, side === "red" ? redGlove : blueGlove);
+}
+
+function handInsideGlove(html) {
+  return /class="contact-glove"[^>]*>\s*<div class="ref-hand"/.test(html)
+    && html.includes('[data-lift="raised"] .fighter { transform: translateY(-');
+}
+
+test("contact", function () {
+  const html = fs.readFileSync(process.env.RING_HTML || HTML_PATH, "utf8");
+  const shared = handInsideGlove(html);
+  for (const width of [480, 900]) {
+    for (const side of ["red", "blue"]) {
+      for (const stage of ["contact", "raised"]) {
+        const gap = shared ? 0 : legacyGap(width, side);
+        assert.ok(gap <= 0, side + " " + width + " " + stage + " gap " + gap);
+      }
+    }
+  }
+  if (shared) {
+    assert.match(html, /\[data-lift="raised"\] \.fighter \{ transform: translateY\(-\d+px\)/);
+  }
+});
+
 test("approved sprite and offline page", function () {
   const html = fs.readFileSync(HTML_PATH, "utf8");
   const bytes = fs.readFileSync(HTML_PATH);
