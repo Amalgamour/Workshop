@@ -29,3 +29,5 @@ The 05.08 play-test repair closed passed. Start once in scored or tuning play. L
 Both first Classic returns have been checked. The scoring pass and standalone animation pass closed failed. The two focused repairs are open before integration. [Scoring check](reports/1701-05.09-CHECK.md) · [Animation check](reports/1703-05.01-CHECK.md) · [Integration plan](reports/CLASSIC-ANIMATION-MERGE-DRAFT.md)
 
 The two repairs closed passed. The current download has Classic scoring and the scored-mode fix. The standalone referee demo is ready as an input to 05.11. [Classic check](reports/1701-05.10-CHECK.md) · [Animation check](reports/1703-05.02-CHECK.md) · [Integration pack](pages/90.50.10.1701/05.11/PACK.md)
+
+The 05.11 integration passed the test suite, but an independent browser check found an early winner announcement and two stacked stages. 05.12 is the focused repair. [Integration check](reports/1701-05.11-CHECK.md) · [Repair pack](pages/90.50.10.1701/05.12/PACK.md)
