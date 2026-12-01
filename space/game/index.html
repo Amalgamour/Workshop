@@ -79,6 +79,18 @@
     text-align: center;
     overflow: hidden;
   }
+  #fight-line { white-space: nowrap; }
+  #fight-line .round-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-right: 8px;
+  }
+  #fight-line .round-clock {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #fffdf8;
+  }
   #skip-intro { margin-bottom: 8px; visibility: visible; }
   #ring[data-intro="ready"] #skip-intro { visibility: hidden; }
   #ring-floor {
@@ -233,6 +245,18 @@
   #stage-bar button { margin: 0; flex: 0 0 auto; }
   #reach-line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   #reach-stroke { stroke: #1c140f; stroke-width: 8; stroke-linecap: round; }
+  #referee,
+  #reach-line,
+  #score-red,
+  #score-blue,
+  #ring .ref-hand,
+  #ring .contact-glove { visibility: hidden; }
+  #ring[data-decision="show"] #referee,
+  #ring[data-decision="show"] #reach-line,
+  #ring[data-decision="show"] #score-red,
+  #ring[data-decision="show"] #score-blue,
+  #ring[data-decision="show"] .ref-hand,
+  #ring[data-decision="show"] .contact-glove { visibility: visible; }
   body.reduced #ring .boxer { transition: none; transform: none; }
   @media (max-width: 720px) {
     :root { --sprite-scale: 0.15; }
@@ -756,7 +780,15 @@ function createPaddleRally(storage, options) {
     releaseSwitch: !!opts.releaseSwitch,
     devOn: false,
     devPct: 3,
+    devRoundPct: 50,
     pendingRate: null,
+    leftHold: 0,
+    rightHold: 0,
+    leftDir: 0,
+    rightDir: 0,
+    saveSide: "",
+    punchSide: "",
+    cueMs: 0,
     lastRallyMs: 0,
     winner: "",
     bests: [],
@@ -1115,8 +1147,14 @@ function createPaddleRally(storage, options) {
     return left;
   }
 
+  function roundLeftMs() {
+    var left = ROUND_MS - state.roundMs;
+    if (left < 0) left = 0;
+    return left;
+  }
+
   function roundLine() {
-    return "Round " + state.round + ". " + formatSeconds(matchLeftMs()) + " left.";
+    return "Round " + state.round + ". " + formatSeconds(roundLeftMs());
   }
 
   function scoreLine() {
@@ -1179,13 +1217,13 @@ function createPaddleRally(storage, options) {
 
   function rallyLabel() {
     if (state.rules === "boxing") {
-      var clock = roundLine();
-      if (state.phase === "countdown") return clock + " " + countdownText();
+      if (state.phase === "countdown") return countdownText();
       if (state.phase === "won") {
-        if (totalsVisible()) return clock + " " + state.message;
-        return clock + " Final horn.";
+        if (totalsVisible()) return state.message;
+        return "Final horn.";
       }
-      return clock;
+      if (state.phase === "paused") return "Paused.";
+      return "Round " + state.round + ".";
     }
     if (state.phase === "summary") {
       return "Seven rallies complete. Goals " + state.goalsCleared + " of 7. Hits " + state.totalHits + ". Best rally " + state.bestHits + ". Longest " + formatSeconds(state.longestMs) + ".";
@@ -1263,6 +1301,13 @@ function createPaddleRally(storage, options) {
     state.cue = "";
     state.cueBallY = null;
     state.cuePaddleY = null;
+    state.saveSide = "";
+    state.punchSide = "";
+    state.cueMs = 0;
+    state.leftHold = 0;
+    state.rightHold = 0;
+    state.leftDir = 0;
+    state.rightDir = 0;
     state.bestNote = "";
     clearCross();
     state.sessionId = "s-" + (state.sessionsDone + 1) + "-" + stamp() + "-" + Math.random().toString(36).slice(2);
@@ -1380,6 +1425,35 @@ function createPaddleRally(storage, options) {
     serve();
   }
 
+  function takeBoxingRate() {
+    var rate = SCORED_RATE;
+    if (!(state.releaseSwitch && state.devOn)) {
+      state.pendingRate = null;
+      rate = SCORED_RATE;
+    } else if (state.pendingRate != null) {
+      rate = state.pendingRate;
+      state.pendingRate = null;
+    } else if (isNum(state.rallyRate)) {
+      rate = state.rallyRate;
+    } else {
+      rate = state.devPct / 100;
+    }
+    state.rallyRate = rate;
+    return rate;
+  }
+
+  function noteSaveCue(side) {
+    state.saveSide = side;
+    state.punchSide = "";
+    state.cueMs = 220;
+  }
+
+  function notePunchCue(side) {
+    state.punchSide = side;
+    state.saveSide = "";
+    state.cueMs = 220;
+  }
+
   function hit(side) {
     var paddle = side === "left" ? state.left : state.right;
     var b = state.ball;
@@ -1389,17 +1463,11 @@ function createPaddleRally(storage, options) {
     var rate = isNum(state.rallyRate) ? state.rallyRate : SCORED_RATE;
     var speed;
     if (state.rules === "boxing") {
-      if (!(state.releaseSwitch && state.devOn)) {
-        rate = SCORED_RATE;
-        state.pendingRate = null;
-      } else if (state.pendingRate != null) {
-        rate = state.pendingRate;
-        state.pendingRate = null;
-      }
-      state.rallyRate = rate;
-      if (!(earned > 0)) earned = state.baseSpeed;
-      // Add this save's gain to the speed already earned.
-      speed = earned + state.baseSpeed * rate;
+      rate = takeBoxingRate();
+      if (!(earned > 0)) earned = SCORED_BASE;
+      // Add a share of the original base, not a share of the current speed.
+      speed = earned + SCORED_BASE * rate;
+      noteSaveCue(side);
     } else {
       speed = state.baseSpeed * (1 + rate * state.rallyHits);
     }
@@ -1572,12 +1640,25 @@ function createPaddleRally(storage, options) {
     state.message = countdownText();
   }
 
+  function boxingLaunchSpeed() {
+    var increase = 0.5;
+    if (state.releaseSwitch && state.devOn) {
+      var picked = state.devRoundPct;
+      if (!isNum(picked)) picked = 50;
+      increase = picked / 100;
+    }
+    return SCORED_BASE * (1 + (state.round - 1) * increase);
+  }
+
   function launch() {
     state.cue = "";
+    state.saveSide = "";
+    state.punchSide = "";
+    state.cueMs = 0;
     var index = state.rallyIndex;
     var path = PATHS[Math.floor(index / 2) % PATHS.length];
-    var vy = path.vy * (state.baseSpeed / SCORED_BASE);
-    var speed = state.baseSpeed;
+    var speed = state.rules === "boxing" ? boxingLaunchSpeed() : state.baseSpeed;
+    var vy = path.vy * (speed / SCORED_BASE);
     var vx = Math.sqrt(Math.max(0, speed * speed - vy * vy));
     if (rotated()) {
       state.ball.vy = state.server === "right" ? -vx : vx;
@@ -1628,6 +1709,7 @@ function createPaddleRally(storage, options) {
     var name = bindName(key);
     if (!name) return;
     state.keys[name] = !!down;
+    noteHoldKeys();
     // Resume is a button. A held Space key must not start the clock again.
     if (down && name === "space" && state.phase !== "countdown" && state.phase !== "paused") {
       requestServe();
@@ -1664,6 +1746,7 @@ function createPaddleRally(storage, options) {
 
   function releaseKeys() {
     state.keys = Object.create(null);
+    clearHolds();
   }
 
   function ownsKeys(event) {
@@ -1703,11 +1786,19 @@ function createPaddleRally(storage, options) {
     press(raw, false);
   }
 
+  function clearHolds() {
+    state.leftHold = 0;
+    state.rightHold = 0;
+    state.leftDir = 0;
+    state.rightDir = 0;
+  }
+
   function pause() {
     if (state.phase !== "play" && state.phase !== "countdown") return;
     state.pausedFrom = state.phase;
     state.phase = "paused";
     state.keys = Object.create(null);
+    clearHolds();
     state.message = "Paused. Choose Resume to continue.";
   }
 
@@ -1804,8 +1895,84 @@ function createPaddleRally(storage, options) {
     return true;
   }
 
-  function movePaddles(scale) {
-    var speed = 7 * scale;
+  function holdIntegral(ms0, ms1) {
+    if (!(ms1 > ms0)) return 0;
+    var total = 0;
+    var a = ms0;
+    var b = ms1;
+    if (a < 100) {
+      var flat = Math.min(b, 100);
+      total += flat - a;
+      a = flat;
+    }
+    if (a < b && a < 300) {
+      var ramp = Math.min(b, 300);
+      var u0 = a - 100;
+      var u1 = ramp - 100;
+      total += (ramp - a) + ((u1 * u1) - (u0 * u0)) / 400;
+      a = ramp;
+    }
+    if (a < b) total += (b - a) * 2;
+    return total;
+  }
+
+  function noteHoldKeys() {
+    if (state.rules !== "boxing" || rotated() || state.challenge === "reverse") return;
+    settleHold("left");
+    settleHold("right");
+  }
+
+  function settleHold(side) {
+    var dir = classicDir(side);
+    var prev = side === "left" ? state.leftDir : state.rightDir;
+    if (dir === prev) return;
+    if (side === "left") {
+      state.leftHold = 0;
+      state.leftDir = dir;
+    } else {
+      state.rightHold = 0;
+      state.rightDir = dir;
+    }
+  }
+
+  function classicDir(side) {
+    var up;
+    var down;
+    if (side === "left") {
+      up = !!state.keys.f;
+      down = !!state.keys.d;
+    } else {
+      up = !!(state.keys.j || state.keys.up);
+      down = !!(state.keys.k || state.keys.down);
+    }
+    if (up === down) return 0;
+    return up ? -1 : 1;
+  }
+
+  function moveHeld(side, dt) {
+    var dir = classicDir(side);
+    var held = side === "left" ? state.leftHold : state.rightHold;
+    var prev = side === "left" ? state.leftDir : state.rightDir;
+    if (dir === 0 || dir !== prev) held = 0;
+    var next = held;
+    var pixels = 0;
+    if (dir !== 0) {
+      next = held + dt;
+      pixels = dir * (7 / 16) * holdIntegral(held, next);
+    }
+    if (side === "left") {
+      state.leftHold = dir === 0 ? 0 : next;
+      state.leftDir = dir;
+      state.left.y += pixels;
+    } else {
+      state.rightHold = dir === 0 ? 0 : next;
+      state.rightDir = dir;
+      state.right.y += pixels;
+    }
+  }
+
+  function movePaddles(dt) {
+    var speed = 7 * dt / 16;
     if (rotated()) {
       if (state.keys.d) state.left.x -= speed;
       if (state.keys.f) state.left.x += speed;
@@ -1816,6 +1983,9 @@ function createPaddleRally(storage, options) {
       if (state.keys.f) state.left.y += speed;
       if (state.keys.j || state.keys.up) state.right.y += speed;
       if (state.keys.k || state.keys.down) state.right.y -= speed;
+    } else if (state.rules === "boxing") {
+      moveHeld("left", dt);
+      moveHeld("right", dt);
     } else {
       if (state.keys.f) state.left.y -= speed;
       if (state.keys.d) state.left.y += speed;
@@ -1890,11 +2060,14 @@ function createPaddleRally(storage, options) {
       b.x = b.r + 0.1;
       if (b.vx < 0) b.vx = -b.vx;
     }
+    var rate = takeBoxingRate();
+    speed += SCORED_BASE * rate * 2;
     var mag = Math.hypot(b.vx, b.vy);
     if (mag > 1e-9 && speed > 0) {
       b.vx = b.vx / mag * speed;
       b.vy = b.vy / mag * speed;
     }
+    notePunchCue(side);
     var scorer = side === "left" ? "right" : "left";
     var scored = scorer === "left" ? state.left : state.right;
     scored.punches += 1;
@@ -2114,20 +2287,34 @@ function createPaddleRally(storage, options) {
     if (state.phase === "paused") return;
     advanceRing(dt);
     advanceIntro(dt);
-    movePaddles(dt / 16);
+    if (state.cueMs > 0) {
+      state.cueMs -= dt;
+      if (state.cueMs <= 0) {
+        state.cueMs = 0;
+        state.saveSide = "";
+        state.punchSide = "";
+      }
+    }
+    movePaddles(dt);
     if (state.phase === "countdown") {
       state.countdownMs += dt;
       if (state.countdownMs >= 3000) {
         state.countdownMs = 3000;
         launch();
+        paintClock();
         return;
       }
       state.message = countdownText();
+      paintClock();
       return;
     }
-    if (state.phase !== "play") return;
+    if (state.phase !== "play") {
+      paintClock();
+      return;
+    }
     integrate(dt / 16, dt);
     predictLanding();
+    paintClock();
   }
 
 
@@ -2161,6 +2348,32 @@ function createPaddleRally(storage, options) {
     }
   }
 
+  function paintClock() {
+    if (typeof document === "undefined" || !document.getElementById) return;
+    var ringEl = document.getElementById("ring");
+    if (ringEl) ringEl.setAttribute("data-decision", totalsVisible() ? "show" : "wait");
+    var fightLine = document.getElementById("fight-line");
+    if (!fightLine) return;
+    if (state.rules !== "boxing") {
+      fightLine.textContent = "";
+      return;
+    }
+    var name = fightLine.querySelector(".round-name");
+    var num = fightLine.querySelector(".round-clock");
+    if (!name || !num) {
+      fightLine.textContent = "";
+      name = document.createElement("span");
+      name.className = "round-name";
+      num = document.createElement("span");
+      num.className = "round-clock";
+      fightLine.appendChild(name);
+      fightLine.appendChild(document.createTextNode(" "));
+      fightLine.appendChild(num);
+    }
+    name.textContent = "Round " + state.round;
+    num.textContent = formatSeconds(roundLeftMs());
+  }
+
   function paintIntro() {
     if (typeof document === "undefined" || !document.getElementById) return;
     var ringEl = document.getElementById("ring");
@@ -2168,8 +2381,7 @@ function createPaddleRally(storage, options) {
     ringEl.setAttribute("data-intro", state.intro);
     var intro = document.getElementById("intro-line");
     if (intro) intro.textContent = state.introLine;
-    var fight = document.getElementById("fight-line");
-    if (fight) fight.textContent = state.fight;
+    paintClock();
     var skip = document.getElementById("skip-intro");
     if (skip) {
       var ready = state.intro === "ready";
@@ -2252,6 +2464,7 @@ function createPaddleRally(storage, options) {
     if (status) status.textContent = state.message;
     if (rally) rally.textContent = rallyLabel();
     if (canvas) canvas.setAttribute("aria-label", state.message);
+    paintClock();
   }
 
   function applyRing(snap) {
@@ -2339,9 +2552,16 @@ function createPaddleRally(storage, options) {
 
   function clampPct(n) {
     if (!isNum(n)) return null;
-    if (n < 0.5) n = 0.5;
+    if (n < 0) n = 0;
     if (n > 10) n = 10;
     return Math.round(n * 2) / 2;
+  }
+
+  function clampRoundPct(n) {
+    if (!isNum(n)) return null;
+    if (n < 0) n = 0;
+    if (n > 200) n = 200;
+    return Math.round(n);
   }
 
   function loadDevPref() {
@@ -2358,6 +2578,8 @@ function createPaddleRally(storage, options) {
       if (!data || typeof data !== "object") return;
       var n = clampPct(Number(data.pct));
       if (n != null) state.devPct = n;
+      var roundPct = clampRoundPct(Number(data.roundPct));
+      if (roundPct != null) state.devRoundPct = roundPct;
       state.devOn = !!data.on;
     } catch (err) {
       return;
@@ -2367,7 +2589,7 @@ function createPaddleRally(storage, options) {
   function persistDev() {
     if (!state.releaseSwitch || !store) return;
     try {
-      store.setItem(DEV_KEY, JSON.stringify({ on: state.devOn, pct: state.devPct }));
+      store.setItem(DEV_KEY, JSON.stringify({ on: state.devOn, pct: state.devPct, roundPct: state.devRoundPct }));
     } catch (err) {
       return;
     }
@@ -2383,6 +2605,7 @@ function createPaddleRally(storage, options) {
       state.devOn = false;
       state.pendingRate = null;
       state.devPct = 3;
+      state.devRoundPct = 50;
       if (state.rules === "boxing") state.rallyRate = SCORED_RATE;
       return;
     }
@@ -2409,6 +2632,14 @@ function createPaddleRally(storage, options) {
     if (n == null) return;
     state.devPct = n;
     state.pendingRate = n / 100;
+    persistDev();
+  }
+
+  function setDevRound(pct) {
+    if (!state.releaseSwitch || !state.devOn) return;
+    var n = clampRoundPct(Number(pct));
+    if (n == null) return;
+    state.devRoundPct = n;
     persistDev();
   }
 
@@ -2456,6 +2687,8 @@ function createPaddleRally(storage, options) {
     setReleaseSwitch: setReleaseSwitch,
     setDev: setDev,
     setDevGain: setDevGain,
+    setDevRound: setDevRound,
+    paintClock: paintClock,
     roundLine: roundLine,
     controlLine: controlLine,
     diagramLine: diagramLine,
@@ -2517,44 +2750,96 @@ if (typeof document !== "undefined") {
     return text;
   }
 
-  function drawHalf(side) {
+  function drawNeuronNet() {
     var w = sWidth();
     var h = sHeight();
-    var mid = w / 2;
-    ctx.beginPath();
-    if (side === "left") {
-      ctx.fillStyle = "#d4537e";
-      ctx.moveTo(mid, 28);
-      ctx.bezierCurveTo(w * 0.34, 18, w * 0.12, 48, 34, h * 0.22);
-      ctx.bezierCurveTo(12, h * 0.4, 18, h * 0.62, 48, h * 0.78);
-      ctx.bezierCurveTo(w * 0.16, h - 18, w * 0.34, h - 8, mid, h - 28);
-    } else {
-      ctx.fillStyle = "#3c8cc4";
-      ctx.moveTo(mid, 28);
-      ctx.bezierCurveTo(w * 0.66, 18, w * 0.88, 48, w - 34, h * 0.22);
-      ctx.bezierCurveTo(w - 12, h * 0.4, w - 18, h * 0.62, w - 48, h * 0.78);
-      ctx.bezierCurveTo(w * 0.84, h - 18, w * 0.66, h - 8, mid, h - 28);
+    var segs = [
+      [0.08, 0.18, 0.20, 0.26, 0.16, 0.40],
+      [0.16, 0.40, 0.28, 0.46, 0.18, 0.64],
+      [0.16, 0.40, 0.10, 0.54, 0.24, 0.70],
+      [0.18, 0.64, 0.30, 0.74, 0.22, 0.86],
+      [0.08, 0.18, 0.14, 0.10, 0.26, 0.22],
+      [0.26, 0.22, 0.34, 0.32, 0.28, 0.46],
+      [0.24, 0.70, 0.32, 0.58, 0.30, 0.48]
+    ];
+    var nodes = [
+      [0.08, 0.18], [0.16, 0.40], [0.18, 0.64], [0.24, 0.70],
+      [0.26, 0.22], [0.28, 0.46], [0.22, 0.86], [0.30, 0.48]
+    ];
+    function sideNet(color, flip) {
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.5;
+      var i;
+      for (i = 0; i < segs.length; i++) {
+        var part = segs[i];
+        var x1 = flip ? w * (1 - part[0]) : w * part[0];
+        var cx = flip ? w * (1 - part[2]) : w * part[2];
+        var x2 = flip ? w * (1 - part[4]) : w * part[4];
+        ctx.beginPath();
+        ctx.moveTo(x1, h * part[1]);
+        ctx.quadraticCurveTo(cx, h * part[3], x2, h * part[5]);
+        ctx.stroke();
+      }
+      var n;
+      for (n = 0; n < nodes.length; n++) {
+        var nx = flip ? w * (1 - nodes[n][0]) : w * nodes[n][0];
+        var ny = h * nodes[n][1];
+        if (Math.abs(nx - w / 2) < 48) continue;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    ctx.closePath();
-    ctx.fill();
     ctx.save();
-    ctx.clip();
-    ctx.strokeStyle = "rgba(7, 21, 38, 0.45)";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    if (side === "left") {
-      ctx.moveTo(w * 0.18, h * 0.3);
-      ctx.bezierCurveTo(w * 0.28, h * 0.38, w * 0.22, h * 0.52, w * 0.36, h * 0.58);
-      ctx.moveTo(w * 0.14, h * 0.62);
-      ctx.bezierCurveTo(w * 0.26, h * 0.66, w * 0.3, h * 0.78, w * 0.42, h * 0.8);
-    } else {
-      ctx.moveTo(w * 0.82, h * 0.3);
-      ctx.bezierCurveTo(w * 0.72, h * 0.38, w * 0.78, h * 0.52, w * 0.64, h * 0.58);
-      ctx.moveTo(w * 0.86, h * 0.62);
-      ctx.bezierCurveTo(w * 0.74, h * 0.66, w * 0.7, h * 0.78, w * 0.58, h * 0.8);
-    }
-    ctx.stroke();
+    ctx.globalAlpha = 0.36;
+    sideNet("#c45b73", false);
+    sideNet("#6aa4d4", true);
     ctx.restore();
+  }
+
+  function glovePath(x, y, w, h) {
+    var r = Math.min(5, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawGlove(paddle, side) {
+    var s = game.state;
+    var x = paddle.x;
+    var y = paddle.y;
+    var w = s.paddleW;
+    var h = s.paddleH;
+    var vertical = h >= w;
+    var lw = 2;
+    var inset = lw / 2;
+    var tinted = s.saveSide === side && s.cueMs > 0;
+    glovePath(x + inset, y + inset, w - lw, h - lw);
+    if (side === "left") ctx.fillStyle = tinted ? "#ff8f86" : "#d62828";
+    else ctx.fillStyle = tinted ? "#8fd4ff" : "#1d6fbf";
+    ctx.fill();
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = "#fffdf8";
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 253, 248, 0.55)";
+    if (vertical) {
+      ctx.fillRect(x + 4, y + 10, w - 8, 8);
+      ctx.fillStyle = "#f6f1e7";
+      ctx.fillRect(side === "left" ? x + 2 : x + w - 5, y + 6, 3, h - 12);
+    } else {
+      ctx.fillRect(x + 10, y + 4, 8, h - 8);
+      ctx.fillStyle = "#f6f1e7";
+      ctx.fillRect(x + 6, side === "left" ? y + 2 : y + h - 5, w - 12, 3);
+    }
   }
 
   function sWidth() { return game.state.court.w; }
@@ -2582,19 +2867,50 @@ if (typeof document !== "undefined") {
     }
     var modeButton = document.getElementById("dev-mode");
     modeButton.setAttribute("aria-pressed", game.state.devOn ? "true" : "false");
-    var label = document.getElementById("dev-gain-label");
+    var roundLabel = document.getElementById("dev-round-label");
+    var gainLabel = document.getElementById("dev-gain-label");
+    var speedLine = document.getElementById("dev-speed");
     if (!game.state.devOn) {
-      if (label) label.remove();
+      if (roundLabel) roundLabel.remove();
+      if (gainLabel) gainLabel.remove();
+      if (speedLine) speedLine.remove();
       return;
     }
-    if (!label) {
-      label = document.createElement("label");
-      label.id = "dev-gain-label";
-      label.appendChild(document.createTextNode("Speed gain per paddle save "));
+    if (!roundLabel) {
+      roundLabel = document.createElement("label");
+      roundLabel.id = "dev-round-label";
+      roundLabel.appendChild(document.createTextNode("Round-start increase per round "));
+      var roundInput = document.createElement("input");
+      roundInput.id = "dev-round";
+      roundInput.type = "range";
+      roundInput.min = "0";
+      roundInput.max = "200";
+      roundInput.step = "1";
+      roundInput.value = String(game.state.devRoundPct);
+      var roundRead = document.createElement("span");
+      roundRead.id = "dev-round-read";
+      var launches = document.createElement("span");
+      launches.id = "dev-launches";
+      roundInput.addEventListener("input", function () {
+        game.setDevRound(roundInput.value);
+        roundRead.textContent = game.state.devRoundPct + "%";
+        launches.textContent = launchPercents();
+        paintDevSpeed();
+      });
+      roundLabel.appendChild(roundInput);
+      roundLabel.appendChild(roundRead);
+      roundLabel.appendChild(document.createTextNode(" "));
+      roundLabel.appendChild(launches);
+      host.appendChild(roundLabel);
+    }
+    if (!gainLabel) {
+      gainLabel = document.createElement("label");
+      gainLabel.id = "dev-gain-label";
+      gainLabel.appendChild(document.createTextNode("Speed gain per paddle save "));
       var input = document.createElement("input");
       input.id = "dev-gain";
       input.type = "range";
-      input.min = "0.5";
+      input.min = "0";
       input.max = "10";
       input.step = "0.5";
       input.value = String(game.state.devPct);
@@ -2604,15 +2920,42 @@ if (typeof document !== "undefined") {
       input.addEventListener("input", function () {
         game.setDevGain(input.value);
         read.textContent = game.state.devPct + "%";
+        paintDevSpeed();
       });
-      label.appendChild(input);
-      label.appendChild(read);
-      host.appendChild(label);
+      gainLabel.appendChild(input);
+      gainLabel.appendChild(read);
+      host.appendChild(gainLabel);
     }
+    if (!speedLine) {
+      speedLine = document.createElement("span");
+      speedLine.id = "dev-speed";
+      host.appendChild(speedLine);
+    }
+    var roundReadNow = document.getElementById("dev-round-read");
+    if (roundReadNow) roundReadNow.textContent = game.state.devRoundPct + "%";
+    var launchRead = document.getElementById("dev-launches");
+    if (launchRead) launchRead.textContent = launchPercents();
+    var roundSlider = document.getElementById("dev-round");
+    if (roundSlider && document.activeElement !== roundSlider) roundSlider.value = String(game.state.devRoundPct);
     var gainRead = document.getElementById("dev-read");
     if (gainRead) gainRead.textContent = game.state.devPct + "%";
     var gain = document.getElementById("dev-gain");
     if (gain && document.activeElement !== gain) gain.value = String(game.state.devPct);
+    paintDevSpeed();
+  }
+
+  function launchPercents() {
+    var inc = game.state.devRoundPct;
+    return "100%, " + (100 + inc) + "%, " + (100 + (2 * inc)) + "%";
+  }
+
+  function paintDevSpeed() {
+    var line = document.getElementById("dev-speed");
+    if (!line) return;
+    var speed = Math.hypot(game.state.ball.vx, game.state.ball.vy);
+    var shown = Math.round(speed * 100) / 100;
+    var twice = Math.round(game.state.devPct * 2 * 10) / 10;
+    line.textContent = "Speed " + shown + ". Saves " + game.state.rallyHits + ". A back-wall punch adds twice the save gain (" + twice + "%).";
   }
 
   function draw() {
@@ -2644,8 +2987,12 @@ if (typeof document !== "undefined") {
     }
     ctx.fillStyle = "#123056";
     ctx.fillRect(0, 0, s.court.w, s.court.h);
-    drawHalf("left");
-    drawHalf("right");
+    drawNeuronNet();
+    if (s.punchSide && s.cueMs > 0) {
+      ctx.fillStyle = "rgba(255, 176, 92, 0.30)";
+      if (s.punchSide === "left") ctx.fillRect(0, 0, 64, s.court.h);
+      else ctx.fillRect(s.court.w - 64, 0, 64, s.court.h);
+    }
     ctx.font = "132px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -2697,28 +3044,32 @@ if (typeof document !== "undefined") {
     }
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#ff6b5a";
-    ctx.fillRect(s.left.x, s.left.y, s.paddleW, s.paddleH);
-    ctx.fillStyle = "#2ec4b6";
-    ctx.fillRect(s.right.x, s.right.y, s.paddleW, s.paddleH);
+    drawGlove(s.left, "left");
+    drawGlove(s.right, "right");
     if (s.landingY !== null && s.landingX !== null) {
       ctx.fillStyle = "#f4d35e";
       ctx.fillRect(s.landingX - 6, s.landingY - 3, 12, 6);
     }
-    ctx.fillStyle = "#f6f1e7";
     ctx.beginPath();
+    ctx.fillStyle = "#ffd166";
     ctx.arc(s.ball.x, s.ball.y, s.ball.r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#1a1208";
+    ctx.stroke();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#f6f1e7";
     ctx.font = "16px system-ui, sans-serif";
-    var banner = s.rules === "boxing" ? ("Round " + s.round + ". " + game.formatTime(Math.max(0, 180000 - s.matchMs)) + " left") : ("Target " + (s.targetMs / 1000) + "s");
-    if (s.rules !== "boxing" && s.goalCleared) banner += " cleared";
-    if (s.challenge === "reverse") banner += ". D up. F down. J down. K up.";
-    else if (s.challenge === "rotated") banner += ". Top D left F right. Bottom J left K right.";
-    else banner += ". D down. F up. J up. K down.";
-    ctx.fillText(banner, s.court.w / 2, 16);
+    var banner = "";
+    if (s.rules !== "boxing") {
+      banner = "Target " + (s.targetMs / 1000) + "s";
+      if (s.goalCleared) banner += " cleared";
+    }
+    if (s.challenge === "reverse") banner += (banner ? ". " : "") + "D up. F down. J down. K up.";
+    else if (s.challenge === "rotated") banner += (banner ? ". " : "") + "Top D left F right. Bottom J left K right.";
+    else if (s.rules !== "boxing") banner += ". D down. F up. J up. K down.";
+    if (banner) ctx.fillText(banner, s.court.w / 2, 16);
     if (s.phase === "countdown") {
       ctx.font = "64px system-ui, sans-serif";
       var word = "3";
@@ -2731,10 +3082,7 @@ if (typeof document !== "undefined") {
     ctx.textBaseline = "alphabetic";
     ctx.fillText(s.message, s.court.w / 2, s.court.h - 16);
     canvas.setAttribute("aria-label", s.message);
-    var fightLine = document.getElementById("fight-line");
-    if (fightLine && s.rules === "boxing" && s.fight !== "FIGHT!") {
-      fightLine.textContent = game.roundLine();
-    }
+    game.paintClock();
   }
 
   window.addEventListener("keydown", function (event) {
@@ -2787,6 +3135,12 @@ if (typeof document !== "undefined") {
   document.getElementById("import-now").addEventListener("click", function () {
     game.importHistory(importBox.value);
   });
+
+  var engineTick = game.tick;
+  game.tick = function (dt) {
+    engineTick(dt);
+    draw();
+  };
 
   function frame(now) {
     if (document.hidden) game.pause();
