@@ -1,8 +1,8 @@
 # Hemi Wars visual polish pack draft
 
-Page 90.50.10.1704. The checked start candidate is f395e82a44a24d527e39b259dbdd5247ce30bb55 from 1704.05.02. Confirm the branch tip and next pass number at sealing. Draft for Matthew's review. Reconcile his next play-test notes before sealing.
+Page 90.50.10.1704. The checked start candidate is f395e82a44a24d527e39b259dbdd5247ce30bb55 from 1704.05.02. Confirm the branch tip and next pass number at sealing. Draft for Matthew's review. Matthew's latest play-test notes are below. Keep the pack unsealed for review.
 
-Goal: Make the defending gloves, ball and clock easier to read at game speed. Preserve checked timed Classic mechanics and the existing single-file offline release.
+Goal: Keep the ring clear and make the round clock, glove paddles and ball easier to read at game speed. Preserve checked timed Classic mechanics and the existing single-file offline release.
 
 ## Why these proposals are in the draft
 
@@ -10,16 +10,24 @@ Claude's cold-start file at D:/Git/Workshop/labs/hemi-wars-test-build.html, SHA-
 
 The new pass takes visual ideas from that file. It starts from the checked 1704 return. Claude's 1701 cold-start version implements the old first-to-seven release. Its source marks the Timed Rally targets and launch angles as guesses (lines 139-140). It also changes the speed curve to multiplication (line 425). Log these as reconstruction observations for 1701. They are outside this polish pack.
 
+## Matthew's play-test update
+
+The marked-up image puts the round clock in the centered header inside the ring, directly above the court. The checked build uses total match time and draws a second clock line in the court. The live-play screenshot also shows the block referee at center and an orphan reach line crossing the ring.
+
+A scoring back wall reflects the ball at the same speed and awards one punch. Paddle saves add speed. Normal Classic adds 3% of base speed per save. The Dev Mode slider changes the gain for paddle saves only. This draft keeps those rules. [Wall reflection](https://github.com/Amalgamour/Workshop/blob/f395e82a44a24d527e39b259dbdd5247ce30bb55/space/game/index.html#L1883-L1913) · [Paddle gain](https://github.com/Amalgamour/Workshop/blob/f395e82a44a24d527e39b259dbdd5247ce30bb55/space/game/index.html#L1383-L1404)
+
 ## Proposed cards
 
-1. Replace the solid paddle bars with compact red and blue glove paddles. Give them a readable cuff, a stable light edge and an inner highlight. Use existing collision bounds for the contact silhouette. Keep the decoration within the visible travel range, and do not imply that a decorative overhang stops the ball. Keep the current dimensions, movement and physics in this pass. At compact width, confirm both edges of each glove remain visible against its own half.
-2. Give the ball a warm, high-contrast fill and a thin contrasting edge. A valid paddle save may briefly brighten its glove to reinforce contact. A wall punch may flash the receiving corner briefly. Keep both cues subtle. Reduced motion uses a short static tint. Do not expose running totals. Do not assign new sound triggers here.
-3. Give the existing round and match time a fixed slot at the top of the ring, using big tabular digits and room for the round number. Keep the controls and game area still. If both progress and remaining time are shown, make the clock the single main readout. Expose an accessible text equivalent without live-announcing tenths of a second.
-4. Optional for Matthew's approval: Surface a clearly labeled Pause/Resume action using the existing clock pause behavior. Keep Serve and Rematch reachable. Verify manual resume, loss of focus, cleared key holds and no time lost while paused.
-5. Optional for a separate follow-up: Give Rotated actual top and bottom court colors that follow the corresponding corner and hands. Draw for the wide viewport directly instead of rotating a full wide canvas and clipping it. Keep this out of the first visual pass unless Matthew selects it.
+1. Move the Classic clock into the centered ring header shown in Matthew's markup. Use a small round label and a bold, high-contrast number with tabular digits, for example Round 1 and 60.0 s. Count down the current round from 60.0 s to 0.0 s. Reset to 60.0 s for each new round and hold it during the pre-round count and pauses. Keep the header the same size through play and the final decision. Remove the duplicate clock inside the court and the other match-total clock. Keep an accessible equivalent without live-announcing tenths.
+2. Keep the court clear until the final decision. Hide the referee body, arms, reach line, glove marker, and any empty end-score boxes during the opening, Ready, countdown, play, pause and between-round breaks. Clear them again on Rematch. Only the final decision may show referee art. The approved spirit referee and connected victory pose belong to their checked integration. The block figure is temporary and must never obstruct play.
+3. Replace the large flat brain silhouettes with a restrained, static neuron and synapse network behind play. Keep the red and blue side identities. Draw branching paths, junctions and sparse points of light against a dark court. Keep the network low contrast around the ball, paddles and center line, and use subdued nodes so nothing reads as a second ball. Keep the ring and approved boxers.
+4. Replace the solid paddle bars with compact red and blue glove paddles. Give them a readable cuff, light edge and inner highlight. Match the visible contact face to the existing collision bounds. Keep the current dimensions, movement and physics. Give the ball a warm, high-contrast fill and thin edge. Use a subtle glove tint on a save and a separate receiving-corner tint on a punch. Use a static tint in reduced-motion play. Keep the totals hidden and leave sound triggers to their own integration.
+5. Options to review before sealing. A visible Pause/Resume action can reuse the checked pause behavior. A separate Rotated art pass can draw top and bottom corner colors directly within the viewport.
 
 ## Proposed Done-when
 
 - Offline Edge at 480 x 720 and 900 x 720 shows both gloves, the ball, the top clock and the primary controls. Check normal and reduced motion. Inspect both paddle edges and compare the rendered contact face with the checked collision bounds.
+- Check the top header in all three rounds. It shows 60.0 s before live play, drops in tenths while playing, holds when paused, and never shows negative time. At 480 x 720 and 900 x 720 the clock, controls and stage do not shift. No second clock appears inside the court.
+- Inspect the ring during intro, countdown, active play, inter-round breaks, final result and Rematch. Verify that no referee part, reach line or placeholder score box is visible before the final horn. Confirm the neuronal branches stay behind play and the ball and both paddles remain easy to follow.
 - Play saves and misses on both sides. Saves flash only the correct glove, points flash only the receiving corner, and score totals remain hidden until the final decision. Test in a batch of fast rallies and confirm cues clear after Rematch.
 - The verified horn boundary, speed ramp, round timing, default release setting, Dev Mode isolation, controls and alternate modes pass the existing suite. The pack uses only space/game/index.html and space/tests/paddle-rally.test.cjs plus its normal return. Sound and referee integration use their checked packages in later work.
