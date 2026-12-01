@@ -77,6 +77,7 @@ Why: a hand step shows a gap in the compute. We want to see the gaps, not just t
 | <a id="h62"></a>H62 | Mon Nov 30, 2026 | 1701.05.12 | Codex scoped the one-stage and winner-order repair for Matthew to relay. | The lead judges the visual acceptance criteria, and SH dispatch is manual. | Codex and Matthew | [Entry 153](pages/90.50.10.1701/log.jsonl#L153) | [Repair pack](pages/90.50.10.1701/05.12/PACK.md) |
 | <a id="h63"></a>H63 | Tue Dec 1, 2026 | 1701.05.12 | Codex transferred the verified worker return, ran both negative controls, checked the ring and winner timing in offline Edge, and updated the download. | The model does not transfer the separate workflow checkout or run the browser acceptance check. | Grok-2 and Codex | [Entry 159](pages/90.50.10.1701/log.jsonl#L159) | [Release check](reports/1701-05.12-CHECK.md) |
 | <a id="h64"></a>H64 | Tue Dec 1, 2026 | 1701.05.13 | Codex chose the checked release as the rebuild baseline and prepared the sealed documentation task for Matthew to relay to Grok-2. | The model cannot start Grok-2 in SH. Matthew relays the prompt. | Codex and Matthew | [Entry 163](pages/90.50.10.1701/log.jsonl#L163) | [Rebuild brief](packs/GROK-2-HEMI-WARS-REBUILD.md) |
+| <a id="h65"></a>H65 | Tue Dec 1, 2026 | 1703.05.03 | Codex prepared the four boxing poses for Matthew to relay to Grok-1. | The model cannot start the local SH builder. | Codex and Matthew | [Entry 25](pages/90.50.10.1703/log.jsonl#L25) | [Animation brief](packs/GROK-1-BOXING-POSES.md) |
 
 ## Board flag evidence
 
