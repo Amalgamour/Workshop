@@ -1,6 +1,6 @@
 # Hemi Wars Classic sound cues
 
-Proposed Workshop page 90.50.10.1705, title hemi-wars-sound. Awaiting initialization by Matthew or Prima as his proxy. Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
+[Workshop page 90.50.10.1705](../../pages/90.50.10.1705/05.md), title hemi-wars-sound. Matthew initialized the page. Pass 05.01 is drafted. Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
 
 ## Cue sheet
 
@@ -21,7 +21,7 @@ The game emits each cue from the event that owns it. A paddle collision and a sc
 
 Keep the first preview runnable from disk with no network calls or external dependencies. Cues can be synthesized or embedded in the preview. If we add recorded audio assets, record the file, version, source or license, SHA-256, duration, and gain here before integration. Page 1704 should pin the checked sound return commit and the cue IDs it uses.
 
-## Proposed preview grant and check
+## Preview grant and check
 
 - space/reports/classic-sound/index.html
 - space/reports/classic-sound/sound.test.cjs
