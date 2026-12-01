@@ -62,3 +62,5 @@ Revision prompt
 - Advance the clock through all three rounds. Verify the timer and round indicator, paused inter-round countdowns, scores carried across breaks, a locked final score, and no points added after the final horn.
 - Check the rendered court and accessible announcements. Only the final result exposes the totals. The referee appears only after the final horn. Check both glove lifts, a draw, muted and reduced-motion play, and a clean rematch. Sample the hover at different times within one held pose. Verify visible drift, steady ring bounds, and hand-to-glove contact during the hover for either winner.
 - Recheck the stable stage in offline Edge at 480 x 720 and 900 x 720. Keep the final result and primary controls visible within the same stage.
+
+Match audio is designed and previewed on the separate [Classic sound page brief](../reports/classic-sound/CUES.md). Pin its checked return before integrating replacement cues.
