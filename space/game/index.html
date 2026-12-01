@@ -1880,16 +1880,6 @@ function createPaddleRally(storage, options) {
     }
   }
 
-  function addMatchTime(ms) {
-    if (!(ms > 0)) return;
-    var room = ROUND_MS - state.roundMs;
-    if (ms > room) ms = room;
-    if (!(ms > 0)) return;
-    state.roundMs += ms;
-    state.matchMs += ms;
-    state.rallyMs += ms;
-  }
-
   function reflectWall(side) {
     var b = state.ball;
     var speed = Math.hypot(b.vx, b.vy);
@@ -1971,7 +1961,8 @@ function createPaddleRally(storage, options) {
 
   function integrateMatch(dt) {
     if (state.phase !== "play") return;
-    var room = ROUND_MS - state.roundMs;
+    var origin = state.roundMs;
+    var room = ROUND_MS - origin;
     if (!(room > 0)) {
       endRound();
       return;
@@ -1982,6 +1973,18 @@ function createPaddleRally(storage, options) {
     var steps = Math.max(1, Math.ceil(dist / (Math.min(paddleW, paddleH) / 2)));
     var stepDt = use / steps;
     var stepScale = (use / 16) / steps;
+    function placeMatchClock(at) {
+      if (!(at > 0)) return;
+      if (at > room) at = room;
+      var target = origin + at;
+      if (target < state.roundMs) return;
+      var delta = target - state.roundMs;
+      if (delta > 0) {
+        state.matchMs += delta;
+        state.rallyMs += delta;
+      }
+      state.roundMs = target;
+    }
     var i;
     for (i = 0; i < steps; i++) {
       if (state.phase !== "play") return;
@@ -2014,10 +2017,10 @@ function createPaddleRally(storage, options) {
       if (wall) {
         var plane = wall === "right" ? court.w - b.r : b.r;
         var frac = x0 === b.x ? 0 : unitFraction(x0, b.x, plane);
+        // crossAt uses the start of the tick, not time already added for earlier substeps.
         var crossAt = stepDt * i + stepDt * frac;
-        // A crossing at the same instant as the horn does not score.
-        if (state.roundMs + crossAt >= ROUND_MS) {
-          addMatchTime(ROUND_MS - state.roundMs);
+        if (origin + crossAt >= ROUND_MS) {
+          placeMatchClock(room);
           endRound();
           return;
         }
@@ -2029,7 +2032,7 @@ function createPaddleRally(storage, options) {
           bounceWalls();
         }
       }
-      addMatchTime(stepDt);
+      placeMatchClock(i + 1 === steps ? use : stepDt * (i + 1));
       if (state.roundMs >= ROUND_MS) {
         endRound();
         return;
@@ -2472,14 +2475,10 @@ if (typeof document !== "undefined") {
   } catch (err) {
     browserStore = null;
   }
-  var releaseOn = false;
-  try {
-    var here = String(location.hash || "") + String(location.search || "");
-    releaseOn = here.indexOf("test") !== -1;
-  } catch (err) {
-    releaseOn = false;
-  }
-  var game = createPaddleRally(browserStore, { releaseSwitch: releaseOn });
+  // The release build keeps this false.
+  // Copy the file and set it to true to open Dev Mode. The address does not.
+  var DEV_BUILD = false;
+  var game = createPaddleRally(browserStore, { releaseSwitch: DEV_BUILD });
   window.paddleRally = game;
   var canvas = document.getElementById("court");
   var rallyLine = document.getElementById("rally");
