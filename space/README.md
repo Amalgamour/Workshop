@@ -33,3 +33,5 @@ The two repairs closed passed. The two source builds supplied Classic scoring an
 The 05.11 integration passed the test suite, but an independent browser check found an early winner announcement and two stacked stages. 05.12 is the focused repair. [Integration check](reports/1701-05.11-CHECK.md) · [Repair pack](pages/90.50.10.1701/05.12/PACK.md)
 
 Hemi Wars Classic 05.12 closed passed. The current download includes the skippable opening, one shared ring, punch cues, and the referee decision. [Release check](reports/1701-05.12-CHECK.md)
+
+Player feedback and release polish go to the separate [Hemi Wars Classic polish intake](packs/HEMI-WARS-POLISH-INTAKE.md). Proposed Workshop page 90.50.10.1704 awaits initialization.
