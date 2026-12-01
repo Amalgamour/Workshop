@@ -7,9 +7,11 @@ target: this is the TARGET architecture, not today's system. Today wf on GitHub 
 designer: Claude (design only, never code, t724u). Builders are the Groks, from Checker-1 packs.
 -->
 
-# Workshop Core Design (proposal, not seated)
+# Workshop Core Design (v4, kept for lineage)
 
-- **Source:** Claude, drawn from Matthew's sketch, 2026-11-30. Current filed version: **v4**, shared by Matthew (t745u, 6:02 PM EST). **v6 file pending from Matthew.** D8, D9 and D10 from Claude's v6 note are recorded in Prima notes (t750u).
+> **Dec 1, 2026, about 2:02 PM EST (Prima):** the current design overview is [`WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`](WORKSHOP-CORE-DESIGN-v17-2026-12-01.md) (**adopted as the design overview (t767u)**, not seated). This v4 file and the v4 HTML are kept for lineage. Where v17 wording differs from a recorded ruling, the recorded ruling wins.
+
+- **Source:** Claude, drawn from Matthew's sketch, 2026-11-30. This file is **v4**, shared by Matthew (t745u, 6:02 PM EST). The current overview is **v17** (t767u). **v6 file pending from Matthew.** D8, D9 and D10 from Claude's v6 note are recorded in Prima notes (t750u).
 - **Original v4 file (verbatim HTML):** `docs/design/WORKSHOP-CORE-DESIGN-v4-2026-11-30.html`. The body below is a markdown rendering of its text. Prima added no claims to the body. Small layout changes only: the drawing is listed as boxes and line labels, and a few all-caps labels are in normal case.
 - **Superseded:** the earlier version (Claude's draft, called v1/v2 here) that was copied verbatim into this file at `ed6141c0` and `ccf7b3e7` is **superseded by v4**. Git history keeps it.
 - **Status:** proposal, not seated. Not a ruling.

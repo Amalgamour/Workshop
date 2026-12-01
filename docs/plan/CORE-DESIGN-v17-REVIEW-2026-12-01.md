@@ -111,7 +111,7 @@ None of these overrides a ruling Matthew made on his own words, but N-1 and N-2 
 
 ## 4. Is v17 ready to apply?
 
-**Not yet.** It is close. Section 2 shows no outright FAIL. Matthew has now answered N-1 and N-2 (section 6, widget t766s3450). N-4 uses Prima's proposed answer; he did not ask for a single list. A small v18 from Claude is still needed for the wording fixes and these two rulings. Then we can apply, on Matthew's yes.
+**Closed by t767u.** Matthew adopted v17 as the design overview and said we are done updating. A v18 is not needed, per t767u. Leftover wording is listed in `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`. Where v17 wording differs from a recorded ruling, the recorded ruling wins. v17 is not seated.
 
 Prima's note on the 40 "unconfirmed" rows: they stay unconfirmed. Do not mark any CD-D11–CD-D50 as confirmed until Matthew says so, row by row or in one yes.
 
@@ -119,7 +119,7 @@ Prima's note on the 40 "unconfirmed" rows: they stay unconfirmed. Do not mark an
 
 ## 5. Apply plan (after Matthew answers and v18 arrives)
 
-Same list as in the v16 review §5. Do not apply until v18 arrives and Matthew says yes. The Dec 1 12:58 PM CST rulings are recorded in the pointer files; the design body is still v4.
+Same list as in the v16 review §5. v17 was adopted as the design overview (t767u). A v18 is not needed, per t767u. The Dec 1 rulings still win where v17 wording differs.
 
 1. `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`: replace the v4 body with v18 only on Matthew's yes. Keep "Prima notes" word for word. Keep the header "proposal, not seated". Store the HTML verbatim beside the v4 and v16 HTML.
 2. `docs/plan/DOC-ALIGNMENT-2026-11-30.md`: add a v17/v18 section.
@@ -147,6 +147,8 @@ He accepted Prima's proposed answers on the widget. The wording below is the opt
 ---
 
 ## 7. Prompt from Prima to Claude for v18
+
+**Not needed, per t767u** (Dec 1, 2:02 PM EST). Matthew said we are done updating; v17 is just an overview of the design. It was adopted as the design overview (t767u). The prompt below is kept only as a record. It was not sent.
 
 Design only, no code (t724u). Status stays: proposal, not seated. For Matthew to paste to Claude.
 

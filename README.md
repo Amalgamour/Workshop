@@ -9,4 +9,4 @@ Stack per Design.md: Rust core + compute, Next.js reader app, books as append-on
 - `app/` Next.js reader
 - `docs/BUILD-LOG.md` every choice and its why
 
-Target architecture (**proposal, not seated**, Nov 30 2026): `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`. One front door, one guardian, one clerk that writes. It is not today's system: wf on GitHub stays the authority until the clerk takes over claim and return.
+Current design overview (**adopted as the design overview (t767u)**, Dec 1 2026, not seated): `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md` (drawing: `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.html`). One front door, one guardian, one clerk that writes. It is not today's system: wf on GitHub stays the authority until the clerk takes over claim and return. Where v17 wording differs from a recorded ruling, the recorded ruling wins. The v4 file is kept for lineage.

@@ -15,6 +15,8 @@ Of those, only `claude` exists on origin right now.
 > **Partial update, Mon Nov 30, 2026 (Prima, about 5:45 PM EST):** two rows added to section 1 (core design, builder board). The branch tables, folder maps and the "Latest work page" rows below are still the Nov 29 map and are **stale**. A full refresh (section 6) has not been run.
 >
 > **Partial update, Mon Nov 30, 2026 (Prima, about 6:45 PM EST):** one row added to section 1 and one to section 4 for the current Hemi Wars design (t748u, t749u).
+>
+> **Partial update, Tue Dec 1, 2026 (Prima, about 2:02 PM EST):** the core design row in section 1 now points at v17, adopted as the design overview (t767u). It is not seated. The rest of this map is still the Nov 29 map and is stale.
 
 ---
 
@@ -24,7 +26,7 @@ Most-used files for day-to-day work. All links are on `prima/build` unless noted
 
 | What | Link |
 | --- | --- |
-| Core design, target architecture (**proposal, not seated**, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md |
+| Core design, current overview (**adopted as the design overview (t767u)**, Dec 1, not seated) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md |
 | Builder board (live, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/BUILDER-BOARD.md |
 | Current Hemi Wars design (Paddle Rally, Nov 30) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/hemi-wars-design-2026-11-30.html |
 | Latest work page (Sun Nov 29b, Grok-3/4/5 packs) | https://github.com/Amalgamour/Workshop/blob/prima/build/docs/plan/WORK-PAGE-2026-11-29b.md |

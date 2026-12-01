@@ -2,9 +2,9 @@
 
 state: alignment note. Not a ruling. Nothing here seats the design.
 made: Mon Nov 30, 2026, about 5:45 PM EST, by Prima.
-updated: Mon Nov 30, 2026, about 5:50 PM EST, by Prima: Matthew's t743u ruling (two separate books) recorded in item 7 and the WORK-BOOK note. Updated again about 5:50 PM EST for t744u (when the template book is seated, what it runs). Updated about 6:47 PM EST: D8-D10 recorded from Claude's v6 note (t750u, N16-N18); v6 file pending from Matthew. Updated about 6:36 PM EST: N14 ruled (t746u, checks on face 02). Updated about 6:35 PM EST: D2 confirmed by Matthew (6:34 PM EST) and the 5:40 PM approval confirmed (t741u). Updated about 6:10 PM EST: Claude's v4 swapped in (t745u), N2 answered from the wf code, §4 added with Prima's view on N1–N15 and slot pages. Updated Tue Dec 1, 2026, about 1:07 PM EST (12:07 PM CST), by Prima: Matthew's eight rulings on the v16 review (widget t765s3441, 12:03 PM CST / 1:03 PM EST) recorded in §3b. v16 stays a proposal, not seated. The v4 body is still the filed design body. Updated Tue Dec 1, 2026, about 1:59 PM EST (12:59 PM CST), by Prima: Matthew's N-1 and N-2 answers on the v17 review (widget t766s3450, 12:58 PM CST / 1:58 PM EST) recorded in §3c. v17 stays a proposal, not seated.
+updated: Mon Nov 30, 2026, about 5:50 PM EST, by Prima: Matthew's t743u ruling (two separate books) recorded in item 7 and the WORK-BOOK note. Updated again about 5:50 PM EST for t744u (when the template book is seated, what it runs). Updated about 6:47 PM EST: D8-D10 recorded from Claude's v6 note (t750u, N16-N18); v6 file pending from Matthew. Updated about 6:36 PM EST: N14 ruled (t746u, checks on face 02). Updated about 6:35 PM EST: D2 confirmed by Matthew (6:34 PM EST) and the 5:40 PM approval confirmed (t741u). Updated about 6:10 PM EST: Claude's v4 swapped in (t745u), N2 answered from the wf code, §4 added with Prima's view on N1–N15 and slot pages. Updated Tue Dec 1, 2026, about 1:07 PM EST (12:07 PM CST), by Prima: Matthew's eight rulings on the v16 review (widget t765s3441, 12:03 PM CST / 1:03 PM EST) recorded in §3b. v16 stays a proposal, not seated. The v4 body is still the filed design body. Updated Tue Dec 1, 2026, about 1:59 PM EST (12:59 PM CST), by Prima: Matthew's N-1 and N-2 answers on the v17 review (widget t766s3450, 12:58 PM CST / 1:58 PM EST) recorded in §3c. v17 stays a proposal, not seated. Updated Tue Dec 1, 2026, about 2:04 PM EST (1:04 PM CST), by Prima: v17 adopted as the design overview (t767u). A v18 is not needed, per t767u. See §3d.
 source: Matthew, t739u ("update our master files to make them align better so our documentation doesn't go stale") and t740u (the core design file).
-design: `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md`, drawn by Claude from Matthew's sketch. **Proposal, not seated. It is the target, not today's system.**
+design: `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md` (drawing: `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.html`), drawn by Claude from Matthew's sketch. **Adopted as the design overview (t767u). Not seated. It is the target, not today's system.** Where v17 wording differs from a recorded ruling, the recorded ruling wins. The v4 files are kept for lineage.
 base: `prima/build` at `030ea62797f8f1165c971321ef63f0b08c071f0f`.
 
 Rules kept: no R-numbered ruling changed, no seated face touched, no code touched. Each edit is a short marked note or one added link. Old text was left in place.
@@ -24,10 +24,12 @@ Rules kept: no R-numbered ruling changed, no seated face touched, no code touche
 | `docs/checks/SIGNIN-PHASE1-RULINGS.md` | Q7 row: appended "proposed resolved by core design, pending seat". Ruling A text kept. §6: Q3 linked to the design's template-book question; Q7 noted. | Q7 stays ruling A until Matthew seats the design. |
 | `docs/plan/workorders/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md` | Top note: target is the core design; this work order is a construction step and is unchanged. Q7 line: same "pending seat" mark. | Whether the local service later folds into the clerk (see §2, item 5). |
 | `docs/design/ROADMAP-2026-11-18.md` | Marked **stale in parts**: §2 "Where we are now" is the Nov 18 state. Pointed to the core design. | §3 stages not yet checked against the design. |
-| `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md` | **New.** First the design verbatim. **Now (6:10 PM EST) the body is a markdown rendering of Claude's v4** (t745u); the earlier version is superseded and kept in git history. Header (proposal, not seated) and "Prima notes" kept, with v4 notes and the N2 answer added. **About 6:47 PM EST:** D8-D10 recorded in Prima notes (t750u). v4 body untouched. | Not seated. D2 confirmed. N14 ruled. D8-D10 recorded (t750u). **v6 file pending from Matthew.** |
+| `docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md` | v4 markdown rendering (t745u), with Prima notes through D8-D10. **Dec 1, about 2:04 PM EST:** a top note points at v17 as the current overview (t767u). v4 body kept for lineage. | Superseded as the current overview by v17. Kept for lineage. Not seated. |
 | `docs/design/WORKSHOP-CORE-DESIGN-v4-2026-11-30.html` | **New.** Claude's v4 file, verbatim (t745u, 6:02 PM EST). | Not seated. |
 | `docs/plan/CORE-DESIGN-v16-REVIEW-2026-12-01.md` | **New, Dec 1, about 1:10 PM EST.** Prima's review of Claude's v16, plus Matthew's eight rulings (t765s3441, 12:03 PM CST / 1:03 PM EST). | v16 stays a proposal, not seated. The v4 body is still the filed design. A v17 ask to Claude is in the review. |
 | `docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md` | **New, Dec 1, about 1:25 PM EST, updated about 1:59 PM EST.** Prima's review of Claude's v17, plus Matthew's N-1 and N-2 rulings (t766s3450, 12:58 PM CST / 1:58 PM EST). | v17 stays a proposal, not seated. The v4 body is still the filed design. A v18 ask to Claude is in the review. |
+| `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.html` | **New, Dec 1, about 2:04 PM EST.** Claude's v17 file, verbatim (t766u, adopted t767u). | Adopted as the design overview (t767u). Not seated. |
+| `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md` | **New, Dec 1, about 2:04 PM EST.** Short pointer to v17. Recorded rulings win where wording differs. Leftover wording listed. A v18 is not needed, per t767u. | Current overview. Not seated. |
 
 Not edited (checked, left alone this pass):
 
@@ -98,9 +100,23 @@ Matthew answered N-1 and N-2 on widget t766s3450, Tue Dec 1, 2026, at 12:58 PM C
 
 **N-4:** he did not ask for a single list, so Prima's wording stands: the user list is open fields on face 00 of the book's page 0000; NN00 stays the band's assignment list; the clerk checks both.
 
-A v18 ask to Claude, in the v17 review §7, carries these two rulings and the wording fixes (N-3, leftover key lines, CD-D12 and CD-D21 examples, CD-D50, N3 in the move table, leaked labels, "Prima" not "her", and N-4 and N-5).
+A v18 ask to Claude was drafted in the v17 review §7. **It is not needed, per t767u.** See §3d.
 
 Pointer files updated in this same pass: `DECISIONS-INDEX.md`, `OPEN.md`, `QUESTIONS-FOR-DIRECTOR.md`, and `SIGNIN-PHASE1-RULINGS.md`. The core design `.md` body was not changed.
+
+## 3d. v17 adopted as the design overview (t767u, Dec 1, 2:02 PM EST)
+
+Matthew t767u, Tue Dec 1, 2026, 2:02 PM EST (1:02 PM CST): we are done updating this; it is just an overview of our design. With t765u (once reviewed, apply it as the new design going forward), **v17 is adopted as the design overview (t767u).** It is **not seated**. It is the target, not today's system.
+
+- The drawing, verbatim: `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.html`
+- The pointer: `docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`
+- The v4 files are kept for lineage.
+
+Where v17 wording differs from a recorded ruling (Matthew's Dec 1 12:03 PM and 12:58 PM CST rulings, `DECISIONS-INDEX.md`, or the R-rulings), **the recorded ruling wins**. The leftover wording is listed in the pointer. In short: CD-D15 vs CD-D52 on who may register during construction; leftover key lines in the drawing; the tunnel note still in the CD-D58 row (it belongs in proposal S3); old 12NN examples in CD-D12 and CD-D21; CD-D50 missing "Prime (the lead) closes"; N3 not yet in the move table; leaked review labels and "her" for Prima; N-4 and N-5 wording (which face 00, and kernel pulls stay inside the form).
+
+A v18 from Claude is **not needed, per t767u**.
+
+README, `MASTER-DIRECTORY.md`, and `DESIGN.md` now point at v17. The core design `.md` v4 body was not rewritten.
 
 ## 4. Open items in v4, with Prima's view (N2, N14, and N16-N18 now decided)
 
@@ -135,4 +151,5 @@ Pointer files updated in this same pass: `DECISIONS-INDEX.md`, `OPEN.md`, `QUEST
 - The N2 facts still cite the wf code at `3a88c649` and the spec. N2 is now decided, refined by D8 (t750u). The one change from Prima's proposal: each note is its own `06.NN` counter, not a note inside Prime's own session counter.
 - The v6 file is pending from Matthew. The v4 body is left as Claude wrote it until that file arrives.
 - Dec 1: Claude's v16 was reviewed and is not the filed body. Matthew ruled on the eight conflicts (t765s3441). Those rulings are in §3b and in the review file. They do not seat the design.
-- Dec 1 later: Claude's v17 was reviewed and is not the filed body. Matthew answered N-1 and N-2 (t766s3450). Those rulings are in §3c and in the v17 review. They do not seat the design. N-2 adjusts the 1:03 PM EST "key store later" ruling for the cloud test only.
+- Dec 1 later: Claude's v17 was reviewed. Matthew answered N-1 and N-2 (t766s3450). Those rulings are in §3c and in the v17 review. N-2 adjusts the 1:03 PM EST "key store later" ruling for the cloud test only.
+- Dec 1, t767u: v17 is adopted as the design overview. It is not seated. A v18 is not needed, per t767u. Where v17 wording differs from a recorded ruling, the recorded ruling wins.

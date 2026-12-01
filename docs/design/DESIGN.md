@@ -4,7 +4,7 @@ state: draft, for the Director to read. Nothing here is new law.
 made: 2026-11-11, lane DESIGN (Prima build).
 why: the Director asked that "The decisions are to update into a more concise design." This is that, one short page per idea.
 
-> **Note, Nov 30 2026 (Prima):** this page is the design **as built**. The target architecture is now drawn in `WORKSHOP-CORE-DESIGN-2026-11-30.md` (**proposal, not seated**): one front door, a guardian that checks every hand-in, and one clerk (the compute) that is the only writer. It agrees with section 7 here ("Only the compute writes") and adds the guardian, the template book and sign-in through the clerk. Nothing on this page is changed by it until Matthew seats it.
+> **Note, Nov 30 2026 (Prima), updated Dec 1 2026 about 2:02 PM EST:** this page is the design **as built**. The current design overview is `WORKSHOP-CORE-DESIGN-v17-2026-12-01.md` (**adopted as the design overview (t767u)**, not seated): one front door, a guardian that checks every hand-in, and one clerk (the compute) that is the only writer. It agrees with section 7 here ("Only the compute writes") and adds the guardian, the template book and sign-in through the clerk. Where v17 wording differs from a recorded ruling, the recorded ruling wins. Nothing on this as-built page is rewritten.
 
 ## How to read this
 
