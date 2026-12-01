@@ -36,4 +36,4 @@ Hemi Wars Classic 05.12 closed passed. The current download includes the skippab
 
 Player feedback and release polish go to the separate [Hemi Wars Classic polish intake](packs/HEMI-WARS-POLISH-INTAKE.md). [Workshop page 90.50.10.1704](pages/90.50.10.1704/05.md) holds the polish passes.
 
-The [Classic sound cue sheet](reports/classic-sound/CUES.md) is the reference for match audio. [Sound page 90.50.10.1705](pages/90.50.10.1705/05.md) holds the first preview draft.
+The [Classic sound cue sheet](reports/classic-sound/CUES.md) is the reference for match audio. [Sound page 90.50.10.1705](pages/90.50.10.1705/05.md) holds the first sealed preview pack.

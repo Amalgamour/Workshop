@@ -1,6 +1,6 @@
 # Hemi Wars Classic sound cues
 
-[Workshop page 90.50.10.1705](../../pages/90.50.10.1705/05.md), title hemi-wars-sound. Matthew initialized the page. Pass 05.01 is drafted. Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
+[Workshop page 90.50.10.1705](../../pages/90.50.10.1705/05.md), title hemi-wars-sound. Matthew initialized the page. Pass 05.01 is sealed for Grok-1. Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
 
 ## Cue sheet
 
