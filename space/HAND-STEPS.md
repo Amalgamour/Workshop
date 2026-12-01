@@ -84,6 +84,7 @@ Why: a hand step shows a gap in the compute. We want to see the gaps, not just t
 | <a id="h69"></a>H69 | Tue Dec 1, 2026 | 1705.05.01 | Codex pinned Grok-1 to the new sound lane and prepared the prompt for Matthew to relay. | The model cannot launch the local SH session. | Codex and Matthew | [Entry 6](pages/90.50.10.1705/log.jsonl#L6) | [Cue sheet](reports/classic-sound/CUES.md) |
 | <a id="h70"></a>H70 | Tue Dec 1, 2026 | 1703.05.04 and 1705 hold | Matthew put animation repair ahead of sound. Codex prepared the repair prompt for Matthew to relay. | The local SH dispatch and priority handoff are manual. | Matthew and Codex | [Repair tag](pages/90.50.10.1703/log.jsonl#L35) and [sound hold](pages/90.50.10.1705/log.jsonl#L9) | [Repair brief](packs/GROK-1-BOXING-POSE-REPAIR.md) |
 | <a id="h71"></a>H71 | Tue Dec 1, 2026 | 1704.05.01 and 05.02 | Codex transferred the worker return, checked collision time and Edge release mode, and prepared a repair for Matthew to relay. | The model does not automate return transfer, browser probes or SH dispatch. | Grok-2, Codex and Matthew | [Entry 13](pages/90.50.10.1704/log.jsonl#L13) | [Check and repro](reports/1704-05.01-CHECK.md) |
+| <a id="h72"></a>H72 | Tue Dec 1, 2026 | 1704.05.02 | Codex transferred the verified worker return, ran two negative controls, and checked both HTML configurations in Edge. | The model does not automate return transfer or browser checks. | Grok-2 and Codex | [Entry 19](pages/90.50.10.1704/log.jsonl#L19) | [Repair check](reports/1704-05.02-CHECK.md) |
 
 ## Board flag evidence
 

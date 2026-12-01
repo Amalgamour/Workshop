@@ -1,6 +1,6 @@
 # Hemi Wars visual polish pack draft
 
-Page 90.50.10.1704. Next pass number and start commit will follow Grok-2's checked return. Draft for Matthew's review. Reconcile his next play-test notes before sealing.
+Page 90.50.10.1704. The checked start candidate is f395e82a44a24d527e39b259dbdd5247ce30bb55 from 1704.05.02. Confirm the branch tip and next pass number at sealing. Draft for Matthew's review. Reconcile his next play-test notes before sealing.
 
 Goal: Make the defending gloves, ball and clock easier to read at game speed. Preserve checked timed Classic mechanics and the existing single-file offline release.
 
