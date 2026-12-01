@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'none'; connect-src 'none'">
+<title>Hemi Wars Classic sound</title>
+<style>
+  body { margin: 0; background: #1a120c; color: #f4e6d4; font: 18px/1.4 Georgia, serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1.25rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 0.4rem; }
+  p { margin: 0.4rem 0; }
+  button { font: inherit; margin: 0.25rem 0.25rem 0.25rem 0; padding: 0.4rem 0.7rem; background: #f4e6d4; color: #1a120c; border: 0; }
+  button:focus { outline: 3px solid #e0b040; }
+  #log { min-height: 8rem; white-space: pre-wrap; background: #2a1c14; padding: 0.6rem; }
+</style>
+</head>
+<body>
+<main id="app" data-phase="idle" data-audio="none">
+  <h1>Classic sound</h1>
+  <p id="status">Locked. Press a cue.</p>
+  <p>
+    <button type="button" id="btn-match-start">Match start</button>
+    <button type="button" id="btn-block">Block</button>
+    <button type="button" id="btn-punch">Landed punch</button>
+    <button type="button" id="btn-winner">Winner cue</button>
+    <button type="button" id="btn-wall">Wall bounce</button>
+    <button type="button" id="btn-match">Scripted match</button>
+    <button type="button" id="btn-draw">Scripted draw</button>
+    <button type="button" id="btn-mute">Mute</button>
+    <button type="button" id="btn-reset">Reset</button>
+  </p>
+  <pre id="log"></pre>
+</main>
+<script id="sound-engine">
+(function (global) {
+  "use strict";
+  // Offline cues. Synthesized here. No outside sound file.
+  // match-start: triangle 988 Hz, gain 0.2, 150 ms, at 0, 200, 400.
+  // paddle-block: noise 70 ms gain 0.1, plus triangle 1400 Hz for 28 ms gain 0.06.
+  // punch-landed: sine 98 Hz 180 ms gain 0.26, plus noise 90 ms gain 0.08.
+  // winner: square 523.25, 659.25, 783.99, 1046.5 Hz, gain 0.15, 90 ms, at 0, 100, 200, 300.
+  // Crowd noise starts at 400 ms, lasts 640 ms, gain 0.12.
+  // Lift wait is 420 ms. The winner cue starts after that wait.
+  // create({ schedule, clear, audio, clock, onState, onCue, onTrace })
+  // play({ type: "match-start" })
+  // play({ type: "paddle-block", id })
+  // play({ type: "punch-landed", id })
+  // play({ type: "wall", id })
+  // play({ type: "lift", winner: "red" | "blue" | "draw" })
+  // play({ type: "winner" })
+  // play({ type: "match", winner })
+  // preview(cueId) plays one cue now. It does not wait for the lift.
+  // unlock(), setMuted(boolean), reset()
+  var DUR = {
+    lift: 420,
+    ding: 150,
+    dingStep: 200,
+    block: 70,
+    punch: 180,
+    note: 90,
+    crowdAt: 400,
+    crowd: 640
+  };
+  var CUES = {
+    "match-start": {
+      parts: [
+        { at: 0, dur: 150, gain: 0.2, wave: "triangle", freq: 988, kind: "tone" },
+        { at: 200, dur: 150, gain: 0.2, wave: "triangle", freq: 988, kind: "tone" },
+        { at: 400, dur: 150, gain: 0.2, wave: "triangle", freq: 988, kind: "tone" }
+      ]
+    },
+    "paddle-block": {
+      parts: [
+        { at: 0, dur: 70, gain: 0.1, kind: "noise" },
+        { at: 0, dur: 28, gain: 0.06, wave: "triangle", freq: 1400, kind: "tone" }
+      ]
+    },
+    "punch-landed": {
+      parts: [
+        { at: 0, dur: 180, gain: 0.26, wave: "sine", freq: 98, kind: "tone" },
+        { at: 0, dur: 90, gain: 0.08, kind: "noise" }
+      ]
+    },
+    winner: {
+      parts: [
+        { at: 0, dur: 90, gain: 0.15, wave: "square", freq: 523.25, kind: "tone" },
+        { at: 100, dur: 90, gain: 0.15, wave: "square", freq: 659.25, kind: "tone" },
+        { at: 200, dur: 90, gain: 0.15, wave: "square", freq: 783.99, kind: "tone" },
+        { at: 300, dur: 90, gain: 0.15, wave: "square", freq: 1046.5, kind: "tone" },
+        { at: 400, dur: 640, gain: 0.12, kind: "crowd" }
+      ]
+    }
+  };
+  var MATCH = [
+    { at: 0, type: "match-start" },
+    { at: 700, type: "paddle-block", id: "match-block-1" },
+    { at: 860, type: "paddle-block", id: "match-block-2" },
+    { at: 1040, type: "wall", id: "match-wall" },
+    { at: 1200, type: "punch-landed", id: "match-punch" },
+    { at: 1600, type: "lift" }
+  ];
+
+  function create(options) {
+    var opts = options || {};
+    var schedule = opts.schedule || function (fn, ms) { return setTimeout(fn, ms); };
+    var clear = opts.clear || function (handle) { clearTimeout(handle); };
+    var timers = [];
+    var log = [];
+    var heard = {};
+    var rendered = [];
+    var nodes = [];
+    var audioCtx = null;
+    var unlocked = false;
+    var muted = false;
+    var phase = "idle";
+    var winnerSide = "";
+    var winnerArmed = false;
+    var lastCue = "";
+    var soundStarts = 0;
+    var cueStarts = 0;
+    var openCount = 0;
+
+    function clock() {
+      if (opts.clock) return opts.clock();
+      if (global.performance && global.performance.now) return global.performance.now();
+      return 0;
+    }
+
+    function audioLabel() {
+      if (opts.audio) return "injected";
+      if (audioCtx) return audioCtx.state;
+      return "none";
+    }
+
+    function statusText() {
+      if (!unlocked) return "Locked. Press a cue.";
+      if (muted) return "Muted.";
+      if (phase === "lift") return "Glove lift.";
+      if (phase === "result" && winnerSide === "draw") return "Draw.";
+      if (phase === "result") return "Winner.";
+      if (lastCue) return "Ready. Last cue " + lastCue + ".";
+      return "Ready.";
+    }
+
+    function snapshot() {
+      return {
+        unlocked: unlocked,
+        muted: muted,
+        phase: phase,
+        winner: winnerSide,
+        lastCue: lastCue,
+        soundStarts: soundStarts,
+        cueStarts: cueStarts,
+        status: statusText(),
+        audio: audioLabel(),
+        rendered: rendered.slice()
+      };
+    }
+
+    function publish() {
+      if (opts.onState) opts.onState(snapshot());
+    }
+
+    function trace(name) {
+      var event = { name: name, at: clock(), cue: lastCue, phase: phase };
+      log.push(event);
+      if (opts.onTrace) opts.onTrace(event);
+    }
+
+    function clearTimers(kind) {
+      var keep = [];
+      for (var i = 0; i < timers.length; i++) {
+        if (kind && timers[i].kind !== kind) keep.push(timers[i]);
+        else clear(timers[i].handle);
+      }
+      timers = keep;
+    }
+
+    function arm(fn, ms, kind) {
+      var handle = schedule(fn, ms);
+      timers.push({ handle: handle, kind: kind || "sound" });
+      return handle;
+    }
+
+    function stopNodes() {
+      nodes.forEach(function (node) {
+        try { node.stop(); } catch (err) { /* already stopped */ }
+      });
+      nodes = [];
+      if (opts.audio && opts.audio.stop) opts.audio.stop();
+    }
+
+    function context() {
+      var AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
+      return audioCtx;
+    }
+
+    function noiseBuffer(ctx, seconds) {
+      var rate = ctx.sampleRate || 44100;
+      var length = Math.max(1, Math.floor(rate * seconds));
+      var buffer = ctx.createBuffer(1, length, rate);
+      var data = buffer.getChannelData(0);
+      for (var i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+      return buffer;
+    }
+
+    function shape(gainNode, peak, seconds, now, swell) {
+      var gain = gainNode.gain;
+      var attack = swell ? seconds * 0.35 : Math.min(0.012, seconds * 0.35);
+      gain.setValueAtTime(0.0001, now);
+      gain.linearRampToValueAtTime(peak, now + attack);
+      gain.linearRampToValueAtTime(0.0001, now + Math.max(seconds, attack));
+    }
+
+    function synth(spec) {
+      var ctx = context();
+      if (!ctx) return;
+      var seconds = spec.dur / 1000;
+      var gainNode = ctx.createGain();
+      shape(gainNode, spec.gain, seconds, ctx.currentTime, spec.kind === "crowd");
+      gainNode.connect(ctx.destination);
+      if (spec.kind === "tone") {
+        var osc = ctx.createOscillator();
+        osc.type = spec.wave;
+        osc.frequency.value = spec.freq;
+        osc.connect(gainNode);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + seconds);
+        nodes.push(osc);
+        return;
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx, seconds);
+      if (spec.kind === "crowd") {
+        var filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 900;
+        src.connect(filter);
+        filter.connect(gainNode);
+      } else {
+        src.connect(gainNode);
+      }
+      src.start(ctx.currentTime);
+      src.stop(ctx.currentTime + seconds);
+      nodes.push(src);
+    }
+
+    function startPart(spec) {
+      if (muted) return;
+      spec.time = clock();
+      soundStarts += 1;
+      rendered.push(spec);
+      if (opts.onCue) opts.onCue(spec);
+      if (opts.audio && opts.audio.play) {
+        opts.audio.play(spec);
+        return;
+      }
+      synth(spec);
+    }
+
+    function fireCue(id, eventType, eventId) {
+      if (muted) { trace("muted"); return; }
+      var cue = CUES[id];
+      if (!cue) { trace("ignored"); return; }
+      lastCue = id;
+      cueStarts += 1;
+      trace("cue");
+      cue.parts.forEach(function (part) {
+        var spec = {
+          id: id,
+          eventType: eventType,
+          eventId: eventId || "",
+          at: part.at,
+          dur: part.dur,
+          gain: part.gain,
+          wave: part.wave || "",
+          freq: part.freq || 0,
+          kind: part.kind
+        };
+        if (part.at === 0) startPart(spec);
+        else arm(function () { startPart(spec); }, part.at, "sound");
+      });
+    }
+
+    function once(key) {
+      if (heard[key]) return false;
+      heard[key] = true;
+      return true;
+    }
+
+    function playStart() {
+      if (muted) { trace("muted"); return; }
+      if (!once("match-start")) { trace("duplicate"); return; }
+      fireCue("match-start", "match-start", "match-start");
+    }
+
+    function playImpact(type, id) {
+      if (muted) { trace("muted"); return; }
+      var key = type + ":" + (id || ("open-" + (++openCount)));
+      if (!once(key)) { trace("duplicate"); return; }
+      fireCue(type, type, id || "");
+    }
+
+    function playWall() {
+      trace("silent");
+    }
+
+    function playLift(event) {
+      var side = event.winner;
+      if (side !== "red" && side !== "blue" && side !== "draw") { trace("ignored"); return; }
+      if (phase === "lift" || phase === "result") { trace("duplicate"); return; }
+      phase = "lift";
+      winnerSide = side;
+      trace("lift");
+      if (side === "red" || side === "blue") winnerArmed = true;
+      arm(function () {
+        phase = "result";
+        trace("lift-done");
+        publish();
+        if (side === "draw") trace("draw");
+        else fireCue("winner", "winner", "winner");
+      }, DUR.lift, "phase");
+    }
+
+    function playWinner() {
+      if (phase !== "result") { trace("early-winner"); return; }
+      if (winnerSide !== "red" && winnerSide !== "blue") { trace("silent"); return; }
+      if (winnerArmed) { trace("duplicate"); return; }
+      winnerArmed = true;
+      fireCue("winner", "winner", "winner");
+    }
+
+    function playMatch(event) {
+      var side = event.winner === "blue" || event.winner === "draw" ? event.winner : "red";
+      trace("match");
+      MATCH.forEach(function (step) {
+        arm(function () {
+          if (step.type === "lift") play({ type: "lift", winner: side });
+          else play({ type: step.type, id: step.id });
+        }, step.at, "sound");
+      });
+    }
+
+    function play(event) {
+      var ev = event || {};
+      if (ev.type === "reset") { reset(); return; }
+      if (!unlocked) { trace("locked"); publish(); return; }
+      if (ev.type === "match-start") playStart();
+      else if (ev.type === "paddle-block") playImpact("paddle-block", ev.id);
+      else if (ev.type === "punch-landed") playImpact("punch-landed", ev.id);
+      else if (ev.type === "wall") playWall();
+      else if (ev.type === "lift") playLift(ev);
+      else if (ev.type === "winner") playWinner();
+      else if (ev.type === "match") playMatch(ev);
+      else trace("ignored");
+      publish();
+    }
+
+    function preview(id) {
+      if (!unlocked) { trace("locked"); publish(); return; }
+      fireCue(id, "preview", "preview");
+      publish();
+    }
+
+    function unlock() {
+      unlocked = true;
+      if (!opts.audio) context();
+      trace("unlock");
+      publish();
+    }
+
+    function setMuted(value) {
+      muted = !!value;
+      if (muted) {
+        clearTimers("sound");
+        stopNodes();
+        trace("mute");
+      }
+      publish();
+    }
+
+    function reset() {
+      clearTimers();
+      stopNodes();
+      heard = {};
+      rendered = [];
+      winnerArmed = false;
+      winnerSide = "";
+      lastCue = "";
+      phase = "idle";
+      trace("reset");
+      publish();
+    }
+
+    publish();
+    return {
+      play: play,
+      preview: preview,
+      unlock: unlock,
+      reset: reset,
+      setMuted: setMuted,
+      state: snapshot,
+      trace: function () { return log.slice(); }
+    };
+  }
+
+  global.ClassicSound = { create: create, CUES: CUES, DUR: DUR, MATCH: MATCH };
+
+  function boot() {
+    var app = global.document.getElementById("app");
+    var statusEl = global.document.getElementById("status");
+    var logEl = global.document.getElementById("log");
+    if (!app || !statusEl || !logEl) return;
+    var lines = [];
+    var sound = create({
+      onState: function (state) {
+        statusEl.textContent = state.status;
+        app.setAttribute("data-phase", state.phase);
+        app.setAttribute("data-audio", state.audio);
+      },
+      onCue: function (spec) {
+        lines.push(spec.id + " " + spec.kind + " +" + spec.at + "ms gain " + spec.gain);
+        logEl.textContent = lines.join("\n");
+      },
+      onTrace: function (event) {
+        if (event.name === "reset") {
+          lines = [];
+          logEl.textContent = "";
+        }
+      }
+    });
+    global.previewSound = sound;
+    function press(id, fn) {
+      var button = global.document.getElementById(id);
+      button.addEventListener("click", function () {
+        sound.unlock();
+        fn();
+      });
+    }
+    press("btn-match-start", function () { sound.preview("match-start"); });
+    press("btn-block", function () { sound.preview("paddle-block"); });
+    press("btn-punch", function () { sound.preview("punch-landed"); });
+    press("btn-winner", function () { sound.preview("winner"); });
+    press("btn-wall", function () { sound.play({ type: "wall", id: "preview-wall" }); });
+    press("btn-match", function () { sound.play({ type: "match", winner: "red" }); });
+    press("btn-draw", function () { sound.play({ type: "match", winner: "draw" }); });
+    press("btn-mute", function () { sound.setMuted(!sound.state().muted); });
+    global.document.getElementById("btn-reset").addEventListener("click", function () {
+      sound.reset();
+    });
+  }
+
+  if (global.document && global.document.getElementById) boot();
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+</body>
+</html>
