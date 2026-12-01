@@ -2,7 +2,7 @@
 
 The Workshop model built a one-file offline paddle game and then a solo version with Classic, Reverse and Rotated challenges. On GitHub, choose **Download raw file** and double-click the saved HTML in Windows. Pick a challenge and use **Serve** to start the countdown. In Classic, use the physical D/F positions for the left hand and J/K for the right. The on-screen diagram shows the directions for each mode.
 
-Seven rallies take you through goals from 5 to 35 seconds. The side that missed serves next. Scored play adds 3% of base speed per hit. Tuning lets you try other rates. Scored history tracks the last ten sessions and keeps personal bests by mode. [Download the accepted solo game](https://github.com/Amalgamour/Workshop/blob/fce27379fa88c5473e04e3cd7cfc0b0669325326/space/game/index.html)
+Classic is first to seven punches. Timed Rally takes you through seven goals from 5 to 35 seconds. The side that missed serves next. Scored play adds 3% of base speed per hit. Tuning lets you try other rates. Scored history tracks the last ten sessions and keeps personal bests by mode. [Download the accepted solo game](https://github.com/Amalgamour/Workshop/blob/6d947e5de3f14b8fb8dec77567975e5198482c55/space/game/index.html)
 
 | Open | What it shows |
 | --- | --- |
@@ -24,6 +24,8 @@ The 05.05 arcade candidate closed failed after Edge and a timing probe exposed t
 
 The 05.06 challenge candidate closed failed because the mode selection needs a clear start path and the right-hand arrows bypassed Reverse. The 05.07 repair closed passed. [05.06 check](reports/1701-05.06-CHECK.md) · [05.07 check](reports/1701-05.07-CHECK.md)
 
-The 05.08 play-test repair closed passed and is the current download. Start once in scored or tuning play. Later rallies count down automatically. Hemi Wars Classic first-to-seven scoring is packed in 05.09. The separate animation page is 90.50.10.1703. [05.08 check](reports/1701-05.08-CHECK.md) · [Classic rules pack](pages/90.50.10.1701/05.09/PACK.md) · [Animation pack](pages/90.50.10.1703/05.01/PACK.md)
+The 05.08 play-test repair closed passed. Start once in scored or tuning play. Later rallies count down automatically. Hemi Wars Classic first-to-seven scoring is packed in 05.09. The separate animation page is 90.50.10.1703. [05.08 check](reports/1701-05.08-CHECK.md) · [Classic rules pack](pages/90.50.10.1701/05.09/PACK.md) · [Animation pack](pages/90.50.10.1703/05.01/PACK.md)
 
 Both first Classic returns have been checked. The scoring pass and standalone animation pass closed failed. The two focused repairs are open before integration. [Scoring check](reports/1701-05.09-CHECK.md) · [Animation check](reports/1703-05.01-CHECK.md) · [Integration plan](reports/CLASSIC-ANIMATION-MERGE-DRAFT.md)
+
+The two repairs closed passed. The current download has Classic scoring and the scored-mode fix. The standalone referee demo is ready as an input to 05.11. [Classic check](reports/1701-05.10-CHECK.md) · [Animation check](reports/1703-05.02-CHECK.md) · [Integration pack](pages/90.50.10.1701/05.11/PACK.md)
