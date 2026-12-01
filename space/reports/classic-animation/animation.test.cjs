@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const crypto = require("crypto");
+const zlib = require("zlib");
 
 const HTML_PATH = path.join(__dirname, "index.html");
 const SPRITE_SHA = "8357c2367b65314c4693638b5c5798252bb5627b9607f13fdca6381c8fee6513";
@@ -387,6 +388,309 @@ function brokenVictory(moves) {
   return copy;
 }
 
+function decodePng(buf) {
+  assert.equal(buf.readUInt32BE(12), 0x49484452, "png header");
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  assert.equal(buf[24], 8);
+  assert.equal(buf[25], 6);
+  const parts = [];
+  let pos = 8;
+  while (pos + 8 <= buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const kind = buf.toString("ascii", pos + 4, pos + 8);
+    if (kind === "IDAT") parts.push(buf.subarray(pos + 8, pos + 8 + len));
+    if (kind === "IEND") break;
+    pos += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(parts));
+  const stride = width * 4;
+  const pix = Buffer.alloc(width * height * 4);
+  let s = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[s];
+    s += 1;
+    const row = y * stride;
+    const prev = y === 0 ? null : pix.subarray(row - stride, row);
+    for (let x = 0; x < stride; x++) {
+      const left = x >= 4 ? pix[row + x - 4] : 0;
+      const up = prev ? prev[x] : 0;
+      const ul = prev && x >= 4 ? prev[x - 4] : 0;
+      let v = raw[s + x];
+      if (filter === 1) v += left;
+      else if (filter === 2) v += up;
+      else if (filter === 3) v += Math.floor((left + up) / 2);
+      else if (filter === 4) {
+        const p = left + up - ul;
+        const pa = Math.abs(p - left);
+        const pb = Math.abs(p - up);
+        const pc = Math.abs(p - ul);
+        v += pa <= pb && pa <= pc ? left : pb <= pc ? up : ul;
+      }
+      pix[row + x] = v & 255;
+    }
+    s += stride;
+  }
+  return { width: width, height: height, pix: pix };
+}
+
+function pngFromHtml(html, key) {
+  const frames = html.match(/var POSE_FRAMES = \{([\s\S]*?)\};/);
+  assert.ok(frames, "pose frames are embedded");
+  const found = frames[1].match(new RegExp('"' + key + '":"data:image\\/png;base64,([A-Za-z0-9+/=]+)"'));
+  assert.ok(found, key + " frame is embedded");
+  return decodePng(Buffer.from(found[1], "base64"));
+}
+
+function brightGlove(pix, i) {
+  const r = pix[i], g = pix[i + 1], b = pix[i + 2], a = pix[i + 3];
+  return a > 180 && r > 200 && g < 70 && b < 70;
+}
+
+function whitePix(pix, i) {
+  const r = pix[i], g = pix[i + 1], b = pix[i + 2], a = pix[i + 3];
+  return a > 180 && r > 210 && g > 190 && b > 180;
+}
+
+function gloveComponents(image) {
+  const w = image.width;
+  const h = image.height;
+  const n = w * h;
+  const bright = new Uint8Array(n);
+  const list = [];
+  for (let p = 0; p < n; p++) if (brightGlove(image.pix, p * 4)) {
+    bright[p] = 1;
+    list.push(p);
+  }
+  const seen = new Uint8Array(n);
+  const sizes = [];
+  for (let s = 0; s < list.length; s++) {
+    const start = list[s];
+    if (seen[start]) continue;
+    let size = 0;
+    let sx = 0;
+    let sy = 0;
+    const stack = [start];
+    seen[start] = 1;
+    while (stack.length) {
+      const cur = stack.pop();
+      size++;
+      const x = cur % w;
+      const y = Math.floor(cur / w);
+      sx += x;
+      sy += y;
+      for (let oy = -6; oy <= 6; oy++) for (let ox = -6; ox <= 6; ox++) {
+        const nx = x + ox;
+        const ny = y + oy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const ni = ny * w + nx;
+        if (seen[ni] || !bright[ni]) continue;
+        seen[ni] = 1;
+        stack.push(ni);
+      }
+    }
+    if (size >= 250) sizes.push({ x: sx / size, y: sy / size, size: size });
+  }
+  return sizes;
+}
+
+function gloveBlobs(image, pad) {
+  return gloveComponents(image).filter(function (blob) {
+    const cy = blob.y - pad;
+    return cy > 280 && cy < 560;
+  });
+}
+
+function farBlobs(frameBlobs, guardBlobs) {
+  return frameBlobs.filter(function (blob) {
+    for (let i = 0; i < guardBlobs.length; i++) {
+      const other = guardBlobs[i];
+      const dx = blob.x - other.x;
+      const dy = blob.y - other.y;
+      if (dx * dx + dy * dy < 48 * 48) return false;
+    }
+    return true;
+  });
+}
+
+function reaches(image, gx, gy, sx, sy) {
+  const w = image.width;
+  const h = image.height;
+  if (gx < 0 || gy < 0 || sx < 0 || sy < 0 || gx >= w || gy >= h || sx >= w || sy >= h) return false;
+  const pix = image.pix;
+  function opaque(x, y) { return pix[(y * w + x) * 4 + 3] > 40; }
+  if (!opaque(gx, gy) || !opaque(sx, sy)) return false;
+  const seen = new Uint8Array(w * h);
+  const stack = [gy * w + gx];
+  seen[gy * w + gx] = 1;
+  while (stack.length) {
+    const cur = stack.pop();
+    if (cur === sy * w + sx) return true;
+    const x = cur % w;
+    const y = Math.floor(cur / w);
+    const nxt = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
+    for (let k = 0; k < 4; k++) {
+      const nx = nxt[k][0];
+      const ny = nxt[k][1];
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const ni = ny * w + nx;
+      if (seen[ni] || !opaque(nx, ny)) continue;
+      seen[ni] = 1;
+      stack.push(ni);
+    }
+  }
+  return false;
+}
+
+function brainTopOf(image, pad) {
+  let top = 9999;
+  for (let y = 0; y < 250; y++) for (let x = 120; x < 460; x++) {
+    const iy = y + pad;
+    if (iy < 0 || iy >= image.height) continue;
+    if (image.pix[(iy * image.width + x) * 4 + 3] > 40 && y < top) top = y;
+  }
+  return top;
+}
+
+function raisedBottom(image, pad) {
+  const w = image.width;
+  let bottom = -999;
+  let count = 0;
+  const bright = [];
+  for (let y = 0; y < image.height; y++) for (let x = 0; x < w; x++) {
+    const cy = y - pad;
+    if (cy > 90) continue;
+    const i = (y * w + x) * 4;
+    if (!brightGlove(image.pix, i)) continue;
+    bright.push(x, y);
+    count++;
+    if (cy > bottom) bottom = cy;
+  }
+  if (count < 30) return 9999;
+  for (let k = 0; k < bright.length; k += 2) {
+    const bx = bright[k];
+    const by = bright[k + 1];
+    for (let oy = 0; oy <= 16; oy++) for (let ox = -8; ox <= 8; ox++) {
+      const x = bx + ox;
+      const y = by + oy;
+      if (x < 0 || y < 0 || x >= w || y >= image.height) continue;
+      if (!whitePix(image.pix, (y * w + x) * 4)) continue;
+      const cy = y - pad;
+      if (cy > bottom) bottom = cy;
+    }
+  }
+  return bottom;
+}
+
+function anchorOnGlove(image, pad, point) {
+  const w = image.width;
+  for (let oy = -3; oy <= 3; oy++) for (let ox = -3; ox <= 3; ox++) {
+    const x = point.x + ox;
+    const y = point.y + oy + pad;
+    if (x < 0 || y < 0 || x >= w || y >= image.height) continue;
+    if (brightGlove(image.pix, (y * w + x) * 4)) return true;
+  }
+  return false;
+}
+
+function spriteCrop(html) {
+  const image = html.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
+  assert.ok(image, "approved sprite is embedded");
+  const sheet = decodePng(Buffer.from(image[1], "base64"));
+  const pix = Buffer.alloc(685 * 887 * 4);
+  for (let y = 0; y < 887; y++) {
+    sheet.pix.copy(pix, y * 685 * 4, (y * sheet.width + 95) * 4, (y * sheet.width + 95 + 685) * 4);
+  }
+  return { width: 685, height: 887, pix: pix };
+}
+
+function paintIssue(html, moves, mode) {
+  const padMatch = html.match(/var POSE_TOP = (\d+)/);
+  assert.ok(padMatch, "pose pad is declared");
+  const pad = Number(padMatch[1]);
+  const names = ["jab-mid", "jab-hit", "upper-dip", "upper-hit", "victory"];
+  const frames = {};
+  for (let i = 0; i < names.length; i++) frames[names[i]] = pngFromHtml(html, names[i]);
+  const strike = ["jab-mid", "jab-hit", "upper-dip", "upper-hit"];
+  const guard = { width: frames["jab-hit"].width, height: frames["jab-hit"].height, pix: Buffer.alloc(frames["jab-hit"].pix.length) };
+  const crop0 = spriteCrop(html);
+  for (let y = 0; y < 887; y++) for (let x = 0; x < 685; x++) {
+    const s = (y * 685 + x) * 4;
+    const d = ((y + pad) * guard.width + x) * 4;
+    guard.pix[d] = crop0.pix[s];
+    guard.pix[d + 1] = crop0.pix[s + 1];
+    guard.pix[d + 2] = crop0.pix[s + 2];
+    guard.pix[d + 3] = crop0.pix[s + 3];
+  }
+  const guardBlobs = gloveBlobs(guard, pad);
+  if (mode === "duplicate") {
+    const frame = frames["jab-hit"];
+    for (let y = 330; y <= 520; y++) for (let x = 500; x < 545; x++) {
+      const si = (y * 685 + x) * 4;
+      if (!brightGlove(crop0.pix, si)) continue;
+      const di = ((y + pad) * frame.width + x) * 4;
+      frame.pix[di] = crop0.pix[si];
+      frame.pix[di + 1] = crop0.pix[si + 1];
+      frame.pix[di + 2] = crop0.pix[si + 2];
+      frame.pix[di + 3] = crop0.pix[si + 3];
+    }
+  }
+  for (let i = 0; i < strike.length; i++) {
+    const fresh = farBlobs(gloveBlobs(frames[strike[i]], pad), guardBlobs);
+    if (fresh.length !== 1) return "duplicate glove";
+  }
+  if (mode === "arm") {
+    const frame = frames["jab-hit"];
+    for (let y = 460; y <= 520; y++) for (let x = 530; x <= 610; x++) {
+      const i = ((y + pad) * frame.width + x) * 4;
+      frame.pix[i] = 0;
+      frame.pix[i + 1] = 0;
+      frame.pix[i + 2] = 0;
+      frame.pix[i + 3] = 0;
+    }
+  }
+  const armPoints = {
+    "jab-mid": moves.jab.path[0],
+    "jab-hit": moves.jab.path[1],
+    "upper-dip": moves.uppercut.path[0],
+    "upper-hit": moves.uppercut.path[1]
+  };
+  for (let i = 0; i < strike.length; i++) {
+    const point = armPoints[strike[i]];
+    if (!reaches(frames[strike[i]], point.x, point.y + pad, 420, 545 + pad)) return "disconnected arm";
+  }
+  if (mode === "low") {
+    const frame = frames.victory;
+    const moved = [];
+    for (let y = 0; y < pad + 80; y++) for (let x = 0; x < frame.width; x++) {
+      const i = (y * frame.width + x) * 4;
+      if (!brightGlove(frame.pix, i) && !whitePix(frame.pix, i)) continue;
+      if (y - pad > 80) continue;
+      moved.push([x, y, frame.pix[i], frame.pix[i + 1], frame.pix[i + 2], frame.pix[i + 3]]);
+      frame.pix[i] = 0;
+      frame.pix[i + 1] = 0;
+      frame.pix[i + 2] = 0;
+      frame.pix[i + 3] = 0;
+    }
+    for (let k = 0; k < moved.length; k++) {
+      const item = moved[k];
+      const y = item[1] + 150;
+      if (y >= frame.height) continue;
+      const i = (y * frame.width + item[0]) * 4;
+      frame.pix[i] = item[2];
+      frame.pix[i + 1] = item[3];
+      frame.pix[i + 2] = item[4];
+      frame.pix[i + 3] = item[5];
+    }
+  }
+  const top = brainTopOf(frames.victory, pad);
+  const bottom = raisedBottom(frames.victory, pad);
+  if (!(bottom < top - 2)) return "low victory";
+  const point = mode === "anchor" ? { x: 40, y: 700 } : moves.victory.anchor;
+  if (!anchorOnGlove(frames.victory, pad, point)) return "anchor off glove";
+  return "";
+}
+
 test("pose checkers reject one broken case each", function () {
   const ring = loadRing();
   assert.equal(strikeIssue(brokenPaths(ring.moves)), "upper dip");
@@ -406,6 +710,7 @@ test("pose regressions", function () {
   assert.equal(strikeIssue(moves), "");
   assert.equal(gearIssue(recolor), "");
   assert.equal(victoryIssue(moves, feet), "");
+  assert.equal(paintIssue(fs.readFileSync(HTML_PATH, "utf8"), moves, mode), "");
 });
 
 test("four poses stay reusable", function () {
@@ -425,8 +730,8 @@ test("four poses stay reusable", function () {
   assert.equal(h.ring.state().redMove.showAnchor, false);
   h.advance(140);
   assert.equal(h.ring.state().redMove.frame, "jab-hit");
-  assert.equal(h.ring.state().redMove.anchorX, 699);
-  assert.equal(h.ring.state().redMove.anchorY, 412);
+  assert.equal(h.ring.state().redMove.anchorX, 720);
+  assert.equal(h.ring.state().redMove.anchorY, 423);
   assert.equal(h.ring.state().redMove.showAnchor, true);
   assert.equal(h.ring.state().redMove.feet, 863);
   h.advance(140);
@@ -435,11 +740,11 @@ test("four poses stay reusable", function () {
   h.ring.play({ type: "pose", side: "blue", name: "uppercut" });
   assert.equal(h.ring.state().blueMove.frame, "upper-dip");
   assert.equal(h.ring.state().blueMove.mirror, -1);
-  assert.equal(h.ring.state().blueMove.anchorY, 498);
+  assert.equal(h.ring.state().blueMove.anchorY, 549);
   h.advance(200);
   assert.equal(h.ring.state().blueMove.frame, "upper-hit");
-  assert.equal(h.ring.state().blueMove.anchorX, 324);
-  assert.equal(h.ring.state().blueMove.anchorY, 300);
+  assert.equal(h.ring.state().blueMove.anchorX, 564);
+  assert.equal(h.ring.state().blueMove.anchorY, 365);
   assert.equal(h.ring.state().blueMove.showAnchor, true);
   h.advance(220);
   assert.equal(h.ring.state().blueMove.frame, "guard");
@@ -462,8 +767,8 @@ test("four poses stay reusable", function () {
   const win = h.ring.state().redMove;
   assert.equal(win.face, "smile");
   assert.equal(win.frame, "victory");
-  assert.equal(win.anchorX, 615);
-  assert.equal(win.anchorY, 302);
+  assert.equal(win.anchorX, 584);
+  assert.equal(win.anchorY, -66);
   assert.equal(win.feet, 863);
   assert.equal(win.showAnchor, true);
   assert.equal(h.queue.length, 0);
