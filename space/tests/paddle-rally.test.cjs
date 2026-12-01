@@ -1532,6 +1532,7 @@ test("first to seven ends on either side and rematch resets", () => {
   assert.equal(game.state.phase, "won", "seven punches end the match");
   assert.equal(game.state.left.punches, 7, "red reached seven");
   assert.equal(game.state.right.punches, 0, "blue stayed at zero");
+  flushRing(game);
   assert.match(game.state.message, /Red wins/);
   assert.equal(game.state.ball.vx, 0, "the last point does not launch another rally");
   game.requestServe();
@@ -1562,6 +1563,7 @@ test("first to seven ends on either side and rematch resets", () => {
   assert.equal(game.state.phase, "won", "blue wins from a 6 to 6 match");
   assert.equal(game.state.left.punches, 6);
   assert.equal(game.state.right.punches, 7);
+  flushRing(game);
   assert.match(game.state.message, /Blue wins\. Red 6\. Blue 7\./);
   game.rematch();
   for (let i = 0; i < 6; i += 1) {
@@ -1579,6 +1581,7 @@ test("first to seven ends on either side and rematch resets", () => {
   assert.equal(game.state.phase, "won", "red wins from a 6 to 6 match");
   assert.equal(game.state.left.punches, 7);
   assert.equal(game.state.right.punches, 6);
+  flushRing(game);
   assert.match(game.state.message, /Red wins\. Red 7\. Blue 6\./);
   assert.equal(game.state.history[game.state.history.length - 1].rules, "boxing", "a boxing result is marked boxing");
   assert.equal(game.state.history[game.state.history.length - 1].preset, "boxing");
@@ -1895,4 +1898,100 @@ test("ring lifts the glove of the side that reached seven", () => {
   assert.equal(blueTrace[blueGlove].redShown, 6, "the blue decision waits for both totals");
   assert.equal(blueTrace[blueGlove].blueShown, 7, "the blue decision waits for both totals");
   assert.equal(blueTrace[blueText].winnerText, "Blue wins");
+});
+
+test("the court stays inside the one ring", () => {
+  const html = loadGame().html;
+  const ringStart = html.indexOf('<section id="ring"');
+  const ringEnd = html.indexOf("</section>", ringStart);
+  const courtAt = html.indexOf('<canvas id="court"');
+  assert.ok(courtAt > ringStart && courtAt < ringEnd, "the court stays inside the ring");
+  const serveAt = html.indexOf('id="serve"');
+  assert.ok(serveAt > ringStart && serveAt < ringEnd, "serve stays on the ring");
+  const controlsAt = html.indexOf('id="controls"');
+  assert.ok(controlsAt > ringStart && controlsAt < ringEnd, "the short instructions stay on the ring");
+});
+
+function namedWinner(text) {
+  return /Red wins|Blue wins/.test(text);
+}
+
+test("the winner text waits for the glove lift", () => {
+  const game = loadGame(undefined, "raw").game;
+  for (let i = 0; i < 6; i += 1) {
+    serveRally(game);
+    placeMiss(game);
+    game.tick(16);
+    serveRally(game);
+    placeLeftMiss(game);
+    game.tick(16);
+  }
+  serveRally(game);
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(namedWinner(game.state.message), false, "the winner waits for the glove");
+  assert.equal(namedWinner(game.rallyLabel()), false, "the rally waits for the glove");
+  assert.equal(game.state.phase, "won", "the final miss locks the match");
+  assert.equal(game.state.left.punches, 7, "the final miss locks red");
+  assert.equal(game.state.right.punches, 6, "the final miss locks blue");
+  assert.equal(game.state.ringWinner, "", "the banner waits");
+  game.requestServe();
+  assert.equal(game.state.phase, "won", "the locked match does not serve");
+  let saw = null;
+  for (let i = 0; i < 300; i += 1) {
+    game.tick(16);
+    if (!saw && namedWinner(game.state.message)) {
+      const names = game.ringTrace().map((item) => item.name);
+      saw = {
+        message: game.state.message,
+        last: names[names.length - 1],
+        punch: names.lastIndexOf("punch"),
+        bell: names.lastIndexOf("bell"),
+        tally: names.lastIndexOf("tally-done"),
+        glove: names.lastIndexOf("glove"),
+        text: names.lastIndexOf("winner-text")
+      };
+    }
+  }
+  assert.ok(saw, "the status names the winner after the lift");
+  assert.equal(saw.last, "winner-text", "the status follows the winner text");
+  assert.ok(saw.punch < saw.bell && saw.bell < saw.tally && saw.tally < saw.glove && saw.glove < saw.text, "the punch, bell, tally and lift finish first");
+  assert.match(game.state.message, /Red wins\. Red 7\. Blue 6\./);
+  assert.match(game.rallyLabel(), /Red wins\. Red 7\. Blue 6\./);
+  assert.equal(game.state.ringWinner, "Red wins");
+  game.rematch();
+  assert.equal(game.state.ringWinner, "", "rematch clears the banner");
+  assert.equal(namedWinner(game.state.message), false, "rematch clears the winner words");
+  for (let i = 0; i < 6; i += 1) {
+    serveRally(game);
+    placeLeftMiss(game);
+    game.tick(16);
+    serveRally(game);
+    placeMiss(game);
+    game.tick(16);
+  }
+  serveRally(game);
+  placeLeftMiss(game);
+  game.tick(16);
+  assert.equal(namedWinner(game.state.message), false, "the blue winner also waits");
+  flushRing(game);
+  assert.match(game.state.message, /Blue wins\. Red 6\. Blue 7\./);
+  assert.equal(game.state.ringReferee, "lift-blue");
+  assert.equal(game.state.ringWinner, "Blue wins");
+
+  const quiet = loadGame(undefined, "raw").game;
+  quiet.setMuted(true);
+  quiet.setReduced(true);
+  for (let i = 0; i < 7; i += 1) {
+    serveRally(quiet);
+    placeMiss(quiet);
+    quiet.tick(16);
+  }
+  assert.equal(namedWinner(quiet.state.message), false, "reduced motion still waits for the reveal tick");
+  assert.equal(quiet.state.left.punches, 7, "reduced motion still locks the score");
+  const sounds = quiet.state.soundStarts;
+  quiet.tick(16);
+  assert.match(quiet.state.message, /Red wins\. Red 7\. Blue 0\./, "reduced motion names the winner after the lift");
+  assert.equal(quiet.state.ringReferee, "lift-red");
+  assert.equal(quiet.state.soundStarts, sounds, "mute plays no sound");
 });

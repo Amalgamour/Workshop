@@ -67,7 +67,7 @@
   #tune { width: 180px; vertical-align: middle; }
   :root { --sprite-scale: 0.2; }
 
-  #ring { margin: 0 0 10px; }
+  #ring { margin: 0 0 10px; position: relative; }
   #ring, #ring * { box-sizing: border-box; }
   #intro-line, #fight-line {
     height: 32px;
@@ -203,6 +203,34 @@
   #ring .arm-right { right: 0; }
   #referee[data-pose="lift-red"] .arm-right,
   #referee[data-pose="lift-blue"] .arm-left { opacity: 0; }
+  #ring-floor #court {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 46px;
+    transform: translateX(-50%);
+    width: auto;
+    height: calc(100% - 58px);
+    aspect-ratio: 800 / 450;
+    max-width: calc(100% - 24px);
+  }
+  #stage-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    margin: 8px 0 0;
+  }
+  #stage-bar #controls {
+    flex: 1 1 auto;
+    height: 40px;
+    min-height: 0;
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    overflow: hidden;
+  }
+  #stage-bar button { margin: 0; flex: 0 0 auto; }
   #reach-line { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   #reach-stroke { stroke: #1c140f; stroke-width: 8; stroke-linecap: round; }
   body.reduced #ring .boxer { transition: none; transform: none; }
@@ -231,6 +259,7 @@
       <svg id="reach-line" data-temporary="referee-arm" aria-hidden="true">
         <line id="reach-stroke" x1="0" y1="0" x2="0" y2="0"></line>
       </svg>
+      <canvas id="court" width="800" height="450" aria-label="Left serves. Space starts the count."></canvas>
       <div id="boxer-red" class="boxer red idle" data-pose="idle" data-glove="down" data-lift="down">
         <div class="fighter">
           <div class="sprite-frame red-sprite"><div class="sprite body-sprite red-sprite"></div></div>
@@ -254,10 +283,13 @@
         </div>
       </div>
     </div>
+    <div id="stage-bar">
+      <p id="controls">Classic. Left hand: D down, F up. Right hand: J up, K down.</p>
+      <button type="button" id="serve">Serve</button>
+      <button type="button" id="rematch">Rematch</button>
+    </div>
   </section>
-  <canvas id="court" width="800" height="450"></canvas>
   <p id="scores">Left saves 0. Right saves 0.</p>
-  <p id="controls">Classic. Left hand: D down, F up. Right hand: J up, K down.</p>
   <pre id="diagram">Left hand          Right hand
 F up               J up
 D down             K down</pre>
@@ -273,8 +305,6 @@ D down             K down</pre>
     <button type="button" id="scored">Scored</button>
     <button type="button" id="practice">Practice</button>
     <button type="button" id="tuning">Tuning</button>
-    <button type="button" id="serve">Serve</button>
-    <button type="button" id="rematch">Rematch</button>
     <button type="button" id="mute" aria-pressed="false">Mute</button>
     <button type="button" id="reduced" aria-pressed="false">Reduced motion</button>
     <label><input type="checkbox" id="marker"> Practice landing marker</label>
@@ -1302,9 +1332,10 @@ function createPaddleRally(storage) {
       if (state.left.punches >= 7 || state.right.punches >= 7) {
         state.phase = "won";
         state.winner = state.left.punches > state.right.punches ? "left" : "right";
-        state.message = (state.winner === "left" ? "Red" : "Blue") + " wins. Red " + state.left.punches + ". Blue " + state.right.punches + ".";
+        state.message = "Final punch.";
         saveBoxing();
         noteBoxingPunch(scorer);
+        paintReadout();
         return;
       }
       noteBoxingPunch(scorer);
@@ -2007,6 +2038,20 @@ function createPaddleRally(storage) {
     paintIntro();
   }
 
+  function winSentence() {
+    return (state.winner === "left" ? "Red" : "Blue") + " wins. Red " + state.left.punches + ". Blue " + state.right.punches + ".";
+  }
+
+  function paintReadout() {
+    if (typeof document === "undefined" || !document.getElementById) return;
+    var status = document.getElementById("status");
+    var rally = document.getElementById("rally");
+    var canvas = document.getElementById("court");
+    if (status) status.textContent = state.message;
+    if (rally) rally.textContent = rallyLabel();
+    if (canvas) canvas.setAttribute("aria-label", state.message);
+  }
+
   function applyRing(snap) {
     state.ringReferee = snap.referee;
     state.ringLift = snap.lift;
@@ -2020,6 +2065,8 @@ function createPaddleRally(storage) {
     state.lastSound = snap.lastSound;
     state.muted = snap.muted;
     state.reduced = snap.reduced;
+    if (state.phase === "won" && snap.winnerText) state.message = winSentence();
+    paintReadout();
     paintRing(snap);
   }
 
@@ -2354,6 +2401,7 @@ if (typeof document !== "undefined") {
     ctx.font = "20px system-ui, sans-serif";
     ctx.textBaseline = "alphabetic";
     ctx.fillText(s.message, s.court.w / 2, s.court.h - 16);
+    canvas.setAttribute("aria-label", s.message);
   }
 
   window.addEventListener("keydown", function (event) {
