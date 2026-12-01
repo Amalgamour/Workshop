@@ -76,3 +76,5 @@ Use the existing local art and cues for this mechanics pass. Preserve the final 
 Return green Node tests and deliberate red controls for a miss resetting play, a premature score leak, and a dev setting affecting release play or records. Use an isolated test copy for negative controls. In Edge from disk, verify the 480 x 720 and 900 x 720 layouts, a final decision for both corners, a draw, rematch, and dev-on and release-off behavior. Fast-forward the clock with deterministic fixtures for repeated end-to-end checks and document the timing evidence.
 
 See the [visual polish pack draft](HEMI-WARS-VISUAL-POLISH-DRAFT.md) for proposed improvements from the cold-start game. Review it after the current Grok-2 repair returns.
+
+The next [guard and pace draft](HEMI-WARS-GUARD-POLISH-DRAFT.md) covers the Dev Mode speed ceiling, guard and punch type, and Space-to-rematch.
