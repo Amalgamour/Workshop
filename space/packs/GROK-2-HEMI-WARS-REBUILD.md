@@ -12,6 +12,31 @@ Reconstruct the checked release from a blank folder. This pass writes the instru
 
 Use the checked game as evidence while writing these documents. The blank-folder builder will receive the three documents and the pinned art inputs you list. Source links are for traceability. State which assets to obtain, how to verify and embed their bytes, and what to draw or synthesize in the new file. Audit the checked source for any other embedded inputs and pin them if needed. Preserve checked behavior where older design notes differ. Cite the release by commit and the relevant file and lines.
 
+## Consolidate all twelve passes
+
+Read 1701.05.01 through 1701.05.12 in the 05 face and its page log at the sealed lead snapshot. For each pass, read the PACK.md, return, check and close evidence where present. Follow each recorded return commit for evidence stored on a worker branch. Also read space/LESSONS.md, space/BREAK-LOG.md, and the hand-step rows those checks cite. Read the pinned 1703 animation return where 05.11 draws from it.
+
+The output is one build plan in BUILD-AND-VERIFY.md, with SPEC.md and DESIGN.md as its named references. The reader follows one sequence and uses the other two files for exact rules and design details. Put each lesson where it changes a build step, test, or workflow instruction. Add a traceability table to the plan with one row per pass. Each row needs the evidence citation, what the pass taught, where the plan applies it, and what would catch a regression or prove the workflow holds. When a lesson was superseded, say what replaced it and point to the controlling evidence. The table is an audit of the plan, so all twelve rows must point back to actionable instructions.
+
+Use these topics as a reading map. Confirm them against the actual returns and checks.
+
+| 05 pass | What to trace into the plan |
+| --- | --- |
+| 05.01 | How the isolated Workshop records the scoped in-space return, preserves sealed bytes and checks the branch, pack hash and changed paths. Keep this in a Workshop handoff section. The playable file needs no Workshop runtime. |
+| 05.02 | The first offline paddle loop and how its replay and scoring tests established basic behavior. Identify which original controls and rules were replaced. |
+| 05.03 | Solo play, speed ramp, feedback, practice and session history. Identify which rules survived in the final modes. |
+| 05.04 | Stable session identity, newest-ten retention, stale import, and miss feedback at the playable crossing. |
+| 05.05 | Court art, timed targets and the tuning control. Capture lessons about repeated arrows, focused controls and the native browser check. |
+| 05.06 | Physical input, mode rules, separate bests, focus ownership and finding the point of a miss within the frame. |
+| 05.07 | Starting a rally from the real controls and consistent Reverse behavior for arrow aliases. |
+| 05.08 | Physical D/F correction, player-facing timing precision and automatic rounds after non-final misses. |
+| 05.09 | Classic punches, first to seven, separate Timed Rally, and what the first Classic check exposed. |
+| 05.10 | Mode and speed reset boundaries and exclusion of practice and tuning from scored records. |
+| 05.11 | Checked animation input, gameplay ownership of the decision, opening, audio, and integration checks for both winners. |
+| 05.12 | One stable ring, reachable Serve, immediate score lock and winner announcements after the referee lift. |
+
+Done when the guide can be followed from start to finish without replaying the twelve historical packs. It tells a builder what to do first, what depends on it, and what result to verify before moving on. Include the documented workflow problems, safe workarounds, and hand steps in the separate Workshop handoff section so someone rerunning the seated pack can also reproduce its evidence.
+
 ## Deliverables
 
 All three files go in space/reports/hemi-wars-rebuild/.
