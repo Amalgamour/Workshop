@@ -1,222 +1,291 @@
-# DRAFT — SeqQL: a SeqAddr query language on top of SQL
+# DRAFT — SeqQL: a SeqAddr query language on top of SQL (rev 2)
 
 **DRAFT. Proposal, not seated. Design only, no code (t724u).** Nothing here is built.
-Designer: Claude. Asked for by Matthew on 2026-12-02: "Can you simulate and check if it would be possible to turn Seqaddr into a new form of SQL? If so how would you do it?" He then said "Yes, write it up".
+Designer: Claude. Asked for by Matthew on 2026-12-02 ("Can you simulate and check if it would be possible to turn Seqaddr into a new form of SQL?", then "Yes, write it up").
+Rev 1: `d4aa54b1`. **Rev 2** answers Codex's review of rev 1, which Matthew passed on (Prima unavailable).
 Base: `prima/build` at `6f1986bad837a9d2447895250e00b5b8a94870fe`.
+Companion: `TRIAL-1.md` (the fixture, the expected answers, and what was already run).
+
 Cite keys:
 - **SEQ**: `docs/spec/seqAddr.md`
 - **CD-Dn**: Workshop Core Design v17 rulings
 - **R-n**: `docs/spec/DIRECTOR-RULINGS.md`
 
-A guess is marked **UNKNOWN**.
+A guess or an unruled authority choice is marked **UNKNOWN**.
 
 ---
 
-## 0. The answer in five lines
+## 0. What changed from rev 1
 
-1. Yes, with one condition: SeqQL is a **query language on top of an ordinary SQL store** (SQLite now), not a new database engine.
-2. SeqAddr already has what a query language needs: a fixed, ordered address (SEQ §1, §8), an append-only log (axiom 6; R28), typed fields (CD-D7) and links (face 08).
-3. Its verbs read the record, follow links, count, show history and serve face 03 menus. Its only write verb **proposes** through the clerk. There is no UPDATE or DELETE.
-4. The clerk translates SeqQL into SQL and adds the asker's authority scope first. Models never send SQL and never see addresses (CD-D40, CD-D51).
-5. It comes after the clerk's critical path works, like budgets (CD-D23).
-
----
-
-## 1. Why this file exists
-
-- **Axiom 9 (trial).** A claim that "SeqAddr can be a query language" needs a test, not just an opinion. §2 is that test.
-- **Axiom 2 (fractal).** We take SQL's storage and indexing as they are and add only what SeqAddr needs, so we aren't building a second database.
-- **Axiom 4 (why).** Every part below says why it is shaped that way.
-
----
-
-## 2. What the simulation showed
-
-A throwaway script (Python and SQLite, about 150 lines) ran on Matthew's PC on 2026-12-02. It is **not** Workshop code and is **not** in the repo. It stored every write as one hash-chained, append-only entry, worked out "current state" from that log, and translated six SeqQL statements into SQL. All data was made up.
-
-| SeqQL | Checks | Result |
+| Codex point | Rev 1 | Rev 2 |
 |---|---|---|
-| `FIND 90.99.01.14??.05.* WHERE tail = 'open'` | an address pattern as a prefix lookup | the 2 open passes in dev band 14 |
-| the same, scoped to a worker's book `90.99.01` | CD-D51 enforced by the translator, not by the model | the other book's open pass is hidden |
-| `HISTORY 90.99.01.1403.05.01` | the full life of one counter | `pack → open → return →` bare, 4 entries with hashes |
-| `FIND 90.99.01.1403.05.* AS OF 6` | the record as it stood at an earlier entry | `return`, before the close |
-| `COUNT 90.99.01.14??.05.* BY tail` | a board summary | 1 closed, 2 open |
-| `LINKS FROM 90.99.01.1403 DEPTH 2` | following face 08 links as a chain | page, then a template page in `00.00.02`, then `00.00.02.0000` |
-| `UPDATE ...` | no overwrite path | refused: "a change is a new entry through the clerk" |
-
-The hash chain checked out from first entry to last.
-
-**What it did not test:**
-- finding through inheritance (§4.3)
-- the `MENU` verb (§4.4)
-- per-page face 09 logs (it used one shop-wide log)
-- card fields as columns (§6)
-- anything at real size
-
-Those are the first things a builder's test must cover (§10).
+| 1. Authority before lookup | scope was "added before running", but title resolution, link hops and inheritance weren't covered | the grant decides the candidate set **before** any title, menu, count, history or link step. An unauthorized book can't change a worker's answer (§3) |
+| 2. Stored records versus effective rules | FIND followed inheritance | **FIND returns stored records only. RESOLVE returns the effective rule and its source.** COUNT counts stored records (§4) |
+| 3. Wildcard grammar | `*` meant "everything from this axis on", which conflicted with `*.*.*.*.05.*` | `*` is one whole axis, `?` is one digit, and a shorter pattern means "this container and everything under it". Which forms use a leading-prefix lookup is listed. The speed claim is removed (§5) |
+| 4. AS OF | treated as shop-wide | **single-page only**: line *n* of that page's own face 09 log. Cross-page AS OF is pending a ruling on a shop-wide order and a snapshot rule (§7) |
+| 5. Repeatable trial | the fixture lived only in a scratch script | the fixture and expected answers are in `TRIAL-1.md`. What already ran is separated from what the checker must verify (§9) |
 
 ---
 
-## 3. Why SeqAddr suits a query language
+## 1. The answer
 
-| SeqAddr property | What it gives a query language | Source |
-|---|---|---|
-| Fixed-width, ordered axes (desk, shelf, book, page, face, counter) | a pattern such as `14??.05.*` becomes a prefix range on one index, which is fast without extra indexing work | SEQ §1, §8 |
-| Append-only log, hash-chained | history and "as of" queries for free; ordinary SQL overwrites rows and loses them | axiom 6; R28 (face 09 is the page's log) |
-| Settled counter tails | state filters with a closed list of values: `draft`, `pack`, `open`, `return`, `review`, bare | SEQ §4; CD-D32, CD-D36 |
-| Face 08 links | a graph you can walk with SQL's recursive queries | SEQ §7 |
-| Face 02 fields with checks | typed, named fields: a schema without a separate schema file | CD-D7, CD-D38 |
-| Face 03 menus | a model asks for a menu first, then only the sections it needs | R35, R35 note |
-| Inheritance (book, then shelf, then desk, then kernel) | one rule for "what applies here" | SEQ §2.5 |
+1. Yes, with one condition: SeqQL is a **query language on top of an ordinary SQL store** (SQLite now), not a new database engine. Codex's review agrees with this shape.
+2. The clerk takes a SeqQL statement and:
+   1. applies the asker's grant
+   2. resolves titles inside that grant
+   3. turns it into SQL
+   4. returns content or menus
+3. Its only write verb, `PROPOSE`, goes through the existing hand-in path. There is no UPDATE or DELETE (axiom 6).
+4. **The first step is a read-only trial** (§9) using `MENU`, `FIND`, `COUNT BY tail` and single-page `HISTORY`. Everything else waits for that trial and for the clerk's critical path (CD-D23 treatment).
 
 ---
 
-## 4. The language
+## 2. Why SeqAddr suits a query language
 
-### 4.1 Address patterns
-
-- These follow SEQ §8 exactly, plus two pattern marks:
-  - `?` matches one digit.
-  - `*` matches everything from that axis on.
-- Examples:
-  - `90.99.01.14??.05.*` matches every pass in band 14 of book `90.99.01`.
-  - `*.*.*.*.05.*` matches every pass anywhere, but only inside the asker's scope (§5).
-- Patterns are always lowercase (CD-D25).
-- A model doesn't write addresses. It writes **page number and title** (CD-D42), and the clerk resolves them inside its scope (§5).
-
-### 4.2 Read verbs
-
-| Verb | Returns | Why it exists |
+| Property | What it gives | Source |
 |---|---|---|
-| `FIND <pattern> [WHERE ...]` | the current entries that match | the basic lookup |
-| `FIND ... AS OF <seq>` | what matched at that point in the record | audits and "what did the worker see then" |
-| `HISTORY <address>` | every entry for that address, in order, with hashes | axiom 6: the past is readable, not rewritten |
-| `LINKS FROM <address> [DEPTH n]` | the face 08 link chain | "how this page connects" in the work-order view (CD-D6) |
-| `COUNT <pattern> BY tail` (or `BY face`, `BY actor`) | a summary | the board |
-| `MENU <keyword or pattern>` | the face 03 menus of matching pages, not their data | R35: "instead of handing the model all the data in those pages it hands it the menu" |
-| `RESOLVE <address>` | which entry actually applies after inheritance, and where it came from | SEQ §2.5 |
+| Fixed-width, ordered axes | address patterns map onto an ordered index (§5) | SEQ §1, §8 |
+| Append-only, chained page log | history and single-page AS OF read the past without changing it | axiom 6; R28 |
+| Settled counter tails | state filters with a closed list of values | SEQ §4; CD-D32, CD-D36 |
+| Face 08 links | a graph walk, hop by hop | SEQ §7 |
+| Face 02 fields with checks | typed, named fields: a schema with no second schema file | CD-D7, CD-D38 |
+| Face 03 menus | menus first, then only the sections needed | R35 |
+| Inheritance | one rule for "what applies here" | SEQ §2.5 |
 
-`WHERE` filters on tail, face, actor, kind, and on card fields named on face 02 (§6).
+---
 
-### 4.3 Inheritance
+## 3. Authority before lookup (Codex point 1)
 
-- `FIND` and `RESOLVE` follow SEQ §2.5: book, then shelf, then desk, then kernel, and the first match wins.
-- Each row says **where it was found** (for example, "found at the kernel, not overridden here"). This is axiom 8: a pointer points, and the source governs.
-- If nothing is found, the reply is "not found; elevated". It never guesses (SEQ §2.5).
+### 3.1 The rule
 
-### 4.4 The menu first
+A **grant** is the set of address prefixes a viewer may read. For a worker, that's the one book it's assigned to (CD-D51). For other levels, see §3.5.
 
-- A general question from a model (R35's "Jim" example) gets `MENU`, not `FIND`. The clerk returns face 03 menus, and the model asks for the sections it needs.
-- This keeps the model from "eating everything" (R35) and keeps the amount of data each model sees small.
+Every statement runs in this order. Nothing reads outside the grant before step 1 has set its limits.
+
+1. **Bound the candidate set** to the grant's prefixes. In SQL terms, the grant is the first condition on the address index.
+2. **Resolve titles and page numbers inside that set only** (CD-D42). A title held by two books resolves to the one in the grant. If neither book is granted, the answer is "not found in your scope".
+3. **Run the verb** on the bounded set:
+   - `MENU` searches keywords only in granted pages' face 03 menus.
+   - `COUNT` counts only bounded records.
+   - `HISTORY` reads only a granted page's log.
+   - `LINKS` checks every hop against the grant, as below.
+4. **Return** content and menus, with page number and title only. Models never see full addresses (CD-D40).
+
+**The test:** a worker's answer must be **byte-identical** whether an unauthorized book exists or not. `TRIAL-1.md` runs every case twice, with and without book `90.99.02`, which has a page with the same title.
+
+### 3.2 Not found and not permitted look the same
+
+To an asker, "outside your grant" and "doesn't exist" give the same reply: "not found in your scope". Otherwise the difference between the two replies would reveal that the unauthorized book exists.
+
+### 3.3 Links that cross the grant
+
+- A link record stored on a granted page is part of that page, so it's shown.
+- If its target is outside the grant, it's shown as **"link: outside your grant"**, with no title and no address. The clerk doesn't check whether the target exists, so the stub reads the same either way.
+- A walk never continues past such a hop.
+
+### 3.4 Inherited rules
+
+- A book inherits from its shelf, then its desk, then the kernel (SEQ §2.5). A worker needs those rules to do its work, but the grant to its book doesn't cover browsing the shelf.
+- So **`RESOLVE` carries a narrow inheritance read:** for the one address being resolved, the clerk may read the same address up the book's own inheritance chain, and only there.
+- The answer is the effective rule plus its **source level** ("inherited from: shelf"). The source's address is never shown to a worker (CD-D40).
+- `FIND`, `MENU`, `COUNT` and `HISTORY` don't use this read. They see only the grant.
+- **UNKNOWN (M1):** whether a worker may see the source rule's title, as well as its level.
+
+### 3.5 Grants by level
+
+| Level | Grant | Status |
+|---|---|---|
+| worker | the one assigned book, plus the narrow inheritance read for RESOLVE (§3.4) | CD-D51; the inheritance read is M1 |
+| checker, sub-lead | UNKNOWN | decided later (CD-D51) |
+| lead | UNKNOWN; may become a compute or guardian layer that is never exposed | CD-D51 |
+| power user, director | can inspect addresses; scope set by their own grant | CD-D43, CD-D46 |
+
+Under the honor system (CD-D44), the grant relies on the declared name. When keys exist (CD-D55), it relies on the key. The order in §3.1 doesn't change.
+
+---
+
+## 4. Stored records versus effective rules (Codex point 2)
+
+### 4.1 FIND returns stored records
+
+`FIND <pattern>` returns the **current entry stored at each matching address**: the newest entry for that address in its page log. It never follows inheritance.
+
+### 4.2 RESOLVE returns the effective rule
+
+`RESOLVE <one address>` returns what **applies** at that address after inheritance (SEQ §2.5), plus its source level. If nothing is found at any level, the answer is "not found; elevated", and the clerk never guesses (SEQ §2.5).
+
+### 4.3 What COUNT counts
+
+`COUNT <pattern> BY <tail | face | actor>` counts **stored records**, the same set `FIND` would return, grouped as asked. It never counts inherited rules. Counting effective rules isn't in this proposal. If it's wanted later, it would be a separate verb so the two meanings can't mix.
+
+### 4.4 Example: one shelf rule, 20 pages
+
+Shelf `90.99` stores a rule at `90.99.00.0056.01`. Twenty books, `90.99.01` to `90.99.20`, have no `0056` page, so all twenty inherit it.
+
+| Statement | Answer | Why |
+|---|---|---|
+| `FIND 90.99.01.0056.01` | no records | nothing is stored there |
+| `RESOLVE 90.99.01.0056.01` | the `drafting` rule, inherited from the shelf | the effective rule |
+| `COUNT 90.99.*.0056.01 BY face`, asked by someone granted the whole shelf | `01`: 1 | one stored record, the shelf's own, at `90.99.00` |
+| how many books the rule applies in | **not a COUNT.** It would take 20 RESOLVE calls, or a future "count effective" verb | keeps "stored" and "applies" apart |
+
+Trial 1 case T7 tests the first row as a worker.
 
 ### 4.5 Writing
 
-- There is **one** write verb: `PROPOSE <address> <content>`.
-- It goes to the inbox, then the guardian check (or the basic checker until then; CD-D33), then the read-only secret check (CD-D54), then the writer. That's the same path as every hand-in.
-- There is no `UPDATE`, `DELETE`, `DROP` or `ALTER`. A change is a new entry (axiom 6). An editable field changes with a tracked history, and a locked field never changes (CD-D57).
-- A proposal writes one book only, because writes across books are still open (`docs/BUILD-LOG.md:40`).
+There's one write verb, `PROPOSE`, and it isn't part of trial 1. It goes to the inbox, then the checks (the basic checker until the guardian exists, CD-D33), then the read-only secret check (CD-D54), then the writer. A changed field keeps its tracked history, and a locked field never changes (CD-D57). One proposal writes one book, because writes across books are still open (`docs/BUILD-LOG.md:40`).
 
 ---
 
-## 5. Where it runs, and who may ask what
+## 5. Wildcard grammar (Codex point 3)
 
-- **The translator lives inside the clerk.** For each statement it:
-  1. parses the SeqQL
-  2. resolves titles into addresses, internally
-  3. adds the asker's scope
-  4. turns it into SQL
-  5. runs it
-  6. returns content, or menus
-- **Models never send SQL**, and never see the SQL or the addresses (CD-D40).
-- **Scope is added before anything runs:**
+### 5.1 Legal forms
 
-| Level | Scope added | Source |
+A pattern is SEQ §8's address with these marks:
+
+```
+pattern  = axis *( "." axis )            ; 1 to 6 axes, in order:
+                                         ; desk . shelf . book . page . face . counter
+axis     = exact / digit-pat / "*"
+exact    = the axis's own width of digits (2, or 4 for page)
+digit-pat= the axis's width of DIGIT or "?" ; "?" = exactly one digit
+"*"      = any value of that one whole axis
+```
+
+- **A shorter pattern means "this container and everything under it".** For example, `90.99.01.1403` matches the page, every face, and every counter.
+- **`*` stands for one axis, never more.** So `*.*.*.*.05` means "face 05 of any page in any book" (any counter under it), and `*.*.*.*.05.*` means "every counter on face 05".
+- **Not legal:**
+  - `*` mixed with digits in one axis (`1*`)
+  - the wrong number of digits or `?`s for an axis
+  - an empty axis
+  - more than six axes
+  - uppercase (CD-D25)
+  - tail or card words in an axis position (use `WHERE tail = ...` or `WHERE card = ...`)
+- **Models don't write patterns.** They give a page number and title, or keywords. The clerk builds the pattern inside the grant (§3). Patterns are for the clerk and for people whose level allows addresses (CD-D43).
+
+### 5.2 Which forms can use a leading-prefix lookup
+
+The index is ordered by desk, shelf, book, page, face, counter.
+
+| Form | Lookup |
+|---|---|
+| exact axes, then anything | exact prefix up to the last exact axis |
+| exact axes, then one axis whose `?` marks are all at its end (`14??`) | exact prefix, plus a range on that axis (`1400`–`1499`) |
+| a `*`, or a `?` that isn't at the end of its axis | prefix only up to the axis before it. Later axes are filters within that range |
+| `*` in the first axis | no prefix from the pattern. **But the grant supplies one**: for a worker, `*.*.*.*.05` becomes "book `90.99.01`, face `05`" |
+
+No speed claims are made. Times are measured in the trial and recorded as information only (TRIAL-1 §3).
+
+---
+
+## 6. Verbs
+
+| Verb | In trial 1 | Returns |
 |---|---|---|
-| worker | only the book it's assigned to | CD-D51 |
-| checker, sub-lead | the books of the passes they check or run; decided later | CD-D50, CD-D51 |
-| lead | decided later; may become a compute or guardian layer that is never exposed | CD-D51 |
-| power user, director | can inspect addresses; scope set by their grant | CD-D43, CD-D46 |
+| `MENU <keywords>` | yes | face 03 menus of granted pages that match, not their data (R35) |
+| `FIND <pattern or page+title> [WHERE ...]` | yes | stored current records (§4.1) |
+| `COUNT <pattern> BY tail` | yes | counts of stored records (§4.3) |
+| `HISTORY <page>` and `HISTORY <page> AS OF n` | yes, single page | that page's own log, lines 1..n (§7.1) |
+| `RESOLVE <address>` | no, next trial | the effective rule and its source level (§4.2) |
+| `LINKS FROM <page> [DEPTH n]` | no, next trial | link hops, with the grant checked at each hop (§3.3) |
+| `PROPOSE` | no | a hand-in through the clerk (§4.5) |
 
-- Under the honor system (CD-D44), scope relies on the declared name. When keys exist (CD-D55), the same scope relies on the key instead. The language doesn't change.
-
----
-
-## 6. Fields come from templates
-
-- Each face 02 field in the template book, with its check beside it (CD-D7), names a field and its kind.
-- The clerk can keep an index per field, so a query like `FIND *.*.*.*.05.* WHERE mvp = 'not met'` doesn't scan text.
-- A field's check (for example "40 hex") also checks a `WHERE` value before the query runs.
-- A new template field brings its index with it. There's no separate schema step, and no second place that can drift (axiom 2).
+`WHERE` filters on tail, face, actor, kind, and on card fields named on face 02 (CD-D7). A field's own check also checks the value given in `WHERE`.
 
 ---
 
-## 7. Storage underneath
+## 7. AS OF (Codex point 4)
+
+### 7.1 Single page: decided by the design
+
+- Each page keeps its own chained log on face 09 (R28). Line *n* is the page's *n*-th entry.
+- **`HISTORY <page> AS OF 6` means the page as it stood after line 6 of its own log, and nothing else.**
+- Each entry's state is its newest entry at or before line 6.
+- This needs nothing outside that page's log.
+- Trial 1 case T6 tests it.
+
+### 7.2 Across pages: pending
+
+A historical board ("the whole shop as of N") is only honest if N is one consistent point across every page. Per-page line numbers can't give that. **Before any cross-page AS OF or historical board, Matthew needs to rule on (M3):**
+
+1. **A shop-wide order.** The clerk, as the one writer (CD-D1), stamps every write with a sequence number that rises across the whole shop. It is recorded on each face 09 line and survives restarts and restores.
+2. **Commit in order.** An entry with sequence N is never committed after one with N+1, so "everything ≤ N" never has gaps that fill in later.
+3. **A snapshot rule.** A write that touches several pages (for example, a return plus a release) gets one sequence number, or a range committed as one unit. A snapshot at N then never shows half of it.
+4. **Time isn't the order.** The server clock can't stand in for the sequence, because two writes can share a time and a restore can repeat times.
+
+Until those are ruled, any historical view says "single page only".
+
+---
+
+## 8. Storage underneath
 
 | Layer | Now | Later |
 |---|---|---|
-| record | SQLite in WAL mode on Matthew's PC (CD-D11) | the `.seq` per-page files (face 09 logs and signposts; see the `.seq` prototype results) |
-| current state | worked out from the log | a stored current-state table kept by the writer, so `FIND` doesn't rebuild it each time |
-| history, `AS OF` | the log itself | the same |
+| record | SQLite in WAL mode on Matthew's PC (CD-D11) | the `.seq` per-page files: face 09 logs plus signposts (per the `.seq` prototype) |
+| current state | worked out from page logs | a current-state table kept by the writer |
+| history | each page's log | the same |
 
-SeqQL sits above either layer. The same statement must give the same answer on both, and that is the main test (§10).
+The same statement must give the same answer on both layers. This is a later trial, after trial 1.
 
----
-
-## 8. What it is not
-
-- **Not a new database engine.** Storage, transactions and indexes stay SQLite's. Building an engine would be years of work for nothing SQLite doesn't already do.
-- **Not general SQL.** Joining arbitrary text across pages is slow until template fields are indexed. A pattern like `*.*.*` reads everything in scope.
-- **Not a way around the clerk.** No verb writes except `PROPOSE`, and that goes the clerk's way.
+**Not a new database engine.** Storage, transactions and indexes stay SQLite's. **Not general SQL.** **Not a way around the clerk.**
 
 ---
 
-## 9. Fit and open points
+## 9. The trial (Codex point 5)
+
+### 9.1 Trial 1: read-only, first
+
+- **Verbs:** `MENU`, `FIND`, `COUNT BY tail`, single-page `HISTORY` (with `AS OF`).
+- **Fixture** (in `TRIAL-1.md` §1):
+  - two books with the **same page title**
+  - one **inherited shelf rule**
+  - one **link crossing the grant**
+  - a variant with the unauthorized book removed
+- **Cases:** T1–T10, each with an expected answer and the rule it comes from (`TRIAL-1.md` §2).
+- **Run by** an independent checker: the basic checker until the guardian exists (CD-D33). Never Claude (axiom 9).
+
+### 9.2 What has run, and what hasn't
+
+| | Status |
+|---|---|
+| the Dec 2 simulation, under rev 1's rules (one shop-wide log; scope filtered after reading; links not checked against the grant) | **ran** on WHITE01, throwaway. Its fixture and output are kept verbatim in `TRIAL-1.md` §4. It doesn't prove rev 2 |
+| trial 1's expected answers | **derived by hand by Claude** from §3–§7. **Not run** |
+| trial 1 run | **not run.** It needs a builder's implementation and an independent checker |
+| RESOLVE, LINKS, PROPOSE, cross-page AS OF, the `.seq` comparison | later trials, after trial 1 passes and the critical path works |
+
+---
+
+## 10. Fit
 
 | Item | Fit |
 |---|---|
-| face 09 is the page's log (R28) | fits. Each page keeps its own chained log |
-| `AS OF` across many pages | needs **one shop-wide order** as well as each page's own log. The clerk already gives every write a sequence number (core design: the writer stamps time and the chain). UNKNOWN whether that shop-wide number should be recorded on each 09 line |
-| writes across books | stays open (`BUILD-LOG.md:40`). `PROPOSE` writes one book |
-| face 03 menus | `MENU` uses them as R35 describes |
-| titles in queries | lowercase (CD-D25; DECISIONS-INDEX D19). A capitalised form is a display name |
-| wf during construction | SeqQL reads the clerk's store only. wf stays the authority for claim and return until the clerk takes over (CD-D4) |
+| face 09 is the page's log (R28) | single-page AS OF uses it directly |
+| inheritance (SEQ §2.5) | RESOLVE only, through the narrow read (§3.4) |
+| face 03 menus (R35) | MENU, inside the grant |
+| models don't see addresses (CD-D40, CD-D51) | patterns are built by the clerk; answers show page number and title |
+| writes across books | still open (`BUILD-LOG.md:40`). PROPOSE writes one book |
+| wf during construction | SeqQL reads only the clerk's store. wf stays the authority until the clerk takes over (CD-D4) |
 
 ---
 
-## 10. Tests for the builder's checker (axiom 9)
+## 11. Questions Matthew needs to rule on before seating
 
-| # | Test | Pass |
-|---|---|---|
-| Q1 | each read verb on a fixed test book | the expected rows, in order |
-| Q2 | `FIND` with `?` and `*` at every axis | the same rows as a full scan, filtered by hand |
-| Q3 | scope: a worker runs `*.*.*.*.05.*` | only its own book; no address in the reply |
-| Q4 | `AS OF` at each sequence number of a test pass | each row matches that pass's history at that point |
-| Q5 | inheritance: one field in the kernel, then overridden at the shelf | `RESOLVE` names the shelf; with the override removed, the kernel |
-| Q6 | `MENU` for a keyword on four pages | four face 03 menus and no page data |
-| Q7 | `UPDATE`, `DELETE`, `DROP` and raw SQL text | all refused, and each refusal recorded |
-| Q8 | the same statements on SQLite and on `.seq` | identical answers |
-| Q9 | a 10,000-entry test book | time for `FIND`, `HISTORY` and `COUNT` (ESTIMATE target: under 100 ms each on WHITE01) |
+| # | Question | Proposed answer | Why |
+|---|---|---|---|
+| M1 | May a worker's grant include the narrow inheritance read: only for the one address being resolved, up its own book's chain (book, shelf, desk, kernel)? | Yes. The answer shows the source **level** only. Whether it may also show the source rule's title is part of the ruling | a worker needs the rules that apply to its book. Browsing the shelf isn't needed |
+| M2 | A link on a granted page whose target is outside the grant: show a stub, or hide it? | Show the stub "link: outside your grant", never followed, and never saying whether the target exists | the link is a record in the worker's own book. Hiding it would misstate that page. The stub reads the same either way, so nothing leaks |
+| M3 | Before any cross-page AS OF or historical board: rule the shop-wide order (§7.2, items 1–4) | Yes: one rising sequence per write, recorded on each face 09 line, committed in order, with a multi-page write as one unit | without it, a historical board would claim a single point in time it can't honestly show |
 
----
-
-## 11. When
-
-After the clerk's critical path works: sign-in, assign, punch, return, check, close. This is the same treatment Matthew gave budgets (CD-D23). Until then, this file is a proposal.
+**UNKNOWN, not asked now** (decided later under CD-D51): the grants for checkers, sub-leads and leads (§3.5).
 
 ---
 
 ## 12. Axiom check
 
-- **1:** nothing here is granted. Matthew decides whether, and when.
-- **2:** reuses SQL storage and SeqAddr's own grammar, tails, faces and inheritance, with no second schema.
+- **1:** grants and the three questions are Matthew's. Unruled authority is marked UNKNOWN.
+- **2:** reuses SQL storage and SeqAddr's grammar, tails, faces and inheritance.
 - **4:** each part carries its why.
-- **6:** no overwrite verb. History and `AS OF` read the past without changing it.
-- **7:** what the simulation didn't test is listed (§2).
-- **8:** every result says where it was found.
-- **9:** a simulation, not proof. The checker's tests in §10 decide.
-
-## UNKNOWN
-
-1. Whether the shop-wide sequence number goes on each face 09 line (§9).
-2. Real performance at size (§10, Q9).
-3. What scope checkers and leads get (CD-D51, decided later).
+- **6:** no overwrite verb. History reads the past without changing it.
+- **7:** what isn't decided or tested is named (§7.2, §9.2, M1–M3).
+- **8:** RESOLVE answers say where the rule came from.
+- **9:** a simulation and hand-derived answers, not proof. An independent checker runs trial 1.
