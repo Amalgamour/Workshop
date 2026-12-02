@@ -7,7 +7,7 @@ Page 90.50.10.1704. Await the checked guard and pace return and the independentl
 - Game start: pending the checked 1704.05.05 return. Use its event contract for attacker, defender and punch type. Carry fixed clock, continuous ball play, hidden totals and Space-to-rematch.
 - Boxer poses: checked 1703.05.04 commit c4f2a47a54a11002ea318c60dd1576908caec39a, space/reports/classic-animation/index.html. Use the connected pose geometry and the visible raised glove anchor. Clean cutout flecks during integration. [Animation check](../reports/1703-05.04-CHECK.md)
 - Spirit referee: approved design v2 at 8fc1cbc5c500b98f550f317058906ec46eb6d652, space/reports/hemi-wars-spirit-referee-v2.png. Check the hash in the art brief before embedding. Use neutral, reach and lift poses with one continuous gentle hover. [Art and hover brief](HEMI-WARS-POLISH-INTAKE.md#referee-revision-2-and-idle-hover)
-- Sound: 1705.05.02 returned a992334185bfb4fb84d19631c1bbf24af4579e88. Independent cue check pending. Pin the accepted commit at seal. [Cue sheet](../reports/classic-sound/CUES.md)
+- Sound: 1705.05.02 returned a992334185bfb4fb84d19631c1bbf24af4579e88 and failed mute cancellation. Pin the accepted repair at seal. [Cue sheet](../reports/classic-sound/CUES.md)
 
 ## Draft cards
 
