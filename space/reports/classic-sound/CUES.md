@@ -1,6 +1,6 @@
 # Hemi Wars Classic sound cues
 
-[Workshop page 90.50.10.1705](../../pages/90.50.10.1705/05.md), title hemi-wars-sound. Matthew initialized the page. Use the [sound cancellation repair, 05.03](../../pages/90.50.10.1705/05.03/PACK.md). Pass 05.02 returned the four cue recipes and failed the mute and unmute check. Older seal 05.01 remains retired from dispatch. Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
+[Workshop page 90.50.10.1705](../../pages/90.50.10.1705/05.md), title hemi-wars-sound. Matthew initialized the page. The [sound cancellation repair, 05.03](../1705-05.03-CHECK.md), passed at 120dd54e5dd41aac8ac677aded4130e0bfaf421b. Pin this return for integration. Older seal 05.01 remains retired from dispatch. Codex leads the throwaway sound page. Page 1704 will consume the checked result. [Polish design](../../packs/HEMI-WARS-POLISH-INTAKE.md)
 
 ## Cue sheet
 
