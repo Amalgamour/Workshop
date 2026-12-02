@@ -161,7 +161,10 @@ test("the html file is offline", () => {
   assert.equal(html.includes("Hand comparison in Paddle Rally"), true, "the comparison name is visible");
   assert.equal(html.includes("hand performance"), true, "hand performance is visible");
   assert.equal(html.includes("Who is stronger?"), true, "the opening question is in the page");
-  assert.match(html, /class="contact-glove"[^>]*>\s*<div class="ref-hand"/, "the hand sits inside the glove");
+  assert.match(html, /<div class="fighter">[\s\S]*?<div class="glove-anchor" data-anchor="glove"><\/div>\s*<\/div>/, "the glove stays on the fighter");
+  assert.match(html, /<div id="spirit-sprite"><div id="spirit-hand" data-hand="spirit"><\/div><\/div>/, "the spirit has one hand");
+  assert.equal(html.includes("contact-glove"), false, "the spare glove is gone");
+  assert.equal(html.includes('class="ref-hand"'), false, "the stick hand is gone");
   assert.match(html, /--sprite-scale:\s*0\.15/, "the compact boxers use the approved scale");
   const image = html.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
   assert.ok(image, "the approved sprite is embedded");
@@ -1562,9 +1565,9 @@ test("a scoring wall keeps play moving", () => {
   assert.equal(game.state.ringRed, 0, "the red box hides the total");
   assert.equal(game.state.ringBlue, 0, "the blue box hides the total");
   assert.equal(game.state.punchEvents, 1, "one wall plays one punch");
-  assert.equal(game.state.lastSound, "punch", "the sound is the punch");
+  assert.equal(game.state.lastSound, "punch-landed", "the sound is the punch");
   assert.equal(game.state.ringRedPose, "jab", "the scorer jabs");
-  assert.equal(game.state.ringBluePose, "react", "the other boxer reacts");
+  assert.equal(game.state.ringBluePose, "grimace", "the other boxer grimaces");
 
   placeLeftMiss(game);
   game.tick(16);
@@ -2009,9 +2012,9 @@ test("ring plays one punch for one miss", () => {
   assert.equal(game.state.ringRed, 0, "the ring hides that punch");
   assert.equal(game.state.ringBlue, 0, "the ring hides the other total");
   assert.equal(game.state.ringRedPose, "jab", "the scorer jabs");
-  assert.equal(game.state.ringBluePose, "react", "the other boxer reacts");
+  assert.equal(game.state.ringBluePose, "grimace", "the other boxer grimaces");
   assert.equal(game.state.soundStarts, soundsBefore + 1, "one miss plays one sound");
-  assert.equal(game.state.lastSound, "punch", "the sound is the punch");
+  assert.equal(game.state.lastSound, "punch-landed", "the sound is the punch");
   game.tick(16);
   assert.equal(game.state.punchEvents, 1, "a later tick does not add a punch");
   assert.equal(game.state.soundStarts, soundsBefore + 1, "a later tick does not add a sound");
@@ -2048,8 +2051,8 @@ test("ring plays one punch for one miss", () => {
   opener.tick(3000);
   assert.equal(opener.state.phase, "play", "the countdown launches the rally");
   assert.equal(opener.state.fight, "FIGHT!", "launch shows FIGHT!");
-  assert.equal(opener.state.lastSound, "bell", "launch plays the bell");
-  assert.equal(opener.state.soundStarts, 1, "launch plays one bell");
+  assert.equal(opener.state.lastSound, "match-start", "launch plays the match start");
+  assert.equal(opener.state.soundStarts, 1, "launch plays one match start");
   opener.tick(400);
   assert.equal(opener.state.soundStarts, 1, "the bell does not repeat");
   assert.equal(opener.state.fight, "FIGHT!", "FIGHT stays up until the next punch");
@@ -2065,7 +2068,7 @@ test("ring plays one punch for one miss", () => {
   assert.equal(mute.state.punchEvents, 1, "mute still plays one punch");
   assert.equal(mute.state.ringRed, 0, "mute still hides the punch");
   assert.equal(mute.state.ringRedPose, "jab", "mute still jabs");
-  assert.equal(mute.state.ringBluePose, "react", "mute still shows the reaction");
+  assert.equal(mute.state.ringBluePose, "grimace", "mute still shows the grimace");
   assert.equal(mute.state.soundStarts, mutedBefore, "mute plays no sound");
 
   const reduced = loadGame(undefined, "raw").game;
@@ -2294,7 +2297,8 @@ test("a scoring wall keeps its speed", () => {
 test("the release page hides the referee until the decision", () => {
   const html = loadGame().html;
   assert.equal(html.includes('#ring[data-decision="show"] #referee'), true, "the referee stays hidden until the decision");
-  assert.equal(html.includes('#ring[data-decision="show"] #reach-line'), true, "the reach line stays hidden until the decision");
+  assert.equal(html.includes('#ring[data-decision="show"] #reach-line'), false, "the reach line is gone");
+  assert.equal(html.includes('data-spirit="v2"'), true, "the v2 spirit is in the page");
   assert.equal(html.includes('#ring[data-decision="show"] #score-red'), true, "the empty result boxes stay hidden until the decision");
   assert.equal(html.includes("Round-start increase per round"), true, "the dev copy can label the round slider");
   assert.equal(html.includes('input.min = "0"'), true, "the save slider can reach zero");
@@ -2703,3 +2707,175 @@ test("the pace block feeds launches and the dev cap", () => {
 function namedWinner(text) {
   return /Red wins|Blue wins|Draw/.test(text);
 }
+
+function reachLift(game) {
+  let steps = 0;
+  while (game.state.ringPhase !== "lift" && steps < 80) {
+    game.tick(16);
+    steps += 1;
+  }
+  return game.state.ringPhase === "lift";
+}
+
+test("poses, spirit, and cues follow the match", () => {
+  const html = loadGame().html;
+  assert.equal(html.includes('data-spirit="v2"'), true, "the v2 spirit is in the page");
+  assert.equal(html.includes("data-spirit-sha=\"c5643024e11dff846999b2ad1ba6d770bf3e82b23a2d0ff7d8fdb1d20154b54e\""), true, "the spirit hash is the approved v2 file");
+  assert.equal(html.includes("data-pose-pin=\"c4f2a47a54a11002ea318c60dd1576908caec39a\""), true, "the pose pin is the checked animation");
+  assert.equal(html.includes("data-sound-pin=\"120dd54e5dd41aac8ac677aded4130e0bfaf421b\""), true, "the sound pin is the checked cue page");
+  assert.equal(html.includes("freq: 988"), true, "match start keeps the checked ding");
+  assert.equal(html.includes("freq: 1400"), true, "a block keeps the checked snap");
+  assert.equal(html.includes("freq: 98"), true, "a punch keeps the checked thud");
+  assert.equal(html.includes("freq: 523.25"), true, "the winner keeps the checked stinger");
+  assert.equal(html.includes("function cleanFlecks"), true, "pose drawing can drop cutout specks");
+  assert.equal(html.includes("--spirit-y: -2px"), true, "the hover moves two pixels");
+  assert.equal(html.includes("spirit-hover 3s"), true, "the hover cycle is three seconds");
+  assert.equal(html.includes('data-guard-feet="863"'), true, "the planted feet row is recorded");
+  assert.equal(/https?:\/\//.test(html), false, "the page stays offline");
+
+  const specks = new Uint8ClampedArray(16);
+  specks[3] = 255;
+  loadGame().game.cleanFlecks(specks, 2, 2);
+  assert.equal(specks[3], 0, "a lone speck is cleared");
+  const body = new Uint8ClampedArray(20 * 4);
+  for (let i = 0; i < 20; i += 1) body[i * 4 + 3] = 255;
+  loadGame().game.cleanFlecks(body, 20, 1);
+  assert.equal(body[3], 255, "a connected arm stays");
+
+  const game = loadGame(undefined, "raw").game;
+  game.requestServe();
+  game.tick(3000);
+  const launchSpeed = Math.hypot(game.state.ball.vx, game.state.ball.vy);
+  assert.ok(Math.abs(launchSpeed - 6) < 0.001, "round one still launches at 6, actual " + launchSpeed);
+  assert.equal(game.state.lastSound, "match-start", "the first launch plays the match start");
+  game.tick(400);
+  assert.equal(game.state.soundStarts, 1, "later frames do not replay the match start");
+  savePaddle(game, "right");
+  assert.equal(game.state.lastPunch, null, "a block does not become a punch");
+  assert.equal(game.state.lastSound, "paddle-block", "a block plays the block cue");
+  assert.equal(game.state.soundStarts, 2, "the block adds one cue");
+  const blocked = Math.hypot(game.state.ball.vx, game.state.ball.vy);
+  assert.ok(Math.abs(blocked - 6.18) < 0.001, "the block still adds 0.18, actual " + blocked);
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.ringRedPose, "jab", "the first miss is a jab");
+  assert.equal(game.state.ringRedFrame, "jab-mid", "the jab starts on the moving glove");
+  assert.equal(game.state.ringBluePose, "grimace", "the defender grimaces");
+  assert.equal(game.state.ringBlueFrame, "hit", "the grimace uses the hit frame");
+  assert.equal(game.state.ringRedFeet, 863, "the jab keeps the feet planted");
+  assert.equal(game.state.lastSound, "punch-landed", "the scoring wall plays the punch cue");
+  game.tick(140);
+  assert.equal(game.state.ringRedFrame, "jab-hit", "the jab reaches the checked contact");
+  assert.equal(game.state.ringRedAnchorX, 720, "the jab contact is the checked glove point");
+  assert.equal(game.state.soundStarts, 3, "the contact frame does not add a cue");
+  const quiet = game.state.soundStarts;
+  game.state.ball.x = game.state.court.w / 2;
+  game.state.ball.y = game.state.ball.r;
+  game.state.ball.vx = 0;
+  game.state.ball.vy = -6;
+  game.tick(16);
+  assert.equal(game.state.soundStarts, quiet, "a normal wall stays silent");
+
+  for (let n = 0; n < 3; n += 1) {
+    placeMiss(game);
+    game.tick(16);
+  }
+  assert.equal(game.state.lastPunch.attack, "uppercut", "the fourth miss is an uppercut");
+  assert.equal(game.state.ringRedPose, "uppercut", "the uppercut uses the uppercut pose");
+  assert.equal(game.state.ringRedFrame, "upper-dip", "the uppercut starts at the dip");
+  assert.equal(game.state.left.punches, 4, "the poses do not add punches");
+  game.tick(200);
+  assert.equal(game.state.ringRedFrame, "upper-hit", "the uppercut reaches the checked contact");
+  assert.equal(game.state.ringRedAnchorX, 564, "the uppercut contact is the checked glove point");
+  assert.equal(game.state.ringRedAnchorY, 365, "the uppercut contact height is the checked point");
+
+  game.state.ball.vx = 0;
+  game.state.ball.vy = 0;
+  game.state.roundMs = 59000;
+  game.tick(1000);
+  game.tick(3000);
+  const second = Math.hypot(game.state.ball.vx, game.state.ball.vy);
+  assert.ok(Math.abs(second - 7.5) < 0.001, "round two still launches at 7.5, actual " + second);
+  game.state.ball.vx = 0;
+  game.state.ball.vy = 0;
+  game.state.roundMs = 59000;
+  game.tick(1000);
+  game.tick(3000);
+  const third = Math.hypot(game.state.ball.vx, game.state.ball.vy);
+  assert.ok(Math.abs(third - 9) < 0.001, "round three still launches at 9, actual " + third);
+  game.state.ball.vx = 0;
+  game.state.ball.vy = 0;
+  game.state.roundMs = 59000;
+  game.tick(1000);
+  assert.equal(game.state.phase, "won", "the third horn ends the match");
+  assert.equal(reachLift(game), true, "the spirit lift starts before the winner words");
+  assert.equal(game.state.ringWinner, "", "the winner words wait during the lift");
+  assert.equal(game.state.spiritPose, "reach", "the spirit reaches before the raise");
+  assert.equal(game.state.winnerParts, 0, "the winner cue waits for the lift picture");
+  game.setMuted(true);
+  game.setMuted(false);
+  flushRing(game);
+  assert.equal(game.state.ringWinner, "Red wins", "the words still arrive after a cancelled cue");
+  assert.equal(game.state.winnerParts, 0, "unmute does not restore the cancelled winner cue");
+  assert.equal(game.state.ringReferee, "lift-red", "red still gets the lift");
+  assert.equal(game.state.ringLift, "raised", "the winning glove is up");
+  assert.equal(game.state.ringRedFeet, 863, "the victory keeps the feet planted");
+  assert.equal(game.state.ringRedAnchorX, 584, "the raised glove uses the checked anchor");
+  assert.equal(game.state.ringRedAnchorY, -66, "the raised glove sits above the head");
+  assert.equal(game.state.ringRedPose, "victory", "the winner holds the victory pose");
+
+  const again = loadGame(undefined, "raw").game;
+  again.requestServe();
+  again.tick(3000);
+  placeLeftMiss(again);
+  again.tick(16);
+  again.state.ball.vx = 0;
+  again.state.ball.vy = 0;
+  runOut(again);
+  assert.equal(reachLift(again), true, "the blue lift starts before the words");
+  flushRing(again);
+  assert.equal(again.state.ringWinner, "Blue wins", "blue gets the words after the lift");
+  assert.equal(again.state.winnerParts, 5, "one blue lift plays the five winner parts");
+  assert.equal(again.state.ringReferee, "lift-blue", "the spirit lifts blue");
+  assert.equal(again.state.ringBlueFeet, 863, "blue's feet stay planted");
+  assert.equal(again.state.ringBlueAnchorX, 584, "blue uses the same inside-glove anchor");
+  const parts = again.state.winnerParts;
+  again.tick(400);
+  assert.equal(again.state.winnerParts, parts, "the held result does not replay the winner");
+  again.rematch();
+  assert.equal(again.state.phase, "ready", "rematch returns to ready");
+  assert.equal(again.state.ringRedPose, "idle", "rematch clears the red pose");
+  assert.equal(again.state.ringBluePose, "idle", "rematch clears the blue pose");
+  assert.equal(again.state.ringReferee, "idle", "rematch clears the spirit pose");
+  assert.equal(again.state.lastSound, "", "rematch clears the last cue");
+
+  const drawn = loadGame(undefined, "raw").game;
+  drawn.requestServe();
+  drawn.tick(3000);
+  drawn.state.ball.vx = 0;
+  drawn.state.ball.vy = 0;
+  runOut(drawn);
+  flushRing(drawn);
+  assert.equal(drawn.state.ringWinner, "Draw", "a draw stays a draw");
+  assert.equal(drawn.state.ringReferee, "idle", "a draw does not lift");
+  assert.equal(drawn.state.ringLift, "down", "a draw keeps both gloves down");
+  assert.equal(drawn.state.winnerParts, 0, "a draw plays no winner cue");
+  assert.equal(drawn.state.spiritPose, "neutral", "a draw keeps the spirit neutral");
+
+  const reduced = loadGame(undefined, "raw").game;
+  reduced.setReduced(true);
+  reduced.requestServe();
+  reduced.tick(3000);
+  placeMiss(reduced);
+  reduced.tick(16);
+  assert.equal(reduced.state.ringRedFrame, "jab-hit", "reduced motion snaps to the jab contact");
+  assert.equal(reduced.state.ringBlueFrame, "hit", "reduced motion snaps to the grimace");
+  reduced.state.ball.vx = 0;
+  reduced.state.ball.vy = 0;
+  runOut(reduced);
+  reduced.tick(16);
+  assert.equal(reduced.state.ringWinner, "Red wins", "reduced motion still names the winner");
+  flushRing(reduced);
+  assert.equal(reduced.state.winnerParts, 5, "reduced motion plays the winner when the snap finishes");
+  assert.equal(reduced.state.ringRedFeet, 863, "reduced motion keeps the feet planted");
+});
