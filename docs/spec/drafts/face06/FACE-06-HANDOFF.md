@@ -1,4 +1,6 @@
-# DRAFT — Face 06 as the page's handoff memory
+# DRAFT — Face 06 as the page's handoff memory (rev 2)
+
+**Rev 2 (2026-12-02)** folds in Matthew's answers to F1–F3 (§8). The source is Matthew in chat with Claude, 2026-12-02; the message id and EST time are unconfirmed. Rev 1: `c302ae9a`.
 
 **DRAFT. Proposal, not seated. Design only, no code (t724u).** Nothing here is built.
 Designer: Claude. Asked for by Matthew on 2026-12-02:
@@ -22,7 +24,7 @@ A guess is marked **UNKNOWN**.
 1. **Face 06 isn't stale. Its job has narrowed.** The other faces each took a job: 05 holds the work and the return, 09 is the log, and 04 is the person's why. What no face holds is **what a model learned that isn't the deliverable.**
 2. Make face 06 the page's **handoff memory**: one note per session, filled from a short template, written for the next model on that page.
 3. The clerk **serves recent notes in the next pass's pull**, so the next model starts where the last one stopped.
-4. Prime (the lead) **reviews the notes at close** and promotes lessons that last, by a recorded step, to the face 05 seat's lessons or to the template book. Notes themselves are never edited.
+4. Prime (the lead) **reviews the notes at close** and promotes lessons that last, by a recorded step. They can go to the face 05 seat, to the new **face 06 seat** (the page's "read this first" instructions, which only the lead controls; §2.1), or to the template book. Notes themselves are never edited.
 5. This builds on what's already written: one counter per session (SEQ §5.1; DECISIONS-INDEX D39), the working-path note fields (DECISIONS-LOG D420), and the 05 seat's "lessons learned" (SEQ §5.7).
 
 ---
@@ -46,10 +48,46 @@ A guess is marked **UNKNOWN**.
 | 04 | the why, long form | a person | the Google Docs way (R29) |
 | 05.NN | a pass and its return: what was delivered and why | the lead and the checker | new entries only |
 | 05 seat | the reviewed best version of the pass, and its **lessons learned** | the next builder of this pass | seated (SEQ §5.7) |
+| **06 seat** | **the page's "read this first" instructions for any model working on it** | **every model on this page, before anything else** | **only the lead writes it; tracked edits (CD-D57); see §2.1** |
 | **06.NN** | **one session's handoff note: what the model did, tried, learned, where it stopped, and what the next model needs** | **the next model on this page** | **written once, never edited; never seated** |
 | 09 | the page's log, every change | the record (the compute) | append only (R28) |
 
-So 06 is **raw and per-session**, and the 05 seat is **reviewed and lasting**. A lesson travels from 06 to the seat (or to the template book) only through Prime's review (§5).
+So the 06 notes are **raw and per-session**. The two seats and the template book are **reviewed and lasting**. A lesson leaves a note only through the lead's review (§4, step 6).
+
+### 2.1 The face 06 seat (F2, Matthew's direction)
+
+Matthew, 2026-12-02: "The only seat on 06 would be controlled by the lead model. So it could seat instructions for other models to look at first. Then all other entries would be in ascending order."
+
+**The shape.** It copies how face 05 already works (SEQ §5.7, t511, t512):
+
+| Address | What it is |
+|---|---|
+| `DD.SS.BB.PPPP.06` (no counter) | **the seat**: the page's standing instructions for models, read first |
+| `DD.SS.BB.PPPP.06.00` | the board: every note counter and its tail |
+| `DD.SS.BB.PPPP.06.01`, `.02`, ... | the session notes, in ascending order, one per session |
+
+**Rules:**
+- **Only the lead writes the seat.** That's Prime, or whoever holds the lead level on that page's shelf or desk (SQ-1). Workers, checkers and sub-leads can't write it. They can propose a change through a note's `unresolved` field.
+- The seat's fields are editable and every change is tracked (CD-D57). Old versions stay readable (axiom 6).
+- The seat holds **instructions, not a diary**: current gotchas, the order to do things in, what not to touch, and pointers to the pages that matter. Each line cites the note or ruling it came from (axiom 8).
+- The pull serves **the seat first**, then the recent notes (§4, step 4).
+
+**My view: yes, this is the right shape.**
+- It fits the fractal rule (axiom 2), because 05 already works as seat, board and counters.
+- It gives the next model a short, reviewed briefing instead of making it read every note.
+- It keeps raw notes raw, because only the lead turns them into instructions.
+
+**What it needs to stay clear.** With three reviewed places, each holds a different scope:
+
+| Scope | Place | Example |
+|---|---|---|
+| running **this pass** again | the 05 seat's lessons learned (SEQ §5.7) | "pass 05.02 needs the 05.01 return as its test input" |
+| anyone working on **this page** | the **06 seat** | "read page 1404's check wording before writing checks here" |
+| every page **of this kind** | the template book (CD-D37) | "every return template uses the exact 40-hex commit check" |
+
+When a lesson fits more than one scope, it goes to the widest scope that's true, and the narrower places cite it instead of copying it.
+
+**This needs a spec change.** SEQ §5.7 says "Face 06 is counted and is never seated." Seating 06 changes that line, the same way t511 and t512 changed it for face 05. Prima should record it as a seqAddr amendment once Matthew confirms. The notes themselves are still never seated, so kernel Q35 ("can 06 notes be seated?") is answered as **no** for notes and **one lead-controlled seat** for the face.
 
 ---
 
@@ -89,10 +127,11 @@ The template sits on face 02 of a note template in the template book. Each field
 1. **Punch-in.** The clerk opens `06.NN`, the next free counter (tail `open`). It stamps `by`, `date` (start) and `pass`. One counter per session, never reused across sessions (SEQ §5.1). DECISIONS-LOG D420 notes that some kernel 06.01 notes hold several passes in one counter; that isn't repeated.
 2. **During the session.** The model may add to its open note. Each addition is a new, tracked entry (CD-D57).
 3. **Punch-out or return.** The model fills the handoff fields. The clerk stamps the end time and closes the counter (bare). A note can't close while `why`, `doing`, `stopped-at` or `next` is empty. If the session ends without that (a crash, or silence past the stale time), the clerk closes it marked "closed without a handoff". It never guesses the missing fields (axiom 7).
-4. **The next pass.** The template's **pull** (CD-D38) includes this page's recent closed notes. They're served as content only (CD-D40), inside the model's book grant (SQ-1), like a face 03 menu (R35), so the model asks for full notes only if it needs them. Proposed default (ESTIMATE): the last 3 notes, plus every note with an `unresolved` item that hasn't been answered.
+4. **The next pass.** The template's **pull** (CD-D38) serves **the 06 seat first** (§2.1), then this page's recent closed notes. They're served as content only (CD-D40), inside the model's book grant (SQ-1), like a face 03 menu (R35), so the model asks for full notes only if it needs them. Proposed default (ESTIMATE): the last 3 notes, plus every note with an `unresolved` item that hasn't been answered.
 5. **An answer.** When a lead answers an `unresolved` item, the answer is a new entry that cites the note. The note isn't edited, and the item drops out of the pull.
 6. **Close review.** When Prime closes the pass (CD-D39), Prime reads that pass's notes and, for each lasting lesson, chooses one of three:
-   - **promote it to the 05 seat's lessons learned** (SEQ §5.7), if it's about this pass
+   - **promote it to the 05 seat's lessons learned** (SEQ §5.7), if it's about running this pass again
+   - **promote it to the 06 seat** (§2.1), if anyone working on this page should read it first
    - **promote it to the template book** by a recorded pack (CD-D37), if it should change how every similar piece of work is done. This is how the template book improves itself.
    - **leave it** in the note, as history only
 
@@ -117,14 +156,46 @@ next:        finish the tests row, then run the template against the 05.01 retur
 unresolved:  should "not run" need a why? (for the lead)
 ```
 
-At close, Prime might promote `learned` to the template book: "reuse page 1404's 'cites evidence' wording". The `unresolved` question would be answered by a new entry.
+At close, Prime might put `learned` into the 06 seat for page 1403: "read page 1404's 'cites evidence' wording before writing checks here". If every return template should reuse it, it goes to the template book instead, and the 06 seat cites that. The `unresolved` question would be answered by a new entry.
 
 ---
 
 ## 6. During construction
 
 - wf on GitHub stays the authority until the clerk takes over claim and return (CD-D4). wf's current "prime notes" on face 06 stay as written (CD-D8).
-- **A cheap step now (proposal):** builder prompts ask for the same handoff fields (`doing`, `tried`, `learned`, `stopped-at`, `next`, `unresolved`) in a short "Handoff" section of each wf return. The habit and the template can be tested before the clerk exists. Then moving to face 06 means a change of place, not of content.
+- Nothing in wf changes because of this file. Matthew wants to look at wf first (F3), so the step below is **a proposal only**.
+
+### 6.1 Proposal P1: a "Handoff" section in wf returns (not adopted)
+
+**What:** builder prompts would ask for a short "Handoff" section at the end of each wf return, with the same fields as a 06 note:
+
+```
+## Handoff
+doing:       what I was working on
+tried:       what didn't work, and why (or "none")
+learned:     what the next builder should know (or "none")
+stopped-at:  exactly where I stopped
+next:        what the next builder needs first
+unresolved:  questions for the lead (or "none", with a why)
+```
+
+**Why:**
+- It tests the note fields on real work before the clerk exists. Fields nobody fills, or that come back empty, can be dropped before the template is seated (axiom 9).
+- When the clerk takes over, notes change place (from the return file to `06.NN`), not content.
+- The lead gets the same review habit now: read the handoffs at close, and lift lasting lessons into the pack's next version or the template drafts.
+
+**Cost and risk:**
+- It's prompt text only. No wf code changes, and no wf pass is needed.
+- Builders write a little more per return, about six short lines.
+- The risk is that it duplicates a return's existing "what I did and why" section. To avoid that, the Handoff covers only what the return doesn't: dead ends, where the work stopped, and what's next.
+
+**How it would start, if adopted:**
+1. Prima adds the block to the builder prompt template.
+2. One pack tries it.
+3. The lead reviews whether the handoff helped the next builder.
+4. Matthew decides whether to keep it.
+
+**Status:** not adopted. It waits for Matthew to look at wf (F3).
 
 ---
 
@@ -140,25 +211,30 @@ At close, Prime might promote `learned` to the template book: "reuse page 1404's
 | H6 | Prime promotes a `learned` line to the template book | a recorded pack citing `06.NN`; the note is unchanged; the note shows a link to where it went |
 | H7 | a note with a key-shaped string | refused by the read-only secret check before writing (CD-D54) |
 | H8 | try to edit a closed note | refused; a correction is a new entry that cites it |
+| H9 | a worker, then a sub-lead, tries to write the 06 seat | both refused, and the refusal is recorded. A lead's write is accepted and tracked (CD-D57) |
+| H10 | the pull for a new pass on a page with a seat and notes | the 06 seat comes first, then the notes, in order |
+| H11 | the lead changes a seat line | the old version stays readable in the seat's history; the new line cites its note |
 
 ---
 
-## 8. Questions for Matthew
+## 8. Matthew's answers
 
-| # | Question | Proposed answer | Why |
+| # | Asked | His words | Result |
 |---|---|---|---|
-| F1 | Should face 06 become the page's handoff memory, with D420's five fields plus `pass`, `doing`, `tried`, `learned`, `stopped-at` and `next`? | Yes | it gives 06 a reader (the next model) and a purpose, using what's already written |
-| F2 | Do lasting lessons leave 06 only through Prime's review, to the 05 seat or the template book? | Yes. Notes themselves are never seated. This also answers the open kernel question Q35 ("can 06 notes be seated?") as no | raw notes stay raw. Only reviewed lessons become rules |
-| F3 | Should builder prompts ask for a "Handoff" section in wf returns now, during construction? | Yes, optional for builders until the clerk exists | it tests the template cheaply, and nothing has to be built |
+| F1 | Should face 06 become the page's handoff memory, with these fields? | "Yes that makes sense to me as well." | **Agreed.** §1–§5 stand |
+| F2 | Do lasting lessons leave 06 only through the lead's review, with notes never seated? | "The only seat on 06 would be controlled by the lead model. So it could seat instructions for other models to look at first. Then all other entries would be in ascending order. How do you feel about that?" | **His direction, and Claude agrees:** one 06 seat controlled by the lead, served first, with the notes ascending below it (§2.1). The notes themselves are still never seated. It needs a seqAddr §5.7 amendment once confirmed |
+| F3 | Should wf returns carry a "Handoff" section now? | "Make a a proposal for now. I'm not sure I want to look at WF first." | **Kept as proposal P1, not adopted** (§6.1) |
+
+Times and message ids for these answers are unconfirmed.
 
 ---
 
 ## 9. Axiom check
 
-- **1:** the three questions are Matthew's. Prime promotes; models only propose.
+- **1:** F1–F3 are Matthew's. Only the lead writes the 06 seat and promotes lessons; other models propose through notes.
 - **2:** reuses face 06's job, the working-path fields, the 05 seat's lessons and the template book.
 - **4:** each part says why.
 - **6:** notes are written once. Answers and promotions are new entries.
 - **7:** a missing handoff is marked as missing, never filled in by guessing.
 - **8:** every promoted lesson cites its note.
-- **9:** a checker runs H1–H8.
+- **9:** a checker runs H1–H11.
