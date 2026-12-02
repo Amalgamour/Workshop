@@ -1,8 +1,8 @@
-# DRAFT — SeqQL: a SeqAddr query language on top of SQL (rev 2)
+# DRAFT — SeqQL: a SeqAddr query language on top of SQL (rev 3)
 
 **DRAFT. Proposal, not seated. Design only, no code (t724u).** Nothing here is built.
 Designer: Claude. Asked for by Matthew on 2026-12-02 ("Can you simulate and check if it would be possible to turn Seqaddr into a new form of SQL?", then "Yes, write it up").
-Rev 1: `d4aa54b1`. **Rev 2** answers Codex's review of rev 1, which Matthew passed on (Prima unavailable).
+Rev 1: `d4aa54b1`. Rev 2 (`4ecc932a`) answers Codex's review of rev 1, which Matthew passed on (Prima unavailable). **Rev 3** (2026-12-02) folds in Matthew's answers to rev 2 as SQ-1 to SQ-5 (§0.1). The source is Matthew in chat with Claude, 2026-12-02; the message id and EST time are unconfirmed.
 Base: `prima/build` at `6f1986bad837a9d2447895250e00b5b8a94870fe`.
 Companion: `TRIAL-1.md` (the fixture, the expected answers, and what was already run).
 
@@ -24,6 +24,16 @@ A guess or an unruled authority choice is marked **UNKNOWN**.
 | 3. Wildcard grammar | `*` meant "everything from this axis on", which conflicted with `*.*.*.*.05.*` | `*` is one whole axis, `?` is one digit, and a shorter pattern means "this container and everything under it". Which forms use a leading-prefix lookup is listed. The speed claim is removed (§5) |
 | 4. AS OF | treated as shop-wide | **single-page only**: line *n* of that page's own face 09 log. Cross-page AS OF is pending a ruling on a shop-wide order and a snapshot rule (§7) |
 | 5. Repeatable trial | the fixture lived only in a scratch script | the fixture and expected answers are in `TRIAL-1.md`. What already ran is separated from what the checker must verify (§9) |
+
+### 0.1 Matthew's rulings on rev 2 (rev 3)
+
+| # | His words | Ruling | Changes |
+|---|---|---|---|
+| SQ-1 (was M1) | "yes I agree, the model is linked to a book it works in. So it can't escape the book and get lost. When a model is signed it, it should sign in and have it's authority tied to a book. Especial workers. Higher authority models like prime might control a desk or more likely a shelf." | A model's authority is tied to a location **when it signs in**. A worker is tied to one book. Higher-level models, such as Prime, may hold a shelf or, less likely, a desk. The narrow inheritance read for RESOLVE (§3.4) is approved | §3.4, §3.5 |
+| SQ-2 | "Authority is given from a desk > shelf > book > page. So when the id is being checked against a model's authorized location. If the first 3 axis's don't match it doesn't have authority. So first axis is the strongest." | A grant is a location in the hierarchy: desk, then shelf, then book, then page. Checking compares an address with the grant **from the first axis**, and the first mismatch ends it. If desk, shelf and book don't all match a book-level grant, there is no authority | §3.1 |
+| SQ-3 (was M2) | "It should state if a record exists, but if authority isn't available it should request that, currently that can exist in the packs/returns of wf." | A link out of the grant **says whether its target exists**. It doesn't show the target, and it offers to **request access**. During construction that request goes through wf packs and returns | §3.3; TRIAL-1 T5, T9 |
+| SQ-4 (was M3) | "Yes I agree" | Before any cross-page AS OF or historical board: one rising sequence number on every write, recorded on each face 09 line, committed in order, with a multi-page write as one unit | §7.2 |
+| SQ-5 | (point 2 left blank) | FIND, RESOLVE and COUNT stay as in rev 2. Matthew commented on everything else and didn't object to this | none |
 
 ---
 
@@ -58,7 +68,14 @@ A guess or an unruled authority choice is marked **UNKNOWN**.
 
 ### 3.1 The rule
 
-A **grant** is the set of address prefixes a viewer may read. For a worker, that's the one book it's assigned to (CD-D51). For other levels, see §3.5.
+A **grant** is a location in the hierarchy (desk, then shelf, then book, then page) that a model is tied to **when it signs in** (SQ-1, SQ-2). For a worker, it's the one book it's assigned to (CD-D51). For other levels, see §3.5.
+
+**How a grant is checked (SQ-2):**
+- Compare the address with the grant **axis by axis, starting at the first**.
+- The first mismatch ends the check: no authority.
+- The first axis is the strongest: a different desk fails before anything else is looked at.
+- A book-level grant needs desk, shelf and book all to match. A shelf grant needs desk and shelf. A desk grant needs the desk.
+- A page-level grant sits inside its book, so desk, shelf and book must still match first.
 
 Every statement runs in this order. Nothing reads outside the grant before step 1 has set its limits.
 
@@ -71,7 +88,7 @@ Every statement runs in this order. Nothing reads outside the grant before step 
    - `LINKS` checks every hop against the grant, as below.
 4. **Return** content and menus, with page number and title only. Models never see full addresses (CD-D40).
 
-**The test:** a worker's answer must be **byte-identical** whether an unauthorized book exists or not. `TRIAL-1.md` runs every case twice, with and without book `90.99.02`, which has a page with the same title.
+**The test:** a worker's answer must be **byte-identical** whether an unauthorized book exists or not. **The one exception is a link stored on the worker's own page**, which by SQ-3 says whether its target exists (§3.3). `TRIAL-1.md` runs every case twice, with and without book `90.99.02`, which has a page with the same title.
 
 ### 3.2 Not found and not permitted look the same
 
@@ -80,8 +97,12 @@ To an asker, "outside your grant" and "doesn't exist" give the same reply: "not 
 ### 3.3 Links that cross the grant
 
 - A link record stored on a granted page is part of that page, so it's shown.
-- If its target is outside the grant, it's shown as **"link: outside your grant"**, with no title and no address. The clerk doesn't check whether the target exists, so the stub reads the same either way.
-- A walk never continues past such a hop.
+- **If its target is outside the grant (SQ-3), the answer:**
+  - says whether the target **exists** ("link: the target exists, outside your grant" or "link: the target was not found")
+  - shows nothing of the target: no title, no address and no content
+  - offers to **request access**. During construction the request goes through wf packs and returns: a lead grants it in a pack. Later it would be a grant request to the clerk, filed like any other grant (CD-D3, CD-D52)
+- A walk never continues past such a hop until access is granted.
+- Existence is revealed **only** through a link already stored in the worker's own book. Title search, MENU, COUNT and FIND still see only the grant (§3.1). A model can't name another book's address, because it never sees one (CD-D40).
 
 ### 3.4 Inherited rules
 
@@ -89,15 +110,16 @@ To an asker, "outside your grant" and "doesn't exist" give the same reply: "not 
 - So **`RESOLVE` carries a narrow inheritance read:** for the one address being resolved, the clerk may read the same address up the book's own inheritance chain, and only there.
 - The answer is the effective rule plus its **source level** ("inherited from: shelf"). The source's address is never shown to a worker (CD-D40).
 - `FIND`, `MENU`, `COUNT` and `HISTORY` don't use this read. They see only the grant.
-- **UNKNOWN (M1):** whether a worker may see the source rule's title, as well as its level.
+- This narrow read is **approved** (SQ-1).
+- **UNKNOWN:** whether a worker may see the source rule's title, as well as its level. Until that's ruled, it sees the level only.
 
 ### 3.5 Grants by level
 
 | Level | Grant | Status |
 |---|---|---|
-| worker | the one assigned book, plus the narrow inheritance read for RESOLVE (§3.4) | CD-D51; the inheritance read is M1 |
+| worker | one book, tied at sign-in, plus the narrow inheritance read for RESOLVE (§3.4) | CD-D51; SQ-1 |
 | checker, sub-lead | UNKNOWN | decided later (CD-D51) |
-| lead | UNKNOWN; may become a compute or guardian layer that is never exposed | CD-D51 |
+| lead (Prime) | a shelf, or less likely a desk, tied at sign-in. Whether it ever sees full addresses, or this becomes a compute or guardian layer that is never exposed, is still UNKNOWN | SQ-1; CD-D51 |
 | power user, director | can inspect addresses; scope set by their own grant | CD-D43, CD-D46 |
 
 Under the honor system (CD-D44), the grant relies on the declared name. When keys exist (CD-D55), it relies on the key. The order in §3.1 doesn't change.
@@ -206,14 +228,14 @@ No speed claims are made. Times are measured in the trial and recorded as inform
 
 ### 7.2 Across pages: pending
 
-A historical board ("the whole shop as of N") is only honest if N is one consistent point across every page. Per-page line numbers can't give that. **Before any cross-page AS OF or historical board, Matthew needs to rule on (M3):**
+A historical board ("the whole shop as of N") is only honest if N is one consistent point across every page. Per-page line numbers can't give that. **Matthew ruled yes to all four of these (SQ-4).** They must be built before any cross-page AS OF or historical board:
 
 1. **A shop-wide order.** The clerk, as the one writer (CD-D1), stamps every write with a sequence number that rises across the whole shop. It is recorded on each face 09 line and survives restarts and restores.
 2. **Commit in order.** An entry with sequence N is never committed after one with N+1, so "everything ≤ N" never has gaps that fill in later.
 3. **A snapshot rule.** A write that touches several pages (for example, a return plus a release) gets one sequence number, or a range committed as one unit. A snapshot at N then never shows half of it.
 4. **Time isn't the order.** The server clock can't stand in for the sequence, because two writes can share a time and a restore can repeat times.
 
-Until those are ruled, any historical view says "single page only".
+Until those are built and tested, any historical view says "single page only".
 
 ---
 
@@ -268,21 +290,22 @@ The same statement must give the same answer on both layers. This is a later tri
 
 ---
 
-## 11. Questions Matthew needs to rule on before seating
+## 11. Rulings and what's still open
 
-| # | Question | Proposed answer | Why |
-|---|---|---|---|
-| M1 | May a worker's grant include the narrow inheritance read: only for the one address being resolved, up its own book's chain (book, shelf, desk, kernel)? | Yes. The answer shows the source **level** only. Whether it may also show the source rule's title is part of the ruling | a worker needs the rules that apply to its book. Browsing the shelf isn't needed |
-| M2 | A link on a granted page whose target is outside the grant: show a stub, or hide it? | Show the stub "link: outside your grant", never followed, and never saying whether the target exists | the link is a record in the worker's own book. Hiding it would misstate that page. The stub reads the same either way, so nothing leaks |
-| M3 | Before any cross-page AS OF or historical board: rule the shop-wide order (§7.2, items 1–4) | Yes: one rising sequence per write, recorded on each face 09 line, committed in order, with a multi-page write as one unit | without it, a historical board would claim a single point in time it can't honestly show |
+M1–M3 are ruled. They're SQ-1, SQ-3 and SQ-4 in §0.1.
 
-**UNKNOWN, not asked now** (decided later under CD-D51): the grants for checkers, sub-leads and leads (§3.5).
+**Still UNKNOWN** (decided later under CD-D51):
+- the grants for checkers and sub-leads
+- whether a lead ever sees full addresses
+- whether a worker may see an inherited rule's title
+
+**Outside this file:** SQ-1 ties a model's authority to a location at sign-in. The sign-in drafts (`claude-build/signin-core-2026-11-30`) and the core design should take that up when they're next revised.
 
 ---
 
 ## 12. Axiom check
 
-- **1:** grants and the three questions are Matthew's. Unruled authority is marked UNKNOWN.
+- **1:** grants are Matthew's (SQ-1 to SQ-4). Unruled authority is marked UNKNOWN.
 - **2:** reuses SQL storage and SeqAddr's grammar, tails, faces and inheritance.
 - **4:** each part carries its why.
 - **6:** no overwrite verb. History reads the past without changing it.

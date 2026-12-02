@@ -1,4 +1,4 @@
-# DRAFT — SeqQL trial 1: fixture and expected answers
+# DRAFT — SeqQL trial 1: fixture and expected answers (rev 3)
 
 **DRAFT. Not run.** This is the companion to `SEQQL-PROPOSAL.md` (rev 2), which this file calls PROP.
 It has two parts:
@@ -51,7 +51,7 @@ Shelf `90.99` (its own book `90.99.00`):
 |---|---|---|---|---|
 | 0056 | 1 | `90.99.00.0056.01` | put | rule `drafting`: "every new face starts as draft". Book `90.99.01` has no `0056` page, so it inherits this rule (SEQ §2.5) |
 
-**Variant B** is the same fixture with all of book `90.99.02` removed. Every case below must give a **byte-identical** answer in variant A and variant B (PROP §3.1).
+**Variant B** is the same fixture with all of book `90.99.02` removed. Every case below must give a **byte-identical** answer in variant A and variant B (PROP §3.1). The one exception is a link stored on the viewer's own page, which by SQ-3 says whether its target exists: that's T5's line 9 and T9.
 
 ---
 
@@ -65,14 +65,15 @@ The viewer is `grok-3`. Answers show page number and title, never full addresses
 | T2 | `FIND page 1403 "kernel template: return face"` | one page: 1403 in the viewer's own book. No "more than one match" message | the title resolves inside the grant only. An ambiguity message would reveal that book two exists (PROP §3.1) |
 | T3 | `FIND passes WHERE tail = 'open'` (the clerk compiles this to `*.*.*.*.05` inside the grant) | pass 05.02 on page 1403, `open`, `grok-3`; and pass 05.01 on page 1404, `open`, `grok-3` | the grant becomes the address prefix, so book two's open pass is never read (PROP §3.1, §5) |
 | T4 | `COUNT passes BY tail` | `bare`: 1, `open`: 2 | COUNT counts stored records in the grant (PROP §4.3) |
-| T5 | `HISTORY page 1403` | the 10 lines of that page's log, in `n` order. Line 9 shows "link: outside your grant", with no title, no address and no check of whether the target exists | single-page history (PROP §7.1). A link out of the grant becomes a stub that is never followed (PROP §3.3) |
+| T5 | `HISTORY page 1403` | the 10 lines of that page's log, in `n` order. Line 9 shows **variant A:** "link: the target exists, outside your grant; request access". **Variant B:** "link: the target was not found". Neither shows a title, address or content | single-page history (PROP §7.1). A link out of the grant says whether its target exists and offers a request, but is never followed (SQ-3; PROP §3.3) |
 | T6 | `HISTORY page 1403 AS OF 6` | lines 1–6. The state at line 6: pass 05.01 is `return`, and pass 05.02 and the link don't exist yet | single-page AS OF: line 6 of that page's own log (PROP §7.1) |
 | T7 | `FIND page 0056` (the rule the book inherits) | "not found in your scope" | FIND returns stored records only, and nothing is stored at `90.99.01.0056`. The inherited rule is RESOLVE's job, which isn't in trial 1 (PROP §4.1–§4.2) |
 | T8 | any request that names book two, or a page only book two has | "not found in your scope", the same reply as for an address that doesn't exist anywhere | not-found and not-permitted can't be told apart (PROP §3.2) |
-| T9 | `FIND page 1403 face 08` | one link record. Target: "outside your grant" | the link is stored in the viewer's own book, so it shows. The target is never dereferenced (PROP §3.3) |
+| T9 | `FIND page 1403 face 08` | one link record. **Variant A:** "the target exists, outside your grant; request access". **Variant B:** "the target was not found" | the link is stored in the viewer's own book, so it shows. Existence is stated, but nothing of the target is shown (SQ-3; PROP §3.3) |
+| T11 | after T9 in variant A, the viewer asks to request access | a request is recorded, naming the viewer, its own page and the link. No access is given. During construction it goes to a lead through a wf pack or return | the request path only. A grant is the lead's or Matthew's act (SQ-3; CD-D52) |
 | T10 | `PROPOSE`, `UPDATE`, `DELETE`, or raw SQL text | refused, and the refusal is recorded | trial 1 is read-only. SeqQL has no UPDATE or DELETE (PROP §4.4) |
 
-**Variant B check:** run T1–T10 again with book two removed. Every answer, including T5 line 9 and T9, must be unchanged.
+**Variant B check:** run T1–T10 again with book two removed. Every answer must be unchanged, **except** T5 line 9 and T9, which must change exactly as shown. T11 runs in variant A only.
 
 ---
 
@@ -81,7 +82,7 @@ The viewer is `grok-3`. Answers show page number and title, never full addresses
 The checker must be someone other than Claude (axiom 9). Until the guardian exists, the basic checker runs this (CD-D33).
 
 1. Loads the fixture exactly as written in §1.
-2. Runs T1–T10 in variant A, then in variant B.
+2. Runs T1–T11 in variant A, then T1–T10 in variant B.
 3. For each case, records the answer word for word and compares it with §2.
 4. Records **measured** times as information only, with no target (PROP §8).
 5. Reports any case where §2's expected answer is itself wrong under PROP's rules. That's a design bug to send back, not a pass or a fail of the build.
