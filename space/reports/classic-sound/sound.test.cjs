@@ -315,6 +315,26 @@ test("mute and reset cancel waiting audio", function () {
   assert.equal(cutLift.sounds.length, 0);
 });
 
+test("unmute does not revive a muted lift", function () {
+  const h = harness();
+  h.sound.unlock();
+  h.sound.play({ type: "lift", winner: "red" });
+  h.advance(30);
+  h.sound.setMuted(true);
+  h.advance(50);
+  h.sound.setMuted(false);
+  h.advance(1420);
+  assert.equal(h.sound.state().phase, "result");
+  const winnerParts = h.sounds.filter(function (spec) { return spec.id === "winner"; }).length;
+  assert.equal(winnerParts, 0);
+  h.sound.play({ type: "paddle-block", id: "after-unmute" });
+  assert.equal(h.sounds.filter(function (spec) { return spec.eventId === "after-unmute"; }).length, 2);
+  h.sound.reset();
+  h.sound.play({ type: "match", winner: "red" });
+  h.flush();
+  assert.equal(h.sounds.filter(function (spec) { return spec.id === "winner" && spec.at === 0; }).length, 1);
+});
+
 test("scripted match orders the four cues", function () {
   const h = harness();
   h.sound.unlock();

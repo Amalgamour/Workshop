@@ -42,6 +42,7 @@
   // winner: square 523.25, 659.25, 783.99, 1046.5 Hz, gain 0.15, 90 ms, at 0, 100, 200, 300.
   // Crowd noise starts at 400 ms, lasts 640 ms, gain 0.12.
   // Lift wait is 420 ms. The winner cue starts after that wait.
+  // Mute during the lift retires that winner. Unmute does not bring it back.
   // create({ schedule, clear, audio, clock, onState, onCue, onTrace })
   // play({ type: "match-start" })
   // play({ type: "paddle-block", id })
@@ -116,6 +117,7 @@
     var phase = "idle";
     var winnerSide = "";
     var winnerArmed = false;
+    var cueGeneration = 1;
     var lastCue = "";
     var soundStarts = 0;
     var cueStarts = 0;
@@ -317,11 +319,13 @@
       winnerSide = side;
       trace("lift");
       if (side === "red" || side === "blue") winnerArmed = true;
+      var allow = cueGeneration;
       arm(function () {
         phase = "result";
         trace("lift-done");
         publish();
         if (side === "draw") trace("draw");
+        else if (allow !== cueGeneration) trace("cancelled");
         else fireCue("winner", "winner", "winner");
       }, DUR.lift, "phase");
     }
@@ -374,7 +378,9 @@
     }
 
     function setMuted(value) {
-      muted = !!value;
+      var next = !!value;
+      if (next && phase === "lift") cueGeneration += 1;
+      muted = next;
       if (muted) {
         clearTimers("sound");
         stopNodes();
