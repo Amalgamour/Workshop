@@ -39,6 +39,8 @@
     display: block;
     width: 100%;
     height: auto;
+  }
+  #court {
     background: #123056;
     border: 4px solid #2ec4b6;
   }
@@ -178,6 +180,8 @@
     top: calc(-160px * var(--sprite-scale));
     width: calc(960px * var(--sprite-scale));
     height: calc(1047px * var(--sprite-scale));
+    background: transparent;
+    border: 0;
     image-rendering: pixelated;
     pointer-events: none;
     display: none;
@@ -1097,12 +1101,20 @@ function cleanFlecks(data, width, height) {
     if (data[i * 4 + 3] < 40) { seen[i] = 1; continue; }
     var stack = [i];
     var comp = [];
+    var minX = width;
+    var minY = height;
+    var maxX = 0;
+    var maxY = 0;
     seen[i] = 1;
     while (stack.length) {
       var cur = stack.pop();
       comp.push(cur);
       var cx = cur % width;
       var cy = (cur / width) | 0;
+      if (cx < minX) minX = cx;
+      if (cy < minY) minY = cy;
+      if (cx > maxX) maxX = cx;
+      if (cy > maxY) maxY = cy;
       var k;
       for (k = 0; k < 8; k++) {
         var nx = cx + (k === 0 || k === 4 || k === 5 ? 1 : k === 1 || k === 6 || k === 7 ? -1 : 0);
@@ -1115,7 +1127,9 @@ function cleanFlecks(data, width, height) {
         stack.push(ni);
       }
     }
-    if (comp.length < min) {
+    var area = (maxX - minX + 1) * (maxY - minY + 1);
+    var sparse = comp.length < 160 && comp.length * 20 < area * 7;
+    if (comp.length < min || sparse) {
       var c;
       for (c = 0; c < comp.length; c++) data[comp[c] * 4 + 3] = 0;
     }
@@ -2739,7 +2753,6 @@ function createPaddleRally(storage, options) {
     var winnerSide = state.winner === "left" ? "red" : state.winner === "right" ? "blue" : "draw";
     var red = state.left.punches;
     var blue = state.right.punches;
-    var punchWait = state.reduced ? 0 : ClassicRing.DUR.punchMotion;
     var bellWait = state.reduced ? 0 : ClassicRing.DUR.bell;
     function bellThenDecision() {
       if (state.phase !== "won") return;
@@ -2755,13 +2768,7 @@ function createPaddleRally(storage, options) {
         });
       }, bellWait);
     }
-    if (winnerSide === "draw") {
-      bellThenDecision();
-      return;
-    }
-    state.punchEvents += 1;
-    ring.play({ type: "punch", side: winnerSide, silent: true });
-    ringSchedule(bellThenDecision, punchWait);
+    ringSchedule(bellThenDecision, 0);
   }
 
   function endRound() {

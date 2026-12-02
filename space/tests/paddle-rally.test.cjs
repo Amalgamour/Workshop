@@ -2879,3 +2879,73 @@ test("poses, spirit, and cues follow the match", () => {
   assert.equal(reduced.state.winnerParts, 5, "reduced motion plays the winner when the snap finishes");
   assert.equal(reduced.state.ringRedFeet, 863, "reduced motion keeps the feet planted");
 });
+
+test("the court border stays on the gameplay canvas", () => {
+  const html = loadGame().html;
+  assert.equal(
+    /canvas \{\r?\n    display: block;\r?\n    width: 100%;\r?\n    height: auto;\r?\n    background: #123056;\r?\n    border: 4px solid #2ec4b6;\r?\n  \}/.test(html),
+    false,
+    "the court border is not a rule for every canvas"
+  );
+  assert.match(html, /#court \{\r?\n    background: #123056;\r?\n    border: 4px solid #2ec4b6;\r?\n  \}/, "the gameplay court keeps its fill and border");
+  assert.match(html, /#ring \.pose-canvas \{[^}]*background: transparent;[^}]*border: 0;/, "pose layers stay transparent and borderless");
+  const width = 15;
+  const height = 10;
+  const fleck = new Uint8ClampedArray(width * height * 4);
+  for (let x = 0; x < width; x += 1) fleck[x * 4 + 3] = 255;
+  for (let y = 1; y < height; y += 1) fleck[(y * width) * 4 + 3] = 255;
+  loadGame().game.cleanFlecks(fleck, width, height);
+  assert.equal(fleck[3], 0, "a sparse cutout fleck is cleared");
+  const arm = new Uint8ClampedArray(20 * 4);
+  for (let i = 0; i < 20; i += 1) arm[i * 4 + 3] = 255;
+  loadGame().game.cleanFlecks(arm, 20, 1);
+  assert.equal(arm[3], 255, "a connected arm stays");
+});
+
+test("a stopped ball at the horn adds no punch", () => {
+  function stopped(side) {
+    const game = loadGame(undefined, "raw").game;
+    game.requestServe();
+    game.tick(3000);
+    if (side === "right") placeMiss(game);
+    else placeLeftMiss(game);
+    game.tick(16);
+    const scorer = side === "right" ? game.state.left : game.state.right;
+    const defender = side === "right" ? game.state.right : game.state.left;
+    assert.equal(scorer.punches, 1, side + " scores the real hit once");
+    assert.equal(game.state.punchEvents, 1, side + " records one punch event");
+    const guard = defender.guard;
+    const sounds = game.state.soundStarts;
+    const traced = game.ringTrace().length;
+    game.state.ball.vx = 0;
+    game.state.ball.vy = 0;
+    runOut(game);
+    assert.equal(game.state.phase, "won", side + " reaches the final horn");
+    assert.equal(game.state.punchEvents, 1, "a stopped ball at the horn adds no punch");
+    assert.equal(scorer.punches, 1, "the horn does not change the score");
+    assert.equal(defender.guard, guard, "the horn does not change guard");
+    assert.equal(game.state.soundStarts, sounds, "the horn adds no punch cue");
+    assert.equal(game.ringTrace().slice(traced).some((item) => item.name === "punch"), false, "the horn adds no punch pose");
+    assert.equal(reachLift(game), true, "the spirit lift still starts");
+    flushRing(game);
+    const winner = side === "right" ? "Red wins" : "Blue wins";
+    assert.equal(game.state.ringWinner, winner, "the winner words still follow the lift");
+    assert.equal(game.state.punchEvents, 1, "the result sequence adds no punch");
+    return game;
+  }
+  const red = stopped("right");
+  assert.equal(red.state.winnerParts, 5, "the delayed winner cue still plays");
+  stopped("left");
+
+  const early = openBoxing(3);
+  placeTwelve(early, "right", 16, 40);
+  early.tick(16);
+  assert.equal(early.state.left.punches, 1, "a real hit just before the horn scores once");
+  assert.equal(early.state.punchEvents, 1, "that hit adds one punch event");
+  assert.equal(early.state.right.punches, 0, "the other corner stays at zero");
+  assert.equal(early.state.phase, "won", "the horn still ends the match");
+  assert.equal(early.state.lastSound, "punch-landed", "that hit keeps its one punch cue");
+  flushRing(early);
+  assert.equal(early.state.ringWinner, "Red wins", "the early hit still reaches the winner words");
+  assert.equal(early.state.punchEvents, 1, "the horn does not add a second punch");
+});
