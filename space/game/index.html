@@ -774,7 +774,9 @@ function createPaddleRally(storage, options) {
   var court = { w: 800, h: 450 };
   var paddleW = 14;
   var paddleH = 80;
-  var SCORED_BASE = 6;
+  var CLASSIC_PACE = { base: 6, roundPercents: [100, 125, 150] };
+  var DEV_ROUND_COMPARE = 25;
+  var SCORED_BASE = CLASSIC_PACE.base;
   var PRACTICE_BASE = 3;
   var SCORED_RATE = 0.03;
   var PRACTICE_RATE = 0.005;
@@ -791,8 +793,8 @@ function createPaddleRally(storage, options) {
     court: court,
     paddleW: paddleW,
     paddleH: paddleH,
-    left: { x: 28, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0, punches: 0 },
-    right: { x: court.w - 28 - paddleW, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0, punches: 0 },
+    left: { x: 28, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0, punches: 0, guard: 3, streak: 0 },
+    right: { x: court.w - 28 - paddleW, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0, punches: 0, guard: 3, streak: 0 },
     ball: { x: court.w / 2, y: court.h / 2, vx: 0, vy: 0, r: 8 },
     phase: "ready",
     mode: "scored",
@@ -804,8 +806,13 @@ function createPaddleRally(storage, options) {
     releaseSwitch: !!opts.releaseSwitch,
     devOn: false,
     devPct: 3,
-    devRoundPct: 50,
+    devRoundPct: DEV_ROUND_COMPARE,
+    devMaxPct: 1000,
     pendingRate: null,
+    roundSaves: [0, 0, 0],
+    roundMisses: [0, 0, 0],
+    lastPunch: null,
+    spaceLatch: false,
     leftHold: 0,
     rightHold: 0,
     leftDir: 0,
@@ -1314,9 +1321,17 @@ function createPaddleRally(storage, options) {
     state.left.saves = 0;
     state.left.opportunities = 0;
     state.left.punches = 0;
+    state.left.guard = 3;
+    state.left.streak = 0;
     state.right.saves = 0;
     state.right.opportunities = 0;
     state.right.punches = 0;
+    state.right.guard = 3;
+    state.right.streak = 0;
+    state.lastPunch = null;
+    state.roundSaves = [0, 0, 0];
+    state.roundMisses = [0, 0, 0];
+    state.spaceLatch = false;
     state.round = 1;
     state.roundMs = 0;
     state.matchMs = 0;
@@ -1492,6 +1507,8 @@ function createPaddleRally(storage, options) {
       // Add a share of the original base, not a share of the current speed.
       speed = earned + SCORED_BASE * rate;
       noteSaveCue(side);
+      noteBlock(side);
+      noteRound("save");
     } else {
       speed = state.baseSpeed * (1 + rate * state.rallyHits);
     }
@@ -1508,6 +1525,7 @@ function createPaddleRally(storage, options) {
       }
       if (side === "right") b.y = paddle.y - b.r - 0.1;
       else b.y = paddle.y + paddleH + b.r + 0.1;
+      if (state.rules === "boxing") applyLiveCap();
       return;
     }
     b.vy += (b.y - (paddle.y + paddleH / 2)) / 20;
@@ -1521,6 +1539,7 @@ function createPaddleRally(storage, options) {
     }
     if (side === "right") b.x = paddle.x - b.r - 0.1;
     else b.x = paddle.x + paddleW + b.r + 0.1;
+    if (state.rules === "boxing") applyLiveCap();
   }
 
   function bounceWalls() {
@@ -1664,14 +1683,73 @@ function createPaddleRally(storage, options) {
     state.message = countdownText();
   }
 
-  function boxingLaunchSpeed() {
-    var increase = 0.5;
-    if (state.releaseSwitch && state.devOn) {
+  function paceCap() {
+    if (!(state.releaseSwitch && state.devOn)) return null;
+    var pct = state.devMaxPct;
+    if (!isNum(pct)) pct = 1000;
+    return CLASSIC_PACE.base * pct / 100;
+  }
+
+  function applyLiveCap() {
+    var cap = paceCap();
+    if (cap == null) return;
+    var b = state.ball;
+    var speed = Math.hypot(b.vx, b.vy);
+    if (!(speed > cap) || !(speed > 0)) return;
+    var scale = cap / speed;
+    b.vx *= scale;
+    b.vy *= scale;
+  }
+
+  function formatPace(n) {
+    var rounded = Math.round(n * 100) / 100;
+    if (Object.is(rounded, -0)) rounded = 0;
+    return String(rounded);
+  }
+
+  function boxingLaunchSpeed(round) {
+    var which = round || state.round;
+    var increase = CLASSIC_PACE.roundPercents[which - 1];
+    if (!isNum(increase)) increase = 100;
+    var multiplier = increase / 100;
+    if (state.releaseSwitch && state.devOn && state.devRoundPct !== DEV_ROUND_COMPARE) {
       var picked = state.devRoundPct;
-      if (!isNum(picked)) picked = 50;
-      increase = picked / 100;
+      if (!isNum(picked)) picked = DEV_ROUND_COMPARE;
+      multiplier = 1 + (which - 1) * (picked / 100);
     }
-    return SCORED_BASE * (1 + (state.round - 1) * increase);
+    var speed = CLASSIC_PACE.base * multiplier;
+    var cap = paceCap();
+    if (cap != null && speed > cap) speed = cap;
+    return speed;
+  }
+
+  function noteRound(kind) {
+    var index = state.round - 1;
+    if (index < 0 || index > 2) return;
+    if (kind === "save") state.roundSaves[index] += 1;
+    else state.roundMisses[index] += 1;
+  }
+
+  function noteBlock(side) {
+    var boxer = side === "left" ? state.left : state.right;
+    boxer.streak += 1;
+    if (boxer.streak >= 3) {
+      if (boxer.guard < 3) boxer.guard += 1;
+      boxer.streak = 0;
+    }
+  }
+
+  function noteGuardMiss(defender) {
+    var boxer = defender === "left" ? state.left : state.right;
+    var attack = boxer.guard > 0 ? "jab" : "uppercut";
+    boxer.streak = 0;
+    if (boxer.guard > 0) boxer.guard -= 1;
+    state.lastPunch = {
+      type: "punch",
+      attack: attack,
+      attacker: defender === "left" ? "right" : "left",
+      defender: defender
+    };
   }
 
   function launch() {
@@ -1734,10 +1812,20 @@ function createPaddleRally(storage, options) {
     if (!name) return;
     state.keys[name] = !!down;
     noteHoldKeys();
-    // Resume is a button. A held Space key must not start the clock again.
-    if (down && name === "space" && state.phase !== "countdown" && state.phase !== "paused") {
-      requestServe();
+    if (name !== "space") return;
+    if (!down) {
+      state.spaceLatch = false;
+      return;
     }
+    // Resume is a button. A held Space key must not start the clock again.
+    if (state.spaceLatch) return;
+    if (state.phase === "countdown" || state.phase === "paused") return;
+    if (state.phase === "won" && state.rules === "boxing") {
+      rematch();
+      state.spaceLatch = true;
+      return;
+    }
+    requestServe();
   }
 
   function requestServe() {
@@ -1787,12 +1875,22 @@ function createPaddleRally(storage, options) {
 
   function onKeyDown(event) {
     if (!event) return;
-    if (ownsKeys(event)) return;
     var key = event.key;
     var code = event.code || "";
+    var space = key === " " || key === "Space" || code === "Space";
+    var tag = event.target && event.target.tagName ? String(event.target.tagName).toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    var id = event.target && event.target.id ? event.target.id : "";
+    var serveButton = tag === "BUTTON" && id === "serve";
+    if (space && (state.spaceLatch || (serveButton && state.rules === "boxing" && state.phase === "won"))) {
+      if (event.preventDefault) event.preventDefault();
+      if (state.spaceLatch || event.repeat) return;
+      press("Space", true);
+      return;
+    }
+    if (ownsKeys(event)) return;
     var arrow = key === "ArrowUp" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowRight" ||
       code === "ArrowUp" || code === "ArrowDown" || code === "ArrowLeft" || code === "ArrowRight";
-    var space = key === " " || code === "Space";
     if ((arrow || space) && event.preventDefault) {
       event.preventDefault();
     }
@@ -1804,6 +1902,19 @@ function createPaddleRally(storage, options) {
 
   function onKeyUp(event) {
     if (!event) return;
+    var key = event.key;
+    var code = event.code || "";
+    var space = key === " " || key === "Space" || code === "Space";
+    var tag = event.target && event.target.tagName ? String(event.target.tagName).toUpperCase() : "";
+    var field = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if (space && field) {
+      state.spaceLatch = false;
+      return;
+    }
+    if (space) {
+      press("Space", false);
+      return;
+    }
     if (ownsKeys(event)) return;
     var raw = rawBinding(event);
     if (!raw) return;
@@ -2076,7 +2187,6 @@ function createPaddleRally(storage, options) {
 
   function reflectWall(side) {
     var b = state.ball;
-    var speed = Math.hypot(b.vx, b.vy);
     if (side === "right") {
       b.x = court.w - b.r - 0.1;
       if (b.vx > 0) b.vx = -b.vx;
@@ -2084,13 +2194,8 @@ function createPaddleRally(storage, options) {
       b.x = b.r + 0.1;
       if (b.vx < 0) b.vx = -b.vx;
     }
-    var rate = takeBoxingRate();
-    speed += SCORED_BASE * rate * 2;
-    var mag = Math.hypot(b.vx, b.vy);
-    if (mag > 1e-9 && speed > 0) {
-      b.vx = b.vx / mag * speed;
-      b.vy = b.vy / mag * speed;
-    }
+    noteGuardMiss(side);
+    noteRound("miss");
     notePunchCue(side);
     var scorer = side === "left" ? "right" : "left";
     var scored = scorer === "left" ? state.left : state.right;
@@ -2336,6 +2441,7 @@ function createPaddleRally(storage, options) {
       paintClock();
       return;
     }
+    applyLiveCap();
     integrate(dt / 16, dt);
     predictLanding();
     paintClock();
@@ -2588,6 +2694,13 @@ function createPaddleRally(storage, options) {
     return Math.round(n);
   }
 
+  function clampMaxPct(n) {
+    if (!isNum(n)) return null;
+    if (n < 100) n = 100;
+    if (n > 1000) n = 1000;
+    return Math.round(n / 10) * 10;
+  }
+
   function loadDevPref() {
     if (!state.releaseSwitch || !store) return;
     var raw;
@@ -2604,6 +2717,8 @@ function createPaddleRally(storage, options) {
       if (n != null) state.devPct = n;
       var roundPct = clampRoundPct(Number(data.roundPct));
       if (roundPct != null) state.devRoundPct = roundPct;
+      var maxPct = clampMaxPct(Number(data.maxPct));
+      if (maxPct != null) state.devMaxPct = maxPct;
       state.devOn = !!data.on;
     } catch (err) {
       return;
@@ -2613,7 +2728,7 @@ function createPaddleRally(storage, options) {
   function persistDev() {
     if (!state.releaseSwitch || !store) return;
     try {
-      store.setItem(DEV_KEY, JSON.stringify({ on: state.devOn, pct: state.devPct, roundPct: state.devRoundPct }));
+      store.setItem(DEV_KEY, JSON.stringify({ on: state.devOn, pct: state.devPct, roundPct: state.devRoundPct, maxPct: state.devMaxPct }));
     } catch (err) {
       return;
     }
@@ -2629,7 +2744,8 @@ function createPaddleRally(storage, options) {
       state.devOn = false;
       state.pendingRate = null;
       state.devPct = 3;
-      state.devRoundPct = 50;
+      state.devRoundPct = DEV_ROUND_COMPARE;
+      state.devMaxPct = 1000;
       if (state.rules === "boxing") state.rallyRate = SCORED_RATE;
       return;
     }
@@ -2665,6 +2781,32 @@ function createPaddleRally(storage, options) {
     if (n == null) return;
     state.devRoundPct = n;
     persistDev();
+  }
+
+  function setDevMax(pct) {
+    if (!state.releaseSwitch || !state.devOn) return;
+    var n = clampMaxPct(Number(pct));
+    if (n == null) return;
+    state.devMaxPct = n;
+    persistDev();
+  }
+
+  function pacePercents() {
+    if (state.releaseSwitch && state.devOn && state.devRoundPct !== DEV_ROUND_COMPARE) {
+      var inc = state.devRoundPct;
+      return "100%, " + (100 + inc) + "%, " + (100 + (2 * inc)) + "%";
+    }
+    return CLASSIC_PACE.roundPercents[0] + "%, " + CLASSIC_PACE.roundPercents[1] + "%, " + CLASSIC_PACE.roundPercents[2] + "%";
+  }
+
+  function devPaceLine() {
+    var speed = Math.hypot(state.ball.vx, state.ball.vy);
+    var cap = paceCap();
+    if (cap == null) cap = CLASSIC_PACE.base * state.devMaxPct / 100;
+    var launches = [boxingLaunchSpeed(1), boxingLaunchSpeed(2), boxingLaunchSpeed(3)];
+    return "Speed " + formatPace(speed) + ". Cap " + formatPace(cap) + " (" + state.devMaxPct + "%). Launches " +
+      formatPace(launches[0]) + ", " + formatPace(launches[1]) + ", " + formatPace(launches[2]) + ". Saves " +
+      state.roundSaves.join(", ") + ". Misses " + state.roundMisses.join(", ") + ".";
   }
 
   ring = ClassicRing.create({
@@ -2712,6 +2854,9 @@ function createPaddleRally(storage, options) {
     setDev: setDev,
     setDevGain: setDevGain,
     setDevRound: setDevRound,
+    setDevMax: setDevMax,
+    devPaceLine: devPaceLine,
+    pacePercents: pacePercents,
     paintClock: paintClock,
     roundLine: roundLine,
     controlLine: controlLine,
@@ -2893,10 +3038,12 @@ if (typeof document !== "undefined") {
     modeButton.setAttribute("aria-pressed", game.state.devOn ? "true" : "false");
     var roundLabel = document.getElementById("dev-round-label");
     var gainLabel = document.getElementById("dev-gain-label");
+    var maxLabel = document.getElementById("dev-max-label");
     var speedLine = document.getElementById("dev-speed");
     if (!game.state.devOn) {
       if (roundLabel) roundLabel.remove();
       if (gainLabel) gainLabel.remove();
+      if (maxLabel) maxLabel.remove();
       if (speedLine) speedLine.remove();
       return;
     }
@@ -2950,6 +3097,29 @@ if (typeof document !== "undefined") {
       gainLabel.appendChild(read);
       host.appendChild(gainLabel);
     }
+    if (!maxLabel) {
+      maxLabel = document.createElement("label");
+      maxLabel.id = "dev-max-label";
+      maxLabel.appendChild(document.createTextNode("Max ball speed "));
+      var maxInput = document.createElement("input");
+      maxInput.id = "dev-max";
+      maxInput.type = "range";
+      maxInput.min = "100";
+      maxInput.max = "1000";
+      maxInput.step = "10";
+      maxInput.value = String(game.state.devMaxPct);
+      var maxRead = document.createElement("span");
+      maxRead.id = "dev-max-read";
+      maxRead.textContent = game.state.devMaxPct + "%";
+      maxInput.addEventListener("input", function () {
+        game.setDevMax(maxInput.value);
+        maxRead.textContent = game.state.devMaxPct + "%";
+        paintDevSpeed();
+      });
+      maxLabel.appendChild(maxInput);
+      maxLabel.appendChild(maxRead);
+      host.appendChild(maxLabel);
+    }
     if (!speedLine) {
       speedLine = document.createElement("span");
       speedLine.id = "dev-speed";
@@ -2965,21 +3135,21 @@ if (typeof document !== "undefined") {
     if (gainRead) gainRead.textContent = game.state.devPct + "%";
     var gain = document.getElementById("dev-gain");
     if (gain && document.activeElement !== gain) gain.value = String(game.state.devPct);
+    var maxReadNow = document.getElementById("dev-max-read");
+    if (maxReadNow) maxReadNow.textContent = game.state.devMaxPct + "%";
+    var maxSlider = document.getElementById("dev-max");
+    if (maxSlider && document.activeElement !== maxSlider) maxSlider.value = String(game.state.devMaxPct);
     paintDevSpeed();
   }
 
   function launchPercents() {
-    var inc = game.state.devRoundPct;
-    return "100%, " + (100 + inc) + "%, " + (100 + (2 * inc)) + "%";
+    return game.pacePercents();
   }
 
   function paintDevSpeed() {
     var line = document.getElementById("dev-speed");
     if (!line) return;
-    var speed = Math.hypot(game.state.ball.vx, game.state.ball.vy);
-    var shown = Math.round(speed * 100) / 100;
-    var twice = Math.round(game.state.devPct * 2 * 10) / 10;
-    line.textContent = "Speed " + shown + ". Saves " + game.state.rallyHits + ". A back-wall punch adds twice the save gain (" + twice + "%).";
+    line.textContent = game.devPaceLine();
   }
 
   function draw() {

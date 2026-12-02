@@ -1548,7 +1548,7 @@ test("a scoring wall keeps play moving", () => {
   assert.equal(game.state.countdownMs, 0, "a punch does not start a countdown");
   assert.ok(game.state.ball.x < game.state.court.w, "the ball comes back inside");
   assert.ok(game.state.ball.vx < 0, "the ball reflects off the right wall");
-  near(Math.hypot(game.state.ball.vx, game.state.ball.vy), 12.36, "the wall adds six percent of the original base");
+  assert.ok(Math.abs(Math.hypot(game.state.ball.vx, game.state.ball.vy) - 12) < 0.001, "the wall keeps the incoming speed, actual " + Math.hypot(game.state.ball.vx, game.state.ball.vy));
   assert.notEqual(game.state.ball.x, game.state.court.w / 2, "the ball is not reset to center");
   const punches = game.state.left.punches;
   game.tick(16);
@@ -1572,7 +1572,7 @@ test("a scoring wall keeps play moving", () => {
   assert.equal(game.state.left.punches, 1, "red keeps the earlier punch");
   assert.equal(game.state.phase, "play", "the second punch stays in play");
   assert.ok(game.state.ball.vx > 0, "the ball reflects off the left wall");
-  near(Math.hypot(game.state.ball.vx, game.state.ball.vy), 12.36, "the second wall adds six percent of the original base");
+  assert.ok(Math.abs(Math.hypot(game.state.ball.vx, game.state.ball.vy) - 12) < 0.001, "the second wall keeps the incoming speed, actual " + Math.hypot(game.state.ball.vx, game.state.ball.vy));
   assert.match(game.state.cue, /Blue landed a punch/);
   assert.equal(game.state.ringRed, 0, "the totals stay hidden after blue scores");
   assert.equal(game.state.ringBlue, 0, "the blue total stays hidden");
@@ -1646,7 +1646,7 @@ test("the round clock stops for the countdown and the horn wins a tie", () => {
   assert.equal(game.state.phase, "play", "the next round starts by itself");
   assert.equal(game.state.matchMs, held, "launch waits to spend match time");
   assert.equal(game.state.baseSpeed, 6, "the new round resets base speed");
-  near(Math.hypot(game.state.ball.vx, game.state.ball.vy), 9, "round two starts at nine");
+  assert.ok(Math.abs(Math.hypot(game.state.ball.vx, game.state.ball.vy) - 7.5) < 0.001, "round two starts at 7.5, actual " + Math.hypot(game.state.ball.vx, game.state.ball.vy));
   assert.equal(game.state.rallyHits, 0, "the new round clears the rally count");
   assert.equal(game.state.fight, "FIGHT!", "the first bell still owns FIGHT");
 
@@ -1662,6 +1662,7 @@ test("the round clock stops for the countdown and the horn wins a tie", () => {
   tied.tick(16);
   assert.equal(tied.state.left.punches, 0, "a hit on the horn does not score");
   assert.equal(tied.state.right.punches, 0, "the horn awards nothing");
+  assert.equal(tied.state.right.guard, 3, "a horn hit does not spend guard, actual " + tied.state.right.guard);
   assert.equal(tied.state.phase, "countdown", "the horn ends the round");
   assert.equal(tied.state.round, 2, "the tie advances the round");
 
@@ -1706,7 +1707,7 @@ test("a wall 12 ms into the tick scores on one clock", () => {
   near(60000 - splitStay.state.roundMs, 4, "the tick leaves 4 ms before the horn");
   assert.ok(splitStay.state.ball.vx < 0, "the right wall reflects the ball");
   assert.ok(splitStay.state.ball.x < splitStay.state.court.w, "the ball comes back inside");
-  near(Math.hypot(splitStay.state.ball.vx, splitStay.state.ball.vy), 40.36, "the wall adds six percent of the original base");
+  assert.ok(Math.abs(Math.hypot(splitStay.state.ball.vx, splitStay.state.ball.vy) - 40) < 0.001, "the wall keeps speed 40, actual " + Math.hypot(splitStay.state.ball.vx, splitStay.state.ball.vy));
 
   const splitRoom = play("right", 3, 24, 40);
   assert.equal(scored(splitRoom, "right"), 1, "a split tick scores once with 24 ms left");
@@ -1729,7 +1730,7 @@ test("a wall 12 ms into the tick scores on one clock", () => {
   assert.equal(leftStay.state.phase, "play", "the left wall leaves the round open");
   near(60000 - leftStay.state.roundMs, 4, "the left wall leaves 4 ms");
   assert.ok(leftStay.state.ball.vx > 0, "the left wall reflects the ball");
-  near(Math.hypot(leftStay.state.ball.vx, leftStay.state.ball.vy), 40.36, "the left wall adds six percent of the original base");
+  assert.ok(Math.abs(Math.hypot(leftStay.state.ball.vx, leftStay.state.ball.vy) - 40) < 0.001, "the left wall keeps speed 40, actual " + Math.hypot(leftStay.state.ball.vx, leftStay.state.ball.vy));
   const leftEqual = play("left", 3, 12, 40);
   assert.equal(scored(leftEqual, "left"), 0, "the left wall scores zero on the horn");
   const leftLate = play("left", 3, 8, 40);
@@ -1743,7 +1744,7 @@ test("a wall 12 ms into the tick scores on one clock", () => {
   assert.equal(oneStay.state.phase, "play", "one step leaves the round open");
   near(60000 - oneStay.state.roundMs, 4, "one step leaves 4 ms");
   assert.ok(oneStay.state.ball.vx < 0, "one step still reflects");
-  near(Math.hypot(oneStay.state.ball.vx, oneStay.state.ball.vy), 4.36, "one step adds six percent of the original base");
+  assert.ok(Math.abs(Math.hypot(oneStay.state.ball.vx, oneStay.state.ball.vy) - 4) < 0.001, "one step keeps speed 4, actual " + Math.hypot(oneStay.state.ball.vx, oneStay.state.ball.vy));
   const oneEqual = play("right", 3, 12, 4);
   assert.equal(scored(oneEqual, "right"), 0, "one step scores zero on the horn");
   const oneLate = play("right", 3, 8, 4);
@@ -1944,7 +1945,7 @@ test("dev mode changes the next save and stays out of the records", () => {
   dev.state.ball.vx = wallSpeed;
   dev.state.ball.vy = 0;
   dev.tick(16);
-  near(Math.hypot(dev.state.ball.vx, dev.state.ball.vy), wallSpeed + 0.06, "a scoring wall adds twice the save gain");
+  assert.ok(Math.abs(Math.hypot(dev.state.ball.vx, dev.state.ball.vy) - wallSpeed) < 0.001, "a scoring wall keeps its speed, actual " + Math.hypot(dev.state.ball.vx, dev.state.ball.vy));
   const afterWall = Math.hypot(dev.state.ball.vx, dev.state.ball.vy);
   dev.setDevGain(10);
   near(Math.hypot(dev.state.ball.vx, dev.state.ball.vy), afterWall, "ten percent waits for the next save");
@@ -2225,7 +2226,7 @@ test("a classic hold integrates the ramp", () => {
   assert.ok(Math.abs(remadeAt - travel(remade, "left") - 7) < 0.001, "rematch clears the boost");
 });
 
-test("round two launches at nine", () => {
+test("round two launches at seven and a half", () => {
   const game = loadGame(undefined, "raw").game;
   game.requestServe();
   game.tick(3000);
@@ -2235,24 +2236,24 @@ test("round two launches at nine", () => {
   game.tick(1000);
   game.tick(3000);
   const second = Math.hypot(game.state.ball.vx, game.state.ball.vy);
-  assert.ok(Math.abs(second - 9) < 0.001, "round two launches at nine, actual " + second);
+  assert.ok(Math.abs(second - 7.5) < 0.001, "round two launches at 7.5, actual " + second);
   game.state.ball.vy = 0;
   game.state.ball.vx = second;
   game.state.ball.y = game.state.right.y + game.state.paddleH / 2;
   game.state.ball.x = game.state.right.x - game.state.ball.r - 1;
   game.tick(16);
   const saved = Math.hypot(game.state.ball.vx, game.state.ball.vy);
-  assert.ok(Math.abs(saved - 9.18) < 0.001, "a save adds 0.18 to a faster round, actual " + saved);
+  assert.ok(Math.abs(saved - 7.68) < 0.001, "a save adds 0.18 to the round, actual " + saved);
   game.state.ball.vx = 0;
   game.state.ball.vy = 0;
   game.state.roundMs = 59000;
   game.tick(1000);
   game.tick(3000);
   const third = Math.hypot(game.state.ball.vx, game.state.ball.vy);
-  assert.ok(Math.abs(third - 12) < 0.001, "round three launches at twelve, actual " + third);
+  assert.ok(Math.abs(third - 9) < 0.001, "round three launches at 9, actual " + third);
 });
 
-test("a scoring wall adds the original gain", () => {
+test("a scoring wall keeps its speed", () => {
   const game = loadGame(undefined, "raw").game;
   game.requestServe();
   game.tick(3000);
@@ -2263,7 +2264,7 @@ test("a scoring wall adds the original gain", () => {
   game.state.ball.x = game.state.court.w + 1;
   game.tick(16);
   const once = Math.hypot(game.state.ball.vx, game.state.ball.vy);
-  assert.ok(Math.abs(once - 6.36) < 0.001, "one scoring wall adds 0.36, actual " + once);
+  assert.ok(Math.abs(once - 6) < 0.001, "one scoring wall keeps speed 6, actual " + once);
   assert.equal(game.state.left.punches, 1, "the wall still lands one punch");
   let speed = once;
   for (let n = 1; n < 5; n += 1) {
@@ -2275,7 +2276,7 @@ test("a scoring wall adds the original gain", () => {
     game.tick(16);
     speed = Math.hypot(game.state.ball.vx, game.state.ball.vy);
   }
-  assert.ok(Math.abs(speed - 7.8) < 0.001, "five scoring walls reach 7.80, actual " + speed);
+  assert.ok(Math.abs(speed - 6) < 0.001, "five scoring walls stay at 6, actual " + speed);
   assert.equal(game.state.left.punches, 5, "five walls land five punches");
   const quiet = loadGame(undefined, "raw").game;
   quiet.requestServe();
@@ -2335,7 +2336,8 @@ test("a save gain of zero is allowed", () => {
   dev.state.ball.vy = 0;
   dev.tick(16);
   const punched = Math.hypot(dev.state.ball.vx, dev.state.ball.vy);
-  assert.ok(Math.abs(punched - (saved + 1.2)) < 0.001, "ten percent adds twice that on a wall, actual " + punched);
+  assert.ok(Math.abs(punched - saved) < 0.001, "a wall keeps the speed before the pending save, actual " + punched);
+  assert.equal(dev.state.pendingRate, 0.1, "a wall leaves the pending save gain, actual " + dev.state.pendingRate);
   dev.setDevRound(0);
   dev.state.ball.vx = 0;
   dev.state.ball.vy = 0;
@@ -2355,6 +2357,347 @@ test("a save gain of zero is allowed", () => {
   const last = Math.hypot(dev.state.ball.vx, dev.state.ball.vy);
   assert.ok(Math.abs(last - 30) < 0.001, "two hundred percent starts the last round at thirty, actual " + last);
   assert.equal(dev.state.history.length, 0, "the dev match is not stored yet");
+});
+
+function savePaddle(game, side) {
+  const state = game.state;
+  const earned = Math.hypot(state.ball.vx, state.ball.vy) || 6;
+  state.ball.vy = 0;
+  state.ball.vx = side === "right" ? Math.abs(earned) : -Math.abs(earned);
+  if (side === "right") {
+    state.ball.y = state.right.y + state.paddleH / 2;
+    state.ball.x = state.right.x - state.ball.r - 1;
+  } else {
+    state.ball.y = state.left.y + state.paddleH / 2;
+    state.ball.x = state.left.x + state.paddleW + state.ball.r + 1;
+  }
+  game.tick(16);
+}
+
+function spaceKey(target, repeat) {
+  return {
+    key: " ",
+    code: "Space",
+    repeat: !!repeat,
+    defaulted: false,
+    preventDefault() { this.defaulted = true; },
+    target
+  };
+}
+
+function finishRound(game) {
+  game.state.ball.vx = 0;
+  game.state.ball.vy = 0;
+  game.state.roundMs = 59000;
+  game.tick(1000);
+  game.tick(3000);
+}
+
+test("guard spends on a miss and returns on three blocks", () => {
+  const game = loadGame(undefined, "raw").game;
+  assert.equal(game.state.left.guard, 3, "red starts with three guard, actual " + game.state.left.guard);
+  assert.equal(game.state.right.guard, 3, "blue starts with three guard, actual " + game.state.right.guard);
+  game.requestServe();
+  game.tick(3000);
+  savePaddle(game, "right");
+  assert.equal(game.state.lastPunch, null, "a block does not land a punch event");
+  assert.equal(game.state.right.streak, 1, "one block starts the streak");
+  assert.equal(game.state.right.guard, 3, "one block does not change guard");
+  assert.equal(game.state.left.punches + game.state.right.punches, 0, "a block scores no punch");
+  savePaddle(game, "right");
+  savePaddle(game, "right");
+  assert.equal(game.state.right.guard, 3, "three blocks at full guard stay at three");
+  assert.equal(game.state.right.streak, 0, "the third block clears the streak");
+  const attacks = [];
+  for (let n = 0; n < 4; n += 1) {
+    placeMiss(game);
+    game.tick(16);
+    attacks.push(game.state.lastPunch.attack);
+  }
+  assert.deepEqual(attacks, ["jab", "jab", "jab", "uppercut"], "four misses are three jabs then an uppercut");
+  assert.equal(game.state.right.guard, 0, "blue guard is empty");
+  assert.equal(game.state.left.guard, 3, "red guard is unchanged");
+  assert.equal(game.state.left.punches, 4, "each miss scores one punch");
+  assert.equal(game.state.lastPunch.type, "punch", "the event type is punch");
+  assert.equal(game.state.lastPunch.attacker, "left", "red is the attacker on a right-wall miss");
+  assert.equal(game.state.lastPunch.defender, "right", "blue is the defender on a right-wall miss");
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.lastPunch.attack, "uppercut", "zero guard stays an uppercut");
+  assert.equal(game.state.right.guard, 0, "an uppercut does not go below zero");
+  savePaddle(game, "right");
+  savePaddle(game, "right");
+  assert.equal(game.state.right.streak, 2, "two blocks are a partial streak");
+  assert.equal(game.state.right.guard, 0, "two blocks do not restore guard");
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.right.streak, 0, "the miss clears the partial streak");
+  assert.equal(game.state.lastPunch.attack, "uppercut", "the cancelled recovery is still an uppercut");
+  assert.equal(game.state.left.guard, 3, "red still has full guard");
+  savePaddle(game, "right");
+  savePaddle(game, "right");
+  savePaddle(game, "right");
+  assert.equal(game.state.right.guard, 1, "three blocks restore one guard");
+  assert.equal(game.state.right.streak, 0, "the restoring set clears the streak");
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.lastPunch.attack, "jab", "the restored point is a jab");
+  assert.equal(game.state.right.guard, 0, "the jab spends the restored point");
+
+  const other = loadGame(undefined, "raw").game;
+  assert.equal(other.state.right.guard, 3, "the mirror starts blue at three, actual " + other.state.right.guard);
+  other.requestServe();
+  other.tick(3000);
+  const blueAttacks = [];
+  for (let n = 0; n < 4; n += 1) {
+    placeLeftMiss(other);
+    other.tick(16);
+    blueAttacks.push(other.state.lastPunch.attack);
+  }
+  assert.deepEqual(blueAttacks, ["jab", "jab", "jab", "uppercut"], "the left wall mirrors the four misses");
+  assert.equal(other.state.left.guard, 0, "red guard is empty");
+  assert.equal(other.state.right.guard, 3, "blue guard stays full");
+  assert.equal(other.state.lastPunch.attacker, "right", "blue is the attacker on a left-wall miss");
+  assert.equal(other.state.lastPunch.defender, "left", "red is the defender on a left-wall miss");
+  assert.equal(other.state.right.punches, 4, "each left-wall miss scores one punch");
+  other.state.left.streak = 2;
+  savePaddle(other, "right");
+  assert.equal(other.state.left.streak, 2, "the other boxer's save leaves the streak");
+  assert.equal(other.state.left.guard, 0, "the other boxer's save leaves the guard");
+  other.state.ball.x = other.state.court.w / 2;
+  other.state.ball.y = other.state.ball.r;
+  other.state.ball.vx = 0;
+  other.state.ball.vy = -6;
+  other.tick(16);
+  assert.equal(other.state.left.guard, 0, "a normal wall does not spend guard");
+  assert.equal(other.state.left.streak, 2, "a normal wall leaves the streak");
+  assert.equal(other.state.right.punches, 4, "a normal wall scores nothing");
+});
+
+test("guard carries across rounds and resets on rematch", () => {
+  const game = loadGame(undefined, "raw").game;
+  assert.equal(game.state.left.guard, 3, "red opens at three, actual " + game.state.left.guard);
+  game.requestServe();
+  game.tick(3000);
+  placeMiss(game);
+  game.tick(16);
+  placeMiss(game);
+  game.tick(16);
+  savePaddle(game, "right");
+  savePaddle(game, "right");
+  assert.equal(game.state.right.guard, 1, "two misses leave one guard");
+  assert.equal(game.state.right.streak, 2, "two saves leave a streak of two");
+  const misses = game.state.roundMisses.slice();
+  finishRound(game);
+  assert.equal(game.state.phase, "play", "the next round starts");
+  assert.equal(game.state.round, 2, "play is in round two");
+  assert.equal(game.state.right.guard, 1, "guard carries across the round");
+  assert.equal(game.state.right.streak, 2, "an unfinished streak carries");
+  assert.deepEqual(game.state.roundMisses, misses, "a round break keeps the miss counts");
+  savePaddle(game, "right");
+  assert.equal(game.state.right.guard, 2, "the carried streak finishes in the next round");
+  assert.equal(game.state.right.streak, 0, "the finished set clears the streak");
+  assert.equal(game.state.roundSaves[1], 1, "the later save counts in round two");
+  runOut(game);
+  assert.equal(game.state.phase, "won", "the match can still end");
+  game.rematch();
+  assert.equal(game.state.phase, "ready", "rematch returns to ready");
+  assert.equal(game.state.left.guard, 3, "rematch restores red guard");
+  assert.equal(game.state.right.guard, 3, "rematch restores blue guard");
+  assert.equal(game.state.left.streak, 0, "rematch clears red streak");
+  assert.equal(game.state.right.streak, 0, "rematch clears blue streak");
+  assert.equal(game.state.left.punches, 0, "rematch clears punches");
+  assert.deepEqual(game.state.roundMisses, [0, 0, 0], "rematch clears the miss counts");
+  assert.equal(game.state.round, 1, "rematch returns to round one");
+  assert.equal(game.roundLine(), "Round 1. 60.0 s", "rematch shows 60.0 s");
+});
+
+test("space after the decision returns to ready", () => {
+  const red = loadGame(undefined, "raw").game;
+  red.requestServe();
+  red.tick(3000);
+  placeMiss(red);
+  red.tick(16);
+  runOut(red);
+  assert.equal(red.state.phase, "won", "the match ends before the space check");
+  red.press("Space", true);
+  assert.equal(red.state.phase, "ready", "space after a red win returns to ready, actual " + red.state.phase);
+  assert.equal(red.state.round, 1, "space returns to round one");
+  assert.equal(red.roundLine(), "Round 1. 60.0 s", "space shows 60.0 s");
+  assert.equal(red.state.left.punches, 0, "space clears red punches");
+  assert.equal(red.state.right.punches, 0, "space clears blue punches");
+  assert.equal(red.state.left.guard, 3, "space restores red guard");
+  assert.equal(red.state.right.guard, 3, "space restores blue guard");
+  red.press("Space", true);
+  assert.equal(red.state.phase, "ready", "a held space does not also serve");
+  red.press("Space", false);
+  red.press("Space", true);
+  assert.equal(red.state.phase, "countdown", "a released space can serve");
+
+  const blue = loadGame(undefined, "raw").game;
+  blue.requestServe();
+  blue.tick(3000);
+  placeLeftMiss(blue);
+  blue.tick(16);
+  runOut(blue);
+  blue.press("Space", true);
+  assert.equal(blue.state.phase, "ready", "space after a blue win returns to ready, actual " + blue.state.phase);
+  assert.equal(blue.state.right.punches, 0, "space clears the blue win");
+
+  const draw = loadGame(undefined, "raw").game;
+  runOut(draw);
+  assert.equal(draw.state.winner, "draw", "a scoreless match is a draw");
+  draw.press("Space", true);
+  assert.equal(draw.state.phase, "ready", "space after a draw returns to ready, actual " + draw.state.phase);
+  assert.equal(draw.state.left.guard, 3, "a draw restores red guard");
+  assert.equal(draw.state.right.guard, 3, "a draw restores blue guard");
+  draw.press("Space", false);
+
+  const live = loadGame(undefined, "raw").game;
+  live.requestServe();
+  live.tick(3000);
+  live.press("Space", true);
+  assert.equal(live.state.phase, "play", "space during play does not reset the match");
+  assert.equal(live.state.round, 1, "space during play stays in the round");
+
+  const mouse = loadGame(undefined, "raw").game;
+  runOut(mouse);
+  mouse.rematch();
+  assert.equal(mouse.state.phase, "ready", "the mouse rematch returns to ready");
+  mouse.press("Space", true);
+  assert.equal(mouse.state.phase, "countdown", "the mouse rematch leaves the next space free");
+
+  const focused = loadGame(undefined, "raw").game;
+  focused.requestServe();
+  focused.tick(3000);
+  placeMiss(focused);
+  focused.tick(16);
+  runOut(focused);
+  const down = spaceKey({ tagName: "BUTTON", id: "serve" }, false);
+  focused.onKeyDown(down);
+  assert.equal(focused.state.phase, "ready", "space on a focused Serve returns to ready, actual " + focused.state.phase);
+  assert.equal(down.defaulted, true, "that space does not also click Serve");
+  const repeat = spaceKey({ tagName: "BUTTON", id: "serve" }, true);
+  focused.onKeyDown(repeat);
+  assert.equal(focused.state.phase, "ready", "a repeated space does not serve");
+  focused.onKeyUp(spaceKey({ tagName: "BUTTON", id: "serve" }, false));
+  const next = spaceKey({ tagName: "BUTTON", id: "serve" }, false);
+  focused.onKeyDown(next);
+  assert.equal(focused.state.phase, "ready", "Serve keeps the click for the next space");
+  assert.equal(next.defaulted, false, "the released space can reach the Serve button");
+  focused.requestServe();
+  assert.equal(focused.state.phase, "countdown", "the Serve button still starts the count");
+
+  const field = loadGame(undefined, "raw").game;
+  runOut(field);
+  const typed = spaceKey({ tagName: "INPUT", id: "tune" }, false);
+  field.onKeyDown(typed);
+  assert.equal(field.state.phase, "won", "a settings field keeps its space key");
+  const otherButton = spaceKey({ tagName: "BUTTON", id: "mute" }, false);
+  field.onKeyDown(otherButton);
+  assert.equal(field.state.phase, "won", "another button keeps its space key");
+});
+
+test("the pace block feeds launches and the dev cap", () => {
+  const html = loadGame().html;
+  assert.equal(html.includes("CLASSIC_PACE"), true, "the tuning block is named");
+  assert.equal(html.includes("Max ball speed"), true, "dev mode can label the max speed slider");
+  assert.equal(html.includes("A back-wall punch adds twice the save gain"), false, "the wall gain sentence is gone");
+  const release = loadGame(undefined, "raw").game;
+  release.setDevMax(100);
+  assert.equal(release.state.devMaxPct, 1000, "release ignores the max slider, actual " + release.state.devMaxPct);
+  release.requestServe();
+  release.tick(3000);
+  const first = Math.hypot(release.state.ball.vx, release.state.ball.vy);
+  assert.ok(Math.abs(first - 6) < 0.001, "round one launches at 6, actual " + first);
+  release.state.ball.x = 400;
+  release.state.ball.y = 225;
+  release.state.ball.vx = 40;
+  release.state.ball.vy = 0;
+  release.tick(16);
+  assert.ok(Math.abs(Math.hypot(release.state.ball.vx, release.state.ball.vy) - 40) < 0.001, "release has no speed cap, actual " + Math.hypot(release.state.ball.vx, release.state.ball.vy));
+
+  const dev = loadGame(memoryStorage(), "raw").game;
+  dev.setReleaseSwitch(true);
+  dev.setDev(true);
+  assert.equal(dev.state.devRoundPct, 25, "the comparison setting is plus 25, actual " + dev.state.devRoundPct);
+  assert.equal(dev.state.devMaxPct, 1000, "the cap starts at 1000 percent");
+  assert.equal(dev.pacePercents(), "100%, 125%, 150%", "the readout percents come from the block");
+  dev.requestServe();
+  dev.tick(3000);
+  assert.match(dev.devPaceLine(), /Speed 6\. Cap 60 \(1000%\)\. Launches 6, 7\.5, 9\. Saves 0, 0, 0\. Misses 0, 0, 0\./, "the dev line shows speed, cap, launches, saves, and misses");
+  dev.state.ball.vx = 0;
+  dev.state.ball.vy = 0;
+  dev.setDevRound(50);
+  dev.tick(16);
+  assert.equal(Math.hypot(dev.state.ball.vx, dev.state.ball.vy), 0, "the round slider does not boost the live ball");
+  assert.equal(dev.pacePercents(), "100%, 150%, 200%", "another round setting is an override");
+  finishRound(dev);
+  const overrideTwo = Math.hypot(dev.state.ball.vx, dev.state.ball.vy);
+  assert.ok(Math.abs(overrideTwo - 9) < 0.001, "an override of 50 launches round two at 9, actual " + overrideTwo);
+  dev.setReleaseSwitch(false);
+  assert.equal(dev.state.devRoundPct, 25, "turning the build off restores the comparison setting");
+  assert.equal(dev.state.devMaxPct, 1000, "turning the build off restores the open cap");
+
+  const stored = memoryStorage();
+  stored.setItem("paddle-rally-dev-v1", JSON.stringify({ on: true, pct: 3, roundPct: 25, maxPct: 140 }));
+  const loaded = loadGame(stored, "raw").game;
+  loaded.setReleaseSwitch(true);
+  assert.equal(loaded.state.devOn, true, "a stored dev preference can open dev mode");
+  assert.equal(loaded.state.devMaxPct, 140, "a stored cap loads, actual " + loaded.state.devMaxPct);
+  assert.match(loaded.devPaceLine(), /Cap 8\.4 \(140%\)\. Launches 6, 7\.5, 8\.4\./, "the loaded cap shows the effective launches");
+
+  const capped = loadGame(memoryStorage(), "raw").game;
+  capped.setReleaseSwitch(true);
+  capped.setDev(true);
+  capped.setDevMax(100);
+  assert.equal(capped.state.devMaxPct, 100, "the max slider can sit at 100 percent");
+  capped.requestServe();
+  capped.tick(3000);
+  finishRound(capped);
+  finishRound(capped);
+  const third = Math.hypot(capped.state.ball.vx, capped.state.ball.vy);
+  assert.ok(Math.abs(third - 6) < 0.001, "a cap of 6 holds the round-three launch, actual " + third);
+  assert.match(capped.devPaceLine(), /Cap 6 \(100%\)\. Launches 6, 6, 6\./, "the readout shows the capped launches");
+  capped.state.ball.x = 400;
+  capped.state.ball.y = 225;
+  capped.state.ball.vx = 12;
+  capped.state.ball.vy = 5;
+  capped.tick(16);
+  const clamped = Math.hypot(capped.state.ball.vx, capped.state.ball.vy);
+  assert.ok(Math.abs(clamped - 6) < 0.001, "the next update clamps to the cap, actual " + clamped);
+  assert.ok(capped.state.ball.vx > 0 && capped.state.ball.vy > 0, "the clamp keeps the direction");
+  assert.ok(Math.abs(capped.state.ball.vx / capped.state.ball.vy - 12 / 5) < 0.001, "the clamp keeps the same slope");
+  const raisedFrom = Math.hypot(capped.state.ball.vx, capped.state.ball.vy);
+  capped.setDevMax(1000);
+  capped.state.ball.x = 400;
+  capped.state.ball.y = 225;
+  capped.tick(16);
+  assert.ok(Math.abs(Math.hypot(capped.state.ball.vx, capped.state.ball.vy) - raisedFrom) < 0.001, "raising the cap does not add speed");
+  capped.setDevMax(100);
+  capped.setDevGain(10);
+  capped.state.ball.vy = 0;
+  capped.state.ball.vx = 6;
+  capped.state.ball.y = capped.state.right.y + capped.state.paddleH / 2;
+  capped.state.ball.x = capped.state.right.x - capped.state.ball.r - 1;
+  capped.tick(16);
+  const saved = Math.hypot(capped.state.ball.vx, capped.state.ball.vy);
+  assert.ok(Math.abs(saved - 6) < 0.001, "a save stops at the cap, actual " + saved);
+  assert.ok(capped.state.ball.vx < 0, "the save still sends the ball back");
+
+  const tally = loadGame(memoryStorage(), "raw").game;
+  tally.setReleaseSwitch(true);
+  tally.setDev(true);
+  tally.requestServe();
+  tally.tick(3000);
+  placeMiss(tally);
+  tally.tick(16);
+  savePaddle(tally, "left");
+  assert.match(tally.devPaceLine(), /Saves 1, 0, 0\. Misses 1, 0, 0\./, "round one records the save and the miss");
+  finishRound(tally);
+  placeLeftMiss(tally);
+  tally.tick(16);
+  assert.match(tally.devPaceLine(), /Saves 1, 0, 0\. Misses 1, 1, 0\./, "round two records its own miss");
 });
 
 function namedWinner(text) {
