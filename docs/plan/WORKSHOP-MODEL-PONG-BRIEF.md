@@ -6,6 +6,7 @@ source: Matthew, t684u (8:55 PM EST), t685u (8:57 PM EST), t686u (8:58 PM EST).
 updated: Sun Nov 29, 2026, about 9:00 PM EST, by Prima: added the throwaway branch, the handed-in files, wf, and hand steps.
 updated: Mon Nov 30, 2026, about 11:16 AM EST, by Prima: Q1-Q5 answered by Matthew's 👍 (11:15 AM EST); grant record added.
 updated: Mon Nov 30, 2026, 6:37 PM EST, by Prima: current Hemi Wars design filed (t748u, t749u). See hemi-wars-design-2026-11-30.html.
+updated: Thu Dec 3, 2026, 10:34 AM CST (11:34 AM EST), by Prima: live trial findings recorded from Codex's report at 7b209541 (t770u). See HEMI-WARS-TRIAL-FINDINGS-2026-12-03.md. The proposed seated-05 template is a proposal, not seated.
 lead: Codex. Builders: Grok only.
 rule t676u: Prima gives the MVP, the links and the points to think about. Codex designs and writes the packs.
 
