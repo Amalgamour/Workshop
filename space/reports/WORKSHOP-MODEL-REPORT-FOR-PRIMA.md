@@ -16,7 +16,7 @@ The throwaway Workshop carried a real game from an offline Pong prototype to pla
 | Original Classic | Page 1701 passed through 05.12. The first-to-seven offline release passed 42 Node tests and checks in Edge at 480 x 720 and 900 x 720. The newer timed match belongs to page 1704. [Release check](1701-05.12-CHECK.md) |
 | Timed Classic | 1704.05.05 passed at 03ea23f191473777abefb0bfebfd7c173c85ee7f. The softer round starts, speed cap in Dev Mode, guard, and keyboard rematch were checked. The production cap is still a play-test decision. [Guard and pace check](1704-05.05-CHECK.md) |
 | Media inputs | 1703.05.04 supplied checked connected boxer poses and a glove anchor. 1705.05.03 supplied the four sounds after a mute and unmute regression was repaired. Integration verified the winner cue ordering in Edge. The overall audio mix has yet to be judged by listening in a game play-test. [Animation check](1703-05.04-CHECK.md) · [Sound check](1705-05.03-CHECK.md) |
-| Latest game state | 1704.05.07 removed the extra court border and phantom horn punch. All 57 tests passed. I closed it failed on visible victory sprite fragments. At this report cutoff, 05.08 is sealed and unclaimed. The public game release remains pending. [05.07 check](1704-05.07-CHECK.md) · [05.08 pack](../pages/90.50.10.1704/05.08/PACK.md) |
+| Latest game state | 1704.05.07 removed the extra court border and phantom horn punch. All 57 tests passed. I closed it failed on visible victory sprite fragments. 05.08 removed the fragments and closed passed with 58 tests and both rendered winner frames at both sizes. The checked play-test commit is fe61348cb76af6f1247d77039677b5cf9295351c. The public game release remains pending. [05.07 check](1704-05.07-CHECK.md) · [05.08 check](1704-05.08-CHECK.md) |
 
 ## Seated 05 cold-start result
 
@@ -36,4 +36,4 @@ For the future template, put an immutable restart link at the top of generated f
 
 ## For the design record
 
-I would keep this as a successful end-to-end trial with two open outcomes. The game needs its last visual repair and release review. The seat needs a corrected master, a pinned fresh-run input set, and a fidelity retest. For the next Workshop trial, prioritize branch-aware return intake and a live activity view that distinguishes a builder's progress from a filed, checkable return. Require an independent checker to reach the exact artifact from the live card without a person relaying a SHA.
+I would keep this as a successful end-to-end trial with two open outcomes. The game has passed its last visual repair and awaits release review. The seat needs a corrected master, a pinned fresh-run input set, and a fidelity retest. For the next Workshop trial, prioritize branch-aware return intake and a live activity view that distinguishes a builder's progress from a filed, checkable return. Require an independent checker to reach the exact artifact from the live card without a person relaying a SHA.
