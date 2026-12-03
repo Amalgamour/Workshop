@@ -2949,3 +2949,115 @@ test("a stopped ball at the horn adds no punch", () => {
   assert.equal(early.state.ringWinner, "Red wins", "the early hit still reaches the winner words");
   assert.equal(early.state.punchEvents, 1, "the horn does not add a second punch");
 });
+
+function decodePng(buf) {
+  const zlib = require("node:zlib");
+  let off = 8;
+  let width = 0;
+  let height = 0;
+  const idat = [];
+  while (off < buf.length) {
+    const len = buf.readUInt32BE(off);
+    off += 4;
+    const type = buf.toString("ascii", off, off + 4);
+    off += 4;
+    const data = buf.subarray(off, off + len);
+    off += len;
+    off += 4;
+    if (type === "IHDR") {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+    } else if (type === "IDAT") idat.push(data);
+    else if (type === "IEND") break;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const bpp = 4;
+  const stride = width * bpp;
+  const out = Buffer.alloc(width * height * 4);
+  let prev = Buffer.alloc(stride);
+  let pos = 0;
+  function paeth(a, b, c) {
+    const p = a + b - c;
+    const pa = Math.abs(p - a);
+    const pb = Math.abs(p - b);
+    const pc = Math.abs(p - c);
+    if (pa <= pb && pa <= pc) return a;
+    if (pb <= pc) return b;
+    return c;
+  }
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[pos];
+    pos += 1;
+    const row = Buffer.alloc(stride);
+    for (let x = 0; x < stride; x += 1) {
+      const left = x >= bpp ? row[x - bpp] : 0;
+      const up = prev[x];
+      const ul = x >= bpp ? prev[x - bpp] : 0;
+      const v = raw[pos];
+      pos += 1;
+      if (filter === 0) row[x] = v;
+      else if (filter === 1) row[x] = (v + left) & 255;
+      else if (filter === 2) row[x] = (v + up) & 255;
+      else if (filter === 3) row[x] = (v + ((left + up) >> 1)) & 255;
+      else row[x] = (v + paeth(left, up, ul)) & 255;
+    }
+    prev = row;
+    row.copy(out, y * stride);
+  }
+  return { width, height, data: out };
+}
+
+function victoryImage(html) {
+  const key = '"victory":"data:image/png;base64,';
+  const start = html.indexOf(key);
+  assert.ok(start >= 0, "the victory frame is in the page");
+  const b64start = start + key.length;
+  const b64end = html.indexOf('"', b64start);
+  return decodePng(Buffer.from(html.slice(b64start, b64end), "base64"));
+}
+
+test("the victory pose drops the detached fragments", () => {
+  const html = loadGame().html;
+  const img = victoryImage(html);
+  assert.equal(img.width, 820, "the victory frame keeps its width");
+  assert.equal(img.height, 1047, "the victory frame keeps its height");
+  const forearm = img.data[(657 * img.width + 567) * 4 + 3];
+  assert.equal(forearm, 0, "the fragment beside the forearm is gone");
+  const spur = img.data[(4 * img.width + 536) * 4 + 3];
+  assert.equal(spur, 0, "the spur above the glove is gone");
+  let vacated = 0;
+  for (let y = 657; y <= 727; y += 1) {
+    for (let x = 534; x <= 604; x += 1) {
+      if (img.data[(y * img.width + x) * 4 + 3] >= 40) vacated += 1;
+    }
+  }
+  assert.equal(vacated, 0, "the vacated guard-glove area is clear");
+  const glove = (94 * img.width + 584) * 4;
+  assert.ok(img.data[glove + 3] >= 200 && img.data[glove] > 200 && img.data[glove + 1] < 40, "the raised glove stays painted");
+  const seen = new Uint8Array(img.width * img.height);
+  const stack = [94 * img.width + 584];
+  seen[stack[0]] = 1;
+  let feet = false;
+  while (stack.length) {
+    const cur = stack.pop();
+    const y = (cur / img.width) | 0;
+    if (y >= 1000) feet = true;
+    const x = cur % img.width;
+    for (let k = 0; k < 4; k += 1) {
+      const nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0);
+      const ny = y + (k === 2 ? 1 : k === 3 ? -1 : 0);
+      if (nx < 0 || ny < 0 || nx >= img.width || ny >= img.height) continue;
+      const ni = ny * img.width + nx;
+      if (seen[ni] || img.data[ni * 4 + 3] < 40) continue;
+      seen[ni] = 1;
+      stack.push(ni);
+    }
+  }
+  assert.equal(feet, true, "the arm still reaches the planted feet");
+  assert.match(html, /#court \{\r?\n    background: #123056;\r?\n    border: 4px solid #2ec4b6;\r?\n  \}/, "the gameplay court keeps its fill and border");
+  assert.match(html, /#ring \.pose-canvas \{[^}]*background: transparent;[^}]*border: 0;/, "pose layers stay transparent and borderless");
+  assert.equal(html.includes("function bellThenDecision"), true, "the horn still schedules the decision");
+  assert.equal(html.includes("var DEV_BUILD = false;"), true, "the release build stays off");
+  assert.equal(html.includes("data-guard-feet=\"863\""), true, "the planted feet row stays recorded");
+  assert.equal(html.includes("data-sound-pin=\"120dd54e5dd41aac8ac677aded4130e0bfaf421b\""), true, "the sound pin stays");
+});
