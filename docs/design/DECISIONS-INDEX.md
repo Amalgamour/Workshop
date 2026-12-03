@@ -185,6 +185,7 @@ why: each decision appears here once, with every place it is written, so repeats
 | D114 | The workflow band map: 0300 build, 0400 dev, 0500 jobs, 0700 colab (F.2). | decisions.md:640-648, workflow-loop.003.md:40-49 | open (O13) |
 | D115 | A return lives on its counter. | decisions.md:612, workflow-loop.003.md:181 | open (O26) |
 | D116 | What written permission is. | decisions.md:594 | open (O25) |
+| D130 | Seated-05 template shape (Hemi Wars trial): the seat and fingerprint list lives on face 00 and `00.counter` (R25); the face 05 header is a derived, printed pointer only, printed from the log, with no in-place edit of a seated pack; climb `05.CC` (R24, axiom 6). Commission, receive, and seat are entries on the 05 line, not a new counter type (N17). Cards stay on 05; build-time and fidelity notes are `06.NN` (N16). The template itself remains a proposal, not seated. | Matthew, Dec 3 2026, 10:39 AM CST (11:39 AM EST), widget t770s3475, answering t770u; `docs/plan/HEMI-WARS-TRIAL-FINDINGS-2026-12-03.md` (C1-C4) | ruling (template still a proposal, not seated) |
 
 ## Axioms
 
@@ -214,14 +215,16 @@ why: each decision appears here once, with every place it is written, so repeats
 > **Dec 1 2026, 1:03 PM EST (12:03 PM CST), widget t765s3441 (Prima):** Claude's v16 was reviewed against our decisions (`docs/plan/CORE-DESIGN-v16-REVIEW-2026-12-01.md`). Matthew ruled on the eight conflicts. These are rulings on that review. They do not seat the design, and they are not given index D-numbers (Claude's CD-D11–CD-D50 would collide with the rows above). v16 stays a proposal, not seated. In short: (C2) a worker sees only its assigned book; lead access is decided later; (C3) during construction the lead (Prima) may register, later an automated compute process; (C4) drop Claude's page 0010 registry, face 00 stays the registry (R19, R25, R36); (C7) build one read-only secret check before the clerk's first write; (C8) key store is later, close and publish-pack stay Prime-only, key hashes never go in an export; (C9) keep the GitHub mirror, Claude's D47 is overruled, sign-in Q6 stands; (C12) some fields lock, some can be edited, every change is tracked like Google Docs (Prima's reading of how this fits R30, R32 and R34 is in the review, not a rewrite of those rulings); (C14) cloud Groks must be able to sign in, first server test runs on Matthew's PC when it is on.
 >
 > **Dec 1 2026, 1:58 PM EST (12:58 PM CST), widget t766s3450 (Prima):** Claude's v17 was reviewed (`docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md`). Matthew answered N-1 and N-2. These are rulings on that review. They do not seat the design, and they are not given index D-numbers. v17 stays a proposal, not seated. (N-1) Move the tunnel out of CD-D58 into its own proposal (S3). Matthew picks the tool, free only, and no account is made without his yes. (N-2) Build a thin per-builder key first. Only a hash is kept, and it is never exported. Cloud sign-in stays off until that thin key exists. This adjusts the Dec 1 1:03 PM EST ruling 5 / CD-D55 ("key store later") for the cloud test only. The full key store stays later. N-4 uses Prima's wording (he did not ask for a single list): the user list is open fields on face 00 of the book's page 0000; NN00 stays the band's assignment list.
+>
+> **Dec 3 2026, 10:39 AM CST (11:39 AM EST), widget t770s3475 (Prima):** Matthew approved the four C1-C4 changes to the seated-05 template from the Hemi Wars trial record. That shape is **D130**, in the Workflow loop table. The template itself remains a proposal, not seated. The candidate master is not seated.
 
 ## Totals
 
 Counted from the tables above. "spec + ruling" (D48) counts as spec.
 
 - **spec:** 88
-- **ruling:** 4
+- **ruling:** 5
 - **open:** 37
-- **all:** 129
+- **all:** 130
 
 A spec row with an open part in brackets counts as spec. That part is asked in OPEN.md.

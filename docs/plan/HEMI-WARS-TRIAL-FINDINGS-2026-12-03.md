@@ -2,7 +2,9 @@
 
 Recorded by Prima, Thu Dec 3, 2026, 10:34 AM CST (11:34 AM EST), from Matthew's t770u and Codex's report.
 
-**Status:** a design record. The proposed seated-05 template is a **proposal, not seated**. Nothing in this file changes a recorded ruling.
+**Status:** a design record. The seated-05 template is still a **proposal, not seated**.
+
+**Approval:** Matthew, Thu Dec 3, 2026, 10:39 AM CST (11:39 AM EST), widget answer to t770s3475: "Yes, make the four changes." That yes applies C1-C4 to the adjusted template below. It is recorded as D130 in `docs/design/DECISIONS-INDEX.md`. It does not seat the template or the candidate master.
 
 **Source report:** Codex, throwaway trial lead, commit [`7b209541e23f27654ff3b3a68d3a659ae82aa0bb`](https://github.com/Amalgamour/Workshop/blob/7b209541e23f27654ff3b3a68d3a659ae82aa0bb/space/reports/WORKSHOP-MODEL-REPORT-FOR-PRIMA.md) (Thu Dec 3, 2026, 10:09 AM CST / 11:09 AM EST), on `throwaway/model-pong/lead`. Paths below are at that commit unless a later SHA is named.
 
@@ -53,7 +55,9 @@ Codex's notes on that candidate, which block seat approval:
 
 I did not independently re-prove those last two bugs. They are Codex's findings in the report. The companion-file issue is visible in the candidate itself ("Use the sizes in DESIGN.md", "Implement SPEC.md and paint DESIGN.md", "Implement the contract in SPEC section 10").
 
-**For the future template**, Codex asks (report, "Seated 05 cold-start result"). Recorded here as a **proposal only**:
+### Codex's original template (kept for lineage)
+
+**For the future template**, Codex asks (report, "Seated 05 cold-start result"). Recorded here as the original proposal, unchanged:
 
 1. Put an immutable restart link at the top of generated face 05, with status, commit, checksum, and previous seat.
 2. Put exact rules and inputs where the work cards use them.
@@ -63,7 +67,18 @@ I did not independently re-prove those last two bugs. They are Codex's findings 
 6. Require a fresh builder's evidence and a check before approval.
 7. Keep three steps distinct: sealing 05.13 to *commission* a master, *receiving* that master, and *seating* it after a cold trial.
 
-Section 5 checks this list against recorded rulings and the axioms. Nothing that conflicts is applied.
+Section 5 checked this list against recorded rulings and the axioms. C1-C4 are the adjustments. Matthew approved those four changes (t770s3475). The adjusted template follows. The original list above is kept for lineage and is not the version to use.
+
+### Adjusted seated-05 template (proposal, not seated)
+
+Approved by Matthew, Thu Dec 3, 2026, 10:39 AM CST (11:39 AM EST), widget answer to t770s3475: "Yes, make the four changes." Recorded as **D130**. This is still a proposal. It is not seated. The current candidate master is still not seated.
+
+1. **Seat record (C1, R25).** The authoritative seat record and fingerprint list live on face 00 and `00.counter`. The face 05 header may show a derived, printed pointer to the current seated pack (status, commit, checksum, previous seat). That header is not the authoritative list, and it is not a substitute for `00.counter`.
+2. **No in-place rewrite (C2, R24, axiom 6).** The 05 header is printed from the log, the way wf already prints face 05. Each new seat is a new `05.NN` (or a new log entry on that line). The older seated pack stays. "Immutable" means the seated pack's bytes do not change. Do not edit a seated pack in place.
+3. **Exact rules on the cards.** Put exact rules and inputs where the work cards use them. Pin required companions and assets as one trial input set. Every card needs the setup, expected state, and an intended failure. (Unchanged from Codex's items 2-4. These had no ruling conflict.)
+4. **Commission, receive, and seat (C3, N17).** Keep the three steps distinct: sealing a later `05.NN` (for example 05.13) to *commission* a master, *receiving* that master, and *seating* it after a cold trial. All three are entries on the 05 line (the same `05.NN` or the next one). Do not invent a new face or a counter per run.
+5. **Build time and fidelity (C4, N16).** Exact rules and cards stay on face 05. Build-time and fidelity notes are `06.NN` entries, marked note or session. A pack is not "good" just because it was fast, and a slow pack is not wrong if the behavior matches.
+6. **Fresh trial before approval.** Require a fresh builder's evidence and a check before seat approval. (Unchanged from Codex's item 6. This matches axiom 9, R2 and R20.)
 
 ---
 
@@ -85,9 +100,11 @@ These are Codex's findings (report, "Unprompted findings"). Each one showed up i
 
 ## 5. Check against recorded decisions and the axioms
 
-I compared the proposed template and the findings with R22-R24, R25, N16-N18 (recorded as core-design D8-D10, t750u), `DECISIONS-INDEX.md`, the v17 "recorded rulings win" note, and the axioms. I applied none of the conflicts.
+I compared the proposed template and the findings with R22-R24, R25, N16-N18 (recorded as core-design D8-D10, t750u), `DECISIONS-INDEX.md`, the v17 "recorded rulings win" note, and the axioms.
 
-Where v17 wording differs from a recorded ruling, **the recorded ruling wins** (`docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`). This template is a throwaway-trial proposal. It does not change v17 and it is not seated.
+Matthew approved C1-C4 on Thu Dec 3, 2026, 10:39 AM CST (11:39 AM EST), widget t770s3475. Those four answers are applied in the adjusted template in §3. They are recorded as D130. C5-C8 were not part of that yes and are not applied as law.
+
+Where v17 wording differs from a recorded ruling, **the recorded ruling wins** (`docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`). The adjusted template is still a proposal. It does not change v17 and it is not seated.
 
 ### C1. Where the seat record and "previous seat" live
 
@@ -96,6 +113,7 @@ Where v17 wording differs from a recorded ruling, **the recorded ruling wins** (
 - **Kind:** open question, not a hard conflict.
 - **Proposed answer:** Face 00 and `00.counter` stay the registry and the fingerprint history. The face 05 restart link may be a *derived, printed* pointer to the current seated pack. It is not the authoritative list, and it is not a substitute for `00.counter`.
 - **Why:** R25 was written so that recording a change does not rewrite the thing being recorded. A pointer on 05 is useful for a cold start. The lasting record of seats belongs with the registry.
+- **Approval:** Matthew, Dec 3 10:39 AM CST, t770s3475. Applied in the adjusted template. Recorded as D130.
 
 ### C2. An "immutable" header must not rewrite a seated pack
 
@@ -104,6 +122,7 @@ Where v17 wording differs from a recorded ruling, **the recorded ruling wins** (
 - **Kind:** conflict if applied as an in-place edit; no conflict if the header is only a view printed from the log.
 - **Proposed answer:** Print the header from the log, the way wf already prints face 05. Each new seat is a new `05.NN` (or a new log entry on that line). The older seated pack stays. "Immutable" means the seated pack's bytes do not change.
 - **Why:** That is R24 and axiom 6. Do not apply an in-place rewrite.
+- **Approval:** Matthew, Dec 3 10:39 AM CST, t770s3475. Applied in the adjusted template. Recorded as D130.
 
 ### C3. Commission, receive, and seat are not new counter types
 
@@ -112,6 +131,7 @@ Where v17 wording differs from a recorded ruling, **the recorded ruling wins** (
 - **Kind:** aligned, if the three steps stay on the 05 line. Conflict if "seat" or "receive" becomes a new face or a per-run counter.
 - **Proposed answer:** Keep all three as entries on the 05 line (the same `05.NN` or the next one). Do not invent a new face or a counter per run. Notes about the trial session go on `06.NN`, marked note or session.
 - **Why:** N17 and N16 already say where runs and sessions live. The three-step split itself is good: packing a master, getting it back, and seating it after a trial are not the same act (this also fits D102: pack accepted, MVP done, and promotion are three separate things).
+- **Approval:** Matthew, Dec 3 10:39 AM CST, t770s3475. Applied in the adjusted template. Recorded as D130.
 
 ### C4. Build time and fidelity belong in two places, not one mixed score
 
@@ -120,6 +140,7 @@ Where v17 wording differs from a recorded ruling, **the recorded ruling wins** (
 - **Kind:** no conflict if placed correctly.
 - **Proposed answer:** Exact rules and cards stay on face 05. Build-time and fidelity notes are `06.NN` entries (note or session). A pack is not "good" just because it was fast, and a slow pack is not wrong if the behavior matches.
 - **Why:** Claude's ten-minute file was fast and still diverged. The report already separates those two measures. D8 says each note and session is its own counter.
+- **Approval:** Matthew, Dec 3 10:39 AM CST, t770s3475. Applied in the adjusted template. Recorded as D130.
 
 ### C5. A fresh builder and a check before seat
 
@@ -168,7 +189,7 @@ Codex's next-Workshop priorities (not applied here): branch-aware return intake;
 
 ## 7. What this file does not do
 
-- It does not seat the candidate master or adopt the template as law.
-- It does not change face 05, face 00, or `00.counter`.
+- It does not seat the candidate master.
+- The adjusted template is still a proposal, not seated. Its C1-C4 shape is a recorded design decision (D130). That is not a seat of the template, and it does not rewrite R25, R24, N16 or N17.
 - It does not merge throwaway `space/` files onto `prima/build`.
 - It does not treat Claude's cold-start as a rules source.
