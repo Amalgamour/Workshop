@@ -2761,12 +2761,17 @@ test("poses, spirit, and cues follow the match", () => {
   assert.equal(game.state.ringRedPose, "jab", "the first miss is a jab");
   assert.equal(game.state.ringRedFrame, "jab-mid", "the jab starts on the moving glove");
   assert.equal(game.state.ringBluePose, "grimace", "the defender grimaces");
-  assert.equal(game.state.ringBlueFrame, "hit", "the grimace uses the hit frame");
+  assert.equal(game.state.ringBlueFrame, "hit-light", "the grimace starts on the light recoil");
   assert.equal(game.state.ringRedFeet, 863, "the jab keeps the feet planted");
   assert.equal(game.state.lastSound, "punch-landed", "the scoring wall plays the punch cue");
   game.tick(140);
+  assert.equal(game.state.ringRedFrame, "jab-mid", "140 ms is still the jab preparation");
+  assert.equal(game.state.ringBlueFrame, "hit-light", "140 ms is still the light recoil");
+  game.tick(140);
   assert.equal(game.state.ringRedFrame, "jab-hit", "the jab reaches the checked contact");
-  assert.equal(game.state.ringRedAnchorX, 720, "the jab contact is the checked glove point");
+  assert.equal(game.state.ringRedAnchorX, 596, "the jab contact is the checked glove point");
+  assert.equal(game.state.ringRedAnchorY, 429, "the jab contact height is the checked point");
+  assert.equal(game.state.ringBlueFrame, "hit", "the strong recoil lands on the jab contact");
   assert.equal(game.state.soundStarts, 3, "the contact frame does not add a cue");
   const quiet = game.state.soundStarts;
   game.state.ball.x = game.state.court.w / 2;
@@ -2785,9 +2790,13 @@ test("poses, spirit, and cues follow the match", () => {
   assert.equal(game.state.ringRedFrame, "upper-dip", "the uppercut starts at the dip");
   assert.equal(game.state.left.punches, 4, "the poses do not add punches");
   game.tick(200);
+  assert.equal(game.state.ringRedFrame, "upper-dip", "200 ms is still the uppercut dip");
+  assert.equal(game.state.ringBlueFrame, "hit-light", "200 ms is still the light uppercut recoil");
+  game.tick(200);
   assert.equal(game.state.ringRedFrame, "upper-hit", "the uppercut reaches the checked contact");
-  assert.equal(game.state.ringRedAnchorX, 564, "the uppercut contact is the checked glove point");
-  assert.equal(game.state.ringRedAnchorY, 365, "the uppercut contact height is the checked point");
+  assert.equal(game.state.ringRedAnchorX, 486, "the uppercut contact is the checked glove point");
+  assert.equal(game.state.ringRedAnchorY, 222, "the uppercut contact height is the checked point");
+  assert.equal(game.state.ringBlueFrame, "hit", "the strong recoil lands on the uppercut contact");
 
   game.state.ball.vx = 0;
   game.state.ball.vy = 0;
@@ -2811,6 +2820,10 @@ test("poses, spirit, and cues follow the match", () => {
   assert.equal(reachLift(game), true, "the spirit lift starts before the winner words");
   assert.equal(game.state.ringWinner, "", "the winner words wait during the lift");
   assert.equal(game.state.spiritPose, "reach", "the spirit reaches before the raise");
+  assert.equal(game.state.ringRedFrame, "victory-prep", "the lift starts in the victory preparation");
+  game.tick(200);
+  assert.equal(game.state.ringLift, "contact", "200 ms is still the reach");
+  assert.equal(game.state.ringWinner, "", "the winner words still wait at 200 ms");
   assert.equal(game.state.winnerParts, 0, "the winner cue waits for the lift picture");
   game.setMuted(true);
   game.setMuted(false);
@@ -2820,8 +2833,9 @@ test("poses, spirit, and cues follow the match", () => {
   assert.equal(game.state.ringReferee, "lift-red", "red still gets the lift");
   assert.equal(game.state.ringLift, "raised", "the winning glove is up");
   assert.equal(game.state.ringRedFeet, 863, "the victory keeps the feet planted");
-  assert.equal(game.state.ringRedAnchorX, 584, "the raised glove uses the checked anchor");
-  assert.equal(game.state.ringRedAnchorY, -66, "the raised glove sits above the head");
+  assert.equal(game.state.ringRedAnchorX, 486, "the raised glove uses the checked anchor");
+  assert.equal(game.state.ringRedAnchorY, 169, "the raised glove sits on the painted hand");
+  assert.equal(game.state.ringRedFrame, "victory", "the winner holds the victory pose");
   assert.equal(game.state.ringRedPose, "victory", "the winner holds the victory pose");
 
   const again = loadGame(undefined, "raw").game;
@@ -2838,7 +2852,9 @@ test("poses, spirit, and cues follow the match", () => {
   assert.equal(again.state.winnerParts, 5, "one blue lift plays the five winner parts");
   assert.equal(again.state.ringReferee, "lift-blue", "the spirit lifts blue");
   assert.equal(again.state.ringBlueFeet, 863, "blue's feet stay planted");
-  assert.equal(again.state.ringBlueAnchorX, 584, "blue uses the same inside-glove anchor");
+  assert.equal(again.state.ringBlueAnchorX, 164, "blue uses its own inside-glove anchor");
+  assert.equal(again.state.ringBlueAnchorY, 181, "blue's raised glove is the painted hand");
+  assert.equal(again.state.ringBlueFrame, "victory", "blue holds the victory pose");
   const parts = again.state.winnerParts;
   again.tick(400);
   assert.equal(again.state.winnerParts, parts, "the held result does not replay the winner");
@@ -3016,26 +3032,17 @@ function victoryImage(html) {
   return decodePng(Buffer.from(html.slice(b64start, b64end), "base64"));
 }
 
-test("the victory pose drops the detached fragments", () => {
+test("the victory pose keeps a clear surround and a connected arm", () => {
   const html = loadGame().html;
   const img = victoryImage(html);
-  assert.equal(img.width, 820, "the victory frame keeps its width");
+  assert.equal(img.width, 960, "the victory frame keeps its width");
   assert.equal(img.height, 1047, "the victory frame keeps its height");
-  const forearm = img.data[(657 * img.width + 567) * 4 + 3];
-  assert.equal(forearm, 0, "the fragment beside the forearm is gone");
-  const spur = img.data[(4 * img.width + 536) * 4 + 3];
-  assert.equal(spur, 0, "the spur above the glove is gone");
-  let vacated = 0;
-  for (let y = 657; y <= 727; y += 1) {
-    for (let x = 534; x <= 604; x += 1) {
-      if (img.data[(y * img.width + x) * 4 + 3] >= 40) vacated += 1;
-    }
-  }
-  assert.equal(vacated, 0, "the vacated guard-glove area is clear");
-  const glove = (94 * img.width + 584) * 4;
-  assert.ok(img.data[glove + 3] >= 200 && img.data[glove] > 200 && img.data[glove + 1] < 40, "the raised glove stays painted");
+  assert.equal(img.data[3], 0, "the victory corner stays clear");
+  assert.equal(img.data[(400 * img.width + 20) * 4 + 3], 0, "the court can show through the side margin");
+  const glove = (329 * img.width + 626) * 4;
+  assert.ok(img.data[glove + 3] >= 200 && img.data[glove] > 160 && img.data[glove + 2] < 80, "the raised glove stays painted");
   const seen = new Uint8Array(img.width * img.height);
-  const stack = [94 * img.width + 584];
+  const stack = [329 * img.width + 626];
   seen[stack[0]] = 1;
   let feet = false;
   while (stack.length) {
@@ -3060,4 +3067,108 @@ test("the victory pose drops the detached fragments", () => {
   assert.equal(html.includes("var DEV_BUILD = false;"), true, "the release build stays off");
   assert.equal(html.includes("data-guard-feet=\"863\""), true, "the planted feet row stays recorded");
   assert.equal(html.includes("data-sound-pin=\"120dd54e5dd41aac8ac677aded4130e0bfaf421b\""), true, "the sound pin stays");
+});
+
+function frameImage(html, variable, name) {
+  const at = html.indexOf("var " + variable + " = ");
+  assert.ok(at >= 0, variable + " is in the page");
+  const mark = '"' + name + '":"data:image/png;base64,';
+  const start = html.indexOf(mark, at);
+  assert.ok(start >= 0, name + " is in " + variable);
+  const b64start = start + mark.length;
+  const b64end = html.indexOf('"', b64start);
+  return decodePng(Buffer.from(html.slice(b64start, b64end), "base64"));
+}
+
+test("the jab contact waits until the longer beat", () => {
+  const game = loadGame(undefined, "raw").game;
+  game.requestServe();
+  game.tick(3000);
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.ringRedFrame, "jab-mid", "the jab starts in preparation");
+  game.tick(140);
+  assert.equal(game.state.ringRedFrame, "jab-mid", "140 ms is still the jab preparation");
+  game.tick(140);
+  assert.equal(game.state.ringRedFrame, "jab-hit", "the jab contact lands at 280 ms");
+  assert.equal(game.state.ringBlueFrame, "hit", "the strong recoil lands on the jab contact");
+  game.tick(280);
+  assert.equal(game.state.ringRedFrame, "guard", "the jab recovers at 560 ms");
+  assert.equal(game.state.ringBlueFrame, "guard", "the recoil recovers with the jab");
+  assert.equal(game.state.ringRedFeet, 863, "recovery keeps the feet planted");
+  placeMiss(game);
+  game.tick(16);
+  assert.equal(game.state.ringRedFrame, "jab-mid", "a new jab replaces the previous motion");
+  assert.equal(game.state.ringPhase, "punch", "the replacement is a live punch");
+});
+
+test("the uppercut contact waits until the longer beat", () => {
+  const game = loadGame(undefined, "raw").game;
+  game.requestServe();
+  game.tick(3000);
+  for (let n = 0; n < 4; n += 1) {
+    placeMiss(game);
+    game.tick(16);
+  }
+  assert.equal(game.state.lastPunch.attack, "uppercut", "the fourth miss is an uppercut");
+  assert.equal(game.state.ringRedFrame, "upper-dip", "the uppercut starts at the dip");
+  game.tick(200);
+  assert.equal(game.state.ringRedFrame, "upper-dip", "200 ms is still the uppercut dip");
+  game.tick(200);
+  assert.equal(game.state.ringRedFrame, "upper-hit", "the uppercut contact lands at 400 ms");
+  assert.equal(game.state.ringBlueFrame, "hit", "the strong recoil lands on the uppercut contact");
+  game.tick(440);
+  assert.equal(game.state.ringRedFrame, "guard", "the uppercut recovers at 840 ms");
+  assert.equal(game.state.ringBlueFrame, "guard", "the recoil recovers with the uppercut");
+});
+
+test("the referee result waits through the longer lift", () => {
+  const game = loadGame(undefined, "raw").game;
+  game.requestServe();
+  game.tick(3000);
+  placeMiss(game);
+  game.tick(16);
+  game.state.ball.vx = 0;
+  game.state.ball.vy = 0;
+  runOut(game);
+  assert.equal(reachLift(game), true, "the lift starts before the words");
+  assert.equal(game.state.ringWinner, "", "the words wait at the start of the lift");
+  game.tick(200);
+  assert.equal(game.state.ringLift, "contact", "200 ms is still the reach");
+  game.tick(200);
+  assert.equal(game.state.ringLift, "raised", "the glove is up at about 400 ms");
+  assert.equal(game.state.ringWinner, "", "the result still waits at 400 ms");
+  assert.equal(game.state.ringRedFrame, "victory", "the held victory pose is up");
+  game.tick(440);
+  assert.equal(game.state.ringWinner, "Red wins", "the result lands at 840 ms");
+  assert.equal(game.state.winnerParts, 1, "the winner cue starts when the lift picture finishes");
+  game.tick(400);
+  assert.equal(game.state.winnerParts, 5, "the winner cue still plays its five parts");
+});
+
+test("the hit reaction is drawn recoil with a clear surround", () => {
+  const html = loadGame().html;
+  assert.equal(html.includes("translateX(-14px)"), false, "recoil is drawn instead of a slide block");
+  const img = frameImage(html, "POSE_FRAMES", "hit");
+  assert.equal(img.width, 960, "the recoil frame is the supplied cell");
+  assert.equal(img.height, 1047, "the recoil frame keeps the stage height");
+  assert.equal(img.data[3], 0, "the recoil corner is transparent");
+  assert.equal(img.data[(200 * img.width + 30) * 4 + 3], 0, "the court shows through the recoil margin");
+  let painted = 0;
+  for (let i = 3; i < img.data.length; i += 4) if (img.data[i] > 200) painted += 1;
+  assert.ok(painted > 10000, "the recoil body is painted, actual " + painted);
+});
+
+test("blue's open mouth keeps a pink tongue", () => {
+  const html = loadGame().html;
+  assert.equal(html.includes("return [6, 85, 232, a]"), false, "the color swap that can turn the tongue blue is gone");
+  const img = frameImage(html, "POSE_BLUE", "jab-hit");
+  const o = (564 * img.width + 464) * 4;
+  const r = img.data[o];
+  const g = img.data[o + 1];
+  const b = img.data[o + 2];
+  assert.ok(
+    img.data[o + 3] > 180 && r > 180 && g < 100 && b < 110 && r > b + 80,
+    "blue's open mouth keeps a pink tongue, actual " + [r, g, b].join(",")
+  );
 });
