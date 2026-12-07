@@ -1,10 +1,22 @@
 # Stage 1 goals and assessment (Dec 7, 2026)
 
-**PROPOSAL. Not seated.** Written by Prima (chief engineer, Prime) for Matthew, Mon Dec 7, 2026, CST (asked in t776u).
+**PROPOSAL. Not seated.** **Goals list G1-G7 ADOPTED by Matthew, Dec 7, 2026, about 1:50 PM CST (2:50 PM EST), card t776s3502 (D131).** The adopted list is still not seated. The assessment text is Prima's view. Written by Prima (chief engineer, Prime) for Matthew, Mon Dec 7, 2026, CST (asked in t776u).
 Matthew's recorded rulings win over this file, over v17 wording, and over Gemini. Where they clash, this file flags it. It does not choose.
 
 Sources checked today (Dec 7, about 9:30 AM CST): v17 design (`docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md` and `.html`), `intro/` pack (commit `de282ac5`), Codex-2's report (branch `codex-2/intro-01`, commit `94c31881`), Hemi Wars findings, `MVP-GOAL-PROPOSAL.md`, `STAGE1-STATUS-AND-SUBLEAD-2026-11-28.md`, page logs on the `returns` branch, and the `workflow` branch.
 Not checked: wf was not re-run. Gemini's review file was not found on the box today, so Gemini points come from my Dec 3 notes.
+
+## Matthew's answers (Dec 7, 2026, about 1:50 PM CST, card t776s3502)
+
+1. Stage 1 = the 7 goals. **Adopted** (D131).
+2. Fast-forward `workflow` to `3a88c649`. **Granted and done** (D132). `workflow` was `a00bc535`, now `3a88c649`. Clean fast-forward, 231 commits, no force.
+3. The 40 unsourced v17 rulings: confirm them all now (D133). List: `docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md`.
+4. Codex-2's first track is 0424, the book board (D134). Prompt: `docs/plan/CODEX-2-0424-PROMPT-2026-12-07.md`.
+5. Tiered ceremony **adopted** as a direction (D135). Draft: `docs/design/TIERED-CEREMONY-DRAFT-2026-12-07.md`.
+6. Speed goal recorded as a later-stage target, functional first (D136): `docs/plan/SPEED-GOAL-LATER-STAGE-2026-12-07.md`.
+7. Intro pack fixed on `intro` (D137), commit `812b2478`.
+
+**Correction to G3 (found Dec 7 after the above):** Grok-5 did return 0424.05.02. The return is filed on its own branch (`bc8308b8`, Nov 30, 2:46 PM CST), but not taken in on `returns`. Its Linux job (w09) is `need`. So G3 is "partly: return waiting for intake and a Linux check", not "no return".
 
 ## Bottom line
 

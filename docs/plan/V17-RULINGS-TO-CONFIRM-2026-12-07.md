@@ -1,0 +1,107 @@
+# v17 rulings to confirm (CD-D11 to CD-D50)
+
+**PROPOSAL / worksheet. Not seated.** Prima, Mon Dec 7, 2026, CST. Matthew said "Let's confirm them all now" (card t776s3502, about 1:50 PM CST, 2:50 PM EST).
+
+## What this is
+
+Forty rows in v17 (`docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`) carry the note "source: unconfirmed (Matthew in chat with Claude, Nov 30-Dec 1; no message id or EST time recorded)". This list groups them in 7 themes so Matthew can answer one theme at a time.
+
+**How to answer a theme:** "yes" (confirm all in it), or name the ids to change. A "yes" is recorded with the clock time and card id. Nothing is marked confirmed until he says so (rule from the v17 review, section 4).
+
+**Likely source** means: where I could find any trace. The chat with Claude is not in the repo, and my transcript search found nothing, so for most rows the only trace is the short quote carried in v17's own row. No message id exists for any of them. All "likely source" cells below are v17's own quote or "none found". I did not invent any.
+
+**Flags:** CONFLICT = clashes with a recorded ruling. NARROWED / OVERRULED = a later recorded ruling already changed it (v17 says so in its own row). WORDING = leftover wording noted in v17 (items 1-9).
+
+## Theme 1. Where it runs and who can reach it (5)
+
+| Id | Plain words | Likely source | Flag |
+|---|---|---|---|
+| CD-D11 | The clerk runs first on Matthew's PC. A VPS comes later, once the clerk is proven. Pay for nothing until then. | Matthew, "batch 1". No quote in v17. | Consistent with CD-D58. |
+| CD-D16 | Only builders on Matthew's PC can reach the clerk. Cloud builders keep using wf on GitHub. | Quote starts "yes local only for now. We'll wait on ..." | NARROWED by CD-D58 (cloud must be able to sign in; test host stays his PC). Cloud sign-in is off until the thin key exists (t766s3450). |
+| CD-D29 | Today's wf auto-release change is Prima's job to bring to Matthew. | None found. | Check against CD-D39 (the clerk drops the claim on return). Not a conflict while wf is the authority. |
+| CD-D47 | No GitHub mirror. Sign-in is not hosted on GitHub. | None found. | OVERRULED by CD-D56 (mirror kept; a lead pulls a redacted export). Mark as dead. |
+| CD-D48 | Later wf changes are not Claude's concern. They are Prima's lane. | None found. | None. Matches "Claude never writes Workshop code" (t724u). |
+
+## Theme 2. People, names, authority, budgets (8)
+
+| Id | Plain words | Likely source | Flag |
+|---|---|---|---|
+| CD-D14 | A builder's slot name is its wf name. One name, case ignored. | Quote: "Yes I agree" | None. |
+| CD-D15 | Matthew registers. Matthew or Prima (as proxy) revokes. A proxy grant is in force right away, shown "not yet confirmed". | Quote: "Yes" | **CONFLICT** with CD-D52 (during construction Prima may register). The "waits for Matthew's yes" clause is dead for construction. Ruling CD-D52 wins. |
+| CD-D31 | Revoking a desk blocks the books and shelves under it. | None found. | None. |
+| CD-D44 | Every workshop employee has an access level, set at sign-in. Honor system for now. Security later. | None found. | **CONFLICT in part** with the thin-key ruling (t766s3450): cloud sign-in stays off until a thin per-builder key exists. Honor system is fine for local only. |
+| CD-D46 | People levels: user, power user, lead, director. Models need levels too. | Quote: "for humans that is good, we need it for models as well" | None. |
+| CD-D50 | Model levels: worker, checker, sub-lead, lead. Each model gets one level. | Quote: "Yes, those four" | WORDING: v17 still says "Lead ... closes". Ruling: Prime closes; a sub-lead never closes. |
+| CD-D20 | A budget is granted per band on its NN01 page. A request over budget goes to Matthew's grant queue. | Quote: "Yes that is fine" | None. Switched on later (CD-D23). |
+| CD-D23 | Budgets are planned, not built, until the critical path works. | None found. | None. |
+
+## Theme 3. Registries (5)
+
+| Id | Plain words | Likely source | Flag |
+|---|---|---|---|
+| CD-D13 | A book's users are listed on page 0010. | None found. | **OVERRULED** by CD-D53 (no page 0010 registry; face 00 is the registry). |
+| CD-D17 | A builder is registered in the band (NN00) and the book (0010). | None found. | HALF OVERRULED by CD-D53. The band half (NN00) stands. |
+| CD-D19 | A revoke does not run on the kernel desk. The registry it goes through is on the local desk. | None found. | Kept as a placement rule. Re-read after CD-D53. |
+| CD-D22 | Every book, shelf and desk has a registry on page 0010. | None found. | **OVERRULED** by CD-D53. |
+| CD-D27 | A builder must be registered (book and band) and have a page with a 05.NN counter. | None found. | HALF OVERRULED: "book registration" now means face 00. |
+
+## Theme 4. Band layout and addresses (5)
+
+| Id | Plain words | Likely source | Flag |
+|---|---|---|---|
+| CD-D12 | Band layout: NN00 sentinel, NN01 stage/goals/MVP/spec, NN02-NN97 slots. | None found. | WORDING: examples say 12NN; the table uses the dev band 14NN. New bands only; 0400 is not retrofitted. |
+| CD-D18 | NN99 is the end sentinel. It bridges to a continuation band. | None found. | Matches 05.99 and 99 limits elsewhere (R9). Check only. |
+| CD-D21 | A continuation goes to the next hundred band. NN99's map names it. | Quote: "the next hundred band is the next best place for a ..." | WORDING: "1299 bridges to 1300" example. Ruling: next free hundred of the same band type. |
+| CD-D25 | All of an address is lowercase. Titles may use capitals elsewhere. | None found. | Consistent with DECISIONS-INDEX D19. |
+| CD-D26 | If the next hundred band is taken, use the next ideal open one. | None found. | Means next free hundred of the same band type (v17 note). |
+
+## Theme 5. What models see (3)
+
+| Id | Plain words | Likely source | Flag |
+|---|---|---|---|
+| CD-D40 | A model gets only the content. Addresses are hidden from it. | None found. | NARROWED by CD-D51 (a worker sees only its assigned book). WORDING: v17 N-5, content arrives inside the form, pinned to an exact entry. |
+| CD-D42 | A model cites a page by page number and title. | None found. | None. |
+| CD-D43 | Who may see addresses depends on authority. Most never do. | None found. | NARROWED by CD-D51. |
+
+## Theme 6. The template book (7)
+
+| Id | Plain words | Likely source | Flag |
+|---|---|---|---|
+| CD-D24 | The template book will be seated at 00.00.02. For now we just need one. | None found. | None. |
+| CD-D34 | A pack is checked against the template version it was made with. | None found. | None. |
+| CD-D35 | The work book is a book in the library. Same writer, same chain. | Quote: "Yes it is." | None. |
+| CD-D37 | The template book never finishes. It keeps improving. | None found. | Refines CD-D6 ("seated once finished") and the N9 first-seat test. Needs Matthew to say the first seat still waits for N9. |
+| CD-D38 | A template holds: how to do the work, what to fill, what may be edited, and where to find kernel references. Instructions, not screens. | None found. | None. |
+| CD-D41 | When the template book is first seated is not a concern now. Build first. | None found. | None. |
+| CD-D45 | "templates" in address or title is already solved. | None found. | None. |
+
+## Theme 7. How work moves, failure, and the guardian (7)
+
+| Id | Plain words | Likely source | Flag |
+|---|---|---|---|
+| CD-D28 | On a failure, switch to hand-written work or report. A return is always required. A failure is information. | None found. | WORDING (item 6): when a check fails the writer re-opens the claim for the same worker unless Prime reassigns. |
+| CD-D30 | The guardian is a concept for now. It is why every face, pack and return gets a template. | None found. | None. |
+| CD-D32 | A failed return needs no new fields. It is the same open to return tail. | Quote: "Returns have tails that is already settled." | None. Matches seqAddr.md:128. |
+| CD-D33 | Until the guardian exists, today's basic checker runs the checks. | None found. | None. |
+| CD-D36 | Pack states map to tails: draft, pack, open, return, review, bare (closed). | Quote: "Yes I agree write it up" | None. Matches wf order. |
+| CD-D39 | Face 01 holds goals and MVP, 04 the why, 05 the passes. Prime marks 01 complete when the MVP is met. | None found. | Includes the seated-05 climb (R22-R24). Check against D130. |
+| CD-D49 | The full secret scan is the guardian's job, later. | None found. | REFINED by CD-D54: one read-only secret check before the clerk's first write. |
+
+## Count check
+
+5 + 8 + 5 + 5 + 3 + 7 + 7 = 40.
+
+## Conflicts that need Matthew's eye first
+
+1. CD-D15 vs CD-D52 (registration). Proposed: CD-D52 wins during construction.
+2. CD-D44 honor system vs the thin-key ruling for cloud sign-in. Proposed: honor system for local only.
+3. CD-D37 never finishes vs CD-D6 and N9 first-seat test. Proposed: first seat still waits for N9; improvement continues after.
+4. CD-D50 "Lead closes" wording. Proposed: Prime closes.
+5. The "keys" wording in the drawing. Ruling: thin per-builder key first; full key store later (t766s3450).
+
+## Not verified
+
+- No source with a message id exists for any of the 40. Transcript search of this bot found nothing for them.
+- I read rows from the v17 HTML text (the .md carries only the leftover-wording list). Long rows were cut in my read; plain-words lines are my summary.
+
+Model: Grok Bot (Prima)

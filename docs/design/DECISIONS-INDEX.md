@@ -186,6 +186,13 @@ why: each decision appears here once, with every place it is written, so repeats
 | D115 | A return lives on its counter. | decisions.md:612, workflow-loop.003.md:181 | open (O26) |
 | D116 | What written permission is. | decisions.md:594 | open (O25) |
 | D130 | Seated-05 template shape (Hemi Wars trial): the seat and fingerprint list lives on face 00 and `00.counter` (R25); the face 05 header is a derived, printed pointer only, printed from the log, with no in-place edit of a seated pack; climb `05.CC` (R24, axiom 6). Commission, receive, and seat are entries on the 05 line, not a new counter type (N17). Cards stay on 05; build-time and fidelity notes are `06.NN` (N16). The template itself remains a proposal, not seated. | Matthew, Dec 3 2026, 10:39 AM CST (11:39 AM EST), widget t770s3475, answering t770u; `docs/plan/HEMI-WARS-TRIAL-FINDINGS-2026-12-03.md` (C1-C4) | ruling (template still a proposal, not seated) |
+| D131 | Stage 1 is the seven goals G1-G7 in `docs/plan/STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md`; everything else is later. Matthew, Dec 7 2026, about 1:50 PM CST (2:50 PM EST), card t776s3502. The goals list is adopted. It is not seated. | STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md | ruling |
+| D132 | One fast-forward push of `workflow` to the live pin `3a88c649` is granted for that push only. Matthew, same card and time. Done: `workflow` moved from `a00bc535` to `3a88c649`, fast-forward, no force. | STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md | ruling |
+| D133 | Confirm all 40 unsourced v17 rulings (CD-D11 to CD-D50) now, theme by theme. Matthew, same card and time ("Let's confirm them all now"). Nothing is marked confirmed until he answers each theme. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
+| D134 | Codex-2's first track is page 0424, the book board. Codex-2 may draft its own 0424 pack, but hands the draft to Prima before building. No seat, close or publish. Matthew, same card and time. | CODEX-2-0424-PROMPT-2026-12-07.md | ruling |
+| D135 | Gemini's tiered ceremony (ceremony scaled to blast radius) is adopted as a direction, even after Prima flagged tension with axiom 9. It is not a rule you can use until the draft is trialled and seated. Never zero check. Matthew, same card and time. | TIERED-CEREMONY-DRAFT-2026-12-07.md | ruling |
+| D136 | Speed goal (under 10 ms per retrieval, dozens per second) is written in as a later-stage target. Functional first, speed second. Matthew, same card and time. | SPEED-GOAL-LATER-STAGE-2026-12-07.md | ruling |
+| D137 | Push to the `intro` branch is granted to fix the intro pack (workflow pin note, face-freeze wording R32/R34, tiered-ceremony note). Matthew, same card and time. Done in `812b2478`. | intro/02, 03, 04 on branch intro | ruling |
 
 ## Axioms
 
@@ -218,13 +225,15 @@ why: each decision appears here once, with every place it is written, so repeats
 >
 > **Dec 3 2026, 10:39 AM CST (11:39 AM EST), widget t770s3475 (Prima):** Matthew approved the four C1-C4 changes to the seated-05 template from the Hemi Wars trial record. That shape is **D130**, in the Workflow loop table. The template itself remains a proposal, not seated. The candidate master is not seated.
 
+> **Dec 7 2026, about 1:50 PM CST (2:50 PM EST), card t776s3502 (Prima):** Matthew answered seven decisions from `STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md`. They are D131-D137 in the Workflow loop table. None of them seats anything.
+
 ## Totals
 
 Counted from the tables above. "spec + ruling" (D48) counts as spec.
 
 - **spec:** 88
-- **ruling:** 5
+- **ruling:** 12
 - **open:** 37
-- **all:** 130
+- **all:** 137
 
 A spec row with an open part in brackets counts as spec. That part is asked in OPEN.md.
