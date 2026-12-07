@@ -4,7 +4,7 @@ Source: `docs/review/gemini-pack-2026-12-01/04-HOW-WORKFLOW-ACTUALLY-WORKS.md` Â
 
 ## Two systems, not joined yet
 
-1. **wf** runs today. It is a small Rust tool. Its source is on the **`workflow`** branch (pin `3a88c649`). Everyone runs a *copy* built from that one commit, so builders cannot change the tool that judges them. Use your own `CARGO_TARGET_DIR` when you build or test.
+1. **wf** runs today. It is a small Rust tool. Its source is on the **`workflow`** branch, whose tip is the pin `3a88c649`. (Fixed Dec 7, 2026: until then `workflow` stopped at an older Nov 18 commit and the pin was only on builder branches. Matthew granted one fast-forward push. If you see an older tip, tell Prima.) Everyone runs a *copy* built from that one commit, so builders cannot change the tool that judges them. Use your own `CARGO_TARGET_DIR` when you build or test.
 2. **The Workshop stack** on `prima/build` (Rust core, compute, page reader, kernel books, Next.js reader). The v17 plan to join them is **not built**. Until then, wf is the authority for claim and return.
 
 ## One pass, in order

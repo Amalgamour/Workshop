@@ -56,3 +56,7 @@ More:
 ## Keep the work lean
 
 Usage is limited this week. Do the smallest job that meets the frame. Read the files you need, not all of them. Prefer a short report to a long one.
+
+## Tiered ceremony (adopted as a direction, not yet a rule you can use)
+
+Matthew adopted Gemini's "tiered ceremony" idea on Dec 7, 2026 (card t776s3502). The draft is `docs/design/TIERED-CEREMONY-DRAFT-2026-12-07.md` on `prima/build`. It is **not seated**. Until it is seated, change nothing about how you work: every pass still gets a check by a different view (axiom 9), and you never lighten a step yourself. Never zero check.

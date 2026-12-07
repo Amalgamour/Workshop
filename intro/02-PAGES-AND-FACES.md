@@ -55,4 +55,10 @@ Some faces count. `05.NN` is the NNth pass of work (`05.01` to `05.98`; `05.99` 
 ## Other rules to know
 
 - Faces do not have sentinels. Only pages, books, shelves and desks do (R9). Counted faces run `01-98`.
-- Once a page is registered, faces 00-04 freeze. Additions written by the compute (05, 06, 08, 09) may continue (R30, R32, R34). **wf does not enforce these.** They are design.
+- **Freeze rules depend on the page type on face 00** (fixed Dec 7, 2026 after Codex-2's report 94c31881):
+  - Once face 00 is done, face 00 is locked (R32). The page can later only be retired, never deleted.
+  - A **system page** (a linked back-end page) freezes faces 00-04 once linked (R34).
+  - A **general page** is different. Its other faces may still change after face 00 locks. Old versions stay in the log (R29, R32). R30's "registered pages lock" is narrowed by R32.
+  - Additions written by the compute (05, 06, 08, 09) may continue on any page.
+  - If face 00 does not say the page type, you do not know which rule applies. Hold the edit and ask Prima (axiom 7).
+  - **wf does not enforce any of these.** They are design.
