@@ -56,7 +56,19 @@ Still open: paper replays; goals checklists; decisions matrix.
 Still open: decisions matrix (loop 4); goals ticks; cross-check.
 
 ### Loop 4 — decisions
-(not started)
+- Start (CST): 2026-12-08 13:06:37 CST
+- End (CST): 2026-12-08 13:07:25 CST
+- Files opened: docs/design/DECISIONS-INDEX.md (full; Workflow loop D98–D116, D130–D155, Axioms D117–D125, waiting notes); docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md (leftover wording 1–9, N3, CD-D4 authority); docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md (CD-D28 reopen drop; CD-D50/D141; themes); docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md (CD-D55 close/publish Prime); docs/design/TIERED-CEREMONY-DRAFT-2026-12-07.md (never zero check); docs/design/WF-SUBLEAD-GRANT-01-2026-12-08.md (§3.3 table, §3.5 issue+publish, §3.8 board); docs/spec/WF-SUBLEAD-PYRAMID.md (Q4 close children); docs/plan/SUB-LEADS.md (close/publish forbidden); git show 1034432b src/page.rs kinds/tails; src/status.rs; PAGE-0445..0449; WO §5 loop 4 rule.
+
+| Page | Checked against | What changed | Why |
+|---|---|---|---|
+| 0445 | D98–D116; D130–D155; D117–D125; CD-D4/7/28/33/34/36/50/55; v17 N3 | Added §G full decisions matrix (follows/flag/silent) | Loop 4 required matrix |
+| 0446 | D141 D151 D152 D153 CD-D36 CD-D4 D144 | Added "Decisions that describe today" | Prove today vs rulings without redesign |
+| 0447 | D144 vs N3; D112 vs D141; D101 | §States FC10 cite; §Close FC11 + D101 | Ruling wins over leftover/open rows |
+| 0448 | D105 D123 D141 D151 D153 CD-D34 | Field why-column cites decisions | Every template field tied to decision/lesson |
+| 0449 | GRANT §3.3 vs §3.5; v17 N3; D112 | FC8 refined; FC10; FC11; request FC1–11 | Flag not override |
+
+Still open: goals checklists unticked; loop 5 cross-check; REPORT sections 2–8 finalize.
 
 ### Loop 5 — cross-check
 (not started)
@@ -93,6 +105,10 @@ FC4 re-pack vs new-pass-only.
 FC5 lockout thrash vs session hold.
 FC6 D135 vs axiom 9 until seated.
 FC7 why-first default still ver 4; override-decline kind not seated.
+FC8 GRANT §3.5 issue runs publish while §3.3 and D153 keep publish Prime-only.
+FC9 status pack-next claims before issue.
+FC10 v17 leftover N3 reopen vs D144/CD-D28 (ruling wins; design follows D144).
+FC11 open D112 "compute closes" vs D141 (ruling wins).
 Detail: PAGE-0449.
 
 ## 5. Requests to Prime
