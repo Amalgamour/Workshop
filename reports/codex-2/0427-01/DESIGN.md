@@ -38,7 +38,7 @@ The clock runs locally on Matthew's PC. It listens on loopback. The service is s
 | 0427.05.02 / T1 | Grok-3 | Run one small authorized pack using the clock. File the return, check the release, and write the run guide from the evidence. |
 | 0427.05.03 / T2 | Grok-4 | Repeat from a fresh local session. Record what a second worker needed to learn or fix. |
 
-D149 sets the workers. I propose running T2 on the same PC in a separate session. This keeps the first trial about the handoff. M5 is still open. T1 and T2 use separate named branches and start only after their predecessor closes. Their hashes and start commits come from the issued packs. A fresh reader who took neither trial gets only the two sealed packs, returns, `wf` log, and redacted clock exports.
+D149 sets the workers. I propose running T2 on the same PC in a separate session. This keeps the first trial about the handoff. M5 is still open. T1 and T2 use separate named branches and start only after their predecessor closes. Their hashes and start commits come from the issued packs. A fresh reader who took neither trial gets only the two sealed packs, returns, `wf` log, and redacted clock exports. [Trial pack drafts](TRIAL-PACK-DRAFTS.md)
 
 ## Three failure drills
 
