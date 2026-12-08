@@ -105,7 +105,7 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 
 ### C09 — init-blank for reserved blanks
 - Need: **needed now**
-- From: `init-page` person only (`src/cmd.rs:190–200` area; grant design cites `:200`).
+- From: `init_page` person-gated (`src/cmd.rs:190`; GRANT cites `:200`).
 - To: PAGE-0447 §D153 — `init-blank` by set sub-lead or Prime; copies grant from set; page Prime stays Prima; `from_set` link.
 - Why: Pre-auth blanks must become pages without person init each time.
 - Fixes: D153; GRANT §3.2.
@@ -301,6 +301,24 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Risk: Low. Know: existing tests stay; pack checks name fail modes.
 - Passes: stated in every pack's checks; no exclusive code pass.
 
+### C31 — Log role `delegate` when set sub-lead / pack-delegate packs
+- Need: **needed now**
+- From: pack may log role `"prime"` for a delegate pack (`src/cmd.rs:465` area; GRANT-01 notes this). G-DELEGATE-ROLE on PAGE-0446.
+- To: PAGE-0447 §Roles / GRANT §3.4 — entries by set sub-lead use role `delegate`; actor stays real name.
+- Why: Honest who-acted (L-AUTH).
+- Fixes: G-DELEGATE-ROLE; L-AUTH; catch 11/63.
+- Risk: Low/Medium. Old status printers assume prime. Know: status prints actor; tests for role field.
+- Passes: `0447-05.05` (with page-set), also verify on pack-delegate path in same pass tests.
+
+### C32 — Lessons with no code change (process only)
+- Need: **needed now** (record; no pack)
+- From: L-CATCH (no word-cap / duplicate catch numbers); L-CITE (real cites) are process habits.
+- To: Pack overviews and this plan keep real cites; no wf feature.
+- Why: Ledger completeness.
+- Fixes: L-CATCH; L-CITE (answered: no tool change).
+- Risk: None.
+- Passes: none (explicit none).
+
 ---
 
 ## Design coverage (every § has a change or a reason)
@@ -318,7 +336,7 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 | §Checks | C11, C30 | |
 | §Close | C01 | |
 | §Board | C07, C20 (later/neighbour) | |
-| §D153 page-set | C08, C09, C10, C02(D156) | |
+| §D153 page-set | C08, C09, C10, C02(D156), C31 | |
 | §Why-first | C13, C14 | |
 | §Field templates | C23 later; C12 keeps friendly | |
 | §Seated-05 | C24 later | |
@@ -430,10 +448,11 @@ Changed from subprime plan: no clerk/guardian packs here. Punch clock stays Code
 ---
 
 ## Counts
-- Changes listed: **C01–C30** (30).
-- Needed now: C01–C18, C26–C30 (code + verify + docs).
+- Changes listed: **C01–C32** (32).
+- Needed now: C01–C18, C26–C32 (code + verify + docs + process).
 - Needed later: C20–C25.
 - Optional: C19.
 - Draft packs now: **11** (see `packs/`).
+- Loop 2 add: C31 (delegate role), C32 (process-only lessons).
 
 Model: Cursor (sub-prime)

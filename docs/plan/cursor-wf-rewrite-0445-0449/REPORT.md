@@ -177,7 +177,7 @@ Model: Cursor (sub-prime)
 ## Phase B — change plan
 
 Authority: D156 (work the set; hand up once for signoff).
-Start tip before Phase B: .
+Start tip before Phase B: `df4223a0`.
 
 ### Phase B loop log
 
@@ -196,6 +196,23 @@ Start tip before Phase B: .
 | REPORT.md | WO Phase B | This Phase B section started | Required |
 
 Still open: lesson row-check (loop 2); replays; pack template audit; cross-check.
+
+
+#### Loop 2 — lessons
+- Start (CST): 2026-12-08 13:24:16 CST
+- End (CST): 2026-12-08 13:24:35 CST
+- Files opened: CHANGE-PLAN.md (all C01–C30); PAGE-0445 ledger; PAGE-0446 frictions; PAGE-0447/0448/0449; packs/*; pin cmd.rs:190 init_page, :465 pack role; CATCH themes via ledger.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| CHANGE-PLAN.md | Every needed-now C vs lesson/decision; ledger gaps | Added C31 (delegate role), C32 (process-only); fixed init_page cite; counts→32 | G-DELEGATE-ROLE and L-CATCH/L-CITE had no change row |
+| packs/0447-05.05 | C31 | w05 role delegate + changes line | Lesson fix needs a pass |
+| PAGE-0445 | L-CATCH; G-DELEGATE-ROLE | Ledger rows; loop 2 done | Track |
+| PAGE-0449 | FC8 vs D156 | FC8 wording (issue≠publish; who-may = FC12) | Avoid contradicting D156 |
+| REPORT.md | tip line | Restored df4223a0 tip | Loop 1 bash ate backticks |
+
+What found: all design §§ mapped; G-DELEGATE-ROLE was missing; L-CATCH/L-CITE are process-only (C32). No lesson left without a change or explicit none.
+Still open: rollout replays (loop 3).
 
 ### Phase B summary (fills through loop 5)
 (partial after loop 1)
