@@ -480,3 +480,32 @@ Prime settle: sub-lead may NOT claim in its own page set (Matthew may override).
 | REPORT §2 / PAGE-0445 | T05 T06 | Publish D156; C01–C34 / 13 packs | Minors |
 | PAGE-0448 | T15 | Once-label already on pin | Minor |
 
+### Loop 2 — re-prove tester failing cases
+- Start (CST): 2026-12-08 13:56:32 CST
+- End (CST): 2026-12-08 13:57:02 CST
+- Pin worktree: `/tmp/wf-pin` @ `1034432b` (not pushed).
+- Cargo run: `may_touch_outside_grant_is_refused` ok; `builder_cannot_check_own_work` ok; `pack_templates_defaults_to_4…` ok. Logs under `/opt/cursor/artifacts/wf-d-pin-*.log`.
+- Pin reads: `status.rs:36` withdrawn next; `lib.rs:53` HELP end; `page.rs:546–554` return/check keep claim; no idle/expiry in cmd/page.
+
+| Finding | Re-proof (file:line) | Result |
+|---|---|---|
+| T16/T23/T07 | DESIGN.md:40; PAGE-0447.md:43; WALKTHROUGH.md:93; packs/0447-05.06:16; PAGE-0449.md:70 — identical Prime sentence; Walk B claims as LocalGrok (`WALKTHROUGH.md:96`) | fixed |
+| T04/T26 | DESIGN.md:294 one serial; CHANGE-PLAN “the only order”; every pack predecessor line 8 matches | fixed |
+| T21 | DESIGN.md:65 claim name remains; pack 0447-05.01:50 `failed_check_leaves_claim_name`; pin `page.rs:546–554` + cargo builder_cannot_check | fixed |
+| T27 | pack 0447-05.02:27/:44 listed-outside-grant; pin `cmd.rs:403–405` shows omit-case already green; cargo may_touch_outside_grant | fixed |
+| T18 | WALKTHROUGH.md:161–164 signoff failed → close (or withdraw) before draft | fixed |
+| T20 | DESIGN.md:271; CHANGE-PLAN.md:493 load limit + safe procedure | fixed |
+| T25 | all 13 `checks:` lines; zero multi bare-filter cargo commands | fixed |
+| T29 | 0445-05.01:45 smoke → ROLLOUT-CHECKLIST.md; file absent now so smoke fails until written | fixed |
+| T13 | DESIGN.md:201/:306; pin rg idle/expiry → none | fixed |
+| T10 | PAGE-0447.md:66/:138 `status.rs:36`; pin line 36 matches | fixed |
+| T11 | DESIGN.md:319 `lib.rs:22–53`; pin HELP ends 53 | fixed |
+| T08 | PAGE-0447.md after roles: review ≠ wf check | fixed |
+| T12 | DESIGN.md:65 + PAGE-0447 failed-check paragraph | fixed |
+| T05/T06/T09/T14/T15 | REPORT §2; PAGE-0445 artifacts; TRACE catch 8/20/34; DESIGN intake; PAGE-0448 once-label | fixed |
+| T17 | DESIGN.md check row `--raise-full` | fixed |
+| T19 | PAGE-0449 flagged; DESIGN §9 item 6; no unclaim invented | fixed (flag) |
+| T22 | Q6 flag kept unsettled | fixed (flag) |
+| T24 | 0447-05.03 empty done-when refused | fixed |
+| T28 | 0447-05.04 owns board.rs:27 after D152 | fixed |
+
