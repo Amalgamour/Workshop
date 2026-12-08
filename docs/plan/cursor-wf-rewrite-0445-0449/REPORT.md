@@ -25,7 +25,20 @@ Prompt vs WO §12: match.
 Still open after loop 1: goals unticked; ledger Loop column mostly "1"; no row-by-row lesson fix pass yet; no paper replays.
 
 ### Loop 2 — lessons
-(not started)
+- Start (CST): 2026-12-08 13:05:15 CST
+- End (CST): 2026-12-08 13:05:49 CST
+- Files opened: docs/quality/CATCH-LOG.md (all 70 rows re-counted; deep read rows 38,39,43,55,64,69,70); docs/checks/0424.05.03-ISSUE-FRICTION.md (full re-read §1–6); git show 1034432b src/cmd.rs pack_templates / why_first / override_decline / return exempt ~742; PAGE-0445..0449.
+
+| Page | Checked against | What changed | Why |
+|---|---|---|---|
+| 0445 | Every ledger row vs design | Loop column → 2; sharpened answers for 38/39/43/55/64/P-WHY | Row-by-row lesson check |
+| 0446 | cmd.rs:371–384, 686–707, 1160–1174, 742 | Corrected: default pack ver **4**; ver 5 opt-in; override-decline not seated; F1 cite 742 | Loop 1 overstated why-first as live default |
+| 0447 | Catch 39,43,55,64; P-WHY | Pack rules + lockout note order + why-first seating | Gaps found in ledger walk |
+| 0448 | Catch 38,39,43,55; F1 | Once-label done-when; branch real; no Prime recipe; templates field 26 | Template must carry lesson rules |
+| 0449 | pin why-first gap | Added FC7 | Flag default-ver mismatch |
+
+What found on re-read: friction F1–F6 unchanged; catch 38/39/43 were under-answered; why-first is code-present but not default (templates default "4").
+Still open: paper replays; goals checklists; decisions matrix.
 
 ### Loop 3 — replay
 (not started)
@@ -67,6 +80,7 @@ FC3 D141 vs publish-pack code.
 FC4 re-pack vs new-pass-only.
 FC5 lockout thrash vs session hold.
 FC6 D135 vs axiom 9 until seated.
+FC7 why-first default still ver 4; override-decline kind not seated.
 Detail: PAGE-0449.
 
 ## 5. Requests to Prime
