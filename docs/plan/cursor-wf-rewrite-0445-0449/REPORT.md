@@ -411,3 +411,46 @@ May-touch verification: every concrete path exists at pin 1034432b or on disk (d
 | REPORT.md | Loop 4 | This section | Required |
 
 Walk fixes: W1 publish/builder-prompt no-log clarified; W2–W4 documented in WALKTHROUGH.
+
+### Loop 5 — Phase C done-when 1–7 close
+- Start (CST): 2026-12-08 13:42:09 CST
+- End (CST): 2026-12-08 13:42:35 CST
+- Method: scripted check of DESIGN sections, pack required fields, TEST-LIST §1–§17, WALKTHROUGH A/B/C, TRACE L/F/FC/D, open Q3/Q6/Q7; manual read of gaps.
+- Files opened: DESIGN.md, TEST-LIST.md, WALKTHROUGH.md, TRACE.md, all 13 packs, PAGE-0445, PAGE-0449, REPORT.md, CHANGE-PLAN (ids only).
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| REPORT.md | Phase C done-when | This Loop 5 + Phase C summary | Required |
+| PAGE-0445 | Phase C track | Loop 5 → done | Register |
+| PAGE-0449 | Item 7 | Phase C status; extension = none | Sync questions |
+
+#### Done-when 1–7
+
+| # | Status | Evidence |
+|---|---|---|
+| 1 Single readable DESIGN.md | **met** | DESIGN.md §1–§18 covers roles, states, commands, pass loop, pack/return, tiers, lock, board, logs, page-set, typo, rollout, questions, cites. |
+| 2 Cites re-verified | **met** | Loop 2 opened `git show 1034432b:<file>`; DESIGN §18 lists F1–F8 fixes. |
+| 3 Packs issue-ready | **met** | All 13 drafts have done-when, verified may-touch, check-tier+why, named-tests, named checker, Prime close, smoke, pack-mistakes. |
+| 4 Test list for whole change | **met** | TEST-LIST.md maps DESIGN §1–§17 → named tests; each rule ≥1 test. |
+| 5 Three walk-throughs | **met** | WALKTHROUGH.md Walk A code, Walk B light docs, Walk C non-blocking typo; commands + log kinds named. |
+| 6 Lessons→DESIGN trace | **met** | TRACE.md maps L-*, F*, FC*, D* → DESIGN § + change, or why-not. |
+| 7 Open questions only uncovered | **met** | DESIGN §17 / PAGE-0449: only Q3, Q6, Q7; each has safe default; FC1–FC12 settled. |
+
+#### Phase C changes (artifact list)
+- DESIGN.md (Loops 1–2, 4 clarifications)
+- TEST-LIST.md, WALKTHROUGH.md, TRACE.md
+- packs/* issue-ready rewrite + `_gen_packs_loop3.py`
+- REPORT.md / PAGE-0445 / PAGE-0449 updates
+
+#### Questions
+Only Q3, Q6, Q7 (safe defaults in DESIGN §17).
+
+#### Loop-extension request
+**none** — items 1–7 met.
+
+#### Self-assessment
+- Strength: one readable DESIGN; pin cites re-opened; packs name real tests; three walks; full TRACE.
+- Risk for Matthew’s read: DESIGN assumes D152 board words without implementing them; page-set until coded uses D156 proxy note.
+- Depth: content-complete for a docs phase; no wf code was run (forbidden).
+
+Model: Cursor (sub-prime)
