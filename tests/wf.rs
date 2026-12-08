@@ -42,8 +42,8 @@ fn pack_prints_prompt_and_pins_axioms_and_design() {
     let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
     let face04 = entry_seqs(&log, Some("face"), None, Some("04"))[0];
     assert!(pack.contains(&format!("face 04:        entry {face04}")) && pack.contains("last closed 05: none"));
-    assert!(pack.contains("done when:   checks pass."), "{pack}");
-    assert!(out.contains("Done when (face 01): checks pass."), "{out}");
+    assert!(pack.contains("done-when:\nchecks pass."), "{pack}");
+    assert!(out.contains("Done when: checks pass."), "{out}");
 }
 
 #[test]
@@ -64,6 +64,22 @@ fn stale_pin_is_refused_until_redrafted() {
     e.held_no("05", "pri", &["pack", PG, "1", "--as", "pri"], "Write a new 06 note and redraft");
     e.held("04", "pri", &["draft", PG, "--pass", "1", "--file", e.root.join("pack.txt").to_str().unwrap(), "--as", "pri"]);
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+}
+
+#[test]
+fn pack_return_file_listed_outside_grant_ok() {
+    let e = Env::ready("ret-pack");
+    let ret = format!(".workshop/returns/{PG}.05.01.md");
+    e.draft_jobs(&format!("{ret}, src/a.rs"), "cargo --version", "w01: set a to 2");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+}
+
+#[test]
+fn return_file_still_exempt_at_return() {
+    let e = Env::ready("ret-exempt");
+    e.open("src/a.rs", "cargo --version");
+    let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
+    assert!(e.ret(1, &sha, "bob").0);
 }
 
 #[test]
@@ -572,6 +588,7 @@ fn check_lists_jobs_not_done_apart_from_checks_ok() {
     let e = Env::ready("notdone");
     e.draft_jobs("src/a.rs", "cargo --version", "w01: set a to 2\nw02: leave b alone");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a is 2\nw02: blocked - b is outside may touch");
     assert!(e.ret(1, &sha, "bob").0);
@@ -587,6 +604,7 @@ fn signoff_passed_refuses_unfinished_jobs_until_named() {
     let e = Env::ready("so-jobs");
     e.draft_jobs("src/a.rs", "cargo --version", "w01: set a to 2\nw02: leave b alone");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a is 2\nw02: blocked - b is outside may touch");
     assert!(e.ret(1, &sha, "bob").0);
@@ -1206,6 +1224,7 @@ fn halted_page_shows_in_status_and_stops_draft_pack_claim() {
     assert!(!e.ok(&["status", PG]).contains("halted"));
     assert!(e.wf_at(&["observe", PG], Some(4_000_000_000)).1.contains("stalled"));
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
 }
 
@@ -3170,6 +3189,111 @@ fn t381u_lock_shows_in_status_and_observe_still_runs() {
     assert!(!e.page().join(".wf-lock").exists());
     // Filing a finding writes, so it is still refused.
     e.no(&["observe", PG, "--record", "x", "--as", "obs"], "changed mid pass");
+}
+
+// ---- Pack print fields and done-when (0448-05.01 / 0447-05.03) ----
+
+#[test]
+fn pack_print_includes_new_fields() {
+    std::env::set_var("WF_PIN", "1034432b");
+    let e = Env::ready("pack-fields");
+    e.draft_jobs("src/a.rs", "cargo --version", "checker: cat\nclose: Prime only (D141)\nw01: set a to 2");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
+    for want in ["checker:     cat", "close:       Prime only", "wf pin used: 1034432b", "check-tier:  full", "pack-mistakes:", "smoke:       none", "templates:   5"] {
+        assert!(pack.contains(want), "missing '{want}' in:\n{pack}");
+    }
+}
+
+#[test]
+fn pack_records_wf_pin() {
+    std::env::set_var("WF_PIN", "1034432b");
+    let e = Env::ready("wf-pin");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    assert!(e.log().contains("\"wf_pin\":\"1034432b\""), "{}", e.log());
+}
+
+#[test]
+fn prompt_omits_prime_recipe() {
+    let e = Env::ready("prompt-ov");
+    e.draft_jobs(
+        "src/a.rs",
+        "cargo --version",
+        "overview: Prime runs wf draft and wf pack before wf issue.\nw01: set a to 2",
+    );
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let prompt = fs::read_to_string(e.page().join("05.01/PROMPT.md")).unwrap();
+    assert!(!prompt.contains("wf pack"), "{prompt}");
+    assert!(!prompt.contains("wf issue"), "{prompt}");
+    let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
+    assert!(pack.contains("wf pack"), "{pack}");
+}
+
+#[test]
+fn pack_done_when_from_pack_field() {
+    let e = Env::ready("dw-pack");
+    let f = e.root.join("pack.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: none\ndone-when: from the pack field only.\n",
+    )
+    .unwrap();
+    e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
+    assert!(pack.contains("from the pack field only"), "{pack}");
+    let prompt = fs::read_to_string(e.page().join("05.01/PROMPT.md")).unwrap();
+    assert!(prompt.contains("from the pack field only"), "{prompt}");
+}
+
+#[test]
+fn sealed_done_when_ignores_later_face01() {
+    let e = Env::ready("dw-seal");
+    let f = e.root.join("pack.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: none\ndone-when: sealed text.\n",
+    )
+    .unwrap();
+    e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+  let sealed = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
+    e.held("01", "pri", &["face-write", PG, "01", "--text", "Goal: changed.\nDone when: face scrape.", "--as", "pri"]);
+    let pack2 = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
+    assert_eq!(pack2, sealed);
+}
+
+#[test]
+fn empty_done_when_refused() {
+    let e = Env::ready("dw-empty");
+    let f = e.root.join("pack.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: a = 2\nw01: x\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: none\n",
+    )
+    .unwrap();
+    e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
+    e.held_no("05", "pri", &["pack", PG, "1", "--as", "pri"], "done-when");
+}
+
+#[test]
+fn status_next_pack_not_issued() {
+    let e = Env::ready("next-issue");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let st = e.ok(&["status", PG]);
+    assert!(st.contains("wf issue"), "{st}");
+}
+
+#[test]
+fn status_next_issued() {
+    let e = Env::ready("next-claim");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
+    let st = e.ok(&["status", PG]);
+    assert!(st.contains("wf claim"), "{st}");
 }
 
 // ---- Prime close / publish-pack gates (0447-05.01) ----

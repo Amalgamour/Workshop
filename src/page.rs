@@ -32,6 +32,7 @@ pub struct Pass {
     pub check: Option<(String, Value)>,
     pub signoff: Option<(String, u64, Value)>,
     pub close: Option<Value>,
+    pub issue: Option<Value>,
     pub last_seq: u64,
 }
 
@@ -200,11 +201,11 @@ pub fn face01_drift(p: &Page, pack: &Value) -> Option<String> {
 
 /// Entry kinds that only make sense for a pass that was drafted first.
 /// Every entry kind wf writes. Anything else in a log is refused.
-const KINDS: [&str; 21] = ["init", "prime", "grant", "face", "draft", "pack", "claim", "withdraw", "return-refused", "return",
-    "check", "signoff", "close", "elevate", "answer", "finding", "halt", "resume", "lockout", "release", "pack-delegate"];
+const KINDS: [&str; 23] = ["init", "prime", "grant", "face", "draft", "pack", "issue", "claim", "withdraw", "return-refused", "return",
+    "check", "signoff", "close", "elevate", "answer", "finding", "halt", "resume", "lockout", "release", "pack-delegate", "override-decline"];
 
 /// Kinds that belong to one pass (data.pass, 01-98).
-const PASS_KINDS: [&str; 10] = ["draft", "pack", "claim", "withdraw", "return-refused", "return", "check", "signoff", "close", "elevate"];
+const PASS_KINDS: [&str; 11] = ["draft", "pack", "issue", "claim", "withdraw", "return-refused", "return", "check", "signoff", "close", "elevate"];
 
 /// A full git commit hash as wf writes it: 40 (SHA-1 repo) or 64 (SHA-256 repo)
 /// lowercase hex characters. One rule for return and check entries.
@@ -438,7 +439,7 @@ impl Page {
         };
         let want: &[&str] = match kind {
             "draft" | "pack" => &["draft"],
-            "claim" | "withdraw" => &["pack"],
+            "issue" | "claim" | "withdraw" => &["pack"],
             "return-refused" | "return" => &["open"],
             "check" => &["return", "review"],
             "signoff" | "close" => &["review"],
@@ -533,6 +534,7 @@ impl Page {
                 p.tail = "pack".into();
                 p.pack = Some(d.clone());
             }
+            "issue" => self.passes.get_mut(&nn).ok_or_else(missing)?.issue = Some(d.clone()),
             "claim" => {
                 let p = self.passes.get_mut(&nn).ok_or_else(missing)?;
                 p.tail = "open".into();
@@ -580,6 +582,7 @@ impl Page {
                 });
             }
             "release" => self.hold = None,
+            "override-decline" => {}
             _ => {}
         }
         if let Some(p) = self.passes.get_mut(&nn) {

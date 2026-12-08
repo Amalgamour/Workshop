@@ -30,7 +30,8 @@ pub fn pass_next(p: &Page, x: &crate::page::Pass) -> String {
     let n = x.nn;
     match x.tail.as_str() {
         "draft" => format!("Prime releases it: wf pack {} {n}", p.addr),
-        "pack" => format!("a builder claims it: wf claim {} {n}", p.addr),
+        "pack" if x.issue.is_some() => format!("a builder claims it: wf claim {} {n} --as <name>", p.addr),
+        "pack" => format!("Prime issues it: wf issue {} {n} --as {}", p.addr, escape_line(&p.prime)),
         "open" => format!("{} pushes the work, then wf return {} {n}", escape_line(x.claim.as_deref().unwrap_or("?")), p.addr),
         "return" => format!("a checker (not the builder) runs wf check {} {n}", p.addr),
         "withdrawn" => format!("the next act is a new 06 note, then wf draft {}", p.addr),

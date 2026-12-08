@@ -105,13 +105,20 @@ impl Env {
     }
     pub fn draft_jobs(&self, may: &str, checks: &str, jobs: &str) {
         let f = self.root.join("pack.txt");
-        fs::write(&f, format!("repo: game\nstart: main\noutcome: a = 2\n{jobs}\nmay touch: {may}\nchecks: {checks}\nstop if: b must change\n")).unwrap();
+        fs::write(
+            &f,
+            format!(
+                "repo: game\nstart: main\noutcome: a = 2\n{jobs}\nmay touch: {may}\nchecks: {checks}\nstop if: b must change\ndone-when: checks pass.\n"
+            ),
+        )
+        .unwrap();
         self.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
     }
     /// Draft, pack, claim pass 1 as bob. No holder left.
     pub fn open(&self, may: &str, checks: &str) {
         self.draft(may, checks);
         self.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+        self.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
         self.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
     }
     /// The builder's work: branch, edit files, return file, commit. Returns the SHA.
@@ -124,7 +131,23 @@ impl Env {
             fs::write(self.root.join("game").join(f), t).unwrap();
         }
         fs::create_dir_all(self.root.join("game/.workshop/returns")).unwrap();
-        let ret = format!("pack: {hash}\ndone: set a\nchanged: modify src/a.rs\nnoticed: none\n{jobs}\nproof: tests\ndesign review: kit docs compared (test)\nnot done: none\nunprompted: none\noverflow: none\n");
+        let pack_md = fs::read_to_string(self.page().join(format!("05.{nn:02}/PACK.md"))).unwrap();
+        let ver5 = pack_md.contains("templates:   5");
+        let job_lines = if ver5 && !jobs.contains("why:") {
+            let id = jobs.split(':').next().unwrap_or("w01").trim();
+            format!("{id}:\n  why: test harness\n  status: done\n  did: src/a.rs\n  issues: none\n")
+        } else {
+            format!("{jobs}\n")
+        };
+        let ret = if ver5 {
+            format!(
+                "pack: {hash}\ndone: set a\nchanged: modify src/a.rs\nnoticed: none\n{job_lines}pack review: none\nproof: tests\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
+            )
+        } else {
+            format!(
+                "pack: {hash}\ndone: set a\nchanged: modify src/a.rs\nnoticed: none\n{job_lines}proof: tests\ndesign review: kit docs compared (test)\nnot done: none\nunprompted: none\noverflow: none\n"
+            )
+        };
         fs::write(self.root.join(format!("game/.workshop/returns/{name}.md")), ret).unwrap();
         self.git(&["add", "-A"]);
         self.git(&["commit", "-q", "-m", "work"]);
@@ -164,6 +187,7 @@ impl Env {
         self.held("04", "pri", &["face-write", PG, "06", "--text", "read 04 and the last close", "--as", "pri"]);
         self.draft("src/a.rs", "cargo --version");
         self.held("05", "pri", &["pack", PG, &n, "--as", "pri"]);
+        self.held("05", "pri", &["issue", PG, &n, "--as", "pri"]);
         self.held("05", "bob", &["claim", PG, &n, "--as", "bob"]);
         let sha = self.work(nn, &[("src/a.rs", &format!("a = {nn}\n"))], "w01: done - a");
         assert!(self.ret(nn, &sha, "bob").0);
@@ -222,7 +246,7 @@ pub fn entry_seqs(log: &str, kind: Option<&str>, pass: Option<u32>, face: Option
 fn lock_face_for(kind: &str, data: &serde_json::Value) -> Option<&'static str> {
     match kind {
         "draft" => Some("04"),
-        "pack" | "claim" | "return" | "check" | "signoff" | "close" => Some("05"),
+        "pack" | "issue" | "claim" | "return" | "check" | "signoff" | "close" => Some("05"),
         "face" => match data.get("face").and_then(|v| v.as_str()) {
             Some("01") => Some("01"),
             Some("04") => Some("04"),

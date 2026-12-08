@@ -10,7 +10,7 @@ May touch: {{may_touch}}
 Must not: anything else (the return check refuses it)
 The return file under .workshop/returns/ is always allowed and must be listed in changed.
 Checks: {{checks}}
-Done when (face 01): {{done_when}}
+Done when: {{done_when}}
 Stop if: {{stop_if}} (then end that job `need` or `blocked`, say why)
 Hand back: copy {{dir}}/RETURN-TEMPLATE.md to {{return_file}},
 fill it, commit on your pass branch, created from the start commit; push only where your setup says, then:

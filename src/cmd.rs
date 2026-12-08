@@ -3,7 +3,7 @@
 use crate::chars::{self, check_text, check_text_nl};
 use crate::git;
 use crate::log::{sha, short, Res};
-use crate::page::{check_addr, done_when_lines, face01_drift, inside, lock_face, paths_overlap, s, split_list, Page, Pass};
+use crate::page::{check_addr, face01_drift, inside, lock_face, paths_overlap, s, split_list, Page, Pass};
 use crate::render::{self, fill, jobs, pass_name, AXIOMS, DESIGN, T_CLOSE, T_PACK};
 use crate::Args;
 use serde_json::{json, Map, Value};
@@ -17,7 +17,21 @@ pub(crate) mod why_first;
 const CARD_WORDS: [&str; 4] = ["accepted", "carried", "discarded", "candidate"];
 pub(crate) const OUTCOMES: [&str; 4] = ["passed", "failed", "blocked", "needs-authority"];
 const RETURN_KEYS: [&str; 7] = ["done", "changed", "noticed", "proof", "not done", "unprompted", "overflow"];
-const REQUIRED: [&str; 6] = ["outcome", "repo", "start", "may touch", "checks", "stop if"];
+const REQUIRED: [&str; 7] = ["outcome", "repo", "start", "may touch", "checks", "stop if", "done-when"];
+const PACK_MISTAKES: &str = "If a sealed pack field is wrong: ask 'Does this stop work item N?' No → pack-typo note (blocking=no) and continue. Yes → mark that item not done; request a new pass. No wf re-pack (D157).";
+
+fn wf_pin_used() -> String {
+    std::env::var("WF_PIN").unwrap_or_else(|_| "unknown".to_string())
+}
+
+fn field_or(fields: &Map<String, Value>, key: &str, default: &str) -> String {
+    let v = fields.get(key).and_then(|v| v.as_str()).unwrap_or("").trim();
+    if v.is_empty() {
+        default.to_string()
+    } else {
+        v.to_string()
+    }
+}
 
 fn need(ok: bool, msg: impl Into<String>) -> Res<()> {
     if ok { Ok(()) } else { Err(msg.into()) }
@@ -375,7 +389,7 @@ fn refuse_overlap(p: &Page, n: u32, mine: &[String], allow: Option<u32>) -> Res<
 fn pack_templates(fields: &Map<String, Value>) -> Res<String> {
     let raw = fields.get("templates").and_then(|v| v.as_str()).unwrap_or("").trim();
     if raw.is_empty() {
-        return Ok("4".to_string());
+        return Ok("5".to_string());
     }
     if matches!(raw, "1" | "2" | "3" | "4" | "5") {
         Ok(raw.to_string())
@@ -401,7 +415,11 @@ pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     }
     need(!jobs(f).is_empty(), "refused: the pack has no jobs (w01: ...)")?;
     let mine = split_list(&g("may touch"));
+    let return_file = format!(".workshop/returns/{}.md", pass_name(p, n));
     for path in &mine {
+        if path == &return_file {
+            continue;
+        }
         need(inside(path, &p.grant), format!("refused: may touch '{path}' is outside the grant ({})", p.grant.join(", ")))?;
     }
     let allow = overlap_ok_flag(p, a)?;
@@ -422,22 +440,29 @@ pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let src01 = format!("v{} entry {} hash {}", f01.version, f01.seq, short(&f01.hash()));
     let (sax, sds) = (render::version_of(AXIOMS), render::version_of(DESIGN));
     let jobs_txt = jobs(f).iter().map(|(k, v)| format!("  {k}: {v}")).collect::<Vec<_>>().join("\n");
-    let done_when = done_when_lines(&f01.text);
-    if done_when == "none" {
-        eprintln!("warning: face 01 has no done-when");
-    }
+    let done_when = g("done-when");
+    let templates = pack_templates(f)?;
     let text = fill(T_PACK, &[("pass", name.clone()), ("addr", p.addr.clone()), ("title", p.title.clone()), ("prime", p.prime.clone()),
         ("predecessor", g("predecessor")), ("repo", g("repo")), ("start", start.clone()), ("branch", branch.clone()),
         ("return_file", rfile.clone()), ("grant", format!("{} ({})", p.grant.join(", "), p.grant_refs.join(", "))),
-        ("axioms", g("axioms")), ("outcome", g("outcome")), ("overview", g("overview")), ("jobs", jobs_txt),
+        ("axioms", g("axioms")), ("outcome", g("outcome")), ("overview", g("overview")),
+        ("builder", field_or(f, "builder", "(set at issue)")),
+        ("checker", field_or(f, "checker", "(set at pack)")),
+        ("close", field_or(f, "close", "Prime only (D141; D156)")),
+        ("jobs", jobs_txt),
         ("may_touch", g("may touch")), ("checks", g("checks")), ("done_when", done_when.clone()), ("stop_if", g("stop if")),
+        ("wf_pin", wf_pin_used()), ("issue", "(empty until issue)".to_string()), ("templates", templates.clone()),
+        ("check_tier", field_or(f, "check-tier", "full")),
+        ("pack_mistakes", PACK_MISTAKES.to_string()),
+        ("smoke", field_or(f, "smoke", "none")),
         ("pin04", pin_text(&x.pins["04"])), ("pin06", pin_text(&x.pins["06"])), ("pin05", pin_text(&x.pins["05"])),
         ("src01", src01.clone()), ("src_axioms", sax.clone()), ("src_design", sds.clone())])?;
-    let templates = pack_templates(f)?;
     let seq = p.events.len() as u64 + 1;
     let mut d = json!({"pass": n, "pack_text": text, "pack_hash": sha(&text), "branch": branch, "return_file": rfile, "start": start,
         "seq": seq, "time": crate::log::iso(crate::log::now()), "face01": f01.text, "done_when": done_when,
-        "templates": templates, "links": render::pack_links(p)?,
+        "templates": templates, "wf_pin": wf_pin_used(),
+        "check_tier": field_or(f, "check-tier", "full"),
+        "links": render::pack_links(p)?,
         "remote": git::git(&repo(root, &x), &["remote", "get-url", "origin"]).unwrap_or_default(),
         "kit_branch": std::env::var("WF_KIT_BRANCH").unwrap_or_default(),
         "sources": {"01": src01, "axioms": sax, "design": sds}});
@@ -476,6 +501,9 @@ pub fn claim(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         return Err(format!("refused: 05.{n:02} is already claimed by {} (first claim wins)", chars::escape_line(c)));
     }
     tail_is(x, &["pack"])?;
+    let pk = x.pack.as_ref().ok_or_else(|| no_part(n, "pack"))?;
+    let iss = x.issue.as_ref().ok_or("refused: Prime has not issued this pass yet; run wf issue <page> <NN> --as Prime")?;
+    need(s(iss, "pack_hash") == s(pk, "pack_hash"), "refused: the issue entry does not match this pack")?;
     if let Some(why) = p.open_claim_block(n) {
         return Err(why);
     }
@@ -486,6 +514,34 @@ pub fn claim(p: &mut Page, a: &Args, who: &str) -> Res<()> {
 
 /// Prime takes back a packed pass that nobody has claimed. The pass stays in the log
 /// with tail withdrawn, so a later claim is refused and the pass no longer holds its files.
+pub fn issue(p: &mut Page, a: &Args, who: &str) -> Res<()> {
+    p.lock_block(who, Some("05"))?;
+    must_be(p, who, "prime")?;
+    not_halted(p)?;
+    let n = nn(a, 1)?;
+    let x = p.pass(n)?.clone();
+    tail_is(&x, &["pack"])?;
+    need(x.issue.is_none(), format!("refused: 05.{n:02} was already issued"))?;
+    let pk = x.pack.clone().ok_or_else(|| no_part(n, "pack"))?;
+    p.add(
+        who,
+        "prime",
+        "issue",
+        json!({
+            "pass": n,
+            "pack_hash": s(&pk, "pack_hash"),
+            "prompt_hash": s(&pk, "prompt_hash"),
+            "branch": s(&pk, "branch"),
+            "by": who,
+        }),
+    )?;
+  println!(
+        "issued 05.{n:02}. Next: a builder runs wf claim {} {n} --as <name>",
+        p.addr
+    );
+    Ok(())
+}
+
 pub fn withdraw(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     must_be(p, who, "prime")?;
     let n = nn(a, 1)?;
@@ -1163,7 +1219,6 @@ pub fn close(p: &mut Page, a: &Args, who: &str) -> Res<()> {
 /// The kind override-decline is not in src/page.rs yet, so the append is refused.
 /// The lines that would seat it are in docs/returns/wf-why-first-impl-PAGE-HOOK.md.
 /// This does not rewrite the old job line.
-#[allow(dead_code)] // the CLI cannot call this until src/page.rs seats the kind
 pub fn override_decline(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     let role = prime_or_person(p, who)?;
     let n = nn(a, 1)?;

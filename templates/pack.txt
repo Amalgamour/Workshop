@@ -12,13 +12,23 @@ grant:       {{grant}}
 axioms:      {{axioms}}
 outcome:     {{outcome}}
 overview:    {{overview}}
+builder:     {{builder}}
+checker:     {{checker}}
+close:       {{close}}
 jobs:
 {{jobs}}
 may touch:   {{may_touch}}
-must not:    anything outside may touch (the return check refuses it)
+must not:    anything outside may touch (the return check refuses it; the official return file is always allowed)
 checks:      {{checks}}   (one command each, split by ;)
-done when:   {{done_when}}
+done-when:
+{{done_when}}
 stop if:     {{stop_if}}
+wf pin used: {{wf_pin}}
+issue:       {{issue}}
+templates:   {{templates}}
+check-tier:  {{check_tier}}
+pack-mistakes: {{pack_mistakes}}
+smoke:       {{smoke}}
 pins (Prime read these before drafting; checked again at release):
   face 04:        {{pin04}}
   face 06:        {{pin06}}

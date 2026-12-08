@@ -50,15 +50,76 @@ fn v5_return_missing_why_is_refused_and_logged() {
 
 /// A plain draft records template 4. A draft that names 5 records 5. Any other value is refused.
 #[test]
-fn plain_draft_packs_as_4_and_a_draft_naming_5_packs_as_5() {
-    let plain = Env::ready("yf-t4");
+fn plain_draft_packs_as_5() {
+    let plain = Env::ready("yf-t5d");
     plain.draft("src/a.rs", "cargo --version");
     plain.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    assert!(plain.log().contains("\"templates\":\"5\""), "{}", plain.log());
+}
+
+#[test]
+fn draft_naming_4_still_packs_as_4() {
+    let plain = Env::ready("yf-t4");
+    plain.draft_jobs("src/a.rs", "cargo --version", "templates: 4\nw01: set a to 2");
+    plain.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     assert!(plain.log().contains("\"templates\":\"4\""), "{}", plain.log());
-    let named = Env::ready("yf-t5");
-    named.draft_jobs("src/a.rs", "cargo --version", "templates: 5\nw01: set a to 2");
-    named.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
-    assert!(named.log().contains("\"templates\":\"5\""), "{}", named.log());
+}
+
+#[test]
+#[test]
+fn override_decline_seated_in_kinds() {
+    let e = Env::ready("ov-decline");
+    e.open("src/a.rs", "cargo --version");
+    e.held(
+        "05",
+        "pri",
+        &[
+            "override-decline",
+            PG,
+            "1",
+            "--job",
+            "w01",
+            "--status",
+            "done",
+            "--why",
+            "Director overrode (t1)",
+            "--as",
+            "pri",
+        ],
+    );
+    assert!(e.log().contains("\"kind\":\"override-decline\""), "{}", e.log());
+}
+
+#[test]
+fn override_decline_does_not_rewrite_job() {
+    let e = Env::ready("ov-job");
+    open_one(&e, "w01: set a to 2");
+    let hash = pack_hash(&e);
+    let jobs = block("w01", "The job was declined.", "declined", "none", "bad scope");
+    let sha = commit_return(&e, &body(&hash, &jobs, Some("declined on purpose")));
+    assert!(e.ret(1, &sha, "bob").0);
+    e.held(
+        "05",
+        "mat",
+        &[
+            "override-decline",
+            PG,
+            "1",
+            "--job",
+            "w01",
+            "--status",
+            "need",
+            "--why",
+            "retry allowed (t1)",
+            "--as",
+            "mat",
+        ],
+    );
+    assert!(e.log().contains("\"status\":\"need\""), "{}", e.log());
+    assert!(e.log().contains("declined why:"), "{}", e.log());
+}
+
+fn draft_naming_bad_template_is_refused() {
     let bad = Env::ready("yf-t9");
     bad.draft_jobs("src/a.rs", "cargo --version", "templates: 9\nw01: set a to 2");
     bad.held_no("05", "pri", &["pack", PG, "1", "--as", "pri"], "not 1, 2, 3, 4, or 5");
@@ -245,6 +306,7 @@ fn after_a_declined_job_the_next_job_can_still_be_done() {
 fn open_one(e: &Env, jobs: &str) {
     e.draft_jobs("src/a.rs", "cargo --version", &format!("templates: 5\n{jobs}"));
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
 }
 

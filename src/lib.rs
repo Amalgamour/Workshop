@@ -28,7 +28,8 @@ Every command that writes needs --as <name> (or set WF_AS).
   face-write <page> <01|02|04|06|08> --text T | --file F [--section goals|decisions|responses]
   draft <page> --file pack.txt [--pass NN] [--overlap-ok NN --why T]  prime; pins 04, 06, last closed 05
   pack <page> <NN> [--overlap-ok NN --why T]    prime or a pack-delegate; the delegate may not close or sign off; checks, then prints the prompt box
-  claim <page> <NN>                             builder; first claim wins
+  issue <page> <NN>                             prime; log-only hand-off before claim (does not publish)
+  claim <page> <NN>                             builder; first claim wins (after issue)
   withdraw <page> <NN> --why T                  prime; a packed pass with no claim; tail becomes withdrawn
   return <page> <NN> --branch B --commit SHA --file PATH   the claim holder's ping
   check <page> <NN> [--note T] [--fail T] [--dry-run]   checker (never the builder); --dry-run writes nothing
@@ -241,7 +242,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         return render::write_after_append(&p);
     }
     need_who(&who)?;
-    if matches!(c, "signoff" | "close" | "set-prime" | "withdraw" | "grant") {
+    if matches!(c, "signoff" | "close" | "set-prime" | "withdraw" | "grant" | "override-decline") {
         pack_delegate::refuse_if_delegate(&p, &who, c)?;
     }
     match c {
@@ -251,8 +252,10 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         "face-write" => cmd::face_write(&mut p, &a, &who),
         "draft" => cmd::draft(&mut p, &a, &who),
         "pack" => cmd::pack(&mut p, &root, &a, &who),
+        "issue" => cmd::issue(&mut p, &a, &who),
         "claim" => cmd::claim(&mut p, &a, &who),
         "withdraw" => cmd::withdraw(&mut p, &a, &who),
+        "override-decline" => cmd::override_decline(&mut p, &a, &who),
         "lockout" => cmd::lockout(&mut p, &a, &who),
         "release" => cmd::release(&mut p, &a, &who),
         "return" => cmd::ret(&mut p, &root, &a, &who),
