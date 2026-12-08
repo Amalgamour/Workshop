@@ -166,7 +166,7 @@ Scope proof: `git diff --name-only f4a12d4f..HEAD` lists only those six paths.
 - Touched code or pin: no.
 - Overrode any decision: no (all conflicts flagged).
 - Weak: early loops had short wall clocks; depth is in the matrices and cites, not the clock. Catch log is theme-compressed (row ids listed). Claim-gate vs GRANT §3.8 needs Matthew's yes (Q4/FC9).
-- Unsure: optional re-pack (Q1); exact session-lockout command shape (Phase B).
+- Unsure: Q6 (non-docs single file for light); Q7 idle timeout for issue-session.
 - Times help was needed: 0 (wrote requests instead).
 - Page uses: kept WO uses; refined 0446 with a decisions-today table and fixed line cites — said so in loop 5.
 
@@ -266,7 +266,7 @@ Loop-extension: none.
 - Changes: **C01–C33** (33). See CHANGE-PLAN.md.
   - Needed now: gate fixes, issue/claim, page-set, template/why-first, session lockout, rollout docs, process keeps.
   - Needed later: D152 board labels (Codex-2), punch clock, tiered ceremony, field book, seated-05, intake harden.
-  - Optional: C19 re-pack.
+  - Dropped: C19 (D157). Added C34; C22 now; C16 shape set.
 - Draft packs: **11** in `packs/` (0445×1, 0447×7, 0448×3). Each names checker; Prime closes; `templates: 5`.
 - Build order (critical): 0447-05.01 → 05.02 → **0448-05.01 → 0447-05.03** → 0448-05.02 → 0447-05.04 → 05.05 → 05.06 → 0448-05.03 → 0447-05.07 → 0445-05.01.
 - In-flight: Codex-2 0424.05.03 relabel and 0427 punch clock left alone; C07 stays in status.rs until D152 tip merges.
@@ -274,10 +274,10 @@ Loop-extension: none.
 - Requests to Prime: confirm FC1–FC12 at signoff; import scaffolding if kept; more pages only if needed later.
 - Loop-extension: **none**.
 - Files written (Phase B): `CHANGE-PLAN.md`, `packs/*.md` (11), updates to `PAGE-0445.md`, `PAGE-0447.md`, `PAGE-0449.md`, `REPORT.md`. Nothing else. No code. No pin move.
-- Self-assessment: 5/5 Phase B loops; folder only; D156 followed for set publish; weak point remains claim-gate training before pin move; unsure optional re-pack (Q1).
+- Self-assessment: 5/5 Phase B loops; folder only; D156 followed for set publish; weak point remains claim-gate training before pin move; Q1/Q5 settled by D157; unsure Q6/Q7 only.
 
 ### Change id list (title)
-C01 close Prime enforce · C02 publish enforce (+D156 set) · C03 return-file exempt · C04 done-when from pack · C05 issue kind · C06 claim after issue · C07 status next · C08 page-set · C09 init-blank · C10 set draft/pack/issue · C11 sub-lead check/claim refuse · C12 template fields · C13 templates:5 · C14 override-decline · C15 builder-prompt · C16 session lockout · C17 wf pin field · C18 no Working reopen · C19 optional re-pack · C20 D152 neighbour · C21 punch clock neighbour · C22 tiered later · C23 field book later · C24 seated-05 later · C25 intake later · C26 docs register · C27 rollout/pin gate · C28 withdraw keep · C29 capacity/prompt process · C30 checker≠builder keep · C31 delegate role log · C32 process-only lessons · C33 CD-D4 wf stays authority.
+C01 close Prime enforce · C02 publish enforce (+D156 set) · C03 return-file exempt · C04 done-when from pack · C05 issue kind · C06 claim after issue · C07 status next · C08 page-set · C09 init-blank · C10 set draft/pack/issue · C11 sub-lead check/claim refuse · C12 template fields · C13 templates:5 · C14 override-decline · C15 builder-prompt · C16 session lockout · C17 wf pin field · C18 no Working reopen · C19 DROPPED (D157) · C20 D152 neighbour · C21 punch clock neighbour · C22 tiered later · C23 field book later · C24 seated-05 later · C25 intake later · C26 docs register · C27 rollout/pin gate · C28 withdraw keep · C29 capacity/prompt process · C30 checker≠builder keep · C31 delegate role log · C32 process-only lessons · C33 CD-D4 wf stays authority.
 
 Phase B end (CST): 2026-12-08 13:25:16 CST.
 
@@ -287,7 +287,7 @@ Model: Cursor (sub-prime)
 
 ## Phase B rulings (D157–D159)
 
-Source:  @  DECISIONS-INDEX rows D157, D158, D159.
+Source: origin/prima/build commit 50b93a1f — DECISIONS-INDEX rows D157, D158, D159.
 
 ### Loop 1 — apply
 - Start (CST): 2026-12-08 13:33:11 CST
@@ -306,4 +306,34 @@ Source:  @  DECISIONS-INDEX rows D157, D158, D159.
 | PAGE-0445 | loop track | rulings loop log | Register |
 | REPORT.md | this section | Started | Required |
 
-Still open: knock-on loop 2 (return/checker/board/claim-gate).
+Still open: none after loop 2.
+### Loop 2 — knock-on
+- Start (CST): 2026-12-08 13:34:08 CST
+- End (CST): 2026-12-08 13:34:23 CST
+- Files opened: PAGE-0447 §Checks/§Board/§Issue; PAGE-0448 return/prompt; PAGE-0445 F3/D157–D159; CHANGE-PLAN replays R1/R6/R7; REPORT Phase B summary; claim-gate C06 (no change needed).
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| PAGE-0447 | D157 D159 vs §Checks | Light-tier + pack-typo checker duties | Knock-on from rulings |
+| PAGE-0445 | F3; D157–D159 | Ledger rows; loop 2 done | F3 pointed at re-pack path |
+| CHANGE-PLAN.md | R1 stack; D157/D159 cases | R6/R7; build stack includes 05.08/05.04; cost rows | Rollout must include new packs |
+| REPORT.md | C19 leftovers; broken Source line | Fixed Source; C19 dropped in summary; loop 2 table | Honesty after rulings |
+| PAGE-0448 | return/prompt (already loop 1) | (no further change) | Verified pack-typo present |
+| packs/* | checker/close/templates:5 | (no gap) | New packs already compliant |
+| Claim gate / board | C06 C07 | (no change) | D157–D159 do not move claim/next |
+
+New questions: Q6, Q7 on PAGE-0449 (gaps no ruling covers).
+Loop-extension: none.
+
+### What changed by change id (rulings follow-up)
+| Id | Change |
+|---|---|
+| C16 | Shape set: `--session issue` one lock (D158) |
+| C19 | Dropped (D157) |
+| C22 | Moved to needed now; small/light defined (D159) |
+| C34 | New — pack/return typo note fields (D157) |
+
+Phase B rulings end (CST): 2026-12-08 13:34:23 CST.
+
+Model: Cursor (sub-prime)
+

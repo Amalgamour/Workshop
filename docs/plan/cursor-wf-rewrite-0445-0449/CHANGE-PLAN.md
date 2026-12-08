@@ -458,7 +458,9 @@ This Phase B writes **draft** packs only. No real pack/issue/close.
 | 0447-05.01–05.03 local build+test | low–medium (local Grok preferred) |
 | 0447-05.04–05.06 (issue + page-set) | medium–high (more surface) |
 | 0448 template/why-first | medium |
-| 0447-05.07 session lockout | medium |
+| 0447-05.07 one-lock session | medium |
+| 0447-05.08 light-check tier | medium |
+| 0448-05.04 typo note fields | low–medium |
 | Independent checks | medium (second model) |
 | Pin-move trial | unknown; needs Matthew time |
 
@@ -505,6 +507,7 @@ Reuse first-run (subprime) pattern: local Grok builds Rust; other view checks; C
 | 0447-05.05 | Local Grok | other view | Page-set surface |
 | 0447-05.06 | Local Grok | other view | Role refuses |
 | 0447-05.07 | Local Grok | other view | One-lock issue session (D158) |
+| 0447-05.08 | Local Grok | other view | Light-check tier (D159) |
 | 0448-05.01 | Local Grok | other view | Templates/render |
 | 0448-05.02 | Local Grok | other view | why-first default + kind |
 | 0448-05.03 | Local Grok | other view | builder-prompt |
@@ -522,7 +525,7 @@ Changed from subprime plan: no clerk/guardian packs here. Punch clock stays Code
 
 ### R1 — Rollout (happy path)
 1. Land Codex-2 D152 relabel first (or keep C07 in status.rs only).
-2. Build stack 0447-05.01 → … → 0447-05.07 and 0448-05.01→05.03 on a kit branch.
+2. Build stack 0447-05.01 → … → 0447-05.08 and 0448-05.01→05.04 on a kit branch.
 3. Trial throwaway page: assign-set → init-blank → draft → pack → issue → publish (set) → claim → return → check → Prime signoff/close.
 4. Prove old pin refuses new kinds; new binary reads old logs.
 5. Matthew yes → move workflow pin.
@@ -554,6 +557,21 @@ Break found: none new. Matches D144. Pack 0447-05.01 already tests this.
 3. Also: pack not issued → claim refused by C06 even before withdraw.
 Break found: two refuse reasons could confuse builders ("not issued" vs "withdrawn").
 Fix: claim refusal messages must name the real reason (issued? withdrawn? already claimed?). Add to 0447-05.04 jobs.
+
+
+### R6 — Pack typo (D157)
+1. Builder finds typo in sealed pack overview.
+2. Asks: does this stop w02?
+3. If no: pack-typo note on w02, continues, returns.
+4. Checker reads note; may still fail if it was blocking.
+5. If yes: w02 not done; request new pass; no re-pack.
+Break found: none if C34 fields exist. Claim gate unchanged.
+
+### R7 — Light check (D159) on docs-only pack
+1. Pack names check-tier light; may-touch docs/ only.
+2. Other view runs light check; writes check entry.
+3. Attempt light on src/ may-touch → refuse at pack.
+Break found: board still shows waiting check / checked the same. Claim gate unchanged.
 
 ## Counts
 - Changes listed: **C01–C34** (C19 dropped).
