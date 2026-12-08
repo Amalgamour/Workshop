@@ -28,16 +28,14 @@ wf builds it from the page and the draft. It holds:
 So the worker needs nothing else from you. Do not copy any of this into your code box.
 Real example: https://github.com/Amalgamour/Workshop/blob/2d270b2cb164365577f210a2a3d24fe2e8ba4595/pages/90.50.10.0424/05.03/PROMPT.md
 
-## The steps today (D153 is designed, not built yet)
+## The steps (D156: you hold the authority for your page set)
 
-1. **Sub-lead writes the pack text.** Goal, jobs with whys, may touch, checks, stop if, done-when, builder name, branch. Push it to your own branch (for Codex-2: `reports/codex-2/...`).
-2. **Sub-lead checks face 01.** The pack prints its done-when from face 01, not from your draft. If face 01 still has the last pass's done-when, say so. Prime must rewrite face 01 first.
-3. **Sub-lead asks Prime to issue.** One short message: page, pass number, link to the pack text at its commit, builder, branch, start commit, and "face 01 needs rewrite: yes/no".
-4. **Prime issues it.** Prime runs lockout/release, the draft, `wf pack --branch`, then `wf publish-pack` on `packs`. Prime sends back the packs commit and the PROMPT.md link.
-5. **Sub-lead writes the code box** (shape below). Matthew pastes it into the builder's window, because the builders run on his PC.
-6. **Builder works and returns** with `wf return`, as PROMPT.md says.
-7. **Checker checks. Sub-lead reviews** the return and the check and reports pass or fail to Prime.
-8. **Prime closes.** A sub-lead never closes or signs off.
+1. **Write the pack text** and fix face 01 if its done-when is stale (the pack prints it from face 01).
+2. **Issue it yourself:** draft, pack, publish-pack, for your pages only, as proxy for Prime under D156 until D153 is built into wf.
+3. **Write the code box** (shape below). Matthew pastes it into the builder's window.
+4. **Builder works and returns** with `wf return`, as PROMPT.md says.
+5. **The checker checks** (not the builder). **You judge it** against the page goal and MVP.
+6. **Hand up once** when your page set is done. Prima signs off and closes.
 
 ## The code box (the whole worker prompt)
 
@@ -61,10 +59,8 @@ Rules for the code box:
 - **Old done-when printed.** Face 01 wasn't updated. Fix face 01 before the draft.
 - **Return file refused in may touch.** Don't list `.workshop/returns/...` in may touch. wf always allows the pass's own return file.
 - **Can't redraft after pack.** A packed pass can't be redrafted. Ask Prime to withdraw it; the fix goes out as the next pass number.
-- **Sub-lead can't run wf draft/pack/publish.** Correct today. That is step 3, ask Prime. Don't wait silently and don't hand-write a prompt instead.
+- **Refused as not Prime.** For your own pages you act as proxy for Prime under D156; note it in the reason.
 
 ## After D153 is built
 
-Prime gives the sub-lead a page set (existing pages plus reserved blanks).
-Inside that set the sub-lead drafts, packs and issues itself, and `wf builder-prompt` prints the code box.
-Steps 3 and 4 then go away. Prime still checks, signs off and closes.
+wf will know your page set itself, so the proxy note goes away, and `wf builder-prompt` prints the code box. Prime still signs off and closes.
