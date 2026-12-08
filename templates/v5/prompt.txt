@@ -18,6 +18,7 @@ Before each job, write the why first. Then status, did, and issues.
 Status is done, partly-done, declined, need, or blocked.
 A bad or incomplete task may be declined. Write the report in did and issues. Do not mark it done.
 After all jobs, fill pack review, before proof.
+If a sealed pack field is wrong, follow pack-mistakes on PACK.md: pack-typo on the return (D157). There is no wf re-pack.
 Do not write a fake why. A missing why is refused at return. A fake why is for the checker to judge.
 A draft job may carry reason: in its text until work-card types are seated.
 Hand back: copy {{dir}}/RETURN-TEMPLATE.md to {{return_file}},

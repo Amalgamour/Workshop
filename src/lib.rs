@@ -139,6 +139,9 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         println!("{HELP}");
         return Ok(());
     }
+    if c == "re-pack" || c == "repack" {
+        return Err("refused: there is no wf re-pack command; use pack-typo notes on the return (D157)".into());
+    }
     if c == "builder-prompt" {
         let addr = a.pos.first().ok_or("give the page address")?;
         page::check_addr(addr)?;

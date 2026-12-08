@@ -66,6 +66,56 @@ fn draft_naming_4_still_packs_as_4() {
 }
 
 #[test]
+fn pack_print_includes_pack_mistakes() {
+    let e = Env::ready("yf-pkm");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
+    assert!(pack.contains("pack-mistakes:"), "{pack}");
+    assert!(pack.contains("pack-typo"), "{pack}");
+}
+
+#[test]
+fn pack_typo_nonblocking_accepted() {
+    let e = Env::ready("yf-pt-nb");
+    open_one(&e, "w01: set a to 2");
+    let hash = pack_hash(&e);
+    let jobs = block("w01", "because tests need it", "done", "src/a.rs", "none");
+    let mut body = body(&hash, &jobs, Some("ok"));
+    body = body.replace(
+        "pack review:",
+        "pack-typo: w01 | blocking=no | note: sealed checks typo\npack review:",
+    );
+    let sha = commit_return(&e, &body);
+    let (ok, out) = e.ret(1, &sha, "bob");
+    assert!(ok, "{out}");
+    assert!(e.log().contains("\"w01\":\"done why:"), "{}", e.log());
+}
+
+#[test]
+fn pack_typo_blocking_not_done() {
+    let e = Env::ready("yf-pt-b");
+    open_one(&e, "w01: set a to 2");
+    let hash = pack_hash(&e);
+    let jobs = block("w01", "because tests need it", "done", "src/a.rs", "none");
+    let mut body = body(&hash, &jobs, Some("ok"));
+    body = body.replace(
+        "pack review:",
+        "pack-typo: w01 | blocking=yes | note: wrong may-touch\npack review:",
+    );
+    let sha = commit_return(&e, &body);
+    let (ok, out) = e.ret(1, &sha, "bob");
+    assert!(ok, "{out}");
+    assert!(e.log().contains("\"w01\":\"need why:"), "{}", e.log());
+    assert!(e.log().contains("\"item\":\"w01 need"), "{}", e.log());
+}
+
+#[test]
+fn no_repack_command() {
+    let e = Env::ready("yf-norepack");
+    e.no(&["re-pack", PG, "1", "--as", "pri"], "no wf re-pack");
+}
+
 #[test]
 fn override_decline_seated_in_kinds() {
     let e = Env::ready("ov-decline");

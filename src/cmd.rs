@@ -854,7 +854,44 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
             out.insert(k, v.into());
         }
     }
+    apply_pack_typos(&f, &mut out)?;
     Ok(out)
+}
+
+/// D157: `pack-typo: wNN | blocking=yes/no | note: …` on the return (or `none`).
+fn apply_pack_typos(f: &Map<String, Value>, out: &mut Map<String, Value>) -> Res<()> {
+    let raw = f.get("pack-typo").and_then(|v| v.as_str()).unwrap_or("").trim();
+    if raw.is_empty() || raw.eq_ignore_ascii_case("none") {
+        return Ok(());
+    }
+    for line in raw.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let parts: Vec<&str> = line.split('|').map(str::trim).collect();
+        need(parts.len() >= 2, format!("pack-typo line must be wNN | blocking=yes/no | note: …, got {}", chars::escape_line(line)))?;
+        let job = parts[0].trim();
+        let blocking = parts[1].strip_prefix("blocking=").unwrap_or(parts[1]).trim();
+        need(
+            blocking == "yes" || blocking == "no",
+            format!("pack-typo blocking must be yes or no, got {}", chars::escape_line(blocking))
+        )?;
+        if blocking == "yes" {
+            if let Some(v) = out.get_mut(job) {
+                let text = v.as_str().unwrap_or("").to_string();
+                let downgraded = if text.contains("status: done") {
+                    text.replace("status: done", "status: need")
+                } else if text.starts_with("done ") {
+                    text.replacen("done ", "need ", 1)
+                } else {
+                    format!("need pack-typo blocking=yes (was: {text})")
+                };
+                *v = json!(downgraded);
+            }
+        }
+    }
+    Ok(())
 }
 
 pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
