@@ -509,3 +509,59 @@ Prime settle: sub-lead may NOT claim in its own page set (Matthew may override).
 | T24 | 0447-05.03 empty done-when refused | fixed |
 | T28 | 0447-05.04 owns board.rs:27 after D152 | fixed |
 
+### Loop 3 — cross-check (no fix broke another file)
+- Start (CST): 2026-12-08 13:57:03 CST
+- End (CST): 2026-12-08 13:57:14 CST
+- Method: scripted consistency across DESIGN / PAGE-0447 / WALKTHROUGH / packs / TEST-LIST / TRACE / CHANGE-PLAN / PAGE-0449; search for old bad phrases; predecessor vs serial order; Walk B claimer; smoke target.
+- Result: **0 issues**.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| REPORT.md | All T-ids | Phase D findings table below | Required close |
+| PAGE-0445 | Phase D track | Loop 3 done | Register |
+
+#### Phase D findings table (tester ids)
+
+| Id | Status | Evidence |
+|---|---|---|
+| T04 | fixed | One serial order DESIGN.md §16 + CHANGE-PLAN; 0448-05.01 before 0447-05.03 |
+| T05 | fixed | REPORT §2 publish = Prime or set sub-lead (D156) |
+| T06 | fixed | PAGE-0445 Phase B artifacts C01–C34 / 13 packs |
+| T07 | fixed | PAGE-0447 §Roles + Prime claim sentence |
+| T08 | fixed | PAGE-0447: review returns ≠ wf check |
+| T09 | fixed | TRACE catch 8/20/34 mapped |
+| T10 | fixed | PAGE-0447 cites status.rs:36; pin confirms |
+| T11 | fixed | DESIGN cite lib.rs:22–53; pin HELP ends 53 |
+| T12 | fixed | DESIGN/PAGE-0447: claim name remains after return |
+| T13 | fixed | Locks do not expire; Q7 none today; pin has no idle |
+| T14 | fixed | DESIGN intake: HELP says prime; code does not enforce |
+| T15 | fixed | PAGE-0448: once-label already on pin |
+| T16 | fixed | Identical Prime sentence in DESIGN/0447/Walk B/0447-05.06; PAGE-0449 settled |
+| T17 | fixed | DESIGN check: `--raise-full` |
+| T18 | fixed | WALKTHROUGH C-alt: signoff failed → close (or withdraw) → draft |
+| T19 | fixed (flag) | Flagged; no unclaim invented |
+| T20 | fixed | DESIGN/CHANGE-PLAN load limit + safe procedure |
+| T21 | fixed | `failed_check_leaves_claim_name`; pin page.rs keeps claim |
+| T22 | fixed (flag) | Q6 flag kept; not settled |
+| T23 | fixed | Pack 0447-05.06 one wide ban |
+| T24 | fixed | Empty done-when refused |
+| T25 | fixed | Every checks: line is runnable cargo/doc command |
+| T26 | fixed | Pack predecessors match serial order |
+| T27 | fixed | listed-outside-grant test; pin cmd.rs:403–405 |
+| T28 | fixed | 0447-05.04 owns board.rs:27 after D152 |
+| T29 | fixed | Smoke → ROLLOUT-CHECKLIST.md (absent until pack writes it) |
+| T01–T03 | n/a | Already dropped by tester on tip f190dfb2 |
+
+#### Questions
+- Sub-lead claim: **settled by Prime** (Matthew may override) — PAGE-0449.
+- Still open for Matthew: Q3, Q6 (+T22 flag), Q7 (default: no idle timeout).
+
+#### Loop-extension request
+**none**
+
+#### Self-assessment
+- All blockers and majors addressed; cheap minors done.
+- Pin cargo baselines run for T21/T27 neighbours.
+- No wf code; folder only; pin untouched.
+
+Model: Cursor (sub-prime)
