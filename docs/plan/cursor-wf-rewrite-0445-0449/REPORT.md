@@ -663,3 +663,45 @@ Tester tip: Round 3 on `gbtest/wf-design-test-2026-12-08` vs designer `be842383`
 | 4 Q8 hold | `0447-05.09` marked do-not-issue until Matthew rules | Matthew owns Q8 |
 | 5 C04/C12 | CHANGE-PLAN + packs 0448-05.01 / 0447-05.03 teach && + zero-test wrapper | Generator must not undo |
 
+### Loop 2 — prove every checks field on the pin
+- Start (CST): 2026-12-08 14:12:40 CST
+- End (CST): 2026-12-08 14:13:03 CST
+- Pin: `/tmp/wf-pin` @ 1034432b. Log: `/opt/cursor/artifacts/wf-f-pin-checks-all.log`.
+
+#### Contrast (the Round 3 bug)
+| Pack | `;` join exit | `&&` join exit | Why |
+|---|---|---|---|
+| `0447-05.01` | **0** (last test `builder_cannot_check_own_work` exists) | **1** (stops on first 0-passed) | Early names missing; `;` ignored them |
+| `0448-05.02` | **0** (last test `v4_return_in_the_old_shape_is_accepted` exists) | **1** | Same |
+
+#### All 15 pack `checks:` fields on pin
+Every field exited **1** (non-zero). Expected: named tests not on pin yet; the field must not go green.
+
+#### File:line proofs
+| Item | Proof |
+|---|---|
+| 1 `&&` joins | `DESIGN.md:198`; `PAGE-0448.md:174`; every pack `checks:` (e.g. `0447-05.01:26`); `checks-rule` says Join with &&; no `; bash -lc` joins remain |
+| 1 generator | `_gen_packs_loop3.py:22` `exact_check`; `:32` `join_checks`; pack() refuses bare cargo / `;` joins |
+| 1 C04/C12 | `CHANGE-PLAN.md` C04/C12 checks-shape notes; `0448-05.01:26` w05; `0447-05.03:17` |
+| 2 Q6 tests/=full | `DESIGN.md:186`; `PAGE-0447` §Ceremony; `CHANGE-PLAN` C22; `0447-05.08` overview/w02/`light_refused_on_tests_may_touch` |
+| 3 Q3/Q6/Q7 settled | `DESIGN.md:318+`; `PAGE-0449.md` Settled by Prime rows |
+| 4 Q8 hold | `PAGE-0449.md:61`; `0447-05.09:2` HOLD header; must-not do-not-issue |
+
+### Phase F — status
+| # | Finding | Status |
+|---|---|---|
+| 1 | `checks:` `;` join ignores early zero-runs | **fixed** (`&&` + generator + template) |
+| 2 | Q6/T22 `tests/` never light | **fixed** |
+| 3 | Q3/Q6/Q7 settle at safe defaults | **fixed** |
+| 4 | Q8 with Matthew; pack held | **fixed** (hold marked) |
+
+### Open questions after Phase F
+| Id | Status |
+|---|---|
+| Q8 | With Matthew — do not issue `0447-05.09` until he rules |
+
+Model: Cursor (sub-prime)
+
+---
+
+**Full REPORT on GitHub (branch tip):** https://github.com/Amalgamour/Workshop/blob/gbtest/wf-rewrite-2026-12-08/docs/plan/cursor-wf-rewrite-0445-0449/REPORT.md
