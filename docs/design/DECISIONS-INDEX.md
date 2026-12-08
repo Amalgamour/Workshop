@@ -193,6 +193,11 @@ why: each decision appears here once, with every place it is written, so repeats
 | D135 | Gemini's tiered ceremony (ceremony scaled to blast radius) is adopted as a direction, even after Prima flagged tension with axiom 9. It is not a rule you can use until the draft is trialled and seated. Never zero check. Matthew, same card and time. | TIERED-CEREMONY-DRAFT-2026-12-07.md | ruling |
 | D136 | Speed goal (under 10 ms per retrieval, dozens per second) is written in as a later-stage target. Functional first, speed second. Matthew, same card and time. | SPEED-GOAL-LATER-STAGE-2026-12-07.md | ruling |
 | D137 | Push to the `intro` branch is granted to fix the intro pack (workflow pin note, face-freeze wording R32/R34, tiered-ceremony note). Matthew, same card and time. Done in `812b2478`. | intro/02, 03, 04 on branch intro | ruling |
+| D138 | Registration: CD-D52 wins over CD-D15. Prima (the lead) may register during construction. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
+| D139 | Sign-in is used now but not secured. Make it work first: complete a successful design, then secure it. Securing (thin per-builder key) comes after the design proves out. Settles CD-D44 honor system vs the thin-key ruling for construction. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
+| D140 | Template book: we always keep updating it. To become registered and available to any desk, it must be tested and vetted. For now we use a temporary book. Settles CD-D37 vs CD-D6/N9. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
+| D141 | CD-D50 wording: "Lead" means Lead/Prime (Prima). Reword to Lead/Prime. Lead/Prime closes; a sub-lead never closes. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
+| D142 | Keys in the v17 drawing are marked under construction and parked in a later stage: the "Front door, sign-in, per-builder keys, punch clock" stage in the Stage 1 doc's later-stages list. v17 itself is not edited. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
 
 ## Axioms
 
@@ -225,6 +230,8 @@ why: each decision appears here once, with every place it is written, so repeats
 >
 > **Dec 3 2026, 10:39 AM CST (11:39 AM EST), widget t770s3475 (Prima):** Matthew approved the four C1-C4 changes to the seated-05 template from the Hemi Wars trial record. That shape is **D130**, in the Workflow loop table. The template itself remains a proposal, not seated. The candidate master is not seated.
 
+> **Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510 (Prima):** Matthew answered the five clashes in `docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md`. They are D138-D142 in the Workflow loop table. v17 itself is not edited. One open point: D139 says "make it work first". The Dec 1 ruling t766s3450 says cloud sign-in stays off until the thin key exists. Whether D139 also lifts that for cloud is not stated; raise it before any cloud sign-in.
+
 > **Dec 7 2026, about 1:50 PM CST (2:50 PM EST), card t776s3502 (Prima):** Matthew answered seven decisions from `STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md`. They are D131-D137 in the Workflow loop table. None of them seats anything.
 
 ## Totals
@@ -232,8 +239,8 @@ why: each decision appears here once, with every place it is written, so repeats
 Counted from the tables above. "spec + ruling" (D48) counts as spec.
 
 - **spec:** 88
-- **ruling:** 12
+- **ruling:** 17
 - **open:** 37
-- **all:** 137
+- **all:** 142
 
 A spec row with an open part in brackets counts as spec. That part is asked in OPEN.md.

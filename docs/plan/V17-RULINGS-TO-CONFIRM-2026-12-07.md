@@ -27,11 +27,11 @@ Forty rows in v17 (`docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`) carry t
 | Id | Plain words | Likely source | Flag |
 |---|---|---|---|
 | CD-D14 | A builder's slot name is its wf name. One name, case ignored. | Quote: "Yes I agree" | None. |
-| CD-D15 | Matthew registers. Matthew or Prima (as proxy) revokes. A proxy grant is in force right away, shown "not yet confirmed". | Quote: "Yes" | **CONFLICT** with CD-D52 (during construction Prima may register). The "waits for Matthew's yes" clause is dead for construction. Ruling CD-D52 wins. |
+| CD-D15 | Matthew registers. Matthew or Prima (as proxy) revokes. A proxy grant is in force right away, shown "not yet confirmed". | Quote: "Yes" | SETTLED (D138): CD-D52 wins. |
 | CD-D31 | Revoking a desk blocks the books and shelves under it. | None found. | None. |
-| CD-D44 | Every workshop employee has an access level, set at sign-in. Honor system for now. Security later. | None found. | **CONFLICT in part** with the thin-key ruling (t766s3450): cloud sign-in stays off until a thin per-builder key exists. Honor system is fine for local only. |
+| CD-D44 | Every workshop employee has an access level, set at sign-in. Honor system for now. Security later. | None found. | SETTLED for construction (D139): unsecured sign-in now, secure after the design proves out. Cloud side: see open point. |
 | CD-D46 | People levels: user, power user, lead, director. Models need levels too. | Quote: "for humans that is good, we need it for models as well" | None. |
-| CD-D50 | Model levels: worker, checker, sub-lead, lead. Each model gets one level. | Quote: "Yes, those four" | WORDING: v17 still says "Lead ... closes". Ruling: Prime closes; a sub-lead never closes. |
+| CD-D50 | Model levels: worker, checker, sub-lead, lead. Each model gets one level. | Quote: "Yes, those four" | SETTLED (D141): reword to Lead/Prime. A sub-lead never closes. |
 | CD-D20 | A budget is granted per band on its NN01 page. A request over budget goes to Matthew's grant queue. | Quote: "Yes that is fine" | None. Switched on later (CD-D23). |
 | CD-D23 | Budgets are planned, not built, until the critical path works. | None found. | None. |
 
@@ -70,7 +70,7 @@ Forty rows in v17 (`docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`) carry t
 | CD-D24 | The template book will be seated at 00.00.02. For now we just need one. | None found. | None. |
 | CD-D34 | A pack is checked against the template version it was made with. | None found. | None. |
 | CD-D35 | The work book is a book in the library. Same writer, same chain. | Quote: "Yes it is." | None. |
-| CD-D37 | The template book never finishes. It keeps improving. | None found. | Refines CD-D6 ("seated once finished") and the N9 first-seat test. Needs Matthew to say the first seat still waits for N9. |
+| CD-D37 | The template book never finishes. It keeps improving. | None found. | SETTLED (D140): temp book now; registered for all desks only after test and vet; keeps growing. |
 | CD-D38 | A template holds: how to do the work, what to fill, what may be edited, and where to find kernel references. Instructions, not screens. | None found. | None. |
 | CD-D41 | When the template book is first seated is not a concern now. Build first. | None found. | None. |
 | CD-D45 | "templates" in address or title is already solved. | None found. | None. |
@@ -91,7 +91,21 @@ Forty rows in v17 (`docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md`) carry t
 
 5 + 8 + 5 + 5 + 3 + 7 + 7 = 40.
 
-## Conflicts that need Matthew's eye first
+## Settled clashes (Dec 8, 2026, 9:30 AM CST, card t776s3510)
+
+| # | Clash | Matthew's answer | D row |
+|---|---|---|---|
+| 1 | CD-D15 vs CD-D52 (registration) | **Settled: D52 wins.** Prima (the lead) may register during construction. | D138 |
+| 2 | CD-D44 honor system vs thin key | **Settled for construction:** "Currently we use the log in but we don't secure it. We make it work first. This is the concept: complete a successful design, then secure it." Securing (thin key) comes after the design proves out. | D139 |
+| 3 | CD-D37 never finishes vs CD-D6 / N9 first seat | **Settled:** "We'll always be updating the template book. But to become registered and available for any desk to use, we must test and vet it. So we use a temp book for now." Temporary book now; registration for all desks only after test and vet; the book keeps growing. | D140 |
+| 4 | CD-D50 "Lead closes" wording | **Settled:** "Lead is prime/prima, sorry for the confusion. You can mark as lead/prime." Reword to Lead/Prime. | D141 |
+| 5 | Keys in the v17 drawing | **Settled:** "Mark as under construction and park in a stage of the build." Parked in the later stage "Front door, sign-in, per-builder keys, punch clock" (Stage 1 doc, later-stages list). | D142 |
+
+**Open point on clash 2:** the Dec 1 ruling t766s3450 says cloud sign-in stays off until the thin key exists. D139 does not say whether that is lifted for cloud. Raise it before any cloud sign-in.
+
+v17 itself is not edited. These notes live here and in `DECISIONS-INDEX.md`.
+
+## Conflicts that need Matthew's eye first (now settled, see above)
 
 1. CD-D15 vs CD-D52 (registration). Proposed: CD-D52 wins during construction.
 2. CD-D44 honor system vs the thin-key ruling for cloud sign-in. Proposed: honor system for local only.
