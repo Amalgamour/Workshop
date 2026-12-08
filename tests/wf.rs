@@ -3278,6 +3278,22 @@ fn empty_done_when_refused() {
 }
 
 #[test]
+fn claim_refuses_before_issue() {
+    let e = Env::ready("claim-gate-wf");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.held_no("05", "bob", &["claim", PG, "1", "--as", "bob"], "has not issued");
+}
+
+#[test]
+fn claim_ok_after_issue() {
+    let e = Env::ready("claim-ok-wf");
+    e.open("src/a.rs", "cargo --version");
+    let st = e.ok(&["status", PG]);
+    assert!(st.contains("open"), "{st}");
+}
+
+#[test]
 fn status_next_pack_not_issued() {
     let e = Env::ready("next-issue");
     e.draft("src/a.rs", "cargo --version");
