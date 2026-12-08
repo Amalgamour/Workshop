@@ -3172,6 +3172,84 @@ fn t381u_lock_shows_in_status_and_observe_still_runs() {
     e.no(&["observe", PG, "--record", "x", "--as", "obs"], "changed mid pass");
 }
 
+// ---- Prime close / publish-pack gates (0447-05.01) ----
+
+fn packs_checkout(e: &Env) {
+    let root = &e.root;
+    let git_cfg = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let o = Command::new("git").current_dir(root).args(git_cfg).args(["init", "-q", "-b", "packs"]).output().unwrap();
+    assert!(o.status.success(), "init: {}", String::from_utf8_lossy(&o.stderr));
+    Command::new("git").current_dir(root).args(git_cfg).args(["add", "pages"]).status().unwrap();
+    Command::new("git").current_dir(root).args(git_cfg).args(["commit", "-q", "-m", "pages"]).status().unwrap();
+    let bare = root.join("packs-remote.git");
+    Command::new("git").args(["init", "--bare", "-q", bare.to_str().unwrap()]).status().unwrap();
+    Command::new("git").current_dir(root).args(git_cfg).args(["remote", "add", "origin", bare.to_str().unwrap()]).status().unwrap();
+    Command::new("git").current_dir(root).args(git_cfg).args(["push", "-q", "origin", "HEAD:refs/heads/packs"]).status().unwrap();
+}
+
+#[test]
+fn close_refuses_non_prime() {
+    let e = Env::checked("close-np");
+    e.held("05", "pri", &["signoff", PG, "1", "--outcome", "passed", "--as", "pri"]);
+    e.held_no("05", "mat", &["close", PG, "1", "--as", "mat"], "only the prime");
+}
+
+#[test]
+fn prime_close_after_signoff_ok() {
+    let e = Env::checked("close-ok");
+    e.held("05", "pri", &["signoff", PG, "1", "--outcome", "passed", "--as", "pri"]);
+    assert!(e.held("05", "pri", &["close", PG, "1", "--as", "pri"]).contains("close record"));
+    let log = e.log();
+    assert!(log.contains("\"kind\":\"close\"") && log.contains("\"role\":\"prime\""), "{log}");
+}
+
+#[test]
+fn publish_pack_refuses_non_prime() {
+    let e = Env::ready("pub-np");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    packs_checkout(&e);
+    e.no(&["publish-pack", PG, "1", "--as", "bob"], "only the prime");
+}
+
+#[test]
+fn publish_pack_prime_ok() {
+    let e = Env::ready("pub-ok");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    packs_checkout(&e);
+    let out = e.ok(&["publish-pack", PG, "1", "--as", "pri"]);
+    assert!(out.contains("published"), "{out}");
+}
+
+#[test]
+fn failed_check_leaves_claim_name() {
+    let e = Env::ready("fail-claim");
+    e.open("src/a.rs", "cargo metadata --no-deps");
+    let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
+    assert!(e.ret(1, &sha, "bob").0);
+    e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
+    let p = wf::page::Page::load(&e.page()).unwrap();
+    assert_eq!(p.passes[&1].tail, "review");
+    assert_eq!(p.passes[&1].claim.as_deref(), Some("bob"));
+    let st = e.ok(&["status", PG]);
+    assert!(st.contains("05.01  review") || st.contains("Checked"), "{st}");
+    assert!(!st.contains("05.01  open"), "{st}");
+    e.held_no("05", "bob", &["check", PG, "1", "--as", "bob"], "may not check its own work");
+}
+
+#[test]
+fn second_failed_check_elevates() {
+    let e = Env::ready("fail2");
+    e.open("src/a.rs", "cargo metadata --no-deps");
+    let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
+    assert!(e.ret(1, &sha, "bob").0);
+    e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
+    assert!(!e.log().contains("second failed check"));
+    e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
+    assert!(e.log().contains("second failed check"));
+}
+
 // ---- GitHub loop (t400u, t401u, t402u) ----
 
 #[test]

@@ -33,7 +33,7 @@ Every command that writes needs --as <name> (or set WF_AS).
   return <page> <NN> --branch B --commit SHA --file PATH   the claim holder's ping
   check <page> <NN> [--note T] [--fail T] [--dry-run]   checker (never the builder); --dry-run writes nothing
   signoff <page> <NN> --outcome passed|failed|blocked|needs-authority [--cards w01=accepted,..] [--note T]
-  close <page> <NN>                             writes the close record
+  close <page> <NN>                             prime; writes the close record
   elevate <page> <NN> --to prime|person --item T
   answer <page> <entry> --text T
   halt <page> --note \"why (ref)\"               prime or person; refused while a pass is open
@@ -216,8 +216,9 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         ));
     }
     if c == "publish-pack" {
+        need_who(&who)?;
         pack_delegate::refuse_if_delegate(&p, &who, c)?;
-        return cmd::publish_pack(&root, addr, &a);
+        return cmd::publish_pack(&p, &root, addr, &a, &who);
     }
     if c == "check" {
         need_who(&who)?;

@@ -268,7 +268,7 @@ pub fn closed_chain(nn: u32, outcome: &str) -> Vec<(&'static str, &'static str, 
         ("bob", "builder", "return", serde_json::json!({"pass": nn, "commit": "ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12", "file": "f", "jobs": {}})),
         ("cat", "checker", "check", serde_json::json!({"pass": nn, "commit": "ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12", "verdict": "pass", "report": ""})),
         ("pri", "prime", "signoff", serde_json::json!({"pass": nn, "outcome": outcome, "cards": {}})),
-        ("pri", "tool", "close", serde_json::json!({"pass": nn, "outcome": outcome})),
+        ("pri", "prime", "close", serde_json::json!({"pass": nn, "outcome": outcome})),
     ]
 }
 

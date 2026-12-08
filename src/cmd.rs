@@ -854,7 +854,8 @@ fn push_log(p: &Page, r: &Path, branch: &str, n: u32) -> Res<()> {
 
 /// `wf publish-pack <page> [<NN>]` (Prima): commit pages/<page> by path on the packs checkout
 /// and push it to `packs`. Never force pushes.
-pub fn publish_pack(root: &Path, addr: &str, a: &Args) -> Res<()> {
+pub fn publish_pack(p: &Page, root: &Path, addr: &str, a: &Args, who: &str) -> Res<()> {
+    must_be(p, who, "prime")?;
     let head = git::git(root, &["rev-parse", "--abbrev-ref", "HEAD"])?;
     need(head == "packs", format!("refused: the run folder is on '{}', not packs. Check out packs first.", chars::escape_line(&head)))?;
     let rel = format!("pages/{addr}");
@@ -1129,6 +1130,7 @@ pub fn signoff(p: &mut Page, a: &Args, who: &str) -> Res<()> {
 
 pub fn close(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
+    must_be(p, who, "prime")?;
     let n = nn(a, 1)?;
     let x = p.pass(n)?.clone();
     tail_is(&x, &["review"])?;
@@ -1152,7 +1154,7 @@ pub fn close(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         }
         record.push_str(&format!("git: {git}\n"));
     }
-    p.add(who, "tool", "close", json!({"pass": n, "outcome": s(&d, "outcome"), "cards": d["cards"], "record": record, "record_hash": sha(&record)}))?;
+    p.add(who, "prime", "close", json!({"pass": n, "outcome": s(&d, "outcome"), "cards": d["cards"], "record": record, "record_hash": sha(&record)}))?;
     print!("{}", chars::escape_text(&record));
     Ok(())
 }

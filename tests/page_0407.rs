@@ -64,7 +64,7 @@ fn a_band_door_lists_each_page_with_its_log_state_and_a_non_door_has_no_list() {
     add_held(&mut closed, "bob", "builder", "return", json!({"pass": 1, "commit": commit, "file": "f", "jobs": {}}));
     add_held(&mut closed, "cat", "checker", "check", json!({"pass": 1, "commit": commit, "verdict": "pass", "report": ""}));
     add_held(&mut closed, "pri", "prime", "signoff", json!({"pass": 1, "outcome": "passed", "cards": {}}));
-    add_held(&mut closed, "pri", "tool", "close", json!({"pass": 1, "outcome": "passed"}));
+    add_held(&mut closed, "pri", "prime", "close", json!({"pass": 1, "outcome": "passed"}));
 
     let mut halted = init(&pages, "10.10.10.0403", "halted page");
     // halt is not lockout-gated; plain add stays.
