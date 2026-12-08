@@ -32,6 +32,7 @@ Every command that writes needs --as <name> (or set WF_AS).
   issue <page> <NN>                             prime; log-only hand-off before claim (does not publish)
   claim <page> <NN>                             builder; first claim wins (after issue)
   withdraw <page> <NN> --why T                  prime; a packed pass with no claim; tail becomes withdrawn
+  unclaim <page> <NN> --why T                  prime; clears a stuck open claim so another builder may claim
   return <page> <NN> --branch B --commit SHA --file PATH   the claim holder's ping
   check <page> <NN> [--note T] [--fail T] [--dry-run]   checker (never the builder); --dry-run writes nothing
   signoff <page> <NN> --outcome passed|failed|blocked|needs-authority [--cards w01=accepted,..] [--note T]
@@ -275,6 +276,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         "issue" => cmd::issue(&mut p, &root, &a, &who),
         "claim" => cmd::claim(&mut p, &root, &a, &who),
         "withdraw" => cmd::withdraw(&mut p, &a, &who),
+        "unclaim" => cmd::unclaim(&mut p, &a, &who),
         "override-decline" => cmd::override_decline(&mut p, &a, &who),
         "lockout" => cmd::lockout(&mut p, &a, &who),
         "release" => cmd::release(&mut p, &a, &who),

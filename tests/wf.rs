@@ -3315,6 +3315,13 @@ fn builder_prompt_refuses_unpacked() {
 }
 
 #[test]
+fn halt_refuses_while_pass_open() {
+    let e = Env::ready("halt-open");
+    e.open("src/a.rs", "cargo --version");
+    e.no(&["halt", PG, "--note", "stop (t1)", "--as", "pri"], "pass is open");
+}
+
+#[test]
 fn builder_prompt_is_readonly() {
     let e = Env::ready("builder-prompt-ro");
     e.draft("src/a.rs", "cargo --version");
