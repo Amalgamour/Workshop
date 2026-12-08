@@ -1,0 +1,100 @@
+# REPORT — CURSOR-WF-REWRITE-01 Phase A
+
+Plain words. Short lines.
+Director: Matthew. Lead: Prima. Agent: Cursor (sub-prime).
+Branch: `gbtest/wf-rewrite-2026-12-08`
+Start commit: `f4a12d4fa00680b6d8a36be33d882c294f4e29ee`
+Work order: `docs/plan/workorders/WO-CURSOR-WF-REWRITE-01-2026-12-08.md`
+Prompt vs WO §12: match.
+
+## 1. Loop log with depth evidence
+
+### Loop 1 — make
+- Start (CST): 2026-12-08 13:04:01 CST
+- End (CST): 2026-12-08 13:05:10 CST
+- Files opened (this loop and prep): WO-CURSOR-WF-REWRITE-01; CATCH-LOG.md; FIRE-SALE audit; 0424.05.03-ISSUE-FRICTION.md; Hemi Wars findings; lessons INDEX + pointed lessons; DECISIONS-INDEX (D130–D155); PACK-TEMPLATE.md; PACK-TEMPLATE-CHECK.md; FINAL-PACK drafts; WF-SUBLEAD-GRANT-01; WF-SUBLEAD-PYRAMID; SUB-LEADS; TIERED-CEREMONY-DRAFT; WHY-GAPS; P4-SPEC-KIT-RETURN; TEMPLATE-FIELDS.md; git show cloud/wf-why-first WF-WHY-FIRST; git show claude-build/template-fields DESIGN; git show packs 0424.05.03 PACK+PROMPT; git show gbtest/subprime packs+REPORT; git show 1034432b src/lib.rs cmd.rs page.rs board.rs status.rs pack_delegate.rs why_first.rs render.rs templates/pack.txt return.txt templates/v5/*; MASTER-DIRECTORY present; WF-SUBLEAD-BUILD-FRAME present; workflow-loop.003 present.
+
+| Page | Checked against | What changed | Why |
+|---|---|---|---|
+| 0445 | WO §4; catch 1–70 themes; F1–F6; D130–D155 | Created register + ledger | Loop 1 make |
+| 0446 | pin 1034432b rights; friction note; catch themes | Created wf-today with file:line | Read-only baseline |
+| 0447 | D141 D153 D152 CD-D4; F1–F6; P-OLD/P-SUB | Created rewrite design | Answer lessons |
+| 0448 | PACK-TEMPLATE; FINAL-PACK; live pack; subprime | Created new template | Matthew liked pack design |
+| 0449 | D153/D141 gaps in code | Created conflicts FC1–FC6 | Flag not override |
+
+Still open after loop 1: goals unticked; ledger Loop column mostly "1"; no row-by-row lesson fix pass yet; no paper replays.
+
+### Loop 2 — lessons
+(not started)
+
+### Loop 3 — replay
+(not started)
+
+### Loop 4 — decisions
+(not started)
+
+### Loop 5 — cross-check
+(not started)
+
+## 2. Design summary (what wf should be)
+
+wf stays the shop gate on GitHub until the clerk takes over (CD-D4).
+It packs exact jobs with a fixed template that does not drift.
+It names a builder and a checker.
+It issues work so the board shows a real next step.
+One worker holds a page at a time.
+Builders return with why-first (why, status, did, issues) and may decline.
+Checkers are another view.
+Only Prime closes and publish-packs (enforced).
+Sub-leads get a page-set: draft, pack, issue inside it; never close.
+Done-when comes from the pack field that prints.
+may-touch never needs the official return file.
+Codex-2's board relabel and punch clock stay out of this design's build list.
+
+## 3. The new pack template
+
+Fields: page/pass, title, prime, predecessor, repo, start, branch, return file, may-touch, must not, axioms, outcome, overview, builder, checker, close, jobs, checks, done-when (prints), stop if, pins, sources, pack hash, wf pin used, issue.
+Worked example: see PAGE-0448 (0424.05.03-shaped).
+From old packs: dense overview, outcome, stop-if, narrow may-touch, testable wNN, honest holes.
+From subprime drafts: checker, close Prime, numbered done-when, short readable lines.
+From live kit: pins, sources, printed spine.
+New: wf pin used; issue entry; done-when print ownership.
+
+## 4. Conflicts (flagged)
+FC1 D153 vs pyramid Q4 close.
+FC2 D141 vs close code (no Prime actor check).
+FC3 D141 vs publish-pack code.
+FC4 re-pack vs new-pass-only.
+FC5 lockout thrash vs session hold.
+FC6 D135 vs axiom 9 until seated.
+Detail: PAGE-0449.
+
+## 5. Requests to Prime
+Import scaffolding if kept.
+Confirm FC list before Phase B.
+Say if more pages needed later.
+Leave Codex-2 lanes alone.
+
+## 6. Loop-extension request
+none (Phase A still in loops).
+
+## 7. Files written
+All under `docs/plan/cursor-wf-rewrite-0445-0449/`:
+- REPORT.md
+- PAGE-0445.md
+- PAGE-0446.md
+- PAGE-0447.md
+- PAGE-0448.md
+- PAGE-0449.md
+Statement: nothing else written. No code. No pin move. No existing file edited.
+
+## 8. Self-assessment (partial; finalize after loop 5)
+- Loops so far: 1
+- Folder only: yes
+- Touched code/pin: no
+- Overrode decisions: no
+- Weak: ledger themes compress 70 catches (ids listed); why-first seating nuance needs loop 2
+- Unsure: optional re-pack (Q1)
+- Help needed: 0
+
+Model: Cursor (sub-prime)
