@@ -488,6 +488,10 @@ pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         }
         need(inside(path, &p.grant), format!("refused: may touch '{path}' is outside the grant ({})", p.grant.join(", ")))?;
     }
+    let tier = field_or(f, "check-tier", "full");
+    if tier == "light" && !may_touch_allows_light(&mine) {
+        return Err("refused: check-tier light needs docs-only or one small non-runtime path outside src/ and tests/".into());
+    }
     let allow = overlap_ok_flag(p, a)?;
     refuse_overlap(p, n, &mine, allow.as_ref().map(|(n, _)| *n))?;
     for (k, now) in [("04", pin(p, "04")), ("06", pin(p, "06")), ("05", pin05(p))] {
@@ -628,6 +632,19 @@ pub fn builder_prompt(p: &Page, a: &Args) -> Res<()> {
     Ok(())
 }
 
+pub fn unclaim(p: &mut Page, a: &Args, who: &str) -> Res<()> {
+    must_be(p, who, "prime")?;
+    p.lock_block(who, Some("05"))?;
+    let n = nn(a, 1)?;
+    let x = p.pass(n)?;
+    tail_is(x, &["open"])?;
+    let builder = x.claim.clone().ok_or("refused: no open claim to unclaim")?;
+    let why = why_ref(a.req("why")?, "why")?;
+    p.add(who, "prime", "unclaim", json!({"pass": n, "why": why, "builder": builder}))?;
+    println!("unclaimed 05.{n:02}. Another builder may claim after issue.");
+    Ok(())
+}
+
 pub fn withdraw(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     must_be(p, who, "prime")?;
     let n = nn(a, 1)?;
@@ -648,6 +665,22 @@ fn book_addr(addr: &str) -> Option<String> {
         return None;
     }
     Some(format!("{head}.0000"))
+}
+
+/// Small may-touch rules for check-tier light (D159).
+fn may_touch_allows_light(paths: &[String]) -> bool {
+    if paths.is_empty() {
+        return false;
+    }
+    for p in paths {
+        if p.starts_with("src/") || p.contains("tests/") {
+            return false;
+        }
+    }
+    if paths.iter().all(|p| p.starts_with("docs/")) {
+        return true;
+    }
+    paths.len() == 1 && !paths[0].ends_with(".rs")
 }
 
 fn book_page(p: &Page) -> Res<Option<Page>> {
@@ -751,8 +784,18 @@ pub fn lockout(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     if let Some(h) = &p.hold {
         return Err(format!("refused: face {} is locked by {}", h.face, chars::escape_line(&h.worker)));
     }
-    p.add(who, "worker", "lockout", json!({"face": face, "reason": reason}))?;
-    println!("locked face {face}. Next: wf try-out {} before work.", p.addr);
+    let mut data = json!({"face": face, "reason": reason});
+    if let Some(sess) = a.flag("session") {
+        check_text(sess, "session")?;
+        need(sess == "issue", "refused: the only session lock today is --session issue")?;
+        data["session"] = json!(sess);
+    }
+    p.add(who, "worker", "lockout", data)?;
+    if a.flag("session").is_some() {
+        println!("locked issue session on face {face}. Next: wf try-out {} before work.", p.addr);
+    } else {
+        println!("locked face {face}. Next: wf try-out {} before work.", p.addr);
+    }
     Ok(())
 }
 
@@ -779,6 +822,18 @@ pub fn try_out(p: &Page, who: &str) -> Res<()> {
 
 pub fn release(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     let h = p.hold.clone().ok_or("refused: no lockout holds")?;
+    if a.flag("session").is_some_and(|s| s == "issue") {
+        need(h.session.as_deref() == Some("issue"), "refused: no issue session is active")?;
+        need(who == h.worker, format!("refused: face {} is locked by {}", h.face, chars::escape_line(&h.worker)))?;
+        p.add(
+            who,
+            "worker",
+            "release",
+            json!({"face": h.face, "lockout": h.seq, "session": "issue"}),
+        )?;
+        println!("released the issue session. The page has no holder.");
+        return Ok(());
+    }
     if a.flag("override").is_some() {
         let reason = nonblank(a.req("reason")?, "reason")?;
         let live = live_authority(p, who)?;
@@ -1208,7 +1263,14 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let tail0 = x.tail.clone();
     let check0 = x.check.clone();
     let commit = s(&r, "commit");
-    let cmds: Vec<String> = x.fields["checks"].as_str().unwrap_or("").split(';').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
+    let cmds: Vec<String> = if a.flag("raise-full").is_some() {
+        let full = x.fields.get("full-checks").and_then(|v| v.as_str()).unwrap_or("").trim();
+        need(!full.is_empty(), "refused: --raise-full needs full-checks: named on the pack")?;
+        full.split(';').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect()
+    } else {
+        x.fields["checks"].as_str().unwrap_or("").split(';').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect()
+    };
+    need(!cmds.is_empty() || dry, "refused: a check must run at least one command; never skip check")?;
     let results = git::in_worktree(&repo(root, &x), &commit, |dir| cmds.iter().map(|c| (c.clone(), git::run(dir, c))).collect::<Vec<_>>())?;
     let scope = split_list(x.fields["may touch"].as_str().unwrap_or(""));
     let frame_ok = ret_change_paths(&r).iter().all(|f| *f == s(&r, "file") || inside(f, &scope));

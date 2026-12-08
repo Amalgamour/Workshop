@@ -44,6 +44,8 @@ pub struct Hold {
     pub worker: String,
     pub reason: String,
     pub time: String,
+    /// When set to `issue`, the holder may draft, pack, and issue without mid release (D158).
+    pub session: Option<String>,
 }
 
 #[derive(Clone)]
@@ -205,11 +207,11 @@ pub fn face01_drift(p: &Page, pack: &Value) -> Option<String> {
 
 /// Entry kinds that only make sense for a pass that was drafted first.
 /// Every entry kind wf writes. Anything else in a log is refused.
-const KINDS: [&str; 24] = ["init", "prime", "grant", "face", "draft", "pack", "issue", "claim", "withdraw", "return-refused", "return",
+const KINDS: [&str; 25] = ["init", "prime", "grant", "face", "draft", "pack", "issue", "claim", "unclaim", "withdraw", "return-refused", "return",
     "check", "signoff", "close", "elevate", "answer", "finding", "halt", "resume", "lockout", "release", "pack-delegate", "override-decline", "page-set"];
 
 /// Kinds that belong to one pass (data.pass, 01-98).
-const PASS_KINDS: [&str; 11] = ["draft", "pack", "issue", "claim", "withdraw", "return-refused", "return", "check", "signoff", "close", "elevate"];
+const PASS_KINDS: [&str; 12] = ["draft", "pack", "issue", "claim", "unclaim", "withdraw", "return-refused", "return", "check", "signoff", "close", "elevate"];
 
 /// A full git commit hash as wf writes it: 40 (SHA-1 repo) or 64 (SHA-256 repo)
 /// lowercase hex characters. One rule for return and check entries.
@@ -290,6 +292,9 @@ impl Page {
         let Some(h) = &self.hold else {
             return Err("refused: lockout first".into());
         };
+        if h.session.as_deref() == Some("issue") && h.worker == actor {
+            return Ok(());
+        }
         if h.worker != actor || face.is_some_and(|f| f != h.face.as_str()) {
             return Err(format!("refused: face {} is locked by {}", h.face, crate::chars::escape_line(&h.worker)));
         }
@@ -388,7 +393,7 @@ impl Page {
                 }
                 self.lock_block(actor, Some("04")).err()
             }
-            "pack" | "claim" | "return" | "check" | "signoff" | "close" => {
+            "pack" | "issue" | "claim" | "return" | "check" | "signoff" | "close" => {
                 if self.before_lockout(replay) {
                     return None;
                 }
@@ -435,7 +440,7 @@ impl Page {
             Some(n) => return Err(format!("a {kind} for pass {n}, outside 01-98 (R9)")),
             None => return Err(format!("a {kind} with no pass number")),
         };
-        if matches!(kind, "draft" | "pack" | "claim") && self.halt.is_some() {
+        if matches!(kind, "draft" | "pack" | "issue" | "claim" | "unclaim") && self.halt.is_some() {
             return Err(format!("a {kind} for 05.{nn:02} while the page is halted"));
         }
         let Some(x) = self.passes.get(&nn) else {
@@ -444,6 +449,7 @@ impl Page {
         let want: &[&str] = match kind {
             "draft" | "pack" => &["draft"],
             "issue" | "claim" | "withdraw" => &["pack"],
+            "unclaim" => &["open"],
             "return-refused" | "return" => &["open"],
             "check" => &["return", "review"],
             "signoff" | "close" => &["review"],
@@ -546,6 +552,11 @@ impl Page {
                 p.tail = "open".into();
                 p.claim = Some(e.actor.clone());
             }
+            "unclaim" => {
+                let p = self.passes.get_mut(&nn).ok_or_else(missing)?;
+                p.claim = None;
+                p.tail = "pack".into();
+            }
             "withdraw" => {
                 let p = self.passes.get_mut(&nn).ok_or_else(missing)?;
                 p.tail = "withdrawn".into();
@@ -585,6 +596,7 @@ impl Page {
                     worker: e.actor.clone(),
                     reason: s(d, "reason"),
                     time: crate::log::iso(e.time),
+                    session: d.get("session").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(String::from),
                 });
             }
             "release" => self.hold = None,
