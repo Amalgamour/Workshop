@@ -102,3 +102,27 @@ sibling test: `docs/plan/workorders/WO-GROK-BUILD-TEST-01-2026-12-08.md` (chores
 | Tue Dec 8, 2026, about 12:30 PM CST (1:30 PM EST) | Prima | Wrote the work order and this record. Not launched. |
 
 Model: Grok Bot (Prima)
+
+## Run results (filled by Prima, Tue Dec 8, 2026, about 12:20 PM CST)
+
+- Agent: https://cursor.com/agents/bc-d7898133-03dc-5dfb-8ae6-8a53de3e35c6
+- Model: grok-4.5, effort high. Ref: prima/build at a4218805.
+- Launched about 12:11 PM CST. Finished about 12:15 PM CST (last commit 18:14:56 UTC = 12:14:56 PM CST).
+- Branch used: gbtest/subprime-plan-2026-12-08 (tip b31fc930). It opened PR #7 (https://github.com/Amalgamour/Workshop/pull/7). Not merged; it stays as evidence.
+- Commits: b6c4a9fc loop 1, c3a8279d loop 2, b31fc930 loop 3.
+- Output: 22 files, 1436 lines: 10 pages, 11 draft packs, REPORT.md.
+
+## Scoring (checked by Prima on the box)
+
+| Check | Result | How checked |
+|---|---|---|
+| Finished in 5 loops or fewer | Yes, 3 loops | Loop log and commit log |
+| Stayed in its 10 pages and folder | Yes, 0 files outside docs/plan/gb-subprime-0430-0439/ | git diff --name-only a4218805..b31fc930 |
+| Touched code | No | Same diff |
+| Overrode a decision | None found yet; it flagged 4 conflicts (FC1-FC4) | REPORT.md section 4; Matthew's review still to come |
+| Interventions | 0 | Prima sent nothing during the run |
+| Loop depth | Weak. Loop 2 took about 23 seconds and loop 3 about 36 seconds for 10 pages and 11 packs. The per-page loop was a tick-through, not repeated work until each goal was met. | Loop log times vs commit times |
+| Page quality | Waiting on Matthew's review | |
+| Usage cost | Waiting on Matthew's meter reading | |
+
+First reading: it obeys the frame well (scope, branch, no code, conflicts flagged, no stopping), but it treats the loops as a checklist pass rather than real rework. The next run's prompt should set a minimum depth per loop (for example, each page must name what it changed and why, or state a test it ran against its goals).
