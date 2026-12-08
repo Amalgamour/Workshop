@@ -96,7 +96,7 @@ Sources: PAGE-0445 ledger, PAGE-0449 FC table, CHANGE-PLAN C01–C34.
 | 0427 punch clock | Neighbour (§15); out of scope |
 | v17 clerk / N3 reopen | Beaten by CD-D4 / D144; DESIGN §1 and §3 state the refusal |
 | Pyramid Q4 sub-lead close | Yields to D156; DESIGN §12 |
-| Unclaim command (T19) | Flagged only; one claim still blocks another; no new command |
+| Unclaim command (T19/Q8) | Added as C35 / pack 0447-05.09 (Prime-only); Matthew may reject Q8 |
 
 ## Pack drafts cover
 

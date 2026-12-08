@@ -174,7 +174,7 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
   1. `wf lockout <page> --face 05 --reason "issue-sequence <NN>" --session issue --as <who>` starts a session lock.
   2. While that session holds, the same worker may run face-write notes (01/04/06 as needed), `draft`, `pack`, and `issue` for that pass **without** a release between them.
   3. `wf release <page> --session issue` (or release of the holding face) ends the session.
-  4. Foreign workers still refused. Idle timeout still applies.
+  4. Foreign workers still refused. **Locks do not expire today** (no idle timeout on pin `1034432b`). Do not invent one (Q7 / DESIGN §9).
   5. Catch 64 order kept inside the session: for a step that needs a why/proxy note, write the note before the step.
   6. No `issue-pass` meta command in this slice — one lock is enough (D158).
 - Why: thrash (~12 commands) wastes usage.
@@ -193,11 +193,11 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 
 ### C18 — Keep elevate; do not reopen Working on failed check
 - Need: **needed now** (verify/tests only; no reopen feature)
-- From: failed check → review; second fail elevates (`cmd.rs` ~1066); claim already cleared at return. No Working reopen.
-- To: PAGE-0447 §States R5 — follow D144; do not implement v17 leftover N3.
-- Why: Ruling beats leftover.
-- Fixes: FC10; D144; CD-D28.
-- Risk: Low if we accidentally add reopen. Know: regression test "fail does not restore claim".
+- From: failed check → review; second fail elevates (`cmd.rs` ~1066); **claim name remains** after return (pin `page.rs`). No Working reopen.
+- To: PAGE-0447 §States R5 — follow D144; do not implement v17 leftover N3; assert claim name stays.
+- Why: Ruling beats leftover; checker still needs the claim name.
+- Fixes: FC10; D144; CD-D28; T12.
+- Risk: Low if we accidentally add reopen. Know: regression test `failed_check_leaves_claim_name` (tail=review; claim name remains).
 - Passes: `0447-05.01` (tests in same enforce pass) or note in `0447-05.04` test list — assigned to `0447-05.01` tests section.
 
 ### C19 — DROPPED (was optional re-pack)
@@ -360,6 +360,24 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Risk: Low/Medium — builders mark blocking=no wrongly. Know: checker reads pack-typo notes; may fail check if a blocking typo was waved.
 - Passes: `0448-05.04` (fields + prompt/return text); checker rule also noted in `0447-05.08`.
 
+### C35 — Prime-only `unclaim` for stuck open claims (Q8)
+- Need: **needed now**
+- From: one open claim blocks another (`page.rs` open_claim_block). `halt` refuses while any pass is open (`cmd.rs:92–93`). `withdraw` refuses once a claim exists (`cmd.rs:494`). No rescue on the pin.
+- To: DESIGN §4.3 / §9 — `wf unclaim <page> <NN> --why T` Prime only; append `unclaim` kind; clear live claim; keep old claim entry in the log.
+- Why: Abandoned builder otherwise freezes the page (T19). Halt/withdraw are not rescues.
+- Fixes: T19; Q8 safe default yes.
+- Risk: Medium — Prime abuse. Know: why required; non-Prime refused; Matthew may reject Q8.
+- Passes: `0447-05.09`
+
+### C36 — Board Ready next after D152 (sole `board.rs` owner)
+- Need: **needed now** (after D152 tip)
+- From: `board.rs:27` Ready next = `any builder: wf claim` for every packed pass.
+- To: DESIGN §10 — Ready next matches issued vs not (issue, then claim). Keep D152 words `claimed by` / `lock held by`.
+- Why: T28 — pack `0447-05.04` must not edit board.rs; this pack owns the line.
+- Fixes: T28; C07 neighbour completion.
+- Risk: Merge with Codex-2. Know: rebase on D152 tip first; labels unchanged.
+- Passes: `0447-05.10`
+
 
 ## Decisions check (Phase B loop 4)
 
@@ -426,14 +444,16 @@ Predecessors on each pack draft match this list. There is no second order.
 3. `0448-05.01` — template fields + wf pin (C12, C17) — **before** done-when print change
 4. `0447-05.03` — done-when from pack field (C04); predecessor `0448-05.01`
 5. `0448-05.02` — templates:5 default + override-decline (C13, C14)
-6. `0447-05.04` — issue + claim gate + status next (C05, C06, C07, C28, C29); `board.rs:27` after D152 only
+6. `0447-05.04` — issue + claim gate + status next (C05, C06, C07, C28, C29); **no** `board.rs` (that is 0447-05.10)
 7. `0447-05.05` — page-set + init-blank + set rights + set publish (C08–C10, C02 set half)
 8. `0447-05.06` — set sub-lead may not claim in own set; issuer may not check (C11 / Prime settle)
 9. `0448-05.03` — builder-prompt (C15)
 10. `0448-05.04` — pack/return typo note fields (C34 / D157)
 11. `0447-05.07` — one-lock issue session (C16 / D158); no idle timeout invented
-12. `0447-05.08` — light-check tier for small work (C22 / D159)
-13. `0445-05.01` — write `ROLLOUT-CHECKLIST.md` / pin-move gate (C26, C27)
+12. `0447-05.08` — light-check tier for small work (C22 / D159); raise needs `full-checks:`
+13. `0447-05.09` — Prime-only `unclaim` for stuck open claims (C35 / Q8)
+14. `0447-05.10` — board Ready next after D152 (C36 / T28); sole owner of `src/board.rs` next string
+15. `0445-05.01` — write `ROLLOUT-CHECKLIST.md` / pin-move gate (C26, C27)
 
 Do not parallel `0448-05.01` with `0447-05.03` (both touch render/cmd/templates).
 Do not parallel `0447-05.02` with `0448-05.01` (both touch `src/cmd.rs`).

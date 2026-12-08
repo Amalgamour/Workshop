@@ -565,3 +565,27 @@ Prime settle: sub-lead may NOT claim in its own page set (Matthew may override).
 - No wf code; folder only; pin untouched.
 
 Model: Cursor (sub-prime)
+
+---
+
+## Phase E — close tester round 2 leftovers
+
+Tester tip: `6360c823` round 2 (24 fixed / 5 not). Phase D table wrongly marked T12,T13,T17,T19,T28 fixed.
+Prime settle update: drop sub-lead-as-worker escape. Add Q8 unclaim safe default.
+
+### Loop 1 — apply fixes 1–7
+- Start (CST): 2026-12-08 14:04:36 CST
+- End (CST): 2026-12-08 14:06:03 CST
+- Files opened: tester REPORT Round 2 + ROUND-02-LOOP-01; pin cmd.rs halt/withdraw; DESIGN; PAGE-0447/0448/0449; CHANGE-PLAN; WALKTHROUGH; _gen_packs_loop3.py; all packs; new 0447-05.09/05.10.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| WALKTHROUGH.md | T12 / item1 | Walk A fail keeps claim name | Item 1 |
+| _gen_packs_loop3.py | T12 | Removed claim-gone / restore-claim gloss | Item 1 |
+| CHANGE-PLAN C16 | T13 | Idle timeout → locks do not expire | Item 2 |
+| DESIGN §8 / check row | T17 | Raise needs full-checks; never smoke | Item 3 |
+| DESIGN §4.3/§9 + C35 pack | T19 | Real rescue = unclaim; halt/withdraw not rescue | Item 4 |
+| packs/0447-05.10 | T28 | Sole board.rs Ready next owner | Item 5 |
+| DESIGN/0447/Walk/0447-05.06/0449 | T30 | Drop worker-escape; no exception in set | Item 6 |
+| All packs checks: + PAGE-0448 | T31 | --exact + require ≥1 passed | Item 7 |
+

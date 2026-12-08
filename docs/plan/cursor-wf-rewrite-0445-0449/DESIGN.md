@@ -37,7 +37,7 @@ One sentence: wf packs exact jobs, keeps one worker per page, records every hand
 Close and signoff stay with Prime (D141, D156).
 A sub-lead never closes.
 
-**Sub-lead claim (settled by Prime, Matthew may override):** A sub-lead may NOT claim a pass in its own page set. It drafts, packs, issues, writes worker prompts and judges against goals and MVP; workers build. Builder is not judge (C30). If a sub-lead must build, Prime grants it as a worker on a pass it did not issue.
+**Sub-lead claim (settled by Prime, Matthew may override):** A sub-lead may NOT claim a pass in its own page set. It drafts, packs, issues, writes worker prompts and judges against goals and MVP; workers build. Builder is not judge (C30). **No exception inside the set.** Outside its set it is just any worker by normal assignment — no special rule.
 
 ---
 
@@ -93,7 +93,7 @@ Pin cites are at `1034432b`. “New” is what the redesign requires.
 | `pack` | Prime or pack-delegate (`cmd.rs:392` `must_may_pack`) | same actors **plus** set sub-lead; done-when from **pack field** not face 01; return_file path auto-in-scope; default `templates: 5`; record wf pin SHA; optional `check-tier` / `pack-mistakes` | Prime / delegate / set sub-lead | out-of-grant paths (except return file); stale pins; empty jobs |
 | `claim` | any; needs tail pack (`cmd.rs:470–482`) | needs matching **`issue`** entry; set sub-lead may **not** claim in its own page set (Prime settle) | non-sub-lead worker | not issued; withdrawn; already claimed; set sub-lead actor |
 | `return` | claim holder; branch/file/commit (`cmd.rs:718+`); return file exempt via `ch.path != file` filter (`cmd.rs:742`) | same + why-first when templates 5 (`parse_return` `:697`); may record `pack-typo` (D157) | claim holder | wrong branch/file; outside may-touch |
-| `check` | not claim holder (`cmd.rs:1010`; claim name still set after return) | also refuse issuing sub-lead; honor `check-tier` light vs full (D159); never zero; checker may raise light→full via `--raise-full` (runs full suite named in pack, or pack’s `checks` if no separate full list) | other view | builder (by claim name); issuing sub-lead; already passed check |
+| `check` | not claim holder (`cmd.rs:1010`; claim name still set after return) | also refuse issuing sub-lead; honor `check-tier` light vs full (D159); never zero; checker may raise light→full via `--raise-full` **only** when the pack names a separate `full-checks:` (or `checks-full:`) suite — raise runs that suite, **never** the light `smoke` | other view | builder (by claim name); issuing sub-lead; already passed check; raise without a named full suite |
 | `signoff` | Prime (`cmd.rs:1072–1074`) | same | Prime | non-Prime; wrong tail |
 | `close` | **no** Prime `must_be` (`cmd.rs:1130–1157`); role logged `"tool"` (`:1155`) | **must_be(prime)** (D141) | Prime | non-Prime; no signoff |
 | `publish-pack` | HELP says prime; code refuses delegate only (`lib.rs:218–220`; `cmd.rs:857–873`) | Prime **or** set sub-lead for set pages (D156); strangers refused | Prime / set sub-lead | outside set; delegate-only stranger |
@@ -109,6 +109,7 @@ Pin cites are at `1034432b`. “New” is what the redesign requires.
 | `issue` / log `issue` | Append issue entry (pack_hash, prompt hashes, branch, by, set). **Does not** publish | Prime or set sub-lead |
 | `builder-prompt` | Read-only print from sealed pack | anyone with read |
 | `override-decline` | Seat kind in `page.rs` KINDS; record override without rewriting decline | Prime or person |
+| `unclaim` / log `unclaim` | Clear a stuck open claim with a why; does not rewrite history of the claim entry | **Prime only** (C35 / Q8 safe default) |
 
 New kinds must be added to `page.rs` KINDS (`:203–204` today). Old binaries refuse unknown kinds — pin move needs Matthew yes after trial.
 
@@ -184,9 +185,16 @@ Checker reads pack-typo notes; may fail a waved blocking typo.
 
 **Light check:** other view ≠ builder; read return + diff + done-when; run optional `smoke` (or `smoke: none` + why); write check entry with verdict.
 
-**Full check (default):** suite named in pack; OS-true; able to fail; H1 separates test ok vs acceptance.
+**Full check (default):** suite named in pack `checks:` / `full-checks:`; OS-true; able to fail; H1 separates test ok vs acceptance.
 
-Packer sets tier. Checker may **raise** to full. Nobody lowers mid-pass.
+Packer sets tier. Checker may **raise** light→full only if the pack named a separate full suite (`full-checks:`). Raise runs that suite. **Raise never falls back to `smoke`.** Nobody lowers mid-pass.
+
+### Checks must not go green on zero tests
+
+Every pack `checks:` command must **fail** if its named test is missing or runs **0** tests.
+Pattern (Rust): `cargo test --test <file> <exact_name> -- --exact`, then the checker confirms the summary shows at least `1 passed` and treats `0 passed` / `running 0 tests` as a fail (exit non-zero).
+Do not use a prefix filter that silently matches older tests (`close_`, `v4_return`).
+Docs smoke must fail if its file is absent.
 
 ---
 
@@ -200,7 +208,7 @@ Shape:
 3. `wf release <page> --session issue` ends it.
 4. Foreign workers refused. **Locks do not expire today** (no idle timeout in lockout/release on pin `1034432b`). Q7: do not invent a timeout until Matthew sets a number (T13).
 5. Catch 64: note before step still inside the session.
-6. Abandoned open claim (T19): one open claim still blocks another (`page.rs` today). No `unclaim` command in this design. Rescue is Prime halt/withdraw paths already in wf, or a Director/Prime process note — flag only; do not invent unclaim.
+6. Abandoned open claim (T19): one open claim still blocks another (`page.rs` today). **Pin truth:** `halt` refuses while any pass is open (`cmd.rs:92–93`); `withdraw` refuses once a claim exists (`cmd.rs:494`). Those are **not** a rescue for a stuck claim. **New design:** Prime-only `unclaim` (C35) appends a logged why and clears the claim so another worker may claim; see §4.3 and open Q8.
 
 ---
 
@@ -263,13 +271,13 @@ Withdraw still exists for abandoned packed passes.
 1. Build feature wf stacking the change passes (one order: see §16).
 2. Trial on **throwaway** addresses only (do not `issue` on live Stage 1 pages until pin accepted). Prefer: do not publish `issue` / `page-set` kinds onto pages you still need to read with the old pin.
 3. Prove old pin refuses new kinds; new binary reads old logs.
-4. Land Codex-2 D152 relabel before or carefully with board text edits (`board.rs:27` Ready next still says claim today — C07 follow-up after D152).
+4. Land Codex-2 D152 relabel before pack `0447-05.10` edits `board.rs:27` Ready next (keeps D152 words `claimed by` / `lock held by`; only changes the Ready **next** from bare claim to issued/claim).
 5. Matthew yes → move `workflow` pin.
 6. Rollback:
-   - If trial fails: **do not move** the pin. Leave `workflow` at `1034432b`.
-   - If the pin already moved and breaks: Director may point `workflow` back to `1034432b`.
-   - **Load limit:** the old binary at `1034432b` **cannot load** a page log that already contains unknown kinds such as `issue` or `page-set`. Pointing the pin back does not make those pages readable on the old tool.
-   - **Safe procedure:** (a) keep live pages free of new kinds until the pin move is accepted; (b) if new kinds already landed, keep a new-binary checkout to read/freeze those pages, stop further `issue` entries, and only roll the pin after a fix pin or after those pages are closed/archived under the new binary; (c) never force-push packs; never rewrite history.
+ - If trial fails: **do not move** the pin. Leave `workflow` at `1034432b`.
+ - If the pin already moved and breaks: Director may point `workflow` back to `1034432b`.
+ - **Load limit:** the old binary at `1034432b` **cannot load** a page log that already contains unknown kinds such as `issue` or `page-set`. Pointing the pin back does not make those pages readable on the old tool.
+ - **Safe procedure:** (a) keep live pages free of new kinds until the pin move is accepted; (b) if new kinds already landed, keep a new-binary checkout to read/freeze those pages, stop further `issue` entries, and only roll the pin after a fix pin or after those pages are closed/archived under the new binary; (c) never force-push packs; never rewrite history.
 
 This design does **not** move the pin.
 
@@ -291,9 +299,9 @@ Builder checklist file for the docs pass: `ROLLOUT-CHECKLIST.md` (created by pac
 
 **One serial order** (predecessors match; no second list):
 
-1. `0447-05.01` → 2. `0447-05.02` → 3. `0448-05.01` → 4. `0447-05.03` → 5. `0448-05.02` → 6. `0447-05.04` → 7. `0447-05.05` → 8. `0447-05.06` → 9. `0448-05.03` → 10. `0448-05.04` → 11. `0447-05.07` → 12. `0447-05.08` → 13. `0445-05.01`
+1. `0447-05.01` → 2. `0447-05.02` → 3. `0448-05.01` → 4. `0447-05.03` → 5. `0448-05.02` → 6. `0447-05.04` → 7. `0447-05.05` → 8. `0447-05.06` → 9. `0448-05.03` → 10. `0448-05.04` → 11. `0447-05.07` → 12. `0447-05.08` → 13. `0447-05.09` (unclaim C35) → 14. `0447-05.10` (board Ready next after D152) → 15. `0445-05.01`
 
-`0448-05.01` lands **before** `0447-05.03` (both touch render/cmd/templates). Details: `CHANGE-PLAN.md` (C01–C34; C19 dropped).
+`0448-05.01` lands **before** `0447-05.03` (both touch render/cmd/templates). Details: `CHANGE-PLAN.md` (C01–C36; C19 dropped).
 
 ---
 
@@ -304,9 +312,10 @@ Builder checklist file for the docs pass: `ROLLOUT-CHECKLIST.md` (created by pac
 | Q3 | Seat templates:5 for all new packs now? | Yes; legacy 4 still parses |
 | Q6 | Single non-runtime file outside `docs/` for light tier? | Yes if not `src/` / not template-law; pack says why. **Flag (T22, not settled):** one file under `tests/` counting as “small” is risky — pack must say why; Matthew may tighten. |
 | Q7 | Idle timeout for issue-session? | **None today.** Locks do not expire on pin `1034432b`. Do not invent a number until Matthew sets one. |
+| Q8 | Add Prime-only `unclaim` for stuck open claims? | **Yes (safe default).** Pin halt/withdraw cannot free an open claim (`cmd.rs:92–93`, `:494`). C35 / pack `0447-05.09`. Matthew may reject. |
 
 All FC1–FC12 are settled (see PAGE-0449).
-Sub-lead claim ban: settled by Prime (above); Matthew may override.
+Sub-lead claim ban: settled by Prime (above); **no exception** inside the set; Matthew may override.
 
 ---
 

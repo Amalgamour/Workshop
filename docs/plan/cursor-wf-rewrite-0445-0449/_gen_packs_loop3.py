@@ -109,7 +109,7 @@ def main():
                 ),
                 outcome=(
                     "Close requires Prime. Publish-pack requires Prime "
-                    "(set half lands in 05.05). Failed check does not restore claim."
+                    "(set half lands in 05.05). After return/check-fail, tail stays review and the claim name remains."
                 ),
                 overview=(
                     "C01 C02-base C18. DESIGN §4.2 close/publish, §3 failed-check. "
@@ -123,19 +123,19 @@ def main():
                     "w01: Add must_be(prime) to close; keep signoff-before-close; log role prime (not tool).",
                     "w02: Add Prime must_be (or equivalent) on publish-pack path; keep pack-delegate refuse.",
                     "w03: Add/extend named-tests below.",
-                    "w04: Prove failed check does not restore claim; second fail still elevates (cmd.rs:1065–1066).",
+                    "w04: Prove failed check leaves tail=review and claim name still set; second fail still elevates (cmd.rs:1065–1066).",
                 ],
                 checks=(
                     "cargo test --test wf close_refuses_non_prime "
                     "prime_close_after_signoff_ok publish_pack_refuses_non_prime "
-                    "failed_check_does_not_restore_claim second_failed_check_elevates "
+                    "failed_check_leaves_claim_name second_failed_check_elevates "
                     "builder_cannot_check_own_work"
                 ),
                 done_when=[
                     "Non-Prime close after signoff is refused with a clear reason.",
                     "Prime close after signoff still writes the close record.",
                     "Non-Prime publish-pack is refused; Prime publish-pack still works.",
-                    "Failed check does not put the claim back; second fail elevates.",
+                    "After fail: tail is review; claim name still present; second fail elevates.",
                     "Checker (Codex-2) ≠ builder accepts.",
                     "Prime closes.",
                 ],
@@ -150,7 +150,7 @@ def main():
                     "prime_close_after_signoff_ok — Prima close still writes record (DESIGN §5 step 11).",
                     "publish_pack_refuses_non_prime — stranger publish refused (DESIGN §4.2 / FC3).",
                     "publish_pack_prime_ok — Prima publish still works on packs branch.",
-                    "failed_check_does_not_restore_claim — claim stays gone after fail (DESIGN §3 / C18).",
+                    "failed_check_leaves_claim_name — claim name remains after fail; tail=review (DESIGN §3 / C18).",
                     "second_failed_check_elevates — elevate entry appears (cmd.rs:1065–1066).",
                     "builder_cannot_check_own_work — regression kept (DESIGN §2).",
                 ],
@@ -437,7 +437,7 @@ def main():
                 jobs=[
                     "w01: Add --session issue to lockout; record session in log.",
                     "w02: Allow draft/pack/issue (+ needed face notes) under that session without mid release.",
-                    "w03: release --session issue ends it; foreign worker refused; idle timeout kept (Q7 default).",
+                    "w03: release --session issue ends it; foreign worker refused; Locks do not expire today (no idle timeout on the pin); do not invent one (Q7).",
                     "w04: Tests: full sequence one session; mid-sequence foreign refuse; catch 64 note-before-step still required.",
                 ],
                 checks="cargo test --test page_issue_session issue_session_full_sequence foreign_refused catch64_note_still_required",
@@ -449,7 +449,7 @@ def main():
                     "Checker (Codex-2) ≠ builder accepts.",
                     "Prime closes.",
                 ],
-                stop_if="would remove catch 64; would allow second lockout; would drop idle rule without a number",
+                stop_if="would remove catch 64; would allow second lockout; would invent a lock idle timeout the pin does not have",
                 tier="full",
                 tier_why="Lock semantics affect every issue sequence — full tests (D159).",
                 tests=[
