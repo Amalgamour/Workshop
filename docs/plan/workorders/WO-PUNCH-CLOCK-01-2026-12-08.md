@@ -51,7 +51,7 @@ Sources: SUB-LEADS.md (t623u, t624u), D134, D141, axiom 9.
 | Action | Codex-2 | Who does it instead |
 |---|---|---|
 | Own the 0427 sign-in / punch clock design, and draft the 05.01 pack text (and later 05.02, 05.03) | **May.** Owns it (M6, D150). Drafts go in `reports/codex-2/0427-01/` on `codex-2/0427-01`. | - |
-| Pick builders and the checker for its track, and tell them what to run | **May** (dispatch, t623u). Matthew okays the names (M4). | - |
+| Pick builders and the checker for its track, and tell them what to run | **May** (dispatch, t623u). Names set by Matthew (D149). | - |
 | Review a return before the checker (read, comment, ask for a fix) | **May.** Not a verdict. | - |
 | Write a manual-step ledger row | **May** | - |
 | `wf draft` / `wf pack` | **May not.** Hands the draft to Prima for review. | Prima (Prime-only steps) |
@@ -104,7 +104,7 @@ So the view has two parts. **Who:** each name with its on-clock state. **What:**
 | Page and pass | `90.50.10.0427` 05.02 | `90.50.10.0427` 05.03 |
 | Pack hash | TBD: printed by `wf pack` (Prima) | TBD: printed by `wf pack` (Prima) |
 | Starting commit | TBD: `prima/build` tip after 05.01 closes (Prima names it at pack) | TBD: tip after 05.02 closes (Prima) |
-| Worker identity | Proposed **Grok-3** (free since the 0426.05.01 withdraw). Matthew okays (M4). | Proposed **Grok-4**. A different model and name. Matthew okays (M4). |
+| Worker identity | Proposed **Grok-3** (free since the 0426.05.01 withdraw). Set by Matthew (D149). | Proposed **Grok-4**. A different model and name. Set by Matthew (D149). |
 | Machine | Matthew's PC, against his local clock | Matthew's PC (or his Linux box, same clock) - Matthew picks (M5) |
 | Branch | Proposed `grok3/0427-t1-2026-12` (Prima names `--branch` at pack) | Proposed `grok4/0427-t2-2026-12` (Prima names it) |
 | Allowed files | `docs/plan/punch-clock/RUN-LOCAL.md` and the return file only | `docs/plan/punch-clock/T2-NOTES.md` and the return file only |
