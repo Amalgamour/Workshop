@@ -28,7 +28,7 @@ One sentence: wf packs exact jobs, keeps one worker per page, records every hand
 | Director (Matthew) | grant rules, override abandoned locks via person path, approve pin moves | — |
 | Person | init-page, grant paths, set-prime (with Prime), lock override | build as builder on own lead page when acting as lead |
 | Prime (Lead/Prima) | draft, pack, issue, publish-pack, signoff, close, assign-set, withdraw, face writes | build the same pass it will close |
-| Sub-lead (in a page-set) | init-blank, draft, pack, issue, publish-pack **for set pages only** (D156), review returns | close, signoff, grant, set-prime, publish outside set, claim, check a pass it issued |
+| Sub-lead (in a page-set) | init-blank, draft, pack, issue, publish-pack **for set pages only** (D156); write worker prompts; judge against goals/MVP | close, signoff, grant, set-prime, publish outside set, claim, check a pass it issued |
 | Builder | claim, work in may-touch, return, lockout own session | check own pass; close; pack |
 | Checker | check another view’s return | be the builder of that pass |
 | Claude | design text only | Workshop code (t724u) |
@@ -36,6 +36,8 @@ One sentence: wf packs exact jobs, keeps one worker per page, records every hand
 
 Close and signoff stay with Prime (D141, D156).
 A sub-lead never closes.
+
+**Sub-lead claim (settled by Prime, Matthew may override):** A sub-lead may NOT claim a pass in its own page set. It drafts, packs, issues, writes worker prompts and judges against goals and MVP; workers build. Builder is not judge (C30). If a sub-lead must build, Prime grants it as a worker on a pass it did not issue.
 
 ---
 
@@ -60,7 +62,7 @@ Also: `withdrawn` (final for that NN; next work is a new draft).
 
 Today at pin `1034432b`, `status.rs:33` says claim at pack. That is wrong for the new design (see §9).
 
-Failed check: stays on review path; claim is already gone after return; second fail elevates (`cmd.rs` check path ~1066). No Working reopen (D144 / C18).
+Failed check: tail stays `review`; the **claim name remains** after return (pin `page.rs` keeps it so check can refuse the builder — today and new). Fail does not reopen Working. Second fail elevates (`cmd.rs:1065–1066`). No Working reopen (D144 / C18).
 
 ---
 
@@ -79,7 +81,7 @@ Pin cites are at `1034432b`. “New” is what the redesign requires.
 | `halt` / `resume` | prime or person | same |
 | `try-out` | read-only lock probe (`cmd.rs:618`) | same |
 | `status` / `board` / `observe` / `verify` | read-only | board/next text updates (§9) |
-| `intake` | prime fetch returns (`cmd.rs:879`) | same spirit |
+| `intake` | HELP/comment say prime (`lib.rs:50`, `cmd.rs:876`); function takes **no actor** and dispatch does not check (`cmd.rs:879`, `lib.rs:151–152`) | harden later (C25); until then do not claim it is enforced Prime-only |
 | `elevate` / `answer` | elevate items; answer elevations | same |
 | `withdraw` | prime; pack; no claim (`cmd.rs:489–499`) | same; prefer for stale capacity |
 
@@ -89,9 +91,9 @@ Pin cites are at `1034432b`. “New” is what the redesign requires.
 |---|---|---|---|---|
 | `draft` | Prime only (`cmd.rs:276`) | Prime **or** page-set sub-lead for pages in set | Prime / set sub-lead | outside set; non-Prime without set |
 | `pack` | Prime or pack-delegate (`cmd.rs:392` `must_may_pack`) | same actors **plus** set sub-lead; done-when from **pack field** not face 01; return_file path auto-in-scope; default `templates: 5`; record wf pin SHA; optional `check-tier` / `pack-mistakes` | Prime / delegate / set sub-lead | out-of-grant paths (except return file); stale pins; empty jobs |
-| `claim` | any; needs tail pack (`cmd.rs:470–482`) | needs matching **`issue`** entry; set sub-lead may **not** claim | builder | not issued; withdrawn; already claimed; sub-lead actor |
+| `claim` | any; needs tail pack (`cmd.rs:470–482`) | needs matching **`issue`** entry; set sub-lead may **not** claim in its own page set (Prime settle) | non-sub-lead worker | not issued; withdrawn; already claimed; set sub-lead actor |
 | `return` | claim holder; branch/file/commit (`cmd.rs:718+`); return file exempt via `ch.path != file` filter (`cmd.rs:742`) | same + why-first when templates 5 (`parse_return` `:697`); may record `pack-typo` (D157) | claim holder | wrong branch/file; outside may-touch |
-| `check` | not claim holder (`cmd.rs:1010`) | also refuse issuing sub-lead; honor `check-tier` light vs full (D159); never zero | other view | builder; issuing sub-lead; already passed check |
+| `check` | not claim holder (`cmd.rs:1010`; claim name still set after return) | also refuse issuing sub-lead; honor `check-tier` light vs full (D159); never zero; checker may raise light→full via `--raise-full` (runs full suite named in pack, or pack’s `checks` if no separate full list) | other view | builder (by claim name); issuing sub-lead; already passed check |
 | `signoff` | Prime (`cmd.rs:1072–1074`) | same | Prime | non-Prime; wrong tail |
 | `close` | **no** Prime `must_be` (`cmd.rs:1130–1157`); role logged `"tool"` (`:1155`) | **must_be(prime)** (D141) | Prime | non-Prime; no signoff |
 | `publish-pack` | HELP says prime; code refuses delegate only (`lib.rs:218–220`; `cmd.rs:857–873`) | Prime **or** set sub-lead for set pages (D156); strangers refused | Prime / set sub-lead | outside set; delegate-only stranger |
@@ -138,7 +140,7 @@ Fields (PAGE-0448): page/pass, title, prime, predecessor, repo, start, branch, r
 
 Rules:
 - Done-when comes from the pack field (not face 01 scrape). Today prints from face 01 (`cmd.rs:425` `done_when_lines`).
-- may-touch never needs the official return file at pack (today pack checks grant at `cmd.rs:405`; return exempt only at return ~742).
+- Official return file may be listed in may-touch even when outside the page grant; pack treats that path as in-scope (F1). Today pack checks every may-touch path at `cmd.rs:405` (so listing return_file outside grant fails — the case to fix). Return-time exempt remains at `cmd.rs:742`.
 - New packs use `templates: 5` (today default `"4"` at `cmd.rs:371–384`).
 - Every pack names checker; close says Prime only.
 - `check-tier: full` (default) or `light` + why (D159).
@@ -196,8 +198,9 @@ Shape:
 1. `wf lockout <page> --face 05 --reason "issue-sequence <NN>" --session issue --as <who>`
 2. Same worker may face-write notes, `draft`, `pack`, `issue` without mid release.
 3. `wf release <page> --session issue` ends it.
-4. Foreign workers refused. Idle timeout kept (Q7 default: today’s rule until a number is set).
+4. Foreign workers refused. **Locks do not expire today** (no idle timeout in lockout/release on pin `1034432b`). Q7: do not invent a timeout until Matthew sets a number (T13).
 5. Catch 64: note before step still inside the session.
+6. Abandoned open claim (T19): one open claim still blocks another (`page.rs` today). No `unclaim` command in this design. Rescue is Prime halt/withdraw paths already in wf, or a Director/Prime process note — flag only; do not invent unclaim.
 
 ---
 
@@ -257,14 +260,20 @@ Withdraw still exists for abandoned packed passes.
 
 ## 14. Rollout and rollback
 
-1. Build feature wf stacking the change passes.
-2. Trial on **throwaway** addresses only (do not `issue` on live Stage 1 pages until pin accepted).
+1. Build feature wf stacking the change passes (one order: see §16).
+2. Trial on **throwaway** addresses only (do not `issue` on live Stage 1 pages until pin accepted). Prefer: do not publish `issue` / `page-set` kinds onto pages you still need to read with the old pin.
 3. Prove old pin refuses new kinds; new binary reads old logs.
-4. Land Codex-2 D152 relabel before or carefully with board text edits.
+4. Land Codex-2 D152 relabel before or carefully with board text edits (`board.rs:27` Ready next still says claim today — C07 follow-up after D152).
 5. Matthew yes → move `workflow` pin.
-6. Rollback: do not move pin; or point back to `1034432b` with Director yes. Never force-push packs.
+6. Rollback:
+   - If trial fails: **do not move** the pin. Leave `workflow` at `1034432b`.
+   - If the pin already moved and breaks: Director may point `workflow` back to `1034432b`.
+   - **Load limit:** the old binary at `1034432b` **cannot load** a page log that already contains unknown kinds such as `issue` or `page-set`. Pointing the pin back does not make those pages readable on the old tool.
+   - **Safe procedure:** (a) keep live pages free of new kinds until the pin move is accepted; (b) if new kinds already landed, keep a new-binary checkout to read/freeze those pages, stop further `issue` entries, and only roll the pin after a fix pin or after those pages are closed/archived under the new binary; (c) never force-push packs; never rewrite history.
 
 This design does **not** move the pin.
+
+Builder checklist file for the docs pass: `ROLLOUT-CHECKLIST.md` (created by pack `0445-05.01`; smoke points at that file, not at DESIGN/REPORT).
 
 ---
 
@@ -280,9 +289,11 @@ This design does **not** move the pin.
 
 ## 16. Build order (summary)
 
-Critical: close/publish enforce → return-file exempt → template fields → done-when from pack → templates:5 + override-decline → issue + claim gate + status next → page-set → sub-lead check/claim refuse → builder-prompt → one-lock session → light-check tier → typo fields → rollout checklist.
+**One serial order** (predecessors match; no second list):
 
-Details and pack ids: `CHANGE-PLAN.md` (C01–C34; C19 dropped).
+1. `0447-05.01` → 2. `0447-05.02` → 3. `0448-05.01` → 4. `0447-05.03` → 5. `0448-05.02` → 6. `0447-05.04` → 7. `0447-05.05` → 8. `0447-05.06` → 9. `0448-05.03` → 10. `0448-05.04` → 11. `0447-05.07` → 12. `0447-05.08` → 13. `0445-05.01`
+
+`0448-05.01` lands **before** `0447-05.03` (both touch render/cmd/templates). Details: `CHANGE-PLAN.md` (C01–C34; C19 dropped).
 
 ---
 
@@ -291,10 +302,11 @@ Details and pack ids: `CHANGE-PLAN.md` (C01–C34; C19 dropped).
 | # | Question | Safe default |
 |---|---|---|
 | Q3 | Seat templates:5 for all new packs now? | Yes; legacy 4 still parses |
-| Q6 | Single non-runtime file outside `docs/` for light tier? | Yes if not `src/` / not template-law; pack says why |
-| Q7 | Idle timeout for issue-session? | Keep today’s lock idle rule |
+| Q6 | Single non-runtime file outside `docs/` for light tier? | Yes if not `src/` / not template-law; pack says why. **Flag (T22, not settled):** one file under `tests/` counting as “small” is risky — pack must say why; Matthew may tighten. |
+| Q7 | Idle timeout for issue-session? | **None today.** Locks do not expire on pin `1034432b`. Do not invent a number until Matthew sets one. |
 
 All FC1–FC12 are settled (see PAGE-0449).
+Sub-lead claim ban: settled by Prime (above); Matthew may override.
 
 ---
 
@@ -304,7 +316,7 @@ Every cite below was opened with `git show 1034432b:<file>` and the named line w
 
 | Topic | Cite | What the line is |
 |---|---|---|
-| HELP / publish wording | `lib.rs:22–65`, publish at `:48` | HELP string; publish says prime |
+| HELP / publish wording | `lib.rs:22–53`, publish at `:48` | HELP string ends at 53 (Args at 55); publish says prime |
 | HELP close (no prime) | `lib.rs:36` | `close` HELP does not say prime |
 | publish refuse delegate | `lib.rs:218–220` | dispatch refuse_if_delegate then publish_pack |
 | must_be | `cmd.rs:69–71` | prime/person gate |

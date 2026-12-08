@@ -96,16 +96,16 @@ wf stays the shop gate on GitHub until the clerk takes over (CD-D4).
 It packs exact jobs with a fixed template that does not drift.
 It names a builder and a checker.
 It issues work so the board shows a real next step.
-`issue` is a log entry. `publish-pack` is a separate Prime-only push.
+`issue` is a log entry. `publish-pack` is a separate git push (no log kind).
 One worker holds a page at a time.
 Builders return with why-first (why, status, did, issues) and may decline.
 New packs name `templates: 5`.
 Checkers are another view. Never zero check.
-Only Prime closes and publish-packs (enforced in code — today they are not).
-Sub-leads get a page-set: draft, pack, issue inside it; never close or publish.
+Only Prime closes (enforced). Publish-pack: Prime, or page-set sub-lead for set pages (D156 / FC12) — today neither gate is fully enforced.
+Sub-leads get a page-set: draft, pack, issue, publish-pack inside it; never close or claim in their own set (Prime settle); never check a pass they issued.
 Done-when comes from the pack field that prints.
-may-touch never needs the official return file.
-Failed checks do not reopen Working (D144 wins over v17 leftover N3).
+Official return file may sit in may-touch outside the grant; pack still succeeds (F1).
+Failed checks leave tail=review and keep the claim name; they do not reopen Working (D144).
 Codex-2's board relabel and punch clock stay out of this design's build list.
 Live pin stays 1034432b until Matthew says move.
 
@@ -454,3 +454,29 @@ Only Q3, Q6, Q7 (safe defaults in DESIGN §17).
 - Depth: content-complete for a docs phase; no wf code was run (forbidden).
 
 Model: Cursor (sub-prime)
+
+---
+
+## Phase D — fix tester findings
+
+Tester tip reviewed: `f190dfb2` (branch `gbtest/wf-design-test-2026-12-08`).
+Verdict was: ready after fixes.
+Prime settle: sub-lead may NOT claim in its own page set (Matthew may override).
+
+### Loop 1 — apply fixes
+- Start (CST): 2026-12-08 13:55:12 CST
+- End (CST): 2026-12-08 13:56:30 CST
+- Files opened: tester REPORT + LOOP-02..05; DESIGN; PAGE-0445/0447/0448/0449; CHANGE-PLAN; WALKTHROUGH; TEST-LIST; TRACE; all 13 packs; CATCH-LOG rows 8/20/34.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| DESIGN.md | T04 T07 T11–T14 T16–T20 T27 | Claim settle; claim-name stays; HELP 22–53; intake honesty; no idle timeout; rollback load limit; one build order; return-file F1 case; --raise-full | Blockers/majors |
+| PAGE-0447 | T07 T08 T10 T12 T13 T16 | Same claim sentence; no “review returns”=check; status.rs:36; claim name stays; locks no expiry | Align with DESIGN |
+| WALKTHROUGH | T16 T18 T29 | Walk B non-sub-lead claimer; C-alt close/withdraw before draft; checklist smoke file | Top fixes 1,4,5 |
+| PAGE-0449 | T16 T19 T22 Q7 | Prime settle table; flags; Q7 none today | Authority note |
+| CHANGE-PLAN | T04 T20 T26 | One serial order; rollback cannot-load | Build order |
+| packs/* | T21 T23–T29 T13 T25 T26 | Preds, checks, tests, claim pack, return-file, smoke | Issue-ready fixes |
+| TEST-LIST / TRACE | T09 T21 T27 T16 | Renamed tests; catch 8/20/34; serial order | Coverage |
+| REPORT §2 / PAGE-0445 | T05 T06 | Publish D156; C01–C34 / 13 packs | Minors |
+| PAGE-0448 | T15 | Once-label already on pin | Minor |
+

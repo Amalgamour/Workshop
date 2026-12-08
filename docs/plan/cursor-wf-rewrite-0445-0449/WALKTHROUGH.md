@@ -90,11 +90,14 @@ Page-set for these walks (already granted on band door `90.50.10`):
 7. `wf builder-prompt 90.50.10.0445 1` → no log
 8. `wf release 90.50.10.0445 --session issue --as Prima` → `release`
 
+**Sub-lead claim (settled by Prime, Matthew may override):** A sub-lead may NOT claim a pass in its own page set. It drafts, packs, issues, writes worker prompts and judges against goals and MVP; workers build. Builder is not judge (C30). If a sub-lead must build, Prime grants it as a worker on a pass it did not issue.
+
 ### B2. Build (docs)
-9. `wf claim 90.50.10.0445 1 --as Cursor` → `claim` (Cursor here is **builder**, not acting as issuer for check purposes on this walk — issuer was Prima).  
-   - If Cursor had issued, claim would be refused (Walk A rule); here Prima issued.
-10. Edit only under `docs/plan/cursor-wf-rewrite-0445-0449/`. Write why-first return; `smoke` result noted.
-11. `wf return 90.50.10.0445 1 --branch <B> --commit <SHA> --file .workshop/returns/90.50.10.0445.05.01.md --as Cursor` → `return`
+9. `wf claim 90.50.10.0445 1 --as LocalGrok` → `claim`  
+   - Builder is **Local Grok**, a worker — not the set sub-lead. Cursor (set sub-lead) does **not** claim (Prime settle). Prima issued.
+10. Edit only under `docs/plan/cursor-wf-rewrite-0445-0449/`. Write why-first return; `smoke` runs against `ROLLOUT-CHECKLIST.md` (new file this pass writes).
+11. `wf return 90.50.10.0445 1 --branch <B> --commit <SHA> --file .workshop/returns/90.50.10.0445.05.01.md --as LocalGrok` → `return`  
+    - Claim name **LocalGrok** remains on the pass after return (needed for check refuse).
 
 ### B3. Light check (never zero)
 12. `wf check 90.50.10.0445 1 --as Gemini`  
@@ -154,8 +157,12 @@ Page-set for these walks (already granted on band door `90.50.10`):
 ### C-alt (blocking typo — not the main walk, for contrast)
 If the typo **did** stop w02:
 - Return: `pack-typo: w02 | blocking=yes | note: …`; w02 status not `done`.
-- Check may fail or signoff cannot be `passed` without cards/note for that item.
-- Next: new draft/pack/issue for a follow-up pass — still **no re-pack**.
+- Check may fail (or pass with fail note); Prime cannot honest-`passed` that item without cards/note.
+- **Stuck steps before a new draft (T18):** draft refuses while this pass is still open at `review`.
+  1. `wf signoff … --outcome failed … --as Prima` → `signoff`
+  2. `wf close … --as Prima` → `close` (tail → `closed`)
+  3. *Or*, if still packed and never claimed: `wf withdraw … --as Prima` → `withdrawn`
+  4. Then face 06 note → `wf draft` for the follow-up pass → pack → issue — still **no re-pack**.
 
 ---
 

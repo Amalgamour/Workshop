@@ -36,7 +36,7 @@ Convention: snake_case names match Workshop wf tests style (`tests/wf.rs`, `test
 | Sub-lead never closes | `close_still_prime_only` | 0447-05.05 | D156 |
 | Sub-lead never signoffs | covered by existing `non_prime_cannot_sign_off` + set actor | 0447-05.05 | D156 |
 | Builder cannot check own work | `builder_cannot_check_own_work` | 0447-05.01 | axiom |
-| Issuing sub-lead cannot claim | `sublead_cannot_claim` | 0447-05.06 | DESIGN §2 |
+| Set sub-lead cannot claim in own set | `sublead_cannot_claim_in_own_set` | 0447-05.06 | DESIGN §2 / Prime settle |
 | Issuing sub-lead cannot check | `sublead_cannot_check_own_issue` | 0447-05.06 | DESIGN §2 |
 | Other checker ok | `other_checker_still_ok` | 0447-05.06 | Not over-blocked |
 | Ordinary builder claim ok | `ordinary_builder_claim_ok` | 0447-05.06 | Not over-blocked |
@@ -50,7 +50,7 @@ Convention: snake_case names match Workshop wf tests style (`tests/wf.rs`, `test
 | pack not issued → next is issue | `status_next_pack_not_issued` | 0447-05.04 | Replaces status.rs:33 habit |
 | pack issued → next is claim | `status_next_issued` | 0447-05.04 | After issue |
 | draft → pack | `status_next_draft` (extend pass_next draft arm) | 0447-05.04 | Unchanged arm kept honest |
-| Failed check does not restore claim | `failed_check_does_not_restore_claim` | 0447-05.01 | C18 / D144 |
+| Failed check leaves claim name; tail review | `failed_check_leaves_claim_name` | 0447-05.01 | C18 / D144 / T21 |
 | Second fail elevates | `second_failed_check_elevates` | 0447-05.01 | cmd.rs:1065–1066 |
 | withdrawn is final; next is new draft | existing withdraw tests + `withdraw_unissued_still_works` | 0447-05.04 | DESIGN §3 |
 
@@ -88,7 +88,7 @@ Convention: snake_case names match Workshop wf tests style (`tests/wf.rs`, `test
 |---|---|---|---|
 | Done-when from pack field | `pack_done_when_from_pack_field` | 0447-05.03 | F2 |
 | Sealed done-when stable | `sealed_done_when_ignores_later_face01` | 0447-05.03 | F2 |
-| Return file exempt at pack | `pack_return_file_exempt_from_grant` | 0447-05.02 | F1 |
+| Return file listed outside grant still packs | `pack_return_file_listed_outside_grant_ok` | 0447-05.02 | F1 / T27 |
 | Other out-of-grant still refused | `may_touch_outside_grant_is_refused` | 0447-05.02 | §6 |
 | Default templates 5 | `plain_draft_packs_as_5` | 0448-05.02 | Q3 |
 | Print new fields | `pack_print_includes_new_fields` | 0448-05.01 | §6 |
@@ -168,7 +168,7 @@ Convention: snake_case names match Workshop wf tests style (`tests/wf.rs`, `test
 
 ## §16 Build order
 
-Covered by CHANGE-PLAN pass ids and pack predecessors; no extra unit test — integration order is the pack sequence 0447-05.01→…→0445-05.01.
+One serial order only (DESIGN §16 / CHANGE-PLAN): `0447-05.01` → `0447-05.02` → `0448-05.01` → `0447-05.03` → `0448-05.02` → `0447-05.04` → `0447-05.05` → `0447-05.06` → `0448-05.03` → `0448-05.04` → `0447-05.07` → `0447-05.08` → `0445-05.01`. Pack predecessors must match. Doc check: every pack predecessor equals the previous id in this list (`pack_predecessors_match_serial_order`).
 
 ## §17 Open questions (safe defaults)
 
@@ -176,7 +176,10 @@ Covered by CHANGE-PLAN pass ids and pack predecessors; no extra unit test — in
 |---|---|---|---|
 | Q3 default templates 5 | `plain_draft_packs_as_5` | 0448-05.02 | §17 |
 | Q6 one non-runtime file | `light_ok_one_non_runtime_file` | 0447-05.08 | §17 |
-| Q7 idle rule kept | `issue_session_full_sequence` keeps today’s idle (assert no new timeout constant unless set) | 0447-05.07 | §17 |
+| Q7 no idle timeout invented | `issue_session_full_sequence` asserts no new lock-expiry constant | 0447-05.07 | §17 / T13 |
+| Rollout checklist file (not DESIGN/REPORT) | `rollout_checklist_file_exists` | 0445-05.01 | §14 / T29 |
+| Old pin cannot load issue logs | `rollout_rollback_cannot_load_issue` | 0445-05.01 | §14 / T20 |
+| Blocking typo closes before redraft | walk C-alt steps + pack 0448-05.04 w05 | 0448-05.04 | §13 / T18 |
 
 ---
 

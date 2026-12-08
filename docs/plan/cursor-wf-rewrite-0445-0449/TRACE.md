@@ -78,15 +78,25 @@ Sources: PAGE-0445 ledger, PAGE-0449 FC table, CHANGE-PLAN C01–C34.
 | CD-D36 | §3 | Tail words |
 | CD-D55 | §4.2 publish | Publish authority (with D156) |
 
+## Catch rows called out by tester (T09)
+
+| Catch | Theme | DESIGN / change | Note |
+|---|---|---|---|
+| 8 | Deleting box/cache needs Matthew's yes | process / L-AUTH | Not a wf command; recorded under why-not process. Packs must not delete lab caches. |
+| 20 | Frame each job exactly (prompt gaps) | §6 / L-FRAME / C12 | Pack jobs and overview must name the exact frame; builder-prompt prints sealed frame. |
+| 34 | Return tip/lineage must match tip | §11 / L-LOG / L-CITE | Publish/intake honesty; rollout checklist records tip; no SHA-chase packs. |
+
 ## Why-not rows (no DESIGN change)
 
 | Item | Why not |
 |---|---|
 | L-CATCH / C32 | Process habit (word-cap / catch numbers); not a wf command change |
-| Codex-2 board relabel | Neighbour (§15); DESIGN assumes D152 words, does not implement |
+| Catch 8 | Process/Matthew yes for deleting caches — not a wf gate in this rewrite |
+| Codex-2 board relabel | Neighbour (§15); DESIGN assumes D152 words; `board.rs:27` follow-up after D152 (C07) |
 | 0427 punch clock | Neighbour (§15); out of scope |
 | v17 clerk / N3 reopen | Beaten by CD-D4 / D144; DESIGN §1 and §3 state the refusal |
 | Pyramid Q4 sub-lead close | Yields to D156; DESIGN §12 |
+| Unclaim command (T19) | Flagged only; one claim still blocks another; no new command |
 
 ## Pack drafts cover
 

@@ -418,26 +418,28 @@ Pack audit: all 11 drafts have PAGE-0448 fields, `templates: 5`, named checker, 
 
 ## Build order and dependencies
 
-### Critical path (serial)
-1. `0447-05.01` — close + publish Prime enforce + no-reopen tests (C01, C02 base, C18)
-2. `0447-05.02` — return-file exempt at pack (C03)
-3. `0447-05.03` — done-when from pack field (C04) — needs template print slots from `0448-05.01` **or** land template first
-4. `0448-05.01` — template fields + wf pin (C12, C17) — **parallel-ok with 05.01–05.02 if may-touch disjoint**
-5. `0448-05.02` — templates:5 default + override-decline (C13, C14)
-6. `0447-05.04` — issue + claim gate + status next (C05, C06, C07, C28, C29)
-7. `0447-05.05` — page-set + init-blank + set rights + set publish (C08–C10, C02 set half)
-8. `0447-05.06` — check/claim refuses for issuing sub-lead (C11)
-9. `0448-05.03` — builder-prompt (C15)
-10. `0447-05.07` — one-lock issue session (C16 / D158)
-11. `0447-05.08` — light-check tier for small work (C22 / D159)
-12. `0448-05.04` — pack/return typo note fields (C34 / D157)
-13. `0445-05.01` — rollout checklist / pin-move gate (C26, C27)
+### Critical path (serial) — the only order
+Predecessors on each pack draft match this list. There is no second order.
 
-Hard serial: land `0448-05.01` **before** `0447-05.03` when both touch render/cmd (loop 3 R1). Do not parallel those two.
+1. `0447-05.01` — close + publish Prime enforce + failed-check keeps claim name (C01, C02 base, C18)
+2. `0447-05.02` — return-file listed outside grant still packs (C03 / F1)
+3. `0448-05.01` — template fields + wf pin (C12, C17) — **before** done-when print change
+4. `0447-05.03` — done-when from pack field (C04); predecessor `0448-05.01`
+5. `0448-05.02` — templates:5 default + override-decline (C13, C14)
+6. `0447-05.04` — issue + claim gate + status next (C05, C06, C07, C28, C29); `board.rs:27` after D152 only
+7. `0447-05.05` — page-set + init-blank + set rights + set publish (C08–C10, C02 set half)
+8. `0447-05.06` — set sub-lead may not claim in own set; issuer may not check (C11 / Prime settle)
+9. `0448-05.03` — builder-prompt (C15)
+10. `0448-05.04` — pack/return typo note fields (C34 / D157)
+11. `0447-05.07` — one-lock issue session (C16 / D158); no idle timeout invented
+12. `0447-05.08` — light-check tier for small work (C22 / D159)
+13. `0445-05.01` — write `ROLLOUT-CHECKLIST.md` / pin-move gate (C26, C27)
+
+Do not parallel `0448-05.01` with `0447-05.03` (both touch render/cmd/templates).
+Do not parallel `0447-05.02` with `0448-05.01` (both touch `src/cmd.rs`).
 
 ### Parallel
-- After 05.01: `0447-05.02` ∥ `0448-05.01` if grants don't fight (`cmd.rs`/`render.rs`/`templates/`).
-- Docs `0445-05.01` can draft anytime; issue only after tool passes exist.
+- Docs text for `0445-05.01` may be drafted early; **issue** that pack only after the tool passes above exist.
 
 ### Prime-only steps (when these packs become real)
 | Step | Who |
@@ -487,7 +489,9 @@ This Phase B writes **draft** packs only. No real pack/issue/close.
 
 ### Rollback
 - If trial fails: do not move pin. Leave `workflow` at 1034432b.
-- If pin moved and breaks: Matthew can point `workflow` back to 1034432b (Director yes). New log kinds on packs may need freeze (no further issue entries) until a fix pin.
+- If pin moved and breaks: Matthew can point `workflow` back to 1034432b (Director yes).
+- **Load limit:** the old binary at `1034432b` **cannot load** a log that already holds `issue` or `page-set`. Rolling the pin back does not make those pages readable on the old tool.
+- **Safe procedure:** keep live pages free of new kinds until the pin move is accepted; if new kinds already landed, keep a new-binary checkout to read/freeze those pages, stop further `issue` entries, and only roll the pin after a fix pin or after those pages are closed under the new binary.
 - Never force-push packs. Never rewrite history.
 
 ### This plan does not move the pin.
