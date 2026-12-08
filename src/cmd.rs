@@ -233,6 +233,67 @@ pub fn init_page(root: &Path, a: &Args, who: &str) -> Res<(PathBuf, crate::Lock)
     Ok((dir, lock))
 }
 
+/// Create a pre-authorized blank page from a live band-door page-set.
+pub fn init_blank(root: &Path, a: &Args, who: &str) -> Res<()> {
+    let addr = a.pos.first().ok_or("give the blank page address")?;
+    check_addr(addr)?;
+    let Some(door_addr) = crate::page_set::book_addr(addr) else {
+        return Err("refused: init-blank needs a work-band address".into());
+    };
+    let door_dir = root.join("pages").join(&door_addr);
+    if !door_dir.join("log.jsonl").is_file() {
+        return Err(format!("refused: no band door {door_addr}; assign a page-set first"));
+    }
+    let door = Page::load(&door_dir)?;
+    let set = door.page_set.as_ref().ok_or("refused: the band door has no live page-set")?;
+    need(set.blanks.iter().any(|b| b == addr), format!("refused: {addr} is not a listed blank in the page-set"))?;
+    need(
+        who == set.sub_lead || who == door.prime || who == door.person,
+        format!(
+            "refused: only the sub-lead ({}) or the door prime/person may init-blank, not {}",
+            chars::escape_line(&set.sub_lead),
+            chars::escape_line(who)
+        ),
+    )?;
+    let dir = root.join("pages").join(addr);
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let _lock = crate::Lock::take(&dir)?;
+    need(!dir.join("log.jsonl").exists(), format!("refused: page {addr} already exists"))?;
+    let title = a.flag("title").filter(|t| !t.is_empty()).unwrap_or("blank");
+    check_text(title, "title")?;
+    let grant = set.blank_paths.clone();
+    let data = json!({
+        "address": addr,
+        "title": title,
+        "person": door.person,
+        "prime": door.prime,
+        "grant": grant,
+        "grant_ref": &set.set_ref,
+        "from_set": door_addr,
+    });
+    crate::log::append(
+        &dir.join("log.jsonl"),
+        "0",
+        1,
+        who,
+        if who == door.person {
+            "person"
+        } else if who == door.prime {
+            "prime"
+        } else {
+            "delegate"
+        },
+        "init",
+        data,
+    )?;
+    render::write_after_append(&Page::load(&dir)?)?;
+    println!(
+        "page {addr} started from page-set on {door_addr}. Prime stays {}.",
+        chars::escape_line(&door.prime)
+    );
+    Ok(())
+}
+
 pub fn set_prime(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(who == p.person || who == p.prime, "refused: only the person or the current prime may set prime")?;
     let name = a.pos.get(1).ok_or("give the new prime's name")?;
@@ -285,9 +346,9 @@ fn pin05(p: &Page) -> Value {
     p.last_closed().map(|x| json!({"pass": x.nn, "entry": x.last_seq})).unwrap_or(json!("none"))
 }
 
-pub fn draft(p: &mut Page, a: &Args, who: &str) -> Res<()> {
+pub fn draft(p: &mut Page, a: &Args, root: &Path, who: &str) -> Res<()> {
     p.lock_block(who, Some("04"))?;
-    must_be(p, who, "prime")?;
+    let role = crate::page_set::must_may_prime_work(root, p, who, "draft")?;
     not_halted(p)?;
     let mut f = fields(&text_arg(a)?);
     for (k, v) in &f {
@@ -334,7 +395,7 @@ pub fn draft(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         d["overlap_ok"] = json!(okn);
         d["overlap_why"] = json!(why);
     }
-    p.add(who, "prime", "draft", d)?;
+    p.add(who, role, "draft", d)?;
     println!("drafted 05.{n:02}. Next: wf pack {} {n} --as {who}", p.addr);
     Ok(())
 }
@@ -403,7 +464,12 @@ fn pack_templates(fields: &Map<String, Value>) -> Res<String> {
 
 pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
-    crate::pack_delegate::must_may_pack(p, who)?;
+    crate::pack_delegate::must_may_pack(p, root, who)?;
+    let pack_role = if crate::page_set::is_set_sub_lead(root, p, who)? {
+        "delegate"
+    } else {
+        "prime"
+    };
     not_halted(p)?;
     let n = nn(a, 1)?;
     let x = p.pass(n)?.clone();
@@ -487,14 +553,17 @@ pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     d["agents_hash"] = json!(agents_hash);
     released.pack = Some(d.clone());
     d["prompt_hash"] = json!(sha(&render::prompt(p, &released)?));
-    p.add(who, "prime", "pack", d)?;
+    p.add(who, pack_role, "pack", d)?;
     print!("{}", chars::escape_text(&render::prompt(p, p.pass(n)?)?));
     Ok(())
 }
 
-pub fn claim(p: &mut Page, a: &Args, who: &str) -> Res<()> {
+pub fn claim(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
     not_halted(p)?;
+    if crate::page_set::is_set_sub_lead(root, p, who)? {
+        return Err("refused: a page-set sub-lead may not claim; workers build inside the set".into());
+    }
     let n = nn(a, 1)?;
     let x = p.pass(n)?;
     if let Some(c) = &x.claim {
@@ -514,9 +583,9 @@ pub fn claim(p: &mut Page, a: &Args, who: &str) -> Res<()> {
 
 /// Prime takes back a packed pass that nobody has claimed. The pass stays in the log
 /// with tail withdrawn, so a later claim is refused and the pass no longer holds its files.
-pub fn issue(p: &mut Page, a: &Args, who: &str) -> Res<()> {
+pub fn issue(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
-    must_be(p, who, "prime")?;
+    let role = crate::page_set::must_may_prime_work(root, p, who, "issue")?;
     not_halted(p)?;
     let n = nn(a, 1)?;
     let x = p.pass(n)?.clone();
@@ -525,7 +594,7 @@ pub fn issue(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     let pk = x.pack.clone().ok_or_else(|| no_part(n, "pack"))?;
     p.add(
         who,
-        "prime",
+        role,
         "issue",
         json!({
             "pass": n,
@@ -911,7 +980,7 @@ fn push_log(p: &Page, r: &Path, branch: &str, n: u32) -> Res<()> {
 /// `wf publish-pack <page> [<NN>]` (Prima): commit pages/<page> by path on the packs checkout
 /// and push it to `packs`. Never force pushes.
 pub fn publish_pack(p: &Page, root: &Path, addr: &str, a: &Args, who: &str) -> Res<()> {
-    must_be(p, who, "prime")?;
+    crate::page_set::must_may_publish(root, p, who)?;
     let head = git::git(root, &["rev-parse", "--abbrev-ref", "HEAD"])?;
     need(head == "packs", format!("refused: the run folder is on '{}', not packs. Check out packs first.", chars::escape_line(&head)))?;
     let rel = format!("pages/{addr}");
@@ -1065,6 +1134,9 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let x = p.pass(n)?.clone();
     tail_is(&x, &["return", "review"])?;
     need(x.claim.as_deref() != Some(who), "refused: the builder may not check its own work")?;
+    if let Some(iss) = &x.issue {
+        need(s(iss, "by") != who, "refused: the issuing sub-lead may not check its own issued pass")?;
+    }
     let dry = a.flag("dry-run").is_some();
     if let (false, Some((who, at, d))) = (dry, &x.signoff) {
         return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: wf close {} {n}",

@@ -13,9 +13,14 @@ pub fn may_pack(p: &Page, who: &str) -> bool {
     !who.is_empty() && (who == p.prime || p.pack_delegate.as_deref() == Some(who))
 }
 
-/// The check `pack()` should use. `src/cmd.rs` still calls `must_be(..., "prime")`
-/// until a later pass seats the hook written in the 90.50.10.0423.05.04 return.
-pub fn must_may_pack(p: &Page, who: &str) -> Res<()> {
+/// The check `pack()` should use. Prime, page-set sub-lead, or pack-delegate may pack.
+pub fn must_may_pack(p: &Page, root: &std::path::Path, who: &str) -> Res<()> {
+    if who == p.prime {
+        return Ok(());
+    }
+    if crate::page_set::is_set_sub_lead(root, p, who).unwrap_or(false) {
+        return Ok(());
+    }
     if may_pack(p, who) {
         return Ok(());
     }

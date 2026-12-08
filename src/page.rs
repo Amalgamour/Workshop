@@ -82,6 +82,10 @@ pub struct Page {
     /// Set when a lockout entry is applied. A release does not clear it, so a later
     /// session is not treated as the historical prefix from before any lockout.
     pub seen_lockout: bool,
+    /// Band-door page-set assignment (…0000 only).
+    pub page_set: Option<crate::page_set::ActivePageSet>,
+    /// Set at init-blank: the band door that authorized this page.
+    pub from_set: Option<String>,
 }
 
 pub fn s(v: &Value, k: &str) -> String {
@@ -201,8 +205,8 @@ pub fn face01_drift(p: &Page, pack: &Value) -> Option<String> {
 
 /// Entry kinds that only make sense for a pass that was drafted first.
 /// Every entry kind wf writes. Anything else in a log is refused.
-const KINDS: [&str; 23] = ["init", "prime", "grant", "face", "draft", "pack", "issue", "claim", "withdraw", "return-refused", "return",
-    "check", "signoff", "close", "elevate", "answer", "finding", "halt", "resume", "lockout", "release", "pack-delegate", "override-decline"];
+const KINDS: [&str; 24] = ["init", "prime", "grant", "face", "draft", "pack", "issue", "claim", "withdraw", "return-refused", "return",
+    "check", "signoff", "close", "elevate", "answer", "finding", "halt", "resume", "lockout", "release", "pack-delegate", "override-decline", "page-set"];
 
 /// Kinds that belong to one pass (data.pass, 01-98).
 const PASS_KINDS: [&str; 11] = ["draft", "pack", "issue", "claim", "withdraw", "return-refused", "return", "check", "signoff", "close", "elevate"];
@@ -501,8 +505,10 @@ impl Page {
                 self.grant = list(&d["grant"]);
                 self.grant_refs.push(s(d, "grant_ref"));
                 self.set_prime(&s(d, "prime"), e.seq);
+                self.from_set = d.get("from_set").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(String::from);
             }
             "prime" => self.set_prime(&s(d, "name"), e.seq),
+            "page-set" => crate::page_set::fold(self, d),
             "grant" => {
                 for g in list(&d["paths"]) {
                     if !self.grant.contains(&g) {

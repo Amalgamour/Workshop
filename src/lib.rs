@@ -10,6 +10,7 @@ mod git;
 pub mod log;
 pub mod pack_delegate;
 pub mod page;
+pub mod page_set;
 pub mod render;
 mod status;
 
@@ -149,6 +150,10 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         println!("page {} started. Next: Prime writes 01 and 04 goals.", a.pos[0]);
         return Ok(());
     }
+    if c == "init-blank" {
+        need_who(&who)?;
+        return cmd::init_blank(&root, &a, &who);
+    }
     if c == "intake" {
         return cmd::intake(&root, &a);
     }
@@ -250,10 +255,11 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         "set-pack-delegate" => pack_delegate::set_pack_delegate(&mut p, &a, &who),
         "grant" => cmd::grant(&mut p, &a, &who),
         "face-write" => cmd::face_write(&mut p, &a, &who),
-        "draft" => cmd::draft(&mut p, &a, &who),
+        "assign-set" => crate::page_set::assign_set(&mut p, &a, &who),
+        "draft" => cmd::draft(&mut p, &a, &root, &who),
         "pack" => cmd::pack(&mut p, &root, &a, &who),
-        "issue" => cmd::issue(&mut p, &a, &who),
-        "claim" => cmd::claim(&mut p, &a, &who),
+        "issue" => cmd::issue(&mut p, &root, &a, &who),
+        "claim" => cmd::claim(&mut p, &root, &a, &who),
         "withdraw" => cmd::withdraw(&mut p, &a, &who),
         "override-decline" => cmd::override_decline(&mut p, &a, &who),
         "lockout" => cmd::lockout(&mut p, &a, &who),
