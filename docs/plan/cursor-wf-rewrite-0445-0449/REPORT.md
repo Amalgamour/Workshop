@@ -41,7 +41,19 @@ What found on re-read: friction F1–F6 unchanged; catch 38/39/43 were under-ans
 Still open: paper replays; goals checklists; decisions matrix.
 
 ### Loop 3 — replay
-(not started)
+- Start (CST): 2026-12-08 13:05:50 CST
+- End (CST): 2026-12-08 13:06:31 CST
+- Files opened: 0424.05.03-ISSUE-FRICTION.md; Hemi Wars §4; WF-SUBLEAD-GRANT-01 §3.3–3.5; git show 1034432b src/cmd.rs withdraw/check/elevate; src/status.rs pass_next; src/page.rs tails; CATCH rows 69–70; PAGE-0447/0449.
+
+| Page | Checked against | What changed | Why |
+|---|---|---|---|
+| 0445 | replay status | loop 3 done | track |
+| 0446 | status.rs:141 | Added G-PACK-NEXT friction | Replay R1/R5 / catch 70 |
+| 0447 | R1–R5 cases | Rewrote §States/§Issue; added Paper replays; failed-check honesty | Design broke on Working-reopen and issue=publish |
+| 0448 | R1 may-touch / branch | (no field change; rules already hold) | Verified against replay |
+| 0449 | D153 vs grant §3.5; status next | FC8, FC9; Q4 updated | Flag conflicts found in replay |
+
+Still open: decisions matrix (loop 4); goals ticks; cross-check.
 
 ### Loop 4 — decisions
 (not started)
