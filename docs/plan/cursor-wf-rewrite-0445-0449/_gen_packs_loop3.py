@@ -13,6 +13,25 @@ PACK_MISTAKES = (
     "No → pack-typo note (blocking=no) and continue. "
     "Yes → mark that item not done; request a new pass. No wf re-pack (D157)."
 )
+CHECKS_RULE = (
+    "each cargo line uses --exact; checker fails the pass if output shows "
+    "`running 0 tests` / `0 passed` (DESIGN §8). Join with && (never ;): every command must pass."
+)
+
+
+def exact_check(test_bin: str, name: str) -> str:
+    """One named cargo test that fails on missing / 0-passed (never bare cargo test)."""
+    return (
+        "bash -lc '"
+        f"o=$(cargo test --test {test_bin} {name} -- --exact 2>&1); "
+        'echo "$o"; echo "$o" | grep -qE "test result: ok\\. [1-9][0-9]* passed"'
+        "'"
+    )
+
+
+def join_checks(*parts: str) -> str:
+    """Join check commands with && so an early zero-run fails the whole field."""
+    return " && ".join(parts)
 
 
 def pack(
@@ -62,7 +81,13 @@ def pack(
         "jobs:",
     ]
     lines.extend(jobs)
+    # Refuse bare cargo test lines — callers must pass join_checks(exact_check(...), ...)
+    if "cargo test" in checks and "grep -qE" not in checks:
+        raise SystemExit(f"refuse bare cargo test in checks for {page}.{pass_nn}")
+    if "; bash -lc" in checks:
+        raise SystemExit(f"refuse ; joins in checks for {page}.{pass_nn} — use &&")
     lines.append(f"checks: {checks}")
+    lines.append(f"checks-rule: {CHECKS_RULE}")
     lines.append("done-when:")
     for i, d in enumerate(done_when, 1):
         lines.append(f"{i}. {d}")
@@ -125,11 +150,14 @@ def main():
                     "w03: Add/extend named-tests below.",
                     "w04: Prove failed check leaves tail=review and claim name still set; second fail still elevates (cmd.rs:1065–1066).",
                 ],
-                checks=(
-                    "cargo test --test wf close_refuses_non_prime "
-                    "prime_close_after_signoff_ok publish_pack_refuses_non_prime "
-                    "failed_check_leaves_claim_name second_failed_check_elevates "
-                    "builder_cannot_check_own_work"
+                checks=join_checks(
+                    exact_check("wf", "close_refuses_non_prime"),
+                    exact_check("wf", "prime_close_after_signoff_ok"),
+                    exact_check("wf", "publish_pack_refuses_non_prime"),
+                    exact_check("wf", "publish_pack_prime_ok"),
+                    exact_check("wf", "failed_check_leaves_claim_name"),
+                    exact_check("wf", "second_failed_check_elevates"),
+                    exact_check("wf", "builder_cannot_check_own_work"),
                 ),
                 done_when=[
                     "Non-Prime close after signoff is refused with a clear reason.",
@@ -185,7 +213,11 @@ def main():
                     "w02: Keep refusing other out-of-grant may-touch paths.",
                     "w03: Add named-tests; do not silently widen grant.",
                 ],
-                checks="cargo test --test wf pack_return_file_exempt_from_grant may_touch_outside_grant_is_refused",
+                checks=join_checks(
+                    exact_check("wf", "pack_return_file_listed_outside_grant_ok"),
+                    exact_check("wf", "may_touch_outside_grant_is_refused"),
+                    exact_check("wf", "return_file_still_exempt_at_return"),
+                ),
                 done_when=[
                     "Pack succeeds when may-touch omits the official return_file path.",
                     "Pack still refuses a foreign out-of-grant path in may-touch.",
@@ -230,7 +262,10 @@ def main():
                     "w03: Do not require face 01 rewrite to change done-when before pack.",
                     "w04: Add named-tests including sealed stability after face rewrite.",
                 ],
-                checks="cargo test --test wf pack_done_when_from_pack_field sealed_done_when_ignores_later_face01",
+                checks=join_checks(
+                    exact_check("wf", "pack_done_when_from_pack_field"),
+                    exact_check("wf", "sealed_done_when_ignores_later_face01"),
+                ),
                 done_when=[
                     "Pack print shows the pack-field done-when text.",
                     "Face 01 change after pack does not rewrite sealed done-when.",
@@ -281,7 +316,11 @@ def main():
                     "w05: Tests listed below; withdraw still works on unissued pack.",
                     "w06: Do not edit board.rs labels in this pass (Codex-2 D152 neighbour).",
                 ],
-                checks="cargo test --test page_issue --test wf claim_refuses_before_issue claim_ok_after_issue status_next_pack_not_issued",
+                checks=join_checks(
+                    exact_check("wf", "claim_refuses_before_issue"),
+                    exact_check("wf", "claim_ok_after_issue"),
+                    exact_check("wf", "status_next_pack_not_issued"),
+                ),
                 done_when=[
                     "issue appends a log entry and does not publish.",
                     "claim before issue is refused; claim after issue succeeds.",
@@ -338,7 +377,11 @@ def main():
                     "w05: Log role delegate (not prime) when set sub-lead packs (C31).",
                     "w06: Add named-tests for each refuse/allow.",
                 ],
-                checks="cargo test --test page_set assign_set_init_blank_inside_outside publish_set_rules close_still_prime",
+                checks=join_checks(
+                    exact_check("page_set", "assign_set_init_blank_inside_outside"),
+                    exact_check("page_set", "publish_set_rules"),
+                    exact_check("page_set", "close_still_prime"),
+                ),
                 done_when=[
                     "Outside-set draft/pack/issue by sub-lead is refused.",
                     "Inside-set draft/pack/issue by sub-lead succeeds.",
@@ -391,7 +434,11 @@ def main():
                     "w02: claim refuses set sub-lead (even after issue).",
                     "w03: Other checker still ok; ordinary builder claim still ok.",
                 ],
-                checks="cargo test --test page_set sublead_cannot_claim sublead_cannot_check other_checker_ok",
+                checks=join_checks(
+                    exact_check("page_set", "sublead_cannot_claim"),
+                    exact_check("page_set", "sublead_cannot_check"),
+                    exact_check("page_set", "other_checker_ok"),
+                ),
                 done_when=[
                     "Issuing sub-lead claim is refused.",
                     "Issuing sub-lead check is refused.",
@@ -440,7 +487,11 @@ def main():
                     "w03: release --session issue ends it; foreign worker refused; Locks do not expire today (no idle timeout on the pin); do not invent one (Q7).",
                     "w04: Tests: full sequence one session; mid-sequence foreign refuse; catch 64 note-before-step still required.",
                 ],
-                checks="cargo test --test page_issue_session issue_session_full_sequence foreign_refused catch64_note_still_required",
+                checks=join_checks(
+                    exact_check("page_issue_session", "issue_session_full_sequence"),
+                    exact_check("page_issue_session", "foreign_refused"),
+                    exact_check("page_issue_session", "catch64_note_still_required"),
+                ),
                 done_when=[
                     "One session runs face note → draft → pack → issue without mid release.",
                     "Foreign worker is refused while session holds.",
@@ -491,7 +542,11 @@ def main():
                     "w04: Light path still records check by non-builder; never empty check.",
                     "w05: Add named-tests for refuse/raise/never-zero.",
                 ],
-                checks="cargo test --test page_check_tier light_refused_on_src raise_to_full never_zero_check",
+                checks=join_checks(
+                    exact_check("page_check_tier", "light_refused_on_src"),
+                    exact_check("page_check_tier", "raise_to_full"),
+                    exact_check("page_check_tier", "never_zero_check"),
+                ),
                 done_when=[
                     "Light refused when may-touch includes src/.",
                     "Light accepted for docs-only (or one allowed non-runtime file with why).",
@@ -541,7 +596,10 @@ def main():
                     "w03: Render tests for new fields; pack_hash stability notes.",
                     "w04: Prompt omits Prime packing recipe (catch 39).",
                 ],
-                checks="cargo test --test wf pack_print_includes_checker_close_tier pack_records_wf_pin",
+                checks=join_checks(
+                    exact_check("wf", "pack_print_includes_checker_close_tier"),
+                    exact_check("wf", "pack_records_wf_pin"),
+                ),
                 done_when=[
                     "Print shows checker, close, done-when, wf pin, templates, check-tier, pack-mistakes, smoke.",
                     "wf pin SHA is recorded in pack entry.",
@@ -588,7 +646,11 @@ def main():
                     "w02: Seat override-decline in KINDS; wire CLI to override_decline.",
                     "w03: Tests: default 5; legacy 4 return still ok; override-decline appends without rewriting decline.",
                 ],
-                checks="cargo test --test page_why_first plain_draft_packs_as_5 override_decline_seated v4_return_still_ok",
+                checks=join_checks(
+                    exact_check("page_why_first", "plain_draft_packs_as_5"),
+                    exact_check("page_why_first", "override_decline_seated"),
+                    exact_check("page_why_first", "v4_return_still_ok"),
+                ),
                 done_when=[
                     "Plain draft packs as templates 5.",
                     "Draft naming 4 still packs as 4; v4 return shape still accepted.",
@@ -634,7 +696,10 @@ def main():
                     "w03: Hash hooks usable by issue entry.",
                     "w04: Tests for print contents and refuse cases.",
                 ],
-                checks="cargo test --test wf builder_prompt_prints_sealed builder_prompt_refuses_unpacked",
+                checks=join_checks(
+                    exact_check("wf", "builder_prompt_prints_sealed"),
+                    exact_check("wf", "builder_prompt_refuses_unpacked"),
+                ),
                 done_when=[
                     "Prompt shows real branch/start/may-touch/pack hash from sealed pack.",
                     "Unpacked / missing pass refused clearly.",
@@ -685,7 +750,11 @@ def main():
                     "w03: Builder prompt includes D157 rule.",
                     "w04: Tests: parse notes; sealed pack still immutable; no re-pack command.",
                 ],
-                checks="cargo test --test page_why_first pack_typo_nonblocking_accepted pack_typo_blocking_not_done no_repack_command",
+                checks=join_checks(
+                    exact_check("page_why_first", "pack_typo_nonblocking_accepted"),
+                    exact_check("page_why_first", "pack_typo_blocking_not_done"),
+                    exact_check("page_why_first", "no_repack_command"),
+                ),
                 done_when=[
                     "Pack print includes pack-mistakes text.",
                     "Return with pack-typo blocking=no is accepted and job may stay done.",
@@ -735,8 +804,9 @@ def main():
                     "w06: Merge order: D152 relabel → status next (C07) → board Ready text if still needed.",
                 ],
                 checks=(
-                    "doc review by checker: every critical-path pack named; checklist has trial-before-pin; "
-                    "rollback names 1034432b; no instruction to move pin in this pass"
+                    "test -f docs/plan/cursor-wf-rewrite-0445-0449/ROLLOUT-CHECKLIST.md && "
+                    'rg -nE "trial before|1034432b|throwaway|cannot load|issue" '
+                    "docs/plan/cursor-wf-rewrite-0445-0449/ROLLOUT-CHECKLIST.md"
                 ),
                 done_when=[
                     "Checklist names trial on throwaway addresses before any pin move.",

@@ -179,9 +179,11 @@ Checker reads pack-typo notes; may fail a waved blocking typo.
 **Never zero check** (axiom 9).
 
 **Small** (all must hold) for `check-tier: light`:
-1. may-touch only under `docs/` **or** one named non-runtime file (Q6 default: allowed outside `docs/` if not `src/` and not template-law), and
-2. no `src/`, no log-kind/grant/board/pin/template-law changes, and
+1. may-touch only under `docs/` **or** one named non-runtime file outside `docs/` (Q6 settled: allowed if not under `src/`, not under `tests/`, and not template-law; pack must say why), and
+2. no `src/`, no `tests/`, no log-kind/grant/board/pin/template-law changes, and
 3. pack names `check-tier: light` with a one-line why.
+
+**Any `tests/` path in may-touch is full** (Prime settle on Q6/T22). One file under `tests/` is never a light check.
 
 **Light check:** other view ≠ builder; read return + diff + done-when; run optional `smoke` (or `smoke: none` + why); write check entry with verdict.
 
@@ -192,9 +194,11 @@ Packer sets tier. Checker may **raise** light→full only if the pack named a se
 ### Checks must not go green on zero tests
 
 Every pack `checks:` command must **fail** if its named test is missing or runs **0** tests.
-Pattern (Rust): `cargo test --test <file> <exact_name> -- --exact`, then the checker confirms the summary shows at least `1 passed` and treats `0 passed` / `running 0 tests` as a fail (exit non-zero).
+Pattern (Rust): wrap each named test as `bash -lc 'o=$(cargo test --test <file> <exact_name> -- --exact 2>&1); echo "$o"; echo "$o" | grep -qE "test result: ok\. [1-9][0-9]* passed"'` so the checker confirms at least `1 passed` and treats `0 passed` / `running 0 tests` as a fail (exit non-zero).
+**Join multiple check commands with `&&`, never `;`.** A `;` join lets an early zero-run be ignored when a later command exits 0.
 Do not use a prefix filter that silently matches older tests (`close_`, `v4_return`).
-Docs smoke must fail if its file is absent.
+Never emit bare `cargo test` lines without the zero-test wrapper (C12 / pack generator / pack `0448-05.01`).
+Docs smoke must fail if its file is absent; join docs smoke steps with `&&` too.
 
 ---
 
@@ -206,9 +210,9 @@ Shape:
 1. `wf lockout <page> --face 05 --reason "issue-sequence <NN>" --session issue --as <who>`
 2. Same worker may face-write notes, `draft`, `pack`, `issue` without mid release.
 3. `wf release <page> --session issue` ends it.
-4. Foreign workers refused. **Locks do not expire today** (no idle timeout in lockout/release on pin `1034432b`). Q7: do not invent a timeout until Matthew sets a number (T13).
+4. Foreign workers refused. **Locks do not expire today** (no idle timeout in lockout/release on pin `1034432b`). Q7 settled by Prime: none; do not invent a timeout (T13).
 5. Catch 64: note before step still inside the session.
-6. Abandoned open claim (T19): one open claim still blocks another (`page.rs` today). **Pin truth:** `halt` refuses while any pass is open (`cmd.rs:92–93`); `withdraw` refuses once a claim exists (`cmd.rs:494`). Those are **not** a rescue for a stuck claim. **New design:** Prime-only `unclaim` (C35) appends a logged why and clears the claim so another worker may claim; see §4.3 and open Q8.
+6. Abandoned open claim (T19): one open claim still blocks another (`page.rs` today). **Pin truth:** `halt` refuses while any pass is open (`cmd.rs:92–93`); `withdraw` refuses once a claim exists (`cmd.rs:494`). Those are **not** a rescue for a stuck claim. **New design:** Prime-only `unclaim` (C35) appends a logged why and clears the claim so another worker may claim; see §4.3. **Q8 is with Matthew** — do not issue pack `0447-05.09` until he rules.
 
 ---
 
@@ -305,14 +309,21 @@ Builder checklist file for the docs pass: `ROLLOUT-CHECKLIST.md` (created by pac
 
 ---
 
-## 17. Open questions (safe defaults)
+## 17. Questions
 
-| # | Question | Safe default |
+### Settled by Prime (safe defaults locked)
+
+| # | Question | Settled answer |
 |---|---|---|
-| Q3 | Seat templates:5 for all new packs now? | Yes; legacy 4 still parses |
-| Q6 | Single non-runtime file outside `docs/` for light tier? | Yes if not `src/` / not template-law; pack says why. **Flag (T22, not settled):** one file under `tests/` counting as “small” is risky — pack must say why; Matthew may tighten. |
-| Q7 | Idle timeout for issue-session? | **None today.** Locks do not expire on pin `1034432b`. Do not invent a number until Matthew sets one. |
-| Q8 | Add Prime-only `unclaim` for stuck open claims? | **Yes (safe default).** Pin halt/withdraw cannot free an open claim (`cmd.rs:92–93`, `:494`). C35 / pack `0447-05.09`. Matthew may reject. |
+| Q3 | Seat templates:5 for all new packs now? | **Yes.** New packs use templates 5; a draft that names 4 still packs as 4; legacy 4 returns still parse. |
+| Q6 | May one file outside `docs/` be a light check? | **Yes** if it is not under `src/`, **not under `tests/`**, and not template-law, and the pack says why. **Any `tests/` change is full** (T22 settled). |
+| Q7 | Idle timeout for issue-session? | **None.** Locks do not expire on pin `1034432b`. Do not invent a number. |
+
+### Still with Matthew
+
+| # | Question | Safe default until he rules |
+|---|---|---|
+| Q8 | Add Prime-only `unclaim` for stuck open claims? | **Yes (safe default).** Pin halt/withdraw cannot free an open claim (`cmd.rs:92–93`, `:494`). C35 / pack `0447-05.09` — **do not issue until Matthew rules.** |
 
 All FC1–FC12 are settled (see PAGE-0449).
 Sub-lead claim ban: settled by Prime (above); **no exception** inside the set; Matthew may override.

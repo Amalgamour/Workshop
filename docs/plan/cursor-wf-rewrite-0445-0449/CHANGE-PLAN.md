@@ -62,8 +62,9 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Need: **needed now**
 - From: pack fills `done_when` from face 01 via `done_when_lines(&f01.text)` (`src/cmd.rs:425–427`; `page.rs:115–118`).
 - To: PAGE-0447 §Pack; PAGE-0448 field 19 — pack `done-when` field prints; face 01 is not the print source (F2).
+- Checks shape (shared with C12): pack `checks:` joins named tests with `&&` and the zero-test wrapper (`--exact` + require ≥1 passed); never bare `cargo test`; never `;` joins. Generator `_gen_packs_loop3.py` and pack `0448-05.01` teach the same shape.
 - Why: Blank pages and face rewrites thrash issue.
-- Fixes: F2; catch 38 (once-label); L-DONE.
+- Fixes: F2; catch 38 (once-label); L-DONE; T31 join.
 - Risk: Medium. Old packs that relied on face 01 alone print empty. Know: warning if both empty; golden print test; trial on blank+existing page.
 - Passes: `0447-05.03`, `0448-05.01`
 
@@ -134,9 +135,10 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Need: **needed now**
 - From: `templates/pack.txt` + `render.rs` print page/prime/start/branch/jobs/may-touch/checks/done when/pins/sources. No checker/close/wf-pin/issue/templates fields as first-class print.
 - To: PAGE-0448 field list 1–26 — add checker, close, done-when (pack-owned), wf pin used, issue, templates.
+- `checks:` field law (DESIGN §8 / T31): each cargo line is the zero-test wrapper (`cargo test --test <file> <name> -- --exact` + grep ≥1 passed); **join with `&&`, never `;`**. Pack generator `_gen_packs_loop3.py` emits only that wrapper via `exact_check` / `join_checks`; refuses bare `cargo test`. Pack `0448-05.01` seats the print fields and documents the same checks shape.
 - Why: Matthew liked denser readable packs; subprime fields.
-- Fixes: P-OLD; P-SUB; P-LIVE; PAGE-0448.
-- Risk: Medium. Template drift vs old returns. Know: render tests for ver 5; pack_hash stability tests.
+- Fixes: P-OLD; P-SUB; P-LIVE; PAGE-0448; T31.
+- Risk: Medium. Template drift vs old returns. Know: render tests for ver 5; pack_hash stability tests; pin-run every checks field must fail on a zero-run earlier command.
 - Passes: `0448-05.01`
 
 ### C13 — New packs use templates: 5 (why-first)
@@ -230,10 +232,10 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - From: design said full ceremony until D135 seated (PAGE-0447 §Ceremony; FC6).
 - To: PAGE-0447 §Ceremony — lighter checks allowed **now** for small work (D159). Never zero check (axiom 9).
 - What counts as **small** (all must hold):
-  1. may-touch is only under `docs/` **or** a single named non-runtime file (e.g. one markdown/checklist), and
-  2. no edits to `src/`, templates that change pack/return law, log kinds, grants, board/status next, or the live pin, and
+  1. may-touch is only under `docs/` **or** a single named non-runtime file outside `docs/` (Q6 settled: not under `src/`, **not under `tests/`**, not template-law; pack says why), and
+  2. no edits to `src/`, **`tests/`**, templates that change pack/return law, log kinds, grants, board/status next, or the live pin, and
   3. pack overview names `check-tier: light` with a one-line why.
-- What is **not** small: any `src/` change; new log kinds; page-set; claim/issue/close gates; template version law; anything that can break another page.
+- What is **not** small: any `src/` change; **any `tests/` change** (Prime settle T22 — one file under `tests/` is never light); new log kinds; page-set; claim/issue/close gates; template version law; anything that can break another page.
 - **Light check** (still another view ≠ builder):
   1. Read the return and the diff.
   2. Confirm done-when items that apply.

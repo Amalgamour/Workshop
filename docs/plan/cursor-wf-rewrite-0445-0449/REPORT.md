@@ -644,3 +644,22 @@ Model: Cursor (sub-prime)
 ---
 
 **Full REPORT on GitHub (branch tip):** https://github.com/Amalgamour/Workshop/blob/gbtest/wf-rewrite-2026-12-08/docs/plan/cursor-wf-rewrite-0445-0449/REPORT.md
+
+---
+
+## Phase F — last fix (tester round 3)
+
+Tester tip: Round 3 on `gbtest/wf-design-test-2026-12-08` vs designer `be842383`. One leftover: `checks:` joined with `;` so early zero-runs were ignored. Prime also settles Q3/Q6/Q7; Q8 held for Matthew.
+
+### Loop 1 — apply fixes
+- Start (CST): 2026-12-08 14:11:22 CST
+- End (CST): 2026-12-08 14:12:38 CST
+
+| Item | What changed | Why |
+|---|---|---|
+| 1 T31 join | Every pack `checks:` uses `&&`; `checks-rule` says never `;`; DESIGN §8 / PAGE-0448 template; `_gen_packs_loop3.py` `exact_check`+`join_checks` refuse bare `cargo test` | Early zero-run must fail whole field |
+| 2 Q6/T22 | DESIGN/PAGE-0447/C22/0447-05.08: any `tests/` path is full; never light | Prime settle |
+| 3 Q3/Q6/Q7 | DESIGN §17 + PAGE-0449 Settled by Prime at safe defaults | Prime settle |
+| 4 Q8 hold | `0447-05.09` marked do-not-issue until Matthew rules | Matthew owns Q8 |
+| 5 C04/C12 | CHANGE-PLAN + packs 0448-05.01 / 0447-05.03 teach && + zero-test wrapper | Generator must not undo |
+
