@@ -416,3 +416,146 @@ fn close_still_prime_only() {
     let log = fs::read_to_string(page_dir(&e, WORK).join("log.jsonl")).unwrap();
     assert!(log.contains("\"kind\":\"close\"") && log.contains("\"role\":\"prime\""), "{log}");
 }
+
+fn setup_packed_issued(name: &str) -> Env {
+    let e = Env::new(name);
+    door_init(&e);
+    work_ready(&e, WORK, true);
+    assign_live(&e);
+    write_pack(&e, WORK);
+    held_addr(&e, WORK, "05", SUB, &["pack", WORK, "1", "--as", SUB]);
+    held_addr(&e, WORK, "05", SUB, &["issue", WORK, "1", "--as", SUB]);
+    e
+}
+
+#[test]
+fn sublead_cannot_claim_in_own_set() {
+    let e = setup_packed_issued("claim-ban");
+    held_no_addr(
+        &e,
+        WORK,
+        "05",
+        SUB,
+        &["claim", WORK, "1", "--as", SUB],
+        "sub-lead may not claim",
+    );
+}
+
+#[test]
+fn ordinary_builder_claim_ok() {
+    let e = setup_packed_issued("bob-claim");
+    held_addr(&e, WORK, "05", "bob", &["claim", WORK, "1", "--as", "bob"]);
+    let p = Page::load(&page_dir(&e, WORK)).unwrap();
+    assert_eq!(p.pass(1).unwrap().claim.as_deref(), Some("bob"));
+}
+
+#[test]
+fn sublead_cannot_check_own_issue() {
+    let e = setup_packed_issued("sub-no-check");
+    held_addr(&e, WORK, "05", "bob", &["claim", WORK, "1", "--as", "bob"]);
+    let name = format!("{WORK}.05.01");
+    e.git(&["checkout", "-q", "-B", &format!("pass/{name}"), "main"]);
+    fs::write(e.root.join("game/src/a.rs"), "a = 2\n").unwrap();
+    fs::create_dir_all(e.root.join("game/.workshop/returns")).unwrap();
+    let hash = {
+        let prompt = fs::read_to_string(page_dir(&e, WORK).join("05.01/PROMPT.md")).unwrap();
+        prompt
+            .lines()
+            .find_map(|l| l.strip_prefix("Pack hash: "))
+            .unwrap()
+            .split(' ')
+            .next()
+            .unwrap()
+            .to_string()
+    };
+    fs::write(
+        e.root.join(format!("game/.workshop/returns/{name}.md")),
+        format!(
+            "pack: {hash}\ndone: a\nchanged: src/a.rs\nnoticed: none\nw01:\n  why: t\n  status: done\n  did: a\n  issues: none\npack review: none\nproof: t\ndesign review: t\nnot done: none\nunprompted: none\noverflow: none\n"
+        ),
+    )
+    .unwrap();
+    e.git(&["add", "-A"]);
+    e.git(&["commit", "-q", "-m", "work"]);
+    let sha = e.git(&["rev-parse", "HEAD"]);
+    e.git(&["checkout", "-q", "main"]);
+    held_addr(
+        &e,
+        WORK,
+        "05",
+        "bob",
+        &[
+            "return",
+            WORK,
+            "1",
+            "--branch",
+            &format!("pass/{name}"),
+            "--commit",
+            &sha,
+            "--file",
+            &format!(".workshop/returns/{name}.md"),
+            "--as",
+            "bob",
+        ],
+    );
+    held_no_addr(
+        &e,
+        WORK,
+        "05",
+        SUB,
+        &["check", WORK, "1", "--as", SUB],
+        "issuing sub-lead may not check",
+    );
+}
+
+#[test]
+fn other_checker_still_ok() {
+    let e = setup_packed_issued("cat-check");
+    held_addr(&e, WORK, "05", "bob", &["claim", WORK, "1", "--as", "bob"]);
+    let name = format!("{WORK}.05.01");
+    e.git(&["checkout", "-q", "-B", &format!("pass/{name}"), "main"]);
+    fs::write(e.root.join("game/src/a.rs"), "a = 2\n").unwrap();
+    fs::create_dir_all(e.root.join("game/.workshop/returns")).unwrap();
+    let hash = {
+        let prompt = fs::read_to_string(page_dir(&e, WORK).join("05.01/PROMPT.md")).unwrap();
+        prompt
+            .lines()
+            .find_map(|l| l.strip_prefix("Pack hash: "))
+            .unwrap()
+            .split(' ')
+            .next()
+            .unwrap()
+            .to_string()
+    };
+    fs::write(
+        e.root.join(format!("game/.workshop/returns/{name}.md")),
+        format!(
+            "pack: {hash}\ndone: a\nchanged: src/a.rs\nnoticed: none\nw01:\n  why: t\n  status: done\n  did: a\n  issues: none\npack review: none\nproof: t\ndesign review: t\nnot done: none\nunprompted: none\noverflow: none\n"
+        ),
+    )
+    .unwrap();
+    e.git(&["add", "-A"]);
+    e.git(&["commit", "-q", "-m", "work"]);
+    let sha = e.git(&["rev-parse", "HEAD"]);
+    e.git(&["checkout", "-q", "main"]);
+    held_addr(
+        &e,
+        WORK,
+        "05",
+        "bob",
+        &[
+            "return",
+            WORK,
+            "1",
+            "--branch",
+            &format!("pass/{name}"),
+            "--commit",
+            &sha,
+            "--file",
+            &format!(".workshop/returns/{name}.md"),
+            "--as",
+            "bob",
+        ],
+    );
+    held_addr(&e, WORK, "05", "cat", &["check", WORK, "1", "--as", "cat"]);
+}
