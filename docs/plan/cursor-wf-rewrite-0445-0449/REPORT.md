@@ -282,3 +282,28 @@ C01 close Prime enforce · C02 publish enforce (+D156 set) · C03 return-file ex
 Phase B end (CST): 2026-12-08 13:25:16 CST.
 
 Model: Cursor (sub-prime)
+
+---
+
+## Phase B rulings (D157–D159)
+
+Source:  @  DECISIONS-INDEX rows D157, D158, D159.
+
+### Loop 1 — apply
+- Start (CST): 2026-12-08 13:33:11 CST
+- End (CST): 2026-12-08 13:34:06 CST
+- Files opened: DECISIONS-INDEX D157–D159; CHANGE-PLAN C16/C19/C22; PAGE-0447/0448/0449; packs 0447-05.07; TIERED-CEREMONY-DRAFT (raise rule).
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| CHANGE-PLAN.md | D157 D158 D159 | C16 shape; C19 dropped; C22 now + small/light defs; C34 added; counts/path/models | Apply rulings |
+| packs/0447-05.07 | D158 | Session lock shape jobs | Set C16 shape |
+| packs/0447-05.08 | D159 | New pack for light-check tier | C22 needed now |
+| packs/0448-05.04 | D157 | New pack for typo note fields | C34 |
+| PAGE-0447 | D157–D159 | §Lockout, §Pack mistakes, §Ceremony | Design matches rulings |
+| PAGE-0448 | D157 D159 | Fields 27–29; prompt; return pack-typo | Template place for notes |
+| PAGE-0449 | FC1–FC12; Q1–Q5 | Moved answered to Settled; Q6–Q7 new | Settled vs open |
+| PAGE-0445 | loop track | rulings loop log | Register |
+| REPORT.md | this section | Started | Required |
+
+Still open: knock-on loop 2 (return/checker/board/claim-gate).

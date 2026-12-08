@@ -166,13 +166,20 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Risk: Low. Wrong OS notes. Know: refuse missing kit branch; hash verify.
 - Passes: `0448-05.03`
 
-### C16 — Session lockout for issue sequence
+### C16 — One lock for the whole issue sequence (D158)
 - Need: **needed now**
-- From: each face/pack step needs lockout/release (friction §4; lockout cmds in `cmd.rs` ~605+).
-- To: PAGE-0447 §Lockout — one continuous session covers face notes + draft + pack (+ issue) without forced mid-sequence release, **or** `wf issue-pass` meta command.
-- Why: ~12 commands to issue one pack.
-- Fixes: F4; FC5; catch 64 order still lockout→note→step.
-- Risk: Medium. Weaker one-worker rule if session is too wide. Know: still one holder; idle timeout; tests for foreign worker refuse.
+- From: each face/pack step needs its own lockout/release (friction §4; `src/cmd.rs` lockout ~605+).
+- To: PAGE-0447 §Lockout — **one lock covers the whole issue sequence** (D158).
+- Shape (chosen):
+  1. `wf lockout <page> --face 05 --reason "issue-sequence <NN>" --session issue --as <who>` starts a session lock.
+  2. While that session holds, the same worker may run face-write notes (01/04/06 as needed), `draft`, `pack`, and `issue` for that pass **without** a release between them.
+  3. `wf release <page> --session issue` (or release of the holding face) ends the session.
+  4. Foreign workers still refused. Idle timeout still applies.
+  5. Catch 64 order kept inside the session: for a step that needs a why/proxy note, write the note before the step.
+  6. No `issue-pass` meta command in this slice — one lock is enough (D158).
+- Why: thrash (~12 commands) wastes usage.
+- Fixes: F4; FC5; D158.
+- Risk: Medium if session is too wide. Know: only listed kinds; one holder; tests for foreign refuse and mid-sequence hold.
 - Passes: `0447-05.07`
 
 ### C17 — Pack records wf pin used
@@ -193,14 +200,12 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Risk: Low if we accidentally add reopen. Know: regression test "fail does not restore claim".
 - Passes: `0447-05.01` (tests in same enforce pass) or note in `0447-05.04` test list — assigned to `0447-05.01` tests section.
 
-### C19 — Optional Prime re-pack same NN with lineage
-- Need: **optional**
-- From: no re-pack; withdraw then new draft (friction F3; catch 19).
-- To: PAGE-0449 Q1 default = always new pass. Optional later: Prime re-pack with lineage.
-- Why: Typos in pack text are expensive.
-- Fixes: FC4; F3.
-- Risk: Medium lineage confusion. Know: only if Matthew yes on Q1.
-- Passes: none now; request on 0449. (Placeholder: later `0447-05.08` if approved.)
+### C19 — DROPPED (was optional re-pack)
+- Need: **dropped** (D157)
+- Was: optional Prime re-pack of same 05.NN.
+- Now: **no in-place re-pack**. Typos/mistakes use D157 (see C34). Blocking → return item + request new pass. Non-blocking → note in return and continue.
+- Fixes: FC4 settled by D157.
+- Passes: none.
 
 ### C20 — Board labels claimed-by / lock-held-by
 - Need: **needed later** (neighbour owns now)
@@ -220,14 +225,26 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Risk: Drift if we touch sign-in. Know: no packs here name 0427 files.
 - Passes: none.
 
-### C22 — Tiered ceremony seating
-- Need: **needed later**
-- From: full ceremony; D135 direction only.
-- To: PAGE-0447 §Ceremony — never zero check until seated.
-- Why: FC6 / axiom 9.
-- Fixes: D135; FC6.
-- Risk: Shrinking checks too early. Know: no pack seats tiers now.
-- Passes: none now.
+### C22 — Lighter checks for small work now (D159)
+- Need: **needed now**
+- From: design said full ceremony until D135 seated (PAGE-0447 §Ceremony; FC6).
+- To: PAGE-0447 §Ceremony — lighter checks allowed **now** for small work (D159). Never zero check (axiom 9).
+- What counts as **small** (all must hold):
+  1. may-touch is only under `docs/` **or** a single named non-runtime file (e.g. one markdown/checklist), and
+  2. no edits to `src/`, templates that change pack/return law, log kinds, grants, board/status next, or the live pin, and
+  3. pack overview names `check-tier: light` with a one-line why.
+- What is **not** small: any `src/` change; new log kinds; page-set; claim/issue/close gates; template version law; anything that can break another page.
+- **Light check** (still another view ≠ builder):
+  1. Read the return and the diff.
+  2. Confirm done-when items that apply.
+  3. Run at most the named smoke command in the pack (or none if docs-only and pack says `smoke: none` with why).
+  4. Write a check note with verdict pass/fail. Record the check entry.
+- **Full check** (default): suite named in pack; OS-true; able to fail; H1 test≠acceptance still separated in the note.
+- Who sets the tier: packer (Prime or set sub-lead) at pack time. Checker may **raise** to full; nobody lowers mid-pass (TIERED-CEREMONY-DRAFT rule).
+- Why: Matthew: allow lighter checks for small work now.
+- Fixes: D159; D135 direction; FC6 settled.
+- Risk: Medium — “small” gamed. Know: refuse `check-tier: light` if may-touch fails the small rules; tests for raise-to-full.
+- Passes: `0447-05.08`
 
 ### C23 — Field-based template book path
 - Need: **needed later**
@@ -330,6 +347,20 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 
 ---
 
+### C34 — Pack typo / mistake notes (D157); no re-pack
+- Need: **needed now**
+- From: no field for “pack text has a non-blocking typo”; only withdraw+new pass or suffer (F3/FC4).
+- To: PAGE-0448 pack + return shapes — places for D157:
+  - Pack: `pack-mistakes:` line (optional) telling builders how to judge (“Does this stop work item N?”).
+  - Return: under each job or a `pack notes:` block: `pack-typo: wNN | blocking=yes/no | note: …`. If blocking=yes for an item, that item is not done; builder requests a new pass. If no, work continues and the note is required.
+  - Builder prompt: short D157 rule.
+  - No `wf re-pack`. No in-place rewrite of a sealed pack.
+- Why: D157 — mistakes happen; judge critical vs not.
+- Fixes: D157; FC4; F3 (withdraw still for abandoned packs).
+- Risk: Low/Medium — builders mark blocking=no wrongly. Know: checker reads pack-typo notes; may fail check if a blocking typo was waved.
+- Passes: `0448-05.04` (fields + prompt/return text); checker rule also noted in `0447-05.08`.
+
+
 ## Decisions check (Phase B loop 4)
 
 | Decision | Touch | Follow / flag / silent |
@@ -342,10 +373,13 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 | D155 | this folder | follows |
 | D156 | C02/C10 publish | follows (FC12) |
 | D130 | C24 later | later |
-| D135 | C22 later | later; never zero now |
+| D135 / D159 | C22 now | follows D159; never zero |
 | D112 | FC11 | flag; follow D141 |
 | CD-D4 | C33 | follows |
 | CD-D55 | C01/C02 | follows |
+| D157 | C19 dropped; C34 | follows |
+| D158 | C16 | follows |
+| D159 | C22 | follows |
 | v17 leftover N3 | C18 | flag FC10; follow D144 |
 
 Pack audit: all 11 drafts have PAGE-0448 fields, `templates: 5`, named checker, Prime closes.
@@ -359,7 +393,7 @@ Pack audit: all 11 drafts have PAGE-0448 fields, `templates: 5`, named checker, 
 | §Roles | C10, C11, C01 | |
 | §Rights | C01, C02, C10 | |
 | §States and pass loop | C05, C06, C18, C28 | |
-| §Lockout | C16 | |
+| §Lockout | C16 (D158 shape) | |
 | §Grant and may-touch | C03 | |
 | §Pack | C04, C12, C13, C17, C29 | |
 | §Issue | C05, C06, C07, C29 | |
@@ -372,12 +406,12 @@ Pack audit: all 11 drafts have PAGE-0448 fields, `templates: 5`, named checker, 
 | §Field templates | C23 later; C12 keeps friendly | |
 | §Seated-05 | C24 later | |
 | §Pin | C27, C17 | |
-| §Ceremony | C22 later | |
+| §Ceremony | C22 (D159 now) | |
 | §Record | C05, C25 | |
 | §Neighbours | C20, C21 | leave alone |
 | §Good old packs / 0448 | C12–C15 | |
-| FC4 optional re-pack | C19 optional | |
-| FC6 tiered | C22 later | |
+| FC4 / D157 | C19 dropped; C34 | |
+| FC6 / D159 | C22 now | |
 | FC10 no reopen | C18 | |
 
 ---
@@ -394,8 +428,10 @@ Pack audit: all 11 drafts have PAGE-0448 fields, `templates: 5`, named checker, 
 7. `0447-05.05` — page-set + init-blank + set rights + set publish (C08–C10, C02 set half)
 8. `0447-05.06` — check/claim refuses for issuing sub-lead (C11)
 9. `0448-05.03` — builder-prompt (C15)
-10. `0447-05.07` — session lockout (C16)
-11. `0445-05.01` — rollout checklist / pin-move gate (C26, C27)
+10. `0447-05.07` — one-lock issue session (C16 / D158)
+11. `0447-05.08` — light-check tier for small work (C22 / D159)
+12. `0448-05.04` — pack/return typo note fields (C34 / D157)
+13. `0445-05.01` — rollout checklist / pin-move gate (C26, C27)
 
 Hard serial: land `0448-05.01` **before** `0447-05.03` when both touch render/cmd (loop 3 R1). Do not parallel those two.
 
@@ -468,10 +504,11 @@ Reuse first-run (subprime) pattern: local Grok builds Rust; other view checks; C
 | 0447-05.04 | Local Grok | other view | New kind + claim gate |
 | 0447-05.05 | Local Grok | other view | Page-set surface |
 | 0447-05.06 | Local Grok | other view | Role refuses |
-| 0447-05.07 | Local Grok | other view | Lockout session |
+| 0447-05.07 | Local Grok | other view | One-lock issue session (D158) |
 | 0448-05.01 | Local Grok | other view | Templates/render |
 | 0448-05.02 | Local Grok | other view | why-first default + kind |
 | 0448-05.03 | Local Grok | other view | builder-prompt |
+| 0448-05.04 | Local Grok | other view | D157 typo fields |
 | 0445-05.01 | Cursor (sub-prime) docs | Prima or Gemini cold read | Docs/checklist only; no Rust |
 
 Changed from subprime plan: no clerk/guardian packs here. Punch clock stays Codex-2. Claude never codes.
@@ -519,11 +556,11 @@ Break found: two refuse reasons could confuse builders ("not issued" vs "withdra
 Fix: claim refusal messages must name the real reason (issued? withdrawn? already claimed?). Add to 0447-05.04 jobs.
 
 ## Counts
-- Changes listed: **C01–C33** (33).
-- Needed now: C01–C18, C26–C33 (code + verify + docs + process).
-- Needed later: C20–C25.
-- Optional: C19.
-- Draft packs now: **11** (see `packs/`).
-- Loop 2 add: C31–C32. Loop 4 add: C33 (CD-D4 keep).
+- Changes listed: **C01–C34** (C19 dropped).
+- Needed now: C01–C18, C22, C26–C34 (includes D158 lock shape, D159 light checks, D157 typo notes).
+- Needed later: C20–C21, C23–C25.
+- Dropped: C19 (D157 — no re-pack).
+- Draft packs: **13** (added 0447-05.08, 0448-05.04).
+- Rulings follow-up: D157 D158 D159 applied.
 
 Model: Cursor (sub-prime)
