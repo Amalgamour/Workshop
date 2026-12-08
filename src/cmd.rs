@@ -611,6 +611,23 @@ pub fn issue(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     Ok(())
 }
 
+/// Read-only: print the sealed prompt for a packed pass (no log entry).
+pub fn builder_prompt(p: &Page, a: &Args) -> Res<()> {
+    let n = nn(a, 1)?;
+    let x = p.pass(n)?;
+    let pk = x.pack.as_ref().ok_or_else(|| format!("refused: 05.{n:02} is not packed yet; run wf pack first"))?;
+    need(!s(pk, "branch").is_empty(), "refused: the packed pass has no branch on record")?;
+    need(!s(pk, "start").is_empty(), "refused: the packed pass has no start commit on record")?;
+    if s(pk, "branch") == "returns" {
+        need(
+            !s(pk, "remote").trim().is_empty(),
+            "refused: the packed pass has no kit remote on record"
+        )?;
+    }
+    print!("{}", chars::escape_text(&render::prompt(p, x)?));
+    Ok(())
+}
+
 pub fn withdraw(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     must_be(p, who, "prime")?;
     let n = nn(a, 1)?;

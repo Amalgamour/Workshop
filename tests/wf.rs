@@ -3296,6 +3296,34 @@ fn status_next_issued() {
     assert!(st.contains("wf claim"), "{st}");
 }
 
+#[test]
+fn builder_prompt_prints_sealed() {
+    let e = Env::ready("builder-prompt-sealed");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let out = e.ok(&["builder-prompt", PG, "1"]);
+    assert!(out.contains("Pack hash:"), "{out}");
+    assert!(out.contains("May touch:"), "{out}");
+    assert!(out.contains("pass/"), "{out}");
+}
+
+#[test]
+fn builder_prompt_refuses_unpacked() {
+    let e = Env::ready("builder-prompt-unpacked");
+    e.draft("src/a.rs", "cargo --version");
+    e.no(&["builder-prompt", PG, "1"], "not packed");
+}
+
+#[test]
+fn builder_prompt_is_readonly() {
+    let e = Env::ready("builder-prompt-ro");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let n = e.log().lines().count();
+    e.ok(&["builder-prompt", PG, "1"]);
+    assert_eq!(e.log().lines().count(), n);
+}
+
 // ---- Prime close / publish-pack gates (0447-05.01) ----
 
 fn packs_checkout(e: &Env) {

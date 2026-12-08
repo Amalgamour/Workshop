@@ -48,6 +48,7 @@ Every command that writes needs --as <name> (or set WF_AS).
   verify <page> [--fix]                         check the log chain and every view file
   pack ... --branch returns                     use the one shared returns branch (t401u)
   publish-pack <page> [<NN>]                    prime: commit pages/<page> by path, push to packs (never forced); a pack-delegate may not
+  builder-prompt <page> <NN>                    read-only print of the sealed prompt (no log entry)
   return ... --push                             builder: merge the commit into the branch, record, push it
   intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
   board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
@@ -121,7 +122,7 @@ impl Drop for Lock {
 fn writes(c: &str, a: &Args) -> bool {
     match c {
         // publish-pack runs git only; a lock file would be staged with pages/<page>.
-        "status" | "board" | "help" | "--help" | "publish-pack" | "try-out" => false,
+        "status" | "board" | "help" | "--help" | "publish-pack" | "try-out" | "builder-prompt" => false,
         "verify" => a.flag("fix").is_some(),
         "observe" => a.flag("record").is_some(),
         "check" => false, // commands run unlocked; check takes the lock itself before it appends
@@ -137,6 +138,16 @@ pub fn run(raw: &[String]) -> log::Res<()> {
     if c == "help" || c == "--help" {
         println!("{HELP}");
         return Ok(());
+    }
+    if c == "builder-prompt" {
+        let addr = a.pos.first().ok_or("give the page address")?;
+        page::check_addr(addr)?;
+        let dir = root.join("pages").join(addr);
+        if !dir.join("log.jsonl").exists() {
+            return Err(format!("no page {addr} under {}", dir.display()));
+        }
+        let p = Page::load(&dir)?;
+        return cmd::builder_prompt(&p, &a);
     }
     if c == "board" {
         // Read only: no lock, no view reprint, no log entry, no git (WF-BOARD.md).
