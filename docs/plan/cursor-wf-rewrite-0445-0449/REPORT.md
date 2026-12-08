@@ -214,6 +214,21 @@ Still open: lesson row-check (loop 2); replays; pack template audit; cross-check
 What found: all design §§ mapped; G-DELEGATE-ROLE was missing; L-CATCH/L-CITE are process-only (C32). No lesson left without a change or explicit none.
 Still open: rollout replays (loop 3).
 
+
+#### Loop 3 — replay
+- Start (CST): 2026-12-08 13:24:37 CST
+- End (CST): 2026-12-08 13:24:50 CST
+- Files opened: CHANGE-PLAN build order + rollout; packs 0447-05.04, 0445-05.01; board.rs:27 COLUMNS; status.rs:33; D152 neighbour note; PAGE-0445.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| CHANGE-PLAN.md | R1–R5 cases | Added Paper replays; hard-serial 0448-05.01→0447-05.03; C07 status-only; trial throwaway rule | Parallel merge + live-page issue breaks |
+| packs/0447-05.04 | R3 R5 | Claim reason messages; status-only; stop-if D152 | Clear refuses; avoid board fight |
+| packs/0445-05.01 | R1 R2 R3 | Trial ban live issue; merge order | Rollback safety |
+| PAGE-0445 | loop status | loop 3 done | track |
+
+Still open: pack template field audit (loop 4); cross-check.
+
 ### Phase B summary (fills through loop 5)
 (partial after loop 1)
 - Changes: C01–C30 (30). Needed now / later / optional marked in CHANGE-PLAN.md.

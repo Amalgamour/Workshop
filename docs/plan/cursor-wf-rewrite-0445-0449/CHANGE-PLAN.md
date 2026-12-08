@@ -92,7 +92,7 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Why: Honest next actor.
 - Fixes: FC9; H2; catch 70; GRANT §3.8 intent.
 - Risk: Low/Medium. Codex-2 relabel touches board.rs — conflict on merge. Know: rebase on D152 tip; tests for next strings only.
-- Passes: `0447-05.04` (status), sit on Codex-2 for label words (C20 leave)
+- Passes: `0447-05.04` (**status.rs only** until D152 tip merges); board Ready label text after Codex-2 (C20 neighbour + tiny follow-up)
 
 ### C08 — Page-set assign on band door
 - Need: **needed now**
@@ -366,7 +366,7 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 10. `0447-05.07` — session lockout (C16)
 11. `0445-05.01` — rollout checklist / pin-move gate (C26, C27)
 
-Recommended code order tweak: land `0448-05.01` before or with `0447-05.03` so done-when field exists in template.
+Hard serial: land `0448-05.01` **before** `0447-05.03` when both touch render/cmd (loop 3 R1). Do not parallel those two.
 
 ### Parallel
 - After 05.01: `0447-05.02` ∥ `0448-05.01` if grants don't fight (`cmd.rs`/`render.rs`/`templates/`).
@@ -411,7 +411,7 @@ This Phase B writes **draft** packs only. No real pack/issue/close.
 ### Try before pin move
 1. Build wf from a feature branch that stacks C01–C16.
 2. Run full suite on Linux (and Windows where packs claim it).
-3. Trial on a throwaway page address (not live Stage 1 pages): assign-set → init-blank → draft → pack → issue → publish (set) → claim → return → check → Prime signoff/close.
+3. Trial on a throwaway page address only (not live Stage 1 pages): assign-set → init-blank → draft → pack → issue → publish (set) → claim → return → check → Prime signoff/close. Do not write `issue` on live pages until the pin move is accepted (loop 3 R2).
 4. Prove old pin binary **refuses** a log that contains `issue` / `page-set` (expected).
 5. Prove new binary reads old logs without `issue`.
 6. Only then ask Matthew to move `workflow` pin (D151 pattern).
@@ -446,6 +446,46 @@ Reuse first-run (subprime) pattern: local Grok builds Rust; other view checks; C
 Changed from subprime plan: no clerk/guardian packs here. Punch clock stays Codex-2. Claude never codes.
 
 ---
+
+
+---
+
+## Paper replays (Phase B loop 3)
+
+### R1 — Rollout (happy path)
+1. Land Codex-2 D152 relabel first (or keep C07 in status.rs only).
+2. Build stack 0447-05.01 → … → 0447-05.07 and 0448-05.01→05.03 on a kit branch.
+3. Trial throwaway page: assign-set → init-blank → draft → pack → issue → publish (set) → claim → return → check → Prime signoff/close.
+4. Prove old pin refuses new kinds; new binary reads old logs.
+5. Matthew yes → move workflow pin.
+Break found: if 0448-05.01 and 0447-05.03 both edit `cmd.rs`/`render.rs` in parallel without a merge order, pack_hash tests flake.
+Fix: CHANGE-PLAN critical path already prefers template before/with done-when; mark **hard serial**: `0448-05.01` before `0447-05.03` when both touch render/cmd. (Applied below.)
+
+### R2 — Rollback
+1. Trial fails at claim-gate or page-set.
+2. Do not move pin. workflow stays 1034432b.
+3. If pin already moved: Director yes to point workflow back to 1034432b; freeze new issue entries on packs.
+Break found: packs may already hold `issue` entries new pin wrote — old binary cannot read those pages.
+Fix: rollout checklist must say: **do not issue on live Stage 1 pages until pin move is accepted**; trial uses throwaway addresses only. Added to C27 / 0445-05.01.
+
+### R3 — In-flight 05.03 (D152) lands first
+1. Codex-2 merges board label renames in `board.rs` / `page_0424.rs`.
+2. Our C07 then changes next-step strings (`status.rs`; maybe board column helper).
+Break found: if we edit `board.rs` COLUMNS "any builder: wf claim" (`board.rs:27`) in the same window, merge conflicts and accidental undo of D152 words.
+Fix: C07 scope = `status.rs` (+ tests) only until relabel tip is merged; board Ready label text update is a **follow-up micro-pass** after D152 (still needed now, but sequenced). Recorded under C07 risk and 0447-05.04 stop-if.
+
+### R4 — Failed check under new design
+1. Builder returns; checker fails; elevate on second fail (kept).
+2. No claim restore (C18).
+3. Prime signoff failed / next pass.
+Break found: none new. Matches D144. Pack 0447-05.01 already tests this.
+
+### R5 — Withdrawn pass under claim-gate
+1. Pack then withdraw before issue.
+2. Claim must stay refused (withdrawn).
+3. Also: pack not issued → claim refused by C06 even before withdraw.
+Break found: two refuse reasons could confuse builders ("not issued" vs "withdrawn").
+Fix: claim refusal messages must name the real reason (issued? withdrawn? already claimed?). Add to 0447-05.04 jobs.
 
 ## Counts
 - Changes listed: **C01–C32** (32).
