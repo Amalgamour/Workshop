@@ -589,3 +589,18 @@ Prime settle update: drop sub-lead-as-worker escape. Add Q8 unclaim safe default
 | DESIGN/0447/Walk/0447-05.06/0449 | T30 | Drop worker-escape; no exception in set | Item 6 |
 | All packs checks: + PAGE-0448 | T31 | --exact + require ≥1 passed | Item 7 |
 
+### Loop 2 — prove each fix (file:line) + pin check exits
+- Start (CST): 2026-12-08 14:06:05 CST
+- End (CST): 2026-12-08 14:06:22 CST
+- Pin: `/tmp/wf-pin` @ 1034432b. Log: `/opt/cursor/artifacts/wf-e-pin-check-exits.log`.
+
+| Item | Proof (new text) | Pin check |
+|---|---|---|
+| 1 T12 Walk A / gen | `WALKTHROUGH.md:61` claim name remains; `_gen_packs_loop3.py` has no “claim stays gone” / “does not restore claim” | — |
+| 2 T13 idle | `CHANGE-PLAN.md:177` locks do not expire; no “Idle timeout still applies” | pin rg idle/expiry none (prior) |
+| 3 T17 raise | `DESIGN.md:96` / `:190` never smoke; `0447-05.08:24` full-checks | — |
+| 4 T19 unclaim | `DESIGN.md:112` unclaim command; `:211` halt/withdraw not rescue; pack `0447-05.09` | pin cmd.rs:92–93 / :494 |
+| 5 T28 board owner | `0447-05.10:13` may-touch src/board.rs; `0447-05.04:27` forbids board edit | — |
+| 6 T30 no escape | `DESIGN.md:40` No exception; “Prime grants…worker” absent | — |
+| 7 T31 zero-test | `DESIGN.md:192–197`; `PAGE-0448.md:174`; packs use `--exact` + grep ≥1 passed | missing name exit **1**; real name exit **0**; missing file exit **1**; ROLLOUT absent exit **1** |
+
