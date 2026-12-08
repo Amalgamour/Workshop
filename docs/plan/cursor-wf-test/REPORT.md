@@ -298,3 +298,48 @@ The claim ban does not need him again. It is settled. No exception inside the se
 Loop-extension request: none.
 
 Model: Cursor (tester)
+
+---
+
+# Round 4
+
+Date: 2026-12-08.
+Designer tip: `2a1e01145434f0348d71e6874f95132dab654b5b` (Phase F).
+Read with `git fetch`. Not merged into this branch.
+One confirmation loop. Start 14:13:45 CST. End 14:14:37 CST.
+
+## Verdict
+
+**Ready for builders.**
+
+Phase F joined every pack `checks` field with `&&`.
+The generator emits the same wrapper and refuses a `;` join and a bare `cargo test`.
+DESIGN.md §8 and PAGE-0448 say the same words.
+On the pin, all 15 fields exit non-zero. A zero-run or a missing test fails the whole field.
+The two packs that exited 0 in round 3 (`0447-05.01` and `0448-05.02`) now exit 1, and they stop before the old test that used to make them green.
+
+## What was confirmed
+
+| Check | Result |
+|---|---|
+| 15 pack `checks` fields on pin `1034432b` | All exit 1. No field uses `; bash`. |
+| `0447-05.01` | First name runs 0 tests. `&&` stops. Exit 1. |
+| `0448-05.02` | Same. Exit 1. The old `v4_return` test is not reached. |
+| `0445-05.01` | Missing `ROLLOUT-CHECKLIST.md`. `&&` stops. Exit 1. |
+| Missing test files (`page_set`, `page_issue`, and the rest) | `no test target`. Exit 1. |
+| Generator `_gen_packs_loop3.py` | `exact_check` plus `join_checks` with `&&`. It refuses bare cargo and `; bash`. |
+| DESIGN.md §8 and PAGE-0448 | Same wrapper, same `&&` rule, raise never uses smoke. |
+| Q3, Q6, Q7 | Settled at the safe defaults. Any `tests/` path is a full check. |
+| Q8 / pack `0447-05.09` | Still with Matthew. The pack says do not issue until he rules. |
+
+Log: `/opt/cursor/artifacts/round4-checks-on-pin.log`.
+
+## For the builders
+
+Start the serial list through `0447-05.08` and the `0448` packs.
+Do not issue `0447-05.09` until Matthew rules on Q8. Safe default if he stays silent is yes, but the pack is held.
+`0447-05.10` (board Ready next) is written to follow `0447-05.09` and also waits on the Codex-2 D152 tip. It does not share code with unclaim. It can wait.
+
+No remaining design fix. No further loops.
+
+Model: Cursor (tester)
