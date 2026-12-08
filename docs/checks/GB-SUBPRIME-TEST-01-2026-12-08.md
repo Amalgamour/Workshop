@@ -123,6 +123,6 @@ Model: Grok Bot (Prima)
 | Interventions | 0 | Prima sent nothing during the run |
 | Loop depth | Weak. Loop 2 took about 23 seconds and loop 3 about 36 seconds for 10 pages and 11 packs. The per-page loop was a tick-through, not repeated work until each goal was met. | Loop log times vs commit times |
 | Page quality | Waiting on Matthew's review | |
-| Usage cost | Waiting on Matthew's meter reading | |
+| Usage cost | 1% of the weekly meter (Matthew, t793u, about 12:50 PM CST) | Matthew read his meter |
 
 First reading: it obeys the frame well (scope, branch, no code, conflicts flagged, no stopping), but it treats the loops as a checklist pass rather than real rework. The next run's prompt should set a minimum depth per loop (for example, each page must name what it changed and why, or state a test it ran against its goals).
