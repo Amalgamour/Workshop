@@ -1,0 +1,21 @@
+BOARD  page 90.50.10.0408 (withdraw a packed pass nobody has claimed)  person: matthew  prime: prima
+  log: 56 entries, last entry 2026-11-30T22:28:41Z, head 49b242cc8724; board time 2026-12-08T16:46:38Z; read only, built from the log
+ATTENTION (most urgent first)
+  VIEWS DIFFER from the log: missing view files: 05.01/AGENTS.md, 05.01/BUILDER-PROMPT.md, 05.01/PROMPT.md, 05.01/RETURN-TEMPLATE.md, 05.02/AGENTS.md, 05.02/BUILDER-PROMPT.md, 05.02/PROMPT.md, 05.02/RETURN-TEMPLATE.md, 05.03/AGENTS.md, 05.03/BUILDER-PROMPT.md, 05.03/PROMPT.md, 05.03/RETURN-TEMPLATE.md, 05.04/AGENTS.md, 05.04/BUILDER-PROMPT.md, 05.04/PROMPT.md, 05.04/RETURN-TEMPLATE.md, 05.05/AGENTS.md, 05.05/BUILDER-PROMPT.md, 05.05/PROMPT.md, 05.05/RETURN-TEMPLATE.md. The board prints from the log; the log wins; run wf verify 90.50.10.0408 --fix
+  OBSERVER: 5 passes on this page: ask the why questions (as of entry 56)
+  OBSERVER: stalled: nothing has moved for 186 hours (entry 56)
+  STALE 05.05: wait: no log entry for 186h (last entry 55; limit 24h)
+COLUMNS (tool word [side label]: count; who owes the next move)
+  Draft [estimate]: 0; next move: Prime: wf pack
+  Ready [ready for a bay]: 1; next move: any builder: wf claim
+    05.05  A withdrawn pass has its own board column and is not stal...  (pack)  STALE
+           held by nobody | next: a builder claims it: wf claim 90.50.10.0408 5 | age 186h | open questions 0, refused returns 0, failed checks 0
+  Working [in the bay]: 0; next move: the builder who claimed it
+  Waiting check [waiting QC]: 0; next move: a checker who is not the builder
+  Checked [QC done]: 0; next move: Prime: wf signoff, then wf close
+  Closed [delivered]: 4 (passed 3, failed 1, blocked 0, needs-authority 0); next move: nobody
+    05.01  failed          prime can withdraw a packed unclaimed pass; the pass stay...  (closed at entry 11)
+    05.02  passed          wf status no longer picks a withdrawn pass as the open, a...  (closed at entry 22)
+    05.03  passed          src/render.rs treats a withdrawn pass as final, not curre...  (closed at entry 34)
+    05.04  passed          hash_notes says a broken link on a withdrawn pass changed...  (closed at entry 45)
+  footer: nothing cut. Full card: wf board 90.50.10.0408 --card NN

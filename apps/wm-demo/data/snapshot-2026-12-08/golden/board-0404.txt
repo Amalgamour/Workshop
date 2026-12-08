@@ -1,0 +1,23 @@
+BOARD  page 90.50.10.0404 (wf: returns state a design review (t416u))  person: matthew  prime: prima
+  log: 70 entries, last entry 2026-11-30T22:28:30Z, head fcbc3c7fa306; board time 2026-12-08T16:46:38Z; read only, built from the log
+ATTENTION (most urgent first)
+  VIEWS DIFFER from the log: missing view files: 05.01/AGENTS.md, 05.01/BUILDER-PROMPT.md, 05.01/PROMPT.md, 05.01/RETURN-TEMPLATE.md, 05.02/AGENTS.md, 05.02/BUILDER-PROMPT.md, 05.02/PROMPT.md, 05.02/RETURN-TEMPLATE.md, 05.03/AGENTS.md, 05.03/BUILDER-PROMPT.md, 05.03/PROMPT.md, 05.03/RETURN-TEMPLATE.md, 05.04/AGENTS.md, 05.04/BUILDER-PROMPT.md, 05.04/PROMPT.md, 05.04/RETURN-TEMPLATE.md, 05.05/AGENTS.md, 05.05/BUILDER-PROMPT.md, 05.05/PROMPT.md, 05.05/RETURN-TEMPLATE.md, 05.06/AGENTS.md, 05.06/BUILDER-PROMPT.md, 05.06/PROMPT.md, 05.06/RETURN-TEMPLATE.md. The board prints from the log; the log wins; run wf verify 90.50.10.0404 --fix
+  QUESTION for Prime (prima): entry 9 on 05.01 from wf: w01 need - templates/v4/return.txt is templates/return.txt plus the design review line .... Answer: wf answer 90.50.10.0404 9 --text "..."
+  OBSERVER: 6 passes on this page: halt advised before the next release (the observer stops nothing) (as of entry 70)
+  OBSERVER: stalled: nothing has moved for 186 hours (entry 70)
+  STALE 05.06: wait: no log entry for 186h (last entry 69; limit 24h)
+COLUMNS (tool word [side label]: count; who owes the next move)
+  Draft [estimate]: 0; next move: Prime: wf pack
+  Ready [ready for a bay]: 1; next move: any builder: wf claim
+    05.06  The check report no longer treats the old face 01 body as...  (pack)  STALE
+           held by nobody | next: a builder claims it: wf claim 90.50.10.0404 6 | age 186h | open questions 0, refused returns 0, failed checks 0
+  Working [in the bay]: 0; next move: the builder who claimed it
+  Waiting check [waiting QC]: 0; next move: a checker who is not the builder
+  Checked [QC done]: 0; next move: Prime: wf signoff, then wf close
+  Closed [delivered]: 5 (passed 3, failed 2, blocked 0, needs-authority 0); next move: nobody
+    05.01  failed          every new pack is packed on template 4, whose return temp...  (closed at entry 12)
+    05.02  failed          the two e2e tests expect template 4, and cargo test --lib...  (closed at entry 22)
+    05.03  passed          New template version 5 prints a why / status / did / issu...  (closed at entry 45)
+    05.04  passed          A version 5 return refuses any job that has no why block ...  (closed at entry 42)
+    05.05  passed          a printed prompt and a printed pack show the Done-when la...  (closed at entry 56)
+  footer: nothing cut. Full card: wf board 90.50.10.0404 --card NN

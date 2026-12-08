@@ -1,0 +1,27 @@
+BOARD  page 90.50.10.0423 (one-worker)  person: matthew  prime: prima
+  log: 94 entries, last entry 2026-11-30T22:28:41Z, head 7e837bc4223a; board time 2026-12-08T16:46:39Z; read only, built from the log
+ATTENTION (most urgent first)
+  VIEWS DIFFER from the log: missing view files: 05.01/AGENTS.md, 05.01/BUILDER-PROMPT.md, 05.01/PROMPT.md, 05.01/RETURN-TEMPLATE.md, 05.02/AGENTS.md, 05.02/BUILDER-PROMPT.md, 05.02/PROMPT.md, 05.02/RETURN-TEMPLATE.md, 05.03/AGENTS.md, 05.03/BUILDER-PROMPT.md, 05.03/PROMPT.md, 05.03/RETURN-TEMPLATE.md, 05.04/AGENTS.md, 05.04/BUILDER-PROMPT.md, 05.04/PROMPT.md, 05.04/RETURN-TEMPLATE.md, 05.05/AGENTS.md, 05.05/BUILDER-PROMPT.md, 05.05/PROMPT.md, 05.05/RETURN-TEMPLATE.md, 05.06/AGENTS.md, 05.06/BUILDER-PROMPT.md, 05.06/PROMPT.md, 05.06/RETURN-TEMPLATE.md, 05.07/AGENTS.md, 05.07/BUILDER-PROMPT.md, 05.07/PROMPT.md, 05.07/RETURN-TEMPLATE.md, 05.08/AGENTS.md, 05.08/BUILDER-PROMPT.md, 05.08/PROMPT.md, 05.08/RETURN-TEMPLATE.md. The board prints from the log; the log wins; run wf verify 90.50.10.0423 --fix
+  QUESTION for Prime (prima): entry 30 on 05.03 from wf: w02 need - page_0408 (3 passed) and lab_0404 (2 passed) are green. cargo test --test wf.... Answer: wf answer 90.50.10.0423 30 --text "..."
+  QUESTION for Prime (prima): entry 53 on 05.05 from wf: w10 need\u{a}Why: This task exists so the pack() hook is written down without seating i.... Answer: wf answer 90.50.10.0423 53 --text "..."
+  QUESTION for Prime (prima): entry 54 on 05.05 from wf: w11 need\u{a}Why: This task exists so the missing who-check on close and publish-pack i.... Answer: wf answer 90.50.10.0423 54 --text "..."
+  OBSERVER: 8 passes on this page: halt advised before the next release (the observer stops nothing) (as of entry 94)
+  OBSERVER: stalled: nothing has moved for 186 hours (entry 94)
+  STALE 05.08: wait: no log entry for 186h (last entry 93; limit 24h)
+COLUMNS (tool word [side label]: count; who owes the next move)
+  Draft [estimate]: 0; next move: Prime: wf pack
+  Ready [ready for a bay]: 1; next move: any builder: wf claim
+    05.08  A non-prime cannot close a pass after a prime signoff, an...  (pack)  STALE
+           held by nobody | next: a builder claims it: wf claim 90.50.10.0423 8 | age 186h | open questions 0, refused returns 0, failed checks 0
+  Working [in the bay]: 0; next move: the builder who claimed it
+  Waiting check [waiting QC]: 0; next move: a checker who is not the builder
+  Checked [QC done]: 0; next move: Prime: wf signoff, then wf close
+  Closed [delivered]: 7 (passed 5, failed 2, blocked 0, needs-authority 0); next move: nobody
+    05.01  failed          a worker applies a named lockout on face 01, 04 or 05 tha...  (closed at entry 12)
+    05.02  passed          Published pre-lockout page logs remain readable. A book-P...  (closed at entry 22)
+    05.03  failed          The older test suites run again under the live lock rule....  (closed at entry 33)
+    05.04  passed          may_pack(page, who) is true for the page Prime, or for a ...  (closed at entry 45)
+    05.05  passed          The old tests/wf.rs and tests/page_0407.rs suites run gre...  (closed at entry 58)
+    05.06  passed          pack() calls crate::pack_delegate::must_may_pack, so the ...  (closed at entry 69)
+    05.07  passed          One merge tip holds the closed wf lines 9320ba1e, 8164720...  (closed at entry 83)
+  footer: nothing cut. Full card: wf board 90.50.10.0423 --card NN

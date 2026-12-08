@@ -1,0 +1,15 @@
+BOARD  page 90.50.10.0424 (book-board)  person: matthew  prime: prima
+  log: 40 entries, last entry 2026-11-30T22:27:05Z, head b06695d4bff4; board time 2026-12-08T16:46:39Z; read only, built from the log
+ATTENTION (most urgent first)
+  VIEWS DIFFER from the log: missing view files: 05.01/AGENTS.md, 05.01/BUILDER-PROMPT.md, 05.01/PROMPT.md, 05.01/RETURN-TEMPLATE.md, 05.02/AGENTS.md, 05.02/BUILDER-PROMPT.md, 05.02/PROMPT.md, 05.02/RETURN-TEMPLATE.md. The board prints from the log; the log wins; run wf verify 90.50.10.0424 --fix
+COLUMNS (tool word [side label]: count; who owes the next move)
+  Draft [estimate]: 1; next move: Prime: wf pack
+    05.01  each wf board book-board line shows the page's holder, cu...  (withdrawn)
+           held by nobody | next: the next act is a new 06 note, then wf draft 90.50.10.0424 | age 188h | open questions 0, refused returns 0, failed checks 0
+  Ready [ready for a bay]: 0; next move: any builder: wf claim
+  Working [in the bay]: 0; next move: the builder who claimed it
+  Waiting check [waiting QC]: 0; next move: a checker who is not the builder
+  Checked [QC done]: 0; next move: Prime: wf signoff, then wf close
+  Closed [delivered]: 1 (passed 1, failed 0, blocked 0, needs-authority 0); next move: nobody
+    05.02  passed          The branch starts at the live pin 3a88c649 and merge --no...  (closed at entry 39)
+  footer: nothing cut. Full card: wf board 90.50.10.0424 --card NN
