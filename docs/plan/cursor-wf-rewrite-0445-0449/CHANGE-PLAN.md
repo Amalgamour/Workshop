@@ -1,0 +1,439 @@
+# CHANGE-PLAN — CURSOR-WF-REWRITE-01 Phase B
+
+SCAFFOLDING. Not a wf page. Prima imports with wf if Matthew keeps it.
+
+Plain words. Short lines.
+From: wf pin `1034432b` (D151).
+To: Phase A design (PAGE-0447 / PAGE-0448) as adjusted by D156.
+No code in this phase. No pin move.
+
+Authority note (D156): close and signoff stay with Prime.
+Inside a granted page set, a sub-lead may draft, pack, issue, and publish-pack for those pages only (proxy until D153 is in wf).
+Phase A FC8 said publish stays Prime-only.
+D156 supersedes that for the set.
+Flagged as FC12 on PAGE-0449. Design follows D156.
+
+---
+
+## How to read a change
+
+| Field | Meaning |
+|---|---|
+| Id | C01, C02, … |
+| Need | needed now / needed later / optional |
+| From | today at 1034432b (file:line) |
+| To | Phase A (page §section), plus D156 where it bites |
+| Fixes | lesson / friction / decision |
+| Risk | what goes wrong, how bad, how we know |
+| Passes | pack draft ids in build order |
+
+---
+
+## Change list
+
+### C01 — Enforce Prime on close
+- Need: **needed now**
+- From: `close` has no `must_be(prime)` (`src/cmd.rs:1130–1157`). Role logged as `"tool"`. Delegate refused in `lib.rs` only.
+- To: PAGE-0447 §Close / §Rights — Prime only, enforced. D141. D156 keeps close with Prime.
+- Why: Any name can close after signoff today.
+- Fixes: FC2; G-CLOSE; D141; catch 49.
+- Risk: Medium. Proxy close under D156 could confuse actors. Know: test that non-Prime (and non-proxy) is refused; Prime close still works; signoff still required.
+- Passes: `0447-05.01`
+
+### C02 — Enforce Prime (or page-set issuer) on publish-pack
+- Need: **needed now**
+- From: `publish_pack` (`src/cmd.rs:857–873`) has no Prime check. `lib.rs:218–220` refuses pack-delegate only. HELP says prime (`lib.rs:48`).
+- To: PAGE-0447 §Rights — publish for Prime; **D156**: also page-set sub-lead for pages in its set only. Strangers refused.
+- Why: Close the open publish hole; match D156 for sets.
+- Fixes: FC3; G-PUB; CD-D55; D156 (set publish).
+- Risk: High if set check is wrong (stranger publishes). Know: tests for Prime yes, set sub-lead yes, other no; outside-set no.
+- Passes: `0447-05.01` (Prime enforce), `0447-05.05` (set rule)
+
+### C03 — Exempt official return file at pack may-touch
+- Need: **needed now**
+- From: pack checks every may-touch path against page grant (`src/cmd.rs:405`). Return already exempt at return via `ch.path != file` (`src/cmd.rs:742`).
+- To: PAGE-0447 §Grant; PAGE-0448 rules — may-touch never needs the official return file (F1).
+- Why: Friction forced drop of return path from may-touch.
+- Fixes: F1; catch 59 (fit); GRANT §3.4 note.
+- Risk: Low. Over-broad exempt of other paths. Know: only the pack's return_file path is auto-in; other paths still checked.
+- Passes: `0447-05.02`
+
+### C04 — Done-when prints from pack field
+- Need: **needed now**
+- From: pack fills `done_when` from face 01 via `done_when_lines(&f01.text)` (`src/cmd.rs:425–427`; `page.rs:115–118`).
+- To: PAGE-0447 §Pack; PAGE-0448 field 19 — pack `done-when` field prints; face 01 is not the print source (F2).
+- Why: Blank pages and face rewrites thrash issue.
+- Fixes: F2; catch 38 (once-label); L-DONE.
+- Risk: Medium. Old packs that relied on face 01 alone print empty. Know: warning if both empty; golden print test; trial on blank+existing page.
+- Passes: `0447-05.03`, `0448-05.01`
+
+### C05 — Add `issue` log kind and command (log only)
+- Need: **needed now**
+- From: no `issue` in `KINDS` (`src/page.rs:203–204`). Pack next says claim (`status.rs:33`). `publish-pack` writes no log (`lib.rs:121–122`).
+- To: PAGE-0447 §Issue — `issue` appends who/branch/hashes; does **not** run publish (FC8 split; D156 publish is separate act).
+- Why: Board cannot say work was handed out.
+- Fixes: catch 70; L-ISSUE; GRANT §3.5 need for a log (without bundling publish).
+- Risk: High if old wf meets new logs. Know: old binary refuses unknown kind (already true); pin move only after Matthew yes; dual-read tests.
+- Passes: `0447-05.04`
+
+### C06 — Claim only after issue
+- Need: **needed now**
+- From: `claim` allows any packed unclaimed pass (`src/cmd.rs:470–482`); no issue check. GRANT §3.8 left claim ungated.
+- To: PAGE-0447 §Issue / §States — refuse claim until matching `issue` entry (FC9).
+- Why: Stops false "ready" before hand-off.
+- Fixes: FC9; G-PACK-NEXT; catch 70.
+- Risk: Medium. Breaks current habit of claim-right-after-pack. Know: status next text + claim refusal test; withdraw still works on unissued pack.
+- Passes: `0447-05.04`
+
+### C07 — Board / status next for draft, packed-not-issued, issued
+- Need: **needed now**
+- From: `pass_next` pack arm always "a builder claims it" (`status.rs:33`). Board column Ready same (`board.rs:27`).
+- To: PAGE-0447 §Board / §Issue — draft→pack; pack not issued→issue; issued→claim.
+- Why: Honest next actor.
+- Fixes: FC9; H2; catch 70; GRANT §3.8 intent.
+- Risk: Low/Medium. Codex-2 relabel touches board.rs — conflict on merge. Know: rebase on D152 tip; tests for next strings only.
+- Passes: `0447-05.04` (status), sit on Codex-2 for label words (C20 leave)
+
+### C08 — Page-set assign on band door
+- Need: **needed now**
+- From: no `page-set` kind. Pack-delegate is per-page only (`pack_delegate.rs`).
+- To: PAGE-0447 §D153 — `assign-set` on band door with pages + blanks + blank_paths + branch_prefix + ref.
+- Why: Matthew: grant is a page set (D153).
+- Fixes: D153; F6; friction §6.
+- Risk: High. Door missing → fail closed. Know: refuse outside band; exact blank addresses written; revoke entry.
+- Passes: `0447-05.05`
+
+### C09 — init-blank for reserved blanks
+- Need: **needed now**
+- From: `init-page` person only (`src/cmd.rs:190–200` area; grant design cites `:200`).
+- To: PAGE-0447 §D153 — `init-blank` by set sub-lead or Prime; copies grant from set; page Prime stays Prima; `from_set` link.
+- Why: Pre-auth blanks must become pages without person init each time.
+- Fixes: D153; GRANT §3.2.
+- Risk: Medium. Wrong Prime on blank would let sub-lead close. Know: assert page.prime is band Prime/Prima; close still Prime-only.
+- Passes: `0447-05.05`
+
+### C10 — Sub-lead draft / pack / issue inside set
+- Need: **needed now**
+- From: `draft` Prime only (`src/cmd.rs:276`). Pack via Prime or pack-delegate (`cmd.rs:392`). No issue.
+- To: PAGE-0447 §Roles / §Rights — set sub-lead may draft, pack, issue inside set; outside refused.
+- Why: Sub-lead cannot start builders today without Prima (F6).
+- Fixes: D153; D156; F6.
+- Risk: High. Leak outside set. Know: positive/negative tests per act; actor role `delegate` in log.
+- Passes: `0447-05.05`
+
+### C11 — Sub-lead must not check a pass it drafted/packed/issued; must not claim
+- Need: **needed now**
+- From: check refuses claim holder only (`src/cmd.rs:1010`). Claim allows anyone.
+- To: PAGE-0447 §Roles / R3 — sub-lead who issued may not check; sub-lead may not claim (leads, does not build).
+- Why: Axiom 9.
+- Fixes: axiom 9; GRANT §3.3–3.4; I4.
+- Risk: Medium. False refuse if set lookup fails closed. Know: fail-closed tests; other checker still allowed.
+- Passes: `0447-05.06`
+
+### C12 — New pack template print fields
+- Need: **needed now**
+- From: `templates/pack.txt` + `render.rs` print page/prime/start/branch/jobs/may-touch/checks/done when/pins/sources. No checker/close/wf-pin/issue/templates fields as first-class print.
+- To: PAGE-0448 field list 1–26 — add checker, close, done-when (pack-owned), wf pin used, issue, templates.
+- Why: Matthew liked denser readable packs; subprime fields.
+- Fixes: P-OLD; P-SUB; P-LIVE; PAGE-0448.
+- Risk: Medium. Template drift vs old returns. Know: render tests for ver 5; pack_hash stability tests.
+- Passes: `0448-05.01`
+
+### C13 — New packs use templates: 5 (why-first)
+- Need: **needed now**
+- From: `pack_templates` defaults empty to `"4"` (`src/cmd.rs:371–384`). Ver 5 opt-in.
+- To: PAGE-0447 §Why-first / PAGE-0448 field 26 — new packs name `templates: 5`. Prefer default 5 for new drafts **or** refuse pack without named 5 (choose in pack: default 5 with legacy parse kept).
+- Why: Why-first is the return law for new work.
+- Fixes: FC7; P-WHY; L-WHY; catch 55.
+- Risk: Medium. Old draft habits. Know: pack without field gets 5; ver 4 packs still return-parse as today.
+- Passes: `0448-05.02`
+
+### C14 — Seat override-decline kind
+- Need: **needed now**
+- From: `override_decline` exists (`src/cmd.rs:1165–1174`) but kind not in `page.rs` KINDS; append refused.
+- To: PAGE-0447 §Why-first — seat kind; Prime/person may record; do not rewrite decline line.
+- Why: Decline outlet needs a recorded override.
+- Fixes: FC7; WF-WHY-FIRST; catch 32/55.
+- Risk: Low/Medium. Log replay on old binaries. Know: kind listed; test append; old binary refuse documented for pin move.
+- Passes: `0448-05.02`
+
+### C15 — builder-prompt from sealed pack
+- Need: **needed now**
+- From: hand-written BUILDER-PROMPT.md (0424). Pack seals `prompt_hash` for PROMPT.md only (`cmd.rs` pack path ~464 area).
+- To: PAGE-0447 §Pack / PAGE-0448 prompt shape — `wf builder-prompt` prints from sealed pack; records hash on issue.
+- Why: Same-turn hand-off (catch 70); real branch (catch 43).
+- Fixes: H3; catch 70/43/39.
+- Risk: Low. Wrong OS notes. Know: refuse missing kit branch; hash verify.
+- Passes: `0448-05.03`
+
+### C16 — Session lockout for issue sequence
+- Need: **needed now**
+- From: each face/pack step needs lockout/release (friction §4; lockout cmds in `cmd.rs` ~605+).
+- To: PAGE-0447 §Lockout — one continuous session covers face notes + draft + pack (+ issue) without forced mid-sequence release, **or** `wf issue-pass` meta command.
+- Why: ~12 commands to issue one pack.
+- Fixes: F4; FC5; catch 64 order still lockout→note→step.
+- Risk: Medium. Weaker one-worker rule if session is too wide. Know: still one holder; idle timeout; tests for foreign worker refuse.
+- Passes: `0447-05.07`
+
+### C17 — Pack records wf pin used
+- Need: **needed now**
+- From: pack JSON has kit_branch/remote; no explicit wf binary SHA field required in print.
+- To: PAGE-0448 field 24 — print/record wf pin SHA that packed.
+- Why: Workers must run live pin (catch 14; I3).
+- Fixes: L-PIN; I3; catch 14.
+- Risk: Low. Know: field present in pack JSON + print.
+- Passes: `0448-05.01`
+
+### C18 — Keep elevate; do not reopen Working on failed check
+- Need: **needed now** (verify/tests only; no reopen feature)
+- From: failed check → review; second fail elevates (`cmd.rs` ~1066); claim already cleared at return. No Working reopen.
+- To: PAGE-0447 §States R5 — follow D144; do not implement v17 leftover N3.
+- Why: Ruling beats leftover.
+- Fixes: FC10; D144; CD-D28.
+- Risk: Low if we accidentally add reopen. Know: regression test "fail does not restore claim".
+- Passes: `0447-05.01` (tests in same enforce pass) or note in `0447-05.04` test list — assigned to `0447-05.01` tests section.
+
+### C19 — Optional Prime re-pack same NN with lineage
+- Need: **optional**
+- From: no re-pack; withdraw then new draft (friction F3; catch 19).
+- To: PAGE-0449 Q1 default = always new pass. Optional later: Prime re-pack with lineage.
+- Why: Typos in pack text are expensive.
+- Fixes: FC4; F3.
+- Risk: Medium lineage confusion. Know: only if Matthew yes on Q1.
+- Passes: none now; request on 0449. (Placeholder: later `0447-05.08` if approved.)
+
+### C20 — Board labels claimed-by / lock-held-by
+- Need: **needed later** (neighbour owns now)
+- From: bare `holder` (`board.rs:510`); status "held by" (`status.rs:46`).
+- To: PAGE-0447 §Board / D152 — claimed by + lock held by.
+- Why: Director ruling. Codex-2 pass 05.03 in flight.
+- Fixes: D152.
+- Risk: Merge conflict with our status next edits. Know: land Codex-2 first or rebase ours on it.
+- Passes: none in this set (leave alone). Tracked as dependency.
+
+### C21 — Punch clock 0427
+- Need: **needed later** (neighbour)
+- From: not in this redesign.
+- To: PAGE-0447 §Neighbours — do not plan.
+- Why: D148–D150.
+- Fixes: n/a.
+- Risk: Drift if we touch sign-in. Know: no packs here name 0427 files.
+- Passes: none.
+
+### C22 — Tiered ceremony seating
+- Need: **needed later**
+- From: full ceremony; D135 direction only.
+- To: PAGE-0447 §Ceremony — never zero check until seated.
+- Why: FC6 / axiom 9.
+- Fixes: D135; FC6.
+- Risk: Shrinking checks too early. Know: no pack seats tiers now.
+- Passes: none now.
+
+### C23 — Field-based template book path
+- Need: **needed later**
+- From: printed packs; template book temporary (D140).
+- To: PAGE-0447 §Field templates — stay field-friendly; do not seat 00.00.02 here.
+- Why: CD-D7 direction.
+- Fixes: P-FIELD; D140.
+- Risk: Premature seat. Know: docs-only later.
+- Passes: none now (pack fields in C12 keep shape friendly).
+
+### C24 — Seated-05 print pointer / climb 05.CC
+- Need: **needed later** (follow D130; not blocking gate fixes)
+- From: Hemi findings; template proposal not seated.
+- To: PAGE-0447 §Seated-05.
+- Why: D130.
+- Fixes: H4; D130.
+- Risk: Touching face 05 headers wrong. Know: separate trial.
+- Passes: none now.
+
+### C25 — Intake / prefix honesty for packs log
+- Need: **needed later** (small harden)
+- From: intake prefix rule; publish has no issue log today (F5 / catch 1/9).
+- To: PAGE-0447 §Record — issue+publish order keeps history honest.
+- Why: Stale local vs packs.
+- Fixes: F5; L-LOG.
+- Risk: Medium. Know: after C05, verify issue entry lands before/with publish proof.
+- Passes: covered by tests in `0447-05.04` + `0447-05.05`; no extra pack.
+
+### C26 — Docs-only: Phase B register / conflict / D156 note
+- Need: **needed now** (this folder)
+- From: Phase A pages lack D156 / change ids.
+- To: Update PAGE-0445/0449 and REPORT Phase B.
+- Why: Ledger must point at changes.
+- Fixes: D155/D156 process.
+- Risk: None (markdown).
+- Passes: `0445-05.01` (docs/register pack describing rollout checklist)
+
+### C27 — Rollout trial harness before pin move
+- Need: **needed now** (process + tests; pin still Matthew)
+- From: live pin 1034432b (D151).
+- To: PAGE-0447 §Pin — try new wf on a side branch/kit; Matthew yes before `workflow` moves.
+- Why: New kinds break old binaries.
+- Fixes: D151; L-PIN; catch 14.
+- Risk: High if pin moves early. Know: checklist in `0445-05.01`; refuse silent pin move in this plan.
+- Passes: `0445-05.01`
+
+### C28 — Withdraw stays; next is new draft
+- Need: **needed now** (keep; tests)
+- From: withdraw from pack, no claim (`cmd.rs:489–499`); next new draft (`status.rs` withdrawn arm).
+- To: PAGE-0447 R4 — keep. Prefer withdraw stale capacity packs (catch 69).
+- Why: Honest capacity.
+- Fixes: catch 69; L-STATE.
+- Risk: Low. Know: withdraw+claim-refuse test remains green.
+- Passes: tests in `0447-05.04`
+
+### C29 — Pack when capacity; prompt same turn (process rule)
+- Need: **needed now** (pack text / prompt rule; not a big code pass)
+- From: packs issued with no builder (catch 69); prompt hand-written later (catch 70).
+- To: PAGE-0447 §Pack / §Issue — pack only with capacity; builder-prompt with issue.
+- Why: Idle Ready rows.
+- Fixes: catch 69/70; H5.
+- Risk: Low (process). Know: pack overview stop-if names capacity; C15 tool helps.
+- Passes: rules in `0448-05.03` + issue pass `0447-05.04`
+
+### C30 — Checker ≠ builder stays; tests able to fail
+- Need: **needed now** (keep)
+- From: check refuses builder (`cmd.rs:1010`).
+- To: PAGE-0447 §Checks — keep; H1 test≠acceptance in check notes (process).
+- Why: Axiom 9; H1.
+- Fixes: L-TRIAL; H1; D123.
+- Risk: Low. Know: existing tests stay; pack checks name fail modes.
+- Passes: stated in every pack's checks; no exclusive code pass.
+
+---
+
+## Design coverage (every § has a change or a reason)
+
+| Design part | Change ids | If none |
+|---|---|---|
+| §Roles | C10, C11, C01 | |
+| §Rights | C01, C02, C10 | |
+| §States and pass loop | C05, C06, C18, C28 | |
+| §Lockout | C16 | |
+| §Grant and may-touch | C03 | |
+| §Pack | C04, C12, C13, C17, C29 | |
+| §Issue | C05, C06, C07, C29 | |
+| §Return | C13, C14 | |
+| §Checks | C11, C30 | |
+| §Close | C01 | |
+| §Board | C07, C20 (later/neighbour) | |
+| §D153 page-set | C08, C09, C10, C02(D156) | |
+| §Why-first | C13, C14 | |
+| §Field templates | C23 later; C12 keeps friendly | |
+| §Seated-05 | C24 later | |
+| §Pin | C27, C17 | |
+| §Ceremony | C22 later | |
+| §Record | C05, C25 | |
+| §Neighbours | C20, C21 | leave alone |
+| §Good old packs / 0448 | C12–C15 | |
+| FC4 optional re-pack | C19 optional | |
+| FC6 tiered | C22 later | |
+| FC10 no reopen | C18 | |
+
+---
+
+## Build order and dependencies
+
+### Critical path (serial)
+1. `0447-05.01` — close + publish Prime enforce + no-reopen tests (C01, C02 base, C18)
+2. `0447-05.02` — return-file exempt at pack (C03)
+3. `0447-05.03` — done-when from pack field (C04) — needs template print slots from `0448-05.01` **or** land template first
+4. `0448-05.01` — template fields + wf pin (C12, C17) — **parallel-ok with 05.01–05.02 if may-touch disjoint**
+5. `0448-05.02` — templates:5 default + override-decline (C13, C14)
+6. `0447-05.04` — issue + claim gate + status next (C05, C06, C07, C28, C29)
+7. `0447-05.05` — page-set + init-blank + set rights + set publish (C08–C10, C02 set half)
+8. `0447-05.06` — check/claim refuses for issuing sub-lead (C11)
+9. `0448-05.03` — builder-prompt (C15)
+10. `0447-05.07` — session lockout (C16)
+11. `0445-05.01` — rollout checklist / pin-move gate (C26, C27)
+
+Recommended code order tweak: land `0448-05.01` before or with `0447-05.03` so done-when field exists in template.
+
+### Parallel
+- After 05.01: `0447-05.02` ∥ `0448-05.01` if grants don't fight (`cmd.rs`/`render.rs`/`templates/`).
+- Docs `0445-05.01` can draft anytime; issue only after tool passes exist.
+
+### Prime-only steps (when these packs become real)
+| Step | Who |
+|---|---|
+| pack (real) | Prime, or set sub-lead under D153/D156 |
+| issue | Prime or set sub-lead |
+| publish-pack | Prime, or set sub-lead for set pages (D156) |
+| check | other view ≠ builder (and ≠ issuing sub-lead) |
+| signoff | Prime only |
+| close | Prime only |
+
+This Phase B writes **draft** packs only. No real pack/issue/close.
+
+### Usage cost by stage (plain words)
+| Stage | Cost |
+|---|---|
+| Phase B planning (this run) | unknown (cloud sub-prime) |
+| 0447-05.01–05.03 local build+test | low–medium (local Grok preferred) |
+| 0447-05.04–05.06 (issue + page-set) | medium–high (more surface) |
+| 0448 template/why-first | medium |
+| 0447-05.07 session lockout | medium |
+| Independent checks | medium (second model) |
+| Pin-move trial | unknown; needs Matthew time |
+
+---
+
+## In-flight work (left alone)
+
+| Work | How this plan sits on it |
+|---|---|
+| Codex-2 0424.05.03 relabel (`grok5/0424-board-labels-2026-12-08`; `src/board.rs`, `tests/page_0424.rs`; D152) | C20 is theirs. Our C07 edits `status.rs` next text and may touch board next strings — **rebase after their tip** or keep next-string edits in `status.rs` only until they land. Do not redo labels. |
+| Codex-2 0427 punch clock (D148–D150) | C21 none. No may-touch on punch-clock files. |
+
+---
+
+## Rollout and rollback
+
+### Try before pin move
+1. Build wf from a feature branch that stacks C01–C16.
+2. Run full suite on Linux (and Windows where packs claim it).
+3. Trial on a throwaway page address (not live Stage 1 pages): assign-set → init-blank → draft → pack → issue → publish (set) → claim → return → check → Prime signoff/close.
+4. Prove old pin binary **refuses** a log that contains `issue` / `page-set` (expected).
+5. Prove new binary reads old logs without `issue`.
+6. Only then ask Matthew to move `workflow` pin (D151 pattern).
+
+### Rollback
+- If trial fails: do not move pin. Leave `workflow` at 1034432b.
+- If pin moved and breaks: Matthew can point `workflow` back to 1034432b (Director yes). New log kinds on packs may need freeze (no further issue entries) until a fix pin.
+- Never force-push packs. Never rewrite history.
+
+### This plan does not move the pin.
+
+---
+
+## Model picks (who builds / checks)
+
+Reuse first-run (subprime) pattern: local Grok builds Rust; other view checks; Claude design only; Prime closes.
+
+| Pack | Builder | Checker | Why |
+|---|---|---|---|
+| 0447-05.01 | Local Grok | Grok-Check / other view | Enforce gates; strong tests |
+| 0447-05.02 | Local Grok | other view | Small cmd.rs change |
+| 0447-05.03 | Local Grok | other view | Print source change |
+| 0447-05.04 | Local Grok | other view | New kind + claim gate |
+| 0447-05.05 | Local Grok | other view | Page-set surface |
+| 0447-05.06 | Local Grok | other view | Role refuses |
+| 0447-05.07 | Local Grok | other view | Lockout session |
+| 0448-05.01 | Local Grok | other view | Templates/render |
+| 0448-05.02 | Local Grok | other view | why-first default + kind |
+| 0448-05.03 | Local Grok | other view | builder-prompt |
+| 0445-05.01 | Cursor (sub-prime) docs | Prima or Gemini cold read | Docs/checklist only; no Rust |
+
+Changed from subprime plan: no clerk/guardian packs here. Punch clock stays Codex-2. Claude never codes.
+
+---
+
+## Counts
+- Changes listed: **C01–C30** (30).
+- Needed now: C01–C18, C26–C30 (code + verify + docs).
+- Needed later: C20–C25.
+- Optional: C19.
+- Draft packs now: **11** (see `packs/`).
+
+Model: Cursor (sub-prime)

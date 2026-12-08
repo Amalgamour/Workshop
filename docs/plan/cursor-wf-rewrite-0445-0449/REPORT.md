@@ -171,3 +171,38 @@ Scope proof: `git diff --name-only f4a12d4f..HEAD` lists only those six paths.
 - Page uses: kept WO uses; refined 0446 with a decisions-today table and fixed line cites — said so in loop 5.
 
 Model: Cursor (sub-prime)
+
+---
+
+## Phase B — change plan
+
+Authority: D156 (work the set; hand up once for signoff).
+Start tip before Phase B: .
+
+### Phase B loop log
+
+#### Loop 1 — make
+- Start (CST): 2026-12-08 13:22:32 CST
+- End (CST): 2026-12-08 13:24:15 CST
+- Files opened: PAGE-0447/0448/0449; CHANGE needs from pin 1034432b (cmd.rs close/publish/pack_templates/claim/done_when; page.rs KINDS; status.rs:33; board.rs:27,510; lib.rs publish); GRANT-01; D156 on origin/prima/build DECISIONS-INDEX; SUBLEAD-WORK-LOOP; subprime pack drafts (shape); WO Phase B §12.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| CHANGE-PLAN.md | Phase A design + pin cites + D156 | Created C01–C30 | Loop 1 make |
+| packs/ (11) | PAGE-0448 template | First draft packs | Build the changes |
+| PAGE-0445 | Phase B goal | Phase B loop log + artifacts | Register |
+| PAGE-0447 | D156 | Rights/issue/D153 text for set publish | FC12 |
+| PAGE-0449 | D156 | FC12; Q4; requests | Flag not override |
+| REPORT.md | WO Phase B | This Phase B section started | Required |
+
+Still open: lesson row-check (loop 2); replays; pack template audit; cross-check.
+
+### Phase B summary (fills through loop 5)
+(partial after loop 1)
+- Changes: C01–C30 (30). Needed now / later / optional marked in CHANGE-PLAN.md.
+- Draft packs: 11 under packs/.
+- Build order: see CHANGE-PLAN.md critical path.
+- In-flight: Codex-2 relabel + punch clock left alone.
+- Loop-extension: (end of loop 5).
+
+Model: Cursor (sub-prime)
