@@ -396,3 +396,18 @@ Behavior claims in DESIGN matched the pin. No semantic rewrite this loop.
 | _gen_packs_loop3.py | — | Added | Reproducible pack rewrite |
 
 May-touch verification: every concrete path exists at pin 1034432b or on disk (docs/). Planned new test files (`tests/page_issue.rs`, `page_set.rs`, `page_check_tier.rs`, `page_issue_session.rs`, `page_close_prime.rs`) are named as to-add in may-touch notes.
+
+### Loop 4 — three walk-throughs + TRACE
+- Start (CST): 2026-12-08 13:41:35 CST
+- End (CST): 2026-12-08 13:42:07 CST
+- Files opened: DESIGN.md §5/§8/§11; packs 0447-05.01, 0445-05.01, 0448-05.01; PAGE-0445 ledger; PAGE-0449 FC; CHANGE-PLAN ids; WALKTHROUGH (new); TRACE (new).
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| WALKTHROUGH.md | DESIGN §5 + D157–D159 | Created Walk A code, Walk B light docs, Walk C non-blocking typo; every command + log kind | Phase C item 5 |
+| TRACE.md | PAGE-0445 ledger + PAGE-0449 FC | Every L/F/FC/D → DESIGN § + change or why-not | Phase C item 6 |
+| DESIGN.md §5/§11 | Walk gaps W1 | Clarified publish/builder-prompt no log; close role prime; typo on return | Fix what walks broke |
+| PAGE-0445 | Phase C track | Loop 4 done; artifacts | Register |
+| REPORT.md | Loop 4 | This section | Required |
+
+Walk fixes: W1 publish/builder-prompt no-log clarified; W2–W4 documented in WALKTHROUGH.

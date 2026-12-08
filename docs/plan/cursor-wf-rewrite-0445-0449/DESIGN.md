@@ -117,16 +117,18 @@ New kinds must be added to `page.rs` KINDS (`:203–204` today). Old binaries re
 1. Lock: `lockout … --session issue` (D158).
 2. Face notes if needed (catch 64: note before step).
 3. `draft` → `pack` (templates:5; done-when on pack; may-touch without forcing return file into grant).
-4. `issue` (log only).
-5. `publish-pack` (separate; Prime or set sub-lead).
-6. `builder-prompt` (same turn as hand-off).
+4. `issue` (log only — appends `issue`; does **not** publish).
+5. `publish-pack` (separate git act to `packs`; **no log kind**; Prime or set sub-lead).
+6. `builder-prompt` (same turn as hand-off; read-only; **no log**).
 7. `release --session issue` (or after hand-off per pack note).
 8. Builder `claim` (only after issue).
-9. Work; `return` (why-first).
-10. Checker `check` (other view; tier from pack).
-11. Prime `signoff` → `close`.
+9. Work; `return` (why-first; optional `pack-typo` notes per D157).
+10. Checker `check` (other view ≠ builder and ≠ issuing sub-lead; tier from pack; never zero).
+11. Prime `signoff` → `close` (role logged `prime`).
 
-Withdraw anytime before claim while tail is pack (and not needed after issue if reclaiming capacity — prefer withdraw before issue when possible).
+Withdraw anytime before claim while tail is pack (prefer withdraw before issue when reclaiming capacity).
+
+Full command/log sequences for three real shapes: `WALKTHROUGH.md` (code / light docs / non-blocking typo).
 
 ---
 
@@ -221,11 +223,12 @@ Show returns waiting check with evidence links when possible (Hemi H2).
 
 ## 11. Logs
 
-Append-only. Publish is prefix-extension to `packs` (never forced).
+Append-only. Publish is prefix-extension to `packs` (never forced) and writes **no log entry** (git only; same as today).
 New kinds: `page-set`, `issue` (and seated `override-decline`).
-Actor is the real name. Set sub-lead / delegate packs log role **`delegate`**, not fake `prime` (today pack often logs `"prime"` at `cmd.rs:465`).
+Actor is the real name. Set sub-lead / delegate packs log role **`delegate`**, not fake `prime` (today pack always logs `"prime"` at `cmd.rs:465`).
 
 `issue` does **not** run publish. Publish is a separate act (FC8 settled; D156 who-may).
+`builder-prompt` is read-only and writes no log entry.
 
 ---
 
