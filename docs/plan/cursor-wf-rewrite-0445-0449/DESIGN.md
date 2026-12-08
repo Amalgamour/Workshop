@@ -90,13 +90,13 @@ Pin cites are at `1034432b`. “New” is what the redesign requires.
 | `draft` | Prime only (`cmd.rs:276`) | Prime **or** page-set sub-lead for pages in set | Prime / set sub-lead | outside set; non-Prime without set |
 | `pack` | Prime or pack-delegate (`cmd.rs:392` `must_may_pack`) | same actors **plus** set sub-lead; done-when from **pack field** not face 01; return_file path auto-in-scope; default `templates: 5`; record wf pin SHA; optional `check-tier` / `pack-mistakes` | Prime / delegate / set sub-lead | out-of-grant paths (except return file); stale pins; empty jobs |
 | `claim` | any; needs tail pack (`cmd.rs:470–482`) | needs matching **`issue`** entry; set sub-lead may **not** claim | builder | not issued; withdrawn; already claimed; sub-lead actor |
-| `return` | claim holder; branch/file/commit (`cmd.rs:718+`); return file exempt via `path != file` (~742) | same + why-first when templates 5; may record `pack-typo` (D157) | claim holder | wrong branch/file; outside may-touch |
+| `return` | claim holder; branch/file/commit (`cmd.rs:718+`); return file exempt via `ch.path != file` filter (`cmd.rs:742`) | same + why-first when templates 5 (`parse_return` `:697`); may record `pack-typo` (D157) | claim holder | wrong branch/file; outside may-touch |
 | `check` | not claim holder (`cmd.rs:1010`) | also refuse issuing sub-lead; honor `check-tier` light vs full (D159); never zero | other view | builder; issuing sub-lead; already passed check |
 | `signoff` | Prime (`cmd.rs:1072–1074`) | same | Prime | non-Prime; wrong tail |
-| `close` | **no** Prime `must_be` (`cmd.rs:1130–1163`); role logged `"tool"` | **must_be(prime)** (D141) | Prime | non-Prime; no signoff |
+| `close` | **no** Prime `must_be` (`cmd.rs:1130–1157`); role logged `"tool"` (`:1155`) | **must_be(prime)** (D141) | Prime | non-Prime; no signoff |
 | `publish-pack` | HELP says prime; code refuses delegate only (`lib.rs:218–220`; `cmd.rs:857–873`) | Prime **or** set sub-lead for set pages (D156); strangers refused | Prime / set sub-lead | outside set; delegate-only stranger |
 | `lockout` | faces 01/04/05; one holder (`cmd.rs:605–615`) | add `--session issue` (D158) | worker | second lockout |
-| `release` | holder or override (`cmd.rs:638–670`) | add `--session issue` end | holder / Prime|person override | wrong holder |
+| `release` | holder or override (`cmd.rs:638–658`) | add `--session issue` end | holder / Prime|person override | wrong holder |
 
 ### 4.3 New commands / kinds
 
@@ -295,32 +295,58 @@ All FC1–FC12 are settled (see PAGE-0449).
 
 ---
 
-## 18. Cite index (pin 1034432b) — for re-verify
+## 18. Cite index (pin 1034432b) — re-verified Loop 2
 
-| Topic | Cite |
-|---|---|
-| HELP / publish wording | `lib.rs:22–65`, `:48` |
-| publish refuse delegate | `lib.rs:218–220` |
-| must_be | `cmd.rs:69–71` |
-| init_page person | `cmd.rs:190–220` |
-| draft Prime | `cmd.rs:276` |
-| pack_templates default 4 | `cmd.rs:371–384` |
-| pack may-touch vs grant | `cmd.rs:405` |
-| done_when from face 01 | `cmd.rs:425` |
-| pack role "prime" | `cmd.rs:465` |
-| claim | `cmd.rs:470–482` |
-| withdraw | `cmd.rs:489–499` |
-| lockout / release | `cmd.rs:605–670` |
-| return / exempt path | `cmd.rs:718–742` |
-| publish_pack | `cmd.rs:857–873` |
-| check ≠ builder | `cmd.rs:1010` |
-| signoff Prime | `cmd.rs:1072–1074` |
-| close no Prime must_be | `cmd.rs:1130–1163` |
-| override_decline unseated | `cmd.rs:1165–1174` |
-| KINDS | `page.rs:203–204` |
-| pass_next pack→claim | `status.rs:33` |
-| board holder | `board.rs:510` |
-| COLUMNS Ready→claim | `board.rs:27` |
-| may_pack / refuse delegate | `pack_delegate.rs:14–40` |
+Every cite below was opened with `git show 1034432b:<file>` and the named line was read.
+
+| Topic | Cite | What the line is |
+|---|---|---|
+| HELP / publish wording | `lib.rs:22–65`, publish at `:48` | HELP string; publish says prime |
+| HELP close (no prime) | `lib.rs:36` | `close` HELP does not say prime |
+| publish refuse delegate | `lib.rs:218–220` | dispatch refuse_if_delegate then publish_pack |
+| must_be | `cmd.rs:69–71` | prime/person gate |
+| init_page person | `cmd.rs:190–220` | `--as` must match `--person` |
+| set_prime | `cmd.rs:222–227` | person or current prime |
+| grant person | `cmd.rs:229–230` | must_be person |
+| draft fn / Prime must_be | `cmd.rs:274` / `:276` | draft starts 274; must_be prime at 276 |
+| pack_templates default 4 | `cmd.rs:371–384` | empty → `"4"`; 5 allowed if named |
+| pack / must_may_pack | `cmd.rs:390` / `:392` | pack calls must_may_pack (not must_be) |
+| pack may-touch vs grant | `cmd.rs:405` | every may-touch path must be inside grant |
+| done_when from face 01 | `cmd.rs:425` | `done_when_lines(&f01.text)` |
+| pack role always "prime" | `cmd.rs:465` | even when delegate packs |
+| claim | `cmd.rs:470–482` | tail pack; first claim wins; no issue gate |
+| withdraw | `cmd.rs:489–499` | prime; pack; no claim |
+| lockout | `cmd.rs:605–615` | faces 01/04/05; one holder |
+| try_out | `cmd.rs:618–636` | read only |
+| release | `cmd.rs:638–658` | holder or override (**ends 658**) |
+| why_first gate in parse_return | `cmd.rs:697` | `why_first = ver == "5"` |
+| return / exempt filter | `cmd.rs:718–744` (filter `:742`) | `ch.path != file && !inside(...)` |
+| publish_pack | `cmd.rs:857–873` | needs branch `packs` |
+| intake | `cmd.rs:879` | prime fetch returns |
+| check ≠ builder | `cmd.rs:1010` (recheck `:1058`) | builder may not check |
+| second fail elevate | `cmd.rs:1065–1066` | elevate after ≥2 fails |
+| signoff Prime | `cmd.rs:1072–1074` | must_be prime |
+| close no Prime must_be | `cmd.rs:1130–1157` | role logged `"tool"` at `:1155` |
+| override_decline unseated | `cmd.rs:1165–1174` | kind not in KINDS yet |
+| KINDS (21, no issue/page-set) | `page.rs:203–204` | ends with pack-delegate |
+| pass_next pack→claim | `status.rs:33` | no issue step |
+| board holder word | `board.rs:510` | `holder {}` in book line |
+| COLUMNS Ready→claim | `board.rs:27` | pack column next = claim |
+| may_pack / must_may_pack / refuse | `pack_delegate.rs:12–40` | comment `:16–17` is **stale** (pack already uses must_may_pack) |
+
+### Cite fixes (Loop 2)
+
+| # | Was | Fix | Why |
+|---|---|---|---|
+| F1 | `release` `cmd.rs:638–670` | `638–658` | `:660+` is `ret_change_paths`, not release |
+| F2 | cite index `lockout / release` `605–670` | split lockout `605–615`, release `638–658`, try_out `618–636` | one range hid three functions |
+| F3 | return exempt `718–742` only | keep filter `:742`; range to `:744` for `need(...)`; add why_first `:697` | exempt was right; parse_return gate was missing |
+| F4 | `pack_delegate.rs:14–40` | `12–40`; note stale comment `:16–17` | `:14` is only a closing `}`; comment still says pack calls `must_be` but `cmd.rs:392` already calls `must_may_pack` |
+| F5 | draft cite only `:276` | also note fn starts `:274` | reader could miss draft entry |
+| F6 | close cite through `:1163` | close body ends `:1157`; `:1160+` is override_decline docs | avoid mixing close with next fn |
+| F7 | (none before) | add HELP close `lib.rs:36` | proves HELP also omits prime for close |
+| F8 | (none before) | second-fail elevate `cmd.rs:1065–1066` | DESIGN §3 cites ~1066; pin it |
+
+No wrong *behavior* claim was found. The bad ranges above were the only cite errors.
 
 Model: Cursor (sub-prime)
