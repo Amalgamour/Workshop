@@ -604,3 +604,43 @@ Prime settle update: drop sub-lead-as-worker escape. Add Q8 unclaim safe default
 | 6 T30 no escape | `DESIGN.md:40` No exception; “Prime grants…worker” absent | — |
 | 7 T31 zero-test | `DESIGN.md:192–197`; `PAGE-0448.md:174`; packs use `--exact` + grep ≥1 passed | missing name exit **1**; real name exit **0**; missing file exit **1**; ROLLOUT absent exit **1** |
 
+### Loop 3 — Phase E cross-check
+- Start (CST): 2026-12-08 14:06:23 CST
+- End (CST): 2026-12-08 14:06:55 CST
+- Re-opened every changed proof line; grepped for forbidden round-2 text; re-ran pin cargo missing-name / real-name / missing-file / absent ROLLOUT.
+- Forbidden absent: "claim stays gone", "Idle timeout still applies", "Prime grants a sub-lead".
+- Pin exits (Loop 3 re-run): missing exact name → cargo 0 + grep **1**; real `builder_cannot_check_own_work` → cargo 0 + grep **0**; missing `page_unclaim` → cargo 101 + grep **1**; absent ROLLOUT → **1**.
+- Pack count: 15 drafts; 14 cargo packs use `--exact` + ≥1-passed grep; `0445-05.01` docs smoke fails if file absent.
+- `0447-05.04:27` w06 now points Ready next ownership to `0447-05.10`.
+
+---
+
+### Phase E — items 1–7 (fixed only with file:line proof)
+
+| # | Finding | Status | Proof (new text) |
+|---|---|---|---|
+| 1 | Walk A + gen said claim gone after fail | **fixed** | `WALKTHROUGH.md:61` "**claim name remains**"; `_gen_packs_loop3.py:112` same; greps show no "claim stays gone" / "does not restore claim" in generator or packs |
+| 2 | CHANGE-PLAN idle timeout vs no expiry | **fixed** | `CHANGE-PLAN.md:177` "**Locks do not expire today** (no idle timeout on pin `1034432b`)"; `DESIGN.md:209` / `:314` Q7; `PAGE-0447.md:74`; `0447-05.07:24` |
+| 3 | `--raise-full` could fall back to smoke | **fixed** | `DESIGN.md:96` raise only with `full-checks:`; `:190` "**Raise never falls back to `smoke`.**"; `0447-05.08:24` / `:33` / `:52`; `WALKTHROUGH.md:107`; `PAGE-0448.md:175` |
+| 4 | Halt/withdraw named as stuck-claim rescue | **fixed** | Pin: `cmd.rs:92–93` halt refuses open pass; `cmd.rs:494` withdraw refuses if claim. Design rescue: `DESIGN.md:112` Prime-only `unclaim`; `:211` halt/withdraw **not** rescue; C35 `CHANGE-PLAN.md:363`; pack `0447-05.09`; Q8 `DESIGN.md:315` / `PAGE-0449.md:64` |
+| 5 | 0447-05.04 forbade board.rs but "owned" Ready next | **fixed** | Sole owner `0447-05.10:13` `may-touch: src/board.rs`; overview `:17`; `0447-05.04:27` forbids board edit; D152 words kept in `0447-05.10:14` / `:23` |
+| 6 | Drop Prime-grants-sub-lead-as-worker | **fixed** | `DESIGN.md:40` "**No exception inside the set.**"; same words `PAGE-0447.md:43`, `WALKTHROUGH.md:93`, `0447-05.06:16`/`:22`; "Prime grants…worker" absent |
+| 7 | Zero-test green (21 checks exit 0 with 0 tests) | **fixed** | Rule: `DESIGN.md:192–197`; template `PAGE-0448.md:174`; all cargo packs `checks:` use `--exact` + `grep -qE "test result: ok\. [1-9]…"`; pin proves missing name fails grep; docs pack fails if ROLLOUT absent |
+
+### Open questions (after Phase E)
+| Id | Question | Safe default |
+|---|---|---|
+| Q3 | (unchanged) see PAGE-0449 | prior default |
+| Q6 | Small-work bound for light tier (+T22 flag) | docs-only OR one non-runtime file |
+| Q7 | Idle timeout for issue-session lock? | **None today** — locks do not expire on pin; do not invent |
+| Q8 | Add Prime-only `unclaim` for stuck open claims? | **Yes** — C35 / pack `0447-05.09`; Matthew may reject |
+
+### Self-assessment
+- Round-2 leftovers 1–7 closed with file:line proofs; Phase D false "fixed" on T12/T13/T17/T19/T28 corrected here.
+- No wf code; folder only; pin untouched.
+
+Model: Cursor (sub-prime)
+
+---
+
+**Full REPORT on GitHub (branch tip):** https://github.com/Amalgamour/Workshop/blob/gbtest/wf-rewrite-2026-12-08/docs/plan/cursor-wf-rewrite-0445-0449/REPORT.md
