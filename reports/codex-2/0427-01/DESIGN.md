@@ -8,7 +8,7 @@ Start one local service on your PC. Open its read-only status view.
 
 - **Who is on the clock?** Each assigned name shows **off clock**, **on clock, standby**, or **on clock, working**.
 - **What is done?** Each registered pass shows **open** or **done**. It also shows three separate facts with evidence: **worker stopped**, **return filed**, and **checker accepted**.
-- **What can a fresh checker open?** The exact pack, the returned commit, its check, and the relevant clock events. The checker should be able to follow the work without chat history.
+- **What can an independent checker open?** The exact pack, the returned commit, its check, and the relevant clock events. The checker should be able to follow the work without chat history.
 
 The clock runs locally on Matthew's PC. It listens on loopback. The service is started by hand. A slot name is a reported identity under D139. The status and export say so. The first pass serves plain text and redacted JSON Lines from the same service. [Work order](https://github.com/Amalgamour/Workshop/blob/592da4e444e0b4943118d6e49e72757176772381/docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md)
 
@@ -36,9 +36,9 @@ The clock runs locally on Matthew's PC. It listens on loopback. The service is s
 | --- | --- | --- |
 | 0427.05.01 | Grok-3 builds. Grok-5 checks. | Local server, focused tests, startup notes, and three failure drills on Windows and Linux. |
 | 0427.05.02 / T1 | Grok-3 | Run one small authorized pack using the clock. File the return, check the release, and write the run guide from the evidence. |
-| 0427.05.03 / T2 | Grok-4 | Repeat from a fresh local session. Record what a second worker needed to learn or fix. |
+| 0427.05.03 / T2 | Grok-4 | Repeat the local run using the T1 guide. Record what a second worker needed to learn or fix. |
 
-D149 sets the workers. I propose running T2 on the same PC in a separate session. This keeps the first trial about the handoff. M5 is still open. T1 and T2 use separate named branches and start only after their predecessor closes. Their hashes and start commits come from the issued packs. A fresh reader who took neither trial gets only the two sealed packs, returns, `wf` log, and redacted clock exports. [Trial pack drafts](TRIAL-PACK-DRAFTS.md)
+D149 sets the workers. I propose running T2 on the same PC. M5 is still open. Workers may use their existing sessions. T1 and T2 use separate named branches and start only after their predecessor closes. Their hashes and start commits come from the issued packs. For the final handoff, an independent reader who took neither trial and saw none of the trial chat gets the two sealed packs, returns, `wf` log, and redacted clock exports. [Trial pack drafts](TRIAL-PACK-DRAFTS.md)
 
 ## Three failure drills
 
