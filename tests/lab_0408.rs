@@ -27,7 +27,7 @@ fn packed_unclaimed_pass_withdrawn_by_prime_refuses_a_later_claim() {
     let pack = e.root.join("pack.txt");
     std::fs::write(
         &pack,
-        "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n",
+        "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ndone-when: checks pass.\n",
     )
     .unwrap();
     lock(&e, locks, "04", "draft");

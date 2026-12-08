@@ -559,3 +559,26 @@ fn other_checker_still_ok() {
     );
     held_addr(&e, WORK, "05", "cat", &["check", WORK, "1", "--as", "cat"]);
 }
+
+/// D160: unclaim is Prime-only; set sub-lead has no proxy.
+#[test]
+fn unclaim_refuses_set_sublead() {
+    let e = Env::new("unclaim-sub");
+    door_init(&e);
+    work_ready(&e, WORK, true);
+    assign_live(&e);
+    write_pack(&e, WORK);
+    held_addr(&e, WORK, "05", PRI, &["pack", WORK, "1", "--as", PRI]);
+    held_addr(&e, WORK, "05", PRI, &["issue", WORK, "1", "--as", PRI]);
+    held_addr(&e, WORK, "05", "bob", &["claim", WORK, "1", "--as", "bob"]);
+    held_no_addr(
+        &e,
+        WORK,
+        "05",
+        SUB,
+        &["unclaim", WORK, "1", "--why", "stuck (t1)", "--as", SUB],
+        "only the prime",
+    );
+    let p = Page::load(&page_dir(&e, WORK)).unwrap();
+    assert_eq!(p.pass(1).unwrap().claim.as_deref(), Some("bob"));
+}

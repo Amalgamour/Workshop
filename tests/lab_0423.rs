@@ -216,13 +216,16 @@ fn packed(name: &str, addr: &str) -> Root {
     let pack = r.root.join("pack.txt");
     fs::write(
         &pack,
-        "repo: work\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n",
+        "repo: work\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ndone-when: checks pass.\n",
     )
     .unwrap();
     must(&r.root, &["draft", addr, "--file", pack.to_str().unwrap(), "--as", "pri"]);
     must(&r.root, &["release", addr, "--as", "pri"]);
     must(&r.root, &["lockout", addr, "05", "--reason", "pack", "--as", "pri"]);
     must(&r.root, &["pack", addr, "1", "--branch", "returns", "--as", "pri"]);
+    must(&r.root, &["release", addr, "--as", "pri"]);
+    must(&r.root, &["lockout", addr, "05", "--reason", "issue", "--as", "pri"]);
+    must(&r.root, &["issue", addr, "1", "--as", "pri"]);
     must(&r.root, &["release", addr, "--as", "pri"]);
     r
 }
@@ -244,9 +247,16 @@ fn work_commit(r: &Root, addr: &str, hash: &str) -> String {
     fs::write(work.join("src/a.rs"), "a = 2\n").unwrap();
     let rel = format!(".workshop/returns/{addr}.05.01.md");
     fs::create_dir_all(work.join(".workshop/returns")).unwrap();
-    let text = format!(
-        "pack: {hash}\ndone: set a to 2\nchanged: modify src/a.rs\nnoticed: none\nw01: done - a is 2\nproof: cargo --version\ndesign review: fixture compared the kit rules\nnot done: none\nunprompted: none\noverflow: none\n"
-    );
+    let pack_md = fs::read_to_string(r.root.join("pages").join(addr).join("05.01/PACK.md")).unwrap();
+    let text = if pack_md.contains("templates:   5") {
+        format!(
+            "pack: {hash}\ndone: set a to 2\nchanged: modify src/a.rs\nnoticed: none\nw01:\n  why: lab fixture\n  status: done\n  did: a is 2\n  issues: none\npack review: none\nproof: cargo --version\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
+        )
+    } else {
+        format!(
+            "pack: {hash}\ndone: set a to 2\nchanged: modify src/a.rs\nnoticed: none\nw01: done - a is 2\nproof: cargo --version\ndesign review: fixture compared the kit rules\nnot done: none\nunprompted: none\noverflow: none\n"
+        )
+    };
     fs::write(work.join(&rel), text).unwrap();
     git(&work, &["add", "--", "src/a.rs", &rel]);
     git(&work, &["commit", "-q", "-m", "work"]);
@@ -303,13 +313,16 @@ fn fresh_checker(bare: &Path, page_src: &Path, addr: &str) -> Root {
 
 fn failed_build_bin() -> PathBuf {
     let dir = std::env::temp_dir().join("lab0423-failed-1b0d2c1");
+    #[cfg(windows)]
     let bin = dir.join("target").join("debug").join("wf.exe");
+    #[cfg(not(windows))]
+    let bin = dir.join("target").join("debug").join("wf");
     let stamp = dir.join("built-from.txt");
     if bin.is_file() && fs::read_to_string(&stamp).ok().as_deref() == Some(FAILED_BUILD) {
         return bin;
     }
     if dir.exists() {
-        let _ = Command::new("cmd").args(["/C", "rmdir", "/S", "/Q"]).arg(&dir).status();
+        let _ = fs::remove_dir_all(&dir);
     }
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let cloned = Command::new("git")

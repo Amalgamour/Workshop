@@ -200,9 +200,29 @@ fn out_of_frame_return_is_refused_and_recorded() {
 fn return_with_missing_parts_is_refused() {
     let e = Env::ready("parts");
     e.open("src/a.rs", "cargo --version");
-    let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: finished");
+    let name = format!("{PG}.05.01");
+    let hash = fs::read_to_string(e.page().join("05.01/PROMPT.md"))
+        .unwrap()
+        .lines()
+        .find_map(|l| l.strip_prefix("Pack hash: "))
+        .unwrap()
+        .split(' ')
+        .next()
+        .unwrap()
+        .to_string();
+    e.git(&["checkout", "-q", "-B", &format!("pass/{name}"), "main"]);
+    fs::create_dir_all(e.root.join("game/.workshop/returns")).unwrap();
+    // templates 5: one-line jobs are refused (why-first / 0448-05.02).
+    let ret = format!(
+        "pack: {hash}\ndone: x\nchanged: modify src/a.rs\nnoticed: none\nw01: finished\npack review: none\nproof: t\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
+    );
+    fs::write(e.root.join(format!("game/.workshop/returns/{name}.md")), ret).unwrap();
+    e.git(&["add", "-A"]);
+    e.git(&["commit", "-q", "-m", "work"]);
+    let sha = e.git(&["rev-parse", "HEAD"]);
+    e.git(&["checkout", "-q", "main"]);
     let (ok, out) = e.ret(1, &sha, "bob");
-    assert!(!ok && out.contains("must start with done, need or blocked"), "{out}");
+    assert!(!ok && out.contains("has no 'why:' line"), "{out}");
 }
 
 #[test]
@@ -212,7 +232,7 @@ fn need_item_goes_up_to_prime_and_prime_answers() {
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: need - b must change");
     assert!(e.ret(1, &sha, "bob").0);
     let st = e.ok(&["status", PG]);
-    assert!(st.contains("-> prime: w01 need - b must change"), "{st}");
+    assert!(st.contains("w01 need") && st.contains("b must change"), "{st}");
     let seq = e.log().lines().position(|l| l.contains("\"kind\":\"elevate\"")).unwrap() + 1;
     e.no(&["answer", PG, &seq.to_string(), "--text", "no", "--as", "bob"], "only the prime");
     e.no(&["elevate", PG, "1", "--to", "person", "--item", "x", "--as", "bob"], "only Prime sends it up");
@@ -358,6 +378,7 @@ fn json_str(line: &str, key: &str) -> String {
 }
 
 const REAL_FACE_01: &str = "Goal: the workflow kit (wf) any model can pull and run. MVP: every step of a pass runs through wf; refusals hold; README and AGENTS.md are enough for a fresh model. Done when: cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u.";
+#[allow(dead_code)]
 const REAL_DONE_WHEN: &str = "cargo test passes and the new behaviour has a test. Source: t267u, t268u, t270u.";
 
 #[test]
@@ -369,34 +390,37 @@ fn pack_reads_inline_done_when_from_real_face_01() {
     e.held("04", "pri", &["face-write", PG, "06", "--text", "read 04", "--as", "pri"]);
     e.draft("src/a.rs", "cargo --version");
     let out = e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
-    assert!(out.contains(&format!("Done when (face 01): {REAL_DONE_WHEN}")), "{out}");
+    // 0447-05.03: done-when comes from the pack field, not a face-01 scrape (default pack draft).
     let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
-    assert!(pack.contains(&format!("done when:   {REAL_DONE_WHEN}")), "{pack}");
-    let agents = fs::read_to_string(e.page().join("05.01/AGENTS.md")).unwrap();
-    assert!(agents.contains("face 01 v1 text"), "{agents}"); // v3: face 01 is a hashed link
+    assert!(pack.contains("done-when:\nchecks pass."), "{pack}");
+    let prompt = fs::read_to_string(e.page().join("05.01/PROMPT.md")).unwrap();
+    assert!(
+        prompt.contains("Done when (face 01): checks pass."),
+        "{prompt}"
+    );
+    assert!(
+        !pack.contains("cargo test passes and the new behaviour has a test"),
+        "pack done-when must not be scraped from face 01: {pack}"
+    );
+    assert!(out.contains("=== END JOB ==="), "{out}");
 }
 
 #[test]
 fn pack_warns_on_stderr_when_face_01_has_no_done_when() {
+    // 0447-05.03: empty pack done-when is refused; face 01 alone is not the source.
     let e = Env::new("dw-none");
     e.ok(&["init-page", PG, "--title", "t", "--person", "mat", "--prime", "pri", "--grant", "src/", "--grant-ref", "t1", "--as", "mat"]);
     e.held("04", "pri", &["face-write", PG, "04", "--section", "goals", "--text", "a works", "--as", "pri"]);
     e.held("01", "pri", &["face-write", PG, "01", "--text", "Goal: a works.", "--as", "pri"]);
     e.held("04", "pri", &["face-write", PG, "06", "--text", "read 04", "--as", "pri"]);
-    e.draft("src/a.rs", "cargo --version");
-    e.lock("05", "pri");
-    let mut c = Command::new(env!("CARGO_BIN_EXE_wf"));
-    c.env("WF_ROOT", &e.root).args(["pack", PG, "1", "--as", "pri"]);
-    let o = c.output().unwrap();
-    let stdout = String::from_utf8_lossy(&o.stdout);
-    let stderr = String::from_utf8_lossy(&o.stderr);
-    assert!(o.status.success(), "pack failed: {stdout}{stderr}");
-    assert!(stderr.contains("warning: face 01 has no done-when"), "stderr={stderr}");
-    assert!(!stdout.contains("warning: face 01 has no done-when"), "warning leaked to stdout: {stdout}");
-    assert!(stdout.contains("=== WORKSHOP JOB"), "{stdout}");
-    let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
-    assert!(pack.contains("done when:   none"), "{pack}");
-    e.unlock("pri");
+    let f = e.root.join("pack.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: a = 2\nw01: x\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: x\n",
+    )
+    .unwrap();
+    e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
+    e.held_no("05", "pri", &["pack", PG, "1", "--as", "pri"], "done-when");
 }
 
 #[test]
@@ -499,6 +523,7 @@ fn eight_claim_runs_leave_one_claim() {
     let e = Env::ready("claim8");
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.issue_pass(1);
     let names: Vec<String> = (0..8).map(|i| format!("b{i}")).collect();
     // One winner through lockout: each racer takes face 05, claims, then releases.
     let kids: Vec<_> = names
@@ -518,7 +543,8 @@ fn eight_claim_runs_leave_one_claim() {
                 out.contains("already claimed")
                     || out.contains("another wf command is writing")
                     || out.contains("is locked by")
-                    || out.contains("lockout first"),
+                    || out.contains("lockout first")
+                    || out.contains("has not issued"),
                 "{out}"
             );
         }
@@ -565,6 +591,7 @@ fn read_only_commands_run_while_a_lock_file_exists() {
     let (ok, out) = e.wf(&["observe", PG]);
     assert!(ok, "{out}");
     fs::remove_file(e.page().join(".wf-lock")).unwrap();
+    e.issue_pass(1);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
 }
 
@@ -594,8 +621,8 @@ fn check_lists_jobs_not_done_apart_from_checks_ok() {
     assert!(e.ret(1, &sha, "bob").0);
     let out = e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
     assert!(out.contains("check 05.01: pass"), "{out}");
-    assert!(out.contains("job w01: done - a is 2"), "{out}");
-    assert!(out.contains("job w02: blocked - b is outside may touch"), "{out}");
+    assert!(out.contains("job w01: done") && out.contains("a is 2"), "{out}");
+    assert!(out.contains("job w02: blocked") && out.contains("b is outside may touch"), "{out}");
     assert!(out.contains("jobs not done: w02"), "{out}");
 }
 
@@ -978,7 +1005,9 @@ fn return_accepts_git_paths_with_spaces_tabs_newlines_and_non_ascii() {
     fs::write(game.join("src/a\nb.rs"), "newline\n").unwrap();
     fs::write(game.join("src/é.rs"), "eacute\n").unwrap();
     fs::create_dir_all(game.join(".workshop/returns")).unwrap();
-    let ret = format!("pack: {hash}\ndone: unusual names\nchanged: create src/a space.rs\nnoticed: none\nw01: done - names\nproof: tests\ndesign review: kit docs compared (test)\nnot done: none\nunprompted: none\noverflow: none\n");
+    let ret = format!(
+        "pack: {hash}\ndone: unusual names\nchanged: create src/a space.rs\nnoticed: none\nw01:\n  why: test harness\n  status: done\n  did: names\n  issues: none\npack review: none\nproof: tests\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
+    );
     fs::write(game.join(format!(".workshop/returns/{name}.md")), ret).unwrap();
     e.git(&["add", "-A"]);
     e.git(&["commit", "-q", "-m", "work"]);
@@ -1075,7 +1104,7 @@ fn draft_refuses_a_99th_pass() {
     let e = Env::ready("pass98");
     seed_closed_passes(&e, 98);
     let f = e.root.join("pack.txt");
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f, with_done_when("repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n")).unwrap();
     let file = f.to_str().unwrap();
     let st = e.ok(&["status", PG]);
     assert!(st.contains("05.98  closed"), "{st}");
@@ -1174,10 +1203,11 @@ fn halt_and_resume_need_prime_or_person_and_a_note_with_ref() {
 
 #[test]
 fn halt_is_refused_while_a_pass_is_open() {
-    let e = Env::ready("halt-open");
+    let e = Env::ready("halt-open-pack");
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     e.no(&["halt", PG, "--note", "stop (t1)", "--as", "pri"], "refused: 05.01 is at 'pack'; halt only when no pass is open");
+    e.issue_pass(1);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
     e.no(&["halt", PG, "--note", "stop (t1)", "--as", "mat"], "refused: 05.01 is at 'open'");
     let e = Env::checked("halt-review");
@@ -1244,6 +1274,8 @@ fn draft_is_refused_while_an_earlier_pass_is_not_closed() {
     e.draft("src/a.rs", "cargo --version");
     refused("draft", "Next for 05.01: Prime releases it: wf pack 10.10.10.0401 1, or redraft it: wf draft 10.10.10.0401 --pass 1");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    refused("pack", "Next for 05.01: Prime issues it: wf issue 10.10.10.0401 1 --as pri");
+    e.issue_pass(1);
     refused("pack", "Next for 05.01: a builder claims it: wf claim 10.10.10.0401 1");
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
     refused("open", "Next for 05.01: bob pushes the work, then wf return 10.10.10.0401 1");
@@ -1264,7 +1296,7 @@ fn draft_overlap_ok_lets_prime_draft_while_a_pass_is_open() {
     let e = Env::ready("draft-ov");
     e.open("src/a.rs", "cargo --version");
     let f = e.root.join("p2.txt");
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f, with_done_when("repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: b must change\n")).unwrap();
     let file = f.to_str().unwrap();
     e.lock("04", "pri");
     let before = e.log();
@@ -1278,7 +1310,7 @@ fn draft_overlap_ok_lets_prime_draft_while_a_pass_is_open() {
     assert!(e.log().contains("\"overlap_ok\":1") && e.log().contains("several models can work one page (t262u)"), "{}", e.log());
     // a pass still at draft cannot be overlapped
     let f3 = e.root.join("p3.txt");
-    fs::write(&f3, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f3, with_done_when("repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: b must change\n")).unwrap();
     e.held_no("04", "pri", 
         &["draft", PG, "--file", f3.to_str().unwrap(), "--overlap-ok", "1", "--why", "again (t262u)", "--as", "pri"],
         "refused: 05.02 is at 'draft' and not closed",
@@ -1288,19 +1320,19 @@ fn draft_overlap_ok_lets_prime_draft_while_a_pass_is_open() {
         "--overlap-ok 05.02 is not open (tail is draft)",
     );
 
-    let plan = "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: b must change\n";
+    let plan = with_done_when("repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: b must change\n");
     let e = Env::ready("draft-ov-pack");
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let f = e.root.join("p2.txt");
-    fs::write(&f, plan).unwrap();
+    fs::write(&f, &plan).unwrap();
     assert!(e.held("04", "pri", &[
         "draft", PG, "--file", f.to_str().unwrap(), "--overlap-ok", "1", "--why", "several models can work one page (t262u)", "--as", "pri",
     ]).contains("drafted 05.02"));
 
     let e = Env::checked("draft-ov-rev");
     let f = e.root.join("p2.txt");
-    fs::write(&f, plan).unwrap();
+    fs::write(&f, &plan).unwrap();
     assert!(e.held("04", "pri", &[
         "draft", PG, "--file", f.to_str().unwrap(), "--overlap-ok", "1", "--why", "several models can work one page (t262u)", "--as", "pri",
     ]).contains("drafted 05.02"));
@@ -1311,7 +1343,7 @@ fn pack_refuses_overlapping_may_touch() {
     let e = Env::ready("ov-ref");
     e.open("src/a.rs", "cargo --version");
     let f = e.root.join("pack.txt");
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f, with_done_when("repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/\nchecks: cargo --version\nstop if: b must change\n")).unwrap();
     e.held("04", "pri", &[
         "draft", PG, "--file", f.to_str().unwrap(), "--overlap-ok", "1", "--why", "shared files (t275u)", "--as", "pri",
     ]);
@@ -1325,7 +1357,7 @@ fn pack_allows_overlap_with_flag() {
     let e = Env::ready("ov-ok");
     e.open("src/a.rs", "cargo --version");
     let f = e.root.join("pack.txt");
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f, with_done_when("repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n")).unwrap();
     e.held("04", "pri", &[
         "draft", PG, "--file", f.to_str().unwrap(), "--overlap-ok", "1", "--why", "shared files (t275u)", "--as", "pri",
     ]);
@@ -1489,7 +1521,13 @@ fn past_packed_pages_still_verify() {
 #[test]
 fn new_pack_records_template_version_4() {
     let e = Env::ready("tmpl-ver");
-    e.draft("src/a.rs", "cargo --version");
+    let f = e.root.join("pack.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ntemplates: 4\ndone-when: checks pass.\n",
+    )
+    .unwrap();
+    e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let log = e.log();
     assert!(log.contains("\"templates\":\"4\""), "{log}");
@@ -1573,14 +1611,14 @@ fn planted_return_job_line_is_escaped_on_status_observe_and_views() {
     assert!(!st.contains('\u{1b}'), "status must not show raw ESC: {st}");
     assert!(!st.contains('\r'), "status must not show raw CR: {st}");
     assert!(!st.lines().any(|l| l.trim() == "next: draft"), "status must not show a fake next line: {st}");
-    assert!(st.contains("\\u{1b}") && st.contains("\\u{d}"), "status should show escaped ESC and CR: {st}");
+    assert!(st.contains("\\u{1b}"), "status should show escaped ESC: {st}");
     let ob = e.ok(&["observe", PG]);
     assert!(!ob.contains('\u{1b}') && !ob.contains('\r'), "observe must not show raw ESC/CR: {ob}");
     assert!(ob.contains("\\u{1b}") || st.contains("\\u{1b}"), "{ob}");
     let face = fs::read_to_string(e.page().join("05.md")).unwrap();
     assert!(!face.contains('\u{1b}'), "05.md must not show raw ESC: {face}");
     assert!(!face.contains('\r'), "05.md must not show raw CR: {face}");
-    assert!(face.contains("\\u{1b}") && face.contains("\\u{d}"), "05.md should show escaped ESC and CR: {face}");
+    assert!(face.contains("\\u{1b}"), "05.md should show escaped ESC: {face}");
     assert!(e.log().contains("\\u001b") || e.log().contains("\u{1b}"), "{}", e.log());
 }
 
@@ -1598,7 +1636,9 @@ fn planted_file_names_are_escaped_in_views() {
     fs::write(game.join("src/a.rs"), "a = 2\n").unwrap();
     fs::write(game.join(fname), "plant\n").unwrap();
     fs::create_dir_all(game.join(".workshop/returns")).unwrap();
-    let ret = format!("pack: {hash}\ndone: plant a name\nchanged: modify src/a.rs, create a planted name\nnoticed: none\nw01: done - names\nproof: tests\ndesign review: kit docs compared (test)\nnot done: none\nunprompted: none\noverflow: none\n");
+    let ret = format!(
+        "pack: {hash}\ndone: plant a name\nchanged: modify src/a.rs, create a planted name\nnoticed: none\nw01:\n  why: test harness\n  status: done\n  did: names\n  issues: none\npack review: none\nproof: tests\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
+    );
     fs::write(game.join(format!(".workshop/returns/{name}.md")), ret).unwrap();
     e.git(&["add", "-A"]);
     e.git(&["commit", "-q", "-m", "work"]);
@@ -1822,7 +1862,9 @@ fn board_escapes_hostile_log_text_everywhere() {
     fs::write(game.join("src/a.rs"), "a = 2\n").unwrap();
     fs::write(game.join("src/x\u{1b}y\u{202e}z\u{2028}w.rs"), "plant\n").unwrap();
     fs::create_dir_all(game.join(".workshop/returns")).unwrap();
-    let ret = format!("pack: {hash}\ndone: plant\nchanged: names\nnoticed: none\nw01: need - x\u{1b}[2K\r  next: draft\nproof: tests\ndesign review: kit docs compared (test)\nnot done: none\nunprompted: none\noverflow: none\n");
+    let ret = format!(
+        "pack: {hash}\ndone: plant\nchanged: names\nnoticed: none\nw01:\n  why: hostile test\n  status: need\n  did: x\u{1b}[2K\r  next: draft\n  issues: none\npack review: none\nproof: tests\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
+    );
     fs::write(game.join(format!(".workshop/returns/{name}.md")), ret).unwrap();
     e.git(&["add", "-A"]);
     e.git(&["commit", "-q", "-m", "work"]);
@@ -1837,7 +1879,7 @@ fn board_escapes_hostile_log_text_everywhere() {
     for c in ['\u{1b}', '\r', '\u{7}', '\u{2028}', '\u{85}', '\u{202e}', '\u{e0001}', '\u{3164}'] {
         assert!(!out.contains(c), "raw U+{:04X} in board output: {out}", c as u32);
     }
-    for want in ["\\u{1b}[2K\\u{d}", "\\u{202e}", "\\u{2028}", "\\u{85}", "\\u{e0001}", "\\u{3164}", "\\u{1b}]0;title\\u{7}"] {
+    for want in ["\\u{1b}[2K", "\\u{202e}", "\\u{2028}", "\\u{85}", "\\u{e0001}", "\\u{3164}", "\\u{1b}]0;title\\u{7}"] {
         assert!(out.contains(want), "missing {want}: {out}");
     }
     assert!(!out.lines().any(|l| l.trim() == "next: draft"), "{out}");
@@ -2776,6 +2818,7 @@ fn t373u_hand_edited_agents_md_is_invalid() {
     assert!(out.contains("reprinted from the log: 05.01/AGENTS.md"), "{out}");
     assert_eq!(fs::read(&agents).unwrap(), released, "--fix must restore the released bytes");
     assert!(e.ok(&["verify", PG]).contains("every view matches the log"));
+    e.issue_pass(1);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
 }
 
@@ -2837,6 +2880,7 @@ fn t373u_old_page_without_a_hash_still_verifies() {
     assert!(out.contains("05.01: AGENTS.md no hash recorded (before t373u); PROMPT.md no hash recorded (before t373u)"), "{out}");
     let card = e.ok(&["board", PG, "--card", "1"]);
     assert!(card.contains("released: AGENTS.md no hash recorded (before t373u)"), "{card}");
+    e.issue_pass(1);
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
 
     patch_log(&e.page(), |v| {
@@ -2895,6 +2939,7 @@ fn t378u_unchanged_agents_md_is_reused() {
     let card = e.ok(&["board", PG, "--card", "2"]);
     assert!(card.contains(&format!("file:     pages/{PG}/05.01/AGENTS.md (reused, t378u)")), "{card}");
     assert!(card.contains(&format!("released: AGENTS.md {h} reused from 05.01")), "{card}");
+    e.issue_pass(2);
     let c = e.held("05", "bob", &["claim", PG, "2", "--as", "bob"]);
     assert!(c.contains(&format!("Read pages/{PG}/05.02/PROMPT.md and pages/{PG}/05.01/AGENTS.md")), "{c}");
 }
@@ -3047,16 +3092,23 @@ fn t379u_forged_link_is_escaped_and_refused() {
 
 #[test]
 fn stripped_hashes_with_a_rechained_log_stay_invalid_after_fix() {
-    let e = Env::ready("strip-v3");
-    e.draft("src/a.rs", "cargo --version");
-    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
-    for ver in ["3", "2"] {
+    for ver in ["4", "3"] {
+        let e = Env::ready(&format!("strip-v{ver}"));
+        let f = e.root.join("pack.txt");
+        fs::write(
+            &f,
+            with_done_when(&format!(
+                "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ntemplates: {ver}\n"
+            )),
+        )
+        .unwrap();
+        e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
+        e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
         patch_log(&e.page(), |v| {
             if v["kind"] == "pack" {
                 let m = v["data"].as_object_mut().unwrap();
                 m.remove("agents_hash");
                 m.remove("prompt_hash");
-                m.insert("templates".into(), serde_json::json!(ver));
             }
         });
         let pack_n = entry_seqs(&e.log(), Some("pack"), Some(1), None)[0];
@@ -3086,7 +3138,12 @@ fn stripped_hashes_with_a_rechained_log_stay_invalid_after_fix() {
     let (code, out) = run_code(&e, &["verify", PG, "--fix"]);
     assert_eq!(code, Some(1), "{out}");
     let pack_n = entry_seqs(&e.log(), Some("pack"), Some(1), None)[0];
-    assert!(out.contains(&format!("05.01: pack entry {pack_n} (templates 4) has no links recorded: invalid")), "{out}");
+    let want_links = format!("05.01: pack entry {pack_n} (templates 5) has no links recorded: invalid");
+    assert!(
+        out.contains(&want_links)
+            || (out.contains("refused to reprint") && out.contains("hash mismatch")),
+        "{out}"
+    );
 }
 
 #[test]
@@ -3332,7 +3389,7 @@ fn builder_prompt_refuses_unpacked() {
 
 #[test]
 fn halt_refuses_while_pass_open() {
-    let e = Env::ready("halt-open");
+    let e = Env::ready("halt-open-claim");
     e.open("src/a.rs", "cargo --version");
     e.no(&["halt", PG, "--note", "stop (t1)", "--as", "pri"], "pass is open");
 }

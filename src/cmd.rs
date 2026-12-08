@@ -1449,7 +1449,14 @@ mod tests {
         p.primes.push(("pri".into(), 1, 1));
         let a = |v: &[&str]| crate::Args::parse(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
         let hold = |worker: &str| {
-            Some(Hold { seq: 1, face: "05".into(), worker: worker.into(), reason: "test".into(), time: "1970-01-01T00:00:00Z".into() })
+            Some(Hold {
+                seq: 1,
+                face: "05".into(),
+                worker: worker.into(),
+                reason: "test".into(),
+                time: "1970-01-01T00:00:00Z".into(),
+                session: None,
+            })
         };
         p.passes.insert(1, Pass { nn: 1, tail: "open".into(), claim: Some("bob".into()), ..Default::default() });
         p.hold = hold("bob");
@@ -1554,6 +1561,7 @@ mod tests {
             check: None,
             signoff: None,
             close: None,
+            issue: None,
             last_seq: 0,
         }
     }
@@ -1617,11 +1625,11 @@ not done: none\nunprompted: none\noverflow: none\n";
     }
 
     #[test]
-    fn pack_templates_defaults_to_4_and_refuses_an_unknown_value() {
+    fn pack_templates_defaults_to_5_and_refuses_an_unknown_value() {
         let mut plain = serde_json::Map::new();
-        assert_eq!(super::pack_templates(&plain).unwrap(), "4");
+        assert_eq!(super::pack_templates(&plain).unwrap(), "5");
         plain.insert("templates".into(), serde_json::json!(""));
-        assert_eq!(super::pack_templates(&plain).unwrap(), "4");
+        assert_eq!(super::pack_templates(&plain).unwrap(), "5");
         plain.insert("templates".into(), serde_json::json!("5"));
         assert_eq!(super::pack_templates(&plain).unwrap(), "5");
         plain.insert("templates".into(), serde_json::json!("4"));
@@ -1641,7 +1649,7 @@ not done: none\nunprompted: none\noverflow: none\n";
         let a = crate::Args::parse(&["1.2.3.4", "1", "--job", "w01", "--status", "done", "--why", "rework landed (t638u)"].map(str::to_string).to_vec());
         let err = super::override_decline(&mut p, &a, "pri").unwrap_err();
         assert!(err.contains("override-decline"), "{err}");
-        assert!(err.contains("not a wf entry kind"), "{err}");
+        assert!(err.contains("not the init"), "{err}");
         assert!(!dir.join("log.jsonl").exists(), "nothing was written");
         let _ = std::fs::remove_dir_all(&dir);
     }

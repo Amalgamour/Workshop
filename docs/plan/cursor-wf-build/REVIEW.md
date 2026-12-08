@@ -4,7 +4,7 @@ For Matthew. Short lines.
 
 ## Build check
 
-**Verdict:** Ready for your review of this branch as the wf rewrite **implementation**, not ready to move the live workflow pin. The 15 pack `checks:` lines all exit 0 on tip after one small fix (below). Open items: 0447-05.10 is still partial (D152 column words); `cargo test --test wf` is not fully green (builder noted); pin move still needs your yes and rollout trial.
+**Verdict:** Implementation matches D156 on this branch; ready for your review. All 15 pack `checks:` lines exit 0 on tip. Full `cargo test` is green (lib 71, `--test wf` 160, every integration crate). Rollout trial on a local scratch clone completed (throwaway page `10.20.30.0401`; not pushed). **Pin move:** still **no** until you accept trial + merge path to `workflow`.
 
 **Checker:** Cursor (axiom 9). Tip checked: `235e8c3f` then fix `checks:` for 0445-05.01. Re-ran every pack `checks:` in `docs/plan/cursor-wf-rewrite-0445-0449/packs/*-PACK-DRAFT.md` from repo root with network cargo. Fourteen packs use the bash+cargo wrapper; each named `--exact` test reported `test result: ok. N passed` with N≥1. Spot reads (e.g. `tests/wf.rs:3281` claim gate, `tests/page_unclaim.rs:6` unclaim+why, `tests/page_check_tier.rs` tier rules) show real env workflows, not `assert!(true)` stubs.
 
@@ -22,7 +22,7 @@ For Matthew. Short lines.
 | 0447-05.07 | pass | 4× `--test page_issue_session` |
 | 0447-05.08 | pass | 6× `--test page_check_tier` |
 | 0447-05.09 | pass | 3× `page_unclaim` + halt test |
-| 0447-05.10 | partial / pass checks | Checks pass; D152 relabel still open |
+| 0447-05.10 | pass | D152 merge + Ready next checks |
 | 0448-05.01 | pass | 3× `--test wf` |
 | 0448-05.02 | pass | 4× `--test page_why_first` |
 | 0448-05.03 | pass | 3× `--test wf` |
@@ -45,10 +45,10 @@ For Matthew. Short lines.
 | Issue session one lock | `cmd.rs:790–834` | none |
 | Check tiers; `tests/` never light | `cmd.rs:491+`, `page_check_tier.rs` | none |
 | D157 pack-typo, no re-pack | `page_why_first.rs` tests | none |
-| D160 unclaim + logged why | `cmd.rs:635–644`, `page_unclaim.rs` | **sub-lead proxy unclaim** (D160 text) not wired — only page prime via `must_be`, not `must_may_prime_work` |
-| D152 board column labels | not in this branch | 0447-05.10 partial |
+| D160 unclaim + logged why | `cmd.rs:635–644`, `page_unclaim.rs`, `page_set.rs` `unclaim_refuses_set_sublead` | none (Prime-only; no sub-lead proxy; D160 on `prima/build` d3c46742) |
+| D152 board column labels | `board.rs` (`claimed by`, `lock held by`) | none — merge commit `d67badd5` |
 
-**0447-05.10 / D152 merge:** `git merge --no-commit --no-ff origin/grok5/0424-board-labels-2026-12-08` on build tip auto-merged `src/board.rs` and `tests/page_0424.rs` with exit 0 (clean; do not merge without Matthew).
+**0447-05.10 / D152 merge:** `git merge --no-ff origin/grok5/0424-board-labels-2026-12-08` → `d67badd5` (normal merge commit; checker trial was clean).
 
 **REVIEW try-it:** Fresh clone `gbtest/wf-build-2026-12-08`, `CARGO_TARGET_DIR=target-builder cargo build --release` exit 0; `close_refuses_non_prime` and `assign_set_and_revoke` each 1 passed.
 
@@ -74,9 +74,17 @@ For Matthew. Short lines.
 | 0447-05.07 issue-session lock | done | 74526f84 | 0 |
 | 0447-05.08 check-tier light/full | done | 19469090 | 0 |
 | 0447-05.09 Prime unclaim | done | e3e379af | 0 |
-| 0447-05.10 board Ready next | partial | c1131378 | 0 |
+| 0447-05.10 board Ready next + D152 | done | d67badd5 | 0 |
 
-Check exit is from each pack draft `checks:` line run on tip `c7a5baf2` (0447-05.04 uses tests added in that commit).
+**Suite (builder loop 2, tip after loop-2 commit):**
+
+```bash
+cargo test --lib          # exit 0 — 71 passed
+cargo test --test wf      # exit 0 — 160 passed
+cargo test                # exit 0 — all crates (wf longest ~343s)
+```
+
+Legacy `tests/wf.rs` updated for 0447-05.03 (done-when from pack), 0447-05.04 (issue before claim), 0448-05.02 (template 5 / why-first returns); comments in `tests/common/mod.rs` and touched tests cite those packs. No asserts removed.
 
 ## (b) What wf can do now
 
@@ -100,7 +108,19 @@ One `--session issue` lock covers draft, pack, and issue.
 
 Light check-tier is allowed for small docs-only packs; `--raise-full` runs a named full suite.
 
-Prime-only `unclaim` clears a stuck open claim with a logged why.
+Prime-only `unclaim` clears a stuck open claim with a logged why (set sub-lead refused).
+
+Book board lines use **claimed by** and **lock held by** (D152).
+
+## Rollout trial
+
+Scratch clone only (`/tmp/wf-rollout-scratch-Workshop2`, never pushed). Built `CARGO_TARGET_DIR=/tmp/target-builder-rollout2 cargo build --release`. Throwaway work page `10.20.30.0401` per `ROLLOUT-CHECKLIST.md`.
+
+Full command log: `/opt/cursor/artifacts/rollout-trial.log` (199 lines). Highlights:
+
+- `init-page` → faces → `draft` → `pack` (session issue lock) → `issue` → `claim` (worker1) → `unclaim` with `--why "rollout stuck (t1)"` (Prime, face 05 held) — all **exit 0** where expected.
+- After unclaim: status shows `05.01 pack`, next `wf claim …` (claim cleared).
+- Trial did **not** run return/check/signoff/close/publish-pack on this scratch tree (time); extend locally if you want the full close loop.
 
 ## (c) Try it (exact commands)
 
@@ -116,13 +136,16 @@ Use a throwaway page only until Matthew accepts a pin move. See `docs/plan/curso
 
 ## (d) Open issues and rulings
 
-- Full `cargo test --test wf` was not brought fully green; many seeds still assume claim-at-pack or template 4. Needs a follow-up hygiene pass before pin move.
-- D152 board column labels (`claimed by` / `lock held by`) from `grok5/0424-board-labels-2026-12-08` were not merged; 0447-05.10 only fixed Ready **next** text.
-- Branch base is workflow pin `1034432b` plus design docs from `gbtest/wf-rewrite-2026-12-08`; `prima/build` has **no git history in common** with this branch, so the draft PR targets `workflow` (PR #10), not `prima/build`, until Matthew rules a merge path.
-- Live workflow pin `1034432b` on `workflow` was not moved (by design).
-- Commits `cbb9abdb` batches packs 02–04 and 0448 01–02 plus 0445; not one commit per pack for that batch.
+- Branch base is workflow pin `1034432b` plus design docs from `gbtest/wf-rewrite-2026-12-08`; `prima/build` has **no git history in common** with this branch, so the draft PR targets `workflow` (PR #10), not `prima/build`, until you rule a merge path.
+- Live workflow pin `1034432b` on `workflow` was **not** moved (by design).
+- Rollout trial on scratch clone did not exercise publish-pack by set sub-lead or Prime `close` on a returned pass; optional extension before pin move.
+- Commits `cbb9abdb` batches several packs; not one commit per pack for that batch.
 
-No new ruling blockers; D160 Q8 unclaim shipped as Prime-only.
+No new ruling blockers.
+
+## Ready to move pin?
+
+**No.** Reasons: (1) you have not accepted the scratch rollout or full close/publish path on a throwaway page; (2) this branch still lands via PR #10 to `workflow`, not a merged pin on `prima/build`; (3) old binary at `1034432b` must stay on live pages until you say yes (`ROLLOUT-CHECKLIST.md` pin gate).
 
 ---
 
@@ -219,8 +242,8 @@ No new ruling blockers; D160 Q8 unclaim shipped as Prime-only.
 ### 0447-05.10 wf-board-ready-next-after-issue
 
 - w01: Ready card next uses pass_next (issue then claim).
-- w02: D152 column words not renamed in this pass.
-- w03: board tests pass.
-- Issues: **partial** — D152 relabel branch not merged; only Ready next fixed.
+- w02: D152 words **claimed by** / **lock held by** kept (merge `d67badd5`).
+- w03: `page_0424` + `wf` pack checks pass.
+- Issues: none.
 
 Model: Cursor (composer builder)

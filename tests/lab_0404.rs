@@ -8,7 +8,16 @@ use std::fs;
 #[test]
 fn template_4_return_without_a_design_review_is_refused_and_a_filled_line_is_accepted() {
     let e = Env::ready("v4");
-    e.open("src/a.rs", "cargo --version");
+    let f = e.root.join("pack.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ntemplates: 4\ndone-when: checks pass.\n",
+    )
+    .unwrap();
+    e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.issue_pass(1);
+    e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
     let printed = fs::read_to_string(e.page().join("05.01/RETURN-TEMPLATE.md")).unwrap();
     assert!(printed.contains("design review:"), "template 4 prints the design review line:\n{printed}");
     let hash = pack_hash(&e, 1);

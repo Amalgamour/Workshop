@@ -6,6 +6,54 @@ use std::process::Command;
 
 pub const PG: &str = "10.10.10.0401";
 
+/// Hand-written pack plans must name done-when (0447-05.03).
+pub fn with_done_when(plan: &str) -> String {
+    if plan.contains("done-when:") {
+        plan.to_string()
+    } else if plan.ends_with('\n') {
+        format!("{plan}done-when: checks pass.\n")
+    } else {
+        format!("{plan}\ndone-when: checks pass.\n")
+    }
+}
+
+fn legacy_jobs_to_v5(jobs: &str) -> String {
+    if jobs.contains("why:") {
+        return format!("{jobs}\n");
+    }
+    let mut out = String::new();
+    for line in jobs.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let Some((id, rest)) = line.split_once(':') else {
+            out.push_str(line);
+            out.push('\n');
+            continue;
+        };
+        let id = id.trim();
+        let rest = rest.trim();
+        let (status, did) = if let Some(t) = rest.strip_prefix("need -") {
+            ("need", t.trim())
+        } else if let Some(t) = rest.strip_prefix("blocked -") {
+            ("blocked", t.trim())
+        } else if let Some(t) = rest.strip_prefix("done -") {
+            ("done", t.trim())
+        } else if let Some(t) = rest.strip_prefix("declined -") {
+            ("declined", t.trim())
+        } else if let Some(t) = rest.strip_prefix("partly-done -") {
+            ("partly-done", t.trim())
+        } else {
+            ("done", rest)
+        };
+        out.push_str(&format!(
+            "{id}:\n  why: test harness\n  status: {status}\n  did: {did}\n  issues: none\n"
+        ));
+    }
+    out
+}
+
 pub struct Env {
     pub root: PathBuf,
 }
@@ -114,11 +162,16 @@ impl Env {
         .unwrap();
         self.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
     }
+    /// Prime issues a packed pass (0447-05.04).
+    pub fn issue_pass(&self, nn: u32) {
+        let n = nn.to_string();
+        self.held("05", "pri", &["issue", PG, &n, "--as", "pri"]);
+    }
     /// Draft, pack, claim pass 1 as bob. No holder left.
     pub fn open(&self, may: &str, checks: &str) {
         self.draft(may, checks);
         self.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
-        self.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
+        self.issue_pass(1);
         self.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
     }
     /// The builder's work: branch, edit files, return file, commit. Returns the SHA.
@@ -134,8 +187,7 @@ impl Env {
         let pack_md = fs::read_to_string(self.page().join(format!("05.{nn:02}/PACK.md"))).unwrap();
         let ver5 = pack_md.contains("templates:   5");
         let job_lines = if ver5 && !jobs.contains("why:") {
-            let id = jobs.split(':').next().unwrap_or("w01").trim();
-            format!("{id}:\n  why: test harness\n  status: done\n  did: src/a.rs\n  issues: none\n")
+            legacy_jobs_to_v5(jobs)
         } else {
             format!("{jobs}\n")
         };

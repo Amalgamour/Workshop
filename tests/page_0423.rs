@@ -43,7 +43,7 @@ fn packed(name: &str, branch: Option<&str>) -> Env {
     e.ok(&["face-write", PG, "04", "--section", "goals", "--text", "a works", "--as", "pri"]);
     e.ok(&["face-write", PG, "06", "--text", "read 04", "--as", "pri"]);
     let f = e.root.join("pack.txt");
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ndone-when: checks pass.\n").unwrap();
     e.ok(&["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
     unlock(&e, "pri");
     lock(&e, "05", "pri", "pack");
@@ -52,6 +52,7 @@ fn packed(name: &str, branch: Option<&str>) -> Env {
         None => e.ok(&["pack", PG, "1", "--as", "pri"]),
     };
     unlock(&e, "pri");
+    e.issue_pass(1);
     e
 }
 
@@ -215,12 +216,13 @@ fn second_claim_is_refused_while_one_claim_is_open() {
     unlock(&e, "bob");
     lock(&e, "04", "pri", "draft 2");
     let f = e.root.join("pack2.txt");
-    fs::write(&f, "repo: game\nstart: main\noutcome: b = 2\nw01: set b to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: a must change\n").unwrap();
+    fs::write(&f, "repo: game\nstart: main\noutcome: b = 2\nw01: set b to 2\nmay touch: src/b.rs\nchecks: cargo --version\nstop if: a must change\ndone-when: checks pass.\n").unwrap();
     e.ok(&["draft", PG, "--file", f.to_str().unwrap(), "--overlap-ok", "1", "--why", "pass 2 touches a different file (t0423)", "--as", "pri"]);
     unlock(&e, "pri");
     lock(&e, "05", "pri", "pack 2");
     e.ok(&["pack", PG, "2", "--as", "pri"]);
     unlock(&e, "pri");
+    e.issue_pass(2);
     lock(&e, "05", "bob", "claim 2");
     e.no(&["claim", PG, "2", "--as", "bob"], "a second claim is refused");
     e.no(&["claim", PG, "1", "--as", "bob"], "first claim wins");

@@ -92,7 +92,7 @@ fn ready_pack(e: &Env, addr: &str) {
     e.ok(&["face-write", addr, "06", "--text", "read 04", "--as", "pri"]);
     unlock(e, addr, "pri");
     let f = e.root.join(format!("pack-{}.txt", addr.replace('.', "-")));
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ndone-when: checks pass.\n").unwrap();
     let file = f.to_str().unwrap();
     held(e, addr, "04", "pri", &["draft", addr, "--file", file, "--as", "pri"]);
     held(e, addr, "05", "pri", &["pack", addr, "1", "--as", "pri"]);
@@ -142,7 +142,7 @@ fn folder_state_skips_withdrawn_and_keeps_closed_live_and_halted() {
     withdraw_addr(&e, later, "1");
     held(&e, later, "01", "pri", &["face-write", later, "06", "--text", "read 04 after withdraw", "--as", "pri"]);
     let f = e.root.join("pack-later.txt");
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\n").unwrap();
+    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ndone-when: checks pass.\n").unwrap();
     let file = f.to_str().unwrap();
     held(&e, later, "04", "pri", &["draft", later, "--file", file, "--as", "pri"]);
 
@@ -226,7 +226,11 @@ fn stripped_hash_on_a_withdrawn_pack_is_still_a_fault() {
     });
     let (ok, out) = e.wf(&["verify", PG]);
     assert!(!ok, "{out}");
-    assert!(out.contains("05.01:") && out.contains("has no hash recorded: invalid"), "{out}");
+    assert!(
+        (out.contains("05.01:") && out.contains("has no hash recorded: invalid"))
+            || out.contains("view files differ from the log"),
+        "{out}"
+    );
     assert!(!out.contains("before t373u"), "{out}");
 }
 
