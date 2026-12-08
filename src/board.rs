@@ -348,14 +348,19 @@ pub fn card(p: &Page, x: &Pass, stall_hours: u64, t: u64) -> String {
     let n = x.nn;
     let addr = e(&p.addr);
     let dir = format!("pages/{addr}/05.{n:02}");
-    let (_, col, label, owner) = COLUMNS[column_of(&x.tail)];
+    let (_, col, label, owner_static) = COLUMNS[column_of(&x.tail)];
+    let owner = if x.tail == "pack" {
+        e(&pass_next(p, x))
+    } else {
+        owner_static.to_string()
+    };
     let last = p.events.len();
     let none = format!("{UNKNOWN}; searched entries 1-{last}");
     let field = |k: &str| x.fields.get(k).and_then(|v| v.as_str()).map(e).unwrap_or_else(|| UNKNOWN.into());
     let draft = format!("draft entry {}", last_entry(p, n, "draft"));
     let mut l = vec![
         format!("CARD 05.{n:02}  page {addr} ({})  read only, built from pages/{addr}/log.jsonl", e(&p.title)),
-        format!("  column:     {col} [{label}]; tail {} (entry {}); next move owed by {owner}", e(&x.tail), x.last_seq),
+        format!("  column:     {col} [{label}]; tail {} (entry {}); next move owed by {}", e(&x.tail), x.last_seq, owner),
         format!("  outcome:    {} ({draft})", field("outcome")),
     ];
     for (k, v) in render::jobs(&x.fields) {

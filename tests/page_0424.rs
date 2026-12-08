@@ -81,7 +81,19 @@ fn after_pack_before_claim_holder_none_step_pack() {
     let line = book_line(&e);
     assert!(line.contains("| holder none |"), "{line}");
     assert!(line.contains("| step pack |"), "{line}");
-    assert!(line.contains("wf claim"), "{line}");
+    assert!(line.contains("wf issue"), "{line}");
+}
+
+#[test]
+fn board_ready_next_says_issue_or_claim_after_issue() {
+    let e = Env::ready("0424-ready-next");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+  let card = e.ok(&["board", PG, "--card", "1"]);
+    assert!(card.contains("wf issue"), "{card}");
+    e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
+    let card = e.ok(&["board", PG, "--card", "1"]);
+    assert!(card.contains("wf claim"), "{card}");
 }
 
 #[test]
