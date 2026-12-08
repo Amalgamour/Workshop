@@ -198,6 +198,8 @@ why: each decision appears here once, with every place it is written, so repeats
 | D140 | Template book: we always keep updating it. To become registered and available to any desk, it must be tested and vetted. For now we use a temporary book. Settles CD-D37 vs CD-D6/N9. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
 | D141 | CD-D50 wording: "Lead" means Lead/Prime (Prima). Reword to Lead/Prime. Lead/Prime closes; a sub-lead never closes. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
 | D142 | Keys in the v17 drawing are marked under construction and parked in a later stage: the "Front door, sign-in, per-builder keys, punch clock" stage in the Stage 1 doc's later-stages list. v17 itself is not edited. Matthew, Dec 8 2026, 9:30 AM CST (10:30 AM EST), card t776s3510. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
+| D143 | Cloud sign-in: local sign-in works unsecured now. Cloud sign-in waits for the thin per-builder key. Keeps t766s3450 for cloud; refines D139. Matthew, Dec 8 2026, 9:35 AM CST (10:35 AM EST), card t776s3515. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
+| D144 | The 40 unsourced v17 rulings (CD-D11 to CD-D50) are confirmed, themes 1-7, as presented, with Prima's stated readings: CD-D19 re-checked against CD-D53 (no conflict); CD-D17 and CD-D27 band half only; CD-D12 and CD-D21 leftover examples read as 14NN and next free hundred of the same band type; CD-D40 and CD-D43 as narrowed by CD-D51; CD-D28 leftover re-open wording dropped; CD-D49 refined by CD-D54; CD-D39 checked against D130 (no conflict). Superseded rows stay as history. Matthew, Dec 8 2026, 9:35 AM CST (10:35 AM EST), card t776s3515. | V17-RULINGS-TO-CONFIRM-2026-12-07.md | ruling |
 
 ## Axioms
 
@@ -239,8 +241,8 @@ why: each decision appears here once, with every place it is written, so repeats
 Counted from the tables above. "spec + ruling" (D48) counts as spec.
 
 - **spec:** 88
-- **ruling:** 17
+- **ruling:** 19
 - **open:** 37
-- **all:** 142
+- **all:** 144
 
 A spec row with an open part in brackets counts as spec. That part is asked in OPEN.md.
