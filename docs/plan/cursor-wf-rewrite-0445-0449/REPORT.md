@@ -244,12 +244,41 @@ Still open: pack template field audit (loop 4); cross-check.
 
 Still open: cross-check (loop 5).
 
-### Phase B summary (fills through loop 5)
-(partial after loop 1)
-- Changes: C01–C30 (30). Needed now / later / optional marked in CHANGE-PLAN.md.
-- Draft packs: 11 under packs/.
-- Build order: see CHANGE-PLAN.md critical path.
-- In-flight: Codex-2 relabel + punch clock left alone.
-- Loop-extension: (end of loop 5).
+
+#### Loop 5 — cross-check and close
+- Start (CST): 2026-12-08 13:25:04 CST
+- End (CST): 2026-12-08 13:25:16 CST
+- Files opened: PAGE-0447 all §§; CHANGE-PLAN C01–C33 + coverage + replays; all 11 packs; PAGE-0449 FC1–FC12; git diff name-only vs df4223a0.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| PAGE-0447 §§ | CHANGE-PLAN coverage table | (no gap) | Every § has change or later/none |
+| CHANGE-PLAN.md | packs + decisions | (no structural fix) | Every needed-now C has pass or explicit none |
+| packs/* | checker + Prime close + changes | (no gap) | Template + D141 |
+| PAGE-0445 | Phase B loops | loop 5 done | track |
+| REPORT.md | WO Phase B done-when | Full Phase B summary below | Close Phase B |
+
+Gaps: none requiring more loops.
+Loop-extension: none.
+
+
+### Phase B summary
+- Changes: **C01–C33** (33). See CHANGE-PLAN.md.
+  - Needed now: gate fixes, issue/claim, page-set, template/why-first, session lockout, rollout docs, process keeps.
+  - Needed later: D152 board labels (Codex-2), punch clock, tiered ceremony, field book, seated-05, intake harden.
+  - Optional: C19 re-pack.
+- Draft packs: **11** in `packs/` (0445×1, 0447×7, 0448×3). Each names checker; Prime closes; `templates: 5`.
+- Build order (critical): 0447-05.01 → 05.02 → **0448-05.01 → 0447-05.03** → 0448-05.02 → 0447-05.04 → 05.05 → 05.06 → 0448-05.03 → 0447-05.07 → 0445-05.01.
+- In-flight: Codex-2 0424.05.03 relabel and 0427 punch clock left alone; C07 stays in status.rs until D152 tip merges.
+- Conflicts: FC1–FC12 (FC12 = D156 set publish). No decision overridden.
+- Requests to Prime: confirm FC1–FC12 at signoff; import scaffolding if kept; more pages only if needed later.
+- Loop-extension: **none**.
+- Files written (Phase B): `CHANGE-PLAN.md`, `packs/*.md` (11), updates to `PAGE-0445.md`, `PAGE-0447.md`, `PAGE-0449.md`, `REPORT.md`. Nothing else. No code. No pin move.
+- Self-assessment: 5/5 Phase B loops; folder only; D156 followed for set publish; weak point remains claim-gate training before pin move; unsure optional re-pack (Q1).
+
+### Change id list (title)
+C01 close Prime enforce · C02 publish enforce (+D156 set) · C03 return-file exempt · C04 done-when from pack · C05 issue kind · C06 claim after issue · C07 status next · C08 page-set · C09 init-blank · C10 set draft/pack/issue · C11 sub-lead check/claim refuse · C12 template fields · C13 templates:5 · C14 override-decline · C15 builder-prompt · C16 session lockout · C17 wf pin field · C18 no Working reopen · C19 optional re-pack · C20 D152 neighbour · C21 punch clock neighbour · C22 tiered later · C23 field book later · C24 seated-05 later · C25 intake later · C26 docs register · C27 rollout/pin gate · C28 withdraw keep · C29 capacity/prompt process · C30 checker≠builder keep · C31 delegate role log · C32 process-only lessons · C33 CD-D4 wf stays authority.
+
+Phase B end (CST): 2026-12-08 13:25:16 CST.
 
 Model: Cursor (sub-prime)
