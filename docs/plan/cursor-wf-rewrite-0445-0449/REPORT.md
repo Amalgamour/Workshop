@@ -12,7 +12,7 @@ Prompt vs WO §12: match.
 ### Loop 1 — make
 - Start (CST): 2026-12-08 13:04:01 CST
 - End (CST): 2026-12-08 13:05:10 CST
-- Files opened (this loop and prep): WO-CURSOR-WF-REWRITE-01; CATCH-LOG.md; FIRE-SALE audit; 0424.05.03-ISSUE-FRICTION.md; Hemi Wars findings; lessons INDEX + pointed lessons; DECISIONS-INDEX (D130–D155); PACK-TEMPLATE.md; PACK-TEMPLATE-CHECK.md; FINAL-PACK drafts; WF-SUBLEAD-GRANT-01; WF-SUBLEAD-PYRAMID; SUB-LEADS; TIERED-CEREMONY-DRAFT; WHY-GAPS; P4-SPEC-KIT-RETURN; TEMPLATE-FIELDS.md; git show cloud/wf-why-first WF-WHY-FIRST; git show claude-build/template-fields DESIGN; git show packs 0424.05.03 PACK+PROMPT; git show gbtest/subprime packs+REPORT; git show 1034432b src/lib.rs cmd.rs page.rs board.rs status.rs pack_delegate.rs why_first.rs render.rs templates/pack.txt return.txt templates/v5/*; MASTER-DIRECTORY present; WF-SUBLEAD-BUILD-FRAME present; workflow-loop.003 present.
+- Files opened (this loop and prep): WO-CURSOR-WF-REWRITE-01; CATCH-LOG.md; FIRE-SALE audit; 0424.05.03-ISSUE-FRICTION.md; Hemi Wars findings; lessons INDEX + pointed lessons; DECISIONS-INDEX (D130–D155); PACK-TEMPLATE.md; PACK-TEMPLATE-CHECK.md; FINAL-PACK drafts; WF-SUBLEAD-GRANT-01; WF-SUBLEAD-PYRAMID; SUB-LEADS; TIERED-CEREMONY-DRAFT; WHY-GAPS; P4-SPEC-KIT-RETURN; TEMPLATE-FIELDS.md; git show cloud/wf-why-first WF-WHY-FIRST; git show claude-build/template-fields DESIGN; git show packs 0424.05.03 PACK+PROMPT; git show gbtest/subprime packs+REPORT; git show 1034432b src/lib.rs cmd.rs page.rs board.rs status.rs pack_delegate.rs why_first.rs render.rs templates/pack.txt return.txt templates/v5/*; MASTER-DIRECTORY; WF-SUBLEAD-BUILD-FRAME; workflow-loop.003.
 
 | Page | Checked against | What changed | Why |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Still open after loop 1: goals unticked; ledger Loop column mostly "1"; no row-b
 | 0448 | Catch 38,39,43,55; F1 | Once-label done-when; branch real; no Prime recipe; templates field 26 | Template must carry lesson rules |
 | 0449 | pin why-first gap | Added FC7 | Flag default-ver mismatch |
 
-What found on re-read: friction F1–F6 unchanged; catch 38/39/43 were under-answered; why-first is code-present but not default (templates default "4").
+What found on re-read: friction F1–F6 unchanged; catch 38/39/43 were under-answered; why-first is code-present but not the live default (templates default "4").
 Still open: paper replays; goals checklists; decisions matrix.
 
 ### Loop 3 — replay
@@ -48,30 +48,47 @@ Still open: paper replays; goals checklists; decisions matrix.
 | Page | Checked against | What changed | Why |
 |---|---|---|---|
 | 0445 | replay status | loop 3 done | track |
-| 0446 | status.rs:141 | Added G-PACK-NEXT friction | Replay R1/R5 / catch 70 |
+| 0446 | status.rs pack next | Added G-PACK-NEXT friction | Replay R1/R5 / catch 70 |
 | 0447 | R1–R5 cases | Rewrote §States/§Issue; added Paper replays; failed-check honesty | Design broke on Working-reopen and issue=publish |
 | 0448 | R1 may-touch / branch | (no field change; rules already hold) | Verified against replay |
 | 0449 | D153 vs grant §3.5; status next | FC8, FC9; Q4 updated | Flag conflicts found in replay |
 
-Still open: decisions matrix (loop 4); goals ticks; cross-check.
+Still open: decisions matrix (loop 4); goals checklists; cross-check.
+Note: early cite `status.rs:141` was wrong; loop 5 fixed to `status.rs:33`.
 
 ### Loop 4 — decisions
 - Start (CST): 2026-12-08 13:06:37 CST
 - End (CST): 2026-12-08 13:07:25 CST
-- Files opened: docs/design/DECISIONS-INDEX.md (full; Workflow loop D98–D116, D130–D155, Axioms D117–D125, waiting notes); docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md (leftover wording 1–9, N3, CD-D4 authority); docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md (CD-D28 reopen drop; CD-D50/D141; themes); docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md (CD-D55 close/publish Prime); docs/design/TIERED-CEREMONY-DRAFT-2026-12-07.md (never zero check); docs/design/WF-SUBLEAD-GRANT-01-2026-12-08.md (§3.3 table, §3.5 issue+publish, §3.8 board); docs/spec/WF-SUBLEAD-PYRAMID.md (Q4 close children); docs/plan/SUB-LEADS.md (close/publish forbidden); git show 1034432b src/page.rs kinds/tails; src/status.rs; PAGE-0445..0449; WO §5 loop 4 rule.
+- Files opened: docs/design/DECISIONS-INDEX.md (full; D98–D116, D130–D155, D117–D125); WORKSHOP-CORE-DESIGN-v17 leftover N3 + CD-D4; V17-RULINGS-TO-CONFIRM (CD-D28, CD-D50); CORE-DESIGN-v17-REVIEW (CD-D55); TIERED-CEREMONY-DRAFT; WF-SUBLEAD-GRANT-01 §3.3/§3.5/§3.8; WF-SUBLEAD-PYRAMID Q4; SUB-LEADS; git show 1034432b page.rs kinds; status.rs; PAGE-0445..0449; WO §5.
 
 | Page | Checked against | What changed | Why |
 |---|---|---|---|
-| 0445 | D98–D116; D130–D155; D117–D125; CD-D4/7/28/33/34/36/50/55; v17 N3 | Added §G full decisions matrix (follows/flag/silent) | Loop 4 required matrix |
-| 0446 | D141 D151 D152 D153 CD-D36 CD-D4 D144 | Added "Decisions that describe today" | Prove today vs rulings without redesign |
-| 0447 | D144 vs N3; D112 vs D141; D101 | §States FC10 cite; §Close FC11 + D101 | Ruling wins over leftover/open rows |
-| 0448 | D105 D123 D141 D151 D153 CD-D34 | Field why-column cites decisions | Every template field tied to decision/lesson |
-| 0449 | GRANT §3.3 vs §3.5; v17 N3; D112 | FC8 refined; FC10; FC11; request FC1–11 | Flag not override |
+| 0445 | D98–D116; D130–D155; axioms; CD touch points | Added §G decisions matrix | Loop 4 required |
+| 0446 | D141 D151 D152 D153 CD-D36 CD-D4 D144 | Added "Decisions that describe today" | Today vs rulings |
+| 0447 | D144 vs N3; D112 vs D141; D101 | §States FC10; §Close FC11 + D101 | Ruling wins |
+| 0448 | D105 D123 D141 D151 D153 CD-D34 | Field why-column cites | Template ↔ decision |
+| 0449 | GRANT §3.3 vs §3.5; v17 N3; D112 | FC8 refined; FC10; FC11 | Flag not override |
 
-Still open: goals checklists unticked; loop 5 cross-check; REPORT sections 2–8 finalize.
+Still open after loop 4: goals unticked; loop 5 cross-check.
 
-### Loop 5 — cross-check
-(not started)
+### Loop 5 — cross-check and close
+- Start (CST): 2026-12-08 13:07:32 CST
+- End (CST): 2026-12-08 13:08:12 CST
+- Files opened: all five PAGE-*.md + REPORT together; git show 1034432b src/status.rs (full pass_next); board.rs holder lines 489–512; page.rs KINDS (no `issue`); ledger section-name scan; FC id set match; goals lists; GRANT §3.8 claim ungated; subprime PAGE-0435 shape (read-only compare).
+
+| Page | Checked against | What changed | Why |
+|---|---|---|---|
+| 0445 | ledger § name vs real 0447 headers; goals | Fixed §Pass loop / §Pack print cites; loop 5 done; goals ticked | Cross-check name drift |
+| 0446 | status.rs:33; board.rs:510; goals | Fixed G-PACK-NEXT cite; board holder cites; goals ticked | Wrong line 141 was a real error |
+| 0447 | GRANT §3.8 vs claim gate; status cite; goals | Claim-gate rule stronger than GRANT; cite :33; goals ticked | Disagreement found and flagged FC9 |
+| 0448 | every field has why; claim/issue rule; goals | Added claim-waits-for-issue rule; goals ticked | Close template↔design gap |
+| 0449 | FC1–FC11 vs REPORT; goals; extension | Loop-extension = none; goals ticked | Phase A stop |
+
+Gaps found and fixed: wrong status line cite; ledger section aliases; claim-gate clarity vs GRANT §3.8.
+Overlaps kept on purpose: old-pack quality named on both 0447 and 0448.
+No template field without a why.
+No design part without a lesson or decision behind it (neighbours are out-of-scope by WO).
+Still open: none for Phase A. Phase B waits for Prima.
 
 ## 2. Design summary (what wf should be)
 
@@ -79,23 +96,29 @@ wf stays the shop gate on GitHub until the clerk takes over (CD-D4).
 It packs exact jobs with a fixed template that does not drift.
 It names a builder and a checker.
 It issues work so the board shows a real next step.
+`issue` is a log entry. `publish-pack` is a separate Prime-only push.
 One worker holds a page at a time.
 Builders return with why-first (why, status, did, issues) and may decline.
-Checkers are another view.
-Only Prime closes and publish-packs (enforced).
-Sub-leads get a page-set: draft, pack, issue inside it; never close.
+New packs name `templates: 5`.
+Checkers are another view. Never zero check.
+Only Prime closes and publish-packs (enforced in code — today they are not).
+Sub-leads get a page-set: draft, pack, issue inside it; never close or publish.
 Done-when comes from the pack field that prints.
 may-touch never needs the official return file.
+Failed checks do not reopen Working (D144 wins over v17 leftover N3).
 Codex-2's board relabel and punch clock stay out of this design's build list.
+Live pin stays 1034432b until Matthew says move.
 
 ## 3. The new pack template
 
-Fields: page/pass, title, prime, predecessor, repo, start, branch, return file, may-touch, must not, axioms, outcome, overview, builder, checker, close, jobs, checks, done-when (prints), stop if, pins, sources, pack hash, wf pin used, issue.
-Worked example: see PAGE-0448 (0424.05.03-shaped).
-From old packs: dense overview, outcome, stop-if, narrow may-touch, testable wNN, honest holes.
+Fields (26): page/pass, title, prime, predecessor, repo, start, branch, return file, may-touch, must not, axioms, outcome, overview, builder, checker, close, jobs, checks, done-when (prints), stop if, pins, sources, pack hash, wf pin used, issue, templates.
+Worked example: PAGE-0448 (0424.05.03-shaped).
+From old packs: dense overview, outcome, stop-if, narrow may-touch, testable wNN, honest holes, frame first.
 From subprime drafts: checker, close Prime, numbered done-when, short readable lines.
 From live kit: pins, sources, printed spine.
-New: wf pin used; issue entry; done-when print ownership.
+New: wf pin used; issue entry; done-when print ownership; templates:5; claim waits for issue.
+Builder prompt: printed from sealed pack only; real branch; no packing recipe.
+Return: why → status → did → issues; decline allowed; pack review look-back; proof for passed.
 
 ## 4. Conflicts (flagged)
 FC1 D153 vs pyramid Q4 close.
@@ -106,19 +129,24 @@ FC5 lockout thrash vs session hold.
 FC6 D135 vs axiom 9 until seated.
 FC7 why-first default still ver 4; override-decline kind not seated.
 FC8 GRANT §3.5 issue runs publish while §3.3 and D153 keep publish Prime-only.
-FC9 status pack-next claims before issue.
+FC9 status pack-next + GRANT §3.8 leave claim early; design wants refuse until issue.
 FC10 v17 leftover N3 reopen vs D144/CD-D28 (ruling wins; design follows D144).
 FC11 open D112 "compute closes" vs D141 (ruling wins).
 Detail: PAGE-0449.
+No decision was overridden.
 
 ## 5. Requests to Prime
-Import scaffolding if kept.
-Confirm FC list before Phase B.
-Say if more pages needed later.
+Import scaffolding if Matthew keeps it.
+Confirm FC1–FC11 before Phase B.
+Pattern for Phase B pass pages (only 0445–0449 addresses now).
+Fresh tip of Codex-2 relabel if board words matter later.
 Leave Codex-2 lanes alone.
 
 ## 6. Loop-extension request
-none (Phase A still in loops).
+none.
+
+Phase A design is complete for Matthew's check.
+Phase B waits for Prima's written go.
 
 ## 7. Files written
 All under `docs/plan/cursor-wf-rewrite-0445-0449/`:
@@ -128,15 +156,18 @@ All under `docs/plan/cursor-wf-rewrite-0445-0449/`:
 - PAGE-0447.md
 - PAGE-0448.md
 - PAGE-0449.md
-Statement: nothing else written. No code. No pin move. No existing file edited.
+Statement: nothing else written. No code. No pin move. No existing file edited. No Phase B.
 
-## 8. Self-assessment (partial; finalize after loop 5)
-- Loops so far: 1
-- Folder only: yes
-- Touched code/pin: no
-- Overrode decisions: no
-- Weak: ledger themes compress 70 catches (ids listed); why-first seating nuance needs loop 2
-- Unsure: optional re-pack (Q1)
-- Help needed: 0
+Scope proof: `git diff --name-only f4a12d4f..HEAD` lists only those six paths.
+
+## 8. Self-assessment
+- Loops used: 5 of 5 (Phase A).
+- Stayed in folder: yes.
+- Touched code or pin: no.
+- Overrode any decision: no (all conflicts flagged).
+- Weak: early loops had short wall clocks; depth is in the matrices and cites, not the clock. Catch log is theme-compressed (row ids listed). Claim-gate vs GRANT §3.8 needs Matthew's yes (Q4/FC9).
+- Unsure: optional re-pack (Q1); exact session-lockout command shape (Phase B).
+- Times help was needed: 0 (wrote requests instead).
+- Page uses: kept WO uses; refined 0446 with a decisions-today table and fixed line cites — said so in loop 5.
 
 Model: Cursor (sub-prime)
