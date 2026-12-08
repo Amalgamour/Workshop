@@ -1,6 +1,6 @@
 # WO-PUNCH-CLOCK-01: the first complete handoff on a local punch clock
 
-state: PROPOSAL. Work order only. Not a pack. Not law. Nothing is issued, claimed or created by this commit.
+state: PROPOSAL. Decisions M1, M2, M3, M4 and M6 answered by Matthew (card t778s3529, Dec 8 2026, 9:49 AM CST; D146-D150). M5 open. Still PROPOSAL until Codex-2 drafts the 0427 design and the 05.01 pack. Work order only. Not a pack. Not law. Nothing is issued, claimed or created by this commit.
 written: Tue Dec 8, 2026, about 9:45 AM CST, by Prima (Lead/Prime), from Matthew's request t777u (9:39 AM CST) and his cloud ruling t778u (9:43 AM CST, D145).
 for: Codex-2, the Workshop management sub-lead. Hemi Wars stays in its own lane and is not touched here.
 repo: Amalgamour/Workshop. Base: `prima/build` at `6cee2002`. wf live pin: `3a88c649` (also the tip of `workflow`, D132).
@@ -40,9 +40,9 @@ Then a checker who did not build reviews each return. Then a fresh reader rebuil
 
 **Recorded rulings this must not override.** Only Lead/Prime closes and runs publish-pack (D141). A sub-lead never closes. Claude writes no code (t724u). Packs live in 05.NN and are issued by wf (D130). Why-first and the decline outlet apply. Q7 ruling A: one writer per page; the clock never writes a wf page. Tiered ceremony (D135) is a direction only, so full ceremony applies and there is never zero check.
 
-## 2. Stage flag (read first)
+## 2. Stage (read first)
 
-The Stage 1 doc (D131) lists "Front door, sign-in, per-builder keys, punch clock" under **later stages**. Matthew's t777u/t778u ask to build a local punch clock now. That is a scope change to D131, not a breach, but it should be recorded. Decision M1 in §11 asks for it.
+The Stage 1 doc (D131) lists "Front door, sign-in, per-builder keys, punch clock" under **later stages**. Matthew's t777u/t778u ask to build a local punch clock now. Matthew ruled **yes, local only is in Stage 1** (card t778s3529, D146). Keys, front door and hosting stay later.
 
 ## 3. Sub-lead authority (Codex-2)
 
@@ -50,11 +50,11 @@ Sources: SUB-LEADS.md (t623u, t624u), D134, D141, axiom 9.
 
 | Action | Codex-2 | Who does it instead |
 |---|---|---|
-| Draft the pass texts for 0427 (05.01-05.03) | **May** | - |
+| Own the 0427 sign-in / punch clock design, and draft the 05.01 pack text (and later 05.02, 05.03) | **May.** Owns it (M6, D150). Drafts go in `reports/codex-2/0427-01/` on `codex-2/0427-01`. | - |
 | Pick builders and the checker for its track, and tell them what to run | **May** (dispatch, t623u). Matthew okays the names (M4). | - |
 | Review a return before the checker (read, comment, ask for a fix) | **May.** Not a verdict. | - |
 | Write a manual-step ledger row | **May** | - |
-| `wf draft` / `wf pack` | Not in this work order. Codex-2 hands the draft to Prima (D134 pattern). | Prima |
+| `wf draft` / `wf pack` | **May not.** Hands the draft to Prima for review. | Prima (Prime-only steps) |
 | `wf publish-pack` | **May not** (D141, Prime only) | Prima |
 | `wf claim` / build code on its own track | **May not** (it leads; builders build, G7) | Assigned Grok builder |
 | `wf check` (the verdict) | **May not** on its own track | Independent checker (not the builder, not Codex-2) |
@@ -80,6 +80,18 @@ wf at `3a88c649` writes these kinds to `.workshop/logs/<page>/log.jsonl`: init, 
 | Check verdict | **wf `check`** | Yes: verdict pass/fail, by a non-builder | Reads and shows it. |
 | Accept / close | **wf `signoff` + `close`** by Prime | Yes | Reads and shows it. |
 
+**On-clock states (Matthew, card t778s3529, D146).** Each registered name is in one of three states:
+
+| State | Meaning |
+|---|---|
+| **Off clock** | Not signed in. |
+| **On clock, standby** | Signed in, no work started (or work stopped, waiting for the next job). |
+| **On clock, working** | Signed in and started a registered pass. |
+
+His words: "It should show who's on the clock meaning active, either working or in standby for work. So it's easy to check who is working and isn't. What is done and isn't. It's an important part of the control and work layer for the workshop."
+
+So the view has two parts. **Who:** each name with its on-clock state. **What:** each registered pass, done or not done, with the three lines of §4. "Done" means closed in wf. The clock never marks work done by itself (axiom 1).
+
 **The three status lines** (for each pass, shown apart, never merged):
 - *Worker stopped* -> link: clock event id + time.
 - *Return filed* -> link: wf log entry number, commit SHA, return file path on its branch.
@@ -104,7 +116,7 @@ Why Grok-4 and not Codex-2 as worker 2: Codex-2 leads this track. If it also bui
 
 Page proposal: **`90.50.10.0427`**, title "sign-in and punch clock". Checked Dec 8: 0427 has no log on `returns`, `packs` or `prima/build`. It was proposed for sign-in in `WO-SIGNIN-LOCAL-BUILD-2026-11-30.md`, but never issued. Same service, so the same page (axiom 2: one place for one job). Codex-2 confirms 0427 is still unused when it drafts, and stops if not.
 
-Builder: a Grok (M4). Checker: a different Grok. Prima packs, publishes, signs off, closes.
+Builder: Grok-3 (D148). Checker: Grok-5 (D148). Codex-2 designs and drafts the pack; Prima reviews, then runs wf pack, publish-pack, signoff and close (D150, D141).
 
 **May touch:** `crates/signin/` (new crate; root `Cargo.toml` already has `members = ["crates/*"]`, checked at `6cee2002`) and `docs/spec/drafts/punch-clock/`. Not wf `src/`, `tests/wf.rs`, other crates, `returns`, `packs`, or `.workshop/`.
 
@@ -112,11 +124,11 @@ Builder: a Grok (M4). Checker: a different Grok. Prima packs, publishes, signs o
 |---|---|---|---|
 | w01 | Crate skeleton and store: SQLite in WAL mode, one append-only events table. | Records must survive a crash and never be rewritten (axiom 6). | Kill the process mid-write and restart: no event lost, none changed. Test named. |
 | w02 | Local server Matthew starts by hand: one command, local address only, prints where it listens. | Matthew starts it daily (D145). | Start, stop, start again works on his PC. The command is in the run notes. |
-| w03 | Sign in / sign out by slot name. Marked `reported`. No secrets stored. | Who is at work, honestly labelled (D139). | A record holds name, time, machine label; a secret scan of the DB and export finds nothing. |
+| w03 | Sign in / sign out by slot name. Sets on-clock state: off clock -> on clock, standby. Marked `reported`. No secrets stored. | Who is at work, honestly labelled (D139, D146). | A record holds name, time, machine label and state; sign-in shows "on clock, standby"; sign-out shows "off clock"; a secret scan of the DB and export finds nothing. |
 | w04 | Register page + pass + pack hash + branch + start. Reads the wf log (read-only) and refuses on any mismatch with a plain reason. | wf is the truth for what was packed. Stops work on the wrong pack. | Failure test 3 passes. |
-| w05 | Start / stop with a request id. Start needs a wf claim by the same name. | One record per real event, even on retry. | Failure test 1 passes. |
+| w05 | Start / stop with a request id. Start: standby -> working. Stop: working -> standby. Start needs a wf claim by the same name. | One record per real event, even on retry; easy to see who is working (D146). | Failure test 1 passes. Start shows "on clock, working"; stop shows "on clock, standby". |
 | w06 | Read wf `return`, `check`, `close` for the pass; never write wf. | wf owns those events (§4). | Failure test 2 passes. A test proves the clock wrote no file under `.workshop/`. |
-| w07 | Status text per pass with the three separate lines and their links (§4). | Matthew must see stopped vs filed vs accepted apart. | Shown for a test pass at each step. |
+| w07 | Status text with (a) who: each name, off clock / on clock-standby / on clock-working, and (b) what: each registered pass, done / not done, with the three separate lines and links (§4). | Matthew: easy to check who is working and isn't, what is done and isn't (D146). | Shown for a test run at each step; "done" only when wf shows `close`. |
 | w08 | Redacted export of one pass's events (JSON lines). | A reader needs the record without the server (Q6 A). | Export reads alone; holds no paths of other builders, no secrets. |
 | w09 | Run the tests on Linux and on Matthew's PC, capturing cargo's own exit code, not a wrapper's. | Catch 66: a wrapper once said 0 while cargo failed. | Both counts and real exit codes are in the return. |
 | w10 | Run notes for Matthew: start the server, check it is up, stop it. | He runs it daily. | Short, plain, tested once by a second reader. |
@@ -173,18 +185,18 @@ One row each time a person or a hand transfer is needed. Codex-2 keeps it; the r
 
 **If they need the chat to answer:** each missing fact is written as a gap row: "needed X, not in records, should live in <clock / wf / pack / return>". The gap list goes in the 05.03 return and is the input for the next work order.
 
-## 11. Decisions Matthew must make before work starts
+## 11. Decisions (Matthew answered card t778s3529, Dec 8 2026, 9:49 AM CST)
 
-Recorded and closed: **cloud trial** -> **D145** (t778u, 9:43 AM CST): no cloud; both trials local against a server on Matthew's PC he starts daily; hosted later. D143 stands.
-
-| # | Question | Proposed answer | Why (axioms) |
+| # | Question | Answer | D row |
 |---|---|---|---|
-| **M1** | Stage scope: pull a **local** punch clock into Stage 1 now? (D131 lists it as later.) | Yes, local only, as the G7 sub-lead track. Keys, front door, hosting stay later. | Axiom 1: a scope change is Matthew's to record. Axiom 5: one frame, one page. |
-| **M2** | Does the punch clock **replace** or **follow** 0424 (book board) as Codex-2's first track (D134)? | Replace: punch clock becomes Codex-2's first track. 0424's waiting return (Grok-5, `bc8308b8`) goes back to Prima for intake and an independent check. Recorded as a new D row that supersedes D134; D134 stays as history. | Axiom 1: never override a ruling quietly. Axiom 6: history kept. One track per sub-lead keeps lanes clean. |
-| **M3** | Use page 0427 and treat `WO-SIGNIN-LOCAL-BUILD-2026-11-30.md` as input, with its pack split replaced by §6 here? | Yes. Keep its adopted issue rules (one pack at a time, independent checker, Prima names tip and branch). Checker-1's unissued 05.01 draft is not used. | Axiom 2: one place for one job. Nothing issued is undone. |
-| **M4** | Names: builder for 05.01, T1 worker, T2 worker, checker. | 05.01: Grok-3. T1: Grok-3. T2: Grok-4. Checker: Grok-5. Codex-2 leads, never builds or checks its own track. Claude not used (t724u). | Axiom 9: a different checker. Axiom 3: model leads, builders build. |
-| **M5** | Which machine hosts the clock and runs T2: your PC only, or PC + Linux box? | Your PC hosts the clock (D145). Both workers run on your PC. Tests also run on Linux (catch 66). | Keeps one clock, one record. |
-| **M6** | Who packs: Codex-2 (t623u allows it on its own track), or Prima after Codex-2 drafts (D134 pattern)? | Codex-2 drafts, Prima reviews, Prima runs `wf draft`/`pack`/`publish-pack`. | Axiom 1: publish-pack is Prime only (D141); one packer keeps the record simple. |
+| M1 | Local punch clock in Stage 1? | **Yes, local only.** It must show who is on the clock (working or standby), who is not, and what is done and not done. | D146 |
+| M2 | Replace or follow 0424? | **Follow.** "We are using book board. I think this is drift." D134 stands: Codex-2 does 0424 book board first. 0427 punch clock is Codex-2's **next** track after 0424. | D147 |
+| M3 | Page 0427? | **Yes.** Nov 30 sign-in WO is input only. | D148 |
+| M4 | Names? | Grok-3 builds 05.01 and runs T1; Grok-4 runs T2; Grok-5 checks. | D149 |
+| M5 | Which machine? | **Open.** Default from D145: Matthew's PC hosts the clock. | - |
+| M6 | Who designs and drafts? | **Codex-2** owns the sign-in / punch clock design and drafts the packs. Prima only reviews and runs the Prime-only steps (wf pack, publish-pack, signoff, close). | D150 |
+
+Already recorded: **D145** (t778u): no cloud; local only.
 
 ## 12. Not verified in this pass
 
