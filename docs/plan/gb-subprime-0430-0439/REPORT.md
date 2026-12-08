@@ -12,7 +12,7 @@ Prompt vs work order §11: match. Work order wins if they differ; no difference 
 | Loop | Start (CST) | End (CST) | What changed | Why | Still open |
 |---|---|---|---|---|---|
 | 1 make | 2026-12-08 12:11:58 CST | 2026-12-08 12:13:35 CST | Created PAGE-0430..0439, 10 pack drafts, this REPORT | Work order loop 1 | Goals not yet re-checked; deep cross-check not done |
-| 2 per-page | | | | | |
+| 2 per-page | 2026-12-08 12:13:50 CST | 2026-12-08 12:14:13 CST | Ticked every page goals checklist; added backup/export + repo-map model rows; labelled Stage 1 G6 templates as out-of-block dependency; updated 0430 statuses | Work order loop 2 | Deep cross-check still open |
 | 3 cross-check | | | | | |
 
 ## 2. Model picks with reasons
@@ -29,6 +29,8 @@ Prompt vs work order §11: match. Work order wins if they differ; no difference 
 | Ceremony audit | Gemini | Cold checker | Stage 1; D135 direction | Review usage |
 | Cheap research | Grok 4.5 low | Best value | cheap-researcher RECORD; t618u | Near-free short jobs |
 | Art / sound | Not Grok as lead | Weak art/sound | Stage 1; Hemi Wars | Matthew judges |
+| Backup / redacted export scripting | Local Grok | Infra; CD-D56 lead pulls export | no evidence beyond t517u | Later; needs S2 |
+| Repo-map docs | Grok docs / Prima draft | Docs only | no strong benchmark | Cheap |
 
 Detail: `PAGE-0432.md`.
 
