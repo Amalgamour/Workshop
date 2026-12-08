@@ -145,3 +145,85 @@ Evidence for each id is in `LOOP-01-goals.md` through `LOOP-04-packs.md`.
 Loop-extension request: none.
 
 Model: Cursor (tester)
+
+---
+
+# Round 2
+
+Date: 2026-12-08.
+Designer tip: `6360c823512a1fa5c0e2ad4392b54579b835d022` (Phase D).
+Read with `git fetch`. Not merged into this branch.
+Prime settle used: a sub-lead may not claim a pass in its own page set.
+
+## Verdict
+
+**Ready after fixes.**
+
+Phase D fixed 24 of the 29 round 1 findings. None regressed.
+The shape of wf is the one from round 1, and it still holds: issue, publish, Prime close, claim after issue, D157 typos, D159 light checks, and the pin-rollback load limit.
+
+It is not complete, and it will not function well if a builder follows the leftovers.
+Walk A still says the claim is gone after a failed check.
+The generator would put that sentence back into the pack.
+The claim ban and a "Prime grants them as a worker" escape are both in the same paragraph.
+A `checks:` line can exit 0 when no test ran.
+Halt and withdraw are named as the rescue for a stuck claim, and on the pin they are not.
+
+## Round 1 findings
+
+| Result | Ids |
+|---|---|
+| Fixed | T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T14, T15, T16, T18, T20, T21, T22, T23, T24, T25, T26, T27, T29 |
+| Not fixed | T12, T13, T17, T19, T28 |
+| Regressed | none |
+
+Their Phase D table marks T12, T13, T17, T19, and T28 fixed. The files do not. Detail: `ROUND-02-LOOP-01.md`.
+
+## Situations
+
+Eight of the old walks now hold (sub-lead issue, stranger publish, claim before issue, withdraw with no claim, light tier on `src/`, both typo cases, one build order, rollback).
+Four break: the failed-check walk, a sub-lead claim inside the set, raise-to-full, and a builder who claims and stops.
+Detail: `ROUND-02-LOOP-02.md`.
+
+## Checks on the pin
+
+31 commands. 5 missing test files fail (exit 101). The rollout file is absent (exit 1), which is what that check is for. 21 new names exit 0 with 0 tests. `close_` and `v4_return` pass by matching older tests.
+Log: `/opt/cursor/artifacts/round2-checks-on-pin.log`.
+
+## Remaining fixes, in order
+
+1. **T12.** Delete "claim stays gone" from `WALKTHROUGH.md` line 61 and from `_gen_packs_loop3.py`. The design and pack `0447-05.01` already say the claim name stays. The generator must not be able to undo that.
+2. **T30.** Delete the escape "Prime grants it as a worker on a pass it did not issue", or say that pass is outside the set and the person is not acting as sub-lead. Done-when on `0447-05.06` already refuses every set claim. The settled rule is the ban. Do not code both.
+3. **T31.** A checks line fails unless the named test ran at least once. Do not use a prefix (`close_`, `v4_return`) that hits older tests. Exit 0 with 0 tests is a fail.
+4. **T13 and T17.** In CHANGE-PLAN C16, delete "Idle timeout still applies." Locks do not expire. For `--raise-full`, require the light pack to name the full suite that raise runs. Do not fall back to smoke.
+5. **T19 and T28.** Do not call halt or withdraw the rescue for an open claim. The pin refuses both (`cmd.rs:92–93`, `cmd.rs:494`). Keep the flag. Do not invent `unclaim` here. And either add a pack whose may-touch includes `src/board.rs` for the Ready next line after D152, or stop saying `0447-05.04` owns `board.rs:27`. That pack still forbids the edit.
+
+## What needs Matthew
+
+He does not need to speak again for the builder to start, if the designer follows the settle and the five fixes above.
+
+He may still override, later:
+
+- The claim ban (already settled; only if he wants the T30 escape).
+- Q6 / T22: whether one file under `tests/` may be a light check. Flagged. Not settled.
+- Q7: a lock timeout number. Default is none. That default matches the pin.
+- Q3: seat templates 5 for new packs. Default is yes.
+- T19: an unclaim command. Flagged. Not in this design.
+
+## Will wf function well?
+
+Yes, after those five fixes, for the passes that do not need a new Matthew sentence.
+Not yet. A builder who follows Walk A, the generator, or a green checks line will ship the wrong close, the wrong claim rule, or no test at all.
+
+## Round 2 loops
+
+| Loop | Start CST | End CST | Tip | What |
+|---|---|---|---|---|
+| 1 re-test | 13:58:33 | 14:00:36 | 6360c823 | 24 fixed, 5 not, 0 regressed |
+| 2 situations | 14:01:02 | 14:01:27 | 6360c823 | 8 hold, 4 break; T30 |
+| 3 checks | 14:01:48 | 14:03:06 | 6360c823 | 31 commands on the pin |
+| 4 verdict | 14:03:19 | 14:03:37 | 6360c823 | this section |
+
+Loop-extension request: none.
+
+Model: Cursor (tester)
