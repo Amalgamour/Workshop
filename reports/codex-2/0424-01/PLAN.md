@@ -6,7 +6,7 @@ Matthew picked 0424 first in D134 and D147. The 0498 walkthrough needs a board t
 
 **0424.05.02 passed and is closed.** The `packs` log records the check at 31, Prima's Linux answer at 35, signoff at 38, and close at 39. The logs agree through entry 22. `returns` ends there. The builder branch ends at 28. Prima confirmed that no intake is needed. This supersedes the Dec 7 prompt's status. [Published log](https://github.com/Amalgamour/Workshop/blob/7346621b57c391bc72a77b1552d0e4a6f948005f/pages/90.50.10.0424/log.jsonl#L31-L40)
 
-**Next decision.** The book-board code is in the checked return at `1034432b`. The live `workflow` pin is `3a88c649` and still lacks that code. I recommend using the checked return for the board work when Matthew approves a pin move. [Live board source](https://github.com/Amalgamour/Workshop/blob/3a88c649a3a83b3612286597b095be50fa5fa5c8/src/board.rs) · [Returned board source](https://github.com/Amalgamour/Workshop/blob/1034432b5b4375c0b3af3cd69ccdce386fc06f01/src/board.rs)
+**Live pin.** Matthew approved D151. `workflow` now points to `1034432b`, the checked book-board return. [Director rulings D151 and D152](https://github.com/Amalgamour/Workshop/blob/183430b5f44cd20977700c5d3db47ace129efa9a/docs/design/DECISIONS-INDEX.md) · [Pinned board source](https://github.com/Amalgamour/Workshop/blob/1034432b5b4375c0b3af3cd69ccdce386fc06f01/src/board.rs)
 
 ## Grant
 
@@ -17,7 +17,7 @@ Matthew picked 0424 first in D134 and D147. The 0498 walkthrough needs a board t
 
 During the 0498 walkthrough, each readable row in `wf board` should show who has the pass, its current step, and what comes next. The checked return labels the first field **holder**. A claimed pass shows the builder, `open`, and `wf return` as the next move. A page with only closed or withdrawn passes points to a new draft. An unreadable page still shows its error. [Board tests](https://github.com/Amalgamour/Workshop/blob/1034432b5b4375c0b3af3cd69ccdce386fc06f01/tests/page_0424.rs)
 
-Prima proposes **claimed by** for the claimant and **lock held by** when a lock exists. The tested row can name the builder after return, so the two labels answer different questions. Matthew's ruling is pending. Axioms 1 and 8.
+Matthew approved **claimed by** for the claimant and **lock held by** when an active lock exists. D152 removes the bare **holder** label. The current pin still prints **holder**. The next 0424 pass will apply the ruling. [Relabelling draft](RELABEL-PACK-DRAFT.md)
 
 ## Check evidence
 

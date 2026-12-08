@@ -13,7 +13,7 @@
 - why: The checker needs the filed commit and the history that goes with it. Axioms 6 and 8.
 - status: The published record contains the check and close. Prima confirmed that no intake is needed.
 - did: I compared all three logs. They agree through entry 22. `returns` ends at 22. The builder branch continues to 28. `packs` continues to 40. It records `prima-check` against the exact return at 31, Prima's Linux answer at 35, signoff at 38, passed close at 39, and final release at 40.
-- issues: The board change is outside the live pin at `3a88c649`. A pin move needs Matthew's approval.
+- issues: D151 moved the live pin to this returned commit. D152's label change is a separate pass.
 
 [Returns log](https://github.com/Amalgamour/Workshop/blob/85aa65f29f5479565301cbbdd77d8514b3fe8c47/.workshop/logs/90.50.10.0424/log.jsonl#L21-L22) · [Builder log](https://github.com/Amalgamour/Workshop/blob/bc8308b8b398e001b561abf1fc4179d0ca8923a0/.workshop/logs/90.50.10.0424/log.jsonl#L24-L28) · [Packs log](https://github.com/Amalgamour/Workshop/blob/7346621b57c391bc72a77b1552d0e4a6f948005f/pages/90.50.10.0424/log.jsonl#L29-L40)
 
