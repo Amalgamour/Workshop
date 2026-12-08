@@ -354,4 +354,45 @@ Goal: completed wf design for Matthew to read 2026-12-09.
 | PAGE-0445 | Phase C track | Phase C loop log + artifact | Register |
 | REPORT.md | WO Phase C | This section started | Required |
 
-Still open: cite re-verify list of fixes; packs issue-ready; test list; walk-throughs; items 1–7 check.
+Loop 1 closed.
+
+### Loop 2 — re-verify every code cite
+- Start (CST): 2026-12-08 13:39:31 CST
+- End (CST): 2026-12-08 13:40:14 CST
+- Method: `git show 1034432b:<path>` for every DESIGN.md cite; opened named lines; checked function bounds.
+- Files opened at pin: `src/lib.rs`, `src/cmd.rs` (draft/pack/claim/withdraw/lockout/try_out/release/parse_return/ret/publish/intake/check/signoff/close/override_decline), `src/status.rs`, `src/page.rs`, `src/board.rs`, `src/pack_delegate.rs`.
+- Plan files: DESIGN.md (edited), CHANGE-PLAN.md (cite scan), PAGE-0446.md (cite scan), PAGE-0445.md, REPORT.md.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| DESIGN.md §4.2 + §18 | pin 1034432b line reads | Fixed 8 cite errors (F1–F8); expanded cite index | Phase C item 2 |
+| PAGE-0445 | Phase C track | Loop 2 → done | Register |
+| REPORT.md | Loop 2 log | This section | Required |
+
+#### Fixes list (also in DESIGN.md §18)
+1. release `638–670` → `638–658` (670 was ret_change_paths)
+2. lockout/release mega-range split
+3. return exempt + why_first `:697` + range to `:744`
+4. pack_delegate `14–40` → `12–40`; stale comment noted
+5. draft `:274` / `:276`
+6. close ends `:1157` not `:1163`
+7. HELP close `lib.rs:36` added
+8. second-fail elevate `1065–1066` pinned
+
+Behavior claims in DESIGN matched the pin. No semantic rewrite this loop.
+
+### Loop 3 — packs issue-ready + TEST-LIST
+- Start (CST): 2026-12-08 13:40:14 CST
+- End (CST): 2026-12-08 13:41:34 CST
+- Files opened: all 13 pack drafts; CHANGE-PLAN C01–C34; DESIGN §1–§17; pin tree for may-touch (`git cat-file` / `ls-tree`); sample tests at pin (`tests/wf.rs`, `page_pack_delegate.rs`, `page_why_first.rs`); PAGE-0445; REPORT.
+- Generator kept: `_gen_packs_loop3.py` (reproducible rewrite; why: one source for 13 packs).
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| packs/* (13) | DESIGN §6 + pin path existence | Rewrote each to issue-ready: real done-when, verified may-touch, check-tier+why, named-tests, named checker, Prime close, smoke, pack-mistakes | Phase C item 3 |
+| TEST-LIST.md | DESIGN §1–§17 | Created; every section ≥1 test | Phase C item 4 |
+| PAGE-0445 | Phase C track | Loop 3 done; artifacts listed | Register |
+| REPORT.md | Loop 3 | This section | Required |
+| _gen_packs_loop3.py | — | Added | Reproducible pack rewrite |
+
+May-touch verification: every concrete path exists at pin 1034432b or on disk (docs/). Planned new test files (`tests/page_issue.rs`, `page_set.rs`, `page_check_tier.rs`, `page_issue_session.rs`, `page_close_prime.rs`) are named as to-add in may-touch notes.
