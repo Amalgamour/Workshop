@@ -1,7 +1,7 @@
 # WO-GROK-BUILD-TEST-01: is Grok Build really 3-10x better?
 
 state: PROPOSAL. Work order only. Not a pack. Not law. Nothing here opens, claims or closes a wf pass.
-written: Tue Dec 8, 2026, about 11:00 AM CST (12:00 PM EST), by Prima (Lead/Prime). Rewritten after Matthew's scope change t785u (relayed by the parent session). The first version planned a P1 replay as test B. That is dropped.
+written: Tue Dec 8, 2026, about 10:50 AM CST (11:50 AM EST), by Prima (Lead/Prime). Rewritten after Matthew's scope change t785u (relayed by the parent session). The first version planned a P1 replay as test B. That is dropped.
 asked by: Matthew, t784u: "Lets talk about Cursor or grok build as it now is called. We need to run tests to see how effective it is now. Because I want to see what you can run from here in cursor. It's to be 3-10x better now. We need to confirm this."
 repo: Amalgamour/Workshop. Design for test B: `docs/design/WM-DEMO-01-DESIGN-2026-12-08.md` at `7bd97c66` on `prima/build`.
 
@@ -351,7 +351,7 @@ Commit the return by path, with the trailer, and push to gbtest/wm-demo-01. Then
 |---|---|---|
 | Tue Dec 8, 2026, about 10:38 AM CST (11:38 AM EST) | Matthew (t784u) | Asked to test Grok Build and confirm "3-10x". Picked the chores benchmark plus a real pack. |
 | Tue Dec 8, 2026, about 10:40 AM CST | Matthew (t785u) | Dropped the P1 replay. Wants the WM demo built by a Grok Build cloud agent, then reviewed in rounds. |
-| Tue Dec 8, 2026, about 10:50 AM CST | Prima | Wrote the design (`7bd97c66`). Created `gbtest/wm-demo-01` at `2335a16b` with the frozen input set. Proved the test A setup by hand on scratch copies. |
-| Tue Dec 8, 2026, about 11:00 AM CST | Prima | Wrote this work order. No agent launched yet. |
+| Tue Dec 8, 2026, about 10:45 AM CST | Prima | Wrote the design (`7bd97c66`). Created `gbtest/wm-demo-01` at `2335a16b` with the frozen input set. Proved the test A setup by hand on scratch copies. |
+| Tue Dec 8, 2026, about 10:50 AM CST (11:50 AM EST) | Prima | Wrote this work order. No agent launched yet. |
 
 Model: Grok Bot (Prima)
