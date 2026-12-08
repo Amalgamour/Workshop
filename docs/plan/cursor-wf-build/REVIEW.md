@@ -2,6 +2,60 @@
 
 For Matthew. Short lines.
 
+## Build check
+
+**Verdict:** Ready for your review of this branch as the wf rewrite **implementation**, not ready to move the live workflow pin. The 15 pack `checks:` lines all exit 0 on tip after one small fix (below). Open items: 0447-05.10 is still partial (D152 column words); `cargo test --test wf` is not fully green (builder noted); pin move still needs your yes and rollout trial.
+
+**Checker:** Cursor (axiom 9). Tip checked: `235e8c3f` then fix `checks:` for 0445-05.01. Re-ran every pack `checks:` in `docs/plan/cursor-wf-rewrite-0445-0449/packs/*-PACK-DRAFT.md` from repo root with network cargo. Fourteen packs use the bash+cargo wrapper; each named `--exact` test reported `test result: ok. N passed` with N≥1. Spot reads (e.g. `tests/wf.rs:3281` claim gate, `tests/page_unclaim.rs:6` unclaim+why, `tests/page_check_tier.rs` tier rules) show real env workflows, not `assert!(true)` stubs.
+
+**Pack pass/fail (checks on tip after fix):**
+
+| Pack | Checks | Notes |
+|---|---|---|
+| 0445-05.01 | pass | Docs smoke; was **fail** on tip `235e8c3f` (`rg -nE` → exit 2 on ripgrep 15) — fixed |
+| 0447-05.01 | pass | 7× `--test wf` |
+| 0447-05.02 | pass | 3× `--test wf` |
+| 0447-05.03 | pass | 3× `--test wf` |
+| 0447-05.04 | pass | `page_issue` + `--test wf` |
+| 0447-05.05 | pass | 5× `--test page_set` |
+| 0447-05.06 | pass | 4× `--test page_set` |
+| 0447-05.07 | pass | 4× `--test page_issue_session` |
+| 0447-05.08 | pass | 6× `--test page_check_tier` |
+| 0447-05.09 | pass | 3× `page_unclaim` + halt test |
+| 0447-05.10 | partial / pass checks | Checks pass; D152 relabel still open |
+| 0448-05.01 | pass | 3× `--test wf` |
+| 0448-05.02 | pass | 4× `--test page_why_first` |
+| 0448-05.03 | pass | 3× `--test wf` |
+| 0448-05.04 | pass | 4× `--test page_why_first` |
+
+**Removed asserts vs `1034432b` (4 lines, all legitimate):**
+
+1. `tests/page_0424.rs:84` — `"wf claim"` → `"wf issue"` for pack-before-claim (0447-05.04 / 05.10).
+2. `tests/page_why_first.rs` — dropped `templates:"5"` from combined test; same assert now in `plain_draft_packs_as_5`.
+3. `tests/wf.rs` — `done when:` pack print strings updated for done-when-from-pack (0447-05.03).
+
+**DESIGN / D153–D160 vs code:**
+
+| Rule | Code | Gap |
+|---|---|---|
+| Issue before claim | `cmd.rs:578–579` | none |
+| Prime-only close | `cmd.rs:1377` `must_be(prime)` | none |
+| Publish-pack Prime or set sub-lead | `page_set.rs:160` `must_may_publish` | none |
+| Sub-lead never claims/checks own issue | `cmd.rs:569`, `page_set.rs` tests | none |
+| Issue session one lock | `cmd.rs:790–834` | none |
+| Check tiers; `tests/` never light | `cmd.rs:491+`, `page_check_tier.rs` | none |
+| D157 pack-typo, no re-pack | `page_why_first.rs` tests | none |
+| D160 unclaim + logged why | `cmd.rs:635–644`, `page_unclaim.rs` | **sub-lead proxy unclaim** (D160 text) not wired — only page prime via `must_be`, not `must_may_prime_work` |
+| D152 board column labels | not in this branch | 0447-05.10 partial |
+
+**0447-05.10 / D152 merge:** `git merge --no-commit --no-ff origin/grok5/0424-board-labels-2026-12-08` on build tip auto-merged `src/board.rs` and `tests/page_0424.rs` with exit 0 (clean; do not merge without Matthew).
+
+**REVIEW try-it:** Fresh clone `gbtest/wf-build-2026-12-08`, `CARGO_TARGET_DIR=target-builder cargo build --release` exit 0; `close_refuses_non_prime` and `assign_set_and_revoke` each 1 passed.
+
+**Checker fix:** `packs/0445-05.01-PACK-DRAFT.md` `checks:` — `rg -nE` → `rg -n "(…)"` (ripgrep 15: `-E` is encoding, not grep -E). Proved: exit 0 after fix.
+
+---
+
 ## (a) Pack table
 
 | Pack | Status | Commit | Check exit |
