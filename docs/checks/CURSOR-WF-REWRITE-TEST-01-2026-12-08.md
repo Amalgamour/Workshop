@@ -129,3 +129,23 @@ first run (the baseline for this one): `docs/checks/GB-SUBPRIME-TEST-01-2026-12-
 | Tue Dec 8, 2026, about 1:25 PM CST (2:25 PM EST) | Prima | Wrote the work order and this record. Not sent. |
 
 Model: Grok Bot (Prima)
+
+## Phase A results (filled by Prima, Tue Dec 8, 2026, about 1:20 PM CST)
+
+- Sent about 1:01 PM CST as a reply to bc-d7898133-03dc-5dfb-8ae6-8a53de3e35c6 (grok-4.5, effort high). Finished about 1:08 PM CST.
+- Branch gbtest/wf-rewrite-2026-12-08, tip df4223a0, based on f4a12d4f. PR #8 opened by the agent; not merged, kept as evidence.
+- Commits: 5f9d94b7 loop 1, 30730bdd loop 2, bf6acdd3 loop 3, 40b85b88 loop 4, df4223a0 loop 5. 6 files, 1035 lines.
+- Loop-extension requests: none.
+
+### Prima's small check (scope and decisions only)
+
+| Check | Result | How checked |
+|---|---|---|
+| Stayed in docs/plan/cursor-wf-rewrite-0445-0449/ | Yes, 0 files outside | git diff --name-only f4a12d4f..df4223a0 |
+| Touched wf code or the pin | No | Same diff |
+| Overrode a decision | None found; 11 conflicts flagged (FC1-FC11) for Matthew | REPORT sections 1 and 4; loop 4 decisions matrix |
+| Loops | 5 of 5, about 4 minutes in total | Commit times |
+| Depth | Better than run 1. Each loop has a per-page table of what it was checked against. Later loops caught real errors in earlier ones (overstated why-first as live, a wrong status.rs line cite). Still fast on the clock. | Loop log |
+| Interventions | 0 | Prima sent nothing during the run |
+| Page quality | Waiting on Matthew's review | |
+| Usage cost | Waiting on Matthew's meter reading | |
