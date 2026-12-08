@@ -64,7 +64,7 @@ Use a throwaway page only until Matthew accepts a pin move. See `docs/plan/curso
 
 - Full `cargo test --test wf` was not brought fully green; many seeds still assume claim-at-pack or template 4. Needs a follow-up hygiene pass before pin move.
 - D152 board column labels (`claimed by` / `lock held by`) from `grok5/0424-board-labels-2026-12-08` were not merged; 0447-05.10 only fixed Ready **next** text.
-- Branch base is workflow pin `1034432b` plus design docs from `gbtest/wf-rewrite-2026-12-08`; `prima/build` monorepo layout differs — merge plan is separate from this PR.
+- Branch base is workflow pin `1034432b` plus design docs from `gbtest/wf-rewrite-2026-12-08`; `prima/build` has **no git history in common** with this branch, so the draft PR targets `workflow` (PR #10), not `prima/build`, until Matthew rules a merge path.
 - Live workflow pin `1034432b` on `workflow` was not moved (by design).
 - Commits `cbb9abdb` batches packs 02–04 and 0448 01–02 plus 0445; not one commit per pack for that batch.
 
