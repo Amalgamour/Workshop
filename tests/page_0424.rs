@@ -1,4 +1,4 @@
-//! Page 90.50.10.0424. Book board lines show holder, step and next.
+//! Page 90.50.10.0424. Book board lines show claimed by, the active lock, step and next.
 //! Grant: src/board.rs, tests/page_0424.rs. Windows-safe: no std::os::unix;
 //! no check command that is only true, grep or test.
 
@@ -55,7 +55,9 @@ fn ready_page_with_no_pass_shows_holder_step_none_and_draft_next() {
     let e = Env::ready("0424-ready");
     let line = book_line(&e);
     assert!(line.contains("  10.10.10.0401  t  entries "), "{line}");
-    assert!(line.contains("| holder none |"), "{line}");
+    assert!(line.contains("| claimed by none |"), "{line}");
+    assert!(!line.contains("lock held by"), "{line}");
+    assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step none |"), "{line}");
     assert!(line.contains("| next: Prime writes a 06 note, then wf draft 10.10.10.0401 |"), "{line}");
     assert!(line.contains("wf draft"), "{line}");
@@ -69,7 +71,9 @@ fn prefix_still_starts_with_addr_title_entries_4() {
     assert!(out.contains("  10.10.10.0401  t  entries 4"), "{out}");
     let line = book_line(&e);
     assert!(line.starts_with("  10.10.10.0401  t  entries 4"), "{line}");
-    assert!(line.contains("| holder none |"), "{line}");
+    assert!(line.contains("| claimed by none |"), "{line}");
+    assert!(!line.contains("lock held by"), "{line}");
+    assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step none |"), "{line}");
 }
 
@@ -79,7 +83,9 @@ fn after_pack_before_claim_holder_none_step_pack() {
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let line = book_line(&e);
-    assert!(line.contains("| holder none |"), "{line}");
+    assert!(line.contains("| claimed by none |"), "{line}");
+    assert!(!line.contains("lock held by"), "{line}");
+    assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step pack |"), "{line}");
     assert!(line.contains("wf issue"), "{line}");
 }
@@ -101,7 +107,9 @@ fn after_claim_holder_bob_step_open() {
     let e = Env::ready("0424-claim");
     e.open("src/a.rs", "cargo --version");
     let line = book_line(&e);
-    assert!(line.contains("| holder bob |"), "{line}");
+    assert!(line.contains("| claimed by bob |"), "{line}");
+    assert!(!line.contains("lock held by"), "{line}");
+    assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step open |"), "{line}");
     assert!(line.contains("wf return"), "{line}");
 }
@@ -113,9 +121,36 @@ fn after_return_holder_still_bob_step_return() {
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
     assert!(e.ret(1, &sha, "bob").0, "return");
     let line = book_line(&e);
-    assert!(line.contains("| holder bob |"), "{line}");
+    assert!(line.contains("| claimed by bob |"), "{line}");
+    assert!(!line.contains("lock held by"), "{line}");
+    assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step return |"), "{line}");
     assert!(line.contains("wf check"), "{line}");
+}
+
+#[test]
+fn returned_pass_shows_lock_then_claim_only_after_release() {
+    let e = Env::ready("0424-return-lock");
+    e.open("src/a.rs", "cargo --version");
+    let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
+    e.lock("05", "bob");
+    let branch = format!("pass/{PG}.05.01");
+    let file = format!(".workshop/returns/{PG}.05.01.md");
+    let (ok, out) = e.wf(&["return", PG, "1", "--branch", &branch, "--commit", &sha, "--file", &file, "--as", "bob"]);
+    assert!(ok, "{out}");
+    let held = book_line(&e);
+    assert!(held.contains("| claimed by bob |"), "{held}");
+    assert!(held.contains("| lock held by bob |"), "{held}");
+    assert!(held.contains("| step return |"), "{held}");
+    assert!(held.contains("wf check"), "{held}");
+    assert!(!held.contains("holder"), "{held}");
+    e.unlock("bob");
+    let released = book_line(&e);
+    assert!(released.contains("| claimed by bob |"), "{released}");
+    assert!(!released.contains("lock held by"), "{released}");
+    assert!(released.contains("| step return |"), "{released}");
+    assert!(released.contains("wf check"), "{released}");
+    assert!(!released.contains("holder"), "{released}");
 }
 
 #[test]
@@ -123,7 +158,9 @@ fn after_close_holder_and_step_none_next_draft() {
     let e = Env::ready("0424-close");
     e.close_one(1);
     let line = book_line(&e);
-    assert!(line.contains("| holder none |"), "{line}");
+    assert!(line.contains("| claimed by none |"), "{line}");
+    assert!(!line.contains("lock held by"), "{line}");
+    assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step none |"), "{line}");
     assert!(line.contains("| next: Prime writes a 06 note, then wf draft 10.10.10.0401 |"), "{line}");
     assert!(line.contains("wf draft"), "{line}");
@@ -138,7 +175,9 @@ fn withdrawn_pass_is_not_current() {
     let p = wf::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.pass(1).unwrap().tail, "withdrawn");
     let line = book_line(&e);
-    assert!(line.contains("| holder none |"), "{line}");
+    assert!(line.contains("| claimed by none |"), "{line}");
+    assert!(!line.contains("lock held by"), "{line}");
+    assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step none |"), "{line}");
     assert!(line.contains("wf draft"), "{line}");
     assert!(!line.contains("| step withdrawn |"), "{line}");

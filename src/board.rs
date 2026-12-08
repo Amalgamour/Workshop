@@ -491,7 +491,7 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
                     let attn = attention(&p, &render::edited(&p), stall_hours, t).len();
                     // Highest pass whose tail is neither closed nor withdrawn (05.02: withdrawn is not current).
                     let cur = p.passes.values().filter(|x| x.tail != "closed" && x.tail != "withdrawn").max_by_key(|x| x.nn);
-                    let (holder, step, next) = match cur {
+                    let (claim, step, next) = match cur {
                         None => (
                             "none".to_string(),
                             "none".to_string(),
@@ -502,19 +502,24 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
                             },
                         ),
                         Some(x) => {
-                            let holder = e(x.claim.as_deref().unwrap_or("none"));
+                            let claim = e(x.claim.as_deref().unwrap_or("none"));
                             let step = e(&x.tail);
                             let next = if p.halt.is_some() {
                                 format!("halted. {}", how_to_resume(&p))
                             } else {
                                 pass_next(&p, x)
                             };
-                            (holder, step, next)
+                            (claim, step, next)
                         }
                     };
-                    format!("  {}  {}  entries {}, last {} | holder {} | step {} | next: {} | draft {}, ready {}, working {}, waiting check {}, checked {}, closed {} | attention {}{}",
+                    // D152: claimant and lock are different facts. Omit the lock field when no lock holds.
+                    let lock = match &p.hold {
+                        Some(h) => format!("lock held by {} | ", e(&h.worker)),
+                        None => String::new(),
+                    };
+                    format!("  {}  {}  entries {}, last {} | claimed by {} | {}step {} | next: {} | draft {}, ready {}, working {}, waiting check {}, checked {}, closed {} | attention {}{}",
                         e(&name), clip(&p.title, 30), p.events.len(), p.events.last().map(|ev| when(ev.time)).unwrap_or_else(|| UNKNOWN.into()),
-                        holder, step, e(&next),
+                        claim, lock, step, e(&next),
                         c("draft"), c("pack"), c("open"), c("return"), c("review"), c("closed"), attn, if p.halt.is_some() { ", HALTED" } else { "" })
                 }
             }
