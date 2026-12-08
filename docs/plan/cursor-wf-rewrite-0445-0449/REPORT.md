@@ -229,6 +229,21 @@ Still open: rollout replays (loop 3).
 
 Still open: pack template field audit (loop 4); cross-check.
 
+
+#### Loop 4 — packs and decisions
+- Start (CST): 2026-12-08 13:24:52 CST
+- End (CST): 2026-12-08 13:25:03 CST
+- Files opened: all packs/* vs PAGE-0448 fields; CHANGE-PLAN vs D141/D144/D151–D156/D130/D135/D112/CD-D4/CD-D28/CD-D55; v17 N3 leftover; PAGE-0445.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| packs/* (11) | PAGE-0448 field list; checker; Prime close; templates:5 | (no field gaps found) | Audit only |
+| CHANGE-PLAN.md | DECISIONS-INDEX + v17 | Added C33 CD-D4; decisions table | CD-D4 was missing from plan text |
+| PAGE-0445 | loop 4 | status done | track |
+| REPORT.md | this loop | depth table | required |
+
+Still open: cross-check (loop 5).
+
 ### Phase B summary (fills through loop 5)
 (partial after loop 1)
 - Changes: C01–C30 (30). Needed now / later / optional marked in CHANGE-PLAN.md.

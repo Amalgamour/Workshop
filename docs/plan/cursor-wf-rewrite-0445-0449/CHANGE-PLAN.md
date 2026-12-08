@@ -319,6 +319,37 @@ Flagged as FC12 on PAGE-0449. Design follows D156.
 - Risk: None.
 - Passes: none (explicit none).
 
+### C33 — wf stays authority until clerk (CD-D4)
+- Need: **needed now** (keep; no clerk takeover)
+- From: v17 overview — wf on GitHub is authority until clerk takes claim/return.
+- To: PAGE-0447 one sentence / CD-D4 — this rewrite is still wf, not clerk.
+- Why: Do not smuggle clerk into Stage 1 gate fixes.
+- Fixes: CD-D4.
+- Risk: Low drift into clerk packs. Know: no clerk may-touch in these packs.
+- Passes: none (explicit none; stop-if on packs already bans clerk takeover).
+
+---
+
+## Decisions check (Phase B loop 4)
+
+| Decision | Touch | Follow / flag / silent |
+|---|---|---|
+| D141 | C01 close | follows |
+| D144 / CD-D28 | C18 | follows (not N3) |
+| D151 | C27 | follows (no pin move) |
+| D152 | C20 neighbour | silent here / leave |
+| D153 | C08–C11 | follows |
+| D155 | this folder | follows |
+| D156 | C02/C10 publish | follows (FC12) |
+| D130 | C24 later | later |
+| D135 | C22 later | later; never zero now |
+| D112 | FC11 | flag; follow D141 |
+| CD-D4 | C33 | follows |
+| CD-D55 | C01/C02 | follows |
+| v17 leftover N3 | C18 | flag FC10; follow D144 |
+
+Pack audit: all 11 drafts have PAGE-0448 fields, `templates: 5`, named checker, Prime closes.
+
 ---
 
 ## Design coverage (every § has a change or a reason)
@@ -488,11 +519,11 @@ Break found: two refuse reasons could confuse builders ("not issued" vs "withdra
 Fix: claim refusal messages must name the real reason (issued? withdrawn? already claimed?). Add to 0447-05.04 jobs.
 
 ## Counts
-- Changes listed: **C01–C32** (32).
-- Needed now: C01–C18, C26–C32 (code + verify + docs + process).
+- Changes listed: **C01–C33** (33).
+- Needed now: C01–C18, C26–C33 (code + verify + docs + process).
 - Needed later: C20–C25.
 - Optional: C19.
 - Draft packs now: **11** (see `packs/`).
-- Loop 2 add: C31 (delegate role), C32 (process-only lessons).
+- Loop 2 add: C31–C32. Loop 4 add: C33 (CD-D4 keep).
 
 Model: Cursor (sub-prime)
