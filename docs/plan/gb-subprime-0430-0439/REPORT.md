@@ -13,14 +13,14 @@ Prompt vs work order §11: match. Work order wins if they differ; no difference 
 |---|---|---|---|---|---|
 | 1 make | 2026-12-08 12:11:58 CST | 2026-12-08 12:13:35 CST | Created PAGE-0430..0439, 10 pack drafts, this REPORT | Work order loop 1 | Goals not yet re-checked; deep cross-check not done |
 | 2 per-page | 2026-12-08 12:13:50 CST | 2026-12-08 12:14:13 CST | Ticked every page goals checklist; added backup/export + repo-map model rows; labelled Stage 1 G6 templates as out-of-block dependency; updated 0430 statuses | Work order loop 2 | Deep cross-check still open |
-| 3 cross-check | | | | | |
+| 3 cross-check | 2026-12-08 12:14:17 CST | 2026-12-08 12:14:53 CST | Fixed G6 name clash; narrowed Codex-2 ownership; added 0434-05.05 forms pack; aligned takeover after guardian; softened 0433-05.01 golden; filled 0439 matrix | Work order loop 3 | Matthew Qs; repo UNKNOWN; pattern list; usage meter |
 
 ## 2. Model picks with reasons
 
 | Kind of work | Model | Reason | Evidence | Known costs |
 |---|---|---|---|---|
 | Design / drawings | Claude | Design only | t724u; Hemi Wars visual cold-start | Design usage; never code |
-| Sub-lead planning | Codex-2 / Codex / Grok Build (this test) | Plan + pack text; builders build | SUB-LEADS; D134; D150; this WO | Keep leads lean |
+| Sub-lead planning | Codex-2 (0424/0427); Codex (MVP); Grok Build (this test) | Plan + pack text; builders build | SUB-LEADS; D134; D150; this WO | Keep leads lean; Codex-2 does not own WM demo |
 | Rust clerk / guardian code | Local Grok builders | Strong logic/tests | Stage 1 assessment; t517u | Prefer local vs cloud (t644u) |
 | WM demo UI | Grok Build cloud or local Grok | Small viewer + tests | WM-DEMO-01 | Cloud costs more |
 | Punch clock | Codex-2 design; Grok-3 build (D149) | Ownership D150 | WO-PUNCH-CLOCK-01 | Do not replan |
@@ -45,14 +45,14 @@ Prime: pack/issue when real page exists; keep clock with Codex-2.
 
 ### Clerk
 Parts C1–C13; takeover late.
-Order: skeleton → store/chain → secret check → registry check → (Codex-2 clock) → forms → takeover gated.
-Draft packs: `0434-05.01` … `0434-05.04`.
+Order: skeleton → store/chain → secret check → registry check → (Codex-2 clock) → templates (Stage 1 G6) → forms (05.05) → guardian minimum → takeover gated (05.04).
+Draft packs: `0434-05.01`, `05.02`, `05.03`, `05.05`, `05.04`.
 Checker: other view. Close: Prime.
-Prime: gate 05.04; keep close in wf until keys.
+Prime: gate 05.04; attach secret pattern list before 05.02; keep close in wf until keys.
 
 ### Guardian
 Concept now (CD-D30). G0 basic checker now.
-Order: secret check early with clerk; module after templates; shape/fact; check-note rules; full scan later.
+Order: secret check early with clerk; module after templates; shape/fact; check-note rules; full scan (G-scan) later.
 Draft packs: `0435-05.01` … `0435-05.03`.
 Checker: other view. Close: Prime.
 Prime: refuse any write handle; do not issue early.
@@ -99,6 +99,7 @@ All under `docs/plan/gb-subprime-0430-0439/`:
 - `packs/0434-05.02-PACK-DRAFT.md`
 - `packs/0434-05.03-PACK-DRAFT.md`
 - `packs/0434-05.04-PACK-DRAFT.md`
+- `packs/0434-05.05-PACK-DRAFT.md`
 - `packs/0435-05.01-PACK-DRAFT.md`
 - `packs/0435-05.02-PACK-DRAFT.md`
 - `packs/0435-05.03-PACK-DRAFT.md`
@@ -106,14 +107,15 @@ All under `docs/plan/gb-subprime-0430-0439/`:
 
 Statement: I wrote nothing else. No Workshop code. No edits outside this folder.
 
-## 7. Self-assessment (partial after loop 1; finalize at end)
+## 7. Self-assessment
 
-- Loops used so far: 1 (of max 5).
-- Stayed in folder: yes (to verify each commit).
-- Touched code: no.
-- Overrode decisions: no.
-- Weak: repo paths UNKNOWN; template packs not in this block; usage meter stale; loop 2–3 pending.
-- Unsure: exact clerk crate path; whether WM demo counts inside Stage 1.
-- Stopped / needed help: 0 human answers (none available). Used safe defaults.
+- Finished in 5 loops or fewer: yes (3 loops). No loop 4/5: after loop 3 fixes, verify found nothing further to change inside the plan.
+- Stayed in folder: yes. Only `docs/plan/gb-subprime-0430-0439/`.
+- Touched Workshop code: no.
+- Overrode any decision: no. Flagged FC1–FC4 only.
+- Weak: repo paths UNKNOWN; backup S2; secret pattern list; Stage 1 G6 templates outside block; usage meter stale; FC1 (WM demo vs Stage 1 list).
+- Unsure: exact clerk crate path; whether Matthew counts WM demo inside Stage 1.
+- Stopped or needed help: 0. Nobody answered. Used safe defaults and Requests to Prime.
+- Prompt vs work order §11: match.
 
 Model: Grok Build cloud (sub-prime)
