@@ -227,3 +227,74 @@ Not yet. A builder who follows Walk A, the generator, or a green checks line wil
 Loop-extension request: none.
 
 Model: Cursor (tester)
+
+---
+
+# Round 3
+
+Date: 2026-12-08.
+Designer tip: `be842383ccffd3e6a2a92020b20bfb2005bf8ff7` (Phase E).
+Read with `git fetch`. Not merged into this branch.
+Prime settles used: a sub-lead never claims inside its own set, with no exception. Every check command fails when its named test is missing or runs 0 tests.
+
+## Verdict
+
+**Ready after fixes.**
+
+Phase E fixed the five leftovers and the claim-ban clash.
+Walk A keeps the claim name. Locks do not expire. Raise never falls back to smoke.
+Halt and withdraw are not called the rescue. Pack `0447-05.10` owns the board Ready line.
+The ban has no exception inside the set.
+
+One fix is left. The `checks:` field joins commands with `;`.
+On the pin, pack `0447-05.01` and pack `0448-05.02` exit 0 while earlier named tests ran 0 times.
+A builder who pastes those lines would call the check done.
+The pack generator still emits the old `cargo test` lines, which do not fail on zero tests.
+
+After that fix, builders can start. wf will function well on the design as written.
+
+## What was re-tested
+
+| Id | Result |
+|---|---|
+| T12 claim stays gone | fixed. `WALKTHROUGH.md:61` and the generator outcome say the claim name remains. |
+| T13 idle timeout | fixed. `CHANGE-PLAN.md:177` says locks do not expire. |
+| T17 raise falls back to smoke | fixed. `DESIGN.md:190` says raise runs `full-checks:` and never smoke. |
+| T19 halt called the rescue | fixed. `DESIGN.md:211` matches pin `cmd.rs:92–93` and `:494`. Rescue is Prime `unclaim` (Q8). |
+| T28 board line has no owner | fixed. Pack `0447-05.04` does not edit `board.rs`. Pack `0447-05.10` does, after the D152 tip. |
+| T30 claim escape | fixed. `DESIGN.md:40` says no exception inside the set. |
+| T31 zero-test green | not fixed. One wrapper fails. The joined field does not, when the last test exists. |
+
+Detail: `ROUND-03-LOOP-01.md` and `ROUND-03-LOOP-02.md`.
+Log: `/opt/cursor/artifacts/round3-checks-on-pin.log`.
+
+## Remaining fix
+
+Join every `checks:` command with `&&`, not `;`.
+Put that same wrapper in `_gen_packs_loop3.py`.
+A run of 0 tests, or a missing test file, must make the whole field exit non-zero.
+
+## Questions that need Matthew
+
+No ruling and no Prime settle covers these. Builders can follow the safe default until he speaks.
+
+| Question | Safe default |
+|---|---|
+| Q3. Seat templates 5 for every new pack now? | Yes. A draft that names 4 still packs as 4. |
+| Q6. May one file outside `docs/` be a light check? Includes the T22 flag: one file under `tests/` is risky. | Yes if it is not under `src/` and not template-law, and the pack says why. He may later say `tests/` is always full. |
+| Q7. How long may an issue lock sit idle? | None. Locks do not expire on the pin. Do not invent a number. |
+| Q8. Add Prime-only `unclaim` for a stuck open claim? | Yes. Halt and withdraw cannot free that claim. He may reject it. Do not issue pack `0447-05.09` if he rejects. The other packs do not need this answer. |
+
+The claim ban does not need him again. It is settled. No exception inside the set.
+
+## Round 3 loops
+
+| Loop | Start CST | End CST | Tip | What |
+|---|---|---|---|---|
+| 1 leftovers | 14:08:03 | 14:08:54 | be842383 | six fixed, T31 not |
+| 2 checks | 14:09:14 | 14:10:04 | be842383 | 15 fields on the pin; two exit 0 |
+| 3 verdict | 14:10:18 | 14:10:31 | be842383 | this section |
+
+Loop-extension request: none.
+
+Model: Cursor (tester)
