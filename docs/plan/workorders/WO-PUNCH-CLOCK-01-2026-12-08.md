@@ -2,7 +2,7 @@
 
 state: PROPOSAL. Decisions M1, M2, M3, M4 and M6 answered by Matthew (card t778s3529, Dec 8 2026, 9:49 AM CST; D146-D150). M5 open. Still PROPOSAL until Codex-2 drafts the 0427 design and the 05.01 pack. Work order only. Not a pack. Not law. Nothing is issued, claimed or created by this commit.
 written: Tue Dec 8, 2026, about 9:45 AM CST, by Prima (Lead/Prime), from Matthew's request t777u (9:39 AM CST) and his cloud ruling t778u (9:43 AM CST, D145).
-**Origin: t777u was text from Codex's Hemi Wars session, pasted by mistake (t779u). The punch clock scope stands only as Matthew confirmed it on t778u and t778s3529.** Matthew may still choose to park this work order.
+**Origin: t777u was text from Codex's Hemi Wars session, pasted by mistake (t779u). The punch clock scope stands only as Matthew confirmed it on t778u and t778s3529.** Matthew kept this work order as Codex-2's next track after 0424 (card t779s3535, Dec 8 2026 9:51 AM CST).
 for: Codex-2, the Workshop management sub-lead. Hemi Wars stays in its own lane and is not touched here.
 repo: Amalgamour/Workshop. Base: `prima/build` at `6cee2002`. wf live pin: `3a88c649` (also the tip of `workflow`, D132).
 the real pack: issued later by wf from the template (D130 shape) into page `90.50.10.0427`, face 05.NN. Not by hand.
