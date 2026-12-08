@@ -1,0 +1,326 @@
+# DESIGN — the new wf (complete)
+
+SCAFFOLDING. Not a wf page. Prima imports with wf if Matthew keeps it.
+
+Plain words. Short lines.
+Pin today (unchanged until Matthew yes): `1034432b` (D151).
+This file is the whole design. You should not need the other pages to understand it.
+Authority for building it later: D153 page-set, D156 sub-lead work loop, D157–D159 rulings.
+
+---
+
+## 1. What wf is
+
+wf is the Workshop workflow tool on GitHub.
+The log `pages/<page>/log.jsonl` is the only truth.
+People and models never hand-edit page files; they run wf.
+wf stays the authority until a later clerk takes claim/return (CD-D4).
+This redesign does not move claim/return to a clerk.
+
+One sentence: wf packs exact jobs, keeps one worker per page, records every hand-in, refuses what is out of grant, and never lets a model close its own work.
+
+---
+
+## 2. Roles and rights
+
+| Role | May | May not |
+|---|---|---|
+| Director (Matthew) | grant rules, override abandoned locks via person path, approve pin moves | — |
+| Person | init-page, grant paths, set-prime (with Prime), lock override | build as builder on own lead page when acting as lead |
+| Prime (Lead/Prima) | draft, pack, issue, publish-pack, signoff, close, assign-set, withdraw, face writes | build the same pass it will close |
+| Sub-lead (in a page-set) | init-blank, draft, pack, issue, publish-pack **for set pages only** (D156), review returns | close, signoff, grant, set-prime, publish outside set, claim, check a pass it issued |
+| Builder | claim, work in may-touch, return, lockout own session | check own pass; close; pack |
+| Checker | check another view’s return | be the builder of that pass |
+| Claude | design text only | Workshop code (t724u) |
+| Compute (wf) | fill hashes, times, pins, refusals, board views | invent missing facts |
+
+Close and signoff stay with Prime (D141, D156).
+A sub-lead never closes.
+
+---
+
+## 3. States of a pass
+
+Tails (CD-D36; `page.rs` today):
+
+`draft` → `pack` → `open` → `return` → `review` → bare/`closed`
+
+Also: `withdrawn` (final for that NN; next work is a new draft).
+
+| Tail | Meaning | Next (new design) |
+|---|---|---|
+| draft | pack text drafted, not sealed | pack |
+| pack, **not issued** | sealed, not handed out | **issue** (not claim) |
+| pack, **issued** | handed out | claim |
+| open | builder holds claim | return |
+| return | waiting check | check |
+| review | checked | signoff then close |
+| withdrawn | abandoned packed pass | new draft |
+| closed | done | nobody |
+
+Today at pin `1034432b`, `status.rs:33` says claim at pack. That is wrong for the new design (see §9).
+
+Failed check: stays on review path; claim is already gone after return; second fail elevates (`cmd.rs` check path ~1066). No Working reopen (D144 / C18).
+
+---
+
+## 4. Commands (today → new)
+
+Pin cites are at `1034432b`. “New” is what the redesign requires.
+
+### 4.1 Unchanged in role (kept)
+
+| Command | Today (cite) | New |
+|---|---|---|
+| `init-page` | person only; `--as` must match `--person` (`cmd.rs:190–220`) | same; blanks use `init-blank` instead |
+| `set-prime` | person or current prime (`cmd.rs:222–227`) | same; sub-lead may not |
+| `grant` | person only (`cmd.rs:229–230`) | same |
+| `set-pack-delegate` | person or prime; pack only (`pack_delegate.rs`) | kept; page-set is the wider grant |
+| `halt` / `resume` | prime or person | same |
+| `try-out` | read-only lock probe (`cmd.rs:618`) | same |
+| `status` / `board` / `observe` / `verify` | read-only | board/next text updates (§9) |
+| `intake` | prime fetch returns (`cmd.rs:879`) | same spirit |
+| `elevate` / `answer` | elevate items; answer elevations | same |
+| `withdraw` | prime; pack; no claim (`cmd.rs:489–499`) | same; prefer for stale capacity |
+
+### 4.2 Changed
+
+| Command | Today | New behaviour | Who | Refuses |
+|---|---|---|---|---|
+| `draft` | Prime only (`cmd.rs:276`) | Prime **or** page-set sub-lead for pages in set | Prime / set sub-lead | outside set; non-Prime without set |
+| `pack` | Prime or pack-delegate (`cmd.rs:392` `must_may_pack`) | same actors **plus** set sub-lead; done-when from **pack field** not face 01; return_file path auto-in-scope; default `templates: 5`; record wf pin SHA; optional `check-tier` / `pack-mistakes` | Prime / delegate / set sub-lead | out-of-grant paths (except return file); stale pins; empty jobs |
+| `claim` | any; needs tail pack (`cmd.rs:470–482`) | needs matching **`issue`** entry; set sub-lead may **not** claim | builder | not issued; withdrawn; already claimed; sub-lead actor |
+| `return` | claim holder; branch/file/commit (`cmd.rs:718+`); return file exempt via `path != file` (~742) | same + why-first when templates 5; may record `pack-typo` (D157) | claim holder | wrong branch/file; outside may-touch |
+| `check` | not claim holder (`cmd.rs:1010`) | also refuse issuing sub-lead; honor `check-tier` light vs full (D159); never zero | other view | builder; issuing sub-lead; already passed check |
+| `signoff` | Prime (`cmd.rs:1072–1074`) | same | Prime | non-Prime; wrong tail |
+| `close` | **no** Prime `must_be` (`cmd.rs:1130–1163`); role logged `"tool"` | **must_be(prime)** (D141) | Prime | non-Prime; no signoff |
+| `publish-pack` | HELP says prime; code refuses delegate only (`lib.rs:218–220`; `cmd.rs:857–873`) | Prime **or** set sub-lead for set pages (D156); strangers refused | Prime / set sub-lead | outside set; delegate-only stranger |
+| `lockout` | faces 01/04/05; one holder (`cmd.rs:605–615`) | add `--session issue` (D158) | worker | second lockout |
+| `release` | holder or override (`cmd.rs:638–670`) | add `--session issue` end | holder / Prime|person override | wrong holder |
+
+### 4.3 New commands / kinds
+
+| Command / kind | What it does | Who |
+|---|---|---|
+| `assign-set` / log `page-set` | On band door: list pages + blanks + blank_paths + branch_prefix + ref; revoke entry | Prime or person on door |
+| `init-blank` | Create listed blank; `from_set` link; page Prime stays Prima; grant from set | set sub-lead or Prime |
+| `issue` / log `issue` | Append issue entry (pack_hash, prompt hashes, branch, by, set). **Does not** publish | Prime or set sub-lead |
+| `builder-prompt` | Read-only print from sealed pack | anyone with read |
+| `override-decline` | Seat kind in `page.rs` KINDS; record override without rewriting decline | Prime or person |
+
+New kinds must be added to `page.rs` KINDS (`:203–204` today). Old binaries refuse unknown kinds — pin move needs Matthew yes after trial.
+
+---
+
+## 5. Pass loop (happy path)
+
+1. Lock: `lockout … --session issue` (D158).
+2. Face notes if needed (catch 64: note before step).
+3. `draft` → `pack` (templates:5; done-when on pack; may-touch without forcing return file into grant).
+4. `issue` (log only).
+5. `publish-pack` (separate; Prime or set sub-lead).
+6. `builder-prompt` (same turn as hand-off).
+7. `release --session issue` (or after hand-off per pack note).
+8. Builder `claim` (only after issue).
+9. Work; `return` (why-first).
+10. Checker `check` (other view; tier from pack).
+11. Prime `signoff` → `close`.
+
+Withdraw anytime before claim while tail is pack (and not needed after issue if reclaiming capacity — prefer withdraw before issue when possible).
+
+---
+
+## 6. Pack template (new)
+
+Fields (PAGE-0448): page/pass, title, prime, predecessor, repo, start, branch, return file, may-touch, must not, axioms, outcome, overview, builder, checker, close, jobs, checks, done-when (**prints**), stop if, pins, sources, pack hash, wf pin used, issue, templates, **check-tier**, **pack-mistakes**, **smoke**.
+
+Rules:
+- Done-when comes from the pack field (not face 01 scrape). Today prints from face 01 (`cmd.rs:425` `done_when_lines`).
+- may-touch never needs the official return file at pack (today pack checks grant at `cmd.rs:405`; return exempt only at return ~742).
+- New packs use `templates: 5` (today default `"4"` at `cmd.rs:371–384`).
+- Every pack names checker; close says Prime only.
+- `check-tier: full` (default) or `light` + why (D159).
+- `pack-mistakes:` tells builders the D157 question.
+- No Prime packing recipe in builder overview (catch 39).
+- Branch is the real builder branch (catch 43).
+- No in-place re-pack (D157).
+
+### What made old packs good (kept)
+Dense overview with cites; picture outcome; testable wNN; narrow may-touch; real stop-if; honest `(set at pack)` holes; frame before jobs.
+Plus: named checker, Prime closes, numbered done-when.
+
+---
+
+## 7. Return template (new)
+
+Why-first order when templates 5: why → status → did → issues.
+Statuses: done | partly-done | declined | need | blocked.
+Decline allowed; do not mark done.
+Pack review look-back required.
+Unprompted / overflow last.
+
+**D157 pack-typo** (per job or pack notes):
+`pack-typo: wNN | blocking=yes/no | note: …`
+- blocking=no → continue; note required.
+- blocking=yes → that item not done; request new pass.
+- No `wf re-pack`.
+
+Checker reads pack-typo notes; may fail a waved blocking typo.
+
+---
+
+## 8. Check tiers (D159)
+
+**Never zero check** (axiom 9).
+
+**Small** (all must hold) for `check-tier: light`:
+1. may-touch only under `docs/` **or** one named non-runtime file (Q6 default: allowed outside `docs/` if not `src/` and not template-law), and
+2. no `src/`, no log-kind/grant/board/pin/template-law changes, and
+3. pack names `check-tier: light` with a one-line why.
+
+**Light check:** other view ≠ builder; read return + diff + done-when; run optional `smoke` (or `smoke: none` + why); write check entry with verdict.
+
+**Full check (default):** suite named in pack; OS-true; able to fail; H1 separates test ok vs acceptance.
+
+Packer sets tier. Checker may **raise** to full. Nobody lowers mid-pass.
+
+---
+
+## 9. Lock (D158)
+
+One lock covers the whole **issue sequence**.
+
+Shape:
+1. `wf lockout <page> --face 05 --reason "issue-sequence <NN>" --session issue --as <who>`
+2. Same worker may face-write notes, `draft`, `pack`, `issue` without mid release.
+3. `wf release <page> --session issue` ends it.
+4. Foreign workers refused. Idle timeout kept (Q7 default: today’s rule until a number is set).
+5. Catch 64: note before step still inside the session.
+
+---
+
+## 10. Board and next steps
+
+Columns follow D152 words when Codex-2 relabel lands: **claimed by**, **lock held by** (not bare `holder` — today `board.rs:510`).
+
+Next text (new):
+- draft → pack
+- pack not issued → **issue**
+- pack issued → claim
+- open → return
+- return → check
+- review → signoff / close
+- withdrawn → new draft
+
+Until D152 merges, next-string edits stay in `status.rs` (avoid fighting `board.rs` labels).
+
+Show issued vs packed-not-issued.
+Show returns waiting check with evidence links when possible (Hemi H2).
+
+---
+
+## 11. Logs
+
+Append-only. Publish is prefix-extension to `packs` (never forced).
+New kinds: `page-set`, `issue` (and seated `override-decline`).
+Actor is the real name. Set sub-lead / delegate packs log role **`delegate`**, not fake `prime` (today pack often logs `"prime"` at `cmd.rs:465`).
+
+`issue` does **not** run publish. Publish is a separate act (FC8 settled; D156 who-may).
+
+---
+
+## 12. Page-set (D153 / D156)
+
+Grant is a **page set** on the band door: existing pages + pre-auth blanks.
+Inside set: draft, pack, issue, publish-pack for those pages.
+Outside: refuse.
+`init-blank` only for listed blanks; page Prime stays Prima.
+Close / signoff stay Prime.
+Pyramid Q4 (sub-lead closes children) yields to D156 (Prime closes).
+
+Until page-set is in wf, D156 proxy: sub-lead runs Prime-only steps for its pages with note `proxy for Prime under D156 (under construction)`.
+
+---
+
+## 13. Typo handling (D157)
+
+No in-place re-pack.
+Builder finds mistake in sealed pack → “Does this stop work item N?”
+- No → `pack-typo` note; continue.
+- Yes → return that item; request new pass.
+Withdraw still exists for abandoned packed passes.
+
+---
+
+## 14. Rollout and rollback
+
+1. Build feature wf stacking the change passes.
+2. Trial on **throwaway** addresses only (do not `issue` on live Stage 1 pages until pin accepted).
+3. Prove old pin refuses new kinds; new binary reads old logs.
+4. Land Codex-2 D152 relabel before or carefully with board text edits.
+5. Matthew yes → move `workflow` pin.
+6. Rollback: do not move pin; or point back to `1034432b` with Director yes. Never force-push packs.
+
+This design does **not** move the pin.
+
+---
+
+## 15. Neighbours (out of scope)
+
+| Work | Rule |
+|---|---|
+| Codex-2 0424.05.03 board relabel (D152) | Leave alone; assume labels |
+| Codex-2 0427 punch clock (D148–D150) | Do not plan |
+| v17 clerk / guardian | Later; wf stays authority |
+
+---
+
+## 16. Build order (summary)
+
+Critical: close/publish enforce → return-file exempt → template fields → done-when from pack → templates:5 + override-decline → issue + claim gate + status next → page-set → sub-lead check/claim refuse → builder-prompt → one-lock session → light-check tier → typo fields → rollout checklist.
+
+Details and pack ids: `CHANGE-PLAN.md` (C01–C34; C19 dropped).
+
+---
+
+## 17. Open questions (safe defaults)
+
+| # | Question | Safe default |
+|---|---|---|
+| Q3 | Seat templates:5 for all new packs now? | Yes; legacy 4 still parses |
+| Q6 | Single non-runtime file outside `docs/` for light tier? | Yes if not `src/` / not template-law; pack says why |
+| Q7 | Idle timeout for issue-session? | Keep today’s lock idle rule |
+
+All FC1–FC12 are settled (see PAGE-0449).
+
+---
+
+## 18. Cite index (pin 1034432b) — for re-verify
+
+| Topic | Cite |
+|---|---|
+| HELP / publish wording | `lib.rs:22–65`, `:48` |
+| publish refuse delegate | `lib.rs:218–220` |
+| must_be | `cmd.rs:69–71` |
+| init_page person | `cmd.rs:190–220` |
+| draft Prime | `cmd.rs:276` |
+| pack_templates default 4 | `cmd.rs:371–384` |
+| pack may-touch vs grant | `cmd.rs:405` |
+| done_when from face 01 | `cmd.rs:425` |
+| pack role "prime" | `cmd.rs:465` |
+| claim | `cmd.rs:470–482` |
+| withdraw | `cmd.rs:489–499` |
+| lockout / release | `cmd.rs:605–670` |
+| return / exempt path | `cmd.rs:718–742` |
+| publish_pack | `cmd.rs:857–873` |
+| check ≠ builder | `cmd.rs:1010` |
+| signoff Prime | `cmd.rs:1072–1074` |
+| close no Prime must_be | `cmd.rs:1130–1163` |
+| override_decline unseated | `cmd.rs:1165–1174` |
+| KINDS | `page.rs:203–204` |
+| pass_next pack→claim | `status.rs:33` |
+| board holder | `board.rs:510` |
+| COLUMNS Ready→claim | `board.rs:27` |
+| may_pack / refuse delegate | `pack_delegate.rs:14–40` |
+
+Model: Cursor (sub-prime)

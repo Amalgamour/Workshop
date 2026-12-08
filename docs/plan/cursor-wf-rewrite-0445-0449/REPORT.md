@@ -337,3 +337,21 @@ Phase B rulings end (CST): 2026-12-08 13:34:23 CST.
 
 Model: Cursor (sub-prime)
 
+---
+
+## Phase C — finish the design
+
+Goal: completed wf design for Matthew to read 2026-12-09.
+
+### Loop 1 — write DESIGN.md
+- Start (CST): 2026-12-08 13:39:01 CST
+- End (CST): 2026-12-08 13:39:29 CST
+- Files opened: PAGE-0447/0448/0449; CHANGE-PLAN; git show 1034432b lib.rs HELP+dispatch, cmd.rs (init/draft/pack/claim/withdraw/lockout/release/return/check/signoff/close/override_decline), status.rs pass_next, page.rs KINDS, pack_delegate.rs, board.rs COLUMNS+holder.
+
+| File | Checked against | What changed | Why |
+|---|---|---|---|
+| DESIGN.md | Phase A/B design + pin behaviors | Created complete design | Phase C item 1 |
+| PAGE-0445 | Phase C track | Phase C loop log + artifact | Register |
+| REPORT.md | WO Phase C | This section started | Required |
+
+Still open: cite re-verify list of fixes; packs issue-ready; test list; walk-throughs; items 1–7 check.
