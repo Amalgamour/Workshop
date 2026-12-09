@@ -1,48 +1,65 @@
 # Next queue for Prima
 
-**Record only (2026-12-09 11:31 CST).** **Nothing to hand out** this update.
+**Steer:** **t813u** framing first; **t816u** — never cast the person in the loop; **11** is end-only go. Nothing waits on Matthew except new rulings and final go.
 
-**Steer:** **t813u** framing; **t816u** — Director is never a step in the loop; crit. **11** only at the end, separate record.
+**Done sets:** **16**, **17**, **13**, **02** (`packs` **2087d7c**, check PR **#19**).
 
----
-
-## Status
-
-| Item | State |
-| --- | --- |
-| **0498.05.03** | Closed **passed** on `packs` @ **1a6d4cb** (report PR **#17**, check PR **#18**) |
-| **0498.05.04** | **With sub-lead** — targets MVP §4 **3, 4, 7, 8** |
-| **SET-02** | With checker |
-| **SET-03** / **0424** | Codex-2 — blocks **full** MVP §4 **6** |
-| **Codex-2** **0427** | In flight |
-
-**Done sets:** **16**, **17**, **13** (see **PLAN.md**).
+**In flight:** Codex-2 **SET-03** (**0424**); Codex-2 **0427**.
 
 ---
 
-## MVP §4 — after **0498.05.03**
+## MVP §4 — after **0498.05.04** (`packs` **2fa564bb**)
 
-Source: `docs/plan/MVP-GOAL-PROPOSAL.md` §4. Prima 11:31 CST.
+Check: PR **#21** (`cursor/check-s1-framing-04-2026-12-09`, `docs/plan/s1-framing-04/CHECK.md`). Report: PR **#20**.
 
 | Crit | Status | Notes |
 | --- | --- | --- |
-| **1** | **Proven** | PR **#18** / **05.03** |
-| **2** | **Proven** | Refusal + retry |
-| **3** | **Partial** | **05.04** in flight |
-| **4** | **Partial** | **05.04** in flight |
-| **5** | **Proven** | Multi-pass history |
-| **6** | **Partial** | Board evidence; **full** book line → **SET-03** / **0424** |
-| **7** | **Partial** | **05.04** in flight |
-| **8** | **Partial** | **05.04** in flight |
-| **9** | **Open** | One-worker demo (**LATER** or scoped) |
-| **10** | **Open** | Separate **04NN** page |
-| **11** | **Open (end only)** | Director go/hold/redo — not in loop |
+| **1** | **Proven** | |
+| **2** | **Proven** | |
+| **3** | **Partial** | Return-commit transcript: **14/16** wf blocks; mixes **seqaddr** with failed **publish-pack** |
+| **4** | **Proven** | |
+| **5** | **Proven** | |
+| **6** | **Partial** | Awaits **0424** / **SET-03** (Codex-2) |
+| **7** | **Partial** | Saved grep **41** lines vs **88** live re-run |
+| **8** | **Proven** | |
+| **9** | **Open** | See **PLAN.md** SET-18 framing plan — not **05.05** |
+| **10** | **Open** | Own **04NN** page after **9** |
+| **11** | **Open (end only)** | Director go — separate record |
 
 ---
 
-## Ready now
+## Ready now — FRAMING
 
-*(none — wait on **0498.05.04**, **SET-03**, **SET-02** checker)*
+### **0498.05.05** — Prove MVP §4 **3** and **7** (SET-18)
+
+Hand one Cursor sub-lead **0498** only, pass **05.05**.
+
+**Goal:** Close crit. **3** and **7** as **proven**, not partial.
+
+**Crit. 3 — worker follows wf `Next:`**
+
+- Re-run the walkthrough for this pass only; capture a **complete** transcript (**16/16** wf command blocks, or whatever count face 01 lists) **committed at the return commit** (file path fixed in pack, e.g. under `docs/plan/s1-framing-05/`).
+- Transcript shows each command matching the prior wf **`Next:`** line; **no** person actor steps.
+- Do **not** mix in a failed **publish-pack** or off-scope **seqaddr** side quest in the same artifact — if validate runs, it must be on the happy path or a separate named job.
+
+**Crit. 7 — records searchable**
+
+- At **return** time, re-run the exact **git grep** / search commands from the pack.
+- Save output in the return bundle; **`checks:`** must assert **exact line counts** match live (e.g. `wc -l` equals expected), **not** `>=` thresholds (**S1-LATER-F**).
+- Push includes return + evidence; checker verifies hits against addresses/titles in the why.
+
+**Authority:** **D156**; wf pin **f8ae3863**; pack start = workflow pin for code pages (**S1-LATER-E**). **Prima** signoff + close.
+
+**Out of scope for 05.05:** crit. **6** (0424), **9**, **10**, **0423** band-door assign-set (**S1-LATER-J**).
+
+---
+
+## Criteria **9** and **10** (after **05.05**)
+
+| Crit | When | What |
+| --- | --- | --- |
+| **9** | **0498.05.06** (planned) | One refusal + parallel page motion in log; no **0423.05.08** / full lock suite (**t813u**). |
+| **10** | New **04NN** page | Non-code second-field trial; MVP forbids growing **0498**. |
 
 ---
 
@@ -50,8 +67,8 @@ Source: `docs/plan/MVP-GOAL-PROPOSAL.md` §4. Prima 11:31 CST.
 
 | Item | Why |
 | --- | --- |
-| **0498.05.04** | Already assigned |
-| **S1-SET-03** | **0424** → crit. **6** |
-| **S1-SET-01**, **SET-02**, **LATER A–I** | **PLAN.md** |
+| **SET-03** / **0424** | Full MVP **§4.6** |
+| **SET-20** | After Codex **0427** design |
+| **SET-01**, **LATER A–J** | Hardening / cleanup (**PLAN.md**) |
 
 Model: Cursor (planner)

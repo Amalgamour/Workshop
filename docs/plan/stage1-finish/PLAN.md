@@ -38,7 +38,7 @@ Smallest shop pieces for the framing loop:
 | 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
 | 6 | S1-SET-13 | **DONE** | **0413.05.02** closed passed on `packs` **0dc4f13** with **0498.05.02** (PR **#15** / **#16**); **G5** |
 | 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
-| 8 | S1-SET-18 | **FRAMING (in progress)** | **0498.05.03** closed @ **1a6d4cb** (PR **#17** / **#18**); **05.04** open for crit **3,4,7,8**; **05.03** proved **1,2,5** |
+| 8 | S1-SET-18 | **FRAMING (in progress)** | **05.04** closed @ **2fa564bb** (PR **#20** / **#21**); next **05.05** for crit **3, 7**; **s4:** **1,2,4,5,8** proven |
 | — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
 | 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement); first framing loop is done |
 | 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |
@@ -46,12 +46,13 @@ Smallest shop pieces for the framing loop:
 | — | **S1-LATER-B** | **LATER** | **F2:** seat sub-lead face **06** writes in wf (**D156**); behaviour allowed now, tool enforcement pending |
 | — | **S1-LATER-C** | **LATER** | Pack template carries **wf pin** field and **full face 01 done-when** in pack body (framing trial gaps) |
 | — | **S1-LATER-D** | **LATER** | **F3** lowercase `prima` in `assign-set`; **F5** `repo: .` as recipe doc lines (not framing) |
-| — | S1-SET-02 | **LATER** | **With checker** (2026-12-09 11:22 CST): `0404.05.06`, `0408.05.05` — not framing |
+| — | S1-SET-02 | **DONE** | **0404.05.06**, **0408.05.05** closed on `packs` **2087d7c**; check PR **#19** (LATER hardening, complete) |
 | — | **S1-LATER-E** | **LATER** | Code-page pack **start** must be **workflow pin**, not `packs` tip (**0413.05.01** withdrawn for wrong start) |
 | — | **S1-LATER-F** | **LATER** | **0413** pack `checks:` `cargo test --test wf work_order` ran **0 tests** — need non-vacuous guard on checks lines |
 | — | **S1-LATER-G** | **LATER** | Full wf suite @ **16d338eb**: 1 timing fail (`draft_refuses_a_99th_pass` > 10s on Cursor VM) |
 | — | **S1-LATER-H** | **LATER** | Face **00** person mismatch: **matthew** on **0413**, **mat** on **0498** — normalize |
 | — | **S1-LATER-I** | **LATER** | wf must refuse or flag non-person actor logging as person (checker **release** as **mat** @ seq **73** on **0498**); builder **auto-release face 05** on return |
+| — | **S1-LATER-J** | **LATER** | **0423** band-door **assign-set** cleanup (leftover from earlier set; not blocking **05.05**) |
 
 **Stage 1 done (ruled):** **G1–G7 + 0498 §4** per **D131** (not every stage-plan page). Route extras trail after the framing loop unless Matthew reopens scope.
 
@@ -92,22 +93,12 @@ Smallest shop pieces for the framing loop:
 | **Depends on** | Framing loop on **0498** complete |
 | **Parallel** | No |
 
-### S1-SET-02 — Issued board/guard packs (Nov 30 queue)
+### S1-SET-02 — Issued board/guard packs — **DONE**
 
 | Field | Content |
 | --- | --- |
-| **Track** | **LATER** — guard assert + withdrawn-column tests; **already running**; not required for first end-to-end loop. |
-| **Pages** | 0404 (`05.06`), 0408 (`05.05`) |
-| **Why now** | Finish in flight; do not assign a second sub-lead. |
-| **Goals / MVP** | Face 01 on each page (guard assert; withdrawn column) — not full original 0404 design-review MVP. |
-| **Read first** | `packs` face 01 + `05.06` / `05.05` PACK.md; `docs/plan/BUILDER-BOARD.md`; closed 0424 log |
-| **Sub-lead thinks about** | Start from closed 0424 tip lineage; D157 if pack typo non-blocking. |
-| **Done when** | Both passes closed passed; board tests named in packs green. |
-| **Risk** | Scope creep into 0404 t416u MVP — keep to face 01 Done-when only. |
-| **Size** | 2 passes |
-| **Depends on** | 0424.05.02 closed (done) |
-| **Parallel** | — |
-| **Status (2026-12-09)** | **With checker** — do not assign another builder. |
+| **Track** | **LATER** (complete) — board hardening, not framing-first. |
+| **Proof** | `packs` **2087d7c**; **0404.05.06** + **0408.05.05** closed passed; check PR **#19**. |
 
 ### S1-SET-03 — 0424 relabel track (reserved — Codex-2 in flight)
 
@@ -284,9 +275,17 @@ Smallest shop pieces for the framing loop:
 | --- | --- |
 | **Track** | **FRAMING** — MVP §4 evidence on **0498** (**G2**). |
 | **Pages** | 0498 (+ evidence files) |
-| **Progress** | **0498.05.03** closed **passed** @ **1a6d4cb** (PR **#17** / **#18**). MVP §4: **1, 2, 5 proven**; **3, 4, 6, 7, 8 partial** (after **05.02** @ **0dc4f13**). **0498.05.04** with sub-lead for **3, 4, 7, 8**. |
-| **Done when** | All MVP §4 criteria **1–10** evidenced; **6** full proof waits **SET-03** / **0424**; **11** separate Director record (**t816u**). |
-| **Depends on** | **SET-03** for crit. **6**; **05.04** in flight — **do not hand out** duplicate **0498** work |
+| **Progress** | **05.04** closed **passed** @ **2fa564bb** (report PR **#20**, check PR **#21**, `docs/plan/s1-framing-04/CHECK.md`). MVP §4: **1, 2, 4, 5, 8 proven**; **3, 7 partial**; **6 partial** (awaits **0424**); **9, 10 open**; **11** end-only. |
+| **Next pass** | **0498.05.05** — make **3** and **7** fully proven (see **NEXT.md**). |
+| **Done when** | Criteria **1–10** evidenced; **6** completes with **SET-03**; **11** separate (**t816u**). |
+| **Depends on** | **SET-03** for crit. **6**; **05.05** then **9**/**10** per framing plan below |
+
+#### MVP §4 criteria **9** and **10** (framing-first, no hardening)
+
+| Crit | Smallest real proof | Join **05.05**? |
+| --- | --- | --- |
+| **9** One worker per page | One **log refusal** while a **second page** advances in parallel — e.g. second claim on same page refused, with cited `log.jsonl` lines; **no** requirement to close **0423.05.08** or full test suite. A **scoped walkthrough script** on an existing page pair is enough. | **No** — keep **05.05** for **3** and **7** only. Plan **0498.05.06** (or **0413** second worker attempt in log) after **05.05** closes. |
+| **10** Second-field trial | One **small non-code** job on a **new** **04NN** page (MVP §4: 0498 must not grow). Smallest: init page + one pass pack→close + board line; field picked when **9** is proven. | **No** — **own page** (e.g. next free **04xx** slot Prima reserves); after **0498** §4 otherwise complete except **11**. |
 
 ### S1-SET-19 — 0422 worker reports (Claude track)
 
