@@ -4,14 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Small Files Core Design</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 3 Overview Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -78,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -107,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -207,41 +199,72 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
-.flow .t-zone { font-size: 12.5px; }
-.flow .t-edge { font-size: 12.5px; }
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
 .screen b { color: var(--fix); font-weight: 500; }
 .vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
 .q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+.t-sub { font-size: 12.5px; fill: var(--muted); }
+.rulegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--guard); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.rule b { font-family: var(--f-mono); color: var(--guard); }
+
 </style>
 
 </head>
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · small files core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · small files core design · v2</div>
     <h1>Small Files Core Design</h1>
     <p class="lead">Stage 4 moves the stored copy to small files. A whole book is an export, not the live store.</p>
     <div class="titleblock">
       <span>DIRECTOR-RULINGS.md R26, R27; SEQ-FILE-PLAN.md</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
 
-  <section><div class="eyebrow">1 · Storage shape</div><h2>Small files, not whole books</h2>
-  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 260" role="img">
-    <rect class="box-tmpl" x="40" y="50" width="280" height="90" rx="8"/><text class="t-title" x="180" y="82" text-anchor="middle">Stored copy</text><text class="t-sub big" x="180" y="108" text-anchor="middle">folder / page / face file</text>
-    <rect class="box" x="380" y="50" width="280" height="90" rx="8"/><text class="t-title" x="520" y="88" text-anchor="middle">.seq export</text><text class="t-sub" x="520" y="112" text-anchor="middle">made later · not stored</text>
-    <rect class="box-store" x="720" y="50" width="400" height="90" rx="8"/><text class="t-title" x="920" y="82" text-anchor="middle">face 04</text><text class="t-sub big" x="920" y="108" text-anchor="middle">human-readable (R27)</text>
-    <line class="e e-tmpl" x1="320" y1="95" x2="376" y2="95"/><text class="t-edge l-tmpl" x="348" y="85">export</text>
-  </svg></div><figcaption>R26 stored form; R27 face 04 plain, other faces may be code.</figcaption></figure></section>
+  <section>
+    <div class="eyebrow">1 · First layer of the stack</div>
+    <h2>Small files, not whole books</h2>
+    <p>Everything upstream — the five-step write, recovery tails, signposts — assumes the live store is one folder per page and one small file per face. A whole-book <code>.seq</code> file is an export you make later; it is not what the compute fsyncs on each step.</p>
+  </section>
+
+  <section><div class="eyebrow">2 · Storage shape</div><h2>Folder layout (planned)</h2>
+  <p>Example path: <code>books/90/50/10/3012/face-04</code> (desk S4-A3).</p>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 320" role="img" aria-label="Small files stored copy per page folder and face file, seq export separate, face 04 human readable.">
+    <rect class="lane" x="30" y="40" width="340" height="240" rx="8"/>
+    <text class="t-zone" x="50" y="68">STORED COPY (R26)</text>
+    <rect class="box-tmpl" x="50" y="82" width="300" height="56" rx="6"/><text class="t-title t-tmpl" x="200" y="108" text-anchor="middle">books / … / page folder</text>
+    <rect class="box-store" x="50" y="150" width="140" height="48" rx="6"/><text class="t-sub big" x="120" y="178" text-anchor="middle">face-04</text><text class="t-chip" x="120" y="192" text-anchor="middle">plain text</text>
+    <rect class="box" x="210" y="150" width="140" height="48" rx="6"/><text class="t-sub big" x="280" y="178" text-anchor="middle">face-09</text><text class="t-chip" x="280" y="192" text-anchor="middle">page log</text>
+    <rect class="box" x="50" y="210" width="140" height="48" rx="6"/><text class="t-sub big" x="120" y="238" text-anchor="middle">face-00</text><text class="t-chip" x="120" y="252" text-anchor="middle">registry</text>
+    <rect class="box" x="210" y="210" width="140" height="48" rx="6"/><text class="t-sub big" x="280" y="238" text-anchor="middle">other faces</text><text class="t-chip" x="280" y="252" text-anchor="middle">may be code</text>
+    <rect class="box" x="420" y="82" width="300" height="90" rx="8"/><text class="t-title" x="570" y="112" text-anchor="middle">.seq export</text><text class="t-sub big" x="570" y="138" text-anchor="middle">proposal queue only · not live store</text>
+    <line class="e e-tmpl" x1="350" y1="127" x2="416" y2="127"/><text class="t-edge l-tmpl" x="378" y="118">export later</text>
+    <rect class="host" x="420" y="200" width="700" height="80" rx="8"/><text class="t-sub big" x="440" y="232">Five-step write fsyncs these files in order → recovery moves unfinished bytes aside → index points into them</text>
+  </svg></div><figcaption>R26 stored form; R27 face 04 plain, other faces may be code on disk.</figcaption></figure>
+  <ul class="plain">
+    <li><strong>Face 04</strong> — human-readable stored copy; small-change log + periodic full copies (R29 plan).</li>
+    <li><strong>Face 09</strong> — one line per approved write; books the face pieces (B4 plan).</li>
+    <li><strong>Hand edits</strong> — outside the compute stay draft until taken in (SEQ-FILE-PLAN).</li>
+  </ul>
+  </section>
 
   <section>
     <div class="eyebrow">On screen</div>
-    <pre class="screen"><span class="w">wf:</span> Stage 4 framing only — passes parked.</pre>
+    <pre class="screen">$ ls books/90/50/10/3012/    <span class="dim"># live store (R26)</span>
+<span class="w">face-00.seq</span>  <span class="w">face-04</span>  <span class="w">face-09.log</span>  <span class="w">face-03</span>
+
+<span class="w">wf:</span> export book 90.50.10 → <span class="ok">writes export/90.50.10.seq</span> (read via queue; not stored form)</pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -251,11 +274,14 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Open questions</div>
-    <p class="note">Batch empty. Stage 4 <code>05.NN</code> passes parked until unpark. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
+    <p class="note">Stage 4 <code>05.NN</code> passes parked until unpark. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 4 small files core design core.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>Folder diagram, stack connection, export vs store, on-screen <code>ls</code> example.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 4 small files core design core.</p></div>
+    </div>
   </section>
 </main>
 </body>

@@ -4,14 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stage 4 Overview Core Design</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 3 Overview Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -78,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -107,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -207,26 +199,35 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
-.flow .t-zone { font-size: 12.5px; }
-.flow .t-edge { font-size: 12.5px; }
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
 .screen b { color: var(--fix); font-weight: 500; }
 .vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
 .q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+.t-sub { font-size: 12.5px; fill: var(--muted); }
+.rulegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--guard); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.rule b { font-family: var(--f-mono); color: var(--guard); }
+
 </style>
 
 </head>
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 4 overview core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 4 overview core design · v2</div>
     <h1>Stage 4 Overview Core Design</h1>
     <p class="lead">Stage 4 is <em>Safe storage</em>. Small files, chained signposts, and a commit rule so a power cut loses nothing booked.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md §3; STAGE-PAGE-SPACES.md §4</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -234,21 +235,38 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">1 · The thousand</div>
     <h2>Safe storage at 3000–3999</h2>
-    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 420" role="img">
+    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 420" role="img" aria-label="Stage 4 safe storage thousand 3000 to 3999 N0 N4 N7 registers and masters, roadmap built items.">
       <text class="t-zone" x="30" y="28">STAGE 4 · 3000–3999 · SAFE STORAGE</text>
       <rect class="box-tmpl" x="30" y="48" width="200" height="80" rx="8"/><text class="t-title t-tmpl" x="130" y="78" text-anchor="middle">N0 · 3000–3099</text><text class="t-chip" x="130" y="102" text-anchor="middle">reg 3000 · master 3001</text>
       <rect class="box-guard" x="260" y="48" width="200" height="80" rx="8"/><text class="t-title t-guard" x="360" y="78" text-anchor="middle">N4 · 3400–3499</text><text class="t-chip" x="360" y="102" text-anchor="middle">reg 3400 · master 3401</text>
-      <rect class="box-note" x="490" y="48" width="200" height="80" rx="8"/><text class="t-title" x="590" y="78" text-anchor="middle">N7 · 3700–3799</text><text class="t-chip" x="590" y="102" text-anchor="middle">labs</text>
-      <rect class="box-store" x="720" y="48" width="420" height="80" rx="8"/><text class="t-title" x="930" y="78" text-anchor="middle">Built (roadmap)</text><text class="t-sub big" x="930" y="102" text-anchor="middle">R26/R27 · B5 · B6 · R36 · K5 · recovery test</text>
-      <rect class="host" x="30" y="160" width="1120" height="70" rx="8"/><text class="t-sub big" x="50" y="192">Depends on Stage 3 first proof · design only · passes parked</text>
+      <rect class="box-note" x="490" y="48" width="200" height="80" rx="8"/><text class="t-title" x="590" y="78" text-anchor="middle">N7 · 3700–3799</text><text class="t-chip" x="590" y="102" text-anchor="middle">reg 3700 · master 3701 · labs</text>
+      <rect class="box-store" x="720" y="48" width="420" height="80" rx="8"/><text class="t-title" x="930" y="78" text-anchor="middle">Built (roadmap)</text><text class="t-sub big" x="930" y="102" text-anchor="middle">R26/R27 · B5 · B6 · R36 · K5 · journal · recovery</text>
+      <rect class="host" x="30" y="160" width="1120" height="70" rx="8"/><text class="t-sub big" x="50" y="192">Depends on Stage 3 first proof · design only · passes parked (S4-A2)</text>
     </svg></div><figcaption>Same N-digit shape as Stage 2/3 (Note 6). Teal N0 · purple N4 · green N7.</figcaption></figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · How the pieces connect</div>
+    <h2>Storage stack (read the cores in order)</h2>
+    <p><strong>Small files</strong> → <strong>five-step write</strong> → <strong>recovery</strong> → <strong>page index &amp; chain hash</strong> → <strong>start-up check</strong>, with the <strong>journal</strong> outside every book (K1/K2 proposals). Locked face&nbsp;00 sits on each page registry (R36 + C28 proposal).</p>
+    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 120" role="img" aria-label="Chain small files five-step recovery index start-up journal.">
+      <rect class="box-tmpl" x="20" y="32" width="130" height="48" rx="6"/><text class="t-chip" x="85" y="60" text-anchor="middle">small files</text>
+      <rect class="box" x="170" y="32" width="130" height="48" rx="6"/><text class="t-chip" x="235" y="60" text-anchor="middle">five-step</text>
+      <rect class="box-store" x="320" y="32" width="130" height="48" rx="6"/><text class="t-chip" x="385" y="60" text-anchor="middle">recovery</text>
+      <rect class="box-clerk" x="470" y="32" width="150" height="48" rx="6"/><text class="t-chip" x="545" y="60" text-anchor="middle">index·chain</text>
+      <rect class="box-guard" x="640" y="32" width="130" height="48" rx="6"/><text class="t-chip" x="705" y="60" text-anchor="middle">start-up</text>
+      <rect class="chip-j" x="790" y="32" width="130" height="48" rx="6" style="fill:var(--soft);stroke:var(--guard)"/><text class="t-chip" x="855" y="60" text-anchor="middle">journal</text>
+      <line class="e e-write" x1="150" y1="56" x2="168" y2="56"/><line class="e e-write" x1="300" y1="56" x2="318" y2="56"/><line class="e e-write" x1="450" y1="56" x2="468" y2="56"/><line class="e e-write" x1="620" y1="56" x2="638" y2="56"/><line class="e e-read" x1="770" y1="56" x2="788" y2="56"/>
+    </svg></div></figure>
   </section>
 
   <section>
     <div class="eyebrow">On screen</div>
     <pre class="screen">$ wf build
-<span class="w">wf:</span> Stage 4 N0 at 90.50.10.3000 — frame only?
-<span class="ok">drafted (state: draft).</span> Not seated.</pre>
+<span class="w">wf:</span> Stage 4 N0 at 90.50.10.3000 — frame only?  <span class="dim">(S4-A3)</span>
+<span class="ok">drafted (state: draft).</span> Not seated.
+
+<span class="w">wf:</span> cores: small-files → five-step → recovery → index-chain → start-up · journal K1 K2</pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -257,15 +275,18 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Related</div>
-    <p>Full list: <code>STAGE4-CORE-LIST.md</code> (11 cores).</p>
+    <p>Full list: <code>STAGE4-CORE-LIST.md</code> (12 cores).</p>
   </section>
   <section>
     <div class="eyebrow">Open questions</div>
-    <p class="note">Batch empty. Stage 4 <code>05.NN</code> passes parked until unpark. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
+    <p class="note">Batch 2 draws K1, K2, C28, K5 as spec proposals. Stage 4 <code>05.NN</code> passes parked (S4-A2). See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 4 overview + roadmap built strip.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>REVIEW-4: stack diagram, N7 reg/master chips, journal in built strip, aria-labels.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 4 overview + roadmap built strip.</p></div>
+    </div>
   </section>
 </main>
 </body>

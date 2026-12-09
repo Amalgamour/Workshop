@@ -4,14 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Start-up Check Core Design</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 3 Overview Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -78,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -107,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -207,54 +199,81 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
-.flow .t-zone { font-size: 12.5px; }
-.flow .t-edge { font-size: 12.5px; }
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
 .screen b { color: var(--fix); font-weight: 500; }
 .vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
 .q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+.t-sub { font-size: 12.5px; fill: var(--muted); }
+.rulegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--guard); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.rule b { font-family: var(--f-mono); color: var(--guard); }
+
 </style>
 
 </head>
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · start-up check core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · start-up check core design · v2</div>
     <h1>Start-up Check Core Design</h1>
-    <p class="lead">K5: the compute may serve reads during boot, but marks them unchecked until the chain walk finishes.</p>
+    <p class="lead">Before trust returns, the compute walks chains, rebuilds derived signposts, repairs unfinished tails, and applies K5 read/write labels.</p>
     <div class="titleblock">
-      <span>CORE-AND-TOOLS-SPEC.md §K5; SEQ-FILE-PLAN.md</span>
-      <span>v1 · 2026-12-09</span>
+      <span>CORE-AND-TOOLS-SPEC.md §K5 §B11; SEQ-FILE-PLAN.md</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
 
-  <section><div class="eyebrow">1 · Boot</div><h2>Start-up check before trust (K5)</h2>
-  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 220" role="img">
-    <rect class="box-clerk" x="200" y="50" width="300" height="70" rx="8"/><text class="t-title" x="350" y="88" text-anchor="middle">Start-up check</text>
-    <rect class="box" x="550" y="50" width="200" height="70" rx="8"/><text class="t-sub" x="650" y="88" text-anchor="middle">reads marked 9</text>
-    <rect class="box-store" x="800" y="50" width="200" height="70" rx="8"/><text class="t-sub" x="900" y="88" text-anchor="middle">writes refused</text>
-    <line class="e e-read" x1="500" y1="85" x2="546" y2="85"/><line class="e e-fix" x1="750" y1="85" x2="796" y2="85"/>
-  </svg></div><figcaption>CORE-AND-TOOLS-SPEC.md §K5 proposed answer — not seated.</figcaption></figure></section>
+  <section>
+    <div class="eyebrow">1 · What the check does</div>
+    <h2>Rebuild, index, chain — then trust</h2>
+    <p>On boot the compute replays logs to rebuild and compare signposts (B5), runs the byte and decoder checks (B11), applies the <strong>recovery</strong> rule to unfinished five-step tails, and logs results in the <strong>journal</strong>. Tester measured about <strong>1.3&nbsp;s for 183&nbsp;MB</strong> on one pass (SEQ-FILE-PLAN) — large book sets may take seconds.</p>
+  </section>
+
+  <section><div class="eyebrow">2 · K5 reads vs writes</div><h2>During the check (proposed)</h2>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 280" role="img" aria-label="Start-up check: rebuild index and chain, reads answered marked 9 not yet checked, all writes refused until check ends.">
+    <rect class="box-clerk" x="120" y="48" width="280" height="80" rx="8"/><text class="t-title" x="260" y="82" text-anchor="middle">Start-up check</text><text class="t-sub big" x="260" y="108" text-anchor="middle">chain walk · rebuild index</text>
+    <rect class="box" x="450" y="48" width="280" height="80" rx="8"/><text class="t-title" x="590" y="82" text-anchor="middle">Reads</text><text class="t-sub big" x="590" y="108" text-anchor="middle">answered · marked 9 not yet checked</text>
+    <rect class="box-store" x="780" y="48" width="280" height="80" rx="8"/><text class="t-title" x="920" y="82" text-anchor="middle">Writes</text><text class="t-sub big" x="920" y="108" text-anchor="middle">all refused until check ends</text>
+    <line class="e e-read" x1="400" y1="88" x2="446" y2="88"/><line class="e e-fix" x1="730" y1="88" x2="776" y2="88"/>
+    <text class="t-sub" x="60" y="168">Plain words: you may read during boot, but treat answers as unchecked until the walk finishes.</text>
+    <text class="t-sub" x="60" y="192">Writes wait — nothing new is booked while signposts and chains are still being verified.</text>
+    <text class="t-sub" x="60" y="248" fill="var(--fix)">K5 proposed answer — CORE-AND-TOOLS-SPEC.md §K5 · S4-A4 until Matthew rules.</text>
+  </svg></div><figcaption>Drawn per Prima batch 2 · proposal, not seated.</figcaption></figure>
+  </section>
 
   <section>
     <div class="eyebrow">On screen</div>
-    <pre class="screen"><span class="w">wf:</span> Stage 4 framing only — passes parked.</pre>
+    <pre class="screen"><span class="w">boot:</span> start-up check… <span class="dim">(1.3 s / 183 MB example)</span>
+GET /page/90.50.10.3012
+<span class="w">compute:</span> 200 <span class="fix">marked 9</span> — not yet checked
+POST /propose …
+<span class="w">compute:</span> <b>403</b> start-up check in progress — write refused
+<span class="w">boot:</span> check complete → reads trusted · writes open</pre>
   </section>
   <section>
-    <div class="eyebrow">Decided</div>
-    <h2>Matthew's words</h2>
-    <div class="qs"><div class="q warn"><div class="qn">K5</div><h4>Proposed (spec)</h4><p>Answer reads marked <code>9</code>; refuse writes until check ends.</p><p class="pa">CORE-AND-TOOLS-SPEC.md §K5 proposed answer · awaits Matthew. *Prima assumption, 2026-12-09: draw K5 as stated in spec.*</p></div></div>
+    <div class="eyebrow">Proposal (spec · Matthew decides)</div>
+    <h2>K5</h2>
+    <div class="qs"><div class="q warn"><div class="qn">K5</div><h4>Reads during boot</h4><p>Answer reads, each marked <code>9</code> (“not yet checked”); refuse every write until the check ends.</p><p class="pa">CORE-AND-TOOLS-SPEC.md §K5 proposed answer · S4-A4.</p></div></div>
   </section>
   <section>
     <div class="eyebrow">Open questions</div>
-    <p class="note">Batch empty. Stage 4 <code>05.NN</code> passes parked until unpark. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
+    <p class="note">Stage 4 <code>05.NN</code> passes parked until unpark. K5 drawn as spec proposal. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 4 start-up check core design core.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>REVIEW-4: rebuild/index/chain, 1.3 s example, K5 plain words, screen read 9 + write refused.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 4 start-up check core design core.</p></div>
+    </div>
   </section>
 </main>
 </body>

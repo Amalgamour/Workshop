@@ -4,14 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recovery and Power-Cut Test Core Design</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 3 Overview Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -78,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -107,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -207,54 +199,119 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
-.flow .t-zone { font-size: 12.5px; }
-.flow .t-edge { font-size: 12.5px; }
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
 .screen b { color: var(--fix); font-weight: 500; }
 .vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
 .q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+.t-sub { font-size: 12.5px; fill: var(--muted); }
+.rulegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--guard); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.rule b { font-family: var(--f-mono); color: var(--guard); }
+
 </style>
 
 </head>
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · recovery and power-cut test core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · recovery and power-cut test core design · v2</div>
     <h1>Recovery and Power-Cut Test Core Design</h1>
     <p class="lead">Boot keeps committed pages; unfinished tails go to recovery. Power-cut proof is explicit.</p>
     <div class="titleblock">
       <span>CORE-AND-TOOLS-SPEC.md §B6 recovery table</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
 
-  <section><div class="eyebrow">1 · Recovery rule</div><h2>Unfinished vs committed</h2>
-  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 240" role="img">
-    <rect class="box-store" x="40" y="50" width="320" height="70" rx="8"/><text class="t-title" x="200" y="82" text-anchor="middle">Last book line</text><text class="t-sub" x="200" y="106" text-anchor="middle">covers committed writes</text>
-    <rect class="box" x="400" y="50" width="320" height="70" rx="8"/><text class="t-title" x="560" y="88" text-anchor="middle">After = unfinished</text>
-    <rect class="host" x="760" y="50" width="360" height="70" rx="8"/><text class="t-sub big" x="940" y="92" text-anchor="middle">move aside · journal · raise once</text>
-    <text class="t-sub" x="590" y="180" text-anchor="middle">Power-cut test still marked 9 until VM hard-reset loop passes (B6)</text>
-  </svg></div></figure></section>
+  <section>
+    <div class="eyebrow">1 · Where this sits</div>
+    <h2>If step 4 did not commit, boot rolls back tails</h2>
+    <p>Five-step write defines the commit point. Recovery is what <strong>start-up</strong> does with anything after the last book line: never book it, move bytes aside, log in the <strong>journal</strong>, raise once. Readers always see the last committed page.</p>
+  </section>
+
+  <section><div class="eyebrow">2 · Recovery rule</div><h2>Unfinished vs committed (B6 proposal)</h2>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 400" role="img" aria-label="Recovery after crash: last book line commits work, unfinished tail moved aside, damage halts boot, journal and one raise.">
+    <rect class="box-store" x="40" y="48" width="340" height="80" rx="8"/><text class="t-title" x="210" y="80" text-anchor="middle">Last book line on disk</text><text class="t-sub big" x="210" y="108" text-anchor="middle">chain head covers committed work</text>
+    <rect class="box" x="420" y="48" width="340" height="80" rx="8"/><text class="t-title" x="590" y="80" text-anchor="middle">Records after that line</text><text class="t-sub big" x="590" y="108" text-anchor="middle">unfinished five-step tail</text>
+    <line class="e e-fix" x1="380" y1="88" x2="416" y2="88"/>
+    <rect class="box-guard" x="800" y="48" width="340" height="80" rx="8"/><text class="t-title t-guard" x="970" y="80" text-anchor="middle">Boot repair</text><text class="t-sub big" x="970" y="108" text-anchor="middle">move aside · journal · raise</text>
+    <line class="e e-write" x1="760" y1="88" x2="796" y2="88"/>
+    <text class="t-sub" x="60" y="168">Crash after step 1 — piece with no 09 line → move piece aside; caller retries.</text>
+    <text class="t-sub" x="60" y="192">Crash after step 2 — check 09 vs piece; move both aside if unfinished.</text>
+    <text class="t-sub" x="60" y="216">Crash after step 3 — rebuild 04 view from last committed change; move stray view aside.</text>
+    <text class="t-sub" x="60" y="240">Crash after step 4 book line — complete commit kept; lost reply answered by delivery id (K4 plan).</text>
+    <rect class="host" x="40" y="268" width="1100" height="56" rx="8"/><text class="t-sub big" x="60" y="300">Damage (chain mismatch inside committed head) → halt and raise · unfinished → recovery folder + one elevation</text>
+    <text class="t-sub" x="60" y="360" fill="var(--fix)">Power-cut proof stays claim `9` until VM hard-reset write loop passes (B6 · SEQ-FILE-PLAN).</text>
+  </svg></div><figcaption>Summary of B6 crash table — full detail in CORE-AND-TOOLS-SPEC.md §B6.</figcaption></figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Damage vs unfinished</div>
+    <h2>Boot uses the chain head, not write order</h2>
+    <p>Files have no shared order, so boot compares each page’s records to the <strong>last book line’s chain head</strong>. <strong>Unfinished</strong>: bytes after that head where each piece still matches its 09 line (or no 09 yet) — moved aside, journaled, raised once. <strong>Damage</strong>: mismatch inside committed head, or a gap in the chain — halt and raise; do not guess.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">4 · Crash table (simplified)</div>
+    <h2>After each B6 step</h2>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Crash after</th><th>On disk</th><th>At boot</th><th>Caller told</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">step 0</td><td>nothing new</td><td>nothing to repair</td><td>nothing (retry same delivery id)</td></tr>
+        <tr><td class="mv">step 1</td><td>face piece, no 09 line</td><td>move piece aside · journal</td><td>nothing (retry)</td></tr>
+        <tr><td class="mv">step 2</td><td>piece + 09 line, no book line</td><td>verify 09 vs piece · move both aside</td><td>nothing (retry)</td></tr>
+        <tr><td class="mv">step 3</td><td>as step 2 + stray 04 view</td><td>rebuild 04 from last commit · move stray view</td><td>nothing (retry)</td></tr>
+        <tr><td class="mv">step 4a</td><td>signpost lines after last book</td><td>drop unfinished signpost tail</td><td>nothing (retry)</td></tr>
+        <tr><td class="mv">step 4b</td><td>full book line written</td><td>keep · booked</td><td>maybe lost reply · K4 retry</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Roll-back rule (never book unfinished tails) — CORE-AND-TOOLS-SPEC.md §B6 proposal `9`, not Matthew’s words.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">5 · Power-cut test</div>
+    <h2>Not the same as kill -9</h2>
+    <p>Hostile tests used <code>kill -9</code>, which is not a power cut. The planned proof hard-resets a VM at random points during a write loop, many times, then boots and expects only committed writes or cleanly set-aside tails — no halt from an unfinished tail mistaken for damage.</p>
+  </section>
 
   <section>
     <div class="eyebrow">On screen</div>
-    <pre class="screen"><span class="w">wf:</span> Stage 4 framing only — passes parked.</pre>
+    <pre class="screen"><span class="w">boot:</span> last book line chain head a91f…
+<span class="w">boot:</span> <b>unfinished</b> face-09 bytes after head → <span class="ok">moved to recovery/2026-12-09T22-01/</span>
+<span class="w">journal:</span> recovery raised · person notified once
+<span class="w">read /page/90.50.10.3012:</span> <span class="ok">last committed view</span> (tail not shown)</pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
     <h2>Matthew's words</h2>
-    <div class="qs"><div class="q done"><div class="qn">S4-D1</div><h4>Roadmap built</h4><p>"recovery rule and power-cut test"</p><p class="pa">ROADMAP-2026-11-18.md §3 Stage 4 built line.</p></div></div>
+    <div class="qs"><div class="q done"><div class="qn">S4-D8</div><h4>Roadmap: recovery + power-cut</h4><p>"recovery rule and power-cut test"</p><p class="pa">ROADMAP-2026-11-18.md §3 excerpt. Full Stage 4 built list on Overview <strong>S4-D1</strong>.</p></div></div>
+  </section>
+  <section>
+    <div class="eyebrow">Proposal (spec · Matthew decides)</div>
+    <h2>Roll-back recovery rule</h2>
+    <div class="qs"><div class="q warn"><div class="qn">B6</div><h4>Unfinished tails</h4><p>A write exists only if the last book line covers it. After-crash tails are moved aside, not booked at boot.</p><p class="pa">CORE-AND-TOOLS-SPEC.md §B6 NEW proposal · S4-A5.</p></div></div>
   </section>
   <section>
     <div class="eyebrow">Open questions</div>
-    <p class="note">Batch empty. Stage 4 <code>05.NN</code> passes parked until unpark. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
+    <p class="note">Stage 4 <code>05.NN</code> passes parked until unpark. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 4 recovery and power-cut test core design core.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>REVIEW-4: crash table, damage vs unfinished, S4-D8, roll-back proposal, VM power-cut, aria-label.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 4 recovery and power-cut test core design core.</p></div>
+    </div>
   </section>
 </main>
 </body>
