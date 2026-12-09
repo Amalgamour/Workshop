@@ -10,7 +10,7 @@ Space: **7000–7999**. Assumptions: `STAGE8-ASSUMPTIONS.md`.
 | 3 | NN01 Master | v2 |
 | 4 | Band Open | v3 |
 | 5 | Compute Runs the Work | v2 |
-| 6 | Several Models on One Page | v3 |
+| 6 | Several Models on One Page | v4 |
 | 7 | Brands on Every Read | v2 |
 | 8 | Desks, Shelves and Books | v2 |
 | 9 | Inheritance Down the Chain | v2 |
@@ -18,4 +18,4 @@ Space: **7000–7999**. Assumptions: `STAGE8-ASSUMPTIONS.md`.
 | 11 | Lessons Promoted to Shelf Guidance | v2 |
 | 12 | Stage 8 Labs | v1 |
 
-REVIEW-14: `<title>` tags · Several Models diagram v3.
+REVIEW-15: Several Models diagram v4 (east bus + top/bottom lanes). REVIEW-14: `<title>` tags.

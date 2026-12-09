@@ -1,6 +1,6 @@
 # Questions for Prima — Stage 8
 
-Updated: 2026-12-09 (REVIEW-14 folded).
+Updated: 2026-12-09 (REVIEW-15 folded).
 
 ## Answered
 
@@ -9,7 +9,7 @@ Updated: 2026-12-09 (REVIEW-14 folded).
 | C10 / 0000-0009 | Open for Matthew; roadmap proposed shape as proposal only (S8-A9) |
 | Lesson promotion record | Face/file open — proposal (S8-A10) |
 | `<title>` tags | Fixed per page name (REVIEW-14) |
-| Several Models diagram | v3 polylines (REVIEW-14) |
+| Several Models diagram | v4 east bus + top/bottom lanes (REVIEW-15); must pass line-through-box before seating |
 
 ## Open
 
