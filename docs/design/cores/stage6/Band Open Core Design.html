@@ -222,12 +222,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 6 band open core design · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 6 band open core design · v4</div>
     <h1>Band Open Core Design</h1>
     <p class="lead">Opening a Stage 6 band is still a Prime <code>wf build</code> session. Templates create NN00 and NN01 at <strong>5000</strong>, then <strong>5400</strong> and <strong>5700</strong> when those bands are opened—N0 first per S6-A1.</p>
     <div class="titleblock">
       <span>wf Core Design; STAGE-PAGE-SPACES.md §4 row 6; STAGE6-ASSUMPTIONS.md S6-A1</span>
-      <span>v2 · 2026-12-09</span>
+      <span>v4 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -243,17 +243,17 @@ body { margin: 0; font-size: 16px; }
           <line class="e" style="stroke:var(--guard)" x1="590" y1="88" x2="590" y2="108" marker-end="url(#b3)"/>
           <rect class="box-note" x="360" y="110" width="460" height="56" rx="6"/><text class="t-title" x="590" y="136" text-anchor="middle">1 · Open N0 at 5000 (S6-A1)</text><text class="t-sub" x="590" y="156" text-anchor="middle">copy tool-spec spec draft · framing only</text>
           <line class="e" style="stroke:var(--guard)" x1="590" y1="166" x2="590" y2="186" marker-end="url(#b3)"/>
-          <rect class="box-tmpl" x="360" y="188" width="460" height="48" rx="6"/><text class="t-title t-tmpl" x="590" y="216" text-anchor="middle">wf lays NN00 + NN01 · 5000 / 4001</text>
+          <rect class="box-tmpl" x="360" y="188" width="460" height="48" rx="6"/><text class="t-title t-tmpl" x="590" y="216" text-anchor="middle">wf lays NN00 + NN01 · 5000 / 5001</text>
           <line class="e" style="stroke:var(--guard)" x1="590" y1="236" x2="590" y2="256" marker-end="url(#b3)"/>
           <rect class="box-guard" x="360" y="258" width="460" height="48" rx="6"/><text class="t-title t-guard" x="590" y="286" text-anchor="middle">Prime: title · role · lead (N0)</text>
           <line class="e" style="stroke:var(--guard)" x1="590" y1="306" x2="590" y2="326" marker-end="url(#b3)"/>
           <rect class="box-guard" x="360" y="328" width="460" height="48" rx="6"/><text class="t-title t-guard" x="590" y="356" text-anchor="middle">2 · Open N4 at 5400 (when ready)</text>
           <line class="e" style="stroke:var(--guard)" x1="590" y1="376" x2="590" y2="396" marker-end="url(#b3)"/>
-          <rect class="box-tmpl" x="360" y="398" width="460" height="48" rx="6"/><text class="t-title t-tmpl" x="590" y="426" text-anchor="middle">wf lays NN00 + NN01 · 5400 / 4401</text>
+          <rect class="box-tmpl" x="360" y="398" width="460" height="48" rx="6"/><text class="t-title t-tmpl" x="590" y="426" text-anchor="middle">wf lays NN00 + NN01 · 5400 / 5401</text>
           <line class="e" style="stroke:var(--guard)" x1="590" y1="446" x2="590" y2="466" marker-end="url(#b3)"/>
           <rect class="box-guard" x="360" y="468" width="460" height="48" rx="6"/><text class="t-title t-guard" x="590" y="496" text-anchor="middle">3 · Open N7 at 5700 (labs)</text>
           <line class="e" style="stroke:var(--guard)" x1="590" y1="516" x2="590" y2="536" marker-end="url(#b3)"/>
-          <rect class="box-tmpl" x="360" y="538" width="460" height="48" rx="6"/><text class="t-title t-tmpl" x="590" y="566" text-anchor="middle">wf lays NN00 + NN01 · 5700 / 4701</text>
+          <rect class="box-tmpl" x="360" y="538" width="460" height="48" rx="6"/><text class="t-title t-tmpl" x="590" y="566" text-anchor="middle">wf lays NN00 + NN01 · 5700 / 5701</text>
           <line class="e" style="stroke:var(--guard)" x1="590" y1="586" x2="590" y2="606" marker-end="url(#b3)"/>
           <rect class="box-note" x="360" y="608" width="460" height="62" rx="6"/><text class="t-title" x="590" y="634" text-anchor="middle">Each band: drafted · framing only</text><text class="t-sub" x="590" y="656" text-anchor="middle">state: draft · not seated · passes parked (S6-A2)</text>
           <text class="t-sub" x="870" y="216">wf holds templates (C1)</text>
@@ -263,36 +263,30 @@ body { margin: 0; font-size: 16px; }
       <figcaption>Same session style as Stage 2 band open; addresses and open order are Stage 6.</figcaption>
     </figure>
   </section>
+  <section><div class="eyebrow">2 · Why</div><p>Band open documents how Prime will lay NN00+NN01 across 5000–5999 when seated — long flow SVG stays design-only until unpark.</p></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain"><li>Document N0→N4→N7 order for <strong>5000 / 5400 / 5700</strong>.</li><li>Keep S6-A1 N0-first and tool-spec copy note on the drawing.</li><li>Link registers and masters; no live band open on design branch.</li></ol></section>
   <section>
     <div class="eyebrow">On screen</div>
-    <h2>What someone types</h2>
 <pre class="screen">$ wf build
-<span class="w">wf:</span> Open Stage 6 N0 band at 5000 first?
-&gt; yes
-<span class="w">wf:</span> Template: NN00-REGISTER-TEMPLATE.md (draft)
-<span class="w">wf:</span> <span class="ok">5000 + 4001 drafted (state: draft).</span> Tool-spec spec copy queued.
-<span class="w">wf:</span> Open N4 at 5400 now?
-&gt; later</pre>
+<span class="w">wf:</span> Update Band Open design page (5000→5700 order)?
+<span class="dim">framing only · band not opened</span> · desk <span class="w">90.50.10</span> example · S6-A1 N0-first on diagram</pre>
   </section>
-  <section>
-    <div class="eyebrow">Decided</div>
-    <h2>Recorded answers</h2>
-    <div class="qs">
-      <div class="q done"><div class="qn">S6-A1</div><h4>N0 first</h4><p>When <code>5000</code> opens, copy the-tools draft into N0; no invented seated page number until Matthew yes.</p><p class="pa">STAGE5-ASSUMPTIONS.md · Prima assumption, 2026-12-09.</p></div>
-      <div class="q done"><div class="qn">C1</div><h4>wf holds templates</h4><p>"wf is the compute. It holds every template"</p><p class="pa">wf Core Design — templates must exist before Prime opens bands this way (S2-D8).</p></div>
-    </div>
-  </section>
+  <section><div class="eyebrow">4 · Connect</div><p><a href="NN00%20Register%20Core%20Design.html">NN00</a> · <a href="NN01%20Master%20Core%20Design.html">NN01</a> · <a href="Stage%206%20Overview%20Core%20Design.html">Overview</a> · <a href="Menus%20Core%20Design.html">Menus</a> · <a href="WF%20Inside%20Compute%20Core%20Design.html">WF Inside Compute</a>.</p></section>
+  <section><div class="eyebrow">Open questions</div><p class="note">Passes parked until Matthew unparks (S6-A2). N4 job page range TBD on diagram.</p></section>
   <section>
     <div class="eyebrow">Answered</div>
     <h2>Prima assumptions</h2>
     <div class="qs">
       <div class="q done"><div class="qn">S2-Q7 · YES</div><h4>wf build session</h4><p>Band open stays inside Prime <code>wf build</code>; no new command name in this core.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
       <div class="q done"><div class="qn">S6-A2</div><h4>Parked passes</h4><p>Design only until unpark; <em>drafted</em> not “ready”.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+      <div class="q done"><div class="qn">S6-A1</div><h4>N0 first</h4><p>When <code>5000</code> opens, copy the-tools draft into N0; no invented seated page number until Matthew yes.</p><p class="pa">STAGE6-ASSUMPTIONS.md · Prima assumption, 2026-12-09.</p></div>
+      <div class="q done"><div class="qn">C1</div><h4>wf holds templates</h4><p>"wf is the compute. It holds every template"</p><p class="pa">wf Core Design — templates must exist before Prime opens bands this way (S2-D8).</p></div>
     </div>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v4</div><p>REVIEW-18: why/steps/connect; design-only screen; NN01 label fixes; Decided = Matthew only.</p></div>
       <div class="q"><div class="qn">v3</div><p>Stage 6 addresses; N0→N4→N7 open order; S6-A1 the-tools copy on 5000 open.</p></div>
       <div class="q"><div class="qn">v2</div><p>Stage 2 band open (1400 / N4 only).</p></div>
     </div>
