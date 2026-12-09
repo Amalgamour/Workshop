@@ -36,9 +36,9 @@ Smallest shop pieces for the framing loop:
 | 3 | S1-SET-03 | **FRAMING** | Finish **0424** board labels (**G3**); Codex-2 in flight |
 | 4 | S1-SET-20 | **FRAMING** | Build **0427** after Codex design — shop clock |
 | 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
-| 6 | S1-SET-13 | **FRAMING** | Read-only work-order view (**G5**) from log |
+| 6 | S1-SET-13 | **DONE** | **0413.05.02** closed passed on `packs` **0dc4f13** with **0498.05.02** (PR **#15** / **#16**); **G5** |
 | 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
-| 8 | S1-SET-18 | **FRAMING** | More **0498** passes for MVP §4 evidence (**G2**); Director go recorded outside loop (**t816u**) |
+| 8 | S1-SET-18 | **FRAMING (in progress)** | **0498.05.02** closed passed @ **0dc4f13**; MVP §4 criteria **4, 6, 7, 8 partial** (PR **#15** / **#16**) |
 | — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
 | 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement); first framing loop is done |
 | 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |
@@ -46,7 +46,11 @@ Smallest shop pieces for the framing loop:
 | — | **S1-LATER-B** | **LATER** | **F2:** seat sub-lead face **06** writes in wf (**D156**); behaviour allowed now, tool enforcement pending |
 | — | **S1-LATER-C** | **LATER** | Pack template carries **wf pin** field and **full face 01 done-when** in pack body (framing trial gaps) |
 | — | **S1-LATER-D** | **LATER** | **F3** lowercase `prima` in `assign-set`; **F5** `repo: .` as recipe doc lines (not framing) |
-| — | S1-SET-02 | **LATER** | **With checker** (2026-12-09): `0404.05.06`, `0408.05.05` — not framing |
+| — | S1-SET-02 | **LATER** | **With checker** (2026-12-09 11:22 CST): `0404.05.06`, `0408.05.05` — not framing |
+| — | **S1-LATER-E** | **LATER** | Code-page pack **start** must be **workflow pin**, not `packs` tip (**0413.05.01** withdrawn for wrong start) |
+| — | **S1-LATER-F** | **LATER** | **0413** pack `checks:` `cargo test --test wf work_order` ran **0 tests** — need non-vacuous guard on checks lines |
+| — | **S1-LATER-G** | **LATER** | Full wf suite @ **16d338eb**: 1 timing fail (`draft_refuses_a_99th_pass` &gt; 10s on Cursor VM) |
+| — | **S1-LATER-H** | **LATER** | Face **00** person mismatch: **matthew** on **0413**, **mat** on **0498** — normalize |
 
 **Stage 1 done (ruled):** **G1–G7 + 0498 §4** per **D131** (not every stage-plan page). Route extras trail after the framing loop unless Matthew reopens scope.
 
@@ -228,17 +232,13 @@ Smallest shop pieces for the framing loop:
 | **Size** | 4–6 passes |
 | **Depends on** | cmd.rs queue after 0409/0406 |
 
-### S1-SET-13 — G5: 0413 work-order view
+### S1-SET-13 — G5: 0413 work-order view — **DONE**
 
 | Field | Content |
 | --- | --- |
-| **Track** | **FRAMING** — read-only pass view (**G5**). |
-| **Pages** | 0413 |
-| **Why now** | **G5**; Matthew visibility into pass history. |
-| **Goals / MVP** | STAGE-PLAN §14: read-only `WORK-ORDER.md` from log. |
-| **Done when** | Closed passed; `tests/lab_0413.rs` passes; demo pass id `0498.05.02` works after 0498 exists. |
-| **Size** | 2–3 passes |
-| **Depends on** | render.rs free; 0701 |
+| **Status** | **0413.05.02** signoff **passed**, close **passed** (Prima 2026-12-09 11:22 CST). |
+| **Proof** | `packs` @ **0dc4f13**; same close batch as **0498.05.02**; report PR **#15**; check PR **#16**. **G5** met for framing. |
+| **Note** | **0413.05.01** withdrawn (**S1-LATER-E** wrong pack start). |
 
 ### S1-SET-14 — 0414 builder name in pack
 
@@ -277,16 +277,15 @@ Smallest shop pieces for the framing loop:
 | **Proof** | `packs` @ **e4ff150**; sub-lead report PR **#13**; independent check PR **#14** (`cursor/check-s1-framing-01-2026-12-09`, CHECK.md). |
 | **Note** | First **complete framing loop** closed; further **0498** passes roll MVP §4 evidence (**SET-18**). |
 
-### S1-SET-18 — G2: 0498 walkthrough execution
+### S1-SET-18 — G2: 0498 walkthrough execution — **in progress**
 
 | Field | Content |
 | --- | --- |
-| **Track** | **FRAMING** — prove MVP §4; Matthew go. |
+| **Track** | **FRAMING** — MVP §4 evidence on **0498** (**G2**). |
 | **Pages** | 0498 (+ evidence files) |
-| **Why now** | Stage done-when; Matthew go (criterion 11). |
-| **Done when** | Section 4 evidence captured; Matthew go/hold/redo recorded. |
-| **Size** | 1–2 passes + Matthew run |
-| **Depends on** | SET-17; SET-03; SET-13/05/08 as needed by walkthrough scope |
+| **Progress** | **0498.05.02** closed **passed** @ **0dc4f13** (with **0413.05.02**). Criteria **4, 6, 7, 8** addressed **partially** per check PR **#16**. |
+| **Done when** | All MVP §4 criteria **1–10** evidenced in log/commits; **criterion 11** (Director go/hold/redo) is a **separate** record only (**t816u**), not a sub-lead step. |
+| **Depends on** | **SET-03** (book board for crit. **6**); more **0498** passes for open criteria |
 
 ### S1-SET-19 — 0422 worker reports (Claude track)
 
