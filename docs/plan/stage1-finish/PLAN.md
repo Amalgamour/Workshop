@@ -38,7 +38,7 @@ Smallest shop pieces for the framing loop:
 | 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
 | 6 | S1-SET-13 | **DONE** | **0413.05.02** closed passed on `packs` **0dc4f13** with **0498.05.02** (PR **#15** / **#16**); **G5** |
 | 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
-| 8 | S1-SET-18 | **FRAMING (in progress)** | **0498.05.02** closed passed @ **0dc4f13**; MVP §4 criteria **4, 6, 7, 8 partial** (PR **#15** / **#16**) |
+| 8 | S1-SET-18 | **FRAMING (in progress)** | **0498.05.03** closed @ **1a6d4cb** (PR **#17** / **#18**); **05.04** open for crit **3,4,7,8**; **05.03** proved **1,2,5** |
 | — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
 | 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement); first framing loop is done |
 | 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |
@@ -51,6 +51,7 @@ Smallest shop pieces for the framing loop:
 | — | **S1-LATER-F** | **LATER** | **0413** pack `checks:` `cargo test --test wf work_order` ran **0 tests** — need non-vacuous guard on checks lines |
 | — | **S1-LATER-G** | **LATER** | Full wf suite @ **16d338eb**: 1 timing fail (`draft_refuses_a_99th_pass` > 10s on Cursor VM) |
 | — | **S1-LATER-H** | **LATER** | Face **00** person mismatch: **matthew** on **0413**, **mat** on **0498** — normalize |
+| — | **S1-LATER-I** | **LATER** | wf must refuse or flag non-person actor logging as person (checker **release** as **mat** @ seq **73** on **0498**); builder **auto-release face 05** on return |
 
 **Stage 1 done (ruled):** **G1–G7 + 0498 §4** per **D131** (not every stage-plan page). Route extras trail after the framing loop unless Matthew reopens scope.
 
@@ -283,9 +284,9 @@ Smallest shop pieces for the framing loop:
 | --- | --- |
 | **Track** | **FRAMING** — MVP §4 evidence on **0498** (**G2**). |
 | **Pages** | 0498 (+ evidence files) |
-| **Progress** | **0498.05.02** closed **passed** @ **0dc4f13** (with **0413.05.02**). Criteria **4, 6, 7, 8** addressed **partially** per check PR **#16**. |
-| **Done when** | All MVP §4 criteria **1–10** evidenced in log/commits; **criterion 11** (Director go/hold/redo) is a **separate** record only (**t816u**), not a sub-lead step. |
-| **Depends on** | **SET-03** (book board for crit. **6**); more **0498** passes for open criteria |
+| **Progress** | **0498.05.03** closed **passed** @ **1a6d4cb** (PR **#17** / **#18**). MVP §4: **1, 2, 5 proven**; **3, 4, 6, 7, 8 partial** (after **05.02** @ **0dc4f13**). **0498.05.04** with sub-lead for **3, 4, 7, 8**. |
+| **Done when** | All MVP §4 criteria **1–10** evidenced; **6** full proof waits **SET-03** / **0424**; **11** separate Director record (**t816u**). |
+| **Depends on** | **SET-03** for crit. **6**; **05.04** in flight — **do not hand out** duplicate **0498** work |
 
 ### S1-SET-19 — 0422 worker reports (Claude track)
 
