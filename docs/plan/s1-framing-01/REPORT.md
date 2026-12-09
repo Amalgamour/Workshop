@@ -3,46 +3,51 @@
 **Run:** CURSOR-S1-FRAMING-01 (S1-SET-16 + S1-SET-17)  
 **Sub-lead:** Cursor (sub-lead)  
 **wf pin:** `workflow` @ `f8ae3863`  
-**Ended (CST):** 2026-12-09 10:54:19 CST  
+**Ended (CST):** 2026-12-09 10:57:32 CST  
 
 ## For Matthew
 
 | Item | Result |
 | --- | --- |
-| **What was built** | Template book **00.00.02** pages **PACK** (`90.50.00.0201`) and **RETURN** (`90.50.00.0202`) with face **02** field/check cards + checklists; page **0498** face **01** (MVP-aligned), face **04** (your why), face **06** note; pass **05.01** issued with template **5**, light tier; builder witness `docs/plan/s1-framing-01/LOOP-01.md` on branch `pass/90.50.10.0498.05.01`. |
-| **0498 first pass** | **Returned** (seq **34**, commit `6aede47…` on `pass/90.50.10.0498.05.01`). Stopped before check per plan. |
-| **Needs you** | (1) **`publish-pack` to `packs` is blocked** on this VM: `git remote get-url origin` embeds the Cloud Agent credential into `BUILDER-PROMPT.md`, and GitHub push protection rejects the publish commit (see Friction). 0498 page log + seated `05.01` on `packs` are **not** on GitHub yet; the loop is proven locally and the **pass branch is pushed**. (2) **Face 06**: D156 grants sub-lead 06 notes in-grant, but wf still refuses `face-write 06` as Cursor — we used **Prima proxy** (t812u). (3) **0424 / 0427**: board and clock not required for this pass; gap noted for shop visibility during walkthrough. |
+| **What was built** | Template book **00.00.02** on `packs`: **PACK** `90.50.00.0201`, **RETURN** `90.50.00.0202` (face **02** field/check cards). **0498** faces **01**, **04**, **06** (06 via Prima proxy). Pass **05.01** template **5**, light tier; witness `LOOP-01.md` on `pass/90.50.10.0498.05.01`. |
+| **0498 first pass** | **Returned** on GitHub `packs` (log seq **29**, head `62770df61949` @ `148d5dd`). Stopped before check. |
+| **Needs you** | Read-only: watch status/board and the records below. **Checker** runs `wf check`; **Prima** signs off and closes. **0424 / 0427** shop views may lag this pass (not blocking). |
+
+**Voided run (never pushed):** local seq 27–34 and credential-bearing publish attempts were discarded. Remote pass branch from that run (`6aede47…`) was deleted and replaced; clean pass head is `a51abb94730b…`.
+
+## Scratch + `packs` recipe (environment)
+
+1. Clone `packs`; set `remote.origin.url` to `https://github.com/Amalgamour/Workshop.git` only (no credential in the URL).
+2. Before **every `wf` command** that drafts/packs/publishes, export `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_SYSTEM=/dev/null` so global `url.*.insteadOf` rules do not embed VM credentials in sealed `remote` / `BUILDER-PROMPT.md`. Keep auth in the VM **git credential helper** (configured globally on this agent; location only — value never stored in repo or report).
+3. Set **local** `user.name` / `user.email` on the kit (publish-pack commits need identity when global config is off).
+4. **`assign-set` on band door:** use `--as prima` (lowercase), not `Prima`.
+5. **Draft field `repo:`** use `.` when the kit root is the repo (not `Workshop` as a subdirectory).
+6. Before **every push**, scan outgoing commits for credential markers (Prima safety grep on each commit in `origin/packs..HEAD`; stop on any hit).
 
 ## S1-SET-16 — G6 templates (on `packs`)
 
-| Page | Role | Face 02 |
+| Page | Role |
+| --- | --- |
+| `pages/90.50.00.0201/` | PACK template (book **00.00.02**) |
+| `pages/90.50.00.0202/` | RETURN template |
+
+**Packs commits:** `5204d60` (templates), `3c34c2c` (door assign-set).
+
+## S1-SET-17 — 0498 pass 05.01 (on GitHub `packs` @ `148d5dd`)
+
+| Step | Actor | Log seq |
 | --- | --- | --- |
-| `pages/90.50.00.0201/` | PACK template (book **00.00.02**) | Field/check table for template **5** `PACK.md` / `PROMPT.md` + checklist for judging 0498 pack |
-| `pages/90.50.00.0202/` | RETURN template | Field/check table for template **5** return + checklist for judging 0498 return |
+| draft / pack | Cursor | 22–24 |
+| issue | Cursor | 25 |
+| publish-pack | Cursor | commit `f7e9848` on `packs` |
+| claim | Cursor-Builder-1 | 28 |
+| return | Cursor-Builder-1 | 29 |
 
-**Packs commits:** `5204d60` (template pages), `3c34c2c` (door assign-set).
-
-## S1-SET-17 — 0498 faces and pass 05.01
-
-**Faces (local kit `/tmp/wf-framing-01`, log head `3d1028da…`):**
-
-- **01** — Goal + Done-when aligned to MVP §4 (criteria 1, 3, 4, 7) and framing spine through return.
-- **04** — `goals` section for you (plain language); `responses` empty.
-- **06** — Pass 05.01 note (witness doc; stops at returned). Written via **Prima proxy** (D156 / t812u).
-
-**Pass 05.01 (template 5, D130 seated shape locally):**
-
-| Step | Actor | Log |
-| --- | --- | --- |
-| draft / pack | Cursor (delegate) | seq 27–29 |
-| issue | Cursor | seq 30, pack hash `e47eadb32df9…` |
-| publish-pack | Cursor | **push failed** (credential in publish commit; see Friction) |
-| claim | Cursor-Builder-1 | seq 33 |
-| return | Cursor-Builder-1 | seq 34, return hash `d47b91e7…` |
-
-**Pack hash:** `e47eadb32df9c643bae7de4a59f080f74787951ad7e71e2e6a6841426966fc11`  
-**Return commit:** `6aede47feafd0d2ff458b2e11afc1f5a6ddc971d`  
-**Pass branch (pushed):** `pass/90.50.10.0498.05.01`
+| Field | Value |
+| --- | --- |
+| **Pack hash** | `d1c701eac595bb359e1ae12c6227430101a4787d9b103919588a3f7cf8881fe3` |
+| **Return commit** | `a51abb94730b1f8f3d1343580cc6cd545c3eb883` on `pass/90.50.10.0498.05.01` |
+| **Log head (`packs`)** | `148d5dd05f15abee01a9bea573c20d23bcba31cb` (30 entries; last seq 30 release) |
 
 ## Why-first return (w01)
 
@@ -54,36 +59,36 @@
 
 | # | Step | What happened | What should happen | Decision |
 | --- | --- | --- | --- | --- |
-| F-publish | `publish-pack` | GitHub **push protection** rejects commit: `BUILDER-PROMPT.md` + pack log `remote` contain an installation credential from `git remote get-url origin` on the Cloud Agent VM. | Pack records a **public** clone URL (or placeholder) in sealed artifacts; publish succeeds on `packs`. | D156, axiom 7; safety rules |
-| F2 | `face-write 06` as Cursor | Refused: only Prime. | Sub-lead may write **06** in-set (Prima ruling). | D156 |
-| F3 | assign-set | Door prime is `prima` (lowercase); `assign-set` must use `--as prima`, not `Prima`. | Doc band-door recipe. | D156 |
-| F4 | draft `outcome` | First draft without `outcome` refused at pack. | Clear required-field hint at draft. | — |
-| F5 | `repo: Workshop` | `commit … not found in ./Workshop`. | Document `repo: .` for kit-root runs. | F3 sublead test |
-| F6 | `git reset` on `packs` | Lost in-progress page-set until re-`assign-set`. | Caution in scratch recipes. | — |
+| F-publish | pack / publish | Global git `insteadOf` rewrote URLs with VM credential into sealed artifacts; fixed by env isolation (recipe above). | Public URL only in pack artifacts. | Prima ruling 2026-12-09 |
+| F2 | `face-write 06` as Cursor | Code refuses; used Prima proxy. | Sub-lead 06 in-grant when seated. | D156 |
+| F3 | `assign-set` | `--as Prima` refused; door prime is `prima`. | Use `--as prima` on band door. | D156 |
+| F5 | `repo: Workshop` | Wrong tree path at pack. | `repo: .` for kit-root scratch. | Recipe |
+| F-git | publish-pack | With env isolation, `git user.*` required locally for publish commit. | Document local identity on scratch kit. | Env |
 
-## Ready for check (independent checker)
+## Ready for check
 
 | Field | Value |
 | --- | --- |
-| Return file (in commit) | `.workshop/returns/90.50.10.0498.05.01.md` @ `6aede47feafd0d2ff458b2e11afc1f5a6ddc971d` on `pass/90.50.10.0498.05.01` |
-| Check tier | **light** (docs-only may-touch) |
+| Page log | `pages/90.50.10.0498/log.jsonl` on `packs` @ `148d5dd` |
+| Return file | `.workshop/returns/90.50.10.0498.05.01.md` in commit `a51abb94730b…` |
+| Check tier | **light** |
 | Checks line | `true` |
-| Template checklists | `pages/90.50.00.0201/02.md` (PACK), `pages/90.50.00.0202/02.md` (RETURN) on `packs` @ `5204d60` |
-| wf command (not run here) | `wf check 90.50.10.0498 1 --as <checker-not-builder>` |
+| Template checklists | `pages/90.50.00.0201/02.md`, `pages/90.50.00.0202/02.md` |
+| Checker command | `wf check 90.50.10.0498 1 --as <independent-checker>` |
 
-## Walkthrough for Matthew
+## Walkthrough for Matthew (read-only)
 
-1. Clone `packs` and build wf @ `f8ae3863` (`CARGO_TARGET_DIR=target-builder cargo build --release`).
-2. Confirm door assign-set names **Cursor** on `90.50.10.0400` (`pages/90.50.10.0400/log.jsonl` @ `3c34c2c`).
-3. Intake or copy local `pages/90.50.10.0498` log through **return** (or wait until `publish-pack` lands on `packs` after the credential fix).
-4. `wf status 90.50.10.0498` — expect pass **05.01** at **return**, next **check**.
-5. Fetch `pass/90.50.10.0498.05.01`, read `docs/plan/s1-framing-01/LOOP-01.md` and the return file; compare to template face **02** checklists on `90.50.00.0201` / `0202`.
-6. Checker runs `wf check 90.50.10.0498 1`; you sign off and close (Prime-only).
+You do not need to run wf for this pass to keep moving.
 
-## Requests to Prime
+1. Open **`packs`** @ `148d5dd`: page `90.50.10.0498` — log shows pass **05.01** at **return** (seq 29).
+2. Open branch **`pass/90.50.10.0498.05.01`** @ `a51abb9`: read `docs/plan/s1-framing-01/LOOP-01.md` and `.workshop/returns/90.50.10.0498.05.01.md`.
+3. Optional: compare pack/return to template face **02** on `90.50.00.0201` / `0202`.
+4. **Checker** (not the builder) runs `wf check` on a kit checkout; **Prima** signs off and closes.
 
-1. **Unblock `publish-pack`:** wf should not seal credential-bearing `remote` URLs from Cloud Agent git (pack-time fix or environment recipe).
-2. **Seat F2:** allow set sub-lead `face-write 06` in-grant, or keep proxy rule documented.
-3. **Push 0498 log** to `packs` after a clean repack or approved publish path.
+## Prime rulings applied
+
+- F-publish: environment-only fix; wf pin unchanged @ `f8ae3863`.
+- Voided credential-bearing local state; redo from `packs`.
+- F2: face **06** via Prima proxy (approved).
 
 Model: Cursor (sub-lead)
