@@ -15,10 +15,29 @@ checks: test -f docs/plan/s1-framing-06/artifacts/wf-session-transcript.txt; tes
 PACK.md and PROMPT.md: see 05.07/; agents_hash fd9bf36b3e58 prompt_hash f9e480af0e2d
 
 ## 3 claim
-not yet
+builder: Cursor-Builder-1 (claim recorded)
 
 ## 4 return
-not yet
+file: .workshop/returns/90.50.10.0498.05.07.md  commit: 9cceca98a547d7ad065a5b77315dc5c6b7aa617b  hash: f51ca7200cec
+```
+# Return 90.50.10.0498.05.07
+pack: 02f3f72bc524966c82114c58692196836b5afcb5c110f22fae5fd00722b77dfd
+done: MVP crit 3 and 7 evidence in docs/plan/s1-framing-06/ with 17-block wf-only transcript, scoped git-grep cmp, return binds pushed commit only.
+changed: create docs/plan/s1-framing-06/ and this return file.
+noticed: wf withdrew 05.06 after wrong block count; active pass is 05.07 on branch pass/90.50.10.0498.05.07.
+w01:
+  why: CHECK PR 23 failed 05.05 (return SHA drift, Next gaps, grep self-scope); 05.07 redoes crit 3+7 only (t816u/G2).
+  status: done
+  did: MVP-EVIDENCE-05.06.md; wf-session-transcript.txt (17 blocks); git-grep-full.txt via scoped git grep; pushed then wf return at same commit.
+  issues: none
+pack-typo: none
+pack review: Sealed checks use artifacts path exclude; 17 wf blocks include try-out before pack and publish-pack before claim (inline note).
+proof: ran pack checks on commit before wf return; grep cmp exit 0.
+design review: Compared to kit docs/AXIOMS.md and docs/DESIGN.md at f8ae3863 — evidence-only.
+not done: check, signoff, close; crit 9 deferred.
+unprompted: none
+overflow: none
+```
 
 ## 5 check
 not yet
