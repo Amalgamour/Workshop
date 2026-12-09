@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Several Models on One Page Core Design</title>
+<title>Stage 9 Overview Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -222,21 +222,31 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 9 overview core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 9 overview core design · v2</div>
     <h1>Stage 9 Overview Core Design</h1>
     <p class="lead">Celebration: we build a game together — after Workshop succeeds, the team builds on Workshop pages.</p>
-    <div class="titleblock"><span>ROADMAP §3 Stage 9; S9-A2 passes parked</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP §3 Stage 9; STAGE-PAGE-SPACES §4 row 9; S9-A3</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-  <section><div class="eyebrow">1 · Goal</div><p>Once Workshop succeeds, the whole team builds a game on Workshop pages; every bot gives input (roadmap Stage 9).</p>
-  <p>Page space: <strong>8000–8999</strong> per STAGE-PAGE-SPACES.md §4 row 9 (N0 8000, N4 8400, N7 8700) — bands not opened in this batch.</p></section>
-  <section><div class="eyebrow">2 · Roadmap</div><div class="qs">
-    <div class="q done"><div class="qn">t288u</div><h4>Celebration</h4><p>Let the team know when we succeed we'll build a game. They all get input. The more we grow the more fun we can have. (Matthew, t288u)</p><p class="pa">ROADMAP Stage 9.</p></div>
-    <div class="q done"><div class="qn">t289u</div><h4>Ledger game</h4><p>Next week I'll share with you the ledger based game idea I have. (Matthew, t289u)</p><p class="pa">ROADMAP Stage 9.</p></div>
-    <div class="q done"><div class="qn">t290u</div><h4>seqaddr</h4><p>It's also build on seqaddr. (Matthew, t290u)</p><p class="pa">ROADMAP Stage 9.</p></div></div></section>
-  <section><div class="eyebrow">3 · Built / unlock</div><p><strong>Built:</strong> game book, one page per piece with passes; every bot adds ideas via Stage 5 message log.</p>
-  <p><strong>Unlocks:</strong> celebration + proof Workshop can hold something people enjoy.</p>
-  <p><strong>Needs:</strong> Matthew picks game + concept on face 04.</p></section>
-  <section><div class="eyebrow">Open</div><p class="note">Design only · passes parked. NN00 bands not drafted in batch 1.</p></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 9 batch 1.</p></div></div></section>
+  <section><div class="eyebrow">1 · The thousand</div><h2>8000–8999 framing</h2>
+  <p>NN00/NN01/Band Open design pages at <strong>8000 / 8400 / 8700</strong> — framing only; bands not opened (S9-A5). Example desk <code>90.50.10</code> (S9-A6).</p>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 900 200" role="img" aria-label="Stage 9 celebration bands 8000 8400 8700 framing only">
+    <rect class="box-tmpl" x="40" y="50" width="200" height="70" rx="8"/><text class="t-sub big" x="140" y="88" text-anchor="middle">N0 · 8000</text>
+    <rect class="box-guard" x="300" y="50" width="200" height="70" rx="8"/><text class="t-sub big" x="400" y="88" text-anchor="middle">N4 · 8400</text>
+    <rect class="box-note" x="560" y="50" width="200" height="70" rx="8"/><text class="t-sub big" x="660" y="88" text-anchor="middle">N7 · 8700 labs</text>
+  </svg></div></figure></section>
+  <section><div class="eyebrow">2 · Goal &amp; roadmap quotes</div><p>Whole team builds a game on Workshop pages; every bot gives input.</p><div class="qs">
+    <div class="q done"><div class="qn">t288u</div><h4>Celebration</h4><p>Let the team know when we succeed we'll build a game. They all get input. The more we grow the more fun we can have.</p><p class="pa">ROADMAP Stage 9 (Matthew, t288u).</p></div>
+    <div class="q done"><div class="qn">t289u</div><h4>Ledger game (candidate)</h4><p>Next week I'll share with you the ledger based game idea I have.</p><p class="pa">Candidate only — not default concept (S9-A7).</p></div>
+    <div class="q done"><div class="qn">t290u</div><h4>seqaddr</h4><p>It's also build on seqaddr.</p><p class="pa">ROADMAP Stage 9 (Matthew, t290u).</p></div></div></section>
+  <section><div class="eyebrow">3 · Built / unlock / needs</div><ol class="plain">
+    <li><strong>Built:</strong> game book, one page per piece with passes; bots via Stage 5 message log.</li>
+    <li><strong>Unlocks:</strong> celebration + proof Workshop holds something people enjoy.</li>
+    <li><strong>Needs:</strong> Matthew picks game + writes concept on face 04 — blocks <em>seating</em>, not design pages.</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p><a href="Game%20Book%20Core%20Design.html">Game Book</a> · <a href="Every%20Bot%20Gives%20Input%20Core%20Design.html">Every Bot</a> · <a href="Matthew%20Picks%20the%20Game%20Core%20Design.html">Matthew Picks</a> · <a href="Stage%209%20Labs%20Core%20Design.html">Stage 9 Labs</a>.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen">$ wf build
+<span class="w">wf:</span> Draft Stage 9 N0 framing at 8000?
+<span class="ok">design only.</span> Bands not opened · passes parked · desk 90.50.10 example</pre></section>
+  <section><div class="eyebrow">Open</div><p class="note">S9-A2 passes parked. Seating waits on face 04 concept.</p></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2 depth + NN00 framing pointer.</p></div><div class="q"><div class="qn">v1</div><p>Batch 1.</p></div></div></section>
 </main></body>
 </html>

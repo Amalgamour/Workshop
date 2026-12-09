@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Several Models on One Page Core Design</title>
+<title>Inheritance Down the Chain Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -222,20 +222,31 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · inheritance down the chain core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · inheritance down the chain core design · v2</div>
     <h1>Inheritance Down the Chain Core Design</h1>
     <p class="lead">Child books inherit working rules from parents; sibling defaults arrive changeable (t306s1163).</p>
-    <div class="titleblock"><span>ROADMAP §U7 Stage 8 adds</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP §U7; C8 framing</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-  <section><div class="eyebrow">1 · Where this sits</div><h2>Stage 8 · whole Workshop</h2>
-  <p>ROADMAP <strong>§U7 Stage 8 adds</strong> — real desks, shelves, books with checked addresses; inheritance; seeded defaults; lessons to shelf guidance. Not seated; design only.</p></section>
-  <section><div class="eyebrow">2 · Why</div><p>New books must not silently fork from kernel or shelf without logged defaults. Lookup chain follows seqAddr parent links (t306u).</p></section>
-  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain"><li>Kernel → desk → shelf → book → page.</li><li>Seed defaults from parent + cited sibling books — each with why + xlink.</li><li>Change logs in book 0000-0009 area (see Seeded Defaults core).</li></ol></section>
-  <section><div class="eyebrow">4 · Connect</div><p>Builds on Stage 4 storage / seqaddr-core framing · Stage 7 apps where person sees work · <a href="Inheritance%20Down%20the%20Chain%20Core%20Design.html">Inheritance</a> chain when seated.</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="w">seed:</span> book B from shelf S + sibling A default ±30°
-<span class="w">compute:</span> default listed with xlink · changeable flag <span class="ok">true</span></pre></section>
-  <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">t306s1163</div><h4>Defaults changeable</h4><p>Sibling decisions start as defaults the new book may change — logged.</p><p class="pa">ROADMAP U6/U7 framing.</p></div></div></section>
-  <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">C8</div><h4>Which sibling seeds?</h4><p>None picked silently — Prime proposes; choice in 0000-0009.</p><p class="pa">ROADMAP C8 question · proposal.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 8 batch 2 — U7 add.</p></div></div></section>
+  <section><div class="eyebrow">1 · Where this sits</div><h2>Kernel → desk → shelf → book</h2>
+  <p>Inheritance chain from seqAddr parents (t306u). New books seed defaults with xlinks — never silent picks (C8).</p></section>
+  <section><div class="eyebrow">2 · Why</div><p>Prima's older “reference only” proposal is superseded by t306s1163: sibling choices start as defaults the new book may change, logged in 0000-0009.</p>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 900 160" role="img" aria-label="inheritance chain kernel desk shelf book">
+    <rect class="box-guard" x="40" y="50" width="120" height="56" rx="8"/><text class="t-chip" x="100" y="82" text-anchor="middle">kernel</text>
+    <rect class="box-clerk" x="200" y="50" width="120" height="56" rx="8"/><text class="t-chip" x="260" y="82" text-anchor="middle">desk</text>
+    <rect class="box-tmpl" x="360" y="50" width="120" height="56" rx="8"/><text class="t-chip" x="420" y="82" text-anchor="middle">shelf</text>
+    <rect class="box-store" x="520" y="50" width="120" height="56" rx="8"/><text class="t-chip" x="580" y="82" text-anchor="middle">book</text>
+    <line class="e e-read" x1="160" y1="78" x2="198" y2="78"/><line class="e e-read" x1="320" y1="78" x2="358" y2="78"/><line class="e e-read" x1="480" y1="78" x2="518" y2="78"/>
+  </svg></div></figure></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
+    <li>Parent desk/shelf passes working rules down the chain.</li>
+    <li>Sibling book defaults listed with why + xlink — Prime proposes which to keep.</li>
+    <li>Changes booked in child book 0000-0009 area (see Seeded Defaults core).</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p><a href="Desks%20Shelves%20and%20Books%20Core%20Design.html">Desks</a> · <a href="Seeded%20Defaults%20and%20Local%20Changes%20Core%20Design.html">Seeded defaults</a> · <a href="Lessons%20Promoted%20to%20Shelf%20Guidance%20Core%20Design.html">Lessons</a>.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="w">seed:</span> new book B2 on shelf S · default ±30° from book A (sibling)
+<span class="w">listed:</span> why + xlink to A · changeable <span class="ok">true</span>
+<span class="w">prime:</span> proposes keep A default · logged on B2</pre></section>
+  <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">t306s1163</div><h4>Changeable defaults</h4><p>Sibling decisions seed as defaults the new book may change.</p><p class="pa">ROADMAP U6/U7.</p></div></div></section>
+  <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">C8</div><h4>Which sibling?</h4><p>Show both with why; Prime proposes — none silent.</p><p class="pa">ROADMAP C8 · proposal.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Depth + chain diagram.</p></div><div class="q"><div class="qn">v1</div><p>Batch 2.</p></div></div></section>
 </main></body>
 </html>

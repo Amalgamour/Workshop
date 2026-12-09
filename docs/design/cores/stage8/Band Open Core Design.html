@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Several Models on One Page Core Design</title>
+<title>Band Open Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -222,20 +222,30 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · band open core design · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · band open core design · v3</div>
     <h1>Band Open Core Design</h1>
-    <p class="lead">How Prime opens <strong>7000</strong>, then <strong>7400</strong> and <strong>7700</strong> — Stage 8 bands only after N0 specs drafted.</p>
-    <div class="titleblock"><span>S8-A1 · S8-A2 parked passes</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">How Prime opens <strong>7000</strong>, then <strong>7400</strong> and <strong>7700</strong> — specs before code, labs on example fixtures.</p>
+    <div class="titleblock"><span>S8-A1 · S8-A2 parked passes</span><span>v3 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-  <section><div class="eyebrow">1 · Order</div><h2>N0 → N4 → N7</h2>
-  <ol class="plain"><li><strong>7000–7099</strong> (N0): frame specs — whole Workshop, U7 adds, labs plan.</li>
-  <li><strong>7400–7499</strong> (N4): seat implementation packs when Matthew unparks passes.</li>
-  <li><strong>7700–7799</strong> (N7): labs — driving-game ~50 page fixture labeled <em>example</em> (S8-A5).</li></ol></section>
-  <section><div class="eyebrow">2 · Connect</div><p>Follows same NN00/NN01 pattern as Stage 6–7. Desk examples use <code>90.50.10</code> (S8-A3).</p></section>
+  <section><div class="eyebrow">1 · Where this sits</div><h2>Stage 8 band discipline</h2>
+  <p>Same NN00 pattern as Stages 6–7: N0 holds plans, N4 holds build packs, N7 holds labs. Example desk <code>90.50.10</code> (S8-A3).</p></section>
+  <section><div class="eyebrow">2 · Why</div><h2>Whole Workshop before unpark</h2>
+  <p>Stage 8 adds checked desks and inheritance — opening N4 before N0 specs would seat code without U7-add framing. Labs use <strong>example</strong> books until Matthew unparks passes.</p>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 900 200" role="img" aria-label="Stage 8 open order N0 7000 then N4 7400 then N7 7700">
+    <rect class="box-tmpl" x="40" y="50" width="200" height="70" rx="8"/><text class="t-sub big" x="140" y="92" text-anchor="middle">N0 · 7000</text>
+    <rect class="box-guard" x="300" y="50" width="200" height="70" rx="8"/><text class="t-sub big" x="400" y="92" text-anchor="middle">N4 · 7400</text>
+    <rect class="box-note" x="560" y="50" width="200" height="70" rx="8"/><text class="t-sub big" x="660" y="92" text-anchor="middle">N7 · 7700</text>
+    <line class="e e-read" x1="240" y1="85" x2="298" y2="85"/><line class="e e-read" x1="500" y1="85" x2="558" y2="85"/>
+  </svg></div></figure></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
+    <li>Draft <strong>7000 + 7001</strong> — index all Stage 8 cores including U7 adds.</li>
+    <li>When Matthew unparks, open <strong>7400</strong> for implementation packs tied to cores.</li>
+    <li>Run <strong>7700</strong> labs (driving-game example, inheritance seed, brands read) — outcomes on page log.</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p><a href="NN00%20Register%20Core%20Design.html">NN00</a> · <a href="Stage%208%20Labs%20Core%20Design.html">Stage 8 Labs</a> · Stage 7 apps for person-visible motion.</p></section>
   <section><div class="eyebrow">On screen</div><pre class="screen">$ wf build
 <span class="w">wf:</span> Open Stage 8 N0 at 7000?
 <span class="ok">7000 + 7001 drafted.</span> N4/N7 closed until Prime opens bands.</pre></section>
   <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S8-A1</div><h4>N0 first</h4><p>7000 before 7400/7700.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2: open order + lab pointer.</p></div><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v3</div><p>Depth: why, figure, steps, connect.</p></div><div class="q"><div class="qn">v2</div><p>Batch 2 open order.</p></div><div class="q"><div class="qn">v1</div><p>Batch 1.</p></div></div></section>
 </main></body>
 </html>

@@ -1,7 +1,18 @@
 # Questions for Prima — Stage 9
 
-1. **NN00 batch 2** — open N0 at 8000 with celebration specs, or wait until Matthew picks the game?
-2. **Game book desk** — same `90.50.10` example or new desk id in design?
-3. **Ledger game (t289u)** — treat as default concept on Matthew Picks core until face 04 exists, or strictly blocked text only?
+Updated: 2026-12-09 (batch 2).
 
-Design only · passes parked.
+## Answered
+
+| Topic | Answer |
+|-------|--------|
+| NN00 framing | Yes — 8000/8400/8700 design pages; bands not opened (S9-A5) |
+| Game desk | Keep `90.50.10` example (S9-A6) |
+| t289u | Candidate quote only; not default; face 04 waits (S9-A7) |
+
+## Open
+
+1. **Stage 9 batch 3** — deepen NN01 / Labs with worked screens when game theme known?
+2. **Celebration bench** — reuse Stage 1 `wf bench` rows or separate scorecard?
+
+REVIEW-14 folded on design branch via assumptions, not by copying REVIEW file.

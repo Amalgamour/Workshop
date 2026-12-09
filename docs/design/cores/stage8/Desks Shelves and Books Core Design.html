@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Several Models on One Page Core Design</title>
+<title>Desks Shelves and Books Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -222,20 +222,29 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · desks, shelves and books core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · desks, shelves and books core design · v2</div>
     <h1>Desks, Shelves and Books Core Design</h1>
-    <p class="lead">Checked SeqAddr levels — desk, shelf, book — replace label-only trial groupings (C6 fix direction).</p>
-    <div class="titleblock"><span>ROADMAP §U7 Stage 8 adds</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">Checked SeqAddr levels — desk, shelf, book — replace label-only trial groupings.</p>
+    <div class="titleblock"><span>ROADMAP §U7 Stage 8 adds; desk 90.50.10 example</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-  <section><div class="eyebrow">1 · Where this sits</div><h2>Stage 8 · whole Workshop</h2>
-  <p>ROADMAP <strong>§U7 Stage 8 adds</strong> — real desks, shelves, books with checked addresses; inheritance; seeded defaults; lessons to shelf guidance. Not seated; design only.</p></section>
-  <section><div class="eyebrow">2 · Why</div><p>Trial boards used label prefixes; Stage 8 seats <strong>checked addresses</strong> so inheritance and 0000-0009 overrides have real targets.</p></section>
-  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain"><li>Desk holds shelves; shelf holds books; book holds pages (axiom 2 fractal).</li><li>Address checker runs at create/move — unchecked stays marked fixture only.</li><li>Book board still one card per page; page board one card per 05.NN (U4).</li></ol></section>
-  <section><div class="eyebrow">4 · Connect</div><p>Builds on Stage 4 storage / seqaddr-core framing · Stage 7 apps where person sees work · <a href="Inheritance%20Down%20the%20Chain%20Core%20Design.html">Inheritance</a> chain when seated.</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">POST /seqaddr.book.create  <span class="w">desk:</span> 90.50.10  <span class="w">shelf:</span> …  <span class="w">book:</span> …
+  <section><div class="eyebrow">1 · Where this sits</div><h2>Stage 8 levels</h2>
+  <p>First U7 add: <strong>real desks, shelves and books with checked addresses</strong>. Enables inheritance and 0000-0009 local changes on real books.</p></section>
+  <section><div class="eyebrow">2 · Why</div><h2>Real addresses for inheritance</h2>
+  <p>Trial boards used label prefixes (C6). Checked addresses stop silent copies and broken xlinks.</p>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 800 180" role="img" aria-label="desk shelf book checked addresses fractal">
+    <rect class="box-clerk" x="60" y="50" width="160" height="64" rx="8"/><text class="t-sub big" x="140" y="86" text-anchor="middle">desk</text>
+    <rect class="box-tmpl" x="280" y="50" width="160" height="64" rx="8"/><text class="t-sub big" x="360" y="86" text-anchor="middle">shelf</text>
+    <rect class="box-store" x="500" y="50" width="160" height="64" rx="8"/><text class="t-sub big" x="580" y="86" text-anchor="middle">book</text>
+    <line class="e e-read" x1="220" y1="82" x2="278" y2="82"/><line class="e e-read" x1="440" y1="82" x2="498" y2="82"/>
+  </svg></div></figure></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
+    <li>Desk holds shelves; shelf holds books; book holds pages.</li>
+    <li>Address checker on create/move; fixtures marked until seated.</li>
+    <li>Portal boards remain log projections (Stage 7).</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p><a href="Inheritance%20Down%20the%20Chain%20Core%20Design.html">Inheritance</a> · <a href="NN00%20Register%20Core%20Design.html">NN00</a> at 7000.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen">POST /seqaddr.book.create  <span class="w">desk:</span> 90.50.10  <span class="w">shelf:</span> S-01  <span class="w">book:</span> B-driving-example
 <span class="w">compute:</span> address checked <span class="ok">booked</span> on log</pre></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">U7</div><h4>Stage 8 adds</h4><p>real desks, shelves and books with checked addresses</p><p class="pa">ROADMAP §U7.</p></div></div></section>
-  
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 8 batch 2 — U7 add.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Depth: why, diagram, steps.</p></div><div class="q"><div class="qn">v1</div><p>Batch 2 U7 add.</p></div></div></section>
 </main></body>
 </html>

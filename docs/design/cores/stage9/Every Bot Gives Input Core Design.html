@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Several Models on One Page Core Design</title>
+<title>Every Bot Gives Input Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -222,17 +222,21 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · every bot gives input core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · every bot gives input core design · v2</div>
     <h1>Every Bot Gives Input Core Design</h1>
-    <p class="lead">All bots contribute ideas through the compute's message log — Stage 5 pattern at celebration scale.</p>
-    <div class="titleblock"><span>ROADMAP §3 Stage 9; S9-A2 passes parked</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">All bots contribute ideas through the compute's Stage 5 message log — no side channels.</p>
+    <div class="titleblock"><span>ROADMAP Stage 9 built; t288u hold system</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-  <section><div class="eyebrow">1 · Why</div><p>Roadmap: every bot adds ideas through the compute's message log (stage 5). No side-channel ideas off-log.</p></section>
-  <section><div class="eyebrow">2 · Steps</div><ol class="plain"><li>Bot posts idea as message to compute.</li><li>Compute books Stage 5 log line — readable, immutable.</li><li>Person can read every word; none changed (t288u hold system).</li></ol></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">POST /message.post  <span class="w">from:</span> bot-observer  <span class="w">to:</span> compute
+  <section><div class="eyebrow">1 · Where this sits</div><p>Celebration scale Stage 5 pattern — readable, immutable log lines.</p></section>
+  <section><div class="eyebrow">2 · Why</div><p>Off-log ideas would break the honest hold system (t288u family).</p></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
+    <li>Bot posts idea as message to compute.</li>
+    <li>Compute books Stage 5 log line.</li>
+    <li>Person can read every word; none changed.</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p>Stage 5 message cores · <a href="../stage8/Several%20Models%20on%20One%20Page%20Core%20Design.html">Several Models</a> geometry via compute.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen">POST /message.post  <span class="w">from:</span> bot-observer  <span class="w">desk:</span> 90.50.10
 <span class="w">body:</span> "piece-07 could use ledger mechanic …"
-<span class="ok">booked</span> Stage 5 log · visible to team</pre></section>
-  <section><div class="eyebrow">Open</div><p class="note">Design only · passes parked. NN00 bands not drafted in batch 1.</p></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 9 batch 1.</p></div></div></section>
+<span class="ok">booked</span> Stage 5 log · team-readable</pre></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2 depth.</p></div><div class="q"><div class="qn">v1</div><p>Batch 1.</p></div></div></section>
 </main></body>
 </html>

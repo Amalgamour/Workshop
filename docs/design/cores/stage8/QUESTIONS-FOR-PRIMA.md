@@ -1,27 +1,19 @@
 # Questions for Prima — Stage 8
 
-Updated: 2026-12-09 (batch 2 answers applied).
+Updated: 2026-12-09 (REVIEW-14 folded).
 
-## Answered (2026-12-09)
+## Answered
 
 | Topic | Answer |
 |-------|--------|
-| t226u:9 vs item 2 | Same quote; cite **t226u:9 (item 2)** verbatim |
-| Driving-game 50 pages | Example + lab fixture until real book (S8-A5) |
-| Brands | Design every read path; seating order open (S8-A6) |
-| Stage 7 handoff | Pointer to Stage 7 apps OK (S8-A8) |
-
-## REVIEW-13 (e3555104, folded)
-
-| Item | Done |
-|------|------|
-| Overview §3 — no “portal third” | Stage 7 Overview §3 |
-| Portal QD56 SVG — no line through box | Portal v5 |
-| U7 adds — one core each | Four HTML cores + Labs |
+| C10 / 0000-0009 | Open for Matthew; roadmap proposed shape as proposal only (S8-A9) |
+| Lesson promotion record | Face/file open — proposal (S8-A10) |
+| `<title>` tags | Fixed per page name (REVIEW-14) |
+| Several Models diagram | v3 polylines (REVIEW-14) |
 
 ## Open
 
-1. **C10 / 0000-0009 shape** — one section vs door + overrides before seating?
-2. **Lesson promotion record** — which face/file for shelf guidance?
+1. **Matthew C10 / Q30** — when to bring four-part question on 0000-0009 shape?
+2. **Shelf guidance record** — any hint from Matthew trial before designer pass?
 
-REVIEW on review branch only.
+REVIEW on review branch only (`REVIEW-14` @ `ca24fb86`).
