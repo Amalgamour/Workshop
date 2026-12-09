@@ -97,6 +97,35 @@ pub fn changed(repo: &Path, from: &str, to: &str) -> Res<Vec<Change>> {
     parse_name_status_z(&git_raw(repo, &["diff", "--name-status", "--no-renames", "-z", from, to])?)
 }
 
+/// Paths that differ between commit `start` and the working tree (staged and unstaged).
+pub fn changed_since_start(repo: &Path, start: &str) -> Res<Vec<Change>> {
+    parse_name_status_z(&git_raw(
+        repo,
+        &["diff", "--name-status", "--no-renames", "-z", start],
+    )?)
+}
+
+/// Paths staged for the next commit that differ from commit `start` (includes new files after `git add`).
+pub fn staged_since_start(repo: &Path, start: &str) -> Res<Vec<Change>> {
+    parse_name_status_z(&git_raw(
+        repo,
+        &["diff", "--cached", "--name-status", "--no-renames", "-z", start],
+    )?)
+}
+
+pub fn branch_exists(repo: &Path, branch: &str) -> bool {
+    git(
+        repo,
+        &[
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            &format!("refs/heads/{branch}"),
+        ],
+    )
+    .is_ok()
+}
+
 /// Check out `sha` in a throwaway worktree, run `f` in it, then remove it.
 pub fn in_worktree<T>(repo: &Path, sha: &str, f: impl FnOnce(&Path) -> T) -> Res<T> {
     let dir: PathBuf = std::env::temp_dir().join(format!("wf-check-{}-{}", std::process::id(), &sha[..8.min(sha.len())]));
@@ -125,6 +154,24 @@ pub fn in_worktree<T>(repo: &Path, sha: &str, f: impl FnOnce(&Path) -> T) -> Res
 /// `cmd /C` is `git grep -q -E [#][#][[:space:]]0[.] -- <file>`. `[#]` is one
 /// hash, the token does not start with `#`, and the pattern has no caret, no
 /// quotes, and no spaces.
+/// Run one pack check. `file-exists:path` is evaluated in-process (portable on Windows and Linux).
+pub fn run_check(dir: &Path, cmd: &str) -> (bool, String) {
+    if let Some(rest) = cmd.strip_prefix("file-exists:") {
+        let path = rest.trim();
+        let p = dir.join(path);
+        let ok = p.is_file();
+        return (
+            ok,
+            if ok {
+                format!("file-exists: {path} ok")
+            } else {
+                format!("file-exists: {path} missing")
+            },
+        );
+    }
+    run(dir, cmd)
+}
+
 pub fn run(dir: &Path, cmd: &str) -> (bool, String) {
     let mut c = if cfg!(windows) { let mut c = Command::new("cmd"); c.arg("/C"); c } else { let mut c = Command::new("sh"); c.arg("-c"); c };
     match c.arg(cmd).current_dir(dir).output() {

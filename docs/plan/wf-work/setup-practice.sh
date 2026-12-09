@@ -42,7 +42,7 @@ outcome: practice old shape
 w01: Write docs/practice.md line one
 w02: kind: note | title: learned | reason: close | how: answer | file: none | done when: done | check: none
 may touch: docs/
-checks: test -f docs/practice.md
+checks: file-exists:docs/practice.md
 stop if: none
 done-when: checks pass.
 EOF
@@ -51,10 +51,10 @@ cat > "$PRAC/pack-new.txt" <<'EOF'
 repo: game
 start: main
 outcome: practice new shape
-w01: kind: build | title: Doc | reason: learn | how: type words | file: docs/new.md | done when: exists | check: test -f docs/new.md
+w01: kind: build | title: Doc | reason: learn | how: type words | file: docs/new.md | done when: exists | check: file-exists:docs/new.md
 w02: kind: note | title: note | reason: r | how: h | file: none | done when: d | check: n
 may touch: docs/
-checks: test -f docs/new.md
+checks: file-exists:docs/new.md
 stop if: none
 done-when: checks pass.
 EOF

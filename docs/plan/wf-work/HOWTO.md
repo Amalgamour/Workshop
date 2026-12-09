@@ -28,13 +28,19 @@ Or run from the build dir:
 
 ## 3. Practice page (optional)
 
-From the kit root:
+From the repo root (Linux, Git Bash, or WSL):
 
 ```bash
 bash docs/plan/wf-work/setup-practice.sh
 ```
 
-That makes a **local-only** scratch kit under `practice-wf-work/` (nothing pushed).
+On Windows PowerShell, the wrapper requires **Git Bash**:
+
+```powershell
+.\docs\plan\wf-work\setup-practice.ps1
+```
+
+That makes a **local-only** scratch kit under `practice-wf-work/` (nothing pushed). The script releases lockouts so the next step is only `wf work`.
 
 ## 4. Start work (one command)
 
@@ -89,4 +95,5 @@ Full return text:
 - **Resume:** type `stop` at any prompt; answers go to `.workshop/work-sessions/`. Next `wf work` on that page offers to resume.
 - **Old packs:** job lines like `w01: Write ...` still work (backward compatibility).
 - **Code jobs:** edit the file, then type `ready` at the `>` prompt. Typed words are not added to code files.
-- **Document jobs:** type your words; wf can append them to `.md` / `.txt` files and always puts them in the return.
+- **Document jobs:** type your words; wf appends them to `.md` / `.txt` when configured and **always** records them on the return (`typed:` in v5, `typed: … |` in older shapes).
+- **Checks on Windows:** packs should use `file-exists:path/to/file` for file presence; shell-only `test -f` fails under `cmd /C`.

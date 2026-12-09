@@ -104,7 +104,7 @@ fn draft_old(e: &Env) {
     let f = e.root.join("pack-old.txt");
     fs::write(
         &f,
-        "repo: game\ntemplates: 4\nstart: main\noutcome: practice\nw01: Write docs/practice.md line\nw02: kind: note | title: learned | reason: close | how: answer | file: none | done when: done | check: none\nmay touch: docs/\nchecks: test -f docs/practice.md\nstop if: none\ndone-when: checks pass.\n",
+        "repo: game\ntemplates: 4\nstart: main\noutcome: practice\nw01: Write docs/practice.md line\nw02: kind: note | title: learned | reason: close | how: answer | file: none | done when: done | check: none\nmay touch: docs/\nchecks: file-exists:docs/practice.md\nstop if: none\ndone-when: checks pass.\n",
     )
     .unwrap();
     held(
@@ -121,7 +121,7 @@ fn draft_new(e: &Env) {
     let f = e.root.join("pack-new.txt");
     fs::write(
         &f,
-        "repo: game\nstart: main\noutcome: practice\nw01: kind: build | title: Practice doc | reason: learn | how: type words | file: docs/new.md | done when: file exists | check: test -f docs/new.md\nw02: kind: note | title: note | reason: r | how: h | file: none | done when: d | check: n\nmay touch: docs/\nchecks: test -f docs/new.md\nstop if: none\ndone-when: checks pass.\n",
+        "repo: game\nstart: main\noutcome: practice\nw01: kind: build | title: Practice doc | reason: learn | how: type words | file: docs/new.md | done when: file exists | check: file-exists:docs/new.md\nw02: kind: note | title: note | reason: r | how: h | file: none | done when: d | check: n\nmay touch: docs/\nchecks: file-exists:docs/new.md\nstop if: none\ndone-when: checks pass.\n",
     )
     .unwrap();
     held(
@@ -189,6 +189,10 @@ fn work_old_shape_claim_return_and_show() {
     assert!(show.contains("tail: return"), "{show}");
     let full = e.ok(&["show", PG, "1", "--full"]);
     assert!(full.contains("pack:"), "{full}");
+    assert!(
+        full.contains("practice line one"),
+        "typed words must appear in return: {full}"
+    );
 }
 
 #[test]
@@ -248,7 +252,6 @@ fn work_stop_then_resume() {
         "builder",
         PG,
         "yes",
-        "why1",
         "line",
         "",
         "done",
@@ -353,4 +356,42 @@ fn eof_before_filing_records_no_return() {
     assert!(ok);
     let page = wf::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "open");
+    assert!(
+        e.root
+            .join(".workshop/work-sessions")
+            .join(format!("{PG}.05.01.json"))
+            .is_file(),
+        "eof mid-job must save session"
+    );
+    assert!(page.hold.is_none(), "eof must release lockout");
+}
+
+#[test]
+fn stop_during_pack_questions_saves_cleanly() {
+    let e = Env::new("work-pack-stop");
+    init_ready(&e);
+    draft_old(&e);
+    let part = [
+        "bob",
+        "builder",
+        PG,
+        "yes",
+        "why",
+        "alpha words",
+        "",
+        "done",
+        "typed into return",
+        "none",
+        "d",
+        "n",
+        "l",
+        "s",
+        "n",
+        "stop",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &part);
+    assert!(ok, "{out}");
+    assert!(out.contains("Stopped"), "{out}");
 }

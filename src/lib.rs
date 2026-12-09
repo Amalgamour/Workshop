@@ -12,7 +12,7 @@ pub mod pack_delegate;
 pub mod page;
 pub mod page_set;
 mod prompt;
-mod render;
+pub mod render;
 mod show;
 mod status;
 mod work;

@@ -1,4 +1,5 @@
-# Windows helper: run setup-practice.sh via Git Bash if available.
+# Windows helper: runs setup-practice.sh via Git Bash (required on Windows).
+# Without Git Bash, run setup-practice.sh from WSL or a Linux VM instead.
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Resolve-Path (Join-Path $here "..\..\..")
