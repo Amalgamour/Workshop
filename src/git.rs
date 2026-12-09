@@ -2,6 +2,7 @@
 
 use crate::chars::escape_line as esc;
 use crate::log::Res;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -287,10 +288,65 @@ pub fn worktree_snapshot(repo: &Path) -> Res<std::collections::BTreeMap<String, 
             line[3..].to_string()
         };
         if !path.is_empty() {
-            paths.insert(path.clone(), path_fingerprint(repo, &path)?);
+            snapshot_insert(repo, &path, &mut paths)?;
         }
     }
     Ok(paths)
+}
+
+fn snapshot_insert(
+    repo: &Path,
+    rel: &str,
+    paths: &mut std::collections::BTreeMap<String, String>,
+) -> Res<()> {
+    let fp = path_fingerprint(repo, rel)?;
+    if fp == "!dir" {
+        snapshot_untracked_dir(repo, rel, paths)?;
+    } else {
+        paths.insert(rel.to_string(), fp);
+    }
+    Ok(())
+}
+
+fn snapshot_untracked_dir(
+    repo: &Path,
+    rel: &str,
+    paths: &mut std::collections::BTreeMap<String, String>,
+) -> Res<()> {
+    let rel = rel.trim_end_matches('/');
+    let root = repo.join(rel);
+    if !root.is_dir() {
+        paths.insert(rel.to_string(), "!absent".into());
+        return Ok(());
+    }
+    walk_snapshot_files(repo, &root, rel, paths)
+}
+
+fn walk_snapshot_files(
+    repo: &Path,
+    full: &Path,
+    rel: &str,
+    paths: &mut std::collections::BTreeMap<String, String>,
+) -> Res<()> {
+    let read = fs::read_dir(full).map_err(|e| e.to_string())?;
+    for ent in read {
+        let ent = ent.map_err(|e| e.to_string())?;
+        let name = ent.file_name();
+        let name = name.to_string_lossy();
+        let base = rel.trim_end_matches('/');
+        let child_rel = if base.is_empty() {
+            name.to_string()
+        } else {
+            format!("{base}/{name}")
+        };
+        let p = ent.path();
+        if p.is_dir() {
+            walk_snapshot_files(repo, &p, &child_rel, paths)?;
+        } else if p.is_file() {
+            paths.insert(child_rel.clone(), path_fingerprint(repo, &child_rel)?);
+        }
+    }
+    Ok(())
 }
 
 /// Paths whose fingerprint differs from the session snapshot (includes new and deleted).
@@ -387,7 +443,7 @@ pub fn clip_check_out(out: &str, max: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        clip_check_out, parse_name_status, parse_name_status_z, path_fingerprint, paths_changed_since_snapshot,
+        clip_check_out, parse_name_status, parse_name_status_z, paths_changed_since_snapshot,
         run, worker_email, worktree_snapshot,
     };
 
@@ -502,6 +558,36 @@ mod tests {
         std::fs::write(dir.join("a.rs"), "three\n").unwrap();
         let changed = paths_changed_since_snapshot(&dir, &snap).unwrap();
         assert_eq!(changed, vec!["a.rs".to_string()]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn snapshot_lists_files_inside_untracked_directory() {
+        let dir = std::env::temp_dir().join(format!("wf-snap-dir-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("sub")).unwrap();
+        let git = |args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .arg("-C")
+                .arg(&dir)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(out.status.success());
+        };
+        git(&["init", "-q"]);
+        std::fs::write(dir.join("start.txt"), "s\n").unwrap();
+        git(&["add", "start.txt"]);
+        git(&["commit", "-q", "-m", "s"]);
+        let snap = worktree_snapshot(&dir).unwrap();
+        assert!(!snap.contains_key("sub/nested.rs"));
+        std::fs::write(dir.join("sub/nested.rs"), "n\n").unwrap();
+        let changed = paths_changed_since_snapshot(&dir, &snap).unwrap();
+        assert!(
+            changed.iter().any(|p| p.ends_with("sub/nested.rs")),
+            "expected nested file in {changed:?}"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

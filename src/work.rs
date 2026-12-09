@@ -283,12 +283,15 @@ fn run_session_inner(
         .and_then(|s| s.get("code_touched").cloned())
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
+    let session_has_snapshot = state
+        .as_ref()
+        .is_some_and(|s| s.get("tree_snapshot").is_some());
     let mut tree_snapshot: BTreeMap<String, String> = state
         .as_ref()
         .and_then(|s| s.get("tree_snapshot"))
         .map(snap_from_value)
         .unwrap_or_default();
-    if tree_snapshot.is_empty() {
+    if !session_has_snapshot {
         tree_snapshot = git::worktree_snapshot(&repo)?;
     }
     let mut partial: JobPartial = state
@@ -424,31 +427,39 @@ fn run_session_inner(
         }
 
         if partial.step == "status" {
-            let status = if !partial.status.is_empty() {
-                pr.say(&format!(
-                    "Your saved answer — status: {}",
-                    crate::chars::escape_line(&partial.status)
-                ));
-                partial.status.clone()
-            } else {
-                match ask_or_stop(
-                    pr,
-                    "How did it go? done / partly-done / declined / need / blocked > ",
-                )? {
-                    AskAnswer::Value(v) => v,
-                    AskAnswer::Stop | AskAnswer::Eof => {
-                        return save_exit(
-                            root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
-                        );
+            loop {
+                let status = if !partial.status.is_empty() {
+                    pr.say(&format!(
+                        "Your saved answer — status: {}",
+                        crate::chars::escape_line(&partial.status)
+                    ));
+                    partial.status.clone()
+                } else {
+                    match ask_or_stop(
+                        pr,
+                        "How did it go? done / partly-done / declined / need / blocked > ",
+                    )? {
+                        AskAnswer::Value(v) => v,
+                        AskAnswer::Stop | AskAnswer::Eof => {
+                            return save_exit(
+                                root, page, name, role, nn, i, &job_answers, &pack_answers,
+                                &note_answers, &partial, &written_files, &code_touched,
+                                &tree_snapshot,
+                            );
+                        }
                     }
+                };
+                if why_first::STATUSES
+                    .iter()
+                    .any(|s| status.eq_ignore_ascii_case(s))
+                {
+                    partial.status = normalize_status(&status);
+                    partial.step = "did".into();
+                    break;
                 }
-            };
-            if !why_first::STATUSES.iter().any(|s| status.eq_ignore_ascii_case(s)) {
                 pr.say("Pick one of: done, partly-done, declined, need, blocked.");
+                partial.status.clear();
             }
-            partial.status = normalize_status(&status);
-            partial.step = "did".into();
         }
 
         if partial.step == "did" {
@@ -539,19 +550,17 @@ fn run_session_inner(
             );
         }
     }
-    for (key, prompt) in [
-        ("done", "Pack done summary? > "),
-        (
-            "pack-typo",
-            "Pack-typo (none or wNN | blocking=yes/no | note: ...)? > ",
-        ),
-    ] {
-        if pack_field(pr, key, prompt, &mut pack_answers).is_err() {
-            return save_exit(
-                root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                &partial, &written_files, &code_touched, &tree_snapshot,
-            );
-        }
+    if pack_field(pr, "done", "Pack done summary? > ", &mut pack_answers).is_err() {
+        return save_exit(
+            root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
+            &partial, &written_files, &code_touched, &tree_snapshot,
+        );
+    }
+    if pack_typo_field(pr, &mut pack_answers).is_err() {
+        return save_exit(
+            root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
+            &partial, &written_files, &code_touched, &tree_snapshot,
+        );
     }
 
     let check_out = run_checks(pr, root, &x)?;
@@ -948,7 +957,7 @@ fn do_work(
             }
             AskResult::Answer(a) if a.is_empty() => break,
             AskResult::Answer(a) => {
-                if words.len() > base_len || !words.is_empty() {
+                if !words.is_empty() && !words.ends_with('\n') {
                     words.push('\n');
                 }
                 words.push_str(&a);
@@ -983,6 +992,10 @@ fn append_doc_lines(
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     let mut existing = fs::read_to_string(&full).unwrap_or_default();
+    let words = words.trim_start_matches('\n');
+    if words.is_empty() {
+        return Ok(());
+    }
     if !existing.is_empty() && !existing.ends_with('\n') {
         existing.push('\n');
     }
@@ -1053,6 +1066,53 @@ fn note_questions(pr: &mut dyn Prompter, note: &mut Map<String, Value>) -> Res<N
     }
     pr.say("Saved in the return.");
     Ok(NoteOutcome::Done)
+}
+
+fn pack_typo_field(pr: &mut dyn Prompter, pack: &mut Map<String, Value>) -> Result<(), FieldExit> {
+    const KEY: &str = "pack-typo";
+    const PROMPT: &str = "Pack-typo (none or wNN | blocking=yes/no | note: ...)? > ";
+    if let Some(saved) = pack.get(KEY).and_then(|v| v.as_str()) {
+        if crate::cmd::validate_pack_typo_answer(saved).is_err() {
+            pack.remove(KEY);
+        }
+    }
+    loop {
+        if pack
+            .get(KEY)
+            .and_then(|v| v.as_str())
+            .is_some_and(|s| !s.is_empty())
+        {
+            return Ok(());
+        }
+        match ask_or_stop(pr, PROMPT) {
+            Ok(AskAnswer::Value(v)) => {
+                if let Err(e) = crate::cmd::validate_pack_typo_answer(&v) {
+                    pr.say(&e);
+                    continue;
+                }
+                pack.insert(KEY.to_string(), json!(v));
+                return Ok(());
+            }
+            Ok(AskAnswer::Stop) => return Err(FieldExit::Stop),
+            Ok(AskAnswer::Eof) => return Err(FieldExit::Eof),
+            Err(_) => return Err(FieldExit::Eof),
+        }
+    }
+}
+
+fn is_work_internal_path(path: &str, rfile: &str) -> bool {
+    let p = path.replace('\\', "/");
+    if p.starts_with(".workshop/work-sessions/") {
+        return true;
+    }
+    let rdir = std::path::Path::new(rfile)
+        .parent()
+        .map(|d| d.to_string_lossy().replace('\\', "/"))
+        .unwrap_or_default();
+    if rdir.is_empty() {
+        return false;
+    }
+    p == rdir || p.starts_with(&format!("{rdir}/"))
 }
 
 fn pack_field(
@@ -1208,7 +1268,7 @@ fn return_commit_paths(
         }
         if inside(&path, scope) {
             paths.insert(path);
-        } else {
+        } else if !is_work_internal_path(&path, rfile) {
             warnings.push(format!(
                 "{path} changed during this session but is outside may touch; it was not committed."
             ));

@@ -1,6 +1,23 @@
 # wf work — Matthew's quick start (Windows)
 
-**One command from `D:\Git\Workshop`** (builds the practice kit and starts `wf work`):
+Do these steps **in order**. The one-command shortcut in step 3 only works after steps 1 and 2.
+
+## Step 1 — Get this branch
+
+```powershell
+cd D:\Git\Workshop
+git fetch origin cursor/wf-work-session-2026-12-09
+git checkout cursor/wf-work-session-2026-12-09
+```
+
+## Step 2 — Build wf
+
+```powershell
+$env:CARGO_TARGET_DIR = "target-builder"
+cargo build --release -p wf
+```
+
+## Step 3 — One command (setup + `wf work`)
 
 ```powershell
 .\docs\plan\wf-work\run-practice.ps1
@@ -12,53 +29,43 @@ If PowerShell blocks scripts:
 powershell -ExecutionPolicy Bypass -File .\docs\plan\wf-work\run-practice.ps1
 ```
 
-`setup-practice.ps1` writes the resolved `wf.exe` path to `practice-wf-work\.wf-path.txt` (searches `target-builder\release\wf.exe`, then `debug\wf.exe`, then `bin\wf.exe`). `run-practice.ps1` uses that same path.
+`run-practice.ps1` runs `setup-practice.ps1` then starts `wf work`. **Re-running `run-practice.ps1` deletes and recreates `practice-wf-work`**, so a stopped session there is wiped. To **resume** after setup, use the commands below instead of running `run-practice.ps1` again.
 
-After setup only:
+`setup-practice.ps1` writes the resolved `wf.exe` path to `practice-wf-work\.wf-path.txt` (searches `target-builder\release\wf.exe`, then `debug\wf.exe`, then `bin\wf.exe`).
+
+### After setup only (resume or second session)
 
 ```powershell
 $env:WF_ROOT = Join-Path $PWD "practice-wf-work"
-$wf = Get-Content .\practice-wf-work\.wf-path.txt
+$wf = (Get-Content .\practice-wf-work\.wf-path.txt).Trim()
 & $wf work
-```
-
-## 1. Get this branch
-
-```powershell
-cd D:\Git\Workshop
-git fetch origin cursor/wf-work-session-2026-12-09
-git checkout cursor/wf-work-session-2026-12-09
-```
-
-## 2. Build wf (once per change)
-
-```powershell
-$env:CARGO_TARGET_DIR = "target-builder"
-cargo build --release -p wf
-```
-
-## 3. Practice page
-
-```powershell
-.\docs\plan\wf-work\setup-practice.ps1
 ```
 
 Linux / Git Bash: `bash docs/plan/wf-work/setup-practice.sh`
 
-Set **`WF_ROOT`** to `practice-wf-work` (see one-liners above). Page data is not read from the Workshop tree unless `WF_ROOT` points at the kit.
+Set **`WF_ROOT`** to `practice-wf-work`. Page data is not read from the Workshop tree unless `WF_ROOT` points at the kit.
 
-## 4. Tips
+## What to type at the prompts
 
-- **Resume:** `stop` saves to `.workshop/work-sessions/`; filled note/pack answers are skipped; mid-typing resume accepts **more lines** after your saved words.
-- **Code jobs:** edit the file, type `ready`; return commit includes in-scope changes made **during this session** (snapshot at claim/resume).
-- **Checks:** use `file-exists:path` in packs on Windows.
-- **Git identity:** wf never writes git config; if git has **no** identity at all, the return commit uses `git -c user.name=<worker> -c user.email=<sanitized>@wf.work.local` for that commit only.
+1. **Name:** `Matthew`
+2. **Role:** `worker`
+3. **Page:** `10.10.10.9091`
+4. Take the pass: **`yes`**
+5. Follow each job (type words for document items, `ready` after editing code, answer status questions with **`done`**, **`need`**, **`blocked`**, **`partly-done`**, or **`declined`** only).
 
-## 5. View return / verify
+**Stop and resume:** type **`stop`** (or end input) anytime; answers save under `.workshop/work-sessions/`. Run **`& $wf work`** again with the same `WF_ROOT` to resume; you can add more typed lines after a mid-typing stop.
+
+## View the return
 
 ```powershell
 $env:WF_ROOT = Join-Path $PWD "practice-wf-work"
-$wf = Get-Content .\practice-wf-work\.wf-path.txt
-& $wf show 10.10.10.9091 1 --full
+$wf = (Get-Content .\practice-wf-work\.wf-path.txt).Trim()
+& $wf show 10.10.10.9091 01 --full
 & $wf verify 10.10.10.9091
 ```
+
+## Tips
+
+- **Return commit:** includes in-scope files that changed **during this session** (tree snapshot is taken once at the start of `wf work`, not again on resume).
+- **Checks:** use `file-exists:path` in packs on Windows.
+- **Git identity:** wf never writes git config; if git has **no** identity at all, the return commit uses `git -c user.name=<worker> -c user.email=<sanitized>@wf.work.local` for that commit only.

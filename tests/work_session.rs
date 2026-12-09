@@ -803,6 +803,183 @@ fn resume_adds_more_typed_lines_without_duplicating() {
     assert!(body.contains("line one"), "{body}");
     assert!(body.contains("line two"), "{body}");
     assert_eq!(body.matches("line one").count(), 1, "{body}");
+    assert!(
+        !body.contains("line one\n\nline two"),
+        "resume must not insert a blank line between old and new text: {body:?}"
+    );
+}
+
+fn draft_code_new_rs(e: &Env) {
+    let f = e.root.join("pack-code-new.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: x\nw01: kind: build | title: add | reason: r | how: add new.rs | file: src/new.rs | done when: ok | check: file-exists:src/new.rs\nw02: kind: note | title: n | reason: r | how: h | file: none | done when: d | check: n\nmay touch: src/\nchecks: file-exists:src/new.rs\nstop if: n\ndone-when: ok\n",
+    )
+    .unwrap();
+    held(
+        &e,
+        "04",
+        "pri",
+        &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"],
+    );
+    held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
+}
+
+#[test]
+fn stop_resume_clean_start_puts_session_file_in_commit() {
+    let e = Env::new("work-stop-resume-file");
+    init_ready(&e);
+    draft_code_new_rs(&e);
+    let part = ["bob", "builder", PG, "yes", "why", "stop"].join("\n") + "\n";
+    let (ok, out) = pipe_work(&e, &part);
+    assert!(ok, "{out}");
+    assert!(out.contains("Stopped"), "{out}");
+    fs::write(e.root.join("game/src/new.rs"), "pub fn new_fn() {}\n").unwrap();
+    let resume = [
+        "bob", "builder", PG, "yes", "ready", "done", "did", "none", "d", "n", "l", "s", "n",
+        "none", "none", "none", "none", "design", "ok", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok2, out2) = pipe_work(&e, &resume);
+    assert!(ok2, "{out2}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        names.contains("src/new.rs"),
+        "file created after stop on clean tree must be in return commit: {names}"
+    );
+}
+
+#[test]
+fn stop_resume_doc_mid_typing_files_document() {
+    let e = Env::new("work-stop-resume-doc");
+    init_ready(&e);
+    draft_old(&e);
+    let part = ["bob", "builder", PG, "yes", "why", "first bit", "stop"].join("\n") + "\n";
+    let (ok, out) = pipe_work(&e, &part);
+    assert!(ok, "{out}");
+    let resume = [
+        "bob", "builder", PG, "yes", "second bit", "", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "ok", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok2, out2) = pipe_work(&e, &resume);
+    assert!(ok2, "{out2}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        names.contains("docs/practice.md"),
+        "document from mid-typing resume must be committed: {names}"
+    );
+}
+
+#[test]
+fn new_file_inside_untracked_subdir_in_commit() {
+    let e = Env::new("work-untracked-sub");
+    init_ready(&e);
+    fs::create_dir_all(e.root.join("game/src/sub")).unwrap();
+    let f = e.root.join("pack-sub.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: x\nw01: kind: build | title: code | reason: r | how: edit | file: src/a.rs | done when: ok | check: grep -q a src/a.rs\nw02: kind: note | title: n | reason: r | how: h | file: none | done when: d | check: n\nmay touch: src/\nchecks: grep -q nested src/sub/nested.rs\nstop if: n\ndone-when: ok\n",
+    )
+    .unwrap();
+    held(
+        &e,
+        "04",
+        "pri",
+        &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"],
+    );
+    held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
+    struct SubPrompt {
+        lines: Vec<String>,
+        i: usize,
+        game: std::path::PathBuf,
+        done: bool,
+    }
+    impl Prompter for SubPrompt {
+        fn say(&mut self, _line: &str) {}
+        fn ask(&mut self, prompt: &str) -> AskResult {
+            if prompt.starts_with("> ") && !self.done {
+                fs::write(self.game.join("src/a.rs"), "a = 2\n").unwrap();
+                fs::write(self.game.join("src/sub/nested.rs"), "nested\n").unwrap();
+                self.done = true;
+            }
+            if self.i >= self.lines.len() {
+                return AskResult::Eof;
+            }
+            let ans = self.lines[self.i].clone();
+            self.i += 1;
+            AskResult::Answer(ans)
+        }
+    }
+    let script = [
+        "bob", "builder", PG, "yes", "why", "ready", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "ok", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n");
+    let mut pr = SubPrompt {
+        lines: script.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+        game: e.root.join("game"),
+        done: false,
+    };
+    run_with(&e.root, &mut pr).unwrap();
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        names.contains("src/sub/nested.rs"),
+        "file inside initially-untracked dir must be in return commit: {names}"
+    );
+}
+
+#[test]
+fn invalid_job_status_is_reasked() {
+    let e = Env::new("work-status-valid");
+    init_ready(&e);
+    draft_old(&e);
+    let script = [
+        "bob", "builder", PG, "yes", "why", "words", "", "banana", "done", "did", "none", "d",
+        "n", "l", "s", "n", "none", "none", "none", "none", "design", "ok", "none", "none", "none",
+        "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &script);
+    assert!(ok, "{out}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    assert_eq!(page.pass(1).unwrap().tail, "return");
+}
+
+#[test]
+fn invalid_pack_typo_is_reasked() {
+    let e = Env::new("work-pack-typo-valid");
+    init_ready(&e);
+    draft_old(&e);
+    let script = [
+        "bob", "builder", PG, "yes", "why", "words", "", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "ok", "none", "none", "yes", "none", "proof",
+        "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &script);
+    assert!(ok, "{out}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    assert_eq!(page.pass(1).unwrap().tail, "return");
 }
 
 #[test]
