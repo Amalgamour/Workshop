@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pack Design</title>
+<meta name="claude:search" content="A dark, diagram-first design page for Workshop packs. Diagrams show how a page holds its packs, what a pack holds from top to bottom, who fills in each part of a task item, and how an older pack maps to the new one. Ends with an example pack for a pong game as step cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+.q.done { border-color: var(--ident); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · pack design · v4</div>
+    <h1>Pack Design</h1>
+    <p class="lead">Face 01 frames the work. Each pack is one pass. Each task item is one step. The last step saves what was learned. wf, the compute, holds every template, so each piece comes out the same shape.</p>
+    <div class="titleblock">
+      <span>From Matthew's words pack (0504.words) and today's wf pack</span>
+      <span>v4 · 2026-12-09</span>
+      <span class="status">Approved by Matthew, 2026-12-09: "Yes, it aligns"</span>
+    </div>
+  </header>
+
+  <!-- ===== 0: THE TWO SESSIONS ===== -->
+  <section>
+    <div class="eyebrow">How a pack is made and run</div>
+    <h2>wf runs both sessions</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 410" role="img" aria-label="Top row, the Prime builds the pack: design the page, faces 01 and 04; ask for a new pack; wf checks the packs and tells what exists; give the task items one at a time; confirm, and wf seals and issues the pack. Middle, wf the compute holds every template: page 01, why 04, pack 05, return, note 06. Bottom row, the worker runs the pack: sign in with name and role; ask for the next pack by page number; wf hands over w01 and on, one piece at a time; complete each piece, then the final report; wf formats the return, ready for review.">
+          <defs>
+            <marker id="s0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="s0p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-guard" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="s0b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="30" y="46">THE PRIME BUILDS THE PACK</text>
+          <rect class="box-guard" x="30" y="60" width="200" height="74" rx="8"/><text class="t-title t-guard" x="130" y="90" text-anchor="middle">Design the page</text><text class="t-sub big" x="130" y="114" text-anchor="middle">faces 01 and 04</text>
+          <rect class="box-guard" x="260" y="60" width="200" height="74" rx="8"/><text class="t-title t-guard" x="360" y="90" text-anchor="middle">Ask for a new pack</text><text class="t-sub big" x="360" y="114" text-anchor="middle">on this page</text>
+          <rect class="box" x="490" y="60" width="200" height="74" rx="8"/><text class="t-title" x="590" y="90" text-anchor="middle">wf checks the packs</text><text class="t-sub big" x="590" y="114" text-anchor="middle">tells what exists</text>
+          <rect class="box-guard" x="720" y="60" width="200" height="74" rx="8"/><text class="t-title t-guard" x="820" y="90" text-anchor="middle">Give the task items</text><text class="t-sub big" x="820" y="114" text-anchor="middle">one at a time</text>
+          <rect class="box" x="950" y="60" width="200" height="74" rx="8"/><text class="t-title" x="1050" y="90" text-anchor="middle">Confirm: pack ready</text><text class="t-sub big" x="1050" y="114" text-anchor="middle">wf seals and issues it</text>
+          <line class="e" style="stroke:var(--guard)" x1="230" y1="97" x2="256" y2="97" marker-end="url(#s0p)"/>
+          <line class="e" style="stroke:var(--guard)" x1="460" y1="97" x2="486" y2="97" marker-end="url(#s0p)"/>
+          <line class="e" style="stroke:var(--guard)" x1="690" y1="97" x2="716" y2="97" marker-end="url(#s0p)"/>
+          <line class="e" style="stroke:var(--guard)" x1="920" y1="97" x2="946" y2="97" marker-end="url(#s0p)"/>
+
+          <rect class="box-clerk" x="30" y="176" width="1120" height="70" rx="8"/>
+          <text class="t-title big2" x="50" y="206">wf · the compute</text>
+          <text class="t-sub big" x="50" y="230">holds every template, so each piece comes out the same shape</text>
+          <rect class="box-tmpl" x="640" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="686" y="216" text-anchor="middle">01 page</text>
+          <rect class="box-tmpl" x="740" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="786" y="216" text-anchor="middle">04 why</text>
+          <rect class="box-tmpl" x="840" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="886" y="216" text-anchor="middle">05 pack</text>
+          <rect class="box-tmpl" x="940" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="986" y="216" text-anchor="middle">return</text>
+          <rect class="box-tmpl" x="1040" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="1086" y="216" text-anchor="middle">06 note</text>
+
+          <line class="e e-read" x1="1050" y1="134" x2="1050" y2="172" marker-end="url(#s0)"/>
+          <text class="t-edge l-read" x="1058" y="158">pack ready</text>
+          <line class="e e-read" x1="360" y1="246" x2="360" y2="286" marker-end="url(#s0)"/>
+          <text class="t-edge l-read" x="368" y="270">next ready pack</text>
+
+          <rect class="box-b" x="30" y="290" width="200" height="74" rx="8"/><text class="t-title tx-build" x="130" y="320" text-anchor="middle">Sign in</text><text class="t-sub big" x="130" y="344" text-anchor="middle">name and role</text>
+          <rect class="box-b" x="260" y="290" width="200" height="74" rx="8"/><text class="t-title tx-build" x="360" y="320" text-anchor="middle">Ask for next pack</text><text class="t-sub big" x="360" y="344" text-anchor="middle">give the page number</text>
+          <rect class="box" x="490" y="290" width="200" height="74" rx="8"/><text class="t-title" x="590" y="320" text-anchor="middle">wf hands over w01…</text><text class="t-sub big" x="590" y="344" text-anchor="middle">one piece at a time</text>
+          <rect class="box-b" x="720" y="290" width="200" height="74" rx="8"/><text class="t-title tx-build" x="820" y="320" text-anchor="middle">Complete each piece</text><text class="t-sub big" x="820" y="344" text-anchor="middle">then the final report</text>
+          <rect class="box" x="950" y="290" width="200" height="74" rx="8"/><text class="t-title" x="1050" y="320" text-anchor="middle">wf formats return</text><text class="t-sub big" x="1050" y="344" text-anchor="middle">ready for review</text>
+          <line class="e e-issue" x1="230" y1="327" x2="256" y2="327" marker-end="url(#s0b)"/>
+          <line class="e e-issue" x1="460" y1="327" x2="486" y2="327" marker-end="url(#s0b)"/>
+          <line class="e e-issue" x1="690" y1="327" x2="716" y2="327" marker-end="url(#s0b)"/>
+          <line class="e e-issue" x1="920" y1="327" x2="946" y2="327" marker-end="url(#s0b)"/>
+          <text class="t-zone" x="30" y="392">THE WORKER RUNS THE PACK</text>
+          <text class="t-sub big" x="560" y="392">grey boxes: wf does it · purple: the Prime · blue: the worker</text>
+        </svg>
+      </div>
+      <figcaption>Nobody writes a page, a pack or a return by hand. The Prime and the worker answer wf, and wf fills its templates.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== DIAGRAM 1: THE PAGE AND ITS PACKS ===== -->
+  <section>
+    <div class="eyebrow">1 · The page and its packs</div>
+    <h2>How a page holds the work</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 600" role="img" aria-label="A page holds the work. Face 01 holds the goal and frame, face 04 the why, the face 06 seat what to read first. Face 01 frames every pack. Pack 05.01 builds the field, paddles and ball in six steps. Pack 05.02 builds the score in five steps. Pack 05.03 judges the game in three steps, and its judge step checks the MVP against face 01. Every pack ends with a note step, and the notes go to face 06, where the next pack reads them.">
+          <defs>
+            <marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="d1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-ident" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="d1p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-guard" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="d1t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-tmpl" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <!-- judge loop back to face 01 -->
+          <polyline class="e" style="stroke:var(--guard);stroke-dasharray:6 4" points="1040,74 1040,34 165,34 165,72" marker-end="url(#d1p)"/>
+          <text class="t-edge" style="fill:var(--guard)" x="600" y="26" text-anchor="middle">05.03 judges the game against face 01: met or short?</text>
+
+          <!-- faces -->
+          <text class="t-zone" x="30" y="62">THE PAGE</text>
+          <rect class="box-tmpl" x="30" y="74" width="270" height="120" rx="8"/>
+          <text class="t-title t-tmpl" x="50" y="104">Face 01 · goal and frame</text>
+          <text class="t-sub big" x="50" y="130">the goal</text>
+          <text class="t-sub big" x="50" y="150">the MVP (what done means)</text>
+          <text class="t-sub big" x="50" y="170">what is in, what is out</text>
+
+          <rect class="box" x="30" y="212" width="270" height="70" rx="8"/>
+          <text class="t-title" x="50" y="242">Face 04 · why</text>
+          <text class="t-sub big" x="50" y="264">the full reason, for a person</text>
+
+          <rect class="box-guard" x="30" y="300" width="270" height="70" rx="8"/>
+          <text class="t-title t-guard" x="50" y="330">Face 06 seat · read first</text>
+          <text class="t-sub big" x="50" y="352">standing instructions</text>
+
+          <rect class="box-note" x="30" y="440" width="270" height="86" rx="8"/>
+          <text class="t-title tx-note" x="50" y="470">06.01, 06.02 … · notes</text>
+          <text class="t-sub big" x="50" y="492">learnings · unprompted findings</text>
+          <text class="t-sub big" x="50" y="512">the next pack reads them</text>
+
+          <!-- frames arrow -->
+          <line class="e" style="stroke:var(--tmpl)" x1="300" y1="134" x2="376" y2="134" marker-end="url(#d1t)"/>
+          <text class="t-edge" style="fill:var(--tmpl)" x="338" y="124" text-anchor="middle">frames</text>
+
+          <!-- packs -->
+          <text class="t-zone" x="380" y="62">THE PACKS (FACE 05)</text>
+          <g>
+            <rect class="box-clerk" x="380" y="74" width="240" height="320" rx="8"/>
+            <text class="t-title" x="398" y="102">Pack 05.01</text>
+            <text class="t-sub big" x="398" y="122">the field, paddles, ball</text>
+            <rect class="chip-b" x="394" y="138" width="212" height="32" rx="6"/><text class="t-chipl" x="406" y="159"><tspan class="tx-build">build</tspan>  field and loop</text>
+            <rect class="chip-b" x="394" y="176" width="212" height="32" rx="6"/><text class="t-chipl" x="406" y="197"><tspan class="tx-build">build</tspan>  paddles and keys</text>
+            <rect class="chip-b" x="394" y="214" width="212" height="32" rx="6"/><text class="t-chipl" x="406" y="235"><tspan class="tx-build">build</tspan>  ball and walls</text>
+            <rect class="chip-b" x="394" y="252" width="212" height="32" rx="6"/><text class="t-chipl" x="406" y="273"><tspan class="tx-build">build</tspan>  paddle hits</text>
+            <rect class="chip-p" x="394" y="290" width="212" height="32" rx="6"/><text class="t-chipl" x="406" y="311"><tspan class="tx-prove">prove</tspan>  the rules</text>
+            <rect class="chip-n" x="394" y="328" width="212" height="32" rx="6"/><text class="t-chipl" x="406" y="349"><tspan class="tx-note">note</tspan>  what was learned</text>
+          </g>
+          <line class="e e-read" x1="620" y1="104" x2="646" y2="104" marker-end="url(#d1)"/>
+          <g>
+            <rect class="box-clerk" x="650" y="74" width="240" height="320" rx="8"/>
+            <text class="t-title" x="668" y="102">Pack 05.02</text>
+            <text class="t-sub big" x="668" y="122">the score</text>
+            <rect class="chip-b" x="664" y="138" width="212" height="32" rx="6"/><text class="t-chipl" x="676" y="159"><tspan class="tx-build">build</tspan>  the score</text>
+            <rect class="chip-b" x="664" y="176" width="212" height="32" rx="6"/><text class="t-chipl" x="676" y="197"><tspan class="tx-build">build</tspan>  serve after a point</text>
+            <rect class="chip-b" x="664" y="214" width="212" height="32" rx="6"/><text class="t-chipl" x="676" y="235"><tspan class="tx-build">build</tspan>  win at 5, R restarts</text>
+            <rect class="chip-p" x="664" y="252" width="212" height="32" rx="6"/><text class="t-chipl" x="676" y="273"><tspan class="tx-prove">prove</tspan>  the scoring</text>
+            <rect class="chip-n" x="664" y="290" width="212" height="32" rx="6"/><text class="t-chipl" x="676" y="311"><tspan class="tx-note">note</tspan>  what was learned</text>
+          </g>
+          <line class="e e-read" x1="890" y1="104" x2="916" y2="104" marker-end="url(#d1)"/>
+          <g>
+            <rect class="box-clerk" x="920" y="74" width="240" height="320" rx="8"/>
+            <text class="t-title" x="938" y="102">Pack 05.03</text>
+            <text class="t-sub big" x="938" y="122">judge the game</text>
+            <rect class="chip-p" x="934" y="138" width="212" height="32" rx="6"/><text class="t-chipl" x="946" y="159"><tspan class="tx-prove">prove</tspan>  a full game to 5</text>
+            <rect class="chip-j" x="934" y="176" width="212" height="32" rx="6"/><text class="t-chipl" x="946" y="197"><tspan class="tx-judge">judge</tspan>  MVP met or short</text>
+            <rect class="chip-n" x="934" y="214" width="212" height="32" rx="6"/><text class="t-chipl" x="946" y="235"><tspan class="tx-note">note</tspan>  what was learned</text>
+          </g>
+
+          <!-- notes bus -->
+          <line class="e" style="stroke:var(--ident)" x1="500" y1="360" x2="500" y2="460"/>
+          <line class="e" style="stroke:var(--ident)" x1="770" y1="322" x2="770" y2="460"/>
+          <line class="e" style="stroke:var(--ident)" x1="1040" y1="246" x2="1040" y2="460"/>
+          <line class="e" style="stroke:var(--ident)" x1="1040" y1="460" x2="304" y2="460" marker-end="url(#d1g)"/>
+          <text class="t-edge" style="fill:var(--ident)" x="660" y="452" text-anchor="middle">every pack ends with a note</text>
+          <line class="e" style="stroke:var(--ident);stroke-dasharray:5 4" x1="300" y1="500" x2="560" y2="500" marker-end="url(#d1g)"/>
+          <text class="t-edge" style="fill:var(--ident)" x="570" y="504">the next pack reads them first</text>
+
+          <!-- legend -->
+          <rect class="chip-b" x="30" y="556" width="90" height="28" rx="6"/><text class="t-chipl tx-build" x="75" y="575" text-anchor="middle">build</text>
+          <rect class="chip-p" x="132" y="556" width="90" height="28" rx="6"/><text class="t-chipl tx-prove" x="177" y="575" text-anchor="middle">prove</text>
+          <rect class="chip-j" x="234" y="556" width="90" height="28" rx="6"/><text class="t-chipl tx-judge" x="279" y="575" text-anchor="middle">judge</text>
+          <rect class="chip-n" x="336" y="556" width="90" height="28" rx="6"/><text class="t-chipl tx-note" x="381" y="575" text-anchor="middle">note</text>
+          <text class="t-sub big" x="442" y="575">the kind of step</text>
+        </svg>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ===== DIAGRAM 2: INSIDE ONE PACK ===== -->
+  <section>
+    <div class="eyebrow">2 · Inside one pack</div>
+    <h2>A pack, top to bottom</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 470" role="img" aria-label="A pack top to bottom: the header, filled by wf; the overview, written by the packer: read first, do, stop if, may touch, checks, done when; the task items w01 to wNN, one step each; the last item, a note of what was learned; the return, which wf builds from the worker's answers.">
+          <defs>
+            <marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <rect class="box" x="300" y="20" width="580" height="62" rx="8"/>
+          <text class="t-title" x="320" y="48">Header</text>
+          <text class="t-sub big" x="320" y="70">page · pass · pack hash · start commit · branch · wf pin</text>
+          <text class="t-who" x="900" y="56">wf fills it in</text>
+          <line class="e e-read" x1="590" y1="82" x2="590" y2="100" marker-end="url(#d2)"/>
+
+          <rect class="box-tmpl" x="300" y="102" width="580" height="86" rx="8"/>
+          <text class="t-title t-tmpl" x="320" y="130">Overview</text>
+          <text class="t-sub big" x="320" y="152">read first · do (one line) · stop if</text>
+          <text class="t-sub big" x="320" y="172">may touch · checks · done when · hand back</text>
+          <text class="t-who" x="900" y="150">the Prime gives it, wf writes it</text>
+          <line class="e e-read" x1="590" y1="188" x2="590" y2="206" marker-end="url(#d2)"/>
+
+          <rect class="box-clerk" x="300" y="208" width="580" height="86" rx="8"/>
+          <text class="t-title" x="320" y="236">Task items · w01 … wNN</text>
+          <text class="t-sub big" x="320" y="258">one step each: what, why, how, which file,</text>
+          <text class="t-sub big" x="320" y="278">done when, and how it is checked</text>
+          <text class="t-who" x="900" y="256">the Prime gives them, wf writes them</text>
+          <line class="e e-read" x1="590" y1="294" x2="590" y2="312" marker-end="url(#d2)"/>
+
+          <rect class="box-note" x="300" y="314" width="580" height="62" rx="8"/>
+          <text class="t-title tx-note" x="320" y="342">Last item · note</text>
+          <text class="t-sub big" x="320" y="364">what was learned · findings no one asked for · issues → the 06 note</text>
+          <text class="t-who" x="900" y="350">the worker answers</text>
+          <line class="e e-read" x1="590" y1="376" x2="590" y2="394" marker-end="url(#d2)"/>
+
+          <rect class="box-store" x="300" y="396" width="580" height="62" rx="8"/>
+          <text class="t-title" x="320" y="424">Return</text>
+          <text class="t-sub big" x="320" y="446">wf builds it from the worker's answers, then files it</text>
+          <text class="t-who" x="900" y="432">wf builds it</text>
+        </svg>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ===== DIAGRAM 3: ONE TASK ITEM ===== -->
+  <section>
+    <div class="eyebrow">3 · One task item</div>
+    <h2>Who fills in each part</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 560" role="img" aria-label="One task item, w03 build, size 2, the ball and the walls. The packer writes: reason, how, file, done when, check. The worker writes: its own why, status, what it did, issues. The Prime writes the reply.">
+          <rect class="box-clerk" x="300" y="16" width="600" height="64" rx="8"/>
+          <text class="t-title big2" x="320" y="46">w03 · <tspan class="tx-build">build</tspan> · size 2</text>
+          <text class="t-sub big" x="320" y="68">The ball and the walls</text>
+
+          <rect class="box-tmpl" x="300" y="96" width="600" height="222" rx="8"/>
+          <text class="t-who-l t-tmpl" x="280" y="128" text-anchor="end">the Prime gives</text>
+          <text class="t-who-l t-tmpl" x="280" y="148" text-anchor="end">wf writes it in</text>
+          <text class="t-key" x="320" y="128">reason</text><text class="t-val" x="440" y="128">the game needs a ball before it can have hits</text>
+          <text class="t-key" x="320" y="166">how</text><text class="t-val" x="440" y="166">starts in the centre, fixed speed,</text>
+          <text class="t-val" x="440" y="186">bounces off the top and bottom</text>
+          <text class="t-key" x="320" y="224">file</text><text class="t-val" x="440" y="224">pong/index.html</text>
+          <text class="t-key" x="320" y="262">done when</text><text class="t-val" x="440" y="262">the ball bounces off the top and bottom</text>
+          <text class="t-key" x="320" y="300">check</text><text class="t-val" x="440" y="300">watch 10 seconds: it never leaves</text>
+
+          <rect class="box-b" x="300" y="334" width="600" height="148" rx="8"/>
+          <text class="t-who-l tx-build" x="280" y="366" text-anchor="end">the worker</text>
+          <text class="t-who-l tx-build" x="280" y="386" text-anchor="end">answers this</text>
+          <text class="t-key" x="320" y="366">why</text><text class="t-val" x="440" y="366">in its own words, before it starts</text>
+          <text class="t-key" x="320" y="402">status</text><text class="t-val" x="440" y="402">done · partly-done · declined · need · blocked</text>
+          <text class="t-key" x="320" y="438">did</text><text class="t-val" x="440" y="438">what it did</text>
+          <text class="t-key" x="320" y="466">issues</text><text class="t-val" x="440" y="466">any problems, or none</text>
+
+          <rect class="box-guard" x="300" y="498" width="600" height="48" rx="8"/>
+          <text class="t-who-l t-guard" x="280" y="527" text-anchor="end">the Prime</text>
+          <text class="t-key" x="320" y="527">reply</text><text class="t-val" x="440" y="527">go · redo · decline accepted</text>
+        </svg>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ===== DIAGRAM 4: OLD TO NEW ===== -->
+  <section>
+    <div class="eyebrow">4 · Your old pack to the new one</div>
+    <h2>Same shape, plainer names, wf fills the rest</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 560" role="img" aria-label="Old pack lines mapped to the new pack. Authorization, who and created go to the wf log. state goes to the pass tail. The return path is filled by wf. was becomes a face 08 link. cite becomes axioms. reason stays reason. recommend becomes how. path becomes file. scale becomes size. Ask becomes done when. Each item gains a check. status and reply become the worker's why, status, did and issues, and the Prime's reply. The last note step becomes the 06 note.">
+          <defs>
+            <marker id="d4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="140" y="22">YOUR OLD PACK (0504.WORDS)</text>
+          <text class="t-zone" x="740" y="22">THE NEW PACK</text>
+          <g class="map">
+            <rect class="box" x="140" y="34" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="54">Authorization · who · created</text>
+            <rect class="box" x="740" y="34" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="54">the wf log (by, time)</text>
+            <line class="e e-read" x1="440" y1="49" x2="736" y2="49" marker-end="url(#d4)"/>
+            <text class="t-edge l-read" x="588" y="43" text-anchor="middle">wf records it</text>
+
+            <rect class="box" x="140" y="72" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="92">state: ran / ready</text>
+            <rect class="box" x="740" y="72" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="92">the pass tail</text>
+            <line class="e e-read" x1="440" y1="87" x2="736" y2="87" marker-end="url(#d4)"/>
+
+            <rect class="box" x="140" y="110" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="130">return: (a path)</text>
+            <rect class="box" x="740" y="110" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="130">filled in by wf</text>
+            <line class="e e-read" x1="440" y1="125" x2="736" y2="125" marker-end="url(#d4)"/>
+
+            <rect class="box" x="140" y="148" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="168">was:</text>
+            <rect class="box" x="740" y="148" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="168">a face 08 link ("builds on")</text>
+            <line class="e e-read" x1="440" y1="163" x2="736" y2="163" marker-end="url(#d4)"/>
+
+            <rect class="box" x="140" y="186" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="206">cite:</text>
+            <rect class="box" x="740" y="186" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="206">axioms:</text>
+            <line class="e e-read" x1="440" y1="201" x2="736" y2="201" marker-end="url(#d4)"/>
+
+            <rect class="chip-b" x="140" y="236" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="256">#01 &gt;build …</text>
+            <rect class="chip-b" x="740" y="236" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="256">w01 build …</text>
+            <line class="e e-read" x1="440" y1="251" x2="736" y2="251" marker-end="url(#d4)"/>
+
+            <rect class="box-tmpl" x="140" y="274" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="294">reason</text>
+            <rect class="box-tmpl" x="740" y="274" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="294">reason</text>
+            <line class="e e-read" x1="440" y1="289" x2="736" y2="289" marker-end="url(#d4)"/>
+
+            <rect class="box-tmpl" x="140" y="312" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="332">recommend</text>
+            <rect class="box-tmpl" x="740" y="312" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="332">how</text>
+            <line class="e e-read" x1="440" y1="327" x2="736" y2="327" marker-end="url(#d4)"/>
+
+            <rect class="box-tmpl" x="140" y="350" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="370">path · scale</text>
+            <rect class="box-tmpl" x="740" y="350" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="370">file · size</text>
+            <line class="e e-read" x1="440" y1="365" x2="736" y2="365" marker-end="url(#d4)"/>
+
+            <rect class="box-tmpl" x="140" y="388" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="408">Ask</text>
+            <rect class="box-tmpl" x="740" y="388" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="408">done when</text>
+            <line class="e e-read" x1="440" y1="403" x2="736" y2="403" marker-end="url(#d4)"/>
+
+            <rect class="box-tmpl" x="740" y="426" width="300" height="30" rx="5" style="stroke-dasharray:6 4"/><text class="t-chipl" x="756" y="446">check  (new on every item)</text>
+
+            <rect class="box-b" x="140" y="464" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="484">status · reply</text>
+            <rect class="box-b" x="740" y="464" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="484">why · status · did · issues · reply</text>
+            <line class="e e-read" x1="440" y1="479" x2="736" y2="479" marker-end="url(#d4)"/>
+
+            <rect class="chip-n" x="140" y="510" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="530">last step: &gt;note what was learned</text>
+            <rect class="chip-n" x="740" y="510" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="530">last item: note → the 06 note</text>
+            <line class="e e-read" x1="440" y1="525" x2="736" y2="525" marker-end="url(#d4)"/>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Your old pack already had the right shape. What changes: plainer names, a check on every item, and wf filling in who, when, state and the return path.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== 5: PONG 05.01 AS CARDS ===== -->
+  <section>
+    <div class="eyebrow">5 · The worked example</div>
+    <h2>Pack 05.01 for a pong game, step by step</h2>
+    <div class="frame-card">
+      <div class="fc-h"><span class="tx-tmplc">Face 01</span> goal and frame</div>
+      <div class="fc-grid">
+        <div><b>Goal</b><span>a pong game you can play in a web browser</span></div>
+        <div><b>MVP</b><span>two paddles, one ball, a score · first to 5 wins · R plays again</span></div>
+        <div><b>In</b><span>one file, pong/index.html · no libraries · keyboard: W/S and Up/Down · logic kept apart from drawing</span></div>
+        <div><b>Out</b><span>sound · online play · phones · menus</span></div>
+      </div>
+    </div>
+    <div class="cards">
+      <div class="card k-build"><div class="ch"><span class="vb">build</span> w01 · size 2</div><h4>The field and the game loop</h4><p><b>How</b> a canvas 800 × 500. One loop: update, then draw, 60 times a second. Keep update apart from draw.</p><p><b>Done when</b> a dark field with a centre line, redrawn every frame.</p><p><b>Check</b> open the file: the field shows, no errors.</p></div>
+      <div class="card k-build"><div class="ch"><span class="vb">build</span> w02 · size 2</div><h4>The paddles and the keys</h4><p><b>How</b> two paddles 12 × 80. W/S move the left one, Up/Down the right one. They stop at the edges.</p><p><b>Done when</b> both paddles move with their keys and stay on the field.</p><p><b>Check</b> hold each key: the paddle stops at the edge.</p></div>
+      <div class="card k-build"><div class="ch"><span class="vb">build</span> w03 · size 2</div><h4>The ball and the walls</h4><p><b>How</b> the ball starts in the centre at a fixed speed and bounces off the top and bottom.</p><p><b>Done when</b> the ball bounces off the top and bottom.</p><p><b>Check</b> watch 10 seconds: it never leaves.</p></div>
+      <div class="card k-build"><div class="ch"><span class="vb">build</span> w04 · size 2</div><h4>The paddle hits</h4><p><b>How</b> a ball that touches a paddle turns back. Where it hits sets the angle. Each hit adds 5% speed, up to a limit.</p><p><b>Done when</b> both paddles send it back at different angles.</p><p><b>Check</b> hit with the edge, then the middle: the angles differ.</p></div>
+      <div class="card k-prove"><div class="ch"><span class="vb">prove</span> w05 · size 1</div><h4>The rules, without a browser</h4><p><b>How</b> pong/test.js checks a wall bounce, a paddle hit, and a ball that passes a paddle.</p><p><b>Done when</b> <code>node pong/test.js</code> prints pass.</p><p><b>Check</b> the pack's checks line runs it.</p></div>
+      <div class="card k-note"><div class="ch"><span class="vb">note</span> w06 · size 1</div><h4>What was learned</h4><p><b>How</b> wf asks the handoff questions, including any findings no one asked for and any issues, and writes them as the 06 note.</p><p><b>Done when</b> the note says what was tried, learned, and what comes next.</p><p><b>Check</b> doing, stopped-at and next are filled in.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 6: DECIDED ===== -->
+  <section>
+    <div class="eyebrow">6 · Decided</div>
+    <h2>Matthew's answers (2026-12-09)</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">C1 · YES</div><h4>wf is the compute</h4><p>"Yes that is correct."</p><p class="pa">wf holds the templates for faces 01 and 04, the pack, the return and the note. The Prime builds a pack through a wf session. The worker signs in with name and role and runs it through a wf session.</p></div>
+      <div class="q done"><div class="qn">P1 · YES</div><h4>Every pack ends with a note</h4><p>"A note should be included, it's where the unprompted intelligence findings go. It's how issues can be communicated and recorded."</p><p class="pa">The note holds what was learned, findings no one asked for, and issues. It becomes the 06 note.</p></div>
+      <div class="q done"><div class="qn">P2 · YES</div><h4>A check on every item</h4><p>"Yes that is good."</p><p class="pa">Every task item says how it is proven, as well as the pack's checks line.</p></div>
+      <div class="q done"><div class="qn">P3 · YES</div><h4>Keep the reason and the why</h4><p>"Yes keep."</p><p class="pa">The packer's reason guides the worker. The worker's own why shows it understood, and lets it decline.</p></div>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

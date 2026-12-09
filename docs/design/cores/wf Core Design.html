@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wf Core Design</title>
+<meta name="claude:search" content="A dark, diagram-first design page for wf, the Workshop workflow tool. It draws the wf work session step by step, maps each part of a pack to a session step, shows a pong pack on screen, compares today's many commands with one session, and lays out who does each step of a pass. A process map and design document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.lane { fill: var(--soft); stroke: var(--line); }
+.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
+.screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
+.screen b { color: var(--fix); font-weight: 500; }
+.vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · wf core design · v4</div>
+    <h1>wf Core Design</h1>
+    <p class="lead">wf is the compute. It holds every template and runs two sessions. The Prime builds a pack with <code>wf build</code>. The worker signs in and runs it with <code>wf work</code>. Nobody writes a page, a pack or a return by hand.</p>
+    <div class="titleblock">
+      <span>From Matthew's t819u and t820u, Prima's brief, and the approved Pack Design</span>
+      <span>v4 · 2026-12-09</span>
+      <span>Based on wf <code>f8ae3863</code> (branch workflow)</span>
+      <span class="status">Approved by Matthew, 2026-12-09: "Yes that is a good design. I'm going with v4"</span>
+    </div>
+  </header>
+
+  <!-- ===== 1 THE PRIME BUILDS A PACK ===== -->
+  <section>
+    <div class="eyebrow">1 · The Prime builds a pack</div>
+    <h2>From an empty page to a pack ready for a worker</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 1060" role="img" aria-label="The Prime's session. 1 launch wf build. 2 sign in with name and role. 3 which page. 4 is the page designed: if not, wf asks for faces 01 and 04 from its templates. 5 wf shows the packs that exist and the next number. 6 the overview: do, stop if, may touch, checks, done when. 7 for each task item: kind, title, reason, how; then file, size, done when, check; another item? 8 wf adds the note item last. 9 show the pack: seal it? If no, go back to the overview. 10 wf seals and issues it. 11 the pack is ready for the next worker.">
+          <defs>
+            <marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-guard" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="pn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="360" y="24">THE PRIME'S SESSION</text>
+
+          <rect class="box-clerk" x="360" y="40" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="63" text-anchor="middle">1 · Launch</text>
+          <text class="t-chip" x="590" y="83" text-anchor="middle">$ wf build</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="94" x2="590" y2="116" marker-end="url(#pf)"/>
+
+          <rect class="box-guard" x="360" y="118" width="460" height="54" rx="6"/>
+          <text class="t-title t-guard" x="590" y="141" text-anchor="middle">2 · Sign in</text>
+          <text class="t-sub" x="590" y="161" text-anchor="middle">name and role</text>
+          <text class="t-sub" x="340" y="141" text-anchor="end">Only the Prime, or a set sub-lead</text>
+          <text class="t-sub" x="340" y="158" text-anchor="end">inside its own page-set.</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="172" x2="590" y2="194" marker-end="url(#pf)"/>
+
+          <rect class="box" x="360" y="196" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="219" text-anchor="middle">3 · Which page?</text>
+          <text class="t-sub" x="590" y="239" text-anchor="middle">type the page address</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="250" x2="590" y2="272" marker-end="url(#pf)"/>
+
+          <rect class="box-guard" x="360" y="274" width="460" height="54" rx="6"/>
+          <text class="t-title t-guard" x="590" y="297" text-anchor="middle">4 · Is the page designed?</text>
+          <text class="t-sub" x="590" y="317" text-anchor="middle">faces 01 and 04 are filled in</text>
+          <line class="e e-fix" x1="820" y1="301" x2="868" y2="301" marker-end="url(#pn)"/>
+          <text class="t-edge l-fix" x="844" y="293" text-anchor="middle">no</text>
+          <rect class="box-tmpl" x="870" y="274" width="280" height="54" rx="6"/>
+          <text class="t-title t-tmpl" x="1010" y="297" text-anchor="middle">Design the page</text>
+          <text class="t-sub" x="1010" y="317" text-anchor="middle">wf asks for 01 and 04, from templates</text>
+          <polyline class="e" style="stroke:var(--tmpl)" points="1010,328 1010,379 824,379" marker-end="url(#pf)"/>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="328" x2="590" y2="350" marker-end="url(#pf)"/>
+          <text class="t-edge" style="fill:var(--guard)" x="598" y="343">yes</text>
+
+          <rect class="box" x="360" y="352" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="375" text-anchor="middle">5 · wf shows the packs</text>
+          <text class="t-sub" x="590" y="395" text-anchor="middle">what exists, and the next number</text>
+          <rect class="chip" x="870" y="430" width="280" height="54" rx="4"/>
+          <text class="t-chip" x="884" y="451">wf checks what exists</text>
+          <text class="t-sub" x="884" y="471">so no pack is made twice</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="406" x2="590" y2="428" marker-end="url(#pf)"/>
+
+          <rect class="box" x="360" y="430" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="453" text-anchor="middle">6 · The overview</text>
+          <text class="t-sub" x="590" y="473" text-anchor="middle">do · stop if · may touch · checks · done when</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="484" x2="590" y2="530" marker-end="url(#pf)"/>
+
+          <rect class="host" x="330" y="500" width="520" height="226" rx="8"/>
+          <text class="t-zone" x="346" y="520">7 · FOR EACH TASK ITEM (W01, W02 …)</text>
+          <rect class="box" x="360" y="532" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="552" text-anchor="middle">7a · What is the step?</text>
+          <text class="t-sub" x="590" y="570" text-anchor="middle">kind · title · reason · how</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="580" x2="590" y2="596" marker-end="url(#pf)"/>
+          <rect class="box" x="360" y="598" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="618" text-anchor="middle">7b · How is it proven?</text>
+          <text class="t-sub" x="590" y="636" text-anchor="middle">file · size · done when · check</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="646" x2="590" y2="662" marker-end="url(#pf)"/>
+          <rect class="box-guard" x="360" y="664" width="460" height="48" rx="6"/>
+          <text class="t-title t-guard" x="590" y="684" text-anchor="middle">7c · Another item?</text>
+          <text class="t-sub" x="590" y="702" text-anchor="middle">yes: the next one · no: go on</text>
+          <polyline class="e" style="stroke:var(--guard)" points="820,688 838,688 838,556 822,556" marker-end="url(#pf)"/>
+          <text class="t-edge" style="fill:var(--guard)" x="858" y="626">yes</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="712" x2="590" y2="748" marker-end="url(#pf)"/>
+          <text class="t-edge" style="fill:var(--guard)" x="598" y="738">no</text>
+
+          <rect class="box-note" x="360" y="750" width="460" height="54" rx="6"/>
+          <text class="t-title tx-note" x="590" y="773" text-anchor="middle">8 · wf adds the note item</text>
+          <text class="t-sub" x="590" y="793" text-anchor="middle">always last (P1)</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="804" x2="590" y2="826" marker-end="url(#pf)"/>
+
+          <rect class="box-guard" x="360" y="828" width="460" height="54" rx="6"/>
+          <text class="t-title t-guard" x="590" y="851" text-anchor="middle">9 · Show the pack</text>
+          <text class="t-sub" x="590" y="871" text-anchor="middle">read it all · seal it? yes / no</text>
+          <polyline class="e e-fix" points="360,855 330,855 330,457 358,457" marker-end="url(#pn)"/>
+          <text class="t-edge l-fix" x="322" y="650" text-anchor="end">no: change it</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="882" x2="590" y2="904" marker-end="url(#pf)"/>
+          <text class="t-edge" style="fill:var(--guard)" x="598" y="897">yes</text>
+
+          <rect class="box-clerk" x="360" y="906" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="929" text-anchor="middle">10 · wf seals and issues it</text>
+          <text class="t-sub" x="590" y="949" text-anchor="middle">pack hash · issue · publish</text>
+          <rect class="chip" x="870" y="906" width="280" height="54" rx="4"/>
+          <text class="t-chip" x="884" y="927">wf writes the files</text>
+          <text class="t-sub" x="884" y="947">PACK.md · PROMPT.md · return form</text>
+          <line class="e" style="stroke:var(--guard)" x1="590" y1="960" x2="590" y2="982" marker-end="url(#pf)"/>
+
+          <rect class="box-store" x="360" y="984" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="1007" text-anchor="middle">11 · Pack ready</text>
+          <text class="t-sub" x="590" y="1027" text-anchor="middle">the next worker on this page gets it</text>
+        </svg>
+      </div>
+      <figcaption>Purple is the Prime's session. Teal is where wf uses its page templates. Yellow dashed lines are the "no" turns.</figcaption>
+    </figure>
+
+<pre class="screen">$ wf build
+<span class="w">wf:</span> Sign in.  Name?  &gt; prima      Role?  &gt; prime
+<span class="w">wf:</span> Which page?
+&gt; 90.50.10.1403
+<span class="w">wf:</span> Page 1403 "pong game". Faces 01 and 04 are filled in.
+<span class="w">wf:</span> Packs on this page: none yet. This one will be <b>05.01</b>.
+<span class="dim">────────────────────────────────────────</span>
+<span class="w">wf:</span> OVERVIEW
+<span class="w">wf:</span> Do?          &gt; a field where two paddles return a bouncing ball
+<span class="w">wf:</span> Stop if?     &gt; you need a library, or the ball passes a paddle
+<span class="w">wf:</span> May touch?   &gt; pong/index.html, pong/test.js
+<span class="w">wf:</span> Checks?      &gt; node pong/test.js
+<span class="w">wf:</span> Done when?   &gt; the ball bounces off walls and paddles; test passes
+<span class="dim">────────────────────────────────────────</span>
+<span class="w">wf:</span> ITEM w01
+<span class="w">wf:</span> Kind?   build / write / prove / judge   &gt; build
+<span class="w">wf:</span> Title?       &gt; the field and the game loop
+<span class="w">wf:</span> Reason?      &gt; every later step draws into this field
+<span class="w">wf:</span> How?         &gt; a canvas 800 × 500; update, then draw, 60 a second
+<span class="w">wf:</span> File?        &gt; pong/index.html          Size? (1 / 2 / 3)  &gt; 2
+<span class="w">wf:</span> Done when?   &gt; a dark field with a centre line, every frame
+<span class="w">wf:</span> Check?       &gt; open the file: the field shows, no errors
+<span class="w">wf:</span> Another item? (yes / no)   &gt; yes
+<span class="dim">   … w02 to w05 the same way …</span>
+<span class="w">wf:</span> Another item? (yes / no)   &gt; no
+<span class="w">wf:</span> I added <span class="vb-n">w06 note</span>: what was learned.
+<span class="dim">────────────────────────────────────────</span>
+<span class="w">wf:</span> Here is pack 05.01. Read it.  Seal it? (yes / no)
+&gt; yes
+<span class="w">wf:</span> <span class="ok">Sealed.</span> Pack hash 6d307b5d…  Issued.  Published.
+<span class="w">wf:</span> 05.01 is ready for a worker.</pre>
+  </section>
+
+  <!-- ===== 2 THE WORKER RUNS IT ===== -->
+  <section>
+    <div class="eyebrow">2 · The worker runs it</div>
+    <h2>From sign-in to the returned 05.NN</h2>
+    <figure class="flow">
+      <div class="scroll">
+<svg viewBox="0 0 1180 1370" role="img" aria-label="The wf work session. 1 launch wf work. 2 who are you, filled by sign-in later. 3 which page. 4 is there a next ready pack: if no, wf says why and stops. 5 take it: claim, lock the page once, make the work branch. 6 show the goal. 7 for each job: hand over the job, ask why, do the work by typing words that wf saves into the file or by editing and typing ready, then ask how it went; repeat for the next job. 8 questions about the whole pack. 9 run the checks. 10 show the return and ask to file it; if no, go back and change an answer. 11 wf files it: writes the return, commits, records it, releases the lock. 12 the returned 05.NN, tail return; the worker stops here. 13 view it. After the session, with today's commands: check by a checker, sign off by the Prime, close by the Prime.">
+          <defs>
+            <marker id="m-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="m-no" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="m-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <text class="t-zone" x="360" y="24">THE WORKER'S SESSION</text>
+
+          <!-- 1 -->
+          <rect class="box-clerk" x="360" y="40" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="63" text-anchor="middle">1 · Launch</text>
+          <text class="t-chip" x="590" y="83" text-anchor="middle">$ wf work</text>
+          <line class="e e-issue" x1="590" y1="94" x2="590" y2="116" marker-end="url(#m-flow)"/>
+
+          <!-- 2 -->
+          <rect class="box-b" x="360" y="118" width="460" height="54" rx="6"/>
+          <text class="t-title tx-build" x="590" y="141" text-anchor="middle">2 · Sign in</text>
+          <text class="t-sub" x="590" y="161" text-anchor="middle">name and role</text>
+          <line class="e e-issue" x1="590" y1="172" x2="590" y2="194" marker-end="url(#m-flow)"/>
+          <text class="t-sub" x="340" y="141" text-anchor="end">Sign in first (C1).</text>
+          <text class="t-sub" x="340" y="158" text-anchor="end">Keys and security come later.</text>
+
+          <!-- 3 -->
+          <rect class="box" x="360" y="196" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="219" text-anchor="middle">3 · Which page?</text>
+          <text class="t-sub" x="590" y="239" text-anchor="middle">type the page address</text>
+          <line class="e e-issue" x1="590" y1="250" x2="590" y2="272" marker-end="url(#m-flow)"/>
+
+          <!-- 4 -->
+          <rect class="box-guard" x="360" y="274" width="460" height="54" rx="6"/>
+          <text class="t-title t-guard" x="590" y="297" text-anchor="middle">4 · Is a pack ready?</text>
+          <text class="t-sub" x="590" y="317" text-anchor="middle">the next pass that is issued and not claimed</text>
+          <text class="t-sub" x="340" y="297" text-anchor="end">Ready means issued, not claimed.</text>
+          <text class="t-sub" x="340" y="314" text-anchor="end">A pack that is only packed is not offered.</text>
+          <line class="e e-fix" x1="820" y1="301" x2="868" y2="301" marker-end="url(#m-no)"/>
+          <text class="t-edge l-fix" x="844" y="293" text-anchor="middle">no</text>
+          <rect class="box" x="870" y="274" width="280" height="54" rx="6"/>
+          <text class="t-title" x="1010" y="297" text-anchor="middle">Nothing ready</text>
+          <text class="t-sub" x="1010" y="317" text-anchor="middle">wf says why and stops</text>
+          <line class="e e-issue" x1="590" y1="328" x2="590" y2="350" marker-end="url(#m-flow)"/>
+          <text class="t-edge l-issue" x="598" y="343">yes</text>
+
+          <!-- 5 -->
+          <rect class="box" x="360" y="352" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="375" text-anchor="middle">5 · Take it</text>
+          <text class="t-sub" x="590" y="395" text-anchor="middle">claim · lock the page once · make the work branch</text>
+          <rect class="chip" x="870" y="352" width="280" height="54" rx="4"/>
+          <text class="t-chip" x="884" y="373">wf does this for you</text>
+          <text class="t-sub" x="884" y="393">no lock and release around every step</text>
+          <line class="e e-issue" x1="590" y1="406" x2="590" y2="428" marker-end="url(#m-flow)"/>
+
+          <!-- 6 -->
+          <rect class="box" x="360" y="430" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="453" text-anchor="middle">6 · Show the goal</text>
+          <text class="t-sub" x="590" y="473" text-anchor="middle">face 01: the goal and when it is done</text>
+          <line class="e e-issue" x1="590" y1="484" x2="590" y2="530" marker-end="url(#m-flow)"/>
+
+          <!-- 7: job loop -->
+          <rect class="host" x="330" y="500" width="520" height="300" rx="8"/>
+          <text class="t-zone" x="346" y="520">7 · FOR EACH JOB (W01, W02 …)</text>
+          <rect class="box" x="360" y="532" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="552" text-anchor="middle">7a · Hand over the job</text>
+          <text class="t-sub" x="590" y="570" text-anchor="middle">the step: what · reason · how · file · done when</text>
+          <line class="e e-issue" x1="590" y1="580" x2="590" y2="596" marker-end="url(#m-flow)"/>
+          <rect class="box" x="360" y="598" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="618" text-anchor="middle">7b · Why does this job exist?</text>
+          <text class="t-sub" x="590" y="636" text-anchor="middle">why first · a bad task may be declined, with a report</text>
+          <line class="e e-issue" x1="590" y1="646" x2="590" y2="662" marker-end="url(#m-flow)"/>
+          <rect class="box-guard" x="360" y="664" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="684" text-anchor="middle">7c · Do the work</text>
+          <text class="t-sub" x="590" y="702" text-anchor="middle">type words (saved to the file) · or edit, then ready</text>
+          <line class="e e-issue" x1="590" y1="712" x2="590" y2="728" marker-end="url(#m-flow)"/>
+          <rect class="box" x="360" y="730" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="750" text-anchor="middle">7d · How did it go?</text>
+          <text class="t-sub" x="590" y="768" text-anchor="middle">status · what you did · issues</text>
+          <polyline class="e e-issue" points="820,754 838,754 838,556 822,556" marker-end="url(#m-flow)"/>
+          <text class="t-edge l-issue" x="858" y="660">next job</text>
+          <text class="t-sub" x="340" y="684" text-anchor="end">Matthew's ruling: typed words</text>
+          <text class="t-sub" x="340" y="701" text-anchor="end">go into the file too (W1).</text>
+          <rect class="chip" x="870" y="664" width="280" height="54" rx="4"/>
+          <text class="t-chip" x="884" y="685">Only the files the job may touch</text>
+          <text class="t-sub" x="884" y="705">any other file is refused</text>
+          <line class="e e-issue" x1="590" y1="778" x2="590" y2="828" marker-end="url(#m-flow)"/>
+          <text class="t-edge l-issue" x="598" y="814">all jobs done</text>
+
+          <!-- 8 -->
+          <rect class="box" x="360" y="830" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="853" text-anchor="middle">8 · Questions about the whole pack</text>
+          <text class="t-sub" x="590" y="873" text-anchor="middle">noticed · not done · not asked for · did not fit · reviews</text>
+          <line class="e e-issue" x1="590" y1="884" x2="590" y2="906" marker-end="url(#m-flow)"/>
+
+          <!-- 9 -->
+          <rect class="box" x="360" y="908" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="931" text-anchor="middle">9 · Run the checks</text>
+          <text class="t-sub" x="590" y="951" text-anchor="middle">the pack's checks line · the result becomes the proof</text>
+          <line class="e e-issue" x1="590" y1="962" x2="590" y2="984" marker-end="url(#m-flow)"/>
+
+          <!-- 10 -->
+          <rect class="box-guard" x="360" y="986" width="460" height="54" rx="6"/>
+          <text class="t-title t-guard" x="590" y="1009" text-anchor="middle">10 · Show the return</text>
+          <text class="t-sub" x="590" y="1029" text-anchor="middle">read it all · file it? yes / no</text>
+          <polyline class="e e-fix" points="360,1013 330,1013 330,857 358,857" marker-end="url(#m-no)"/>
+          <text class="t-edge l-fix" x="322" y="944" text-anchor="end">no: change</text>
+          <text class="t-edge l-fix" x="322" y="960" text-anchor="end">an answer</text>
+          <line class="e e-issue" x1="590" y1="1040" x2="590" y2="1062" marker-end="url(#m-flow)"/>
+          <text class="t-edge l-issue" x="598" y="1055">yes</text>
+
+          <!-- 11 -->
+          <rect class="box-clerk" x="360" y="1064" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="1087" text-anchor="middle">11 · wf files it</text>
+          <text class="t-sub" x="590" y="1107" text-anchor="middle">writes the return · commits · records it · releases the lock</text>
+          <rect class="chip" x="870" y="1064" width="280" height="54" rx="4"/>
+          <text class="t-chip" x="884" y="1085">wf fills in for you</text>
+          <text class="t-sub" x="884" y="1105">pack hash · changed files · proof · commit</text>
+          <line class="e e-issue" x1="590" y1="1118" x2="590" y2="1140" marker-end="url(#m-flow)"/>
+
+          <!-- 12 -->
+          <rect class="box-store" x="360" y="1142" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="1165" text-anchor="middle">12 · Returned 05.NN</text>
+          <text class="t-sub" x="590" y="1185" text-anchor="middle">tail: return · the worker stops here</text>
+          <rect class="chip" x="870" y="1142" width="280" height="54" rx="4"/>
+          <text class="t-chip" x="884" y="1163">Only the Prime</text>
+          <text class="t-sub" x="884" y="1183">signs off and closes</text>
+          <line class="e e-issue" x1="590" y1="1196" x2="590" y2="1218" marker-end="url(#m-flow)"/>
+
+          <!-- 13 -->
+          <rect class="box" x="360" y="1220" width="460" height="54" rx="6"/>
+          <text class="t-title" x="590" y="1243" text-anchor="middle">13 · View it</text>
+          <text class="t-chip" x="590" y="1263" text-anchor="middle">$ wf show &lt;page&gt; &lt;NN&gt;</text>
+
+          <!-- after the session -->
+          <text class="t-zone" x="360" y="1300">AFTER THE SESSION · TODAY'S COMMANDS</text>
+          <rect class="box" x="360" y="1310" width="140" height="48" rx="6" style="stroke-dasharray:6 4"/>
+          <text class="t-title" x="430" y="1331" text-anchor="middle">Check</text>
+          <text class="t-sub" x="430" y="1349" text-anchor="middle">a checker</text>
+          <rect class="box" x="520" y="1310" width="140" height="48" rx="6" style="stroke-dasharray:6 4"/>
+          <text class="t-title" x="590" y="1331" text-anchor="middle">Sign off</text>
+          <text class="t-sub" x="590" y="1349" text-anchor="middle">the Prime</text>
+          <rect class="box" x="680" y="1310" width="140" height="48" rx="6" style="stroke-dasharray:6 4"/>
+          <text class="t-title" x="750" y="1331" text-anchor="middle">Close</text>
+          <text class="t-sub" x="750" y="1349" text-anchor="middle">the Prime</text>
+          <line class="e e-read" x1="500" y1="1334" x2="518" y2="1334" marker-end="url(#m-read)"/>
+          <line class="e e-read" x1="660" y1="1334" x2="678" y2="1334" marker-end="url(#m-read)"/>
+        </svg>
+      </div>
+      <figcaption>Blue is the session. Yellow dashed lines are the "no" turns. Dashed boxes come later, or happen after the session. Purple boxes are where wf waits for you.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== 2 HOW A PACK FEEDS THE SESSION ===== -->
+  <section>
+    <div class="eyebrow">3 · How the pack feeds the worker's session</div>
+    <h2>Each part of the pack has a step</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 470" role="img" aria-label="Each part of the pack feeds a step of the session. The header feeds step 5, take it. Face 01 and the overview feed step 6, show the goal. The task items w01 to wNN feed step 7, each job, one at a time. The last item, the note, feeds the handoff questions and becomes the 06 note. The return is built at steps 8 to 11.">
+          <defs>
+            <marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="120" y="24">THE PACK (PACK DESIGN)</text>
+          <text class="t-zone" x="700" y="24">THE SESSION (wf work)</text>
+
+          <rect class="box" x="120" y="40" width="340" height="58" rx="8"/>
+          <text class="t-title" x="140" y="66">Header</text><text class="t-sub big" x="140" y="86">hash · start commit · branch</text>
+          <rect class="box" x="700" y="40" width="360" height="58" rx="8"/>
+          <text class="t-title" x="720" y="66">5 · Take it</text><text class="t-sub big" x="720" y="86">claim · lock once · make the branch</text>
+          <line class="e e-read" x1="460" y1="69" x2="696" y2="69" marker-end="url(#f2)"/>
+
+          <rect class="box-tmpl" x="120" y="114" width="340" height="58" rx="8"/>
+          <text class="t-title t-tmpl" x="140" y="140">Face 01 + overview</text><text class="t-sub big" x="140" y="160">goal · frame · do · stop if · done when</text>
+          <rect class="box" x="700" y="114" width="360" height="58" rx="8"/>
+          <text class="t-title" x="720" y="140">6 · Show the goal</text><text class="t-sub big" x="720" y="160">and what this pack must do</text>
+          <line class="e e-read" x1="460" y1="143" x2="696" y2="143" marker-end="url(#f2)"/>
+
+          <rect class="box-clerk" x="120" y="188" width="340" height="96" rx="8"/>
+          <text class="t-title" x="140" y="214">Task items · w01 … wNN</text>
+          <rect class="chip-b" x="140" y="228" width="70" height="24" rx="5"/><text class="t-chipl tx-build" x="175" y="245" text-anchor="middle">build</text>
+          <rect class="chip-p" x="218" y="228" width="70" height="24" rx="5"/><text class="t-chipl tx-prove" x="253" y="245" text-anchor="middle">prove</text>
+          <rect class="chip-j" x="296" y="228" width="70" height="24" rx="5"/><text class="t-chipl tx-judge" x="331" y="245" text-anchor="middle">judge</text>
+          <text class="t-sub big" x="140" y="272">one step each, in order</text>
+          <rect class="box-guard" x="700" y="188" width="360" height="96" rx="8"/>
+          <text class="t-title t-guard" x="720" y="214">7 · Each job, one at a time</text>
+          <text class="t-sub big" x="720" y="236">show the step · ask why</text>
+          <text class="t-sub big" x="720" y="256">do the work · status, did, issues</text>
+          <line class="e e-read" x1="460" y1="236" x2="696" y2="236" marker-end="url(#f2)"/>
+
+          <rect class="box-note" x="120" y="300" width="340" height="58" rx="8"/>
+          <text class="t-title tx-note" x="140" y="326">Last item · note</text><text class="t-sub big" x="140" y="346">what this pack learned</text>
+          <rect class="box-note" x="700" y="300" width="360" height="58" rx="8"/>
+          <text class="t-title tx-note" x="720" y="326">7 · the note step</text><text class="t-sub big" x="720" y="346">handoff questions → the 06 note</text>
+          <line class="e e-read" x1="460" y1="329" x2="696" y2="329" marker-end="url(#f2)"/>
+
+          <rect class="box-store" x="120" y="374" width="340" height="58" rx="8"/>
+          <text class="t-title" x="140" y="400">Return</text><text class="t-sub big" x="140" y="420">built from the answers</text>
+          <rect class="box-clerk" x="700" y="374" width="360" height="58" rx="8"/>
+          <text class="t-title" x="720" y="400">8–11 · Build and file it</text><text class="t-sub big" x="720" y="420">questions · checks · show · file</text>
+          <line class="e e-read" x1="696" y1="403" x2="464" y2="403" marker-end="url(#f2)"/>
+        </svg>
+      </div>
+      <figcaption>Left is what the packer prepares. Right is what wf does with it. The arrows show which part feeds which step.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== 3 ON SCREEN ===== -->
+  <section>
+    <div class="eyebrow">4 · The worker, on screen</div>
+    <h2>The pong pack, on screen</h2>
+<pre class="screen">$ wf work
+<span class="w">wf:</span> Sign in.  Name?  &gt; mat      Role?  &gt; worker
+<span class="w">wf:</span> Which page?
+&gt; 90.50.10.1403
+<span class="w">wf:</span> Page 1403 "pong game". Next ready pack: <b>05.01</b>. Take it? (yes / no)
+&gt; yes
+<span class="w">wf:</span> You have 05.01. I made your branch. I hold the page until you finish.
+
+<span class="w">wf:</span> GOAL   a pong game you can play in a web browser
+       MVP    two paddles, one ball, a score · first to 5 wins
+       THIS PACK   a field where two paddles return a bouncing ball
+<span class="dim">────────────────────────────────────────</span>
+<span class="w">wf:</span> JOB 1 of 6   <span class="vb-b">build</span>   The field and the game loop
+       How:   a canvas 800 × 500. Update, then draw, 60 times a second.
+       File:  pong/index.html
+       Done when: a dark field with a centre line, redrawn every frame.
+<span class="w">wf:</span> Why does this job exist?
+&gt; everything else draws into this field
+<span class="w">wf:</span> Type your work, or edit the file and type "ready".
+&gt; ready
+<span class="w">wf:</span> Changed: pong/index.html. Allowed.
+<span class="w">wf:</span> How did it go?  done / partly-done / declined / need / blocked
+&gt; done
+<span class="w">wf:</span> What did you do?          &gt; made the canvas and the loop
+<span class="w">wf:</span> Any issues?               &gt; none
+<span class="dim">────────────────────────────────────────
+   jobs 2 to 5 work the same way
+────────────────────────────────────────</span>
+<span class="w">wf:</span> JOB 6 of 6   <span class="vb-n">note</span>   What was learned
+<span class="w">wf:</span> What were you doing?      &gt; building the field, paddles and ball
+<span class="w">wf:</span> What did not work?        &gt; first bounce went through fast balls
+<span class="w">wf:</span> What did you learn?       &gt; check the hit before moving the ball
+<span class="w">wf:</span> Where did you stop?       &gt; all 6 jobs done
+<span class="w">wf:</span> What comes next?          &gt; 05.02: the score
+<span class="dim">────────────────────────────────────────</span>
+<span class="w">wf:</span> Running the checks: node pong/test.js ... <span class="ok">pass</span>
+<span class="w">wf:</span> Here is your return. File it? (yes / no)
+&gt; yes
+<span class="w">wf:</span> <span class="ok">DONE.</span> 05.01 is now "return". Next: a checker checks it.
+<span class="w">wf:</span> To see it:  wf show 90.50.10.1403 05.01</pre>
+  </section>
+
+  <!-- ===== 4 TODAY VS WF WORK ===== -->
+  <section>
+    <div class="eyebrow">5 · Today and with wf work</div>
+    <h2>Twelve steps become one session</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 520" role="img" aria-label="Today a worker runs about twelve separate steps: lockout, claim, release, read PACK.md, do the work, copy the return template, fill it in, git commit, lockout, wf return with branch, commit and file, release, then status. With wf work the worker runs one command, answers the questions, and says yes to file it.">
+          <defs>
+            <marker id="f4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="f4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="80" y="24">TODAY · ONE COMMAND PER STEP</text>
+          <g>
+            <rect class="box" x="80" y="36" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="56">wf lockout … 05</text>
+            <rect class="box" x="80" y="74" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="94">wf claim …</text>
+            <rect class="box" x="80" y="112" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="132">wf release …</text>
+            <rect class="box" x="80" y="150" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="170">open and read PACK.md, PROMPT.md</text>
+            <rect class="box" x="80" y="188" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="208">do the work</text>
+            <rect class="box" x="80" y="226" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="246">copy RETURN-TEMPLATE.md by hand</text>
+            <rect class="box" x="80" y="264" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="284">fill in every line of the return</text>
+            <rect class="box" x="80" y="302" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="322">git add · git commit</text>
+            <rect class="box" x="80" y="340" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="360">wf lockout … 05</text>
+            <rect class="box" x="80" y="378" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="398">wf return … --branch --commit --file</text>
+            <rect class="box" x="80" y="416" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="436">wf release …</text>
+            <rect class="box" x="80" y="454" width="380" height="30" rx="5"/><text class="t-chipl" x="96" y="474">wf status … to see it</text>
+          </g>
+          <text class="t-zone" x="720" y="24">WITH wf work · ONE SESSION</text>
+          <rect class="box-clerk" x="720" y="36" width="380" height="54" rx="8"/>
+          <text class="t-title" x="740" y="60">$ wf work</text><text class="t-sub big" x="740" y="80">page · take the pack</text>
+          <line class="e e-issue" x1="910" y1="90" x2="910" y2="146" marker-end="url(#f4b)"/>
+          <rect class="box-guard" x="720" y="148" width="380" height="240" rx="8"/>
+          <text class="t-title t-guard" x="740" y="176">answer the questions</text>
+          <text class="t-sub big" x="740" y="204">each job: why · work · status</text>
+          <text class="t-sub big" x="740" y="228">the note: what was learned</text>
+          <text class="t-sub big" x="740" y="252">the pack: noticed · not done · reviews</text>
+          <text class="t-sub big" x="740" y="290">wf does the locks, the copy,</text>
+          <text class="t-sub big" x="740" y="312">the git commit, and the return</text>
+          <text class="t-sub big" x="740" y="334">command for you</text>
+          <line class="e e-issue" x1="910" y1="388" x2="910" y2="444" marker-end="url(#f4b)"/>
+          <rect class="box-store" x="720" y="446" width="380" height="54" rx="8"/>
+          <text class="t-title" x="740" y="470">file it? yes</text><text class="t-sub big" x="740" y="490">then: wf show</text>
+          <line class="e e-read" x1="470" y1="260" x2="706" y2="260" marker-end="url(#f4)"/>
+          <text class="t-edge l-read" x="588" y="250" text-anchor="middle">same log, same checks</text>
+        </svg>
+      </div>
+      <figcaption>wf still writes the log, and the log stays the truth. wf work is a friendlier front on the same claim and return, with the same checks.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ===== 5 THE WHOLE PASS BY ROLE ===== -->
+  <section>
+    <div class="eyebrow">6 · The whole pass</div>
+    <h2>Who does each step</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 400" role="img" aria-label="The whole pass by role. The Prime or the page-set sub-lead drafts, packs, issues and publishes. A builder runs wf work: claim, the jobs, the return. A checker, never the builder, checks. The Prime signs off and closes. A set sub-lead never claims, never checks its own issue, and never closes.">
+          <defs>
+            <marker id="f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <!-- lanes -->
+          <rect class="lane" x="20" y="20" width="1140" height="80" rx="6"/>
+          <rect class="lane" x="20" y="110" width="1140" height="80" rx="6"/>
+          <rect class="lane" x="20" y="200" width="1140" height="80" rx="6"/>
+          <rect class="lane" x="20" y="290" width="1140" height="80" rx="6"/>
+          <text class="t-who-l t-tmpl" x="36" y="56">Prime or</text><text class="t-who-l t-tmpl" x="36" y="76">set sub-lead</text>
+          <text class="t-who-l tx-build" x="36" y="156">Builder</text>
+          <text class="t-who-l tx-prove" x="36" y="246">Checker</text>
+          <text class="t-who-l t-guard" x="36" y="336">Prime</text>
+
+          <rect class="box-guard" x="170" y="38" width="100" height="44" rx="6"/><text class="t-chipl" x="220" y="65" text-anchor="middle">wf build:</text>
+          <rect class="box" x="290" y="38" width="100" height="44" rx="6"/><text class="t-chipl" x="340" y="65" text-anchor="middle">pack</text>
+          <rect class="box" x="410" y="38" width="100" height="44" rx="6"/><text class="t-chipl" x="460" y="65" text-anchor="middle">issue</text>
+          <rect class="box" x="530" y="38" width="110" height="44" rx="6"/><text class="t-chipl" x="585" y="65" text-anchor="middle">publish</text>
+          <line class="e e-read" x1="270" y1="60" x2="288" y2="60" marker-end="url(#f5)"/>
+          <line class="e e-read" x1="390" y1="60" x2="408" y2="60" marker-end="url(#f5)"/>
+          <line class="e e-read" x1="510" y1="60" x2="528" y2="60" marker-end="url(#f5)"/>
+
+          <rect class="box-clerk" x="660" y="122" width="250" height="56" rx="8"/>
+          <text class="t-title" x="785" y="146" text-anchor="middle">wf work</text>
+          <text class="t-sub big" x="785" y="166" text-anchor="middle">claim · the jobs · the return</text>
+          <polyline class="e e-read" points="640,60 652,60 652,150 656,150" marker-end="url(#f5)"/>
+
+          <rect class="box" x="930" y="216" width="110" height="44" rx="6"/><text class="t-chipl" x="985" y="243" text-anchor="middle">check</text>
+          <polyline class="e e-read" points="910,150 922,150 922,238 926,238" marker-end="url(#f5)"/>
+
+          <rect class="box" x="930" y="306" width="100" height="44" rx="6"/><text class="t-chipl" x="980" y="333" text-anchor="middle">sign off</text>
+          <rect class="box" x="1050" y="306" width="100" height="44" rx="6"/><text class="t-chipl" x="1100" y="333" text-anchor="middle">close</text>
+          <line class="e e-read" x1="985" y1="260" x2="985" y2="304" marker-end="url(#f5)"/>
+          <line class="e e-read" x1="1030" y1="328" x2="1048" y2="328" marker-end="url(#f5)"/>
+
+          <text class="t-sub big" x="170" y="236">A set sub-lead never claims,</text>
+          <text class="t-sub big" x="170" y="256">never checks its own issue, and never closes.</text>
+          <text class="t-sub big" x="170" y="336">Only the Prime unclaims a stuck claim, with a why.</text>
+        </svg>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ===== 6 BUILD FIRST / LATER ===== -->
+  <section>
+    <div class="eyebrow">7 · What to build first</div>
+    <h2>The smallest version worth building</h2>
+    <div class="qs">
+      <div class="q first"><div class="qn">FIRST BUILD</div>
+        <p>• <code>wf work</code>: page, next ready pack, claim, jobs one at a time, the note, checks, show, file</p>
+        <p>• <code>wf build</code>: page, design check, existing packs, overview, items, note, seal, issue</p>
+        <p>• sign in with name and role (C1)</p>
+        <p>• typed words saved into the job's file (W1)</p>
+        <p>• the "ready" path, for work done in an editor</p>
+        <p>• one lock for the whole session</p>
+        <p>• <code>wf show &lt;page&gt; &lt;NN&gt;</code>, read only</p></div>
+      <div class="q"><div class="qn">LATER</div>
+        <p>• keys, so sign-in is checked, not only typed</p>
+        <p>• stop partway and come back</p>
+        <p>• a job that may touch several files</p>
+        <p>• the punch clock times each session</p>
+        <p>• a web view of the same session</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 7 CHECKED ===== -->
+  <section>
+    <div class="eyebrow">8 · What I checked (2026-12-09)</div>
+    <h2>How wf runs today</h2>
+    <div class="qs">
+      <div class="q"><div class="qn">LIVE wf</div><p>The workflow branch at <code>f8ae3863</code>. It matches Prima's pin.</p></div>
+      <div class="q warn"><div class="qn">ONE-WAY STEP</div><p>No live page log has an <code>issue</code> entry yet. The old wf can't read one. After the first live issue, every builder must use the new wf.</p></div>
+      <div class="q"><div class="qn">HISTORY</div><p>The build branch shares no git history with <code>prima/build</code>.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 8 DECIDED AND OPEN ===== -->
+  <section>
+    <div class="eyebrow">9 · Decided so far</div>
+    <h2>Your answers</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">W1</div><h4>Typed words go into the file too</h4><p>As well as the return. (2026-12-09)</p></div>
+      <div class="q done"><div class="qn">C1</div><h4>wf is the compute</h4><p>It holds the templates and runs both sessions. Sign in first, with name and role. ("Yes that is correct.")</p></div>
+      <div class="q done"><div class="qn">PACK</div><h4>Pack Design approved</h4><p>v4, with P1 to P3 and C1. Saved in <code>D:\Git\claude\cores</code>.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">10 · Still to decide, one at a time</div>
+    <h2>Open questions</h2>
+    <div class="qs">
+      <div class="q now"><div class="qn">Q1 · NEXT</div><h4>Add to the end, or replace?</h4><p>When wf saves your typed words into a file.</p><p class="pa">Proposed: add to the end. Nothing is lost.</p></div>
+      <div class="q"><div class="qn">Q2</div><h4>Stop partway?</h4><p>Keep your answers and come back later.</p><p class="pa">Proposed: yes, but later.</p></div>
+      <div class="q"><div class="qn">Q3</div><h4>Several files?</h4><p>When a job may touch more than one file.</p><p class="pa">Proposed: wf lists them; you type a number.</p></div>
+      <div class="q"><div class="qn">Q4</div><h4>What wf show displays</h4><p>For one returned pass.</p><p class="pa">Proposed: goal, each job's why and status, files, proof, tail.</p></div>
+      <div class="q"><div class="qn">Q6</div><h4>Command names</h4><p><code>wf build</code> for the Prime, <code>wf work</code> for the worker.</p><p class="pa">Proposed: keep these two names.</p></div>
+      <div class="q"><div class="qn">Q5</div><h4>Same words for models?</h4><p>Or a shorter version of the same steps.</p><p class="pa">Proposed: the same words. One path is easier to check.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Changes by version</div>
+    <div class="qs">
+      <div class="q"><div class="qn">v4</div><p>wf is the compute (C1). Added the Prime's session, <code>wf build</code>, with its drawing and screen. Sign-in now comes first in the worker's session. Sections renumbered.</p></div>
+      <div class="q"><div class="qn">v3</div><p>Redrawn as dark diagrams. The pack-to-session map is new. The pong pack is shown on screen. Today vs wf work and the roles are drawn. The pack questions moved to the Pack Design (approved).</p></div>
+      <div class="q"><div class="qn">v2</div><p>Added the pack parts and the pong example. These now live in the Pack Design.</p></div>
+      <div class="q"><div class="qn">v1</div><p>The first drawing of the wf work session.</p></div>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>
