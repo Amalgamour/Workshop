@@ -222,15 +222,22 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · status strip core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · status strip core design · v2</div>
     <h1>Status Strip Core Design</h1>
     <p class="lead">The always-on summary for lead model and person — built from logs, never a second store (t259u 2.5).</p>
-    <div class="titleblock"><span>ROADMAP §3 Stage 7; DIRECTOR-WORDS-t259u.md 2.5; WORKFLOW-TOOLS.md</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP §3 Stage 7; DIRECTOR-WORDS-t259u.md 2.5; S7-A7</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Where this sits</div><h2>Status without memory</h2>
-  <p>Roadmap built: <strong>status strip (t259u 2.5)</strong>. Rebuilds from page logs + open questions — pairs with <strong>Question Inbox</strong> and <strong>Work Board</strong>.</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><h2>Strip from the log</h2>
+  <p>Roadmap built: <strong>status strip (t259u 2.5)</strong>. Implements unlock <strong>S7-D4</strong>: the page holds what Matthew cannot keep in mind. Rebuilds from logs — never stored.</p></section>
+  <section><div class="eyebrow">2 · What it shows</div><h2>Three headline counts</h2>
+    <div class="tablewrap narrow"><table><thead><tr><th>Strip field</th><th>Meaning</th><th>Drill-down</th></tr></thead><tbody>
+    <tr><td class="mv">open work</td><td>Pages / passes moving on the desk</td><td><strong>Work Board</strong> book + pass cards</td></tr>
+    <tr><td class="mv">waiting questions</td><td>Lines needing a person answer</td><td><strong>Question Inbox</strong></td></tr>
+    <tr><td class="mv">last changes</td><td>Most recent booked writes on the desk (time-ordered tail)</td><td><strong>Day view</strong> pane (Stage 6 T9 data)</td></tr>
+    </tbody></table></div>
+    <p><strong>Who reads:</strong> <em>lead model</em> and <em>person with authority</em> (Prime) see the same strip; bots do not get a private shortcut around the compute.</p></section>
+  <section><div class="eyebrow">3 · Plain steps</div><h2>Strip from the log</h2>
   <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 260" role="img" aria-label="Page logs rebuild status strip for lead model and person t259u 2.5.">
     <rect class="box-store" x="60" y="48" width="320" height="64" rx="8"/><text class="t-sub big" x="220" y="84" text-anchor="middle">Book + pass logs</text>
     <rect class="box-tmpl" x="440" y="48" width="320" height="64" rx="8"/><text class="t-sub big" x="600" y="84" text-anchor="middle">Compute project</text>
@@ -239,13 +246,23 @@ body { margin: 0; font-size: 16px; }
     <text class="t-sub" x="60" y="140">Counts: pages moving · questions for you · passes waiting</text>
   </svg></div></figure>
   <ol class="plain"><li>Compute scans booked state for the desk (90.50.10).</li><li>Strip lists moving pages, open questions, blocked passes.</li><li>Lead model and person see the same strip; click drills to inbox or board.</li><li>No stored strip file — refresh rebuilds (like day view projection).</li></ol></section>
-  <section><div class="eyebrow">3 · Connect</div><p>Feeds from Stage 5 messages and Stage 6 elevation lines; detail day timeline → <strong>Stage 6 T9</strong> (pointer).</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="dim"># rebuilt · desk 90.50.10</span>
-NOW  3 pages moving · 1 question for you · 2 passes blocked
-     last rebuild: 2026-12-09T23:00Z · <span class="w">source:</span> logs only</pre></section>
+  <section><div class="eyebrow">4 · Connect</div><h2>Reader app shell (S7-A6)</h2>
+  <p>No duplicate cores for <strong>day view</strong> or <strong>bots' message log</strong>. The Workshop reader embeds:</p>
+  <ul class="plain">
+    <li><strong>Day timeline pane</strong> — same projection as <a href="../stage6/Journal%20and%20Day%20View%20Core%20Design.html">Stage 6 T9</a> (<code>GET /day</code>).</li>
+    <li><strong>Message log pane</strong> — same booked lines as Stage 5 message cores (<code>GET /messages</code> on pass pages).</li>
+  </ul>
+  <p>Strip counts update when those panes refresh; data authority stays on page logs.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="dim"># reader app · desk 90.50.10 · rebuilt from logs</span>
+┌ STRIP ─────────────────────────────────────────────────────┐
+│ OPEN 3 moving · QUESTIONS 1 for you · LAST 09:41 wf bench   │
+└────────────────────────────────────────────────────────────┘
+[ Day view pane ]  ← T9 projection    [ Message log pane ] ← Stage 5
+<span class="w">source:</span> page logs only · <span class="dim">not seated</span></pre></section>
+  <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S7-A7</div><h4>QD06 review order (suggested)</h4><p>Status strip first (t259u 2.5 / unlock), then question inbox, then work board — Matthew chooses.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">t259u · 2.5</div><h4>Status view required</h4><p>"Yes we need this to be part of it.  lead model and person need this part.  It's hard right now to keep in my mind everything that is going on. which is what we are doing."</p><p class="pa">DIRECTOR-WORDS-t259u.md (Matthew, t259u).</p></div>
     <div class="q done"><div class="qn">S7-D2</div><h4>Built</h4><p>status strip (t259u 2.5)</p><p class="pa">ROADMAP Stage 7 built.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2 depth: show fields, readers, reader panes S7-A6.</p></div><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1.</p></div></div></section>
 
 </main>
 </body>

@@ -222,15 +222,21 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · work board core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · work board core design · v2</div>
     <h1>Work Board Core Design</h1>
     <p class="lead">Book board + pass board on the <strong>real compute</strong> — assign and move are commands on the log (U7), not screen-only drags.</p>
-    <div class="titleblock"><span>ROADMAP §3 Stage 7; U7 portal; Stage 1 wf board read-only precursor</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP §3 Stage 7; Body-shop Portal U7; S7-A7 QD06 #3</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Where this sits</div><h2>Boards from the same log</h2>
-  <p>Roadmap built: <strong>work board on the real compute</strong>. Stage 1 adds read-only <code>wf board</code>; Stage 7 adds assign/move through the portal — every move books a line.</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><h2>See · assign · move</h2>
+  <p>Roadmap built: <strong>work board on the real compute</strong>. Stage 1 <code>wf board</code> is read-only; Stage 7 boards are projections that only change when the log changes.</p></section>
+  <section><div class="eyebrow">2 · Two boards</div><h2>Book level · pass level</h2>
+    <div class="two">
+      <div class="part"><span class="tag">Book board</span><p>One card per <strong>page</strong> on the shelf — where the whole piece stands (U4 proposal).</p></div>
+      <div class="part"><span class="tag">Page board</span><p>Inside a page: one card per <strong>05.NN</strong> work order — same shape as trial step 1.</p></div>
+    </div>
+    <p><strong>Body-shop Portal</strong> shows both; assign/move commands target pass or page cards.</p></section>
+  <section><div class="eyebrow">3 · Plain steps</div><h2>See · assign · move</h2>
   <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 300" role="img" aria-label="Work board book cards pass cards assign move command compute log no fake drag.">
     <rect class="box-store" x="40" y="48" width="260" height="64" rx="8"/><text class="t-sub big" x="170" y="84" text-anchor="middle">Page logs</text>
     <rect class="box-tmpl" x="340" y="48" width="280" height="64" rx="8"/><text class="t-sub big" x="480" y="84" text-anchor="middle">Board projection</text>
@@ -240,17 +246,21 @@ body { margin: 0; font-size: 16px; }
     <text class="t-sub" x="40" y="140">Book card per page · pass card per 05.NN inside page (U4 proposal)</text>
   </svg></div></figure>
   <ol class="plain"><li>Person opens portal — sees book board and page board.</li><li>Assign or move sends a compute command (not a local UI state change).</li><li>Compute validates locked door + grants; books outcome on log.</li><li>Board rebuilds; a drag that only changes the screen is refused.</li></ol></section>
-  <section><div class="eyebrow">3 · Connect</div><p>Workers call compute directly (WF-T3, later); localized Workshop (t212u) hosts UI; message handoffs use Stage 5 log.</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">POST /board.move  <span class="w">pass:</span> 90.50.10.0001/05.03  <span class="w">to:</span> checking
-<span class="w">compute:</span> command accepted · face-09 move line <span class="ok">booked</span>
-<span class="dim">refused:</span> POST with only client-side coordinates (no log write)</pre></section>
+  <section><div class="eyebrow">4 · Connect</div><p><strong>Status strip</strong> “open work” opens book board. <strong>WF-T3</strong> / <strong>R2</strong> stay roadmap prose on Overview (S7-A8) — no seated N4 passes here. UI may run on <strong>Workshop on Matthew's Machine</strong> (t212u request).</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="dim"># book board + page board · desk 90.50.10</span>
+BOOK  90.50.10.0001  moving · 2 passes active
+  PASS  05.03  checking  →  POST /board.move  <span class="w">to:</span> lead review
+<span class="w">compute:</span> face-09 move <span class="ok">booked</span> · board rebuild from log
+
+<span class="dim"># refused — screen-only drag (U7)</span>
+POST /board.move  <span class="w">client:</span> drag-only payload  <span class="w">log_write:</span> false
+HTTP 403  <span class="w">handback:</span> board.drag_without_command · next: use portal command</pre></section>
   <section><div class="eyebrow">Decided</div><div class="qs">
-    <div class="q done"><div class="qn">t212u</div><h4>Localized Workshop</h4><p>"I want cursor to build a localized version of this in my local  space."</p><p class="pa">DIRECTOR-WORDS-t212u.md (Matthew, t212u — request, not ruling).</p></div>
     <div class="q done"><div class="qn">S7-D2</div><h4>Built</h4><p>work board on the real compute</p><p class="pa">ROADMAP Stage 7 built.</p></div></div></section>
   <section><div class="eyebrow">Proposal</div><div class="qs">
-    <div class="q warn"><div class="qn">U7</div><h4>Portal assign/move</h4><p>Every assign or move is a command to the compute, written in the log. A drag that only changes the screen is not allowed.</p><p class="pa">ROADMAP U7.</p></div>
+    <div class="q warn"><div class="qn">U7</div><h4>Portal assign/move</h4><p>See <strong>Body-shop Portal</strong> core — QD06 suggested 3rd review (S7-A7).</p><p class="pa">ROADMAP U7.</p></div>
     <div class="q warn"><div class="qn">QD56</div><h4>HTTP / packaging</h4><p>How workers call the compute — Stage 7 need.</p><p class="pa">ROADMAP needs.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1 work board.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2: two boards, refused drag screen, portal link.</p></div><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1 work board.</p></div></div></section>
 
 </main>
 </body>

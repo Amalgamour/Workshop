@@ -222,10 +222,10 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 7 overview core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 7 overview core design · v2</div>
     <h1>Stage 7 Overview Core Design</h1>
     <p class="lead">Stage 7 is <em>The apps</em> — status strip, inbox, boards, and portal commands on the real compute so the page holds what Matthew cannot keep in mind.</p>
-    <div class="titleblock"><span>ROADMAP-2026-11-18.md §3; STAGE-PAGE-SPACES.md §4</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP-2026-11-18.md §3; STAGE-PAGE-SPACES.md §4; S7-A6–A8</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · The thousand</div><h2>The apps at 6000–6999</h2>
@@ -234,19 +234,28 @@ body { margin: 0; font-size: 16px; }
     <rect class="box-tmpl" x="30" y="48" width="200" height="80" rx="8"/><text class="t-title t-tmpl" x="130" y="78" text-anchor="middle">N0 · 6000–6099</text><text class="t-chip" x="130" y="102" text-anchor="middle">reg 6000 · master 6001</text>
     <rect class="box-guard" x="260" y="48" width="200" height="80" rx="8"/><text class="t-title t-guard" x="360" y="78" text-anchor="middle">N4 · 6400–6499</text><text class="t-chip" x="360" y="102" text-anchor="middle">reg 6400 · master 6401</text>
     <rect class="box-note" x="490" y="48" width="200" height="80" rx="8"/><text class="t-title" x="590" y="78" text-anchor="middle">N7 · 6700–6799</text><text class="t-chip" x="590" y="102" text-anchor="middle">reg 6700 · master 6701 · labs</text>
-    <rect class="box-store" x="720" y="48" width="420" height="80" rx="8"/><text class="t-title" x="930" y="78" text-anchor="middle">Batch 1 app cores</text><text class="t-sub big" x="930" y="102" text-anchor="middle">status strip · question inbox · work board</text>
+    <rect class="box-store" x="720" y="48" width="420" height="80" rx="8"/><text class="t-title" x="930" y="78" text-anchor="middle">App cores (batch 1–2)</text><text class="t-sub big" x="930" y="102" text-anchor="middle">strip · inbox · board · portal · local · labs</text>
     <rect class="host" x="30" y="160" width="1120" height="90" rx="8"/><text class="t-sub big" x="50" y="192">After Stage 6 tools · real compute · R2 kernel faces · desk 90.50.10 · passes parked (S7-A2)</text>
     <text class="t-sub" x="50" y="220">Pointers (not copies): day view → Stage 6 T9 · bots message log → Stage 5</text>
   </svg></div><figcaption>STAGE-PAGE-SPACES.md §4 row 7. Portal assign/move per ROADMAP U7 (later note).</figcaption></figure></section>
-  <section><div class="eyebrow">2 · Roadmap built vs batch 1</div><h2>What batch 1 frames</h2>
-  <p>Roadmap built also names <strong>day view</strong>, <strong>bots' message log</strong>, kernel faces through trial (<strong>R2</strong>), localized <strong>Workshop (t212u)</strong>, and workers on the compute (<strong>WF-T3</strong>, later). This batch gives full cores to <strong>Status Strip</strong>, <strong>Question Inbox</strong>, and <strong>Work Board</strong>; day view and message log point at Stage 6 T9 and Stage 5 message cores.</p>
+  <section><div class="eyebrow">2 · Roadmap built (framing only)</div><h2>On Overview — not seated passes</h2>
+  <p><strong>S7-A8:</strong> <strong>R2</strong> (kernel faces through trial) and <strong>WF-T3</strong> (workers call compute directly, later) stay <em>roadmap prose here</em> — no pass pages under N4/N7; passes parked (S7-A2).</p>
+  <p>Full HTML cores: strip, inbox, board, body-shop portal, Workshop on Matthew's machine (t212u request), Stage 7 labs. <strong>Day view</strong> and <strong>bots' message log</strong> remain pointers only (<strong>S7-A6</strong>).</p>
   <ol class="plain">
     <li>Apps read the same hash-chained logs Stages 4–6 proved.</li>
     <li>Every assign or move in the portal is a compute command on the log — no screen-only drag (U7).</li>
     <li>Needs <strong>QD56</strong>, <strong>QD06</strong>, and Matthew's screen review before seat.</li>
   </ol></section>
-  <section><div class="eyebrow">3 · Connect</div><h2>From tools to apps</h2>
-  <p>Stage 6 <strong>menus / copy check / elevation</strong> gate what models do; Stage 7 surfaces <em>what is moving</em> for the lead model and the person. <strong>Question inbox</strong> collects items that need Matthew; <strong>work board</strong> shows book + pass cards from logs; <strong>status strip</strong> is the always-on summary (t259u 2.5).</p></section>
+  <section><div class="eyebrow">3 · Reader app (S7-A6)</div><h2>Display without duplicate cores</h2>
+  <p>The localized reader shows:</p>
+  <ul class="plain">
+    <li><strong>Status strip</strong> + linked <strong>inbox</strong> / <strong>boards</strong> (Stage 7 cores).</li>
+    <li><strong>Day view pane</strong> — UI chrome only; data from Stage 6 <strong>T9</strong>.</li>
+    <li><strong>Message log pane</strong> — UI chrome only; booked lines from Stage 5 message cores.</li>
+  </ul>
+  <p><strong>QD06 (S7-A7):</strong> suggested Matthew review order — status strip, then question inbox, then work board (portal third).</p></section>
+  <section><div class="eyebrow">4 · Connect</div><h2>From tools to apps</h2>
+  <p>Stage 6 gates proposals; Stage 7 answers <em>what is moving?</em> for lead model and person (<strong>S7-D4</strong>).</p></section>
   <section><div class="eyebrow">On screen</div><pre class="screen">$ wf build
 <span class="w">wf:</span> Stage 7 N0 at 90.50.10.6000 — frame app specs?
 <span class="ok">drafted (state: draft).</span> Not seated. Passes parked.
@@ -255,10 +264,13 @@ body { margin: 0; font-size: 16px; }
   <section><div class="eyebrow">Decided</div><div class="qs">
     <div class="q done"><div class="qn">S7-D2</div><h4>Roadmap built (plan)</h4><p>status strip (t259u 2.5), question inbox, day view, bots' message log, work board on the real compute; kernel faces seated through trial (R2); Workshop on Matthew's machine (t212u), workers calling the compute directly (WF-T3, later).</p><p class="pa">ROADMAP §3 Stage 7 built.</p></div>
     <div class="q done"><div class="qn">S7-D4</div><h4>Stage 7 unlock</h4><p>Matthew no longer holds everything in mind; the page holds it.</p><p class="pa">ROADMAP §3 Stage 7 unlocks.</p></div></div></section>
-  <section><div class="eyebrow">Related</div><p>Day view: <a href="../stage6/Journal%20and%20Day%20View%20Core%20Design.html">Stage 6 Journal and Day View (T9)</a>. Message log: Stage 5 message cores. List: <code>STAGE7-CORE-LIST.md</code>.</p></section>
-  <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">U7</div><h4>Body-shop portal</h4><p>Log in, both boards, assign/move = compute command written to log; drag that only changes the screen is not allowed.</p><p class="pa">ROADMAP U7 · portal framing.</p></div></div></section>
+  <section><div class="eyebrow">Related</div><p>Day view data: <a href="../stage6/Journal%20and%20Day%20View%20Core%20Design.html">Stage 6 T9</a>. Message log data: Stage 5. Portal: <a href="Body-shop%20Portal%20Core%20Design.html">Body-shop Portal</a>. List: <code>STAGE7-CORE-LIST.md</code>.</p></section>
+  <section><div class="eyebrow">Answered</div><div class="qs">
+    <div class="q done"><div class="qn">S7-A6</div><h4>No duplicate day/message cores</h4><p>Reader app displays T9 + Stage 5; no Stage 7 HTML copies.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+    <div class="q done"><div class="qn">S7-A7</div><h4>QD06 review order</h4><p>Strip → inbox → board (suggested; Matthew chooses).</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+    <div class="q done"><div class="qn">S7-A8</div><h4>R2 / WF-T3</h4><p>Roadmap prose on Overview; no N4/N7 pass pages; parked.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
   <section><div class="eyebrow">Open questions</div><p class="note">Stage 7 <code>05.NN</code> passes parked (S7-A2). <code>QUESTIONS-FOR-PRIMA.md</code>.</p></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1 overview.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2: reader panes, S7-A6–A8, batch 2 core list.</p></div><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1 overview.</p></div></div></section>
 
 </main>
 </body>
