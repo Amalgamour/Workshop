@@ -1,20 +1,22 @@
 # Next queue for Prima
 
-**Steer:** framing first (t813u). **Do not** hand out **S1-SET-01** (0423.05.08) until **0498** loop has run once.
+**Steer:** framing first (**t813u**). The loop is **wf roles only** — **Matthew is not a step** in a sub-lead run (**t816u**); his go/hold/redo is recorded outside the builder loop when the evidence pack is ready.
 
-**In flight (do not double-assign):** Codex-2 **0424** / **0427**; builders on **S1-SET-02** (`0404.05.06`, `0408.05.05`) — **LATER** hardening, already running.
+**Done (2026-12-09 11:02 CST):** **S1-SET-16**, **S1-SET-17** — **0498.05.01** closed passed on `packs` **e4ff150** (report PR **#13**, check PR **#14**).
+
+**In flight:** Codex-2 **0424** / **0427**; **S1-SET-02** (`0404.05.06`, `0408.05.05`) **with checker**.
 
 ---
 
 ## Ready now — FRAMING (1–2 sets)
 
-### 1. **S1-SET-16** — G6 pack + return templates
+### 1. **S1-SET-13** — Work-order view (`0413`)
 
-Hand a **design** sub-lead (Claude OK) a **no-wf-code** grant: draft the two template pages for book `00.00.02` (pack + return), each field beside its check on face 02, matching wf **template 5** on pin `f8ae3863` (`workflow` `cursor-wf-build/REVIEW.md`). Deliverable: seated draft Prima can checker-sign, plus a short checklist for the first **0498** pack. This is the first framing step before any real pack.
+Hand a Cursor sub-lead page **0413** only: read-only **`WORK-ORDER.md`** (or equivalent) printed from the log for a pass id such as **0498.05.01** — sections in order, no write path (**G5**). Grant is framing visibility, not enforcement. Checker uses another view; **Prima** signoff + close. Pin **f8ae3863**.
 
-### 2. **S1-SET-17** — Init **0498** (faces + first seated pack)
+### 2. **S1-SET-18** (continue) — **0498** MVP §4 evidence passes
 
-Hand a Cursor sub-lead page **0498** only: write face **01** (goal + Done-when aligned to MVP §4), face **04**, and draft/pack/issue the **first** real pass using **D130** seated-05 shape, after SET-16 templates exist (or in parallel if templates land first). Sub-lead runs the wf loop inside the set (**D156**); checker is separate; **Prima** signoff + close. Do **not** scope enforcement tests or **0423** locks.
+Hand a Cursor sub-lead **0498** for **05.02+**: widen the walkthrough evidence in the log (refusal+retry, board snapshots, `wf verify`, handoffs) toward MVP §4 criteria still open after **05.01**. Sub-lead and checker only in the loop; capture artifacts for Prima’s packet — **no pack line that assigns Matthew as actor**. Director go stays a separate record when Prima is ready.
 
 ---
 
@@ -22,8 +24,9 @@ Hand a Cursor sub-lead page **0498** only: write face **01** (goal + Done-when a
 
 | Item | Why |
 | --- | --- |
-| **S1-SET-03** (0424.05.03) | Codex-2 → Prima close |
-| **S1-SET-20** | After Codex **0427** design (**SET-04**) |
-| **S1-SET-01** | **LATER** — after framing walkthrough |
+| **S1-SET-03** | Codex-2 **0424.05.03** → Prima close |
+| **S1-SET-20** | After Codex **0427** design |
+| **S1-SET-01** | **LATER** hardening (**G1**) |
+| **S1-LATER-A–D** | Tool/template fixes — see **PLAN.md** |
 
 Model: Cursor (planner)

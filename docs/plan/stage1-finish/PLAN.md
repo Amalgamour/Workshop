@@ -31,8 +31,8 @@ Smallest shop pieces for the framing loop:
 
 | Order | Set | Track | One line why |
 | --- | --- | --- | --- |
-| 1 | S1-SET-16 | **FRAMING** | Pack/return templates (**G6**) before a real 0498 pack |
-| 2 | S1-SET-17 | **FRAMING** | Init **0498**, face 01 + first seated pack (**G2**, **G4**) |
+| 1 | S1-SET-16 | **DONE** | **G6** templates for first pack — closed with SET-17 (Prima 2026-12-09 11:02 CST) |
+| 2 | S1-SET-17 | **DONE** | **0498.05.01** closed **passed** on `packs` @ **e4ff150**; report PR **#13**; check PR **#14** (`cursor/check-s1-framing-01-2026-12-09` CHECK.md). First framing loop closed. |
 | 3 | S1-SET-03 | **FRAMING** | Finish **0424** board labels (**G3**); Codex-2 in flight |
 | 4 | S1-SET-20 | **FRAMING** | Build **0427** after Codex design — shop clock |
 | 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
@@ -40,10 +40,13 @@ Smallest shop pieces for the framing loop:
 | 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
 | 8 | S1-SET-18 | **FRAMING** | Run MVP §4 walkthrough; Matthew go (**G2**) |
 | — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
-| — | S1-SET-02 | **LATER** | **Already running** — board guard + withdrawn column; hardening, not framing |
-| 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement) |
+| 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement); first framing loop is done |
 | 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |
-| — | (tool gap) | **LATER** | **F2:** wf should enforce face-06 rules; Prima ruled sub-lead **may** write face **06** notes in-grant now (**D156**); code catches up later |
+| — | **S1-LATER-A** | **LATER** | wf: sealed remote URL must never embed credentials; Cursor recipe: `GIT_CONFIG_GLOBAL=/dev/null` `GIT_CONFIG_SYSTEM=/dev/null` around wf until fixed in code |
+| — | **S1-LATER-B** | **LATER** | **F2:** seat sub-lead face **06** writes in wf (**D156**); behaviour allowed now, tool enforcement pending |
+| — | **S1-LATER-C** | **LATER** | Pack template carries **wf pin** field and **full face 01 done-when** in pack body (framing trial gaps) |
+| — | **S1-LATER-D** | **LATER** | **F3** lowercase `prima` in `assign-set`; **F5** `repo: .` as recipe doc lines (not framing) |
+| — | S1-SET-02 | **LATER** | **With checker** (2026-12-09): `0404.05.06`, `0408.05.05` — not framing |
 
 **Stage 1 done (ruled):** **G1–G7 + 0498 §4** per **D131** (not every stage-plan page). Route extras trail after the framing loop unless Matthew reopens scope.
 
@@ -99,6 +102,7 @@ Smallest shop pieces for the framing loop:
 | **Size** | 2 passes |
 | **Depends on** | 0424.05.02 closed (done) |
 | **Parallel** | — |
+| **Status (2026-12-09)** | **With checker** — do not assign another builder. |
 
 ### S1-SET-03 — 0424 relabel track (reserved — Codex-2 in flight)
 
@@ -258,31 +262,20 @@ Smallest shop pieces for the framing loop:
 | **Size** | 2–4 passes |
 | **Depends on** | 0415 passed (done) |
 
-### S1-SET-16 — G6: Pack and return templates (design + seat)
+### S1-SET-16 — G6: Pack and return templates (design + seat) — **DONE**
 
 | Field | Content |
 | --- | --- |
-| **Track** | **FRAMING** — first in queue (**G6**). |
-| **Pages** | (no wf page yet — Prima drafts book `00.00.02` slice) + seeds for 0498 |
-| **Why now** | **G6**; checker compares 0498 pack/return to templates. |
-| **Goals / MVP** | Two templates with field/check pairs on face 02. |
-| **Done when** | Template docs seated; checker sign-off that 0498 pack matches. |
-| **Size** | 2–3 passes (design-heavy) |
-| **Depends on** | None early; gates 0498 pack |
-| **Parallel** | Yes — design track |
+| **Status** | **Closed** with SET-17 (Prima update 2026-12-09 11:02 CST). |
+| **Proof** | Satisfied by **0498.05.01** pack shape; checker PR **#14**. |
 
-### S1-SET-17 — G2: 0498 initialization and first packs
+### S1-SET-17 — G2: 0498 initialization and first packs — **DONE**
 
 | Field | Content |
 | --- | --- |
-| **Track** | **FRAMING** — the loop’s home page (**G2**, **G4**). |
-| **Pages** | 0498 |
-| **Why now** | Integration page; **G2** target. |
-| **Goals / MVP** | MVP-GOAL-PROPOSAL §4 (11 lines); face 01 **MVP missing** until written. |
-| **Read first** | MVP §4; STAGE-PLAN §10.3; D130 seated-05 |
-| **Done when** | Faces drafted; first real pack seated with D130; ready for walkthrough set. |
-| **Size** | 3–5 passes |
-| **Depends on** | SET-16; 0424 usable for board (**SET-03**); not blocked on SET-01 |
+| **Status** | **0498.05.01** signoff **passed**, close **passed** (Prima on `packs`). |
+| **Proof** | `packs` @ **e4ff150**; sub-lead report PR **#13**; independent check PR **#14** (`cursor/check-s1-framing-01-2026-12-09`, CHECK.md). |
+| **Note** | First **complete framing loop** closed; further **0498** passes roll MVP §4 evidence (**SET-18**). |
 
 ### S1-SET-18 — G2: 0498 walkthrough execution
 
