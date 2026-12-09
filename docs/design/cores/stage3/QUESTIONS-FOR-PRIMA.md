@@ -3,40 +3,34 @@
 Status: proposal, not seated.  
 Updated: 2026-12-09.
 
-Full answers: `PRIMA-ANSWERS-STAGE3.md`.
+Answers: `PRIMA-ANSWERS-STAGE3.md`. Assumptions index: `STAGE3-ASSUMPTIONS.md`.
 
 ---
 
 ## Batch 1 — answered
 
-| Id | Answer (short) |
+| Id | Short answer |
 |----|----------------|
-| S3-Q1 | Copy GUARDIAN-LAYER into N0 as **draft** when 2000 opens; seat on Matthew yes; **no page number**. |
-| S3-Q2 | **Separate guard**; wf calls every job and return; **proposal** until Director Q1. |
-| S3-Q3 | Design OK; **passes parked**. |
-| S3-Q4 | Keep **90.50.10**. |
-| S3-Q5 | **Dashed** AI box; rules block, AI flags only. |
+| S3-Q1 | N0 draft copy when 2000 opens; no page number; seat on Matthew yes. |
+| S3-Q2 | Separate guard; wf calls; proposal until Q1. |
+| S3-Q3 | Design OK; passes parked. |
+| S3-Q4 | Desk `90.50.10`. |
+| S3-Q5 | Dashed AI only. |
 
 ---
 
-## Batch 2 (only where draft has no ruling)
+## Batch 2 — answered
 
-### S3-Q6 · Instruction-guard relationship
+### S3-Q6 · Instruction-guard — **YES**
 
-**Question:** When seating guardianship, does Matthew want a note on how it shares a call site with `INSTRUCTION-GUARD-t309u.md`, per GUARDIAN-LAYER Q9?
+Keep `INSTRUCTION-GUARD-t309u.md` separate from guardianship. One cross-link sentence on **Guardianship Rule List** only. Instruction guard: axioms, why, authority; failed test = automatic flag (**t310u–t312u**). Guardianship: job vs grammar. No merge unless Matthew says so.
 
-**Proposed:** Keep two designs separate this pass; one N0 cross-link sentence only.
+### S3-Q7 · Q1 labels — **YES**
 
-**Why:** Draft Q9 default — avoid clever merge (principle 3).
+Keep **“proposal until Q1”** until Matthew confirms the relayed decision himself.
 
-*No ruling yet — draft Q9 default only.*
+---
 
-### S3-Q7 · GUARDIAN-LAYER Q1 confirm
+## Batch 3
 
-**Question:** Treat relayed §1–2 decision as confirmed for cores, or keep every Decided card marked “proposal until Q1”?
-
-**Proposed:** Keep **proposal** labels until Matthew confirms Q1 in chat.
-
-**Why:** Draft states relay via Rando Bot; axiom 9.
-
-*No ruling yet — draft Q1.*
+*None open.* New questions only if a gap is not covered by rulings, Matthew words, or seated draft defaults.

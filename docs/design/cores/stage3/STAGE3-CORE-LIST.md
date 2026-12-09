@@ -36,7 +36,7 @@ Answers: `PRIMA-ANSWERS-STAGE3.md`.
 
 | Topic | Why |
 |-------|-----|
-| GUARDIAN-LAYER Q1–Q10 seating | Director questions; batch 2 only if needed |
-| Instruction-guard merge (draft Q9) | Two designs stay separate in draft |
+| GUARDIAN-LAYER Q1–Q10 seating | Director questions; labels until Q1 (S3-Q7) |
+| Instruction-guard merge (draft Q9) | **Separate** — cross-link on Guardianship page only (S3-Q6) |
 | N4 job page range inside 2400 | TBD (same as Stage 2 N4) |
 | Built guard / wf code | Design only (t724u) |
