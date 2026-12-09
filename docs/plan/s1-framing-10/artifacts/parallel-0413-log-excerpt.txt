@@ -1,0 +1,5 @@
+Parallel 0413 log advance while 0498 pass 05.10 claim open (seq 207 / 215 on 0498).
+
+{"actor":"Prima","data":{"face":"05","reason":"parallel face 06 note while 0498 held"},"kind":"lockout","role":"worker","seq":64,"time":"2026-12-09T18:18:19Z"}
+{"actor":"Prima","data":{"face":"06","mode":"append","section":"note","text":"CURSOR-S1-FRAMING-10 parallel 0413 step while 0498 face 05 held (0498 pass 05.10 claim open)."},"kind":"face","role":"prime","seq":65,"time":"2026-12-09T18:18:19Z"}
+{"actor":"Prima","data":{"face":"05","lockout":64},"kind":"release","role":"worker","seq":66,"time":"2026-12-09T18:18:19Z"}

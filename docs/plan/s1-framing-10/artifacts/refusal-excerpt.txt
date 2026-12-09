@@ -1,0 +1,7 @@
+CURSOR-S1-FRAMING-10 — second-worker refusal on 90.50.10.0498 while pass 05.10 claim held
+
+Named record (wf same-page duplicate claim; MVP §4 criterion 9):
+refused: 05.10 is claimed by Cursor-Builder-1 and not returned; a second claim is refused
+
+Live capture (Cursor-Parallel-1, 2026-12-09T18:19:03Z; packs log seq 217 lockout, claim attempt while seq 215 claim open):
+wf: refused: 05.10 is already claimed by Cursor-Builder-1 (first claim wins)
