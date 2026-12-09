@@ -10,5 +10,6 @@
 | 6 | **2026-12-09 10:48** | **2026-12-09 10:49** | Prima Q1–Q4, F2 | `NEXT.md`, `OPEN-QUESTIONS.md`, LOOP-LOG times | Run 2 queue + rulings |
 | 7 | **2026-12-09 11:02** | **2026-12-09 11:04** | Prima close note; PR 13–14 | SET-16/17 DONE; LATER A–D; `NEXT.md` | First framing loop closed on 0498.05.01 |
 | 8 | **2026-12-09 11:22** | **2026-12-09 11:24** | Prima update; PR 15–16 | SET-13 DONE; SET-18 progress; LATER E–H | 0413.05.02 + 0498.05.02 @ 0dc4f13 |
+| 9 | **2026-12-09 11:31** | **2026-12-09 11:32** | Prima record; PR 17–18 | 0498.05.03 @ 1a6d4cb; 05.04 in flight; LATER I | Record only — no handout |
 
 Model: Cursor (planner)
