@@ -13,7 +13,7 @@ Updated: 2026-12-09 (REVIEW-15 folded).
 
 ## Open
 
-1. **Matthew C10 / Q30** — when to bring four-part question on 0000-0009 shape?
-2. **Shelf guidance record** — any hint from Matthew trial before designer pass?
+1. **Matthew C10 / Q30** — **morning report only**; do not plan Matthew pickup (Prima 2026-12-09).
+2. **Shelf guidance record** — location stays **open (proposal)**; no trial hint (Prima 2026-12-09).
 
 REVIEW on review branch only (`REVIEW-14` @ `ca24fb86`).
