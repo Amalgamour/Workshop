@@ -16,7 +16,7 @@ Sub-lead run **CURSOR-S1-CRIT10-01** on **90.50.10.0405**. Checker matches seqs 
 | 10 | **23** | `wf release` | issue Next before claim | #11 |
 | 11 | **24–25** | builder lockout **05**, `wf claim 1` | issue **Next:** claim | #12 |
 | 12 | **26** | `wf return 1 --branch pass/…05.01 --commit e9faa46f…` | push @ origin | #13 |
-| 13 | **27** | builder `wf release` | return **Next:** checker | — |
+| 13 | **27** | `wf verify … --fix` then builder `wf release` | *First run: release not on origin `packs` (CHECK PR #36 blocked); handoff fix pushed seq **27** (lockout **24**) on packs **`9c345b7b`* | — |
 
 `try-out` rows omitted when stdout only confirms lock.
 

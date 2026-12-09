@@ -26,8 +26,10 @@
 | **Return SHA** | `e9faa46f83da55106358c54b3a013970acd50ad6` |
 | **ls-remote** | `e9faa46f83da55106358c54b3a013970acd50ad6` (match) |
 | **Step gate** | `c1=0` `c2=0` `c3=0` `c4=0` `c5=0` |
-| **Packs head** | `6ff808ce` |
-| **Seqs** | init **1** · draft **18** · pack **21** · issue **22** · claim **25** · return **26** · release **27** |
+| **Packs head** | `9c345b7b` (handoff fix: builder release on `packs`) |
+| **Seqs** | init **1** · draft **18** · pack **21** · issue **22** · claim **25** · return **26** · builder **release** **27** (releases lockout **24**, Cursor-Builder-1) |
+
+**Handoff fix (2026-12-09):** First run logged release **27** only locally; origin `packs` stopped at **26** until builder `wf release` + view reprint pushed on **`9c345b7b`**.
 
 **Rule:** no sub-lead `wf check` / `signoff` / `close`.
 
