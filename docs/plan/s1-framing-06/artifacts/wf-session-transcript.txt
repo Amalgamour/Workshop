@@ -1,0 +1,97 @@
+=== $ wf verify 90.50.10.0498 --fix --as Prima ===
+# time: 2026-12-09T17:53:56Z
+ok: log chain holds; every view matches the log
+=== exit: 0 ===
+
+=== $ wf lockout 90.50.10.0498 04 --reason draft --as Prima ===
+# time: 2026-12-09T17:53:57Z
+locked face 04. Next: wf try-out 90.50.10.0498 before work.
+=== exit: 0 ===
+
+=== $ wf try-out 90.50.10.0498 --as Prima ===
+# time: 2026-12-09T17:53:57Z
+lock holds on face 04
+worker: Prima
+reason: draft
+since: 2026-12-09T17:53:57Z
+other workers are refused
+=== exit: 0 ===
+
+=== $ wf face-write 90.50.10.0498 06 --section note --text 05.07: redo crit 3+7 after 05.05 failed CHECK PR 23; 17-block Next-chain transcript, scoped grep cmp, return binds pushed SHA (Prima 05R D156). --as Prima ===
+# time: 2026-12-09T17:53:57Z
+=== exit: 0 ===
+
+=== $ wf draft 90.50.10.0498 --file /tmp/pack-0498-05.06-draft.txt --as Prima ===
+# time: 2026-12-09T17:53:57Z
+drafted 05.07. Next: wf pack 90.50.10.0498 7 --as Prima
+=== exit: 0 ===
+
+=== $ wf release 90.50.10.0498 --as Prima ===
+# time: 2026-12-09T17:53:57Z
+released face 04. The page has no holder.
+=== exit: 0 ===
+
+=== $ wf lockout 90.50.10.0498 05 --reason pack --as Prima ===
+# time: 2026-12-09T17:53:57Z
+locked face 05. Next: wf try-out 90.50.10.0498 before work.
+=== exit: 0 ===
+
+=== $ wf try-out 90.50.10.0498 --as Prima ===
+# time: 2026-12-09T17:53:57Z
+lock holds on face 05
+worker: Prima
+reason: pack
+since: 2026-12-09T17:53:57Z
+other workers are refused
+=== exit: 0 ===
+
+=== $ wf pack 90.50.10.0498 7 --as Prima ===
+# time: 2026-12-09T17:53:57Z
+=== END JOB ===
+=== exit: 0 ===
+
+=== $ wf issue 90.50.10.0498 7 --as Prima ===
+# time: 2026-12-09T17:53:57Z
+issued 05.07. Next: a builder runs wf claim 90.50.10.0498 7 --as <name>
+=== exit: 0 ===
+
+=== $ wf release 90.50.10.0498 --as Prima ===
+# time: 2026-12-09T17:53:57Z
+released face 05. The page has no holder.
+=== exit: 0 ===
+
+# inline: prior step released face 05; publish-pack to origin before builder claim (05.04 spine)
+=== $ wf publish-pack 90.50.10.0498 7 --as Prima ===
+# time: 2026-12-09T17:53:58Z
+published 90.50.10.0498.05.07 to packs (4cf7288c)
+=== exit: 0 ===
+
+=== $ wf lockout 90.50.10.0498 05 --reason build --as Cursor-Builder-1 ===
+# time: 2026-12-09T17:54:08Z
+locked face 05. Next: wf try-out 90.50.10.0498 before work.
+=== exit: 0 ===
+
+=== $ wf try-out 90.50.10.0498 --as Cursor-Builder-1 ===
+# time: 2026-12-09T17:54:08Z
+lock holds on face 05
+worker: Cursor-Builder-1
+reason: build
+since: 2026-12-09T17:54:08Z
+other workers are refused
+=== exit: 0 ===
+
+=== $ wf claim 90.50.10.0498 7 --as Cursor-Builder-1 ===
+# time: 2026-12-09T17:54:08Z
+claimed 05.07. Read pages/90.50.10.0498/05.07/PROMPT.md and pages/90.50.10.0498/05.01/AGENTS.md
+=== exit: 0 ===
+
+=== $ wf return 90.50.10.0498 7 --branch pass/90.50.10.0498.05.07 --commit dd471f2895d7e8cd76fb092125296b4001ec1b21 --file .workshop/returns/90.50.10.0498.05.07.md --as Cursor-Builder-1 ===
+# time: 2026-12-09T17:55:00Z
+return filed on 05.07. Next: a checker runs wf check 90.50.10.0498 7 --as <checker>
+=== exit: 0 ===
+
+=== $ wf release 90.50.10.0498 --as Cursor-Builder-1 ===
+# time: 2026-12-09T17:55:00Z
+released face 05. The page has no holder.
+=== exit: 0 ===
+
