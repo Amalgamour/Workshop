@@ -1,0 +1,5 @@
+docs/plan/s1-framing-08/MVP-EVIDENCE-05.08.md:3:**Page:** `90.50.10.0498`  
+docs/plan/s1-framing-08/MVP-EVIDENCE-05.08.md:15:git grep -nE '90.50.10.0498|stage1-framing|s1-framing-0' -- docs/plan/s1-framing-08/ ':!docs/plan/s1-framing-0*/artifacts'
+docs/plan/s1-framing-08/artifacts/wf-session-transcript.txt:1:=== $ wf try-out 90.50.10.0498 --as Cursor-Builder-1 ===
+docs/plan/s1-framing-08/artifacts/wf-session-transcript.txt:10:=== $ wf claim 90.50.10.0498 8 --as Cursor-Builder-1 ===
+docs/plan/s1-framing-08/artifacts/wf-session-transcript.txt:12:claimed 05.08. Read pages/90.50.10.0498/05.08/PROMPT.md and pages/90.50.10.0498/05.01/AGENTS.md

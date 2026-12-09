@@ -1,0 +1,14 @@
+=== $ wf try-out 90.50.10.0498 --as Cursor-Builder-1 ===
+# time: 2026-12-09T18:02:52Z
+lock holds on face 05
+worker: Cursor-Builder-1
+reason: build
+since: 2026-12-09T18:02:52Z
+other workers are refused
+=== exit: 0 ===
+
+=== $ wf claim 90.50.10.0498 8 --as Cursor-Builder-1 ===
+# time: 2026-12-09T18:02:52Z
+claimed 05.08. Read pages/90.50.10.0498/05.08/PROMPT.md and pages/90.50.10.0498/05.01/AGENTS.md
+=== exit: 0 ===
+
