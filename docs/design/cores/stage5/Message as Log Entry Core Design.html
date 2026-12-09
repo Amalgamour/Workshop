@@ -241,7 +241,7 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">2 · Plain words</div>
     <h2>One message = one chained log line</h2>
-    <p>Like the WF log: append only, hash-chained, nothing edited in place. A correction is a new line that cites the old one in <code>in_reply_to</code>. When seated, booking follows Stage 4 five-step write on the hosting page.</p>
+    <p>Like the WF log: append only, hash-chained, nothing edited in place. A correction is a new line that cites the old one in <code>in_reply_to</code>. <strong>Prima assumption, 2026-12-09 (S5-A8):</strong> message lines live on the <strong>same page log as write lines</strong> (face&nbsp;09), as lines of <code>kind: message</code> — one log, one chain, one place. No sibling <code>messages</code> stream. If seating later uses a separate file, that is storage only; the record stays on face&nbsp;09.</p>
     <ol class="plain">
       <li>Compute checks grant (axiom 1).</li>
       <li>Compute appends bytes to the page log and updates chain head.</li>
@@ -262,6 +262,7 @@ body { margin: 0; font-size: 16px; }
         <tr><td class="mv">in_reply_to</td><td>pass:05.12 · page:90.50.10.4412</td><td>What question or pass this answers</td></tr>
         <tr><td class="mv">body</td><td>"Copy-check overlap on face-04 ¶3?"</td><td>Human-readable text or hash of structured body</td></tr>
         <tr><td class="mv">at</td><td>2026-12-09T22:41:02Z</td><td>Clock from compute</td></tr>
+        <tr><td class="mv">kind</td><td>message</td><td>Same face&nbsp;09 log as writes; not a second stream</td></tr>
         <tr><td class="mv">chain</td><td>c4e2…</td><td>SHA-256(previous chain + this line's bytes)</td></tr>
       </tbody>
     </table>
@@ -289,8 +290,14 @@ POST /message
   <span class="w">body:</span> Copy-check overlap on face-04 ¶3?
 
 <span class="w">compute:</span> grant ok (logged grant gr-91a…)
-<span class="w">compute:</span> append msg-8f3c… chain c4e2… <span class="ok">booked</span> on page log
-<span class="w">compute:</span> builder may GET /inbox — <span class="dim">view only, not a second copy</span></pre>
+<span class="w">compute:</span> face-09 append <span class="w">kind:</span> message  msg-8f3c… chain c4e2… <span class="ok">booked</span>
+<span class="w">compute:</span> builder may GET /inbox — <span class="dim">view only, not a second copy (S5-A9)</span></pre>
+  </section>
+  <section>
+    <div class="eyebrow">Answered</div>
+    <div class="qs">
+      <div class="q done"><div class="qn">S5-A8</div><h4>One face&nbsp;09 log</h4><p>Messages are <code>kind: message</code> lines on the same chain as writes — not a sibling stream.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+    </div>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -303,6 +310,7 @@ POST /message
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v3</div><p>S5-A8 same face&nbsp;09 log, <code>kind: message</code>; S5-D2/D4 full text on Overview.</p></div>
       <div class="q"><div class="qn">v2</div><p>Worked field table, stack links, authority vs inbox, on-screen booked line.</p></div>
       <div class="q"><div class="qn">v1</div><p>First Stage 5 message log entry core.</p></div>
     </div>

@@ -242,6 +242,7 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">2 · Rule</div>
     <h2>Bots never read each other directly</h2>
     <p>Roadmap built: bots read messages <strong>from the compute</strong>, never from each other directly. Inbox, “new message”, or pass summaries are <strong>views</strong> built from log lines — not a second copy (axiom 2: one fact, one place).</p>
+    <p><strong>Prima assumption, 2026-12-09 (S5-A9):</strong> For framing, <code>GET /inbox</code> (the bot asks the compute) is enough. Do not design push, long-poll, or WebSocket in Stage&nbsp;5 — side channels would bypass the record.</p>
   </section>
 
   <section>
@@ -281,6 +282,10 @@ POST /message  <span class="w">from:</span> builder  <span class="w">to:</span> 
 <span class="w">compute:</span> <span class="ok">msg-9d01… appended</span> on page 90.50.10.4412 log</pre>
   </section>
   <section>
+    <div class="eyebrow">Answered</div>
+    <div class="qs"><div class="q done"><div class="qn">S5-A9</div><h4>Poll only</h4><p><code>GET /inbox</code> for framing; no push / long-poll / WebSocket in Stage&nbsp;5 design.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div>
+  </section>
+  <section>
     <div class="eyebrow">Decided</div>
     <div class="qs"><div class="q done"><div class="qn">S5-D2</div><h4>Read via compute</h4><p>"bots read messages from the compute, never from each other directly."</p><p class="pa">ROADMAP Stage 5 built bullet.</p></div></div>
   </section>
@@ -291,6 +296,7 @@ POST /message  <span class="w">from:</span> builder  <span class="w">to:</span> 
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v3</div><p>S5-A9 poll-only framing; out of scope: WebSocket / long-poll.</p></div>
       <div class="q"><div class="qn">v2</div><p>Learn/answer flow, in_reply_to worked example, S5-A6 view vs authority.</p></div>
       <div class="q"><div class="qn">v1</div><p>First Stage 5 read-via-compute core.</p></div>
     </div>

@@ -1,30 +1,27 @@
 # Questions for Prima — Stage 5 cores
 
 Status: proposal, not seated.  
-Updated: 2026-12-09 (batch 2).
+Updated: 2026-12-09 (post batch 2 answers).
 
 Assumptions: `STAGE5-ASSUMPTIONS.md`.
 
 ---
 
-## Batch 1 — answered (coordinator)
+## Answered (Prima assumption, 2026-12-09)
 
 | Topic | Answer | Where recorded |
 |-------|--------|----------------|
-| Unlock on Overview | Yes — S5-D4 verbatim roadmap unlock | Overview, NN01 |
+| Unlock on Overview | Yes — S5-D4 verbatim roadmap unlock paragraph | Overview, NN01 |
 | Pass log vs inbox | Page log authoritative; inbox is projection | S5-A6 |
 | Grant shape | TBD for Matthew; logged grant only | S5-A7 |
-
----
-
-## Batch 2
-
-REVIEW-6 folded: substance depth (v2 cores), Labs v2 (4000/4701, S5-A3, message labs). Checker open items on S5-D2 compression / full unlock paragraph left optional per REVIEW-6 §7.
+| Message file split | Same face 09 log as writes; `kind: message`; no sibling stream | S5-A8 |
+| Push vs poll | `GET /inbox` enough; no push/long-poll/WebSocket in Stage 5 framing | S5-A9 |
+| Stage 6 journal/day view | Cite S5-A6 when drawn (batch 2 Stage 6) | STAGE6 assumptions |
 
 ---
 
 ## Open for Prima (optional)
 
-1. Should **message lines** share face 09's file or a sibling `messages` stream on the same page (design TBD until seated)?
-2. **Push vs poll** — does builder need long-poll/WebSocket in Stage 5 framing, or is GET /inbox enough for passes?
-3. **Stage 6** tools (journal day view) — note dependency on S5-A6 projection rule?
+*None blocking Stage 5 framing.*
+
+REVIEW files stay on `cursor/stage2-cores-review-2026-12-09` only — not copied to the design branch.
