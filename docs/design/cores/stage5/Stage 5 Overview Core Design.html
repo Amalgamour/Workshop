@@ -222,12 +222,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 5 overview core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 5 overview core design · v2</div>
     <h1>Stage 5 Overview Core Design</h1>
     <p class="lead">Stage 5 is <em>Talk through the compute</em>. Bots coordinate only on the record — chained, grant-checked, readable by a person.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md §3 Stage 5; STAGE-PAGE-SPACES.md §4</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -253,11 +253,18 @@ body { margin: 0; font-size: 16px; }
     <h2>What Stage 5 adds</h2>
     <p>Stage 4 made writes trustworthy. Stage 5 makes <em>conversation</em> trustworthy: a bot never reads another bot's mailbox directly; the compute holds the log, checks grants (axiom&nbsp;1), and delivers. Today WF bench questions and observer notes can vanish in chat — after this, bot-to-bot words sit on the record.</p>
     <ul class="plain">
-      <li><strong>Message as log entry</strong> — sender, recipient, what it answers, chained like WF.</li>
-      <li><strong>Pass messages on page log</strong> — Prima proposal: pass-scoped traffic lands on that page's log (marked).</li>
-      <li><strong>Who may message whom</strong> — requires a grant; authority is granted, never claimed.</li>
-      <li><strong>Bots read from compute</strong> — poll or push via compute only; no peer channel.</li>
+      <li><strong>Who may message whom</strong> — logged <em>grant</em> first (shape TBD); then the compute may append a message line.</li>
+      <li><strong>Message as log entry</strong> — one chained line: sender, recipient, <code>in_reply_to</code>, body; the log entry is the record.</li>
+      <li><strong>Pass messages on page log</strong> — pass traffic lands on that page's log (S5-A4); any inbox is a read-only view built from those lines (S5-A6).</li>
+      <li><strong>Bots read from compute</strong> — learn of new lines via compute; reply naming what they answer.</li>
     </ul>
+    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 100" role="img" aria-label="Stage 5 chain grant then message line on page log then bot reads via compute.">
+      <rect class="box-guard" x="20" y="28" width="140" height="44" rx="6"/><text class="t-chip" x="90" y="54" text-anchor="middle">grant log</text>
+      <rect class="box" x="190" y="28" width="140" height="44" rx="6"/><text class="t-chip" x="260" y="54" text-anchor="middle">message line</text>
+      <rect class="box-tmpl" x="360" y="28" width="140" height="44" rx="6"/><text class="t-chip" x="430" y="54" text-anchor="middle">page log</text>
+      <rect class="box-clerk" x="530" y="28" width="160" height="44" rx="6"/><text class="t-chip" x="610" y="54" text-anchor="middle">read via compute</text>
+      <line class="e e-write" x1="160" y1="50" x2="190" y2="50"/><line class="e e-write" x1="330" y1="50" x2="360" y2="50"/><line class="e e-read" x1="500" y1="50" x2="530" y2="50"/>
+    </svg></div></figure>
   </section>
 
   <section>
@@ -288,7 +295,10 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 5 core design on this topic.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>Prima batch 2: stack chain, page log authoritative (S5-A6), unlock on Overview (S5-D4).</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 5 overview + t288u.</p></div>
+    </div>
   </section>
 </main>
 </body>

@@ -222,43 +222,56 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · who may message whom core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · who may message whom core design · v2</div>
     <h1>Who May Message Whom Core Design</h1>
     <p class="lead">Messaging requires a grant. The compute enforces axiom&nbsp;1 — authority is granted, never claimed.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md Stage 5 needs; Axioms.md 1</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
 
   <section>
-    <div class="eyebrow">1 · Axiom 1</div>
-    <h2>Authority is granted, never claimed</h2>
-    <p>A bot cannot message another identity because it <em>wants to</em>. The compute checks a <strong>grant</strong> on the token: who may send, who may receive, for which band or pass. Two live claims with no lawful connection → halt and raise (Axioms.md&nbsp;1).</p>
+    <div class="eyebrow">1 · Where this sits</div>
+    <h2>Gate before message log entry</h2>
+    <p>No grant → no line on the page log. This core sits <strong>before</strong> Message as Log Entry. Delivery (Bots Read from Compute) only sees lines that passed here.</p>
   </section>
 
   <section>
-    <div class="eyebrow">2 · Grant check</div>
-    <h2>Before a message line is appended</h2>
-    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 300" role="img" aria-label="Compute checks message grant axiom 1 before append bot A to bot B only if granted.">
-      <rect class="box" x="80" y="70" width="180" height="70" rx="8"/><text class="t-title" x="170" y="108" text-anchor="middle">Bot A</text>
-      <rect class="box-clerk" x="320" y="50" width="280" height="110" rx="8"/><text class="t-title" x="460" y="88" text-anchor="middle">Compute</text><text class="t-sub big" x="460" y="112" text-anchor="middle">grant? · axiom 1</text>
-      <rect class="box" x="660" y="70" width="180" height="70" rx="8"/><text class="t-title" x="750" y="108" text-anchor="middle">Bot B</text>
-      <line class="e e-issue" x1="260" y1="105" x2="316" y2="105"/><line class="e e-issue" x1="600" y1="105" x2="656" y2="105"/>
-      <rect class="box-guard" x="320" y="200" width="280" height="56" rx="8"/><text class="t-sub big" x="460" y="232" text-anchor="middle">refuse · no grant · 403</text>
-      <text class="t-sub" x="80" y="280">Person grants via token / band policy (exact shape TBD — Stage 5 design).</text>
-    </svg></div><figcaption>ROADMAP need: who may message whom (a grant, axiom 1).</figcaption></figure>
+    <div class="eyebrow">2 · Axiom 1</div>
+    <h2>Authority is granted, never claimed</h2>
+    <p>A bot cannot message another identity because it <em>wants to</em>. A person (or higher authority) grants messaging; the compute records that grant as its own <strong>logged step</strong>, then enforces it on every send. Two live claims with no lawful connection → halt and raise (Axioms.md&nbsp;1).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Logged grant (shape TBD)</div>
+    <h2>Matthew decides storage — design shows the idea</h2>
+    <p><strong>S5-A7:</strong> Do not pick token field, band page, or face 00 yet. The design only requires: a grant is a <em>logged grant</em> (who granted, who may send, who may receive, scope, at, chain) before any <code>POST /message</code> succeeds.</p>
+    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 340" role="img" aria-label="Logged grant recorded then message attempt append or refuse 403 with reason axiom 1.">
+      <rect class="box-guard" x="60" y="48" width="300" height="72" rx="8"/><text class="t-title t-guard" x="210" y="78" text-anchor="middle">1 · Logged grant</text><text class="t-sub" x="210" y="102" text-anchor="middle">person → compute · chained</text>
+      <rect class="box" x="420" y="48" width="300" height="72" rx="8"/><text class="t-title" x="570" y="78" text-anchor="middle">2 · POST /message</text><text class="t-sub" x="570" y="102" text-anchor="middle">bot A → bot B</text>
+      <rect class="box-store" x="780" y="48" width="300" height="72" rx="8"/><text class="t-title" x="930" y="78" text-anchor="middle">3 · Append or refuse</text><text class="t-sub" x="930" y="102" text-anchor="middle">message line · 403 + reason</text>
+      <line class="e e-ident" x1="360" y1="84" x2="416" y2="84"/><line class="e e-write" x1="720" y1="84" x2="776" y2="84"/>
+      <text class="t-sub" x="60" y="160">Refuse names rule: <code>no_grant</code>, <code>scope_mismatch</code>, <code>recipient_unknown</code> — plain words for person and bot.</text>
+      <rect class="host" x="60" y="190" width="1020" height="56" rx="8"/><text class="t-sub big" x="80" y="222">Grant storage mechanism: TBD for Matthew (not chosen in this design).</text>
+    </svg></div></figure>
   </section>
 
   <section>
     <div class="eyebrow">On screen</div>
-    <pre class="screen">POST /message  <span class="w">from:</span> bot-a  <span class="w">to:</span> bot-b
-<span class="w">compute:</span> <b>403</b> no grant bot-a → bot-b on this band
+    <pre class="screen"><span class="dim"># 1 — person records grant (logged line, shape TBD)</span>
+POST /grant/message
+  <span class="w">grants:</span> observer may message builder for band 4400–4499
+<span class="w">compute:</span> <span class="ok">grant gr-91a… logged</span> chain a1c0…
 
-<span class="w">person:</span> grant message-bot-b to bot-a for N4 band
+<span class="dim"># 2a — refuse before grant</span>
+POST /message  <span class="w">from:</span> observer  <span class="w">to:</span> builder
+<span class="w">compute:</span> <b>403</b> <span class="w">reason:</span> no_grant · axiom 1 · observer→builder not granted
+
+<span class="dim"># 2b — after grant</span>
 POST /message …
-<span class="w">compute:</span> <span class="ok">appended</span></pre>
+<span class="w">compute:</span> <span class="ok">append msg-8f3c…</span> (see Message as Log Entry core)</pre>
   </section>
 
   <section>
@@ -266,12 +279,19 @@ POST /message …
     <div class="qs"><div class="q done"><div class="qn">Ax.1</div><h4>Authority granted</h4><p>"Authority is granted, never claimed. … Do not choose."</p><p class="pa">docs/spec/Axioms.md axiom 1 — gates messaging.</p></div></div>
   </section>
   <section>
+    <div class="eyebrow">Answered</div>
+    <div class="qs"><div class="q done"><div class="qn">S5-A7</div><h4>Grant shape TBD</h4><p>Logged grant only; Matthew picks storage later.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div>
+  </section>
+  <section>
     <div class="eyebrow">Open questions</div>
     <p class="note">Stage 5 <code>05.NN</code> passes parked until unpark (S5-A2). See <code>QUESTIONS-FOR-PRIMA.md</code>.</p>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 5 core design on this topic.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>Logged grant steps, refuse reason, TBD callout, worked screen.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 5 grants core.</p></div>
+    </div>
   </section>
 </main>
 </body>

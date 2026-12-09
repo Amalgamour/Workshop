@@ -2,7 +2,7 @@
 
 Status: proposal, not seated.  
 Branch: `cursor/stage2-cores-2026-12-09`.  
-Updated: 2026-12-09.
+Updated: 2026-12-09 (batch 2).
 
 Roadmap: **Talk through the compute** (`ROADMAP-2026-11-18.md` §3 Stage 5).  
 Page space: **4000–4999** (`STAGE-PAGE-SPACES.md` §4).  
@@ -18,6 +18,8 @@ Assumptions: `STAGE5-ASSUMPTIONS.md`.
 | **Ax.1** | Grants for messaging (authority granted) | `docs/spec/Axioms.md` 1 |
 | **QD56** | HTTP one way in (framing; detail Stage 7) | `WORKING-PATH-QD53-QD57.md` D426 |
 | **S5-P1** | Pass messages on page log | ROADMAP Stage 5 built (Prima proposal) |
+| **S5-A6** | Page log authoritative; inbox projects | Assumptions; Message/Pass/Bots cores |
+| **S5-A7** | Grant storage TBD | Who May Message |
 
 ---
 
@@ -42,5 +44,6 @@ Assumptions: `STAGE5-ASSUMPTIONS.md`.
 | Topic | Why |
 |-------|-----|
 | Seated pass bodies | Stage 5 `05.NN` parked (S5-A2) |
-| Journal on-disk path | K1 open — stay abstract (Prima 2026-12-09) |
+| Message/grant on-disk file split | Framing only until seated |
+| Journal on-disk path (Stage 4 K1) | Stay abstract (Prima 2026-12-09) |
 | MCP adapter build | QD56 — Stage 7 apps scope |

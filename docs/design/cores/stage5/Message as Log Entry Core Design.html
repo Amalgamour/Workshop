@@ -222,55 +222,75 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · message as log entry core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · message as log entry core design · v2</div>
     <h1>Message as Log Entry Core Design</h1>
     <p class="lead">Every bot message is one append-only line: sender, recipient, what it answers, hash-chained like WF.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md Stage 5 built; CORE-AND-TOOLS-SPEC.md §K14</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
 
   <section>
-    <div class="eyebrow">1 · Plain words</div>
+    <div class="eyebrow">1 · Where this sits</div>
+    <h2>After grant, before delivery</h2>
+    <p><strong>Who may message whom</strong> must allow the send. Then the compute appends <strong>one message line</strong> on the right page log (pass-local lines on that page — S5-A4). <strong>Bots read from compute</strong> projects those lines to recipients; the line on the log stays the single record (S5-A6).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · Plain words</div>
     <h2>One message = one chained log line</h2>
-    <p>Like the WF log and like Stage 4 signposts: each message is appended, fingerprinted, and linked to the previous chain head. Nothing is edited in place; a correction is a new line. The compute writes the line after grant checks pass.</p>
+    <p>Like the WF log: append only, hash-chained, nothing edited in place. A correction is a new line that cites the old one in <code>in_reply_to</code>. When seated, booking follows Stage 4 five-step write on the hosting page.</p>
+    <ol class="plain">
+      <li>Compute checks grant (axiom 1).</li>
+      <li>Compute appends bytes to the page log and updates chain head.</li>
+      <li>Recipient learns of the line only through compute APIs — never peer fetch.</li>
+    </ol>
   </section>
 
   <section>
-    <div class="eyebrow">2 · Fields</div>
-    <h2>What each entry carries</h2>
-    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 340" role="img" aria-label="Hash chained message log entry with sender recipient in-reply-to payload and chain hash.">
-      <rect class="lane" x="40" y="40" width="500" height="260" rx="8"/>
-      <text class="t-zone" x="60" y="68">ONE MESSAGE LINE (planned)</text>
-      <text class="t-sub big" x="70" y="100"><tspan class="t-key">sender</tspan> token name + model id</text>
-      <text class="t-sub big" x="70" y="128"><tspan class="t-key">recipient</tspan> token name (bot, person, band)</text>
-      <text class="t-sub big" x="70" y="156"><tspan class="t-key">in_reply_to</tspan> message id or pass id it answers</text>
-      <text class="t-sub big" x="70" y="184"><tspan class="t-key">body</tspan> text or structured payload hash</text>
-      <text class="t-sub big" x="70" y="212"><tspan class="t-key">at</tspan> clock · <tspan class="t-key">chain</tspan> SHA-256(prev + bytes)</text>
-      <rect class="box-store" x="580" y="80" width="520" height="180" rx="8"/>
-      <text class="t-title" x="840" y="120" text-anchor="middle">Lives on a page log</text>
-      <text class="t-sub" x="600" y="150">Booked through Stage 4 five-step write when seated.</text>
-      <text class="t-sub" x="600" y="178">Person reads the same log the bots use — no hidden channel.</text>
-      <text class="t-sub" x="600" y="220" fill="var(--fix)">Design only — not seated.</text>
-    </svg></div><figcaption>ROADMAP Stage 5 built: hash-chained like WF log.</figcaption></figure>
+    <div class="eyebrow">3 · Fields + worked example</div>
+    <h2>One real line (framed)</h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Field</th><th>Example value</th><th>Plain words</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">msg_id</td><td>msg-8f3c…</td><td>Assigned by compute when line lands</td></tr>
+        <tr><td class="mv">sender</td><td>token:observer · model:grok-build</td><td>Who sent it</td></tr>
+        <tr><td class="mv">recipient</td><td>token:builder</td><td>Who it is for</td></tr>
+        <tr><td class="mv">in_reply_to</td><td>pass:05.12 · page:90.50.10.4412</td><td>What question or pass this answers</td></tr>
+        <tr><td class="mv">body</td><td>"Copy-check overlap on face-04 ¶3?"</td><td>Human-readable text or hash of structured body</td></tr>
+        <tr><td class="mv">at</td><td>2026-12-09T22:41:02Z</td><td>Clock from compute</td></tr>
+        <tr><td class="mv">chain</td><td>c4e2…</td><td>SHA-256(previous chain + this line's bytes)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 200" role="img" aria-label="Message log line chained on page log authoritative record inbox is projection only.">
+      <rect class="box-store" x="40" y="50" width="400" height="80" rx="8"/><text class="t-title" x="240" y="82" text-anchor="middle">Page log (authority)</text><text class="t-sub big" x="240" y="108" text-anchor="middle">message line + writes share chain</text>
+      <rect class="host" x="480" y="50" width="300" height="80" rx="8"/><text class="t-sub big" x="630" y="92" text-anchor="middle">inbox / day view</text><text class="t-sub" x="630" y="114" text-anchor="middle">read-only projection (S5-A6)</text>
+      <line class="e e-read" x1="440" y1="90" x2="476" y2="90"/><text class="t-edge l-read" x="458" y="82">build from</text>
+    </svg></div></figure>
   </section>
 
   <section>
-    <div class="eyebrow">3 · K14 (relay)</div>
+    <div class="eyebrow">4 · K14 (relay)</div>
     <h2>Instructions before relay</h2>
-    <p>Spec <strong>K14</strong> proposes recording Matthew's exact words (turn, time, file cite) before Prima relays them. Bot messages that carry relayed Director text should cite that record — same spirit as message lines citing <code>in_reply_to</code>.</p>
+    <p>Spec <strong>K14</strong> proposes recording Matthew's exact words before relay. Bot messages carrying Director text should cite that file line in <code>in_reply_to</code> or a dedicated cite field (shape TBD).</p>
     <div class="qs"><div class="q warn"><div class="qn">K14</div><h4>Proposed (spec)</h4><p>Record verbatim instruction before pass-on; relay cites file + line.</p><p class="pa">CORE-AND-TOOLS-SPEC.md §K14 · open until Matthew rules.</p></div></div>
   </section>
 
   <section>
     <div class="eyebrow">On screen</div>
-    <pre class="screen">POST /message  <span class="w">from:</span> bot-reviewer  <span class="w">to:</span> bot-builder
-<span class="w">in_reply_to:</span> msg-a91f…  <span class="w">pass:</span> 05.NN
+    <pre class="screen"><span class="dim"># framed — one appended line on page 90.50.10.4412</span>
+POST /message
+  <span class="w">from:</span> observer  <span class="w">to:</span> builder
+  <span class="w">in_reply_to:</span> pass:05.12
+  <span class="w">body:</span> Copy-check overlap on face-04 ¶3?
 
-<span class="w">compute:</span> grant ok · append line · chain c4e2…
-<span class="w">compute:</span> deliver to bot-builder inbox (read via compute only)</pre>
+<span class="w">compute:</span> grant ok (logged grant gr-91a…)
+<span class="w">compute:</span> append msg-8f3c… chain c4e2… <span class="ok">booked</span> on page log
+<span class="w">compute:</span> builder may GET /inbox — <span class="dim">view only, not a second copy</span></pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -282,7 +302,10 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 5 core design on this topic.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>Worked field table, stack links, authority vs inbox, on-screen booked line.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 5 message log entry core.</p></div>
+    </div>
   </section>
 </main>
 </body>

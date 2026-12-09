@@ -222,40 +222,64 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · pass messages on page log core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · pass messages on page log core design · v2</div>
     <h1>Pass Messages on Page Log Core Design</h1>
     <p class="lead">Prima's proposal: traffic about a pass is logged on that page's log so review stays in one place.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md Stage 5 (Prima's proposal)</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
 
   <section>
-    <div class="eyebrow">1 · Prima proposal</div>
-    <h2>Pass traffic on the page being worked</h2>
-    <p>Roadmap labels this <em>Prima's proposal</em>: messages about a pass land on <strong>that page's log</strong> (face 09 / page log), not only in a global chat. A person reviewing pass <code>05.NN</code> opens the page and sees bot questions beside human edits.</p>
-    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 280" role="img" aria-label="Pass scoped messages append to that page log face 09 alongside other write lines.">
-      <rect class="box-tmpl" x="60" y="50" width="320" height="80" rx="8"/><text class="t-title t-tmpl" x="220" y="82" text-anchor="middle">Page 90.50.10.4NNN</text><text class="t-sub" x="220" y="108" text-anchor="middle">pass under work</text>
-      <rect class="box" x="420" y="50" width="320" height="80" rx="8"/><text class="t-title" x="580" y="82" text-anchor="middle">face 09 log</text><text class="t-sub" x="580" y="108" text-anchor="middle">writes + messages</text>
-      <rect class="host" x="780" y="50" width="340" height="80" rx="8"/><text class="t-sub big" x="950" y="88" text-anchor="middle">Prima proposal · not seated</text>
-      <line class="e e-write" x1="380" y1="90" x2="416" y2="90"/>
-      <text class="t-sub" x="60" y="180">Observer finding about pass X → message line on page X's log.</text>
-      <text class="t-sub" x="60" y="204">Global band inbox may still exist later — this core is pass-local first.</text>
-    </svg></div><figcaption>ROADMAP-2026-11-18.md Stage 5 built (Prima's proposal).</figcaption></figure>
+    <div class="eyebrow">1 · Where this sits</div>
+    <h2>Which page holds the message line</h2>
+    <p>Grants and message format live in sibling cores. Here we fix <strong>where</strong> the line is appended: on the page the pass is working, so review stays beside face edits and write lines.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · Authority vs inbox (S5-A6)</div>
+    <h2>Page log is the record</h2>
+    <p><strong>Prima assumption, 2026-12-09:</strong> The log entry on the page is authoritative. Messages about pass <code>05.NN</code> land on that page's log. Any later global inbox, band feed, or day view is a <strong>read-only projection</strong> built from those lines — never a second copy (axiom 2).</p>
+    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 320" role="img" aria-label="Pass messages authoritative on page 90.50.10.4412 log inbox view built from log not second copy.">
+      <rect class="box-tmpl" x="40" y="48" width="360" height="100" rx="8"/><text class="t-title t-tmpl" x="220" y="80" text-anchor="middle">Page 90.50.10.4412</text><text class="t-sub big" x="220" y="108" text-anchor="middle">pass 05.12 · authority</text>
+      <rect class="box-store" x="60" y="120" width="320" height="48" rx="6"/><text class="t-chip" x="220" y="148" text-anchor="middle">face 09 + message lines</text>
+      <rect class="host" x="440" y="48" width="340" height="100" rx="8"/><text class="t-title" x="610" y="82" text-anchor="middle">Inbox / observer feed</text><text class="t-sub big" x="610" y="108" text-anchor="middle">view only · built from log</text>
+      <line class="e e-read" x1="400" y1="98" x2="436" y2="98"/>
+      <text class="t-sub" x="40" y="220">WF bench observer question about pass 05.12 → line on 4412, not Slack-only.</text>
+      <text class="t-sub" x="40" y="248">Person opens one page: writes, messages, review state together.</text>
+      <text class="t-sub" x="40" y="290" fill="var(--fix)">Roadmap Prima proposal · Matthew decides (S5-P1).</text>
+    </svg></div><figcaption>S5-A4 + S5-A6 · batch 2 Prima answers.</figcaption></figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Plain steps</div>
+    <ul class="plain">
+      <li>Pass is bound to page address (e.g. <code>90.50.10.4412</code>).</li>
+      <li>Compute routes <code>in_reply_to: pass:05.12</code> to that page's log.</li>
+      <li>Bots still read via compute; delivery core projects lines — source stays on page.</li>
+    </ul>
   </section>
 
   <section>
     <div class="eyebrow">On screen</div>
-    <pre class="screen"><span class="w">wf:</span> pass 05.12 on page 90.50.10.4412
-<span class="w">observer:</span> message → <span class="ok">logged on 4412 face 09</span> (proposal)
-<span class="dim"># not seated · S5-A4</span></pre>
+    <pre class="screen"><span class="w">wf:</span> pass 05.12 seated on page 90.50.10.4412 (draft framing)
+
+<span class="w">observer</span> (via compute): POST /message
+  <span class="w">in_reply_to:</span> pass:05.12
+<span class="w">compute:</span> <span class="ok">msg-8f3c… appended to 4412 page log</span> (authority)
+
+<span class="w">wf day view</span> (later): shows msg-8f3c — <span class="dim">projection from 4412 log, not stored twice</span></pre>
   </section>
 
   <section>
     <div class="eyebrow">Proposal (roadmap · Matthew decides)</div>
-    <div class="qs"><div class="q warn"><div class="qn">S5-P1</div><h4>Pass-scoped messages</h4><p>Messages about a pass land on that page's log.</p><p class="pa">ROADMAP Stage 5 · Prima assumption S5-A4, 2026-12-09.</p></div></div>
+    <div class="qs"><div class="q warn"><div class="qn">S5-P1</div><h4>Pass-scoped messages</h4><p>Messages about a pass land on that page's log.</p><p class="pa">ROADMAP Stage 5 · S5-A4 Prima assumption, 2026-12-09.</p></div></div>
+  </section>
+  <section>
+    <div class="eyebrow">Answered</div>
+    <div class="qs"><div class="q done"><div class="qn">S5-A6</div><h4>Page log authoritative</h4><p>Inbox/global views are read-only projections from log lines.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div>
   </section>
   <section>
     <div class="eyebrow">Open questions</div>
@@ -263,7 +287,10 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 5 core design on this topic.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>S5-A6 authority vs view, steps, WF observer screen.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First pass-on-page-log core.</p></div>
+    </div>
   </section>
 </main>
 </body>

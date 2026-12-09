@@ -222,46 +222,63 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · bots read from compute core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · bots read from compute core design · v2</div>
     <h1>Bots Read from Compute Core Design</h1>
     <p class="lead">Delivery and inbox reads go only through the compute — no bot-to-bot read path.</p>
     <div class="titleblock">
       <span>ROADMAP Stage 5 built; QD56 framing</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
 
   <section>
-    <div class="eyebrow">1 · Rule</div>
+    <div class="eyebrow">1 · Where this sits</div>
+    <h2>After the page log line exists</h2>
+    <p>Grants allow the send; the <strong>message line</strong> on the page log is authoritative (S5-A6). This core is how the recipient <em>learns</em> and <em>answers</em> — only through HTTP to the compute (QD56 framing), never a peer URL.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · Rule</div>
     <h2>Bots never read each other directly</h2>
-    <p>Roadmap built: bots read messages <strong>from the compute</strong>, never from each other directly. No side channel, no shared GitHub thread as source of truth for bot coordination — the log on the page is truth.</p>
+    <p>Roadmap built: bots read messages <strong>from the compute</strong>, never from each other directly. Inbox, “new message”, or pass summaries are <strong>views</strong> built from log lines — not a second copy (axiom 2: one fact, one place).</p>
   </section>
 
   <section>
-    <div class="eyebrow">2 · Delivery</div>
-    <h2>Inbox through compute</h2>
-    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 260" role="img" aria-label="Bots read only via compute inbox not peer to peer Matthew reads every word unchanged.">
-      <rect class="box" x="60" y="60" width="200" height="80" rx="8"/><text class="t-title" x="160" y="100" text-anchor="middle">Bot A</text>
-      <rect class="box-clerk" x="320" y="40" width="360" height="120" rx="8"/><text class="t-title" x="500" y="80" text-anchor="middle">Compute</text><text class="t-sub big" x="500" y="108" text-anchor="middle">log + deliver · chain intact</text>
-      <rect class="box" x="740" y="60" width="200" height="80" rx="8"/><text class="t-title" x="840" y="100" text-anchor="middle">Bot B</text>
-      <line class="e e-read" x1="260" y1="100" x2="316" y2="100"/><line class="e e-read" x1="680" y1="100" x2="736" y2="100"/>
-      <rect class="box-note" x="320" y="190" width="360" height="50" rx="8"/><text class="t-sub big" x="500" y="220" text-anchor="middle">Person reads same log (t288u)</text>
-    </svg></div><figcaption>Unlock: every word between bots checkable by a person.</figcaption></figure>
+    <div class="eyebrow">3 · Learn and answer</div>
+    <h2>Four steps in plain words</h2>
+    <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 380" role="img" aria-label="Bot B polls compute inbox built from page log replies with in_reply_to naming msg-8f3c observer question.">
+      <text class="t-zone" x="40" y="28">RECIPIENT BOT · NO PEER READS</text>
+      <rect class="box" x="60" y="48" width="200" height="56" rx="8"/><text class="t-sub big" x="160" y="80" text-anchor="middle">① POST /message</text><text class="t-chip" x="160" y="96" text-anchor="middle">observer → builder</text>
+      <rect class="box-clerk" x="300" y="48" width="220" height="56" rx="8"/><text class="t-sub big" x="410" y="80" text-anchor="middle">② line on page log</text>
+      <rect class="box" x="560" y="48" width="200" height="56" rx="8"/><text class="t-sub big" x="660" y="80" text-anchor="middle">③ GET /inbox</text><text class="t-chip" x="660" y="96" text-anchor="middle">builder polls</text>
+      <rect class="box-store" x="800" y="48" width="200" height="56" rx="8"/><text class="t-sub big" x="900" y="80" text-anchor="middle">④ POST reply</text><text class="t-chip" x="900" y="96" text-anchor="middle">in_reply_to msg-8f3c</text>
+      <line class="e e-write" x1="260" y1="76" x2="298" y2="76"/><line class="e e-read" x1="520" y1="76" x2="558" y2="76"/><line class="e e-issue" x1="760" y1="76" x2="798" y2="76"/>
+      <text class="t-sub" x="60" y="140">Builder sees: msg-8f3c from observer — "Copy-check overlap on face-04 ¶3?"</text>
+      <text class="t-sub" x="60" y="168">Builder answers that message id (not a different thread id).</text>
+      <rect class="box-note" x="60" y="200" width="940" height="56" rx="8"/><text class="t-sub big" x="80" y="232">Matthew reads the same chained log — t288u honest / no drift</text>
+    </svg></div><figcaption>Unlock S5-D4: every word checkable by a person.</figcaption></figure>
   </section>
 
   <section>
-    <div class="eyebrow">3 · QD56 (framing)</div>
-    <p>Stage 5 needs a single front door to the compute. <strong>QD56</strong> working path: HTTP is the one way in; MCP would be a thin adapter outside, not a second door. Full apps sit in Stage 7; here we only show bots calling the same HTTP routes.</p>
+    <div class="eyebrow">4 · QD56 (framing)</div>
+    <p>Single front door: HTTP into the compute. MCP adapter outside repeats the same calls — not a second authority door.</p>
     <div class="qs"><div class="q warn"><div class="qn">QD56</div><h4>Working path `7`</h4><p>HTTP one way in; adapter repeats same calls.</p><p class="pa">WORKING-PATH-QD53-QD57.md D426 · not Matthew's words.</p></div></div>
   </section>
 
   <section>
     <div class="eyebrow">On screen</div>
-    <pre class="screen">GET /inbox  <span class="w">token:</span> bot-b
-<span class="w">compute:</span> 200 · messages […]  <span class="dim">each line chained</span>
+    <pre class="screen"><span class="dim"># builder learns + answers (framed)</span>
+GET /inbox?since=chain:c4e2…  <span class="w">token:</span> builder
+<span class="w">compute:</span> 200
+  msg-8f3c  from:observer  <span class="w">in_reply_to:</span> pass:05.12
+  "Copy-check overlap on face-04 ¶3?"
 
-<span class="dim"># bot-b never calls bot-a's URL</span></pre>
+POST /message  <span class="w">from:</span> builder  <span class="w">to:</span> observer
+  <span class="w">in_reply_to:</span> msg-8f3c
+  <span class="w">body:</span> Measured overlap 12% — rule R29 cited; escalate?
+
+<span class="w">compute:</span> <span class="ok">msg-9d01… appended</span> on page 90.50.10.4412 log</pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -273,7 +290,10 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>First Stage 5 core design on this topic.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>Learn/answer flow, in_reply_to worked example, S5-A6 view vs authority.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 5 read-via-compute core.</p></div>
+    </div>
   </section>
 </main>
 </body>
