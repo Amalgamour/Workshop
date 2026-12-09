@@ -31,7 +31,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 | **Why now** | Unblocks **G1** and MVP criterion 9; enforcement exists in wf (REVIEW.md) but needs a **passed** close on record. |
 | **Goals / MVP** | Face 01: only Prime may `close` / `publish-pack` — tests in `tests/page_close_who.rs` (see `BUILDER-BOARD.md`). |
 | **Read first** | `docs/plan/cursor-wf-build/REVIEW.md` (workflow tip); `pages/90.50.10.0423/05.08/PACK.md` on `packs`; D156, D161; `docs/plan/BUILDER-BOARD.md` |
-| **Sub-lead thinks about** | Builder runs from pin `f8ae3863`; refuse paths; checker **not** the builder; record full test output **twice** for G1(b). |
+| **Sub-lead thinks about** | Builder runs from pin `f8ae3863`; **`wf issue` before `wf claim`**; refuse paths; checker **not** the builder (D159 full tier); record full test output **twice** for G1(b). |
 | **Done when** | 0423.05.08 closed **passed**; checker pass on same wf binary; note in set report: lib count + `--test wf` count ×2 green. |
 | **Risk** | Issued pack stale vs pin — retarget start if `pack` warns stale pin. |
 | **Size** | ~1 pass + verification (~2–4 h builder) |
