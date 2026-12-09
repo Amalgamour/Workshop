@@ -74,5 +74,4 @@ $env:CARGO_TARGET_DIR = "target-builder"
 cargo build --release -p wf
 ```
 
-**REPORT link:** https://github.com/Amalgamour/Workshop/blob/cursor/wf-work-session-2026-12-09/docs/plan/wf-work/REPORT.md  
-*(Replace with commit SHA in the URL after push if you want an immutable blob link.)*
+**REPORT link:** https://github.com/Amalgamour/Workshop/blob/9b716517/docs/plan/wf-work/REPORT.md
