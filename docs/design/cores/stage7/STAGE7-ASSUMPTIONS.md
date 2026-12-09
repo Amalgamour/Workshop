@@ -15,6 +15,9 @@
 | S7-A11 | **&lt;LOCAL-SPACE&gt;** placeholder until Matthew names path | Workshop on Matthew's Machine |
 | S7-A12 | **Lab D** — book board → page board drill in one portal session | Stage 7 Labs |
 | S7-A13 | **U7 warn** stays on **Body-shop Portal** core; Overview **pointer only** (no separate U7 warn card) | Overview v3; Portal |
+| S7-A14 | **QD56:** do not seat first HTTP surface; portal = first screen using QD56 (proposal/open); workers **WF-T3, later** prose only | Portal v4; Overview |
+| S7-A15 | **agents.md (W2)** leave open — t212u asks exact method; no on-page vs per-job print choice | Workshop |
+| S7-A16 | Stage 8 Overview may point to Stage 7 apps; no extra Stage 7 app beyond roadmap built line | Stage 8 Overview |
 
 **Decided ids:** S7-D2 roadmap built · S7-D3 §4 map · S7-D4 unlock.
 

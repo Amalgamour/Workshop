@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NN00 Register Core Design</title>
+<title>Several Models on One Page Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -220,23 +220,33 @@ body { margin: 0; font-size: 16px; }
 
 </head>
 <body>
-<main class="sheet">  <header>
-    <div class="eyebrow">Amalgamour Workshop · NN00 register core design · v1</div>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · NN00 register core design · v2</div>
     <h1>NN00 Register Core Design</h1>
-    <p class="lead">Stage 8 thousand <strong>7000–7999</strong>: registers at <strong>7000</strong>, <strong>7400</strong>, <strong>7700</strong>.</p>
-    <div class="titleblock"><span>STAGE-PAGE-SPACES.md §4; S8-A1</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">Stage 8 thousand <strong>7000–7999</strong>: NN00 registers at <strong>7000</strong>, <strong>7400</strong>, <strong>7700</strong> when bands open.</p>
+    <div class="titleblock"><span>STAGE-PAGE-SPACES.md §4 row 8; S8-A1</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-
-  <section><div class="eyebrow">1 · Three registers</div><h2>NN00 diagram</h2>
-  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 200" role="img" aria-label="Stage 8 N0 7000 N4 7400 N7 7700 registers.">
-    <rect class="box-tmpl" x="80" y="48" width="300" height="64" rx="8"/><text class="t-sub big" x="230" y="84" text-anchor="middle">N0 · 7000–7099</text>
-    <rect class="box-guard" x="420" y="48" width="300" height="64" rx="8"/><text class="t-sub big" x="570" y="84" text-anchor="middle">N4 · 7400–7499</text>
-    <rect class="box-note" x="760" y="48" width="300" height="64" rx="8"/><text class="t-sub big" x="910" y="84" text-anchor="middle">N7 · 7700–7799</text>
+  <section><div class="eyebrow">1 · Three registers</div><h2>NN00 on one diagram</h2>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 480" role="img" aria-label="Stage 8 N0 7000 N4 7400 N7 7700 register master specs labs whole Workshop.">
+    <text class="t-zone" x="30" y="28">STAGE 8 · §4 · THE WHOLE WORKSHOP</text>
+    <rect class="box-tmpl" x="40" y="48" width="340" height="160" rx="10"/><text class="t-title t-tmpl" x="210" y="78" text-anchor="middle">N0 · 7000–7099</text><text class="t-sub big" x="210" y="102" text-anchor="middle">plan · whole-Workshop specs</text>
+    <text class="t-chip" x="160" y="130" text-anchor="middle">reg 7000</text><text class="t-chip" x="260" y="130" text-anchor="middle">master 7001</text>
+    <rect class="box-guard" x="420" y="48" width="340" height="160" rx="10"/><text class="t-title t-guard" x="590" y="78" text-anchor="middle">N4 · 7400–7499</text><text class="t-sub big" x="590" y="102" text-anchor="middle">dev when opened</text>
+    <text class="t-chip" x="540" y="130" text-anchor="middle">reg 7400</text><text class="t-chip" x="640" y="130" text-anchor="middle">master 7401</text>
+    <rect class="box-note" x="800" y="48" width="340" height="160" rx="10"/><text class="t-title" x="970" y="78" text-anchor="middle">N7 · 7700–7799</text><text class="t-sub big" x="970" y="102" text-anchor="middle">Stage 8 labs</text>
+    <text class="t-chip" x="920" y="130" text-anchor="middle">reg 7700</text><text class="t-chip" x="1020" y="130" text-anchor="middle">master 7701</text>
+    <text class="t-sub big" x="590" y="420">N0 opens first (S8-A1); passes parked (S8-A2)</text>
   </svg></div></figure></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="w">wf:</span> <span class="ok">7000 + 7001 drafted (state: draft).</span></pre></section>
-  <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S8-D3</div><h4>§4 map</h4><p>N0 7000, N4 7400, N7 7700.</p><p class="pa">STAGE-PAGE-SPACES.md §4.</p></div></div></section>
-  <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S8-A1</div><h4>N0 first</h4><p>Open 7000 before N4/N7.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
-</main>
-</body>
+  <section><div class="eyebrow">2 · Plain steps</div><ol class="plain">
+    <li>Prime opens <strong>7000</strong> band — drafts register + master for whole-Workshop cores.</li>
+    <li>When ready, open <strong>7400</strong> for implementation packs; <strong>7700</strong> for labs (driving-game fixture, inheritance trial).</li>
+    <li>Each band: <code>NN00</code> at band base, <code>NN01</code> master page follows NN00 template.</li></ol></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="w">wf:</span> Open Stage 8 N0 band at 7000?
+&gt; yes
+<span class="w">wf:</span> <span class="ok">7000 + 7001 drafted (state: draft).</span></pre></section>
+  <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S8-D3</div><h4>§4 map</h4><p>N0 7000, N4 7400, N7 7700 inside 7000–7999.</p><p class="pa">STAGE-PAGE-SPACES.md §4.</p></div></div></section>
+  <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S8-A1</div><h4>N0 first</h4><p>Frame whole-Workshop specs in N0 before N4/N7.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2: stage-6-style register diagram + steps.</p></div><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
+</main></body>
 </html>

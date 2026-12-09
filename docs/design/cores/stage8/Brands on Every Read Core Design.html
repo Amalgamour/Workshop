@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brands on Every Read Core Design</title>
+<title>Several Models on One Page Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -220,23 +220,32 @@ body { margin: 0; font-size: 16px; }
 
 </head>
 <body>
-<main class="sheet">  <header>
-    <div class="eyebrow">Amalgamour Workshop · brands on every read core design · v1</div>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · brands on every read core design · v2</div>
     <h1>Brands on Every Read Core Design</h1>
-    <p class="lead">Lookup user meanings on read — do not guess (brands spec / roadmap Stage 8 built).</p>
-    <div class="titleblock"><span>docs/spec/brands.md; ROADMAP §3</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">Lookup user meanings on every read path — do not guess (roadmap: brands on every read).</p>
+    <div class="titleblock"><span>docs/spec/brands.md; S8-A6</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-
-  <section><div class="eyebrow">1 · Why</div><p>Models must not average-guess words like &quot;ham&quot; — recorded brands win.</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><ol class="plain">
-    <li>Every read path through compute checks dictionary / brand cards.</li><li>Face 01 brand card holds meaning; dictionary indexes word→card.</li><li>Unset word → proposal or person, not silent guess.</li></ol></section>
-  <section><div class="eyebrow">3 · Connect</div><p>Menus (T3) and copy check (T6) consume resolved text; Stage 8 whole Workshop inherits kernel brand tables.</p></section>
+  <section><div class="eyebrow">1 · Where this sits</div><h2>Kernel table, compute-enforced</h2>
+  <p>Roadmap built line: <strong>brands on every read</strong>. Brands live in book dictionary + face 01 cards; compute resolves before any role sees tokens. Seating <em>order</em> among read paths stays open for Matthew (S8-A6).</p></section>
+  <section><div class="eyebrow">2 · Why</div><p>Models must not average-guess words like &quot;ham&quot; — recorded brands win (brands.md:7).</p>
+  <div class="tablewrap narrow"><table><thead><tr><th>Read path (design all)</th><th>Brand hook</th></tr></thead><tbody>
+    <tr><td>wf status / face load</td><td>dictionary lookup before render</td></tr>
+    <tr><td>Portal board card text</td><td>same resolver — projection, not cache</td></tr>
+    <tr><td>Pack / prompt text to builder</td><td>resolved tokens in pack hash</td></tr>
+    <tr><td>Stage 5 message export</td><td>resolved text in log line</td></tr>
+    <tr><td>Journal / day view projection</td><td>display uses resolved sense</td></tr>
+  </tbody></table></div></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
+    <li>Read request enters compute with word tokens.</li><li>Compute checks dictionary → brand card (face 01) for that book.</li><li>Unset word → visible gap or person queue — never silent guess.</li><li>Every path above uses the same resolver function (proposal).</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p>Stage 6 Menus / Copy Check consume resolved text after lookup — not alternate meanings. Stage 8 desk inheritance seeds dictionary defaults (separate cores).</p></section>
   <section><div class="eyebrow">On screen</div><pre class="screen">GET /read?token=builder&amp;page=90.50.10.5108&amp;section=card-12
 <span class="w">compute:</span> brand lookup ham → 1014.food:card-03
 <span class="w">served:</span> Lunch meat sense (not nickname) · logged on read</pre></section>
+  <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S8-A6</div><h4>Every read path</h4><p>Design all read paths; do not pick menus or copy check as first seat.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S8-D2</div><h4>Built</h4><p>brands on every read</p><p class="pa">ROADMAP §3.</p></div></div></section>
-  <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">brands</div><h4>Spec alignment</h4><p>Purpose per docs/spec/brands.md — seating rules open until Matthew.</p><p class="pa">Spec · not seated in Stage 8 HTML.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
-</main>
-</body>
+  <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">brands</div><h4>Spec alignment</h4><p>Purpose per docs/spec/brands.md — seating order open.</p><p class="pa">Spec · proposal.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2: read-path table, depth.</p></div><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
+</main></body>
 </html>

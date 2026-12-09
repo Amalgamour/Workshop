@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compute Runs the Work Core Design</title>
+<title>Several Models on One Page Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -220,28 +220,38 @@ body { margin: 0; font-size: 16px; }
 
 </head>
 <body>
-<main class="sheet">  <header>
-    <div class="eyebrow">Amalgamour Workshop · compute runs the work core design · v1</div>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · compute runs the work core design · v2</div>
     <h1>Compute Runs the Work Core Design</h1>
-    <p class="lead">Pack, prompt builder, checker handoff, file close — automated workflow loop (t226u, t259u 2.6).</p>
-    <div class="titleblock"><span>ROADMAP §3; DIRECTOR-WORDS-t226u.md; t259u</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">Pack, prompt builders, checker handoff, file the close — automated workflow loop (t226u:9, t259u 2.6).</p>
+    <div class="titleblock"><span>ROADMAP §3; DIRECTOR-WORDS-t226u.md item 2 = line 9</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-
   <section><div class="eyebrow">1 · Where this sits</div><h2>Compute owns the loop</h2>
-  <p>Roadmap built: compute writes packs, prompts builders, hands returns to checker, files the close. Sits above Stage 7 portal and Stage 6 tools.</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><ol class="plain">
-    <li>Lead checks face 04/06 + prior 05 (t259u 2.1 family).</li><li>Compute packs pass; prompts cheap builder (t212u handoff book).</li><li>Builder returns; checker confirms with tools (t245u:2).</li><li>Model pings compute; compute files completed 05 (t259u 2.6).</li></ol></section>
-  <section><div class="eyebrow">3 · Connect</div><p>Uses Stage 5 messages between roles; Stage 7 strip shows motion; elevation Stage 6 when stuck.</p></section>
+  <p>Roadmap built: compute writes packs, prompts builders, hands returns to checker, files the close. Sits above Stage 7 apps (person sees motion) and Stage 6 tools (checker, elevation). Workers calling compute directly remain <strong>WF-T3, later, prose only</strong> on Stage 7 Overview.</p></section>
+  <section><div class="eyebrow">2 · Why</div><h2>Status on the log, not in heads</h2>
+  <p>Matthew agreed the workshop design targets full automation: compute does status and prompts models; prompts run between model and compute (t226u:9). This core frames that loop before seating code.</p>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 300" role="img" aria-label="Compute pack prompt builder return checker close loop">
+    <rect class="box-guard" x="60" y="60" width="200" height="64" rx="8"/><text class="t-sub big" x="160" y="96" text-anchor="middle">Compute</text>
+    <rect class="box-tmpl" x="300" y="60" width="180" height="64" rx="8"/><text class="t-sub big" x="390" y="96" text-anchor="middle">Pack</text>
+    <rect class="box-clerk" x="520" y="60" width="180" height="64" rx="8"/><text class="t-sub big" x="610" y="96" text-anchor="middle">Prompt builder</text>
+    <rect class="box-actor" x="740" y="60" width="180" height="64" rx="8"/><text class="t-sub big" x="830" y="96" text-anchor="middle">Return + checker</text>
+    <rect class="box-store" x="960" y="60" width="180" height="64" rx="8"/><text class="t-sub big" x="1050" y="96" text-anchor="middle">File 05 close</text>
+    <line class="e e-write" x1="260" y1="92" x2="298" y2="92"/><line class="e e-issue" x1="480" y1="92" x2="518" y2="92"/><line class="e e-submit" x1="700" y1="92" x2="738" y2="92"/><line class="e e-ident" x1="920" y1="92" x2="958" y2="92"/>
+    <text class="t-sub" x="60" y="160">t259u 2.6: model pings compute → compute files completed 05</text>
+  </svg></div></figure></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
+    <li>Lead checks face 04/06 + prior 05 (t259u family).</li><li>Compute packs pass; prompts cheap builder (t212u workflow book handoff).</li><li>Builder returns with proof; checker confirms (t245u:2).</li><li>Model pings compute; compute files completed 05 (t259u 2.6).</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p>Stage 5 messages between roles · Stage 7 status strip · Stage 6 elevation when blocked · <strong>Several Models on One Page</strong> geometry.</p></section>
   <section><div class="eyebrow">On screen</div><pre class="screen">POST /pass.pack  <span class="w">page:</span> 90.50.10.0001/05.04
 <span class="w">compute:</span> pack ready · prompt sent to builder slot
 …
 POST /pass.close  <span class="w">05:</span> 05.04  <span class="w">ping:</span> model-done
 <span class="w">compute:</span> 05 filed <span class="ok">closed</span> on log</pre></section>
   <section><div class="eyebrow">Decided</div><div class="qs">
-    <div class="q done"><div class="qn">t226u · 2</div><h4>Automation direction</h4><p>"Yes I agree, can we make that work now?  I wasn't sure we could do it at this stage, but yes the workshop design is for this workflow to be fully automated with compute doing status and prompting models to work.  We use prompts between model and compute to run the work.  This is a forunning to that system."</p><p class="pa">DIRECTOR-WORDS-t226u.md (Matthew, t226u).</p></div>
+    <div class="q done"><div class="qn">t226u:9</div><h4>Automation direction (item 2)</h4><p>"Yes I agree, can we make that work now?  I wasn't sure we could do it at this stage, but yes the workshop design is for this workflow to be fully automated with compute doing status and prompting models to work.  We use prompts between model and compute to run the work.  This is a forunning to that system."</p><p class="pa">DIRECTOR-WORDS-t226u.md:9 · cited as t226u:9 (item 2). Prima assumption, 2026-12-09.</p></div>
     <div class="q done"><div class="qn">t259u · 2.6</div><h4>File completed 05</h4><p>"That is right, when a model finishes it's work it pings the compute so the compute can file the completed 05."</p><p class="pa">DIRECTOR-WORDS-t259u.md.</p></div>
     <div class="q done"><div class="qn">S8-D2</div><h4>Built slice</h4><p>packs · prompts · checker · close</p><p class="pa">ROADMAP §3.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
-</main>
-</body>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2: loop diagram, t226u:9 cite, depth.</p></div><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
+</main></body>
 </html>

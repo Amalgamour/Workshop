@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NN01 Master Core Design</title>
+<title>Several Models on One Page Core Design</title>
 <meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -220,17 +220,25 @@ body { margin: 0; font-size: 16px; }
 
 </head>
 <body>
-<main class="sheet">  <header>
-    <div class="eyebrow">Amalgamour Workshop · NN01 master core design · v1</div>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · NN01 master core design · v2</div>
     <h1>NN01 Master Core Design</h1>
-    <p class="lead">Masters at <strong>7001</strong>, <strong>7401</strong>, <strong>7701</strong> — index whole-Workshop cores.</p>
-    <div class="titleblock"><span>S8-A4 Prima proposal</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">Master pages at <strong>7001</strong>, <strong>7401</strong>, <strong>7701</strong> — index of cores in each Stage 8 band.</p>
+    <div class="titleblock"><span>NN01 template; S8-A4 proposal</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-
-  <section><div class="eyebrow">1 · Master role</div><p><strong>S8-A4 (Prima proposal):</strong> one desk per <em>kind of work</em>, all inheriting from the kernel — indexed from 7001.</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">GET /page?addr=90.50.10.7001
-<span class="w">links:</span> compute-runs-work · several-models · brands · …</pre></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
-</main>
-</body>
+  <section><div class="eyebrow">1 · Masters</div><h2>Three NN01 pages</h2>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 280" role="img" aria-label="NN01 masters 7001 7401 7701 link core specs dev labs">
+    <rect class="box-tmpl" x="80" y="60" width="300" height="100" rx="8"/><text class="t-title t-tmpl" x="230" y="100" text-anchor="middle">7001 master</text><text class="t-sub" x="230" y="130" text-anchor="middle">N0 core index</text>
+    <rect class="box-guard" x="440" y="60" width="300" height="100" rx="8"/><text class="t-title t-guard" x="590" y="100" text-anchor="middle">7401 master</text><text class="t-sub" x="590" y="130" text-anchor="middle">N4 build packs</text>
+    <rect class="box-note" x="800" y="60" width="300" height="100" rx="8"/><text class="t-title" x="950" y="100" text-anchor="middle">7701 master</text><text class="t-sub" x="950" y="130" text-anchor="middle">N7 lab cards</text>
+    <line class="e e-read" x1="230" y1="160" x2="230" y2="200"/><line class="e e-read" x1="590" y1="160" x2="590" y2="200"/><line class="e e-read" x1="950" y1="160" x2="950" y2="200"/>
+    <text class="t-sub" x="230" y="220" text-anchor="middle">7000 reg</text><text class="t-sub" x="590" y="220" text-anchor="middle">7400 reg</text><text class="t-sub" x="950" y="220" text-anchor="middle">7700 reg</text>
+  </svg></div></figure></section>
+  <section><div class="eyebrow">2 · N0 index (7001)</div><p>Links batch 2 cores: Compute · Several Models · Brands · Desks/Shelves/Books · Inheritance · Seeded defaults · Lessons promoted · Overview pointer to Stage 7 apps.</p></section>
+  <section><div class="eyebrow">3 · Proposal</div><p class="note"><strong>S8-A4:</strong> one desk per kind of work, all inheriting kernel — Prima proposal on this master, not seated.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="w">wf:</span> Draft 7001 master — list Stage 8 N0 cores?
+<span class="ok">7001</span> links: compute · multi-model · brands · U7 adds · labs @ 7701</pre></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2: master diagram + N0 index prose.</p></div><div class="q"><div class="qn">v1</div><p>Stage 8 batch 1.</p></div></div></section>
+</main></body>
 </html>
