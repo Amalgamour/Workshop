@@ -12,7 +12,7 @@ Date: 2026-12-09.
 | Check | Verdict |
 |-------|---------|
 | **Empty Changes by version rows** | **0** on **81** core HTML files — **pass** |
-| **`<section>` / `<motion.div>` balance** | **0** imbalances (`<section>` and `<div>` counts match in `<main>`) — **pass** |
+| **`<section>` / `<div>` balance** | **0** imbalances (open/close counts match in `<main>`) — **pass** |
 | **Second t212u Decided card** (Workshop) | **Restored** — **two** `t212u` cards on **Decided** |
 | **`wf Core Design.html`** | **Byte-identical** to `d5bd90b8` — **pass** |
 | **Decided `(file, qid)` set** | **Identical** to `ac86534e` / REVIEW-19 — **97** pairs; only allow-list off Decided |
