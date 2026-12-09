@@ -1,6 +1,12 @@
 # wf work — Matthew's quick start (Windows)
 
-This branch adds **`wf work`** (worker session) and **`wf show`** (read-only pass view).
+**One command from the repo root** (after `.\docs\plan\wf-work\setup-practice.ps1` once):
+
+```powershell
+$env:WF_ROOT = Join-Path $PWD "practice-wf-work"; .\target-builder\release\wf.exe work
+```
+
+`setup-practice.ps1` builds a local kit under `practice-wf-work\` and uses **`target-builder\release\wf.exe`** when present (else `debug\wf.exe`, then `bin\wf.exe`). It picks the first path that exists and prints `Using wf: ...`.
 
 ## 1. Get this branch
 
@@ -12,41 +18,28 @@ git checkout cursor/wf-work-session-2026-12-09
 
 ## 2. Build wf (once per change)
 
-Use a builder target dir so you do not overwrite a pinned wf:
-
 ```powershell
 $env:CARGO_TARGET_DIR = "target-builder"
 cargo build --release -p wf
-copy target-builder\release\wf.exe bin\wf.exe
-```
-
-Or run from the build dir:
-
-```powershell
-.\target-builder\release\wf.exe work
 ```
 
 ## 3. Practice page (optional)
-
-From the repo root (Linux, Git Bash, or WSL):
-
-```bash
-bash docs/plan/wf-work/setup-practice.sh
-```
-
-On Windows PowerShell, the wrapper requires **Git Bash**:
 
 ```powershell
 .\docs\plan\wf-work\setup-practice.ps1
 ```
 
-That makes a **local-only** scratch kit under `practice-wf-work/` (nothing pushed). The script releases lockouts so the next step is only `wf work`.
+Linux / Git Bash: `bash docs/plan/wf-work/setup-practice.sh`
 
-## 4. Start work (one command)
+The kit leaves page **10.10.10.9091** issued with **05.01** ready. Set **`WF_ROOT`** to the kit directory (see one-liner above); `wf` does not use the Workshop tree for page data unless `WF_ROOT` points there.
+
+## 4. Start work
+
+Same as the one-liner at the top, or:
 
 ```powershell
-cd D:\Git\Workshop
-.\bin\wf.exe work
+$env:WF_ROOT = Join-Path $PWD "practice-wf-work"
+.\target-builder\release\wf.exe work
 ```
 
 You will see plain prompts, one at a time:
@@ -75,25 +68,27 @@ To see it: wf show <page> 05.NN
 Summary:
 
 ```powershell
-.\bin\wf.exe show 10.10.10.9091 01
+$env:WF_ROOT = Join-Path $PWD "practice-wf-work"
+.\target-builder\release\wf.exe show 10.10.10.9091 01
 ```
 
 Full return text:
 
 ```powershell
-.\bin\wf.exe show 10.10.10.9091 01 --full
+.\target-builder\release\wf.exe show 10.10.10.9091 01 --full
 ```
 
 ## 6. Verify the page
 
 ```powershell
-.\bin\wf.exe verify 10.10.10.9091
+.\target-builder\release\wf.exe verify 10.10.10.9091
 ```
 
 ## Tips
 
-- **Resume:** type `stop` at any prompt; answers go to `.workshop/work-sessions/`. Next `wf work` on that page offers to resume.
+- **Resume:** type `stop` at any prompt; answers go to `.workshop/work-sessions/`. Next `wf work` on that page offers to resume; whole-pack and note answers already given are skipped.
 - **Old packs:** job lines like `w01: Write ...` still work (backward compatibility).
-- **Code jobs:** edit the file, then type `ready` at the `>` prompt. Typed words are not added to code files.
-- **Document jobs:** type your words; wf appends them to `.md` / `.txt` when configured and **always** records them on the return (`typed:` in v5, `typed: … |` in older shapes).
+- **Code jobs:** edit the file, then type `ready` at the `>` prompt. The return commit includes your edits under `may touch`.
+- **Document jobs:** type your words; wf appends them to `.md` / `.txt` when configured and **always** records them on the return.
 - **Checks on Windows:** packs should use `file-exists:path/to/file` for file presence; shell-only `test -f` fails under `cmd /C`.
+- **Git identity:** wf does not write git config. If the work repo has no local `user.name` / `user.email`, the return commit uses `git -c user.name=<worker> -c user.email=<worker>@wf.work.local` for that commit only.

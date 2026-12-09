@@ -5,7 +5,10 @@ mod common;
 use common::Env;
 use std::fs;
 use std::io::Write;
+use std::path::Path;
 use std::process::{Command, Stdio};
+use wf::prompt::{AskResult, Prompter};
+use wf::work::run_with;
 
 const PG: &str = "10.10.10.9091";
 
@@ -300,12 +303,6 @@ fn code_item_does_not_append_typed_words() {
     );
     held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
     held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
-    let br = format!("pass/{PG}.05.01");
-    e.git(&["checkout", "-q", "-B", &br, "main"]);
-    fs::write(e.root.join("game/src/a.rs"), "a = 2\n").unwrap();
-    e.git(&["add", "src/a.rs"]);
-    e.git(&["commit", "-q", "-m", "pre"]);
-    e.git(&["checkout", "-q", "main"]);
     let script = [
         "bob",
         "builder",
@@ -336,10 +333,42 @@ fn code_item_does_not_append_typed_words() {
     ]
     .join("\n")
         + "\n";
-    let (ok, out) = pipe_work(&e, &script);
-    assert!(ok, "{out}");
+    struct CodeReadyPrompt {
+        lines: Vec<String>,
+        i: usize,
+        game: std::path::PathBuf,
+    }
+    impl Prompter for CodeReadyPrompt {
+        fn say(&mut self, _line: &str) {}
+        fn ask(&mut self, _prompt: &str) -> AskResult {
+            if self.i >= self.lines.len() {
+                return AskResult::Eof;
+            }
+            let ans = self.lines[self.i].clone();
+            self.i += 1;
+            if ans.eq_ignore_ascii_case("ready") {
+                fs::write(self.game.join("src/a.rs"), "a = 2\n").unwrap();
+            }
+            AskResult::Answer(ans)
+        }
+    }
+    let mut pr = CodeReadyPrompt {
+        lines: script.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+        game: e.root.join("game"),
+    };
+    let r = run_with(&e.root, &mut pr);
+    assert!(r.is_ok(), "{:?}", r.err());
     let body = fs::read_to_string(e.root.join("game/src/a.rs")).unwrap();
     assert!(!body.contains("fix constant"), "typed words must not land in code file");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let ret = page.pass(1).unwrap().ret.as_ref().unwrap();
+    let commit = ret["commit"].as_str().unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        names.lines().any(|l| l == "src/a.rs"),
+        "return commit must include code edit; got: {names}"
+    );
 }
 
 #[test]
@@ -364,6 +393,188 @@ fn eof_before_filing_records_no_return() {
         "eof mid-job must save session"
     );
     assert!(page.hold.is_none(), "eof must release lockout");
+}
+
+#[test]
+fn wf_check_runs_file_exists() {
+    let e = Env::new("work-check-fe");
+    init_ready(&e);
+    draft_old(&e);
+    let script = [
+        "bob",
+        "builder",
+        PG,
+        "yes",
+        "why",
+        "words",
+        "",
+        "done",
+        "did",
+        "none",
+        "d",
+        "n",
+        "l",
+        "s",
+        "n",
+        "none",
+        "none",
+        "none",
+        "none",
+        "design",
+        "done",
+        "none",
+        "none",
+        "none",
+        "proof",
+        "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &script);
+    assert!(ok, "{out}");
+    let chk = held(&e, "05", "mat", &["check", PG, "1", "--as", "mat"]);
+    assert!(
+        chk.contains("file-exists:docs/practice.md: ok") || chk.contains("check 05.01: pass"),
+        "{chk}"
+    );
+    assert!(!chk.contains("not found"), "{chk}");
+}
+
+fn unset_local_git_identity(game: &Path) {
+    let _ = Command::new("git")
+        .current_dir(game)
+        .args(["config", "--local", "--unset-all", "user.name"])
+        .output();
+    let _ = Command::new("git")
+        .current_dir(game)
+        .args(["config", "--local", "--unset-all", "user.email"])
+        .output();
+}
+
+#[test]
+fn return_commit_without_local_git_identity() {
+    let e = Env::new("work-no-id");
+    unset_local_git_identity(&e.root.join("game"));
+    init_ready(&e);
+    draft_old(&e);
+    let part = [
+        "bob",
+        "builder",
+        PG,
+        "yes",
+        "why",
+        "alpha",
+        "",
+        "done",
+        "did",
+        "none",
+        "d",
+        "n",
+        "l",
+        "s",
+        "n",
+        "none",
+        "none",
+        "none",
+        "none",
+        "design",
+        "done",
+        "none",
+        "none",
+        "none",
+        "proof",
+        "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &part);
+    assert!(ok, "{out}");
+    assert!(out.contains("DONE"), "{out}");
+}
+
+#[test]
+fn pre_staged_file_not_in_return_commit() {
+    let e = Env::new("work-prestage");
+    init_ready(&e);
+    draft_old(&e);
+    struct StageOnFilePrompt {
+        lines: Vec<String>,
+        i: usize,
+        game: std::path::PathBuf,
+        staged: bool,
+    }
+    impl Prompter for StageOnFilePrompt {
+        fn say(&mut self, _line: &str) {}
+        fn ask(&mut self, prompt: &str) -> AskResult {
+            if prompt.contains("File it?") && !self.staged {
+                fs::create_dir_all(self.game.join("docs")).unwrap();
+                fs::write(self.game.join("docs/staged-only.md"), "decoy\n").unwrap();
+                let o = Command::new("git")
+                    .current_dir(&self.game)
+                    .args(["add", "docs/staged-only.md"])
+                    .output()
+                    .unwrap();
+                assert!(o.status.success());
+                self.staged = true;
+            }
+            if self.i >= self.lines.len() {
+                return AskResult::Eof;
+            }
+            let ans = self.lines[self.i].clone();
+            self.i += 1;
+            AskResult::Answer(ans)
+        }
+    }
+    let script = [
+        "bob",
+        "builder",
+        PG,
+        "yes",
+        "why",
+        "line",
+        "",
+        "done",
+        "did",
+        "none",
+        "d",
+        "n",
+        "l",
+        "s",
+        "n",
+        "none",
+        "none",
+        "none",
+        "none",
+        "design",
+        "done",
+        "none",
+        "none",
+        "none",
+        "proof",
+        "yes",
+    ]
+    .join("\n");
+    let mut pr = StageOnFilePrompt {
+        lines: script.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+        game: e.root.join("game"),
+        staged: false,
+    };
+    run_with(&e.root, &mut pr).unwrap();
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        !names.contains("staged-only.md"),
+        "return commit must not pick up pre-staged decoy: {names}"
+    );
+    let staged = e.git(&["diff", "--cached", "--name-only"]);
+    assert!(
+        staged.contains("docs/staged-only.md"),
+        "pre-staged file should remain staged: {staged}"
+    );
 }
 
 #[test]

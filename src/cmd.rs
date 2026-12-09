@@ -1271,7 +1271,15 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         x.fields["checks"].as_str().unwrap_or("").split(';').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect()
     };
     need(!cmds.is_empty() || dry, "refused: a check must run at least one command; never skip check")?;
-    let results = git::in_worktree(&repo(root, &x), &commit, |dir| cmds.iter().map(|c| (c.clone(), git::run(dir, c))).collect::<Vec<_>>())?;
+    let results = git::in_worktree(
+        &repo(root, &x),
+        &commit,
+        |dir| {
+            cmds.iter()
+                .map(|c| (c.clone(), git::run_check(dir, c)))
+                .collect::<Vec<_>>()
+        },
+    )?;
     let scope = split_list(x.fields["may touch"].as_str().unwrap_or(""));
     let frame_ok = ret_change_paths(&r).iter().all(|f| *f == s(&r, "file") || inside(f, &scope));
     let pass = results.iter().all(|r| r.1 .0) && frame_ok && a.flag("fail").is_none();

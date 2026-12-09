@@ -17,7 +17,7 @@ mkdir -p "$PRAC/game/src" "$PRAC/game/docs"
 cd "$PRAC/game"
 git init -q -b main
 echo 'a = 1' > src/a.rs
-git add . && git commit -q -m start
+git add . && git -c user.name=wf-practice -c user.email=wf-practice@wf.work.local commit -q -m start
 
 export WF_ROOT="$PRAC"
 PAGE=10.10.10.9091

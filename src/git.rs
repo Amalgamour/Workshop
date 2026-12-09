@@ -6,12 +6,59 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub fn git(repo: &Path, args: &[&str]) -> Res<String> {
-    let out = Command::new("git").arg("-C").arg(repo).args(args).output().map_err(|e| format!("cannot run git: {e}"))?;
+    git_cmd(repo, None, args)
+}
+
+fn git_cmd(repo: &Path, worker: Option<&str>, args: &[&str]) -> Res<String> {
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(repo);
+    if let Some(who) = worker {
+        let email = format!("{who}@wf.work.local");
+        cmd.arg("-c").arg(format!("user.name={who}"));
+        cmd.arg("-c").arg(format!("user.email={email}"));
+    }
+    let out = cmd
+        .args(args)
+        .output()
+        .map_err(|e| format!("cannot run git: {e}"))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim_end().to_string())
     } else {
-        Err(format!("git {}: {}", esc(&args.join(" ")), esc(String::from_utf8_lossy(&out.stderr).trim())))
+        Err(format!(
+            "git {}: {}",
+            esc(&args.join(" ")),
+            esc(String::from_utf8_lossy(&out.stderr).trim())
+        ))
     }
+}
+
+/// Plain error text from git (for worker-facing messages; no escape_line).
+pub fn git_plain_err(repo: &Path, worker: Option<&str>, args: &[&str]) -> String {
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(repo);
+    if let Some(who) = worker {
+        let email = format!("{who}@wf.work.local");
+        cmd.arg("-c").arg(format!("user.name={who}"));
+        cmd.arg("-c").arg(format!("user.email={email}"));
+    }
+    let out = cmd.args(args).output();
+    match out {
+        Ok(o) if o.status.success() => String::new(),
+        Ok(o) => format!(
+            "{}{}",
+            String::from_utf8_lossy(&o.stderr),
+            String::from_utf8_lossy(&o.stdout)
+        )
+        .trim()
+        .to_string(),
+        Err(e) => format!("cannot run git: {e}"),
+    }
+}
+
+/// True when the repo has a configured user.name or user.email (local or global readable from repo).
+pub fn repo_has_identity(repo: &Path) -> bool {
+    git(repo, &["config", "--local", "--get", "user.email"]).is_ok()
+        || git(repo, &["config", "--local", "--get", "user.name"]).is_ok()
 }
 
 /// Full SHA of a commit, or an error naming it.
@@ -97,12 +144,33 @@ pub fn changed(repo: &Path, from: &str, to: &str) -> Res<Vec<Change>> {
     parse_name_status_z(&git_raw(repo, &["diff", "--name-status", "--no-renames", "-z", from, to])?)
 }
 
-/// Paths that differ between commit `start` and the working tree (staged and unstaged).
+/// Paths that differ between commit `start` and the working tree (tracked files only).
 pub fn changed_since_start(repo: &Path, start: &str) -> Res<Vec<Change>> {
     parse_name_status_z(&git_raw(
         repo,
         &["diff", "--name-status", "--no-renames", "-z", start],
     )?)
+}
+
+/// Tracked and untracked paths that differ from `start` (full worktree vs that commit).
+pub fn worktree_changes_from_start(repo: &Path, start: &str) -> Res<Vec<Change>> {
+    let mut out = changed_since_start(repo, start)?;
+    let bytes = git_raw(
+        repo,
+        &["ls-files", "--others", "--exclude-standard", "-z"],
+    )?;
+    for path in bytes.split(|b| *b == 0).filter(|p| !p.is_empty()) {
+        let path = std::str::from_utf8(path)
+            .map_err(|_| "untracked path is not UTF-8".to_string())?
+            .to_string();
+        if !out.iter().any(|c| c.path == path) {
+            out.push(Change {
+                letter: 'A',
+                path,
+            });
+        }
+    }
+    Ok(out)
 }
 
 /// Paths staged for the next commit that differ from commit `start` (includes new files after `git add`).
@@ -135,25 +203,30 @@ pub fn in_worktree<T>(repo: &Path, sha: &str, f: impl FnOnce(&Path) -> T) -> Res
     Ok(out)
 }
 
-/// Run one check command in `dir`. Returns (passed, full output).
-///
-/// The checks field is one string per command. This passes that string through
-/// unchanged: `cmd /C` on Windows, `sh -c` on Unix. The string is not rewritten,
-/// so a check that already passes on Linux still passes.
-/// A git grep pattern in the string must have no caret, no quotes, and no
-/// spaces. cmd's special characters are `& < > ( ) @ ^ |`. A quoted pattern
-/// that contains a caret is not kept as written.
-///
-/// A token that starts with `#` is a comment under `sh -c`. The bare form
-/// `git grep -q -E ##[[:space:]]0[.] -- <file>` is that comment, so git gets no
-/// pattern, prints `fatal: no pattern given`, and exits 128. Packs must not
-/// use that form. `cmd /C` does not treat `#` as a comment, so the bare form
-/// can still match on Windows and then fail on Linux.
-///
-/// The form that matches a `## 0.` heading under `sh -c` and stays safe under
-/// `cmd /C` is `git grep -q -E [#][#][[:space:]]0[.] -- <file>`. `[#]` is one
-/// hash, the token does not start with `#`, and the pattern has no caret, no
-/// quotes, and no spaces.
+/// Run one shell check command in `dir` (`cmd /C` on Windows, `sh -c` on Unix).
+pub fn run(dir: &Path, cmd: &str) -> (bool, String) {
+    let mut c = if cfg!(windows) {
+        let mut c = Command::new("cmd");
+        c.arg("/C");
+        c
+    } else {
+        let mut c = Command::new("sh");
+        c.arg("-c");
+        c
+    };
+    match c.arg(cmd).current_dir(dir).output() {
+        Ok(o) => {
+            let all = format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            );
+            (o.status.success(), all.trim().to_string())
+        }
+        Err(e) => (false, format!("could not run: {e}")),
+    }
+}
+
 /// Run one pack check. `file-exists:path` is evaluated in-process (portable on Windows and Linux).
 pub fn run_check(dir: &Path, cmd: &str) -> (bool, String) {
     if let Some(rest) = cmd.strip_prefix("file-exists:") {
@@ -172,15 +245,32 @@ pub fn run_check(dir: &Path, cmd: &str) -> (bool, String) {
     run(dir, cmd)
 }
 
-pub fn run(dir: &Path, cmd: &str) -> (bool, String) {
-    let mut c = if cfg!(windows) { let mut c = Command::new("cmd"); c.arg("/C"); c } else { let mut c = Command::new("sh"); c.arg("-c"); c };
-    match c.arg(cmd).current_dir(dir).output() {
-        Ok(o) => {
-            let all = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
-            (o.status.success(), all.trim().to_string())
-        }
-        Err(e) => (false, format!("could not run: {e}")),
+/// Commit only `paths`, leaving any other staged entries untouched.
+pub fn commit_paths(
+    repo: &Path,
+    worker: &str,
+    message: &str,
+    paths: &[String],
+) -> Result<(), String> {
+    let author = if repo_has_identity(repo) {
+        None
+    } else {
+        Some(worker)
+    };
+    let mut args: Vec<String> = vec![
+        "commit".into(),
+        "-q".into(),
+        "-m".into(),
+        message.into(),
+        "--".into(),
+    ];
+    args.extend(paths.iter().cloned());
+    let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    let err = git_plain_err(repo, author, &arg_refs);
+    if !err.is_empty() {
+        return Err(err);
     }
+    Ok(())
 }
 
 /// Keep at most the last `max` lines of a check command's output, and note how many were cut.

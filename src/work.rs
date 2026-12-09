@@ -4,7 +4,7 @@ use crate::cmd::{self, parse_return, why_first};
 use crate::cmd::why_first::Job as WhyJob;
 use crate::git;
 use crate::log::Res;
-use crate::page::{s, split_list, Page, Pass};
+use crate::page::{inside, s, split_list, Page, Pass};
 use crate::prompt::{need_yes_no, AskResult, Prompter, StdinPrompt};
 use crate::render::{self, pass_name};
 use crate::work_item::{is_document_path, may_touch_list, parse_items, WorkItem};
@@ -278,6 +278,11 @@ fn run_session_inner(
         .and_then(|s| s.get("written_files").cloned())
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
+    let mut code_touched: Vec<String> = state
+        .as_ref()
+        .and_then(|s| s.get("code_touched").cloned())
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
     let mut partial: JobPartial = state
         .as_ref()
         .and_then(|s| s.get("partial"))
@@ -295,17 +300,20 @@ fn run_session_inner(
             pr.say(&line);
         }
         if item.is_note() {
+            if job_answers.contains_key(&item.id) {
+                continue;
+            }
             match note_questions(pr, &mut note_answers)? {
                 NoteOutcome::Stop => {
                     return save_exit(
                         root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
-                        &partial, &written_files,
+                        &partial, &written_files, &code_touched,
                     );
                 }
                 NoteOutcome::Eof => {
                     return save_exit(
                         root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
-                        &partial, &written_files,
+                        &partial, &written_files, &code_touched,
                     );
                 }
                 NoteOutcome::Done => {
@@ -354,7 +362,7 @@ fn run_session_inner(
                         partial.step = "why".into();
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files,
+                            &note_answers, &partial, &written_files, &code_touched,
                         );
                     }
                 }
@@ -364,22 +372,32 @@ fn run_session_inner(
         }
 
         if partial.step == "work" {
-            if !partial.typed.is_empty() {
+            if !partial.typed.is_empty() && partial.doc_flushed {
                 pr.say(&format!(
                     "Your saved typed words: {}",
                     crate::chars::escape_line(&partial.typed)
                 ));
                 partial.step = "status".into();
             } else {
-                match do_work(pr, root, &repo, item, &may, &x, &mut written_files)? {
-                    WorkExit::Done { typed } => {
+                match do_work(pr, root, &repo, item, &may, &x, &mut written_files, &mut code_touched)? {
+                    WorkExit::Done { typed, doc_flushed } => {
                         partial.typed = typed;
+                        partial.doc_flushed = doc_flushed;
                         partial.step = "status".into();
+                    }
+                    WorkExit::PausedDoc { typed, doc_flushed } => {
+                        partial.typed = typed;
+                        partial.doc_flushed = doc_flushed;
+                        partial.step = "work".into();
+                        return save_exit(
+                            root, page, name, role, nn, i, &job_answers, &pack_answers,
+                            &note_answers, &partial, &written_files, &code_touched,
+                        );
                     }
                     WorkExit::Stop | WorkExit::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files,
+                            &note_answers, &partial, &written_files, &code_touched,
                         );
                     }
                 }
@@ -402,7 +420,7 @@ fn run_session_inner(
                     AskAnswer::Stop | AskAnswer::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files,
+                            &note_answers, &partial, &written_files, &code_touched,
                         );
                     }
                 }
@@ -427,7 +445,7 @@ fn run_session_inner(
                     AskAnswer::Stop | AskAnswer::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files,
+                            &note_answers, &partial, &written_files, &code_touched,
                         );
                     }
                 }
@@ -449,7 +467,7 @@ fn run_session_inner(
                     AskAnswer::Stop | AskAnswer::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files,
+                            &note_answers, &partial, &written_files, &code_touched,
                         );
                     }
                 }
@@ -483,7 +501,7 @@ fn run_session_inner(
         if pack_field(pr, key, prompt, &mut pack_answers).is_err() {
             return save_exit(
                 root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                &partial, &written_files,
+                &partial, &written_files, &code_touched,
             );
         }
     }
@@ -498,7 +516,7 @@ fn run_session_inner(
         {
             return save_exit(
                 root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                &partial, &written_files,
+                &partial, &written_files, &code_touched,
             );
         }
     }
@@ -512,7 +530,7 @@ fn run_session_inner(
         if pack_field(pr, key, prompt, &mut pack_answers).is_err() {
             return save_exit(
                 root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                &partial, &written_files,
+                &partial, &written_files, &code_touched,
             );
         }
     }
@@ -530,27 +548,45 @@ fn run_session_inner(
             pr.say("... (truncated; use wf show --full after filing)");
         }
         match ask_file_it(pr)? {
-            FileItAnswer::Yes => {
-                file_return(root, dir, page, name, nn, &x, &ret_text, &written_files)?;
-                clear_session(root, &page.addr, nn);
-                release_session(page, name)?;
-                pr.say(&format!("DONE. 05.{nn:02} is now \"return\"."));
-                pr.say(&format!("To see it: wf show {} 05.{nn:02}", page.addr));
-                return Ok(());
-            }
+            FileItAnswer::Yes => match file_return(
+                root,
+                dir,
+                page,
+                name,
+                nn,
+                &x,
+                &ret_text,
+                &written_files,
+                &code_touched,
+            ) {
+                Ok(()) => {
+                    clear_session(root, &page.addr, nn);
+                    release_session(page, name)?;
+                    pr.say(&format!("DONE. 05.{nn:02} is now \"return\"."));
+                    pr.say(&format!("To see it: wf show {} 05.{nn:02}", page.addr));
+                    return Ok(());
+                }
+                Err(why) => {
+                    save_exit(
+                        root, page, name, role, nn, total, &job_answers, &pack_answers,
+                        &note_answers, &partial, &written_files, &code_touched,
+                    )?;
+                    return Err(why);
+                }
+            },
             FileItAnswer::No => {
                 pr.say("Change an answer, then we will show the return again.");
                 if pack_field(pr, "done", "Pack done summary? > ", &mut pack_answers).is_err() {
                     return save_exit(
                         root, page, name, role, nn, total, &job_answers, &pack_answers,
-                        &note_answers, &partial, &written_files,
+                        &note_answers, &partial, &written_files, &code_touched,
                     );
                 }
             }
             FileItAnswer::Stop | FileItAnswer::Eof => {
                 return save_exit(
                     root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                    &partial, &written_files,
+                    &partial, &written_files, &code_touched,
                 );
             }
         }
@@ -566,6 +602,7 @@ struct JobPartial {
     did: String,
     issues: String,
     step: String,
+    doc_flushed: bool,
 }
 
 enum NoteOutcome {
@@ -581,7 +618,8 @@ enum AskAnswer {
 }
 
 enum WorkExit {
-    Done { typed: String },
+    Done { typed: String, doc_flushed: bool },
+    PausedDoc { typed: String, doc_flushed: bool },
     Stop,
     Eof,
 }
@@ -632,6 +670,7 @@ fn save_exit(
     note: &Map<String, Value>,
     partial: &JobPartial,
     written_files: &[String],
+    code_touched: &[String],
 ) -> Res<()> {
     let state = json!({
         "name": name,
@@ -644,6 +683,7 @@ fn save_exit(
         "note": note,
         "partial": partial_to_value(partial),
         "written_files": written_files,
+        "code_touched": code_touched,
     });
     save_session(root, &state)?;
     let dir = page.dir.clone();
@@ -663,6 +703,7 @@ fn partial_to_value(p: &JobPartial) -> Value {
         "did": p.did,
         "issues": p.issues,
         "step": p.step,
+        "doc_flushed": p.doc_flushed,
     })
 }
 
@@ -675,6 +716,10 @@ fn partial_from_value(v: &Value) -> JobPartial {
         did: s(v, "did"),
         issues: s(v, "issues"),
         step: s(v, "step"),
+        doc_flushed: v
+            .get("doc_flushed")
+            .and_then(|x| x.as_bool())
+            .unwrap_or(false),
     }
 }
 
@@ -749,6 +794,7 @@ fn do_work(
     may: &[String],
     _x: &Pass,
     written_files: &mut Vec<String>,
+    code_touched: &mut Vec<String>,
 ) -> Res<WorkExit> {
     let allowed = item.allowed_files(may);
     let mut target = item.legacy_doc_path().unwrap_or_default();
@@ -798,7 +844,24 @@ fn do_work(
             }
             pr.say("Type \"ready\" when your edit is saved.");
         }
-        return Ok(WorkExit::Done { typed: String::new() });
+        if let Some(f) = item
+            .file
+            .as_deref()
+            .filter(|f| *f != "none" && !f.is_empty())
+            .or(if target.is_empty() {
+                None
+            } else {
+                Some(target.as_str())
+            })
+        {
+            if !code_touched.iter().any(|p| p == f) {
+                code_touched.push(f.to_string());
+            }
+        }
+        return Ok(WorkExit::Done {
+            typed: String::new(),
+            doc_flushed: false,
+        });
     }
 
     pr.say("Type your words for this document item (blank line ends).");
@@ -808,12 +871,20 @@ fn do_work(
             AskResult::Eof => {
                 if !words.is_empty() {
                     partial_write_doc(repo, &target, &words, written_files)?;
+                    return Ok(WorkExit::PausedDoc {
+                        typed: words,
+                        doc_flushed: true,
+                    });
                 }
                 return Ok(WorkExit::Eof);
             }
             AskResult::Answer(a) if a.eq_ignore_ascii_case(STOP) => {
                 if !words.is_empty() {
                     partial_write_doc(repo, &target, &words, written_files)?;
+                    return Ok(WorkExit::PausedDoc {
+                        typed: words,
+                        doc_flushed: true,
+                    });
                 }
                 return Ok(WorkExit::Stop);
             }
@@ -830,7 +901,10 @@ fn do_work(
         partial_write_doc(repo, &target, &words, written_files)?;
         pr.say(&format!("Wrote {target}."));
     }
-    Ok(WorkExit::Done { typed: words })
+    Ok(WorkExit::Done {
+        typed: words,
+        doc_flushed: !target.is_empty() && is_document_path(&target),
+    })
 }
 
 fn partial_write_doc(
@@ -872,6 +946,13 @@ fn note_questions(pr: &mut dyn Prompter, note: &mut Map<String, Value>) -> Res<N
         ("next", "What comes next? > "),
     ];
     for (k, q) in qs {
+        if note
+            .get(k)
+            .and_then(|v| v.as_str())
+            .is_some_and(|s| !s.is_empty())
+        {
+            continue;
+        }
         match ask_or_stop(pr, q)? {
             AskAnswer::Value(v) => {
                 note.insert(k.to_string(), json!(v));
@@ -890,6 +971,13 @@ fn pack_field(
     prompt: &str,
     pack: &mut Map<String, Value>,
 ) -> Result<(), FieldExit> {
+    if pack
+        .get(key)
+        .and_then(|v| v.as_str())
+        .is_some_and(|s| !s.is_empty())
+    {
+        return Ok(());
+    }
     match ask_or_stop(pr, prompt) {
         Ok(AskAnswer::Value(v)) => {
             pack.insert(key.to_string(), json!(v));
@@ -1014,6 +1102,51 @@ fn build_return_text(
     Ok(lines.join("\n") + "\n")
 }
 
+fn return_commit_paths(
+    repo: &Path,
+    start: &str,
+    rfile: &str,
+    scope: &[String],
+    written_files: &[String],
+    code_touched: &[String],
+) -> Res<Vec<String>> {
+    let changes = git::worktree_changes_from_start(repo, start)?;
+    let mut paths: HashSet<String> = HashSet::new();
+    paths.insert(rfile.to_string());
+    for p in written_files {
+        if inside(p, scope) || p == rfile {
+            paths.insert(p.clone());
+        }
+    }
+    for p in code_touched {
+        if inside(p, scope) || p == rfile {
+            paths.insert(p.clone());
+        }
+    }
+    for ch in changes {
+        if ch.path == rfile || paths.contains(&ch.path) {
+            continue;
+        }
+        if !inside(&ch.path, scope) {
+            return Err(format!(
+                "refused: {} is changed but outside may touch; revert it before filing the return",
+                ch.path
+            ));
+        }
+        if ch.letter == 'M' || ch.letter == 'D' {
+            paths.insert(ch.path);
+        } else if ch.letter == 'A'
+            && (written_files.iter().any(|p| p == &ch.path)
+                || code_touched.iter().any(|p| p == &ch.path))
+        {
+            paths.insert(ch.path);
+        }
+    }
+    let mut out: Vec<String> = paths.into_iter().collect();
+    out.sort();
+    Ok(out)
+}
+
 fn file_return(
     root: &Path,
     dir: &Path,
@@ -1023,21 +1156,22 @@ fn file_return(
     x: &Pass,
     ret_text: &str,
     written_files: &[String],
+    code_touched: &[String],
 ) -> Res<()> {
     let pk = x.pack.clone().unwrap();
     let branch = s(&pk, "branch");
     let rfile = s(&pk, "return_file");
     let start = s(&pk, "start");
+    let scope = split_list(x.fields["may touch"].as_str().unwrap_or(""));
     let r = cmd::repo(root, x);
     git::git(&r, &["checkout", "-q", &branch])?;
     if let Some(parent) = r.join(&rfile).parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     fs::write(r.join(&rfile), ret_text).map_err(|e| e.to_string())?;
-    let _scope = split_list(x.fields["may touch"].as_str().unwrap_or(""));
-    let mut paths: HashSet<String> = written_files.iter().cloned().collect();
-    paths.insert(rfile.clone());
-    for p in &paths {
+    let commit_paths =
+        return_commit_paths(&r, &start, &rfile, &scope, written_files, code_touched)?;
+    for p in &commit_paths {
         git::git(&r, &["add", "--", p])?;
     }
     let changed = git::staged_since_start(&r, &start)?;
@@ -1064,9 +1198,15 @@ fn file_return(
     };
     fs::write(r.join(&rfile), &fixed).map_err(|e| e.to_string())?;
     git::git(&r, &["add", "--", &rfile])?;
-    git::git(&r, &["commit", "-q", "-m", "wf work return", "--allow-empty"])?;
+    let mut paths = commit_paths;
+    if !paths.contains(&rfile) {
+        paths.push(rfile.clone());
+    }
+    parse_return(&fixed, x, &s(&pk, "pack_hash")).map_err(|e| e.to_string())?;
+    if let Err(why) = git::commit_paths(&r, name, "wf work return", &paths) {
+        return Err(format!("return commit failed: {why}"));
+    }
     let sha_commit = git::git(&r, &["rev-parse", "HEAD"])?;
-    let _ = parse_return(&fixed, x, &s(&pk, "pack_hash"))?;
     let a = crate::Args::parse(&[
         page.addr.clone(),
         nn.to_string(),

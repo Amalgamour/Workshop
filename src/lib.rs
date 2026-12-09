@@ -11,11 +11,11 @@ pub mod log;
 pub mod pack_delegate;
 pub mod page;
 pub mod page_set;
-mod prompt;
+pub mod prompt;
 pub mod render;
 mod show;
 mod status;
-mod work;
+pub mod work;
 mod work_item;
 
 use page::Page;
