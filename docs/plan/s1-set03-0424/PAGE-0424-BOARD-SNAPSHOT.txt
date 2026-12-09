@@ -1,0 +1,19 @@
+BOARD  page 90.50.10.0424 (book-board)  person: matthew  prime: prima
+  log: 89 entries, last entry 2026-12-09T18:44:09Z, head f2a5dc839f14; board time 2026-12-09T18:44:09Z; read only, built from the log
+ATTENTION (most urgent first)
+  CHECKED 05.04: verdict pass by Cursor-Checker-1 (entry 88). Next: Prime (prima) reads the check report, then wf signoff 90.50.10.0424 4
+  OBSERVER: 4 passes on this page: ask the why questions (as of entry 89)
+COLUMNS (tool word [side label]: count; who owes the next move)
+  Draft [estimate]: 1; next move: Prime: wf pack
+    05.01  each wf board book-board line shows the page's holder, cu...  (withdrawn)
+           held by nobody | next: the next act is a new 06 note, then wf draft 90.50.10.0424 | age 214h | open questions 0, refused returns 0, failed checks 0
+  Ready [ready for a bay]: 0; next move: any builder: wf claim
+  Working [in the bay]: 0; next move: the builder who claimed it
+  Waiting check [waiting QC]: 0; next move: a checker who is not the builder
+  Checked [QC done]: 1; next move: Prime: wf signoff, then wf close
+    05.04  CURSOR-S1-SET03 pass 05.04 verifies unchanged 05.03 board...  (review)
+           held by Cursor-Builder-1 | next: Prime (prima) reads the check report, then wf signoff 90.50.10.0424 4 | age 0m | open questions 0, refused returns 0, failed checks 0
+  Closed [delivered]: 2 (passed 1, failed 0, blocked 1, needs-authority 0); next move: nobody
+    05.02  passed          The branch starts at the live pin 3a88c649 and merge --no...  (closed at entry 39)
+    05.03  blocked         Book-board rows label the claimant and show the active lo...  (closed at entry 69)
+  footer: nothing cut. Full card: wf board 90.50.10.0424 --card NN
