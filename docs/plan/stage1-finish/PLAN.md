@@ -4,6 +4,21 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 **Do not schedule:** Codex-2 active **0424** / **0427** branches (see STAGE1-MAP).
 
+### Compliance with D150–D161 (loop 3 check)
+
+| Decision | Planner rule for every assignable set |
+| --- | --- |
+| **D156** | Sub-lead runs draft/pack/issue/publish-pack **inside grant**; independent checker; **only Prima** signoff + `close`. Set report is the single return to Prima. |
+| **D153** | Each assignment lists explicit page addresses; no silent second pages. |
+| **D157** | Non-blocking pack typo: note item # in return; blocking typo: return and request **new** pass (no in-place re-pack). |
+| **D158** | One `--session issue` lock per issue sequence; teach builders. |
+| **D159** | Pick **light** vs **full** check per pack; code under `tests/` → **full** only. |
+| **D160** | Stuck claim: Prima may `unclaim` with logged why (Prime-only). |
+| **D161** | Build from `workflow` @ **f8ae3863**; `wf issue` before `wf claim` on new packs. |
+| **D152** | Board copy: **claimed by** / **lock held by** — satisfied by S1-SET-03, not re-done in other sets. |
+
+**G1–G7 coverage:** G1→S1-SET-01; G2→S1-SET-17/18; G3→S1-SET-03 (+S1-SET-02); G4→S1-SET-05 (+0498 in SET-17); G5→S1-SET-13; G6→S1-SET-16; G7→S1-SET-03/04 (Codex, in flight). **Stage-plan “all pages passed”** extras: S1-SET-06–12, 15, 19 unless Matthew holds Stage 1 to D131 goals only (see OPEN-QUESTIONS).
+
 ---
 
 ## Page sets (ordered)
