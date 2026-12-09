@@ -32,4 +32,5 @@ not yet
 ## 8 notes
 entry 120 face 06 (Prima): 05.06: redo crit 3+7 after 05.05 failed CHECK PR 23 — Next-chain transcript, scoped grep cmp, return binds pushed SHA (Prima D156/05R).
 entry 125 issue (Prima)
+entry 129 face 06 (Prima): 05.07: redo crit 3+7 after 05.05 failed CHECK PR 23; 17-block Next-chain transcript, scoped grep cmp, return binds pushed SHA (Prima 05R D156).
 
