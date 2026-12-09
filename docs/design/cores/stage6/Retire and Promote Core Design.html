@@ -222,15 +222,22 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · retire and promote core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · retire and promote core design · v2</div>
     <h1>Retire and Promote Core Design</h1>
     <p class="lead">Retire linked pages without delete; promote locked system copies (T12).</p>
-    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T12; R31/R32</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T12; R31/R32</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Where this sits</div><h2>Lineage without delete</h2>
   <p><strong>T12</strong> retires linked pages (never delete) and lets a developer promote a locked system page copy. Face 09 records reason; face 08 links both ways on promote.</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><h2>Retire · promote</h2>
+  <section><div class="eyebrow">2 · What happens to links</div><h2>Retire vs promote</h2>
+    <ul class="plain">
+      <li><strong>Retire:</strong> page stays on disk; status becomes retired; incoming/outgoing links remain — readers see “retired” in face 09 trail.</li>
+      <li><strong>Promote:</strong> new locked copy page gets face 08 predecessor/successor to the old system page; old page typically retired with reason pointing at the new address. **Copy check** re-runs on the promoted body before allow (spec).</li>
+      <li><strong>Never:</strong> delete a linked page, silent rename, or promote without developer role (C19 open).</li>
+    </ul>
+    <p>Connects to <strong>Copy Check</strong> (unmarked overlap) and <strong>Elevation Desk</strong> when a human must approve promote path.</p></section>
+  <section><div class="eyebrow">3 · Plain steps</div><h2>Retire · promote</h2>
   <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 280" role="img" aria-label="T12 retire linked page face 09 line retired tail promote new copy face 08 both ways developer role.">
     <rect class="box-store" x="60" y="48" width="240" height="64" rx="8"/><text class="t-sub big" x="180" y="84" text-anchor="middle">Retire request</text>
     <rect class="box" x="340" y="48" width="240" height="64" rx="8"/><text class="t-sub big" x="460" y="84" text-anchor="middle">face 09 line</text>
@@ -240,10 +247,13 @@ body { margin: 0; font-size: 16px; }
   </svg></div></figure></section>
   <section><div class="eyebrow">On screen</div><pre class="screen">POST /retire  <span class="w">page:</span> 90.50.10.5099
   <span class="w">reason:</span> superseded by 5108 promote path
-<span class="w">compute:</span> face-09 retire line <span class="ok">booked</span> · link kept</pre></section>
+<span class="w">compute:</span> face-09 retire line <span class="ok">booked</span> · link kept
+
+POST /promote  <span class="w">from:</span> 90.50.10.5099 (system)  <span class="w">to-copy:</span> 90.50.10.5108
+<span class="w">compute:</span> face-08 both ways <span class="ok">booked</span> · developer role required</pre></section>
   <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">C19</div><h4>Who is developer?</h4><p>Role for promote — open until seated.</p><p class="pa">Spec tension on T12.</p></div></div></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S6-D2</div><h4>retire and promote (T12)</h4><p>ROADMAP built.</p><p class="pa">Plan text.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Batch 2.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 3: link rules, promote screen, connect copy-check.</p></div><div class="q"><div class="qn">v1</div><p>Batch 2.</p></div></div></section>
 
 </main>
 </body>

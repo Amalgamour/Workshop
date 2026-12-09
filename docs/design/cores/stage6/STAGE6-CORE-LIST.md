@@ -2,7 +2,7 @@
 
 Status: proposal, not seated.  
 Branch: `cursor/stage2-cores-2026-12-09`.  
-Updated: 2026-12-09 (batch 2).
+Updated: 2026-12-09 (batch 3).
 
 Roadmap: **The tools** (`ROADMAP-2026-11-18.md` §3 Stage 6).  
 Page space: **5000–5999** (`STAGE-PAGE-SPACES.md` §4).  
@@ -42,7 +42,7 @@ REVIEW markdown: **`cursor/stage2-cores-review-2026-12-09` only** — not on des
 
 | # | Core page | Built item |
 |---|-----------|------------|
-| 1 | [Stage 6 Overview Core Design.html](Stage%206%20Overview%20Core%20Design.html) | Thousand + t268u |
+| 1 | [Stage 6 Overview Core Design.html](Stage%206%20Overview%20Core%20Design.html) | Thousand + t268u · **v3** Stage 7 pointer |
 | 2 | [Menus Core Design.html](Menus%20Core%20Design.html) | T3 |
 | 3 | [Copy Check Core Design.html](Copy%20Check%20Core%20Design.html) | T6 |
 | 4 | [Elevation Desk Core Design.html](Elevation%20Desk%20Core%20Design.html) | T7 · K10 example |

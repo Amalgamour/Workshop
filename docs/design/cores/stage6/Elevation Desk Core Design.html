@@ -222,10 +222,10 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · elevation desk core design · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · elevation desk core design · v3</div>
     <h1>Elevation Desk Core Design</h1>
     <p class="lead">Hold every case the compute could not settle; pass to model then person; record each step (T7).</p>
-    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T7</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T7</span><span>v3 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
   
   <section><div class="eyebrow">1 · Where this sits</div><h2>After copy check, before Matthew</h2>
@@ -248,12 +248,21 @@ body { margin: 0; font-size: 16px; }
   <section><div class="eyebrow">3 · Connect</div><h2>Same log as Stage 5</h2>
   <p>Each elevation step books on the page <strong>face&nbsp;09</strong> chain (with writes and <code>kind: message</code> lines). The day view (T9) projects those lines read-only — <strong>S5-A6</strong> / <strong>S6-A6</strong>.</p></section>
 
-  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="dim"># framed — title mismatch on write (B9)</span>
+  <section><div class="eyebrow">On screen</div>
+    <h2>Worked examples</h2>
+    <pre class="screen"><span class="dim"># A — copy-check partial overlap (R35 ruled path)</span>
+POST /propose  <span class="w">section:</span> card-12  <span class="w">page:</span> 90.50.10.5108
+<span class="w">compute:</span> T6 overlap_partial → elevate elv-31a…
+<span class="w">compute:</span> route → model:checker
+<span class="w">model:</span> add cite axioms:2.8 · allow
+<span class="w">compute:</span> face-09 elevation + copy-check lines <span class="ok">booked</span>
+
+<span class="dim"># B — title mismatch on write (B9 example, K10-listed, proposal)</span>
 POST /propose  <span class="w">page:</span> 90.50.10.5108
-<span class="w">compute:</span> elevate case elv-22c… rule:title_mismatch
-<span class="w">compute:</span> route → model:checker <span class="dim">(copy-check overlap — R35)</span>
-<span class="w">model:</span> allow · rule R29 · cite 90.50.10.2001:card-04
-<span class="w">compute:</span> face-09 <span class="ok">booked</span> with elevation step lines</pre></section>
+<span class="w">compute:</span> elevate elv-22c… rule:title_mismatch
+<span class="w">compute:</span> route → model:checker <span class="dim">(K10-listed type — not R35)</span>
+<span class="w">model:</span> refuse · rule:title_policy
+<span class="w">compute:</span> face-09 booked · handed to person if needed</pre></section>
   <section><div class="eyebrow">4 · K10 example (proposal only)</div>
   <h2>Not decided — waiting for Matthew</h2>
   <p class="note"><strong>Prima assumption, 2026-12-09 (S6-A8):</strong> Illustrative only. <strong>Copy check</strong> elevation order is <strong>ruled</strong> (R35). Rows below marked *proposal* are not law until K10 is answered.</p>
@@ -271,7 +280,7 @@ POST /propose  <span class="w">page:</span> 90.50.10.5108
 <div class="q warn"><div class="qn">K7</div><h4>Tool version on runs</h4><p>Journal records tool name, version, fingerprint at normal level+ (T9 batch 2).</p><p class="pa">§K7 proposed answer.</p></div></div></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S6-D2</div><h4>Built tool</h4><p>elevation desk (T7)</p><p class="pa">ROADMAP Stage 6 built.</p></div></div></section>
   <section><div class="eyebrow">Open questions</div><p class="note">Stage 6 passes parked (S6-A2). See <code>QUESTIONS-FOR-PRIMA.md</code>.</p></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>K10 example table (proposal); R35 vs K10; Prima S6-A8.</p></div><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 depth.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v3</div><p>REVIEW-8: R35 copy-check screen + B9/K10 proposal screen.</p></div><div class="q"><div class="qn">v2</div><p>K10 example table (proposal); Prima S6-A8.</p></div><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 depth.</p></div></div></section>
 </main>
 </body>
 </html>

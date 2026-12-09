@@ -222,10 +222,10 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · menus core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · menus core design · v2</div>
     <h1>Menus Core Design</h1>
     <p class="lead">Give the model the menu first, then only the sections it asks for (T3).</p>
-    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T3</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T3</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
   
   <section><div class="eyebrow">1 · Where this sits</div><h2>Before the model reads body text</h2>
@@ -237,7 +237,18 @@ body { margin: 0; font-size: 16px; }
     <rect class="box-store" x="620" y="48" width="280" height="72" rx="8"/><text class="t-title" x="760" y="78" text-anchor="middle">Slices + coverage</text><text class="t-sub" x="760" y="102" text-anchor="middle">R37 item 10</text>
     <line class="e e-read" x1="300" y1="84" x2="338" y2="84"/><line class="e e-issue" x1="580" y1="84" x2="618" y2="84"/>
     <text class="t-sub" x="60" y="160">Refuse hand-edit menu; refuse key not on menu (send menu back)</text>
-  </svg></div></figure></section>
+  </svg></div></figure>
+    <ol class="plain">
+      <li>Caller asks for a page address or a keyword query.</li>
+      <li>Compute returns face&nbsp;03 menu (keys, sizes, pointers elsewhere).</li>
+      <li>Model requests only the section keys it needs next.</li>
+      <li>Compute serves slices plus a coverage line (R37 item 10).</li>
+    </ol>
+    <div class="rulegrid">
+      <div class="rule"><b>Why</b> A page may hold dozens of sections — the model must not load the whole story at once.</div>
+      <div class="rule"><b>Deep link</b> Menu-first on big pages is <strong>K3</strong> (proposal) — not Matthew law on every read yet.</div>
+    </div>
+  </section>
   <section><div class="eyebrow">3 · Connect</div><h2>Feeds copy check and elevation</h2>
   <p>Menus cap what the model sees before it proposes (T6) or answers an elevation (T7). Unlock <strong>S6-D4</strong>: short menus, not whole books — hard cases still escalate when the compute cannot settle.</p></section>
 
@@ -248,9 +259,12 @@ POST /sections  <span class="w">keys:</span> summary, card-07, trials
   <section><div class="eyebrow">Proposal (spec)</div><div class="qs">
 <div class="q warn"><div class="qn">K3</div><h4>Menu even on deep link?</h4><p>Yes when page &gt; size threshold (e.g. 8 KB); small page sent whole with note.</p><p class="pa">§K3 proposed answer.</p></div>
 <div class="q warn"><div class="qn">K12</div><h4>Stored menu?</h4><p>Proposed: index projects face 03 — not a second stored copy.</p><p class="pa">§K12 proposed answer.</p></div></div></section>
-  <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S6-D4</div><h4>Unlock</h4><p>"models get short menus, not whole books"</p><p class="pa">ROADMAP unlock (partial cite on Menus core).</p></div></div></section>
+  <section><div class="eyebrow">Decided</div><div class="qs">
+      <div class="q done"><div class="qn">R35 · 2</div><h4>Face 03 menu on every page</h4><p>"Yes of course, a page might contain the piece of a story. As such it might be broken into a number of sections perhaps dozens or more. So instead of the model eating everything it only gets what it needs."</p><p class="pa">DIRECTOR-RULINGS.md R35 item 2 (Matthew, t197u).</p></div>
+      <div class="q done"><div class="qn">R35 note</div><h4>Keyword query → menus</h4><p>"Yes the menu is how the compute handles giving information to a model. If a model has a general query about \"Jim\" for example. The compute might have \"jim\" as a key word in 4 pages. instead of handing the model all the data in those pages it hands it the menu. So the model can decide what it should request first."</p><p class="pa">DIRECTOR-RULINGS.md R35 note (Matthew, t198u).</p></div>
+      <div class="q done"><div class="qn">S6-D4</div><h4>Unlock</h4><p>"models get short menus, not whole books"</p><p class="pa">ROADMAP unlock (partial cite on Menus core).</p></div></div></section>
   <section><div class="eyebrow">Open questions</div><p class="note">Stage 6 passes parked (S6-A2). See <code>QUESTIONS-FOR-PRIMA.md</code>.</p></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 depth.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>REVIEW-8: R35 item 2 + note Decided; K3 warn kept.</p></div><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 depth.</p></div></div></section>
 </main>
 </body>
 </html>

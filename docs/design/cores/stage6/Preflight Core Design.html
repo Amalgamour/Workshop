@@ -222,15 +222,28 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · preflight core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · preflight core design · v2</div>
     <h1>Preflight Core Design</h1>
     <p class="lead">Before a run, prove every needed file and book state (T8) — separate from WF-in-core.</p>
-    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T8; R37 item 7</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T8; R37 item 7</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Where this sits</div><h2>Before a tool run starts</h2>
-  <p><strong>T8</strong> proves kernel, identities, books, and the tool's expected files before work begins. Distinct from boot (B11/K5) and from <strong>WF Inside Compute</strong> (S6-A7).</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><h2>Check disk · then run</h2>
+  <p><strong>T8</strong> proves kernel, identities, books, and the tool's expected files before a <strong>tool run</strong> begins. Distinct from boot start-up check (B11/K5) and from <strong>WF Inside Compute</strong> (S6-A7) — wf may call preflight before bench or a pass.</p></section>
+  <section><div class="eyebrow">2 · Checks (from spec)</div><h2>Before the run starts</h2>
+    <ul class="plain">
+      <li><strong>Kernel</strong> present — refuse start without kernel (exists today).</li>
+      <li><strong>Identities</strong> file loadable — refuse writes without identities (exists today).</li>
+      <li><strong>Per book</strong> one line: pass · refused · halted · could_not_read (planned report).</li>
+      <li><strong>Tool manifest</strong> — expected files for this tool version on disk (planned).</li>
+      <li><strong>Refuse exit 0 as proof</strong> — state must match disk, not shell code alone.</li>
+    </ul>
+    <div class="tablewrap narrow"><table><thead><tr><th>When</th><th>What runs</th><th>Refuses if</th></tr></thead><tbody>
+    <tr><td class="mv">Boot (B11/K5)</td><td>Start-up check once</td><td>kernel / identities missing</td></tr>
+    <tr><td class="mv">T8 preflight</td><td>Per tool run, per book + manifest</td><td>halted book, missing tool files</td></tr>
+    <tr><td class="mv">Tool gate (T6…)</td><td>Proposal/content rules</td><td>rule hit → B12 handback</td></tr>
+    </tbody></table></div></section>
+  <section><div class="eyebrow">3 · Plain steps</div><h2>Check disk · then run</h2>
   <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 300" role="img" aria-label="T8 preflight per book pass refused halted could not read missing files list before tool run R37 item 7.">
     <rect class="box-guard" x="40" y="48" width="220" height="64" rx="8"/><text class="t-sub big" x="150" y="84" text-anchor="middle">① Scan books</text>
     <rect class="box" x="290" y="48" width="220" height="64" rx="8"/><text class="t-sub big" x="400" y="84" text-anchor="middle">② Per-book line</text>
@@ -247,7 +260,8 @@ body { margin: 0; font-size: 16px; }
   missing: 90.50.10.5401/tool-manifest.json
 <span class="w">exit 1</span> <span class="dim">— run blocked</span></pre></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S6-D2</div><h4>preflight (T8)</h4><p>ROADMAP built item.</p><p class="pa">Plan text.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Batch 2 T8.</p></div></div></section>
+  <section><div class="eyebrow">4 · Connect</div><p>On pass, wf or a worker starts the tool; on fail, <strong>B12</strong> handback explains missing paths. Journal may record preflight outcome when dial allows.</p></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 3: spec check list + connect.</p></div><div class="q"><div class="qn">v1</div><p>Batch 2 T8.</p></div></div></section>
 
 </main>
 </body>

@@ -222,10 +222,10 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · wf inside compute core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · wf inside compute core design · v2</div>
     <h1>WF Inside Compute Core Design</h1>
     <p class="lead">Move WF into Rust on the compute — existing wf commands and wf bench on the record (t268u:5).</p>
-    <div class="titleblock"><span>ROADMAP §3 Stage 6; Stage 1 built; S6-A7</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP §3 Stage 6; Stage 1 built; S6-A7</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Where this sits</div><h2>Separate from T8 preflight</h2>
@@ -239,8 +239,23 @@ body { margin: 0; font-size: 16px; }
     <line class="e e-write" x1="260" y1="80" x2="298" y2="80"/><line class="e e-write" x1="540" y1="80" x2="578" y2="80"/>
     <text class="t-sub" x="60" y="140">Stage 1 built carries in: halted status · merges · observer in log · wf bench</text>
     <text class="t-sub" x="60" y="168">Stage 6: implementation becomes core code (not sidecar only)</text>
-  </svg></div></figure></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">$ wf bench
+  </svg></div></figure>
+    <div class="tablewrap narrow"><table><thead><tr><th>wf command (framing)</th><th>Moves inside compute</th></tr></thead><tbody>
+    <tr><td class="mv">wf status</td><td>halted state, pin, observer queue — Stage 1 built</td></tr>
+    <tr><td class="mv">wf merge</td><td>accepted work merged; rebuild pin at close</td></tr>
+    <tr><td class="mv">wf bench</td><td>Rust bench row on page log + journal</td></tr>
+    <tr><td class="mv">wf build</td><td>Prime band open — still wf, now on same Host as gate</td></tr>
+    </tbody></table></div>
+    <p><strong>Worker change:</strong> external scripts that today scrape side files instead call the compute API; every finding lands on face&nbsp;09 or journal — same trail Matthew inspects.</p>
+  </section>
+  <section><div class="eyebrow">3 · Connect</div><h2>Journal + tools</h2>
+  <p>Bench and merge runs feed <strong>T9</strong>. Hard proposes still go through <strong>T6</strong>/<strong>T7</strong>. Preflight (<strong>T8</strong>) is a separate core that runs before wf starts a tool pass.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen">$ wf merge --accept build-44
+<span class="w">wf:</span> in-process · halted cleared for 90.50.10
+<span class="w">compute:</span> pin rebuild at close · observer queue drained
+<span class="ok">merge booked</span> on page log · journal line at normal+ (when seated)
+
+$ wf bench
 <span class="w">wf:</span> running in-process on compute …
 <span class="w">compute:</span> journal + face-09 lines on 90.50.10.5400
 <span class="ok">bench row booked</span> <span class="dim">(Stage 1 goal; seated later)</span></pre></section>
@@ -248,7 +263,7 @@ body { margin: 0; font-size: 16px; }
   <div class="q done"><div class="qn">S6-D1</div><h4>Matthew t268u:5</h4><p>"Build it in rust because it's going to become part of the core."</p><p class="pa">ROADMAP Stage 6 built (Matthew, t268u:5).</p></div>
   <div class="q done"><div class="qn">S6-D2</div><h4>WF inside compute</h4><p>… WF moves inside the compute … (t268u:5)</p><p class="pa">ROADMAP built bullet.</p></div></div></section>
   <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S6-A7</div><h4>Split from T8</h4><p>This core = wf + bench; Preflight core = T8 only.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Batch 2 WF core.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 3: command table, worker/API change, connect T8/T9.</p></div><div class="q"><div class="qn">v1</div><p>Batch 2 WF core.</p></div></div></section>
 
 </main>
 </body>

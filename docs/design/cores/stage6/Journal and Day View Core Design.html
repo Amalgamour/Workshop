@@ -222,15 +222,22 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · journal and day view core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · journal and day view core design · v2</div>
     <h1>Journal and Day View Core Design</h1>
     <p class="lead">Record compute work and show one day at a glance — rebuilt from logs, not a second record (T9).</p>
-    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T9; S5-A6; STAGE6-ASSUMPTIONS.md S6-A6</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T9; S5-A6; STAGE6-ASSUMPTIONS.md S6-A6</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Where this sits</div><h2>After tools book on the log</h2>
-  <p><strong>T9</strong> records compute operations (journal) and rebuilds a <strong>day view</strong> for a person. <strong>Prima assumption, 2026-12-09 (S6-A6):</strong> the day view is a read-only slice of <strong>everything booked that day</strong> — write lines, <code>kind: message</code> lines, elevation steps, copy-check lines — all from page logs and journal-derived index. It never stores a second copy (<strong>S5-A6</strong>).</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><h2>Journal writes · day view reads</h2>
+  <p><strong>T9</strong> answers two questions: <em>what did the compute do?</em> (journal, append-only) and <em>what happened today on the desk?</em> (day view, read-only). The journal is compute-written only; models never append. The day view is for a <strong>person with authority</strong> (Prime, page owner) auditing the desk — not a second database (<strong>S5-A6</strong> / <strong>S6-A6</strong>).</p></section>
+  <section><div class="eyebrow">2 · What gets written</div><h2>Journal line fields (planned)</h2>
+    <p>At normal level and above (see dial below): operation name, start/end, argv, tool name + version + fingerprint (K7 proposal), input hashes, outcome. Each tool run on the compute (wf bench, copy-check gate, export) may emit one journal line when the dial allows.</p>
+    <div class="tablewrap narrow"><table><thead><tr><th>Field</th><th>Example</th></tr></thead><tbody>
+    <tr><td class="mv">operation</td><td>wf bench</td></tr>
+    <tr><td class="mv">tool_version</td><td>wf 0.6.1 · sha abc…</td></tr>
+    <tr><td class="mv">outcome</td><td>exit 0 · row booked</td></tr>
+    </tbody></table></div></section>
+  <section><div class="eyebrow">3 · Plain steps</div><h2>Journal writes · day view reads</h2>
   <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 360" role="img" aria-label="T9 journal lines from compute day view rebuilt read-only from page logs writes messages elevation copy-check S5-A6.">
     <rect class="box-clerk" x="40" y="48" width="260" height="72" rx="8"/><text class="t-title" x="170" y="78" text-anchor="middle">Compute runs tool</text><text class="t-sub" x="170" y="102" text-anchor="middle">argv · version · outcome</text>
     <rect class="box-store" x="340" y="48" width="260" height="72" rx="8"/><text class="t-title" x="470" y="78" text-anchor="middle">Journal line</text><text class="t-sub" x="470" y="102" text-anchor="middle">min–max dial (person)</text>
@@ -239,9 +246,18 @@ body { margin: 0; font-size: 16px; }
     <line class="e e-write" x1="300" y1="84" x2="338" y2="84"/><line class="e e-read" x1="600" y1="84" x2="638" y2="84"/><line class="e e-read" x1="920" y1="84" x2="958" y2="84"/>
     <text class="t-sub" x="40" y="160">Day view row types: write · message · elevation · copy_check · journal_ref</text>
     <text class="t-sub" x="40" y="188">Messages still authoritative on pass page logs; view aggregates by date (S5-A6).</text>
-  </svg></div></figure></section>
-  <section><div class="eyebrow">3 · Connect</div><h2>Stage 5 + Stage 6 tools</h2>
-  <p>Elevation (T7) and copy check (T6) lines appear in the same day column as Stage 5 messages. Inbox is not a competing store — it is another projection path to the same lines.</p></section>
+  </svg></div></figure>
+    <p class="note"><strong>Logging dial (R37 item 9):</strong> min ←——●——→ max · <em>no default marked</em> — <strong>S6-A10</strong> TBD for Matthew.</p>
+    <ol class="plain">
+      <li>Person with authority sets journal level (when seated).</li>
+      <li>Compute appends journal lines for operations at/above that level.</li>
+      <li>Day view query walks page logs for the date + joins journal refs.</li>
+      <li>Person reads day view; models may read day view; neither writes it.</li>
+    </ol>
+  </section>
+  <section><div class="eyebrow">4 · Connect</div><h2>Stage 5 + Stage 6 tools</h2>
+  <p>Elevation (T7) and copy check (T6) lines appear in the same day column as Stage 5 messages. Inbox is not a competing store — it is another projection path to the same lines.</p>
+  <p><strong>Stage 4 Journal (K1):</strong> page log stays authoritative; T9 journal is an auxiliary append stream for operations, not a replacement for booked faces. Day view rebuild = scan page logs for date + attach journal refs (no separate day database).</p></section>
   <section><div class="eyebrow">On screen</div><pre class="screen"><span class="dim"># framed — day view 2026-12-09 desk 90.50.10</span>
 GET /day?date=2026-12-09  <span class="w">token:</span> prime
 <span class="w">compute:</span> <span class="dim">read-only · built from logs</span>
@@ -253,10 +269,12 @@ GET /day?date=2026-12-09  <span class="w">token:</span> prime
   <section><div class="eyebrow">Proposal (spec)</div><div class="qs">
   <div class="q warn"><div class="qn">K7</div><h4>Tool version on journal line</h4><p>Normal level+ records tool name, version, fingerprint.</p><p class="pa">§K7 proposed answer.</p></div>
   <div class="q warn"><div class="qn">B14</div><h4>Journal levels</h4><p>min–max dial; person with authority sets level.</p><p class="pa">Spec proposal · not seated.</p></div></div></section>
-  <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S6-A6</div><h4>Day view contents</h4><p>All booked line kinds that day; projection only (S5-A6).</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
+  <section><div class="eyebrow">Answered</div><div class="qs">
+    <div class="q done"><div class="qn">S6-A6</div><h4>Day view contents</h4><p>All booked line kinds that day; projection only (S5-A6).</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+    <div class="q done"><div class="qn">S6-A10</div><h4>Journal default level</h4><p>TBD for Matthew — show dial, no default min/normal chosen in design.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S6-D2</div><h4>Built</h4><p>journal and day view (T9)</p><p class="pa">ROADMAP Stage 6 built.</p></div></div></section>
   <section><div class="eyebrow">Open questions</div><p class="note">Passes parked (S6-A2). <code>QUESTIONS-FOR-PRIMA.md</code>.</p></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 6 batch 2 · S5-A6 + S6-A6.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 3 depth: journal fields, dial TBD, who reads day view.</p></div><div class="q"><div class="qn">v1</div><p>Stage 6 batch 2 · S5-A6 + S6-A6.</p></div></div></section>
 
 </main>
 </body>

@@ -222,12 +222,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 6 labs core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 6 labs core design · v2</div>
     <h1>Stage 6 Labs Core Design</h1>
     <p class="lead">Stage 6 labs live in <code>5700–5799</code> (N7). Trial T6 overlap, T7 routing, and T8 preflight smoke here after N0 tool spec; code packs land in N4 when opened.</p>
     <div class="titleblock">
       <span>STAGE-PAGE-SPACES.md §4; STAGE6-ASSUMPTIONS.md S6-A9</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -258,6 +258,23 @@ body { margin: 0; font-size: 16px; }
     <p class="note">Titles are framing only. *Prima assumption, 2026-12-09.*</p>
   </section>
   <section>
+    <div class="eyebrow">3 · Why labs here</div>
+    <h2>Smoke before N4 seats code</h2>
+    <ol class="plain">
+      <li>Draft tool spec lives at <strong>N0 · 5001</strong> (batch 1 cores).</li>
+      <li>Lab trials run at <strong>5701</strong> with mocked desk <code>90.50.10</code> — outcomes on page log, visible in <strong>Journal day view</strong>.</li>
+      <li>When a lab passes, tool build packs move to <strong>N4 · 5401</strong>; wf runs them in-core per <strong>WF Inside Compute</strong>.</li>
+    </ol>
+    <p>Each lab ties to a built roadmap item: A→T6, B→T7+K6, C→T8+Preflight.</p>
+  </section>
+  <section>
+    <div class="eyebrow">On screen</div>
+    <pre class="screen">$ wf build
+<span class="w">wf:</span> Stage 6 N7 at 90.50.10.5701 — run lab C (T8 block)?
+<span class="dim">framed:</span> missing manifest on 90.50.10.5401 → preflight exit 1 · handback JSON
+<span class="ok">lab card C recorded</span> on 5701 · day view shows copy_chk + journal_ref</pre>
+  </section>
+  <section>
     <div class="eyebrow">Decided</div>
     <div class="qs">
       <div class="q done"><div class="qn">S6-A9</div><h4>First lab themes</h4><p>T6 overlap smoke (A); T7 routing smoke (B); T8 preflight block (C).</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
@@ -265,7 +282,7 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 6 batch 2 — 5000/5701 band; T6/T7/T8 lab cards.</p></div></div>
+    <div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 3: lab chain N0→N7→N4, worked screen.</p></div><div class="q"><div class="qn">v1</div><p>Stage 6 batch 2 — 5000/5701 band; T6/T7/T8 lab cards.</p></div></div>
   </section>
 </main>
 </body>
