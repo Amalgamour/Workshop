@@ -222,12 +222,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 4 labs core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 5 labs core design · v2</div>
     <h1>Stage 5 Labs Core Design</h1>
-    <p class="lead">Stage 5 labs live in <code>4700–4799</code> (N7). Build and trial B5 B6 storage here after N0 spec; code packs land in N4 when opened.</p>
+    <p class="lead">Stage 5 labs live in <code>4700–4799</code> (N7). Trial message grants, refuse paths, and hash-chain replay here after N0 message spec; code packs land in N4 when opened.</p>
     <div class="titleblock">
       <span>STAGE-PAGE-SPACES.md §4; SEQ-FILE-PLAN.md §3 Option A</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -236,12 +236,12 @@ body { margin: 0; font-size: 16px; }
     <h2>4700–4799</h2>
     <figure class="flow">
       <div class="scroll">
-        <svg viewBox="0 0 1180 320" role="img" aria-label="Stage 5 N7 band 4700 to 4799 register and master. Labs link to N4 work and N0 spec. Trials for guard call miss deny and rule logging.">
-          <rect class="box-note" x="80" y="60" width="280" height="90" rx="8"/><text class="t-title" x="220" y="92" text-anchor="middle">N7 · 4700–4799</text><text class="t-chip" x="220" y="128" text-anchor="middle">reg 4700 · master 3701</text>
-          <rect class="box-guard" x="420" y="60" width="280" height="90" rx="8"/><text class="t-title t-guard" x="560" y="92" text-anchor="middle">N4 · 4400 dev</text><text class="t-sub" x="560" y="118" text-anchor="middle">storage build packs</text>
-          <rect class="box-tmpl" x="760" y="60" width="280" height="90" rx="8"/><text class="t-title t-tmpl" x="900" y="92" text-anchor="middle">N0 · 3000 spec</text><text class="t-sub" x="900" y="118" text-anchor="middle">rule list draft</text>
+        <svg viewBox="0 0 1180 320" role="img" aria-label="Stage 5 N7 band 4700 to 4799 with master 4701. Labs link to N4 message grant build packs and N0 message spec at 4000. Grant refuse and chain replay trials.">
+          <rect class="box-note" x="80" y="60" width="280" height="90" rx="8"/><text class="t-title" x="220" y="92" text-anchor="middle">N7 · 4700–4799</text><text class="t-chip" x="220" y="128" text-anchor="middle">reg 4700 · master 4701</text>
+          <rect class="box-guard" x="420" y="60" width="280" height="90" rx="8"/><text class="t-title t-guard" x="560" y="92" text-anchor="middle">N4 · 4400 dev</text><text class="t-sub" x="560" y="118" text-anchor="middle">message / grant build</text>
+          <rect class="box-tmpl" x="760" y="60" width="280" height="90" rx="8"/><text class="t-title t-tmpl" x="900" y="92" text-anchor="middle">N0 · 4000 spec</text><text class="t-sub" x="900" y="118" text-anchor="middle">message log draft</text>
           <line class="e e-read" x1="360" y1="105" x2="416" y2="105"/><line class="e e-read" x1="700" y1="105" x2="756" y2="105"/>
-          <text class="t-sub" x="590" y="220" text-anchor="middle">Example desk 90.50.10 · drafted not seated (S4-A3)</text>
+          <text class="t-sub" x="590" y="220" text-anchor="middle">Example desk 90.50.10 · drafted not seated (S5-A3)</text>
         </svg>
       </div>
       <figcaption>Green = labs. Links by reference, not matching numbers (Stage 2 pattern).</figcaption>
@@ -251,9 +251,9 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">2 · First lab subjects</div>
     <h2>Draft points here</h2>
     <div class="cards">
-      <div class="card k-prove"><h4>Lab A · B6</h4><p>Crash after step 2 → recovery folder; no double book.</p></div>
-      <div class="card k-prove"><h4>Lab B · B5</h4><p>Allow/deny lines on face 09 with rule id.</p></div>
-      <div class="card k-build"><h4>Lab C · message grant</h4><p>Replay one message grant test with face 09 log visible.</p></div>
+      <div class="card k-prove"><h4>Lab A · grant refuse</h4><p>Send without grant → 403 + logged reason; no shadow inbox copy.</p></div>
+      <div class="card k-prove"><h4>Lab B · chain replay</h4><p>Replay message lines on pass page log; hash chain intact after cut power.</p></div>
+      <div class="card k-build"><h4>Lab C · deliver round-trip</h4><p>Bot polls inbox, replies <code>in_reply_to</code>; person reads both lines on page log.</p></div>
     </div>
     <p class="note">Titles are framing only. *Prima assumption, 2026-12-09.*</p>
   </section>
@@ -265,7 +265,7 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>N7 band + first lab subjects.</p></div></div>
+    <div class="qs"><div class="q"><div class="qn">v2</div><p>REVIEW-6 lab band fix (4000/4701, S5-A3); message-themed labs A–C.</p></div><div class="q"><div class="qn">v1</div><p>N7 band + first lab subjects.</p></div></div>
   </section>
 </main>
 </body>

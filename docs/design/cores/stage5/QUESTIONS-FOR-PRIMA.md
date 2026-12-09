@@ -19,7 +19,7 @@ Assumptions: `STAGE5-ASSUMPTIONS.md`.
 
 ## Batch 2
 
-*None open from designer.* REVIEW-6 not on branch at batch 2 commit.
+REVIEW-6 folded: substance depth (v2 cores), Labs v2 (4000/4701, S5-A3, message labs). Checker open items on S5-D2 compression / full unlock paragraph left optional per REVIEW-6 §7.
 
 ---
 

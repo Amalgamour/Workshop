@@ -2,7 +2,7 @@
 
 Status: proposal, not seated.  
 Branch: `cursor/stage2-cores-2026-12-09`.  
-Updated: 2026-12-09 (batch 2).
+Updated: 2026-12-09 (batch 2 + REVIEW-6 fold).
 
 Roadmap: **Talk through the compute** (`ROADMAP-2026-11-18.md` §3 Stage 5).  
 Page space: **4000–4999** (`STAGE-PAGE-SPACES.md` §4).  
