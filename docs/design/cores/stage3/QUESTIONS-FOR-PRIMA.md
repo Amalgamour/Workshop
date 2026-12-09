@@ -1,46 +1,42 @@
-# Questions for Prima — Stage 3 cores (batch 1)
+# Questions for Prima — Stage 3 cores
 
 Status: proposal, not seated.  
-Date: 2026-12-09.
+Updated: 2026-12-09.
 
-### S3-Q1 · N0 guardianship spec home
+Full answers: `PRIMA-ANSWERS-STAGE3.md`.
 
-**Question:** When band 2000 opens, does `GUARDIAN-LAYER.md` move to **2001 master** body or stay a draft on `prima/build` until seated?
+---
 
-**Proposed:** Copy into N0 plan band as draft pages; seated copy only when Matthew approves.
+## Batch 1 — answered
 
-**Why:** Draft file says it belongs in Stage 3 N0 when the band opens.
+| Id | Answer (short) |
+|----|----------------|
+| S3-Q1 | Copy GUARDIAN-LAYER into N0 as **draft** when 2000 opens; seat on Matthew yes; **no page number**. |
+| S3-Q2 | **Separate guard**; wf calls every job and return; **proposal** until Director Q1. |
+| S3-Q3 | Design OK; **passes parked**. |
+| S3-Q4 | Keep **90.50.10**. |
+| S3-Q5 | **Dashed** AI box; rules block, AI flags only. |
 
-*Prima assumption, 2026-12-09.*
+---
 
-### S3-Q2 · Guard vs wf today
+## Batch 2 (only where draft has no ruling)
 
-**Question:** Frame the guard as separate compute piece now, or as “wf must call guard” only?
+### S3-Q6 · Instruction-guard relationship
 
-**Proposed:** Separate piece wf calls (GUARDIAN-LAYER §3 Option A).
+**Question:** When seating guardianship, does Matthew want a note on how it shares a call site with `INSTRUCTION-GUARD-t309u.md`, per GUARDIAN-LAYER Q9?
 
-**Why:** Principle 2 — kernel fault must not take guard down.
+**Proposed:** Keep two designs separate this pass; one N0 cross-link sentence only.
 
-### S3-Q3 · Stage 3 unpark
+**Why:** Draft Q9 default — avoid clever merge (principle 3).
 
-**Question:** Same split as Stage 2 — design cores OK, passes parked?
+*No ruling yet — draft Q9 default only.*
 
-**Proposed:** Yes, until Matthew unparks Stage 3.
+### S3-Q7 · GUARDIAN-LAYER Q1 confirm
 
-**Why:** STAGE-PAGE-SPACES.md §0 pattern; S2-Q1 ruling.
+**Question:** Treat relayed §1–2 decision as confirmed for cores, or keep every Decided card marked “proposal until Q1”?
 
-### S3-Q4 · Example desk
+**Proposed:** Keep **proposal** labels until Matthew confirms Q1 in chat.
 
-**Question:** Keep `90.50.10` for 2000/2400/2700 examples?
+**Why:** Draft states relay via Rando Bot; axiom 9.
 
-**Proposed:** Yes.
-
-**Why:** Same as S2-Q2.
-
-### S3-Q5 · AI flag layer
-
-**Question:** Include watcher in overview diagram?
-
-**Proposed:** Dashed “later” box only; rules block, AI flags (GUARDIAN-LAYER §5).
-
-**Why:** Out of scope for first proof framing.
+*No ruling yet — draft Q1.*
