@@ -32,7 +32,9 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 
 **Prima assumptions (examples):** design while Stage 1 finish in flight (A1); desk `90.50.10` (A2); fsync detail later (A4). See `stage2/STAGE2-CORE-LIST.md` § Assumptions.
 
-**Matthew / roadmap:** Stage 2 goal and K8 step 1 — compute-only writes (`ROADMAP-2026-11-18.md` §3). Passes **parked** until Matthew says otherwise (t829u, t830u — cited on `stage2/QUESTIONS-FOR-PRIMA.md`).
+**Matthew / roadmap:** Stage 2 goal and K8 step 1 — compute-only writes (`ROADMAP-2026-11-18.md` §3).
+
+**Passes:** Stage 2 builder passes stay **parked** on design pages (proposal, not seated). That is framing status, not a seating ruling — do not cite Matthew's night-plan messages (e.g. t829u, t830u) as why passes are parked.
 
 **Open for Matthew:** unpark Stage 2 builder passes; N4 job page range inside band when band opens.
 
@@ -64,13 +66,13 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 | Core | Path | Verdict |
 |------|------|---------|
 | [Stage 4 Overview](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Stage%204%20Overview%20Core%20Design.html) | `stage4/Stage 4 Overview Core Design.html` | **Fits** |
-| [Small Files](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Small%20Files%20Core%20Design.html) | `stage4/Small Files Core Design.html` | **Fits** |
+| [Small Files](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Small%20Files%20Core%20Design.html) | `stage4/Small Files Core Design.html` | **Fits** (diagram v3) |
 | [Five-Step Write](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Five%20Step%20Write%20Core%20Design.html) | `stage4/Five-Step Write Core Design.html` | **Fits** |
 | [Recovery and Power-Cut Test](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Recovery%20and%20Power-Cut%20Test%20Core%20Design.html) | `stage4/Recovery and Power-Cut Test Core Design.html` | **Fits** |
 | [Page Index and Chain Hash](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Page%20Index%20and%20Chain%20Hash%20Core%20Design.html) | `stage4/Page Index and Chain Hash Core Design.html` | **Fits** |
 | [Locked Face 00](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Locked%20Face%2000%20Core%20Design.html) | `stage4/Locked Face 00 Core Design.html` | **Fits** |
 | [Start-up Check](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Start-up%20Check%20Core%20Design.html) | `stage4/Start-up Check Core Design.html` | **Fits** |
-| [Journal](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Journal%20Core%20Design.html) | `stage4/Journal Core Design.html` | **Fits** |
+| [Journal](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Journal%20Core%20Design.html) | `stage4/Journal Core Design.html` | **Fits** (diagram v3) |
 | [NN00](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/NN00%20Register%20Core%20Design.html) | `stage4/NN00 Register Core Design.html` | **Fits** |
 | [NN01](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/NN01%20Master%20Core%20Design.html) | `stage4/NN01 Master Core Design.html` | **Fits** |
 | [Band Open](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Band%20Open%20Core%20Design.html) | `stage4/Band Open Core Design.html` | **Fits** |
@@ -186,8 +188,8 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 | Core | Path | Verdict |
 |------|------|---------|
 | [Stage 9 Overview](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Stage%209%20Overview%20Core%20Design.html) | `stage9/Stage 9 Overview Core Design.html` | **Fits** (v3) |
-| [Game Book](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Game%20Book%20Core%20Design.html) | `stage9/Game Book Core Design.html` | **Fits** (fixture; face 04 empty) |
-| [Every Bot Gives Input](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Every%20Bot%20Gives%20Input%20Core%20Design.html) | `stage9/Every Bot Gives Input Core Design.html` | **Fits** |
+| [Game Book](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Game%20Book%20Core%20Design.html) | `stage9/Game Book Core Design.html` | **Fits** (v4 · Stage 6-tier depth) |
+| [Every Bot Gives Input](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Every%20Bot%20Gives%20Input%20Core%20Design.html) | `stage9/Every Bot Gives Input Core Design.html` | **Fits** (v4) |
 | [Matthew Picks the Game](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Matthew%20Picks%20the%20Game%20Core%20Design.html) | `stage9/Matthew Picks the Game Core Design.html` | **Fits** (v3) |
 | [NN00](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/NN00%20Register%20Core%20Design.html) | `stage9/NN00 Register Core Design.html` | **Fits** (v2) |
 | [NN01](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/NN01%20Master%20Core%20Design.html) | `stage9/NN01 Master Core Design.html` | **Fits** |
@@ -206,7 +208,7 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 
 | Topic | Stage | Notes |
 |-------|-------|--------|
-| Unpark builder passes | 2+ | Parked per roadmap / t829u family |
+| Unpark builder passes | 2+ | Parked on design pages until Matthew unparks seated passes (not night-plan message cites) |
 | Guardianship Q1 relay confirm | 3 | Proposal labels until his words |
 | K5, K1, K2, C28 | 4 | Ruled ids open on cores |
 | Grant storage shape | 5 | S5-A7 TBD |

@@ -222,24 +222,42 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · every bot gives input core design · v3</div>
+    <div class="eyebrow">Amalgamour Workshop · every bot gives input core design · v4</div>
     <h1>Every Bot Gives Input Core Design</h1>
-    <p class="lead">All bots contribute ideas through the compute's Stage 5 message log — no side channels.</p>
-    <div class="titleblock"><span>ROADMAP Stage 9 built; S9-A6 fixture desk</span><span>v3 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <p class="lead">All bots contribute ideas through the compute's Stage 5 message log on fixture <code>game-fixture-01</code> — no side channels, face 04 empty.</p>
+    <div class="titleblock"><span>ROADMAP Stage 9 built; S9-A4 · REVIEW-16 depth</span><span>v4 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
-  <section><div class="eyebrow">1 · Where this sits</div><p>Celebration scale Stage 5 pattern — readable, immutable log lines.</p></section>
-  <section><div class="eyebrow">2 · Why</div><p>Off-log ideas would break the honest hold system (t288u family).</p></section>
-  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
-    <li>Bot posts idea as message to compute.</li>
-    <li>Compute books Stage 5 log line.</li>
-    <li>Person can read every word; none changed.</li></ol></section>
-  <section><div class="eyebrow">4 · Connect</div><p>Stage 5 message cores · <a href="../stage8/Several%20Models%20on%20One%20Page%20Core%20Design.html">Several Models</a> geometry via compute.</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">fixture book <b>game-fixture-01</b> @ 90.50.10
-POST /message.post  <span class="w">from:</span> bot-observer
+  <section><div class="eyebrow">1 · Where this sits</div><h2>Celebration-scale messaging</h2>
+  <p>Same pattern as Stage 5 — bots never peer-read; compute books immutable log lines the person can audit. Celebration adds volume, not a second door.</p></section>
+  <section><div class="eyebrow">2 · Why</div><h2>Hold system stays honest</h2>
+  <p>Off-log ideas would break the honest hold system Matthew described (t288u family on Stage 5 Overview). Every model sits outside the page and reaches compute only.</p>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 300" role="img" aria-label="Bot posts message to compute Stage 5 log booked person reads board projection fixture game-fixture-01.">
+    <rect class="box-actor" x="40" y="80" width="180" height="56" rx="8"/><text class="t-sub big" x="130" y="112" text-anchor="middle">bot-observer</text>
+    <rect class="box-guard" x="280" y="80" width="200" height="56" rx="8"/><text class="t-sub big" x="380" y="112" text-anchor="middle">compute</text>
+    <rect class="box-store" x="540" y="80" width="220" height="56" rx="8"/><text class="t-sub big" x="650" y="112" text-anchor="middle">Stage 5 log line</text>
+    <rect class="box-clerk" x="820" y="80" width="180" height="56" rx="8"/><text class="t-sub big" x="910" y="112" text-anchor="middle">person reads</text>
+    <line class="e e-submit" x1="220" y1="108" x2="278" y2="108"/><line class="e e-write" x1="480" y1="108" x2="538" y2="108"/><line class="e e-read" x1="760" y1="108" x2="818" y2="108"/>
+    <text class="t-sub big" x="590" y="200" text-anchor="middle">fixture game-fixture-01 @ 90.50.10 · design example only</text>
+  </svg></div></figure></section>
+  <section><div class="eyebrow">3 · Plain steps</div><h2>Post · book · link pass</h2>
+  <ol class="plain">
+    <li>Bot calls <code>POST /message.post</code> through compute (grant per Stage 5).</li>
+    <li>Compute appends one chained log line — verbatim body, no silent edits.</li>
+    <li>Work board / inbox projections show the line; person may answer on the page.</li>
+    <li>On a piece pass, builder links the log id in <code>05.counter</code> when adopting an idea (fixture labels).</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p><a href="../stage5/Message%20as%20Log%20Entry%20Core%20Design.html">Message as log entry</a> · <a href="../stage8/Several%20Models%20on%20One%20Page%20Core%20Design.html">Several Models</a> · <a href="Game%20Book%20Core%20Design.html">Game Book</a> fixture pages.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen">fixture BOOK <b>game-fixture-01</b> @ 90.50.10
+POST /message.post  <span class="w">from:</span> bot-observer  <span class="w">desk:</span> 90.50.10
 <span class="w">body:</span> "piece-02 could borrow ledger counter from t289u candidate …"
-<span class="ok">booked</span> Stage 5 log · readable on board projection
+<span class="ok">booked</span> log-8842 · Stage 5 page log
 
-05.counter on piece-02  <span class="w">wf:</span> record bot idea ref log-8842?  <span class="ok">linked</span></pre></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v3</div><p>Batch 3: fixture + counter pass screen.</p></div><div class="q"><div class="qn">v2</div><p>Batch 2 depth.</p></div><div class="q"><div class="qn">v1</div><p>Batch 1.</p></div></div></section>
+GET /board.projection  <span class="w">line:</span> log-8842  <span class="dim">team-readable</span>
+
+05.counter on 90.50.10.piece-02  <span class="w">wf:</span> link idea log-8842?  <span class="ok">linked</span>
+<span class="dim">no bot-to-bot socket</span> · face 04 still empty</pre></section>
+  <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">t288u</div><h4>Team input</h4><p>They all get input.</p><p class="pa">ROADMAP Stage 9 (Matthew, t288u) — theme on Overview.</p></div>
+    <div class="q done"><div class="qn">S9-A4</div><h4>Log only</h4><p>Bot input via Stage 5 message log — not side channels.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
+  <section><div class="eyebrow">Open questions</div><p class="note">Grants shape still TBD from Stage 5 (S5-A7). Design pages only — bands not opened.</p></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v4</div><p>REVIEW-16: Stage 6-tier depth; flow diagram; expanded screens.</p></div><div class="q"><div class="qn">v3</div><p>Batch 3: fixture + counter pass screen.</p></div><div class="q"><div class="qn">v2</div><p>Batch 2 depth.</p></div><div class="q"><div class="qn">v1</div><p>Batch 1.</p></div></div></section>
 </main></body>
 </html>
