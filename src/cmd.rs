@@ -1284,7 +1284,7 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let _l = crate::Lock::take(&p.dir)?;
     *p = Page::load(&p.dir)?;
     let edited = render::edited(p)?;
-    need(edited.is_empty(), format!("refused: {}. Nobody writes page files directly. Run wf verify {} --fix to reprint missing and changed views from the log.", edited.report(), p.addr))?;
+    need(!edited.blocks_commands(), format!("refused: {}. Nobody writes page files directly. Run wf verify {} --fix to reprint missing and changed views from the log.", edited.report(), p.addr))?;
     let x2 = p.pass(n)?.clone();
     let still = x2.tail == tail0
         && x2.signoff.is_none()

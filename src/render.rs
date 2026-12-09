@@ -379,6 +379,161 @@ fn face05(p: &Page) -> String {
     o
 }
 
+const WO_SECTIONS: [&str; 8] = [
+    "1 authority",
+    "2 frame",
+    "3 claim",
+    "4 return",
+    "5 check",
+    "6 signoff",
+    "7 close",
+    "8 notes",
+];
+
+fn wo_words(x: &Pass) -> String {
+    match x.fields.get("words").and_then(|v| v.as_str()) {
+        Some(w) if !w.trim().is_empty() => w.trim().to_string(),
+        _ => "words: not quoted; grant ref only".into(),
+    }
+}
+
+fn wo_notes(p: &Page, nn: u32, after_seq: u64, through_seq: u64) -> String {
+    let mut lines = Vec::new();
+    for e in &p.events {
+        if e.seq <= after_seq || e.seq > through_seq {
+            continue;
+        }
+        let pass = e.data.get("pass").and_then(|v| v.as_u64()).map(|n| n as u32);
+        let on_pass = pass == Some(nn);
+        let kind = e.kind.as_str();
+        let row = match kind {
+            "face" if s(&e.data, "face") == "06" => Some(format!("entry {} face 06 ({}): {}", e.seq, e.actor, escape_line(s(&e.data, "text").trim()))),
+            "return-refused" if on_pass => {
+                let why = s(&e.data, "why");
+                Some(format!("entry {} return refused: {}", e.seq, escape_line(&why)))
+            }
+            "elevate" if on_pass => {
+                let item = s(&e.data, "item");
+                Some(format!("entry {} elevate by {}: {}", e.seq, escape_line(&e.actor), escape_line(&item)))
+            }
+            "finding" => {
+                let text = s(&e.data, "text");
+                Some(format!("entry {} finding ({}): {}", e.seq, escape_line(&e.actor), escape_line(&text)))
+            }
+            _ if on_pass && matches!(kind, "issue" | "lockout" | "release") => {
+                Some(format!("entry {} {} ({})", e.seq, kind, escape_line(&e.actor)))
+            }
+            _ => None,
+        };
+        if let Some(row) = row {
+            lines.push(row);
+        }
+    }
+    if lines.is_empty() {
+        "none in this window".into()
+    } else {
+        lines.join("\n")
+    }
+}
+
+/// One pass as WORK-ORDER.md (PASS-RECORD-t436u.md §5). Read-only render from the log.
+pub fn work_order(p: &Page, x: &Pass) -> String {
+    let mut o = format!(
+        "# WORK-ORDER {}.05.{:02}\nView printed by wf from log.jsonl. Do not edit.\n\n",
+        p.addr, x.nn
+    );
+    let prev_close = p.passes.values().filter(|p| p.nn < x.nn && p.tail == "closed").map(|p| p.last_seq).max().unwrap_or(0);
+    let end_seq = if x.tail == "closed" {
+        x.last_seq
+    } else {
+        p.events.last().map(|e| e.seq).unwrap_or(x.last_seq)
+    };
+    for title in WO_SECTIONS {
+        o += &format!("## {title}\n");
+        match title {
+            "1 authority" => {
+                o += &format!("{}\n", wo_words(x));
+                o += &format!("grant: {} ({})\n", p.grant.join(", "), p.grant_refs.join(", "));
+                o += &format!("prime: {}  person: {}\n", escape_line(&p.prime), escape_line(&p.person));
+            }
+            "2 frame" => {
+                if let Some(pk) = &x.pack {
+                    o += &format!("pack entry {}  hash {}  locked at pack\n", pk["seq"], short(&s(pk, "pack_hash")));
+                    o += &format!("outcome: {}\noverview: {}\n", s(pk, "outcome"), s(pk, "overview"));
+                    o += &format!("done when: {}\nchecks: {}\n", s(pk, "done_when"), g_field(x, "checks"));
+                    o += &format!(
+                        "PACK.md and PROMPT.md: see 05.{:02}/; agents_hash {} prompt_hash {}\n",
+                        x.nn,
+                        hash12(&recorded_hash(pk, "agents_hash").unwrap_or_default()),
+                        hash12(&recorded_hash(pk, "prompt_hash").unwrap_or_default())
+                    );
+                } else if x.tail == "draft" || !x.fields.is_empty() {
+                    o += "draft fields (not yet packed):\n";
+                    for (k, v) in &x.fields {
+                        o += &format!("  {k}: {}\n", v.as_str().unwrap_or(""));
+                    }
+                } else {
+                    o += "not yet\n";
+                }
+            }
+            "3 claim" => match &x.claim {
+                Some(c) => o += &format!("builder: {} (claim recorded)\n", escape_line(c)),
+                None => o += "not yet\n",
+            },
+            "4 return" => {
+                if let Some(r) = &x.ret {
+                    o += &format!(
+                        "file: {}  commit: {}  hash: {}\n",
+                        s(r, "file"),
+                        s(r, "commit"),
+                        short(&s(r, "hash"))
+                    );
+                    o += &format!("```\n{}\n```\n", escape_text(s(r, "text").trim_end()));
+                } else {
+                    o += "not yet\n";
+                }
+            }
+            "5 check" => {
+                if let Some((who, c)) = &x.check {
+                    o += &format!("checker: {}  verdict: {}\n{}\n", escape_line(who), s(c, "verdict"), escape_text(&s(c, "report")));
+                } else {
+                    o += "not yet\n";
+                }
+            }
+            "6 signoff" => {
+                if let Some((who, seq, d)) = &x.signoff {
+                    o += &format!(
+                        "signed off: {} at entry {}  outcome: {}\n",
+                        escape_line(who),
+                        seq,
+                        s(d, "outcome")
+                    );
+                } else {
+                    o += "not yet\n";
+                }
+            }
+            "7 close" => {
+                if let Some(c) = &x.close {
+                    o += &format!("```\n{}```\n", escape_text(&s(c, "record")));
+                } else {
+                    o += "not yet\n";
+                }
+            }
+            "8 notes" => {
+                o += &wo_notes(p, x.nn, prev_close, end_seq);
+                o += "\n";
+            }
+            _ => o += "not yet\n",
+        }
+        o += "\n";
+    }
+    o
+}
+
+fn g_field(x: &Pass, k: &str) -> String {
+    x.fields.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string()
+}
+
 fn face00(p: &Page) -> String {
     let mut o = face_head(p, "00", "stamp");
     o += &format!("title:   {}\nperson:  {}\nprime:   {} (since entry {})\nprevious primes:\n", p.title, p.person, p.prime, p.primes.last().map(|x| x.1).unwrap_or(0));
@@ -517,7 +672,8 @@ pub fn views(p: &Page) -> Res<BTreeMap<String, String>> {
             if s(pk, "templates") == "3" || s(pk, "templates") == "4" || s(pk, "templates") == "5" {
                 m.insert(d.clone() + "BUILDER-PROMPT.md", fill(T_BUILDER_V3, &pass_vals(p, x))?);
             }
-            m.insert(d + "RETURN-TEMPLATE.md", return_template(p, x)?);
+            m.insert(d.clone() + "RETURN-TEMPLATE.md", return_template(p, x)?);
+            m.insert(d + "WORK-ORDER.md", work_order(p, x));
         }
     }
     Ok(m)
@@ -670,6 +826,14 @@ pub struct ViewDiff {
 impl ViewDiff {
     pub fn is_empty(&self) -> bool {
         self.missing.is_empty() && self.unreadable.is_empty() && self.changed.is_empty() && self.invalid.is_empty()
+    }
+
+    /// Missing WORK-ORDER.md alone must not block commands on pages packed before this view existed (PASS-RECORD §5.10).
+    pub fn blocks_commands(&self) -> bool {
+        if !self.invalid.is_empty() || !self.unreadable.is_empty() || !self.changed.is_empty() {
+            return true;
+        }
+        self.missing.iter().any(|p| !p.ends_with("WORK-ORDER.md"))
     }
 
     /// "<invalid>; missing view files: a; unreadable view files: b; view files differ from the log (hand edit or a failed reprint): c"
