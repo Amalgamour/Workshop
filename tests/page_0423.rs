@@ -374,7 +374,7 @@ fn write_legacy_faces(dir: &std::path::Path) {
 
 fn reprint(dir: &std::path::Path) {
     let p = wf::page::Page::load(dir).unwrap();
-    wf::render::write(&p).unwrap();
+    wf::reprint_views(&p).unwrap();
 }
 
 fn load_err(dir: &std::path::Path, want: &str) {
@@ -399,7 +399,7 @@ fn status_and_verify(e: &Env, addr: &str, bytes: &[u8]) {
     assert!(status.contains("entries"), "{status}");
     let page = wf::page::Page::load(&dir).unwrap();
     assert!(!page.events.is_empty());
-    let reprinted = wf::render::write(&page);
+    let reprinted = wf::reprint_views(&page);
     let (ok, verify) = e.wf(&["verify", addr]);
     assert_eq!(fs::read(&log).unwrap(), bytes, "status or verify changed the log");
     match reprinted {

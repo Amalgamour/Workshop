@@ -134,7 +134,7 @@ fn open_old_pack(e: &Env, ver: &str) {
     }
     common::add_held(&mut page, "pri", "prime", "pack", d);
     common::add_held(&mut page, "bob", "builder", "claim", serde_json::json!({"pass": 1}));
-    wf::render::write(&page).unwrap();
+    wf::reprint_views(&page).unwrap();
 }
 
 fn sha256(s: &str) -> String {

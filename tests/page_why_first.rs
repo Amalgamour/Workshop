@@ -404,7 +404,7 @@ fn open_old(e: &Env, ver: &str) {
     }
     add_held(&mut page, "pri", "prime", "pack", d);
     add_held(&mut page, "bob", "builder", "claim", serde_json::json!({"pass": 1}));
-    wf::render::write(&page).unwrap();
+    wf::reprint_views(&page).unwrap();
 }
 
 fn pack_hash(e: &Env) -> String {

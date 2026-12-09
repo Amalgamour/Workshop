@@ -11,8 +11,12 @@ pub mod log;
 pub mod pack_delegate;
 pub mod page;
 pub mod page_set;
-pub mod render;
+mod prompt;
+mod render;
+mod show;
 mod status;
+mod work;
+mod work_item;
 
 use page::Page;
 use std::collections::BTreeMap;
@@ -54,6 +58,8 @@ Every command that writes needs --as <name> (or set WF_AS).
   intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
   board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
                                                 no page: one line per page (book board)
+  work                                          worker session: sign in, claim, jobs, return
+  show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
 Root folder: current folder, or WF_ROOT.";
 
 pub struct Args {
@@ -123,12 +129,17 @@ impl Drop for Lock {
 fn writes(c: &str, a: &Args) -> bool {
     match c {
         // publish-pack runs git only; a lock file would be staged with pages/<page>.
-        "status" | "board" | "help" | "--help" | "publish-pack" | "try-out" | "builder-prompt" => false,
+        "status" | "board" | "help" | "--help" | "publish-pack" | "try-out" | "builder-prompt" | "show" => false,
         "verify" => a.flag("fix").is_some(),
         "observe" => a.flag("record").is_some(),
         "check" => false, // commands run unlocked; check takes the lock itself before it appends
         _ => true,
     }
+}
+
+/// Integration tests that build a log by hand reprint views the way a write command would.
+pub fn reprint_views(p: &Page) -> log::Res<()> {
+    render::write(p)
 }
 
 pub fn run(raw: &[String]) -> log::Res<()> {
@@ -152,6 +163,13 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         }
         let p = Page::load(&dir)?;
         return cmd::builder_prompt(&p, &a);
+    }
+    if c == "work" {
+        return work::run(&root);
+    }
+    if c == "show" {
+        let full = a.flag("full").is_some();
+        return show::run(&root, &a.pos, full);
     }
     if c == "board" {
         // Read only: no lock, no view reprint, no log entry, no git (WF-BOARD.md).

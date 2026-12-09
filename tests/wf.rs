@@ -1681,7 +1681,7 @@ fn seed(e: &Env, page: &str, evs: &[(&str, &str, &str, serde_json::Value)]) {
     for (actor, role, kind, data) in evs {
         add_held(&mut p, actor, role, kind, data.clone());
     }
-    wf::render::write(&p).unwrap();
+    wf::reprint_views(&p).unwrap();
 }
 
 

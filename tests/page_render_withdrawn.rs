@@ -174,7 +174,7 @@ fn folder_state_skips_withdrawn_and_keeps_closed_live_and_halted() {
     )
     .unwrap();
     let p = wf::page::Page::load(&door_dir).unwrap();
-    wf::render::write(&p).unwrap();
+    wf::reprint_views(&p).unwrap();
     let text = fs::read_to_string(door_dir.join("00.md")).unwrap();
     let mut missing = Vec::new();
     for line in [

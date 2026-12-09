@@ -182,7 +182,7 @@ pub fn fields(text: &str) -> Map<String, Value> {
     m
 }
 
-fn repo(root: &Path, x: &Pass) -> PathBuf {
+pub(crate) fn repo(root: &Path, x: &Pass) -> PathBuf {
     root.join(x.fields.get("repo").and_then(|v| v.as_str()).unwrap_or("."))
 }
 

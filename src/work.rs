@@ -1,0 +1,836 @@
+//! wf work: interactive worker session (claim through return).
+
+use crate::cmd::{self, parse_return, why_first};
+use crate::cmd::why_first::Job as WhyJob;
+use crate::git;
+use crate::log::Res;
+use crate::page::{s, split_list, Page, Pass};
+use crate::prompt::{need_yes_no, AskResult, Prompter, StdinPrompt};
+use crate::render::{self, pass_name};
+use crate::work_item::{is_document_path, may_touch_list, parse_items, WorkItem};
+use crate::Lock;
+use serde_json::{json, Map, Value};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+const STOP: &str = "stop";
+
+pub fn run(root: &Path) -> Res<()> {
+    let mut p = StdinPrompt;
+    run_with(root, &mut p)
+}
+
+pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
+    pr.say("Sign in.");
+    let name = match pr.ask("Name? > ") {
+        AskResult::Eof => return Ok(()),
+        AskResult::Answer(a) => a.trim().to_string(),
+    };
+    crate::chars::check_text(&name, "name")?;
+  let role = match pr.ask("Role? > ") {
+        AskResult::Eof => return Ok(()),
+        AskResult::Answer(a) => a.trim().to_string(),
+    };
+    crate::chars::check_text(&role, "role")?;
+
+    let addr = loop {
+        match pr.ask("Which page? > ") {
+            AskResult::Eof => return Ok(()),
+            AskResult::Answer(a) if a.eq_ignore_ascii_case(STOP) => return Ok(()),
+            AskResult::Answer(a) => {
+                let a = a.trim().to_string();
+                if let Err(e) = crate::page::check_addr(&a) {
+                    pr.say(&e);
+                    continue;
+                }
+                break a;
+            }
+        }
+    };
+
+    let dir = root.join("pages").join(&addr);
+    if !dir.join("log.jsonl").exists() {
+        return Err(format!("no page {addr} under {}", dir.display()));
+    }
+
+    let _page_lock = Lock::take(&dir)?;
+    let mut page = Page::load(&dir)?;
+    let edited = render::edited(&page)?;
+    if !edited.is_empty() {
+        return Err(format!(
+            "refused: {}. Run wf verify {addr} --fix first.",
+            edited.report()
+        ));
+    }
+
+    if let Some((nn, claim)) = resume_pass(&page, &name) {
+        pr.say(&format!(
+            "You already hold 05.{nn:02} (claimed as {}).",
+            crate::chars::escape_line(&claim)
+        ));
+        let file = session_path(root, &addr, nn);
+        if file.exists() {
+            if let Some(true) = need_yes_no(pr, "Resume where you stopped? (yes / no) > ")? {
+                return resume_session(root, &dir, &mut page, pr, &name, &role, nn);
+            }
+        } else if page.passes.get(&nn).map(|x| x.tail.as_str()) == Some("open") {
+            if let Some(true) = need_yes_no(pr, "Continue this pack? (yes / no) > ")? {
+                return run_session(root, &dir, &mut page, pr, &name, &role, nn, true);
+            }
+            return Ok(());
+        }
+    }
+
+    let Some(nn) = next_ready(&page) else {
+        pr.say(&nothing_ready_msg(&page));
+        return Ok(());
+    };
+
+    let title = page.title.clone();
+    pr.say(&format!(
+        "Page {} \"{}\". Next ready pack: 05.{nn:02}.",
+        addr, crate::chars::escape_line(&title)
+    ));
+    let Some(true) = need_yes_no(pr, "Take it? (yes / no) > ")? else {
+        return Ok(());
+    };
+
+    run_session(root, &dir, &mut page, pr, &name, &role, nn, false)
+}
+
+fn nothing_ready_msg(p: &Page) -> String {
+    if p.halt.is_some() {
+        return format!("Nothing ready: page {} is halted.", p.addr);
+    }
+    let issued: Vec<_> = p
+        .passes
+        .values()
+        .filter(|x| x.tail == "pack" && x.issue.is_some() && x.claim.is_none())
+        .collect();
+    if issued.is_empty() {
+        let waiting: Vec<_> = p
+            .passes
+            .values()
+            .filter(|x| x.tail == "pack" && x.issue.is_none())
+            .map(|x| format!("05.{:02} packed, not issued", x.nn))
+            .collect();
+        if !waiting.is_empty() {
+            return format!("Nothing ready: {}. Prime must issue first.", waiting.join("; "));
+        }
+        return format!("Nothing ready on page {}.", p.addr);
+    }
+    format!("Nothing ready on page {}.", p.addr)
+}
+
+fn next_ready(p: &Page) -> Option<u32> {
+    p.passes
+        .values()
+        .filter(|x| x.tail == "pack" && x.issue.is_some() && x.claim.is_none())
+        .map(|x| x.nn)
+        .min()
+}
+
+fn resume_pass(p: &Page, name: &str) -> Option<(u32, String)> {
+    p.passes
+        .values()
+        .find(|x| x.tail == "open" && x.claim.as_deref() == Some(name))
+        .map(|x| (x.nn, x.claim.clone().unwrap()))
+}
+
+fn session_path(root: &Path, addr: &str, nn: u32) -> PathBuf {
+    root.join(".workshop/work-sessions")
+        .join(format!("{addr}.05.{nn:02}.json"))
+}
+
+fn save_session(root: &Path, state: &Value) -> Res<()> {
+    let dir = root.join(".workshop/work-sessions");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let addr = s(state, "addr");
+    let nn = state["nn"].as_u64().unwrap_or(0) as u32;
+    let p = session_path(root, &addr, nn);
+    fs::write(
+        &p,
+        serde_json::to_string_pretty(state).map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn load_session(root: &Path, addr: &str, nn: u32) -> Option<Value> {
+    let p = session_path(root, addr, nn);
+    let text = fs::read_to_string(&p).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+fn clear_session(root: &Path, addr: &str, nn: u32) {
+    let _ = fs::remove_file(session_path(root, addr, nn));
+}
+
+fn resume_session(
+    root: &Path,
+    dir: &Path,
+    page: &mut Page,
+    pr: &mut dyn Prompter,
+    name: &str,
+    role: &str,
+    nn: u32,
+) -> Res<()> {
+    let state = load_session(root, &page.addr, nn).ok_or("no saved session to resume")?;
+    run_session_inner(root, dir, page, pr, name, role, nn, true, Some(state))
+}
+
+fn release_if_holder(page: &mut Page, name: &str) -> Res<()> {
+    if page.hold.as_ref().map(|h| h.worker.as_str()) == Some(name) {
+        release_session(page, name)?;
+    }
+    Ok(())
+}
+
+fn run_session(
+    root: &Path,
+    dir: &Path,
+    page: &mut Page,
+    pr: &mut dyn Prompter,
+    name: &str,
+    role: &str,
+    nn: u32,
+    already_claimed: bool,
+) -> Res<()> {
+    run_session_inner(root, dir, page, pr, name, role, nn, already_claimed, None)
+}
+
+fn run_session_inner(
+    root: &Path,
+    dir: &Path,
+    page: &mut Page,
+    pr: &mut dyn Prompter,
+    name: &str,
+    role: &str,
+    nn: u32,
+    already_claimed: bool,
+    mut state: Option<Value>,
+) -> Res<()> {
+    if state.is_none() {
+        if page.hold.is_none() {
+            page.add(
+                name,
+                "worker",
+                "lockout",
+                json!({"face": "05", "reason": "wf work session"}),
+            )?;
+            render::write_after_append(page)?;
+            *page = Page::load(dir)?;
+        }
+        page.lock_block(name, Some("05"))?;
+        if !already_claimed {
+            let a = crate::Args::parse(&[page.addr.clone(), nn.to_string()]);
+            cmd::claim(page, root, &a, name)?;
+            render::write_after_append(page)?;
+            *page = Page::load(dir)?;
+        }
+        let x = page.pass(nn)?;
+        ensure_branch(root, page, x)?;
+        pr.say(&format!(
+            "You have 05.{nn:02}. I made your branch. I hold the page until you finish."
+        ));
+        show_goal(pr, page, x);
+    } else {
+        if page.hold.is_none() {
+            page.add(
+                name,
+                "worker",
+                "lockout",
+                json!({"face": "05", "reason": "wf work session resume"}),
+            )?;
+            render::write_after_append(page)?;
+            *page = Page::load(dir)?;
+        }
+        page.lock_block(name, Some("05"))?;
+        pr.say(&format!("Resuming 05.{nn:02}."));
+    }
+
+    let x = page.pass(nn)?.clone();
+    let items = parse_items(&x.fields);
+    let may = may_touch_list(&x.fields);
+    let repo = cmd::repo(root, &x);
+
+    let mut job_answers: Map<String, Value> = state
+        .as_ref()
+        .and_then(|s| s.get("job_answers").cloned())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    let mut pack_answers: Map<String, Value> = state
+        .as_ref()
+        .and_then(|s| s.get("pack_answers").cloned())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    let mut note_answers: Map<String, Value> = state
+        .as_ref()
+        .and_then(|s| s.get("note").cloned())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    let start_job = state
+        .as_ref()
+        .and_then(|s| s.get("job_index").and_then(|v| v.as_u64()))
+        .unwrap_or(0) as usize;
+
+    let total = items.len();
+    for (i, item) in items.iter().enumerate().skip(start_job) {
+        for line in item.show_step(i + 1, total) {
+            pr.say(&line);
+        }
+        if item.is_note() {
+            match note_questions(pr, &mut note_answers)? {
+                NoteOutcome::Stop => {
+                    return stop_save(
+                        root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
+                    );
+                }
+                NoteOutcome::Eof => return Ok(()),
+                NoteOutcome::Done => {
+                    let job = note_as_job(&note_answers);
+                    let pk = x.pack.as_ref();
+                    let ver5 =
+                        pk.and_then(|p| p.get("templates")).and_then(|v| v.as_str()) == Some("5");
+                    let line = if ver5 {
+                        format!(
+                            "why: {}\nstatus: done\ndid: {}\nissues: {}\n",
+                            job.why, job.did, job.issues
+                        )
+                    } else {
+                        format!("done - {}", job.did)
+                    };
+                    job_answers.insert(item.id.clone(), json!(line));
+                }
+            }
+            continue;
+        }
+
+        let why = match ask_or_stop(pr, "Why does this job exist? > ")? {
+            AskAnswer::Value(v) => v,
+            AskAnswer::Stop => {
+                return stop_save(
+                    root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
+                );
+            }
+            AskAnswer::Eof => return Ok(()),
+        };
+
+        let work_typed = do_work(pr, root, &repo, item, &may, &x)?;
+        if work_typed.stop {
+            return stop_save(
+                root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
+            );
+        }
+
+        let status = match ask_or_stop(
+            pr,
+            "How did it go? done / partly-done / declined / need / blocked > ",
+        )? {
+            AskAnswer::Value(v) => v,
+            AskAnswer::Stop => {
+                return stop_save(
+                    root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
+                );
+            }
+            AskAnswer::Eof => return Ok(()),
+        };
+        if !why_first::STATUSES.iter().any(|s| status.eq_ignore_ascii_case(s)) {
+            pr.say("Pick one of: done, partly-done, declined, need, blocked.");
+        }
+        let status = normalize_status(&status);
+        let did = match ask_or_stop(pr, "What did you do? > ")? {
+            AskAnswer::Value(v) => v,
+            AskAnswer::Stop => {
+                return stop_save(
+                    root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
+                );
+            }
+            AskAnswer::Eof => return Ok(()),
+        };
+        let issues = match ask_or_stop(pr, "Any issues? > ")? {
+            AskAnswer::Value(v) => v,
+            AskAnswer::Stop => {
+                return stop_save(
+                    root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
+                );
+            }
+            AskAnswer::Eof => return Ok(()),
+        };
+
+        let pk = x.pack.as_ref();
+        let ver5 = pk.and_then(|p| p.get("templates")).and_then(|v| v.as_str()) == Some("5");
+        let line = if ver5 {
+            format!(
+                "why: {why}\nstatus: {status}\ndid: {did}\nissues: {issues}\n"
+            )
+        } else {
+            format!("{status} - {did}")
+        };
+        job_answers.insert(item.id.clone(), json!(line));
+    }
+
+    pr.say("Whole-pack questions.");
+    pack_field(pr, "noticed", "What did you notice? > ", &mut pack_answers)?;
+    pack_field(pr, "not done", "What is not done? > ", &mut pack_answers)?;
+    pack_field(pr, "unprompted", "Anything unprompted? > ", &mut pack_answers)?;
+    pack_field(pr, "overflow", "Anything that did not fit? > ", &mut pack_answers)?;
+    pack_field(pr, "design review", "Design review (files compared and result)? > ", &mut pack_answers)?;
+    let ver5 = x.pack.as_ref().and_then(|p| p.get("templates")).and_then(|v| v.as_str()) == Some("5");
+    if ver5 {
+        pack_field(
+            pr,
+            "pack review",
+            "Pack review (whys and responses)? > ",
+            &mut pack_answers,
+        )?;
+    }
+    pack_field(pr, "done", "Pack done summary? > ", &mut pack_answers)?;
+    pack_field(pr, "pack-typo", "Pack-typo (none or wNN | blocking=yes/no | note: ...)? > ", &mut pack_answers)?;
+
+    let check_out = run_checks(pr, root, &x)?;
+    if check_out.stopped {
+        return stop_save(root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers);
+    }
+    pack_answers.insert("proof".into(), json!(check_out.text));
+
+    loop {
+        let ret_text = build_return_text(page, &x, &job_answers, &pack_answers)?;
+        pr.say("Here is your return.");
+        for line in ret_text.lines().take(40) {
+            pr.say(line);
+        }
+        if ret_text.lines().count() > 40 {
+            pr.say("... (truncated; use wf show --full after filing)");
+        }
+        let Some(file_yes) = need_yes_no(pr, "File it? (yes / no) > ")? else {
+            return Ok(());
+        };
+        if file_yes {
+            file_return(root, dir, page, pr, name, nn, &x, &ret_text)?;
+            clear_session(root, &page.addr, nn);
+            release_session(page, name)?;
+            pr.say(&format!("DONE. 05.{nn:02} is now \"return\"."));
+            pr.say(&format!("To see it: wf show {} 05.{nn:02}", page.addr));
+            return Ok(());
+        }
+        pr.say("Change an answer, then we will show the return again.");
+        pack_field(pr, "done", "Pack done summary? > ", &mut pack_answers)?;
+    }
+}
+
+enum NoteOutcome {
+    Done,
+    Stop,
+    Eof,
+}
+
+enum AskAnswer {
+    Value(String),
+    Stop,
+    Eof,
+}
+
+fn note_as_job(note: &Map<String, Value>) -> WhyJob {
+    WhyJob {
+        why: note
+            .get("learned")
+            .and_then(|v| v.as_str())
+            .unwrap_or("note")
+            .to_string(),
+        status: "done".into(),
+        did: format!(
+            "doing: {} | stopped: {} | next: {}",
+            note.get("doing").and_then(|v| v.as_str()).unwrap_or(""),
+            note.get("stopped").and_then(|v| v.as_str()).unwrap_or(""),
+            note.get("next").and_then(|v| v.as_str()).unwrap_or("")
+        ),
+        issues: note
+            .get("not_work")
+            .and_then(|v| v.as_str())
+            .unwrap_or("none")
+            .to_string(),
+    }
+}
+
+fn stop_save(
+    root: &Path,
+    page: &Page,
+    name: &str,
+    role: &str,
+    nn: u32,
+    job_index: usize,
+    jobs: &Map<String, Value>,
+    pack: &Map<String, Value>,
+    note: &Map<String, Value>,
+) -> Res<()> {
+    let state = json!({
+        "name": name,
+        "role": role,
+        "addr": page.addr,
+        "nn": nn,
+        "job_index": job_index,
+        "job_answers": jobs,
+        "pack_answers": pack,
+        "note": note,
+    });
+    save_session(root, &state)?;
+  let dir = page.dir.clone();
+    if let Ok(mut p) = Page::load(&dir) {
+        let _ = release_if_holder(&mut p, name);
+    }
+    println!("Stopped. Your answers are saved. Run wf work again on this page to resume.");
+    Ok(())
+}
+
+struct WorkOutcome {
+    stop: bool,
+}
+
+struct CheckOutcome {
+    text: String,
+    stopped: bool,
+}
+
+fn run_checks(pr: &mut dyn Prompter, root: &Path, x: &Pass) -> Res<CheckOutcome> {
+    let cmds: Vec<String> = x.fields["checks"]
+        .as_str()
+        .unwrap_or("")
+        .split(';')
+        .map(|c| c.trim().to_string())
+        .filter(|c| !c.is_empty())
+        .collect();
+    pr.say("Running the checks...");
+    let r = cmd::repo(root, x);
+    git::git(&r, &["checkout", "-q", &s(x.pack.as_ref().unwrap_or(&Value::Null), "branch")])?;
+    let mut parts = vec![];
+    for c in &cmds {
+        let (ok, out) = git::run(&r, c);
+        parts.push(format!("{}: {}\n{}", c, if ok { "ok" } else { "FAIL" }, out));
+        pr.say(&format!("  {c}: {}", if ok { "ok" } else { "FAIL" }));
+    }
+    Ok(CheckOutcome {
+        text: parts.join("\n"),
+        stopped: false,
+    })
+}
+
+fn do_work(
+    pr: &mut dyn Prompter,
+    root: &Path,
+    repo: &Path,
+    item: &WorkItem,
+    may: &[String],
+    x: &Pass,
+) -> Res<WorkOutcome> {
+    let allowed = item.allowed_files(may);
+    let mut target = item.legacy_doc_path().unwrap_or_default();
+    if target.is_empty() {
+        target = if allowed.len() > 1 {
+            pr.say("This job may touch:");
+            for (i, f) in allowed.iter().enumerate() {
+                pr.say(&format!("  {}. {}", i + 1, f));
+            }
+            let pick = match ask_or_stop(pr, "Which file number? > ")? {
+                AskAnswer::Value(v) => v,
+                AskAnswer::Stop | AskAnswer::Eof => return Ok(WorkOutcome { stop: true }),
+            };
+            let n: usize = pick.parse().unwrap_or(0);
+            if n == 0 || n > allowed.len() {
+                return Err("invalid file number".into());
+            }
+            allowed[n - 1].to_string()
+        } else if allowed.len() == 1 {
+            allowed[0].to_string()
+        } else {
+            String::new()
+        };
+    }
+    if let Some(f) = &item.file {
+        if f != "none" && !f.is_empty() {
+            target = f.clone();
+        }
+    }
+
+    if item.is_code_item() {
+        pr.say("This is a code item. Edit the file, then type \"ready\".");
+        if let Some(f) = item.file.as_deref().or(if target.is_empty() { None } else { Some(target.as_str()) }) {
+            pr.say(&format!("File: {f}"));
+        }
+        loop {
+            let a = match pr.ask("> ") {
+                AskResult::Eof => return Ok(WorkOutcome { stop: true }),
+                AskResult::Answer(v) => v,
+            };
+            if a.eq_ignore_ascii_case(STOP) {
+                return Ok(WorkOutcome { stop: true });
+            }
+            if a.eq_ignore_ascii_case("ready") {
+                break;
+            }
+            pr.say("Type \"ready\" when your edit is saved.");
+        }
+        return Ok(WorkOutcome { stop: false });
+    }
+
+    pr.say("Type your words for this document item (blank line ends).");
+    let mut words = String::new();
+    loop {
+        match pr.ask("> ") {
+            AskResult::Eof => return Ok(WorkOutcome { stop: true }),
+            AskResult::Answer(a) if a.eq_ignore_ascii_case(STOP) => return Ok(WorkOutcome { stop: true }),
+            AskResult::Answer(a) if a.is_empty() => break,
+            AskResult::Answer(a) => {
+                if !words.is_empty() {
+                    words.push('\n');
+                }
+                words.push_str(&a);
+            }
+        }
+    }
+    if !target.is_empty() && is_document_path(&target) {
+        let full = repo.join(&target);
+        if let Some(parent) = full.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let mut existing = fs::read_to_string(&full).unwrap_or_default();
+        if !existing.is_empty() && !existing.ends_with('\n') {
+            existing.push('\n');
+        }
+        if !words.is_empty() {
+            existing.push_str(&words);
+            existing.push('\n');
+        } else if existing.is_empty() {
+            existing.push('\n');
+        }
+        fs::write(&full, &existing).map_err(|e| e.to_string())?;
+        pr.say(&format!("Wrote {target}."));
+    }
+    Ok(WorkOutcome { stop: false })
+}
+
+fn note_questions(pr: &mut dyn Prompter, note: &mut Map<String, Value>) -> Res<NoteOutcome> {
+    let qs = [
+        ("doing", "What were you doing? > "),
+        ("not_work", "What did not work? > "),
+        ("learned", "What did you learn? > "),
+        ("stopped", "Where did you stop? > "),
+        ("next", "What comes next? > "),
+    ];
+    for (k, q) in qs {
+        match ask_or_stop(pr, q)? {
+            AskAnswer::Value(v) => {
+                note.insert(k.to_string(), json!(v));
+            }
+            AskAnswer::Stop => return Ok(NoteOutcome::Stop),
+            AskAnswer::Eof => return Ok(NoteOutcome::Eof),
+        }
+    }
+    pr.say("Saved in the return.");
+    Ok(NoteOutcome::Done)
+}
+
+fn pack_field(pr: &mut dyn Prompter, key: &str, prompt: &str, pack: &mut Map<String, Value>) -> Res<()> {
+    match ask_or_stop(pr, prompt)? {
+        AskAnswer::Value(v) => {
+            pack.insert(key.to_string(), json!(v));
+            Ok(())
+        }
+        AskAnswer::Stop | AskAnswer::Eof => Err("end of input".into()),
+    }
+}
+
+fn ask_or_stop(pr: &mut dyn Prompter, prompt: &str) -> Res<AskAnswer> {
+    match pr.ask(prompt) {
+        AskResult::Eof => Ok(AskAnswer::Eof),
+        AskResult::Answer(a) if a.eq_ignore_ascii_case(STOP) => Ok(AskAnswer::Stop),
+        AskResult::Answer(a) => {
+            crate::chars::check_text(&a, "answer")?;
+            Ok(AskAnswer::Value(a))
+        }
+    }
+}
+
+fn normalize_status(s: &str) -> String {
+    let low = s.trim().to_lowercase();
+    for st in why_first::STATUSES {
+        if low == *st {
+            return (*st).to_string();
+        }
+    }
+    low
+}
+
+fn show_goal(pr: &mut dyn Prompter, page: &Page, x: &Pass) {
+    pr.say("GOAL");
+    let pk = x.pack.as_ref();
+    if let Some(f01) = pk.and_then(|p| p.get("face01")).and_then(|v| v.as_str()) {
+        for line in f01.lines().take(8) {
+            pr.say(line);
+        }
+    } else if let Some(f) = page.faces.get("01") {
+        for line in f.text.lines().take(8) {
+            pr.say(line);
+        }
+    }
+    let ov = x.fields.get("overview").and_then(|v| v.as_str()).unwrap_or("");
+    if !ov.is_empty() {
+        pr.say("THIS PACK");
+        pr.say(ov);
+    }
+}
+
+fn ensure_branch(root: &Path, _page: &Page, x: &Pass) -> Res<()> {
+    let pk = x.pack.as_ref().ok_or("no pack")?;
+    let branch = s(pk, "branch");
+    let start = s(pk, "start");
+    let r = cmd::repo(root, x);
+    let _ = git::git(&r, &["checkout", "-q", "-B", &branch, &start]);
+    Ok(())
+}
+
+fn build_return_text(
+    page: &Page,
+    x: &Pass,
+    job_answers: &Map<String, Value>,
+    pack_answers: &Map<String, Value>,
+) -> Res<String> {
+    let pk = x.pack.as_ref().ok_or("no pack")?;
+    let hash = s(pk, "pack_hash");
+    let ver5 = pk.get("templates").and_then(|v| v.as_str()) == Some("5");
+    let ver4 = pk.get("templates").and_then(|v| v.as_str()) == Some("4") || ver5;
+    let g = |k: &str| {
+        pack_answers
+            .get(k)
+            .and_then(|v| v.as_str())
+            .unwrap_or("none")
+            .to_string()
+    };
+    let mut lines = vec![
+        format!("# Return {}", pass_name(page, x.nn)),
+        format!("pack: {hash}"),
+        format!("done: {}", g("done")),
+        format!(
+            "changed: {}",
+            if g("changed") == "none" {
+                "wf will fill from git".to_string()
+            } else {
+                g("changed")
+            }
+        ),
+        format!("noticed: {}", g("noticed")),
+    ];
+    let mut job_ids: Vec<_> = job_answers.keys().cloned().collect();
+    job_ids.sort();
+    for id in job_ids {
+        let raw = job_answers[&id].as_str().unwrap_or("");
+        if ver5 {
+            lines.push(format!("{id}:"));
+            for line in raw.lines() {
+                if !line.is_empty() {
+                    lines.push(format!("  {line}"));
+                }
+            }
+        } else {
+            lines.push(format!("{id}: {raw}"));
+        }
+    }
+    if ver5 {
+        lines.push(format!("pack-typo: {}", g("pack-typo")));
+        lines.push(format!("pack review: {}", g("pack review")));
+    }
+    lines.push(format!("proof: {}", g("proof")));
+    if ver4 {
+        lines.push(format!("design review: {}", g("design review")));
+    }
+    lines.push(format!("not done: {}", g("not done")));
+    lines.push(format!("unprompted: {}", g("unprompted")));
+    lines.push(format!("overflow: {}", g("overflow")));
+    Ok(lines.join("\n") + "\n")
+}
+
+fn file_return(
+    root: &Path,
+    dir: &Path,
+    page: &mut Page,
+    pr: &mut dyn Prompter,
+    name: &str,
+    nn: u32,
+    x: &Pass,
+    ret_text: &str,
+) -> Res<()> {
+    let pk = x.pack.clone().unwrap();
+    let branch = s(&pk, "branch");
+    let rfile = s(&pk, "return_file");
+    let r = cmd::repo(root, x);
+    git::git(&r, &["checkout", "-q", &branch])?;
+    if let Some(parent) = r.join(&rfile).parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(r.join(&rfile), ret_text).map_err(|e| e.to_string())?;
+    let scope = split_list(x.fields["may touch"].as_str().unwrap_or(""));
+    git::git(&r, &["add", "-A"])?;
+    let sha_commit = git::git(&r, &["commit", "-q", "-m", "wf work return", "--allow-empty"])?;
+    let sha_commit = if sha_commit.is_empty() {
+        git::git(&r, &["rev-parse", "HEAD"])?
+    } else {
+        git::git(&r, &["rev-parse", "HEAD"])?
+    };
+    let changed = git::changed(&r, &s(&pk, "start"), &sha_commit)?;
+    let sum: String = changed
+        .iter()
+        .map(|c| c.tag())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let fixed = ret_text
+        .lines()
+        .map(|l| {
+            if l.starts_with("changed:") {
+                format!("changed: {sum}")
+            } else {
+                l.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let fixed = if ret_text.ends_with('\n') {
+        format!("{fixed}\n")
+    } else {
+        fixed
+    };
+    fs::write(r.join(&rfile), &fixed).map_err(|e| e.to_string())?;
+    git::git(&r, &["add", &rfile])?;
+    git::git(&r, &["commit", "-q", "--amend", "--no-edit"])?;
+    let sha_commit = git::git(&r, &["rev-parse", "HEAD"])?;
+    let _ = parse_return(&fixed, x, &s(&pk, "pack_hash"))?;
+    let a = crate::Args::parse(&[
+        page.addr.clone(),
+        nn.to_string(),
+        "--branch".into(),
+        branch,
+        "--commit".into(),
+        sha_commit,
+        "--file".into(),
+        rfile,
+        "--as".into(),
+        name.to_string(),
+    ]);
+    cmd::ret(page, root, &a, name)?;
+    render::write_after_append(page)?;
+    *page = Page::load(dir)?;
+    Ok(())
+}
+
+fn release_session(page: &mut Page, name: &str) -> Res<()> {
+    if page.hold.as_ref().map(|h| h.worker.as_str()) == Some(name) {
+        let h = page.hold.clone().unwrap();
+        page.add(
+            name,
+            "worker",
+            "release",
+            json!({"face": h.face, "lockout": h.seq}),
+        )?;
+        render::write_after_append(page)?;
+    }
+    Ok(())
+}
