@@ -52,8 +52,9 @@ Set **`WF_ROOT`** to `practice-wf-work`. Page data is not read from the Workshop
 3. **Page:** `10.10.10.9091`
 4. Take the pass: **`yes`**
 5. Follow each job (type words for document items, `ready` after editing code, answer status questions with **`done`**, **`need`**, **`blocked`**, **`partly-done`**, or **`declined`** only).
+6. When asked **File it?**, type **`yes`** to commit the return.
 
-**Stop and resume:** type **`stop`** (or end input) anytime; answers save under `.workshop/work-sessions/`. Run **`& $wf work`** again with the same `WF_ROOT` to resume; you can add more typed lines after a mid-typing stop.
+**Stop and resume:** type **`stop`** (or end input) anytime; answers save under `.workshop/work-sessions/`. Run **`& $wf work`** again with the same `WF_ROOT`. Type **name**, **role**, and **page** again, then **`yes`** at **Resume where you stopped?**; you can add more typed lines after a mid-typing stop. At the end, **`yes`** again at **File it?**
 
 ## View the return
 

@@ -726,6 +726,84 @@ fn unnamed_in_scope_file_in_return_commit() {
 }
 
 #[test]
+fn collapsed_untracked_in_scope_file_stays_out_of_return() {
+    let e = Env::new("work-collapsed-sub");
+    init_ready(&e);
+    fs::create_dir_all(e.root.join("game/docs/sub")).unwrap();
+    fs::write(e.root.join("game/docs/sub/p.md"), "pre-existing\n").unwrap();
+    fs::write(e.root.join("game/docs/pre.md"), "also untouched\n").unwrap();
+    draft_old(&e);
+    let script = [
+        "bob", "builder", PG, "yes", "why", "only practice", "", "done", "did", "none", "d", "n",
+        "l", "s", "n", "none", "none", "none", "none", "design", "ok", "none", "none", "none",
+        "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &script);
+    assert!(ok, "{out}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        names.contains("docs/practice.md"),
+        "session doc must be committed: {names}"
+    );
+    assert!(
+        !names.contains("docs/sub/p.md"),
+        "untouched file in collapsed untracked dir must not leak: {names}"
+    );
+    assert!(
+        !names.contains("docs/pre.md"),
+        "untouched file under collapsed docs/ must not leak: {names}"
+    );
+}
+
+#[test]
+fn first_filing_does_not_warn_about_workshop() {
+    let e = Env::new("work-no-workshop-warn");
+    init_ready(&e);
+    draft_old(&e);
+    struct Capture {
+        lines: Vec<String>,
+        i: usize,
+        out: Vec<String>,
+    }
+    impl Prompter for Capture {
+        fn say(&mut self, line: &str) {
+            self.out.push(line.to_string());
+        }
+        fn ask(&mut self, prompt: &str) -> AskResult {
+            let _ = prompt;
+            if self.i >= self.lines.len() {
+                return AskResult::Eof;
+            }
+            let ans = self.lines[self.i].clone();
+            self.i += 1;
+            AskResult::Answer(ans)
+        }
+    }
+    let script = [
+        "bob", "builder", PG, "yes", "why", "words", "", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "ok", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n");
+    let mut pr = Capture {
+        lines: script.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+        out: Vec::new(),
+    };
+    run_with(&e.root, &mut pr).unwrap();
+    let joined = pr.out.join("\n");
+    assert!(
+        !joined.contains(".workshop/ changed during this session"),
+        "false .workshop warning on first filing: {joined}"
+    );
+}
+
+#[test]
 fn outside_may_touch_warns_and_return_still_files() {
     let e = Env::new("work-outside");
     init_ready(&e);

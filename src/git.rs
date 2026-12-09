@@ -358,43 +358,14 @@ pub fn paths_changed_since_snapshot(
     let cur = worktree_snapshot(repo)?;
     let mut keys: BTreeSet<String> = snap.keys().cloned().collect();
     keys.extend(cur.keys().cloned());
-    let status_now = status_paths(repo)?;
-    keys.extend(status_now);
     let mut out = Vec::new();
     for path in keys {
-        let was = snap.get(&path).map(String::as_str);
         let now = path_fingerprint(repo, &path)?;
-        if was != Some(now.as_str()) {
-            out.push(path);
-        }
-    }
-    Ok(out)
-}
-
-fn status_paths(repo: &Path) -> Res<Vec<String>> {
-    let bytes = git_raw(repo, &["status", "--porcelain=v1", "-z"])?;
-    let mut out = Vec::new();
-    let mut i = 0;
-    let parts: Vec<&[u8]> = bytes.split(|b| *b == 0).filter(|p| !p.is_empty()).collect();
-    while i < parts.len() {
-        let line = std::str::from_utf8(parts[i]).map_err(|_| "status line not UTF-8".to_string())?;
-        i += 1;
-        if line.len() < 4 {
+        if now == "!dir" {
             continue;
         }
-        let path = if line.chars().nth(2) == Some(' ') {
-            line[3..].to_string()
-        } else if line.starts_with('R') || line.starts_with('C') {
-            if i >= parts.len() {
-                break;
-            }
-            let p = std::str::from_utf8(parts[i]).map_err(|_| "status path not UTF-8".to_string())?;
-            i += 1;
-            p.to_string()
-        } else {
-            line[3..].to_string()
-        };
-        if !path.is_empty() {
+        let was = snap.get(&path).map(String::as_str);
+        if was != Some(now.as_str()) {
             out.push(path);
         }
     }
