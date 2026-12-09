@@ -34,11 +34,11 @@ For Matthew. Short lines.
 | 0448-05.03 | pass | 3× `--test wf` |
 | 0448-05.04 | pass | 4× `--test page_why_first` |
 
-**Removed asserts vs `1034432b` (4 lines, all legitimate):**
+**Removed or replaced assert lines vs `1034432b` (4 lines in 3 files, all legitimate):**
 
-1. `tests/page_0424.rs:84` — `"wf claim"` → `"wf issue"` for pack-before-claim (0447-05.04 / 05.10).
-2. `tests/page_why_first.rs` — dropped `templates:"5"` from combined test; same assert now in `plain_draft_packs_as_5`.
-3. `tests/wf.rs` — `done when:` pack print strings updated for done-when-from-pack (0447-05.03).
+1. `tests/page_0424.rs` — one line: `"wf claim"` → `"wf issue"` before issue gate (0447-05.04 / 05.10).
+2. `tests/page_why_first.rs` — one line removed: `templates:"5"` log assert left the combined test; same assert lives in `plain_draft_packs_as_5`.
+3. `tests/wf.rs` — two lines replaced: pack/prompt `done when:` strings updated for done-when-from-pack (0447-05.03); other `wf.rs` assert edits are replacements, not deletions.
 
 **DESIGN / D153–D160 vs code:**
 
@@ -90,7 +90,7 @@ cargo test --test wf      # exit 0 — 160 passed
 cargo test                # exit 0 — all crates (wf longest ~343s)
 ```
 
-Legacy `tests/wf.rs` updated for 0447-05.03 (done-when from pack), 0447-05.04 (issue before claim), 0448-05.02 (template 5 / why-first returns); comments in `tests/common/mod.rs` and touched tests cite those packs. No asserts removed.
+Legacy `tests/wf.rs` updated for 0447-05.03 (done-when from pack), 0447-05.04 (issue before claim), 0448-05.02 (template 5 / why-first returns); comments in `tests/common/mod.rs` and touched tests cite those packs. Four assert lines removed or replaced in the three files named in **Build check** (not a silent shrink).
 
 ## (b) What wf can do now
 
