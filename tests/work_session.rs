@@ -493,30 +493,117 @@ fn return_commit_without_local_git_identity() {
 }
 
 #[test]
+fn preexisting_in_scope_dirty_not_in_return_commit() {
+    let e = Env::new("work-stranger-a");
+    init_ready(&e);
+    let f = e.root.join("pack-stranger.txt");
+    fs::write(
+        &f,
+        "repo: game\ntemplates: 4\nstart: main\noutcome: practice\nw01: Write docs/practice.md line\nw02: kind: note | title: learned | reason: close | how: answer | file: none | done when: done | check: none\nmay touch: src/,docs/\nchecks: file-exists:docs/practice.md\nstop if: none\ndone-when: checks pass.\n",
+    )
+    .unwrap();
+    held(
+        &e,
+        "04",
+        "pri",
+        &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"],
+    );
+    held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
+    fs::write(e.root.join("game/src/a.rs"), "a = 999\n").unwrap();
+    let script = [
+        "bob", "builder", PG, "yes", "why", "line", "", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "done", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &script);
+    assert!(ok, "{out}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        !names.contains("src/a.rs"),
+        "unchanged pre-session dirty file must not be in return commit: {names}"
+    );
+}
+
+#[test]
+fn return_commit_keeps_global_git_identity() {
+    let e = Env::new("work-global-id");
+    unset_local_git_identity(&e.root.join("game"));
+    let home = e.root.join("fake-home");
+    fs::create_dir_all(&home).unwrap();
+    fs::write(
+        home.join(".gitconfig"),
+        "[user]\n\temail = global@example.com\n\tname = Global User\n",
+    )
+    .unwrap();
+    init_ready(&e);
+    draft_old(&e);
+    let script = [
+        "bob", "builder", PG, "yes", "why", "line", "", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "done", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let mut c = Command::new(env!("CARGO_BIN_EXE_wf"));
+    c.env("WF_ROOT", &e.root)
+        .env("HOME", &home)
+        .args(["work"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = c.spawn().unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(script.as_bytes())
+        .unwrap();
+    let o = child.wait_with_output().unwrap();
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let who = Command::new("git")
+        .current_dir(e.root.join("game"))
+        .args(["log", "-1", "--format=%an|%ae", commit])
+        .output()
+        .unwrap();
+    assert!(who.status.success());
+    let line = String::from_utf8_lossy(&who.stdout);
+    assert_eq!(
+        line.trim(),
+        "Global User|global@example.com",
+        "return commit should use global git identity, not worker fallback: {line}"
+    );
+}
+
+#[test]
 fn pre_staged_file_not_in_return_commit() {
     let e = Env::new("work-prestage");
     init_ready(&e);
     draft_old(&e);
+    fs::create_dir_all(e.root.join("game/docs")).unwrap();
+    fs::write(e.root.join("game/docs/staged-only.md"), "decoy\n").unwrap();
+    let o = Command::new("git")
+        .current_dir(e.root.join("game"))
+        .args(["add", "docs/staged-only.md"])
+        .output()
+        .unwrap();
+    assert!(o.status.success());
     struct StageOnFilePrompt {
         lines: Vec<String>,
         i: usize,
-        game: std::path::PathBuf,
-        staged: bool,
     }
     impl Prompter for StageOnFilePrompt {
         fn say(&mut self, _line: &str) {}
         fn ask(&mut self, prompt: &str) -> AskResult {
-            if prompt.contains("File it?") && !self.staged {
-                fs::create_dir_all(self.game.join("docs")).unwrap();
-                fs::write(self.game.join("docs/staged-only.md"), "decoy\n").unwrap();
-                let o = Command::new("git")
-                    .current_dir(&self.game)
-                    .args(["add", "docs/staged-only.md"])
-                    .output()
-                    .unwrap();
-                assert!(o.status.success());
-                self.staged = true;
-            }
+            let _ = prompt;
             if self.i >= self.lines.len() {
                 return AskResult::Eof;
             }
@@ -557,8 +644,6 @@ fn pre_staged_file_not_in_return_commit() {
     let mut pr = StageOnFilePrompt {
         lines: script.lines().map(|s| s.to_string()).collect(),
         i: 0,
-        game: e.root.join("game"),
-        staged: false,
     };
     run_with(&e.root, &mut pr).unwrap();
     let page = wf::page::Page::load(&page_dir(&e)).unwrap();
@@ -575,6 +660,149 @@ fn pre_staged_file_not_in_return_commit() {
         staged.contains("docs/staged-only.md"),
         "pre-staged file should remain staged: {staged}"
     );
+}
+
+#[test]
+fn unnamed_in_scope_file_in_return_commit() {
+    let e = Env::new("work-unnamed");
+    init_ready(&e);
+    let f = e.root.join("pack-src.txt");
+    fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: x\nw01: kind: build | title: code | reason: r | how: edit | file: src/a.rs | done when: ok | check: grep -q a src/a.rs\nw02: kind: note | title: n | reason: r | how: h | file: none | done when: d | check: n\nmay touch: src/\nchecks: grep -q a src/a.rs\nstop if: n\ndone-when: ok\n",
+    )
+    .unwrap();
+    held(
+        &e,
+        "04",
+        "pri",
+        &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"],
+    );
+    held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
+    struct ExtraFilePrompt {
+        lines: Vec<String>,
+        i: usize,
+        game: std::path::PathBuf,
+        done: bool,
+    }
+    impl Prompter for ExtraFilePrompt {
+        fn say(&mut self, _line: &str) {}
+        fn ask(&mut self, prompt: &str) -> AskResult {
+            if prompt.starts_with("> ") && !self.done {
+                fs::write(self.game.join("src/a.rs"), "a = 2\n").unwrap();
+                fs::write(self.game.join("src/extra-unnamed.rs"), "pub fn x() {}\n").unwrap();
+                self.done = true;
+            }
+            if self.i >= self.lines.len() {
+                return AskResult::Eof;
+            }
+            let ans = self.lines[self.i].clone();
+            self.i += 1;
+            AskResult::Answer(ans)
+        }
+    }
+    let script = [
+        "bob", "builder", PG, "yes", "why", "ready", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "ok", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n");
+    let mut pr = ExtraFilePrompt {
+        lines: script.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+        game: e.root.join("game"),
+        done: false,
+    };
+    run_with(&e.root, &mut pr).unwrap();
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(
+        names.contains("src/extra-unnamed.rs"),
+        "new in-scope file must be in return commit: {names}"
+    );
+}
+
+#[test]
+fn outside_may_touch_warns_and_return_still_files() {
+    let e = Env::new("work-outside");
+    init_ready(&e);
+    draft_old(&e);
+    struct OutsidePrompt {
+        lines: Vec<String>,
+        i: usize,
+        game: std::path::PathBuf,
+        done: bool,
+        out: Vec<String>,
+    }
+    impl Prompter for OutsidePrompt {
+        fn say(&mut self, line: &str) {
+            self.out.push(line.to_string());
+        }
+        fn ask(&mut self, prompt: &str) -> AskResult {
+            if prompt.starts_with("> ") && !self.done {
+                fs::create_dir_all(self.game.join("build")).unwrap();
+                fs::write(self.game.join("build/o.txt"), "junk\n").unwrap();
+                self.done = true;
+            }
+            if self.i >= self.lines.len() {
+                return AskResult::Eof;
+            }
+            let ans = self.lines[self.i].clone();
+            self.i += 1;
+            AskResult::Answer(ans)
+        }
+    }
+    let script = [
+        "bob", "builder", PG, "yes", "why", "words", "", "done", "did", "none", "d", "n", "l", "s",
+        "n", "none", "none", "none", "none", "design", "ok", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n");
+    let mut pr = OutsidePrompt {
+        lines: script.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+        game: e.root.join("game"),
+        done: false,
+        out: Vec::new(),
+    };
+    let out = run_with(&e.root, &mut pr);
+    assert!(out.is_ok(), "{:?}", out.err());
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    assert_eq!(page.pass(1).unwrap().tail, "return");
+    let joined = pr.out.join("\n");
+    assert!(
+        joined.contains("outside may touch"),
+        "expected warning: {joined}"
+    );
+    let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
+        .as_str()
+        .unwrap();
+    let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
+    assert!(!names.contains("build/o.txt"), "{names}");
+}
+
+#[test]
+fn resume_adds_more_typed_lines_without_duplicating() {
+    let e = Env::new("work-resume-type");
+    init_ready(&e);
+    draft_old(&e);
+    let part = ["bob", "builder", PG, "yes", "why", "line one", "stop"].join("\n") + "\n";
+    let (ok, _) = pipe_work(&e, &part);
+    assert!(ok);
+    let resume = [
+        "bob", "builder", PG, "yes", "line two", "", "done", "did", "none", "d", "n", "l", "s", "n",
+        "none", "none", "none", "none", "design", "ok", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok2, _) = pipe_work(&e, &resume);
+    assert!(ok2);
+    let body = fs::read_to_string(e.root.join("game/docs/practice.md")).unwrap();
+    assert!(body.contains("line one"), "{body}");
+    assert!(body.contains("line two"), "{body}");
+    assert_eq!(body.matches("line one").count(), 1, "{body}");
 }
 
 #[test]

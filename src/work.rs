@@ -10,7 +10,7 @@ use crate::render::{self, pass_name};
 use crate::work_item::{is_document_path, may_touch_list, parse_items, WorkItem};
 use crate::Lock;
 use serde_json::{json, Map, Value};
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -283,6 +283,14 @@ fn run_session_inner(
         .and_then(|s| s.get("code_touched").cloned())
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
+    let mut tree_snapshot: BTreeMap<String, String> = state
+        .as_ref()
+        .and_then(|s| s.get("tree_snapshot"))
+        .map(snap_from_value)
+        .unwrap_or_default();
+    if tree_snapshot.is_empty() {
+        tree_snapshot = git::worktree_snapshot(&repo)?;
+    }
     let mut partial: JobPartial = state
         .as_ref()
         .and_then(|s| s.get("partial"))
@@ -307,13 +315,13 @@ fn run_session_inner(
                 NoteOutcome::Stop => {
                     return save_exit(
                         root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
-                        &partial, &written_files, &code_touched,
+                        &partial, &written_files, &code_touched, &tree_snapshot,
                     );
                 }
                 NoteOutcome::Eof => {
                     return save_exit(
                         root, page, name, role, nn, i, &job_answers, &pack_answers, &note_answers,
-                        &partial, &written_files, &code_touched,
+                        &partial, &written_files, &code_touched, &tree_snapshot,
                     );
                 }
                 NoteOutcome::Done => {
@@ -362,7 +370,7 @@ fn run_session_inner(
                         partial.step = "why".into();
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files, &code_touched,
+                            &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                         );
                     }
                 }
@@ -372,14 +380,26 @@ fn run_session_inner(
         }
 
         if partial.step == "work" {
-            if !partial.typed.is_empty() && partial.doc_flushed {
+            let append_doc = partial.doc_flushed && !partial.typed.is_empty();
+            if append_doc {
                 pr.say(&format!(
                     "Your saved typed words: {}",
                     crate::chars::escape_line(&partial.typed)
                 ));
-                partial.step = "status".into();
-            } else {
-                match do_work(pr, root, &repo, item, &may, &x, &mut written_files, &mut code_touched)? {
+                pr.say("Add more typed words (blank line ends).");
+            }
+            match do_work(
+                pr,
+                root,
+                &repo,
+                item,
+                &may,
+                &x,
+                &mut written_files,
+                &mut code_touched,
+                &partial.typed,
+                append_doc,
+            )? {
                     WorkExit::Done { typed, doc_flushed } => {
                         partial.typed = typed;
                         partial.doc_flushed = doc_flushed;
@@ -391,17 +411,16 @@ fn run_session_inner(
                         partial.step = "work".into();
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files, &code_touched,
+                            &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                         );
                     }
                     WorkExit::Stop | WorkExit::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files, &code_touched,
+                            &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                         );
                     }
                 }
-            }
         }
 
         if partial.step == "status" {
@@ -420,7 +439,7 @@ fn run_session_inner(
                     AskAnswer::Stop | AskAnswer::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files, &code_touched,
+                            &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                         );
                     }
                 }
@@ -445,7 +464,7 @@ fn run_session_inner(
                     AskAnswer::Stop | AskAnswer::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files, &code_touched,
+                            &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                         );
                     }
                 }
@@ -467,7 +486,7 @@ fn run_session_inner(
                     AskAnswer::Stop | AskAnswer::Eof => {
                         return save_exit(
                             root, page, name, role, nn, i, &job_answers, &pack_answers,
-                            &note_answers, &partial, &written_files, &code_touched,
+                            &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                         );
                     }
                 }
@@ -501,7 +520,7 @@ fn run_session_inner(
         if pack_field(pr, key, prompt, &mut pack_answers).is_err() {
             return save_exit(
                 root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                &partial, &written_files, &code_touched,
+                &partial, &written_files, &code_touched, &tree_snapshot,
             );
         }
     }
@@ -516,7 +535,7 @@ fn run_session_inner(
         {
             return save_exit(
                 root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                &partial, &written_files, &code_touched,
+                &partial, &written_files, &code_touched, &tree_snapshot,
             );
         }
     }
@@ -530,7 +549,7 @@ fn run_session_inner(
         if pack_field(pr, key, prompt, &mut pack_answers).is_err() {
             return save_exit(
                 root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                &partial, &written_files, &code_touched,
+                &partial, &written_files, &code_touched, &tree_snapshot,
             );
         }
     }
@@ -552,12 +571,12 @@ fn run_session_inner(
                 root,
                 dir,
                 page,
+                pr,
                 name,
                 nn,
                 &x,
                 &ret_text,
-                &written_files,
-                &code_touched,
+                &tree_snapshot,
             ) {
                 Ok(()) => {
                     clear_session(root, &page.addr, nn);
@@ -569,7 +588,7 @@ fn run_session_inner(
                 Err(why) => {
                     save_exit(
                         root, page, name, role, nn, total, &job_answers, &pack_answers,
-                        &note_answers, &partial, &written_files, &code_touched,
+                        &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                     )?;
                     return Err(why);
                 }
@@ -579,14 +598,14 @@ fn run_session_inner(
                 if pack_field(pr, "done", "Pack done summary? > ", &mut pack_answers).is_err() {
                     return save_exit(
                         root, page, name, role, nn, total, &job_answers, &pack_answers,
-                        &note_answers, &partial, &written_files, &code_touched,
+                        &note_answers, &partial, &written_files, &code_touched, &tree_snapshot,
                     );
                 }
             }
             FileItAnswer::Stop | FileItAnswer::Eof => {
                 return save_exit(
                     root, page, name, role, nn, total, &job_answers, &pack_answers, &note_answers,
-                    &partial, &written_files, &code_touched,
+                    &partial, &written_files, &code_touched, &tree_snapshot,
                 );
             }
         }
@@ -671,6 +690,7 @@ fn save_exit(
     partial: &JobPartial,
     written_files: &[String],
     code_touched: &[String],
+    tree_snapshot: &BTreeMap<String, String>,
 ) -> Res<()> {
     let state = json!({
         "name": name,
@@ -684,6 +704,7 @@ fn save_exit(
         "partial": partial_to_value(partial),
         "written_files": written_files,
         "code_touched": code_touched,
+        "tree_snapshot": snap_to_value(tree_snapshot),
     });
     save_session(root, &state)?;
     let dir = page.dir.clone();
@@ -692,6 +713,26 @@ fn save_exit(
     }
     println!("Stopped. Your answers are saved. Run wf work again on this page to resume.");
     Ok(())
+}
+
+fn snap_to_value(m: &BTreeMap<String, String>) -> Value {
+    let mut o = serde_json::Map::new();
+    for (k, v) in m {
+        o.insert(k.clone(), json!(v));
+    }
+    Value::Object(o)
+}
+
+fn snap_from_value(v: &Value) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    if let Some(obj) = v.as_object() {
+        for (k, val) in obj {
+            if let Some(s) = val.as_str() {
+                out.insert(k.clone(), s.to_string());
+            }
+        }
+    }
+    out
 }
 
 fn partial_to_value(p: &JobPartial) -> Value {
@@ -795,6 +836,8 @@ fn do_work(
     _x: &Pass,
     written_files: &mut Vec<String>,
     code_touched: &mut Vec<String>,
+    existing_typed: &str,
+    append_doc: bool,
 ) -> Res<WorkExit> {
     let allowed = item.allowed_files(may);
     let mut target = item.legacy_doc_path().unwrap_or_default();
@@ -864,13 +907,24 @@ fn do_work(
         });
     }
 
-    pr.say("Type your words for this document item (blank line ends).");
-    let mut words = String::new();
+    if !append_doc {
+        pr.say("Type your words for this document item (blank line ends).");
+    }
+    let mut words = if append_doc {
+        existing_typed.to_string()
+    } else {
+        String::new()
+    };
+    let base_len = words.len();
     loop {
         match pr.ask("> ") {
             AskResult::Eof => {
-                if !words.is_empty() {
-                    partial_write_doc(repo, &target, &words, written_files)?;
+                if words.len() > base_len {
+                    if append_doc {
+                        append_doc_lines(repo, &target, &words[base_len..], written_files)?;
+                    } else {
+                        partial_write_doc(repo, &target, &words, written_files)?;
+                    }
                     return Ok(WorkExit::PausedDoc {
                         typed: words,
                         doc_flushed: true,
@@ -879,8 +933,12 @@ fn do_work(
                 return Ok(WorkExit::Eof);
             }
             AskResult::Answer(a) if a.eq_ignore_ascii_case(STOP) => {
-                if !words.is_empty() {
-                    partial_write_doc(repo, &target, &words, written_files)?;
+                if words.len() > base_len {
+                    if append_doc {
+                        append_doc_lines(repo, &target, &words[base_len..], written_files)?;
+                    } else {
+                        partial_write_doc(repo, &target, &words, written_files)?;
+                    }
                     return Ok(WorkExit::PausedDoc {
                         typed: words,
                         doc_flushed: true,
@@ -890,7 +948,7 @@ fn do_work(
             }
             AskResult::Answer(a) if a.is_empty() => break,
             AskResult::Answer(a) => {
-                if !words.is_empty() {
+                if words.len() > base_len || !words.is_empty() {
                     words.push('\n');
                 }
                 words.push_str(&a);
@@ -898,13 +956,45 @@ fn do_work(
         }
     }
     if !target.is_empty() && is_document_path(&target) {
-        partial_write_doc(repo, &target, &words, written_files)?;
+        if append_doc && words.len() > base_len {
+            append_doc_lines(repo, &target, &words[base_len..], written_files)?;
+        } else if !append_doc {
+            partial_write_doc(repo, &target, &words, written_files)?;
+        }
         pr.say(&format!("Wrote {target}."));
     }
     Ok(WorkExit::Done {
         typed: words,
         doc_flushed: !target.is_empty() && is_document_path(&target),
     })
+}
+
+fn append_doc_lines(
+    repo: &Path,
+    target: &str,
+    words: &str,
+    written_files: &mut Vec<String>,
+) -> Res<()> {
+    if target.is_empty() || !is_document_path(target) || words.is_empty() {
+        return Ok(());
+    }
+    let full = repo.join(target);
+    if let Some(parent) = full.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let mut existing = fs::read_to_string(&full).unwrap_or_default();
+    if !existing.is_empty() && !existing.ends_with('\n') {
+        existing.push('\n');
+    }
+    existing.push_str(words);
+    if !existing.ends_with('\n') {
+        existing.push('\n');
+    }
+    fs::write(&full, &existing).map_err(|e| e.to_string())?;
+    if !written_files.iter().any(|p| p == target) {
+        written_files.push(target.to_string());
+    }
+    Ok(())
 }
 
 fn partial_write_doc(
@@ -1104,59 +1194,41 @@ fn build_return_text(
 
 fn return_commit_paths(
     repo: &Path,
-    start: &str,
     rfile: &str,
     scope: &[String],
-    written_files: &[String],
-    code_touched: &[String],
-) -> Res<Vec<String>> {
-    let changes = git::worktree_changes_from_start(repo, start)?;
+    snap: &BTreeMap<String, String>,
+) -> Res<(Vec<String>, Vec<String>)> {
+    let session_changed = git::paths_changed_since_snapshot(repo, snap)?;
     let mut paths: HashSet<String> = HashSet::new();
     paths.insert(rfile.to_string());
-    for p in written_files {
-        if inside(p, scope) || p == rfile {
-            paths.insert(p.clone());
-        }
-    }
-    for p in code_touched {
-        if inside(p, scope) || p == rfile {
-            paths.insert(p.clone());
-        }
-    }
-    for ch in changes {
-        if ch.path == rfile || paths.contains(&ch.path) {
+    let mut warnings = Vec::new();
+    for path in session_changed {
+        if path == rfile {
             continue;
         }
-        if !inside(&ch.path, scope) {
-            return Err(format!(
-                "refused: {} is changed but outside may touch; revert it before filing the return",
-                ch.path
+        if inside(&path, scope) {
+            paths.insert(path);
+        } else {
+            warnings.push(format!(
+                "{path} changed during this session but is outside may touch; it was not committed."
             ));
-        }
-        if ch.letter == 'M' || ch.letter == 'D' {
-            paths.insert(ch.path);
-        } else if ch.letter == 'A'
-            && (written_files.iter().any(|p| p == &ch.path)
-                || code_touched.iter().any(|p| p == &ch.path))
-        {
-            paths.insert(ch.path);
         }
     }
     let mut out: Vec<String> = paths.into_iter().collect();
     out.sort();
-    Ok(out)
+    Ok((out, warnings))
 }
 
 fn file_return(
     root: &Path,
     dir: &Path,
     page: &mut Page,
+    pr: &mut dyn Prompter,
     name: &str,
     nn: u32,
     x: &Pass,
     ret_text: &str,
-    written_files: &[String],
-    code_touched: &[String],
+    tree_snapshot: &BTreeMap<String, String>,
 ) -> Res<()> {
     let pk = x.pack.clone().unwrap();
     let branch = s(&pk, "branch");
@@ -1169,14 +1241,17 @@ fn file_return(
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     fs::write(r.join(&rfile), ret_text).map_err(|e| e.to_string())?;
-    let commit_paths =
-        return_commit_paths(&r, &start, &rfile, &scope, written_files, code_touched)?;
+    let (commit_paths, warnings) = return_commit_paths(&r, &rfile, &scope, tree_snapshot)?;
+    for w in &warnings {
+        pr.say(w);
+    }
     for p in &commit_paths {
         git::git(&r, &["add", "--", p])?;
     }
     let changed = git::staged_since_start(&r, &start)?;
     let sum: String = changed
         .iter()
+        .filter(|c| commit_paths.iter().any(|p| p == &c.path))
         .map(|c| c.tag())
         .collect::<Vec<_>>()
         .join(", ");

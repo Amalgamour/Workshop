@@ -339,12 +339,18 @@ fn failed_build_bin() -> PathBuf {
         .output()
         .unwrap();
     assert!(switched.status.success(), "checkout 1b0d2c1: {}", String::from_utf8_lossy(&switched.stderr));
-    let built = Command::new("cargo").current_dir(&dir).args(["build", "--bin", "wf"]).output().unwrap();
+    let built = Command::new("cargo")
+        .current_dir(&dir)
+        .env_remove("CARGO_TARGET_DIR")
+        .args(["build", "--bin", "wf"])
+        .output()
+        .unwrap();
     assert!(
         built.status.success(),
         "cargo build {FAILED_BUILD}: {}",
         String::from_utf8_lossy(&built.stderr)
     );
+    assert!(bin.is_file(), "expected wf binary at {}", bin.display());
     fs::write(&stamp, FAILED_BUILD).unwrap();
     bin
 }

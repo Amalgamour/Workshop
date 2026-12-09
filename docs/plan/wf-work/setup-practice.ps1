@@ -24,11 +24,13 @@ Write-Host "Using wf: $wf"
 if (Test-Path $prac) { Remove-Item -Recurse -Force $prac }
 New-Item -ItemType Directory -Force -Path (Join-Path $prac "game\src"), (Join-Path $prac "game\docs") | Out-Null
 Push-Location (Join-Path $prac "game")
-git init -q -b main
+git init -q
+git checkout -q -b main
 Set-Content -Path "src\a.rs" -Value "a = 1`n"
 git add .
 git -c user.name=wf-practice -c user.email=wf-practice@wf.work.local commit -q -m start
 Pop-Location
+Set-Content -Path (Join-Path $prac ".wf-path.txt") -Value $wf -NoNewline
 
 $env:WF_ROOT = $prac
 $page = "10.10.10.9091"
@@ -80,6 +82,10 @@ done-when: checks pass.
 
 Write-Host ""
 Write-Host "Practice kit ready at: $prac"
-Write-Host "From repo root ($root), run:"
-Write-Host '  $env:WF_ROOT = Join-Path $PWD "practice-wf-work"; .\target-builder\release\wf.exe work'
+Write-Host "From repo root ($root), one command:"
+Write-Host '  .\docs\plan\wf-work\run-practice.ps1'
+Write-Host "If scripts are blocked:"
+Write-Host '  powershell -ExecutionPolicy Bypass -File .\docs\plan\wf-work\run-practice.ps1'
+Write-Host "Or after setup only:"
+Write-Host "  `$env:WF_ROOT = Join-Path `$PWD 'practice-wf-work'; & '$wf' work"
 Write-Host "Page: $page has issued 05.01."
