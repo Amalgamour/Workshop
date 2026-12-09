@@ -1,0 +1,78 @@
+docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:1:# MVP section 4 — `90.50.10.0498` pass **05.05** (stage1-framing)
+docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:3:**Page:** `90.50.10.0498` (stage1-framing-walkthrough)  
+docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:5:**Paths:** `docs/plan/s1-framing-05/` only.
+docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:16:git grep -nE '90.50.10.0498|stage1-framing|s1-framing-0' docs/plan/s1-framing-05/
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:1:docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:1:# MVP section 4 — `90.50.10.0498` pass **05.05** (stage1-framing)
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:2:docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:3:**Page:** `90.50.10.0498` (stage1-framing-walkthrough)  
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:3:docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:5:**Paths:** `docs/plan/s1-framing-05/` only.
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:4:docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md:16:git grep -nE '90.50.10.0498|stage1-framing|s1-framing-0' docs/plan/s1-framing-05/
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:5:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:1:=== $ wf verify 90.50.10.0498 --fix --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:6:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:6:=== $ wf lockout 90.50.10.0498 04 --reason draft --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:7:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:8:locked face 04. Next: wf try-out 90.50.10.0498 before work.
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:8:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:11:=== $ wf try-out 90.50.10.0498 --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:9:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:20:=== $ wf face-write 90.50.10.0498 06 --section note --text 05.05: prove MVP crit 3 and 7 — 16-block wf-only transcript at return; git-grep snapshot cmp (Prima proxy D156/t816u) --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:10:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:24:=== $ wf draft 90.50.10.0498 --file /tmp/pack-0498-05.05-draft-final.txt --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:11:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:26:drafted 05.05. Next: wf pack 90.50.10.0498 5 --as Prima
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:12:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:29:=== $ wf release 90.50.10.0498 --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:13:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:34:=== $ wf lockout 90.50.10.0498 05 --reason pack --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:14:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:36:locked face 05. Next: wf try-out 90.50.10.0498 before work.
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:15:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:39:=== $ wf pack 90.50.10.0498 5 --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:16:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:41:=== WORKSHOP JOB 90.50.10.0498.05.05 ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:17:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:44:  wf claim 90.50.10.0498 05 --as <your-name>
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:18:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:45:Repo: .   Branch: pass/90.50.10.0498.05.05   Start: f8ae386366dd5f06c3e5e0380594bd5c77d6dccb
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:19:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:46:Read first: pages/90.50.10.0498/05.01/AGENTS.md (sha256 fd9bf36b3e58, reused from 05.01), and in the kit folder (the folder with src/ and AGENTS.md, not the run folder that holds pages/): docs/AXIOMS.md, docs/DESIGN.md
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:20:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:48:Goal: Page 90.50.10.0498 is the Stage 1 framing walkthrough home (G2, D131). Pass 05.01 proves the spine from seated pack through builder return — the smallest real slice Matthew can replay later (MVP §4 criteria 1, 3, 4, 7).
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:21:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:50:Done when: Pass 05.01 is returned with `docs/plan/s1-framing-01/LOOP-01.md` naming each hand (draft, pack, publish-pack, issue, claim, build, return) and citing the pack hash; face 01 done-when on the pack matches this line; check-tier light is justified (docs only).
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:22:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:52:  w01: Create docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md and artifacts/wf-session-transcript.txt (exactly 16 wf blocks, wf binary only, each command follows the prior wf Next: line); artifacts/git-grep-full.txt byte-copy of git grep -nE '90.50.10.0498|stage1-framing|s1-framing-0' docs/plan/s1-framing-05/ at return. Builder wf release immediately after return. No mat/Director actors.
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:23:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:53:May touch: docs/plan/s1-framing-05/
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:24:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:56:Checks: test -f docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt; test $(grep -c '^=== \$ wf ' docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt) -eq 16; test -f docs/plan/s1-framing-05/artifacts/git-grep-full.txt; git grep -nE '90.50.10.0498|stage1-framing|s1-framing-0' docs/plan/s1-framing-05/ | cmp -s - docs/plan/s1-framing-05/artifacts/git-grep-full.txt
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:25:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:66:Hand back: copy pages/90.50.10.0498/05.05/RETURN-TEMPLATE.md to .workshop/returns/90.50.10.0498.05.05.md,
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:26:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:68:  wf return 90.50.10.0498 05 --branch pass/90.50.10.0498.05.05 --commit <sha> --file .workshop/returns/90.50.10.0498.05.05.md --as <your-name>
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:27:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:73:=== $ wf release 90.50.10.0498 --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:28:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:78:=== $ wf issue 90.50.10.0498 5 --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:29:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:80:issued 05.05. Next: a builder runs wf claim 90.50.10.0498 5 --as <name>
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:30:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:83:=== $ wf publish-pack 90.50.10.0498 5 --as Prima ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:31:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:85:published 90.50.10.0498.05.05 to packs (b9adbc91)
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:32:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:88:=== $ wf lockout 90.50.10.0498 05 --reason build --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:33:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:90:locked face 05. Next: wf try-out 90.50.10.0498 before work.
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:34:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:93:=== $ wf try-out 90.50.10.0498 --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:35:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:102:=== $ wf claim 90.50.10.0498 5 --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:36:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:104:claimed 05.05. Read pages/90.50.10.0498/05.05/PROMPT.md and pages/90.50.10.0498/05.01/AGENTS.md
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:37:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:107:=== $ wf return 90.50.10.0498 5 --branch pass/90.50.10.0498.05.05 --commit 5d4da677bef2c15c3adb83d7ffb6921530f16bc3 --file .workshop/returns/90.50.10.0498.05.05.md --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:38:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:109:return filed on 05.05. Next: a checker runs wf check 90.50.10.0498 5 --as <checker>
+docs/plan/s1-framing-05/artifacts/git-grep-full.txt:39:docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:112:=== $ wf release 90.50.10.0498 --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:1:=== $ wf verify 90.50.10.0498 --fix --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:6:=== $ wf lockout 90.50.10.0498 04 --reason draft --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:8:locked face 04. Next: wf try-out 90.50.10.0498 before work.
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:11:=== $ wf try-out 90.50.10.0498 --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:20:=== $ wf face-write 90.50.10.0498 06 --section note --text 05.05: prove MVP crit 3 and 7 — 16-block wf-only transcript at return; git-grep snapshot cmp (Prima proxy D156/t816u) --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:24:=== $ wf draft 90.50.10.0498 --file /tmp/pack-0498-05.05-draft-final.txt --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:26:drafted 05.05. Next: wf pack 90.50.10.0498 5 --as Prima
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:29:=== $ wf release 90.50.10.0498 --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:34:=== $ wf lockout 90.50.10.0498 05 --reason pack --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:36:locked face 05. Next: wf try-out 90.50.10.0498 before work.
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:39:=== $ wf pack 90.50.10.0498 5 --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:41:=== WORKSHOP JOB 90.50.10.0498.05.05 ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:44:  wf claim 90.50.10.0498 05 --as <your-name>
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:45:Repo: .   Branch: pass/90.50.10.0498.05.05   Start: f8ae386366dd5f06c3e5e0380594bd5c77d6dccb
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:46:Read first: pages/90.50.10.0498/05.01/AGENTS.md (sha256 fd9bf36b3e58, reused from 05.01), and in the kit folder (the folder with src/ and AGENTS.md, not the run folder that holds pages/): docs/AXIOMS.md, docs/DESIGN.md
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:48:Goal: Page 90.50.10.0498 is the Stage 1 framing walkthrough home (G2, D131). Pass 05.01 proves the spine from seated pack through builder return — the smallest real slice Matthew can replay later (MVP §4 criteria 1, 3, 4, 7).
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:50:Done when: Pass 05.01 is returned with `docs/plan/s1-framing-01/LOOP-01.md` naming each hand (draft, pack, publish-pack, issue, claim, build, return) and citing the pack hash; face 01 done-when on the pack matches this line; check-tier light is justified (docs only).
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:52:  w01: Create docs/plan/s1-framing-05/MVP-EVIDENCE-05.05.md and artifacts/wf-session-transcript.txt (exactly 16 wf blocks, wf binary only, each command follows the prior wf Next: line); artifacts/git-grep-full.txt byte-copy of git grep -nE '90.50.10.0498|stage1-framing|s1-framing-0' docs/plan/s1-framing-05/ at return. Builder wf release immediately after return. No mat/Director actors.
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:53:May touch: docs/plan/s1-framing-05/
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:56:Checks: test -f docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt; test $(grep -c '^=== \$ wf ' docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt) -eq 16; test -f docs/plan/s1-framing-05/artifacts/git-grep-full.txt; git grep -nE '90.50.10.0498|stage1-framing|s1-framing-0' docs/plan/s1-framing-05/ | cmp -s - docs/plan/s1-framing-05/artifacts/git-grep-full.txt
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:66:Hand back: copy pages/90.50.10.0498/05.05/RETURN-TEMPLATE.md to .workshop/returns/90.50.10.0498.05.05.md,
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:68:  wf return 90.50.10.0498 05 --branch pass/90.50.10.0498.05.05 --commit <sha> --file .workshop/returns/90.50.10.0498.05.05.md --as <your-name>
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:73:=== $ wf release 90.50.10.0498 --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:78:=== $ wf issue 90.50.10.0498 5 --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:80:issued 05.05. Next: a builder runs wf claim 90.50.10.0498 5 --as <name>
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:83:=== $ wf publish-pack 90.50.10.0498 5 --as Prima ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:85:published 90.50.10.0498.05.05 to packs (b9adbc91)
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:88:=== $ wf lockout 90.50.10.0498 05 --reason build --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:90:locked face 05. Next: wf try-out 90.50.10.0498 before work.
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:93:=== $ wf try-out 90.50.10.0498 --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:102:=== $ wf claim 90.50.10.0498 5 --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:104:claimed 05.05. Read pages/90.50.10.0498/05.05/PROMPT.md and pages/90.50.10.0498/05.01/AGENTS.md
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:107:=== $ wf return 90.50.10.0498 5 --branch pass/90.50.10.0498.05.05 --commit 5d4da677bef2c15c3adb83d7ffb6921530f16bc3 --file .workshop/returns/90.50.10.0498.05.05.md --as Cursor-Builder-1 ===
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:109:return filed on 05.05. Next: a checker runs wf check 90.50.10.0498 5 --as <checker>
+docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt:112:=== $ wf release 90.50.10.0498 --as Cursor-Builder-1 ===
