@@ -137,4 +137,6 @@ Template items **met** (same cards as 0413 section): `templates: 5`, issue seq 4
 
 ---
 
+https://github.com/Amalgamour/Workshop/blob/cursor/check-s1-framing-02-2026-12-09/docs/plan/s1-framing-02/CHECK.md
+
 Model: Cursor (checker)
