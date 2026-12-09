@@ -1,6 +1,6 @@
 # Stage 2 assumptions (rewind index)
 
-Read-only index for v2 cores at `93f506e6` parent commit lineage. **Do not edit Stage 2 HTML until REVIEW-2.**
+Read-only rewind index for Stage 2 cores (v3 on branch `cursor/stage2-cores-2026-12-09`). HTML edits follow design batches and review, not this file alone.
 
 | Id | Assumption | Shows on |
 |----|------------|----------|

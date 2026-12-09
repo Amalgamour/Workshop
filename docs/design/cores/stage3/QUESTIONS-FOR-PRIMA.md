@@ -31,6 +31,10 @@ Keep **“proposal until Q1”** until Matthew confirms the relayed decision him
 
 ---
 
+## REVIEW-3 Q1 (guardianship Q1 seating) — answered
+
+When Matthew confirms relayed §1–2 in his own words: keep historical cards; add a new Decided card with his confirmation (date + ref). Do not replace or delete. **No HTML change until he confirms.**
+
 ## Batch 3
 
 *None open.* New questions only if a gap is not covered by rulings, Matthew words, or seated draft defaults.
