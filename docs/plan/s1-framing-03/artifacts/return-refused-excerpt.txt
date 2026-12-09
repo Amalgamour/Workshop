@@ -1,0 +1,2 @@
+# From pages/90.50.10.0498/log.jsonl entry 71 (return-refused)
+{"actor":"wf","data":{"by":"Cursor-Builder-1","commit":"3b36774ed76c2a153bdf6a000bfc2697c531ea6f","pass":3,"why":"the return has no 'design review:' line filled in. t416u: novel work is reviewed against the design documents before the return is complete"},"kind":"return-refused","prev":"2c052c826a561d2661d2859addf5e73458f12ddb39fdc99c44ec8668d61905d6","role":"tool","seq":71,"time":"2026-12-09T17:24:12Z","time_s":1796837052}
