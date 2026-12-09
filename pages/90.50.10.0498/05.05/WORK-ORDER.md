@@ -15,7 +15,7 @@ checks: test -f docs/plan/s1-framing-05/artifacts/wf-session-transcript.txt; tes
 PACK.md and PROMPT.md: see 05.05/; agents_hash fd9bf36b3e58 prompt_hash 18dc5a5cc484
 
 ## 3 claim
-not yet
+builder: Cursor-Builder-1 (claim recorded)
 
 ## 4 return
 not yet
