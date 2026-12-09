@@ -561,7 +561,7 @@ fn check_reads_done_when_from_the_pack_and_notes_drift() {
     assert!(e.ret(1, &sha, "bob").0);
     let out = e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
     assert!(out.contains("done when (01): checks pass. -> checks ok; the checker judges the rest"), "{out}");
-    assert!(!out.contains("Done when: a is 3 and b is 9."), "{out}");
+    assert!(!out.contains("a is 3 and b is 9."), "{out}");
     assert!(out.contains("drift: face 01 changed since pack (now v2 entry "), "{out}");
     let obs = e.ok(&["observe", PG]);
     assert!(obs.contains("packed against an older face 01 (now v2 entry "), "{obs}");
