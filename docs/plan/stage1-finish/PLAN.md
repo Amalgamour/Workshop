@@ -49,7 +49,7 @@ Smallest shop pieces for the framing loop:
 | — | S1-SET-02 | **LATER** | **With checker** (2026-12-09 11:22 CST): `0404.05.06`, `0408.05.05` — not framing |
 | — | **S1-LATER-E** | **LATER** | Code-page pack **start** must be **workflow pin**, not `packs` tip (**0413.05.01** withdrawn for wrong start) |
 | — | **S1-LATER-F** | **LATER** | **0413** pack `checks:` `cargo test --test wf work_order` ran **0 tests** — need non-vacuous guard on checks lines |
-| — | **S1-LATER-G** | **LATER** | Full wf suite @ **16d338eb**: 1 timing fail (`draft_refuses_a_99th_pass` &gt; 10s on Cursor VM) |
+| — | **S1-LATER-G** | **LATER** | Full wf suite @ **16d338eb**: 1 timing fail (`draft_refuses_a_99th_pass` > 10s on Cursor VM) |
 | — | **S1-LATER-H** | **LATER** | Face **00** person mismatch: **matthew** on **0413**, **mat** on **0498** — normalize |
 
 **Stage 1 done (ruled):** **G1–G7 + 0498 §4** per **D131** (not every stage-plan page). Route extras trail after the framing loop unless Matthew reopens scope.
