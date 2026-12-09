@@ -15,10 +15,29 @@ checks: test -f docs/plan/s1-framing-04/artifacts/wf-session-transcript.txt; gre
 PACK.md and PROMPT.md: see 05.04/; agents_hash fd9bf36b3e58 prompt_hash 36425154d74d
 
 ## 3 claim
-not yet
+builder: Cursor-Builder-1 (claim recorded)
 
 ## 4 return
-not yet
+file: .workshop/returns/90.50.10.0498.05.04.md  commit: 0a914603734eafdb8b49e263e7d0334f9250199e  hash: 5b7e13dc3f1f
+```
+# Return 90.50.10.0498.05.04
+pack: eb6fcd96952fc5a21c599a4b99df0d15a750ed716a1f3931abed42bec1be9c62
+done: Captured raw wf session transcript, full git grep, handoff excerpt, fixed cold-session cites; builder will release face 05 immediately after this return is accepted.
+changed: create docs/plan/s1-framing-04/ tree and return file.
+noticed: Prima releases on 04/05 faces are in handoff excerpt; builder release follows return per 05.03 CHECK.
+w01:
+  why: CHECK on 05.03 left criteria 3,4,7,8 partial; 05.04 completes them without mat/Director wf actors (G2, t816u).
+  status: done
+  did: wf-session-transcript.txt (verbatim stdout), git-grep-full.txt (54+ lines), handoff-log-excerpt.txt, cold-session-0498.md with commit@path:line cites, MVP-EVIDENCE-05.04.md.
+  issues: none
+pack-typo: none
+pack review: Pack matched face 06 note; checks are shell tests not checks:true.
+proof: ran pack checks on tip; wf transcript includes lockout Next lines and claim/return prompts.
+design review: Compared to kit docs/AXIOMS.md and docs/DESIGN.md at f8ae3863 — axiom 9 (independent checker) unaffected; handoffs must be complete including builder release (process fix, not product code).
+not done: check, signoff, close — sub-lead stop at returned.
+unprompted: none
+overflow: none
+```
 
 ## 5 check
 not yet
