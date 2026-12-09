@@ -230,7 +230,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         }
         return Ok(());
     }
-    if !edited.is_empty() {
+    if edited.blocks_commands() {
         return Err(format!(
             "refused: {}. Nobody writes page files directly. Run wf verify {addr} --fix to reprint missing and changed views from the log.",
             edited.report()
