@@ -70,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -99,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -199,6 +199,9 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
@@ -210,12 +213,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · NN00 register core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · NN00 register core design · v2</div>
     <h1>NN00 Register Core Design</h1>
     <p class="lead">Every band begins at <code>NN00</code>. The register is compute-controlled; a Prime opens the band. This is the door into the hundred.</p>
     <div class="titleblock">
       <span>NN00-REGISTER-TEMPLATE.md (draft); STAGE-PAGE-SPACES-NOTES Note 1–2</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -248,14 +251,14 @@ body { margin: 0; font-size: 16px; }
 &gt; Stage 2 starting dev
 <span class="w">wf:</span> Lead letters?
 &gt; 3MPC
-<span class="w">wf:</span> <span class="ok">Register 1400 drafted.</span> Master will be 1401.</pre>
+<span class="w">wf:</span> <span class="ok">Register 1400 drafted (state: draft).</span> Master 1401 drafted.</pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
     <h2>Matthew's words</h2>
     <div class="qs">
-      <div class="q done"><div class="qn">S2-D5</div><h4>Register is templated</h4><p>"Register is controlled by the compute. A Prime can create a band."</p><p class="pa">Note 1. Source: STAGE-PAGE-SPACES-NOTES.md lines 15–25.</p></div>
-      <div class="q done"><div class="qn">S2-D6</div><h4>Door meaning</h4><p>"NN00 is the registry / door in"</p><p class="pa">Note 2 extends door to sentinel pair with NN99. Source: Note 2; draft amendment cite.</p></div>
+      <div class="q done"><div class="qn">S2-D5</div><h4>Register is templated</h4><p>"The register should be controlled by the compute, the compute is the heart of the system.  A prime can create a band for work.  But it should all be templated.  So we need the templates done up."</p><p class="pa">Note 1. Source: STAGE-PAGE-SPACES-NOTES.md lines 15–25.</p></div>
+      <div class="q done"><div class="qn">S2-D6</div><h4>Door = NN00 + NN99</h4><p>"Door is a symbol of the band's sentinels that is the NN00 and NN99 on a band.  … NN00 is the door into the location. NN99 points to the continuation.  Which is a NN00<>NN99<>NN00... and so on."</p><p class="pa">Note 2 verbatim (ellipsis in middle). R13 remains seated — amendment Follow-up C.</p></div>
 
     </div>
   </section>
@@ -263,13 +266,12 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">Open questions</div>
     <h2>Still to decide</h2>
     <div class="qs">
-      <div class="q now"><div class="qn">S2-Q5 · NEXT</div><h4>Default state on open</h4><p>Template marks live vs draft UNKNOWN.</p><p class="pa">Proposed: draft until Prime seats band. Why: safer while Stage 2 unparked.</p></div>
-
-    </div>
+      <div class="q done"><div class="qn">S2-Q5 · YES</div><h4>state: draft</h4><p>Band stays <code>draft</code> until seated. Say <em>drafted</em>, not band “ready”.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>Note 1/2 quotes; NN99 section; Q5.</p></div>
       <div class="q"><div class="qn">v1</div><p>NN00 register framing from P4 kit draft.</p></div>
     </div>
   </section>

@@ -70,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -99,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -199,6 +199,9 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
@@ -210,12 +213,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 2 overview core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 2 overview core design · v2</div>
     <h1>Stage 2 Overview Core Design</h1>
     <p class="lead">Stage 2 is the <em>Lock the door</em> ring. This drawing names the page bands inside 1000–1999 and what we design before any page is seated.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md §3; STAGE-PAGE-SPACES.md; Matthew t813u, t824u</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -231,7 +234,7 @@ body { margin: 0; font-size: 16px; }
           <rect class="box-guard" x="280" y="48" width="220" height="90" rx="8"/><text class="t-title t-guard" x="390" y="82" text-anchor="middle">N4 · 1400–1499</text><text class="t-sub big" x="390" y="108" text-anchor="middle">dev / workflow start</text><text class="t-chip" x="390" y="128" text-anchor="middle">reg 1400 · master 1401</text>
           <rect class="box" x="530" y="48" width="180" height="90" rx="8"/><text class="t-title" x="620" y="88" text-anchor="middle">1100–1399</text><text class="t-sub" x="620" y="112" text-anchor="middle">TBD</text>
           <rect class="box" x="730" y="48" width="180" height="90" rx="8"/><text class="t-title" x="820" y="88" text-anchor="middle">1500–1699</text><text class="t-sub" x="820" y="112" text-anchor="middle">TBD</text>
-          <rect class="box-note" x="930" y="48" width="220" height="90" rx="8"/><text class="t-title" x="1040" y="82" text-anchor="middle">N7 · 1700–1799</text><text class="t-sub big" x="1040" y="108" text-anchor="middle">Stage 2 labs</text><text class="t-chip" x="1040" y="128" text-anchor="middle">reg 1700</text>
+          <rect class="box-note" x="930" y="48" width="220" height="90" rx="8"/><text class="t-title" x="1040" y="82" text-anchor="middle">N7 · 1700–1799</text><text class="t-sub big" x="1040" y="108" text-anchor="middle">Stage 2 labs</text><text class="t-chip" x="1040" y="128" text-anchor="middle">reg 1700 · master 1701</text>
           <rect class="box-clerk" x="30" y="180" width="1120" height="64" rx="8"/><text class="t-title big2" x="50" y="212">wf · compute · holds templates (C1)</text><text class="t-sub big" x="50" y="234">Prime opens bands · workers run packs · only compute writes books after the door locks</text>
           <rect class="box-store" x="360" y="280" width="460" height="54" rx="6"/><text class="t-title" x="590" y="303" text-anchor="middle">Gate · /propose</text><text class="t-sub" x="590" y="323" text-anchor="middle">only path to books/</text>
           <line class="e e-write" x1="590" y1="244" x2="590" y2="276" marker-end="url(#o1)"/>
@@ -258,10 +261,30 @@ body { margin: 0; font-size: 16px; }
           <line class="e" style="stroke:var(--guard)" x1="470" y1="95" x2="496" y2="95" marker-end="url(#o2)"/>
           <line class="e" style="stroke:var(--guard)" x1="700" y1="95" x2="726" y2="95" marker-end="url(#o2)"/>
           <line class="e" style="stroke:var(--guard)" x1="930" y1="95" x2="956" y2="95" marker-end="url(#o2)"/>
-          <text class="t-sub" x="590" y="200" text-anchor="middle">Each build pass on 05.NN: draft → ready → return → review → closed (t823u)</text>
+          <text class="t-sub" x="590" y="200" text-anchor="middle">Pack on 05.NN: draft → ready → return → review → closed (t823u). “Ready” = pack ready for building (t828u), not band state.</text>
         </svg>
       </div>
-      <figcaption>Assumption A1: design now; execution still waits on Stage 1 finish and unpark rules.</figcaption>
+      <figcaption>Page-setup <strong>design</strong> reading order — not kernel K8 pass order. Design proceeds tonight (t829u, t830u); Stage 2 <code>05.NN</code> builder passes stay parked.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · Door sense</div>
+    <h2>R13 and Note 2 both stay on the record</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 200" role="img" aria-label="R13 seated all-zero door sense. Note 2 Stage 2 plus NN00 NN99 pair. Amendment pending.">
+          <rect class="box" x="40" y="50" width="500" height="100" rx="8"/>
+          <text class="t-title" x="60" y="82">R13 (seated)</text>
+          <text class="t-sub big" x="60" y="108">Door = all-zero sentinel (narrow read)</text>
+          <rect class="box-tmpl" x="640" y="50" width="500" height="100" rx="8"/>
+          <text class="t-title t-tmpl" x="660" y="82">Note 2 (Stage 2+ map)</text>
+          <text class="t-sub big" x="660" y="108">Door = NN00 + NN99 pair</text>
+          <text class="t-sub big" x="660" y="132">See SEQADDR-AMENDMENT draft Follow-up C</text>
+          <line class="e e-read" x1="540" y1="100" x2="636" y2="100"/>
+        </svg>
+      </div>
+      <figcaption>Do not seat rulings here. Do not delete R13 (axiom 6).</figcaption>
     </figure>
   </section>
   <section>
@@ -272,7 +295,7 @@ body { margin: 0; font-size: 16px; }
 &gt; 90.50.10.1000
 <span class="w">wf:</span> This is Stage 2 N0 · plan band. Open register 1000 from template?
 &gt; yes
-<span class="w">wf:</span> <span class="ok">Framing only.</span> Seating waits on Matthew.</pre>
+<span class="w">wf:</span> <span class="ok">Band drafted (state: draft).</span> Not seated.</pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -296,6 +319,7 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>Door R13+Note 2; N7 master 1701; page-setup caption; Q1/Q2; fonts.</p></div>
       <div class="q"><div class="qn">v1</div><p>First Stage 2 overview: thousand map, MVP order, links to sibling cores.</p></div>
     </div>
   </section>

@@ -70,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -99,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -199,6 +199,9 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
@@ -210,12 +213,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · lock the door core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · lock the door core design · v2</div>
     <h1>Lock the Door Core Design</h1>
     <p class="lead">Stage 2 builds K8 step 1. Only the compute may write <code>books/</code>. Everyone else proposes. The drawing shows the frame; hardening comes in passes.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md §3; D3/K8; CORE hostile pass themes</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -240,8 +243,8 @@ body { margin: 0; font-size: 16px; }
           <line class="e e-write" x1="480" y1="196" x2="570" y2="196" marker-end="url(#l1)"/>
           <rect class="box-wms" x="570" y="168" width="240" height="56" rx="6"/><text class="t-title" x="690" y="192" text-anchor="middle">Compute account</text><text class="t-sub" x="690" y="212" text-anchor="middle">owns books/</text>
           <line class="e e-fix" x1="110" y1="104" x2="110" y2="166" marker-end="url(#l2)"/>
-          <text class="t-edge l-fix" x="118" y="140">direct write</text>
-          <text class="t-edge l-fix" x="118" y="158">refused</text>
+          <text class="t-edge l-fix" x="68" y="132" text-anchor="end">direct</text>
+          <text class="t-edge l-fix" x="68" y="150" text-anchor="end">refused</text>
           <rect class="host" x="30" y="260" width="1120" height="100" rx="8"/><text class="t-zone" x="50" y="288">LATER HARDENING (NAMED NOT DRAWN)</text>
           <text class="t-sub big" x="50" y="316">fsync · power-cut test · refuse symlink/gitfile tricks (K8 trials)</text>
           <text class="t-sub big" x="50" y="340">writer list file lives outside books/ (roadmap Stage 2 bullet)</text>
@@ -260,26 +263,28 @@ $ git commit -m "touch books by hand"
 <span class="w">gate:</span> <b>Refused.</b> books/ is not writable here. Use /propose.</pre>
   </section>
   <section>
+    <div class="eyebrow">Spec note (not Matthew)</div>
+    <p class="note">docs/spec/AGENTS.md: models do not directly modify canonical records. This aligns with the roadmap goal; Matthew seats lock-the-door in passes.</p>
+  </section>
+  <section>
     <div class="eyebrow">Decided</div>
     <h2>Matthew's words</h2>
     <div class="qs">
-      <div class="q done"><div class="qn">S2-D3</div><h4>Only compute writes</h4><p>"Models do not directly modify canonical records."</p><p class="pa">AGENTS.md axiom path; aligns with Lock the door goal. Source: docs/spec/AGENTS.md (cited in roadmap).</p></div>
       <div class="q done"><div class="qn">S2-D4</div><h4>Refuse not cut</h4><p>"a separate machine account owns books/; refuse, not cut; fsync"</p><p class="pa">Roadmap Stage 2 built list (framing). Source: ROADMAP-2026-11-18.md §3 Stage 2 bullets.</p></div>
 
     </div>
   </section>
   <section>
-    <div class="eyebrow">Open questions</div>
-    <h2>Still to decide</h2>
+    <div class="eyebrow">Answered (Q3–Q4)</div>
     <div class="qs">
-      <div class="q now"><div class="qn">S2-Q3 · NEXT</div><h4>Machine account name</h4><p>Roadmap says K8; exact OS account TBD.</p><p class="pa">Proposed: name it in kernel book when seating, not in this core. Why: implementation detail.</p></div>
-      <div class="q "><div class="qn">S2-Q4</div><h4>Writer list location</h4><p>Must move out of books/.</p><p class="pa">Proposed: kernel config outside books/ (e.g. under pinned etc). Why: roadmap bullet.</p></div>
-
+      <div class="q done"><div class="qn">S2-Q3 · YES</div><h4>Account name later</h4><p>Decided in K8 seating, not in cores.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+      <div class="q done"><div class="qn">S2-Q4 · YES</div><h4>Writer list</h4><p>Pinned kernel config outside <code>books/</code>; path with K8.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
     </div>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>AGENTS note; refuse label; Q3/Q4.</p></div>
       <div class="q"><div class="qn">v1</div><p>First lock-the-door framing diagram.</p></div>
     </div>
   </section>

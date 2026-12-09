@@ -70,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -99,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -199,6 +199,9 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
@@ -210,12 +213,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · sign-in and writer core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · sign-in and writer core design · v2</div>
     <h1>Sign-in and Writer Core Design</h1>
     <p class="lead">Sign-in tells wf who is acting. After the door locks, the writer list and gate decide what may touch <code>books/</code>.</p>
     <div class="titleblock">
       <span>WO-MODEL-SIGNIN-2026-11-30.md; wf Core Design; roadmap K8</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -229,10 +232,16 @@ body { margin: 0; font-size: 16px; }
           <rect class="box" x="280" y="50" width="240" height="70" rx="8"/><text class="t-title" x="400" y="82" text-anchor="middle">Writer list</text><text class="t-sub" x="400" y="104" text-anchor="middle">outside books/</text>
           <rect class="box-clerk" x="550" y="50" width="240" height="70" rx="8"/><text class="t-title" x="670" y="82" text-anchor="middle">Gate check</text><text class="t-sub" x="670" y="104" text-anchor="middle">allowed writer?</text>
           <rect class="box-store" x="820" y="50" width="320" height="70" rx="8"/><text class="t-title" x="980" y="82" text-anchor="middle">books/ write</text><text class="t-sub" x="980" y="104" text-anchor="middle">compute only (Stage 2)</text>
-          <line class="e e-issue" x1="250" y1="85" x2="276" y2="85"/><line class="e e-submit" x1="520" y1="85" x2="546" y2="85"/><line class="e e-write" x1="790" y1="85" x2="816" y2="85"/>
+          <defs><marker id="sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-write" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <line class="e e-issue" x1="250" y1="85" x2="276" y2="85" marker-end="url(#sw)"/>
+          <text class="t-edge l-issue" x="263" y="77" text-anchor="middle">name</text>
+          <line class="e e-submit" x1="520" y1="85" x2="546" y2="85" marker-end="url(#sw)"/>
+          <text class="t-edge l-submit" x="533" y="77" text-anchor="middle">list</text>
+          <line class="e e-write" x1="790" y1="85" x2="816" y2="85" marker-end="url(#sw)"/>
+          <text class="t-edge l-write" x="803" y="77" text-anchor="middle">gate</text>
           <rect class="lane" x="30" y="180" width="530" height="120" rx="8"/><text class="t-zone" x="50" y="206">WF BUILD · PRIME</text><text class="t-sub big" x="50" y="234">open bands · seal packs</text>
           <rect class="lane" x="620" y="180" width="530" height="120" rx="8"/><text class="t-zone" x="640" y="206">WF WORK · BUILDER</text><text class="t-sub big" x="640" y="234">run packs · return saved · not face 06</text>
-          <text class="t-sub" x="590" y="360" text-anchor="middle">Only the Prime closes a pass (t828u brief)</text>
+          <text class="t-sub" x="590" y="360" text-anchor="middle">D141: Lead/Prime closes; sub-lead never closes (D156 works inside page set)</text>
         </svg>
       </div>
       <figcaption>Blue = worker session. Purple = Prime. Red = books write.</figcaption>
@@ -253,21 +262,17 @@ body { margin: 0; font-size: 16px; }
     <h2>Matthew's words</h2>
     <div class="qs">
       <div class="q done"><div class="qn">t823u</div><h4>Return not 06</h4><p>"The notes are part of the return. … The 06 isn't for workers it's for leads."</p><p class="pa">Worker note in return; face 06 for leads. wf Core Design / Pack Design v5.</p></div>
-      <div class="q done"><div class="qn">t828u</div><h4>Pass cycle</h4><p>"ready means ready for building and return comes after the work is completed"</p><p class="pa">Paraphrase from user brief; aligns with draft → ready → return → review → closed.</p></div>
-
-    </div>
-  </section>
-  <section>
-    <div class="eyebrow">Open questions</div>
-    <h2>Still to decide</h2>
-    <div class="qs">
-      <div class="q now"><div class="qn">S2-Q8 · NEXT</div><h4>Sub-lead sign-in</h4><p>wf allows set sub-lead inside page-set.</p><p class="pa">Proposed: keep for Stage 2 design; exact scope in WO-MODEL-SIGNIN. Why: wf Core Design box text.</p></div>
+      <div class="q done"><div class="qn">t828u</div><h4>Ready and return timing</h4><p>"Ready should be the state where it's ready for building. The return is after it's been completed."</p><p class="pa">Matthew to Prima, 2026-12-09. Adds to t823u pass cycle; does not replace it.</p></div>
+      <div class="q done"><div class="qn">D141</div><h4>Who closes</h4><p>Lead/Prime closes; a sub-lead never closes.</p><p class="pa">DECISIONS-INDEX D141; docs/plan/cursor-wf-build/REVIEW.md.</p></div>
+      <div class="q done"><div class="qn">D156</div><h4>Sub-lead authority</h4><p>A sub-lead holds working authority inside its assigned page set; it does not close passes.</p><p class="pa">DECISIONS-INDEX D156 (Matthew t798u).</p></div>
+      <div class="q done"><div class="qn">S2-Q8 · YES</div><h4>Sub-lead sign-in</h4><p>Sub-lead may sign in and work inside its page set (D156). Never closes (D141).</p><p class="pa">Prima answer, 2026-12-09.</p></div>
 
     </div>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>t828u quote; D141/D156; arrow markers; remove Q8.</p></div>
       <div class="q"><div class="qn">v1</div><p>Sign-in and writer framing for locked door.</p></div>
     </div>
   </section>

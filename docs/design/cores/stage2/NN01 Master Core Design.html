@@ -70,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -99,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -199,6 +199,9 @@ body { margin: 0; font-size: 16px; }
 .flow .t-sub { font-size: 12.5px; }
 .flow .t-title { font-size: 16px; }
 .flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+
 .lane { fill: var(--soft); stroke: var(--line); }
 .screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
 .screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
@@ -210,12 +213,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · NN01 master core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · NN01 master core design · v2</div>
     <h1>NN01 Master Core Design</h1>
     <p class="lead"><code>NN01</code> is the master plan for the band: goal, why, done-when, and who leads. Workers do not treat it as a job page.</p>
     <div class="titleblock">
       <span>NN01-MASTER-TEMPLATE.md; STAGE-PAGE-SPACES.md §1.2; Q2 frame</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -224,15 +227,15 @@ body { margin: 0; font-size: 16px; }
     <h2>What NN01 holds</h2>
     <figure class="flow">
       <div class="scroll">
-        <svg viewBox="0 0 1180 500" role="img" aria-label="NN01 master page links back to NN00. Holds goal why done-when order out-of-frame. Lead and authority named. Not a routine job page.">
+        <svg viewBox="0 0 1180 500" role="img" aria-label="NN01 master page links back to NN00 below the frame box. Holds goal why done-when. Not a routine job page.">
+          <defs><marker id="n0link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-tmpl" d="M0,0 L10,5 L0,10 z"/></marker></defs>
           <rect class="box-guard" x="360" y="40" width="460" height="54" rx="6"/><text class="t-title t-guard" x="590" y="63" text-anchor="middle">NN01 · Master</text><text class="t-sub" x="590" y="83" text-anchor="middle">authority · lead · frame</text>
-          <rect class="box-tmpl" x="200" y="120" width="200" height="50" rx="6"/><text class="t-title" x="300" y="148" text-anchor="middle">NN00 register</text>
-          <line class="e e-tmpl" x1="400" y1="145" x2="356" y2="95"/>
-          <line class="e e-tmpl" x1="360" y1="145" x2="400" y2="95"/>
           <rect class="box" x="360" y="120" width="460" height="200" rx="8"/><text class="t-title" x="590" y="150" text-anchor="middle">Face 04 frame</text>
+          <rect class="box-tmpl" x="70" y="300" width="200" height="50" rx="6"/><text class="t-title" x="170" y="328" text-anchor="middle">NN00 register</text>
+          <path class="e e-tmpl" fill="none" stroke-width="2" d="M 170 300 L 170 268 L 880 268 L 880 200" marker-end="url(#n0link)"/>
           <text class="t-sub big" x="590" y="178" text-anchor="middle">goal · why · minimum · done-when</text>
           <text class="t-sub big" x="590" y="202" text-anchor="middle">order · out of frame</text>
-          <rect class="host" x="870" y="120" width="280" height="80" rx="8"/><text class="t-title" x="1010" y="152" text-anchor="middle">NN02–NN98</text><text class="t-sub" x="1010" y="176" text-anchor="middle">job pages later</text>
+          <rect class="host" x="870" y="120" width="280" height="80" rx="8"/><text class="t-title" x="1010" y="152" text-anchor="middle">NN02–NN98 · TBD</text><text class="t-sub" x="1010" y="176" text-anchor="middle">job pages later</text>
           <text class="t-sub" x="340" y="360" text-anchor="end">Not implied by</text>
           <text class="t-sub" x="340" y="377" text-anchor="end">page number alone</text>
         </svg>
@@ -247,7 +250,7 @@ body { margin: 0; font-size: 16px; }
 &gt; Lock the door on books writes
 <span class="w">wf:</span> Done when (checkable)?
 &gt; Only compute account writes books/
-<span class="w">wf:</span> <span class="ok">Master 1401 framed.</span></pre>
+<span class="w">wf:</span> <span class="ok">Master 1401 drafted (state: draft).</span></pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -261,13 +264,12 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">Open questions</div>
     <h2>Still to decide</h2>
     <div class="qs">
-      <div class="q now"><div class="qn">S2-Q6 · NEXT</div><h4>Page type name</h4><p>Template says workflow or dedicated master type UNKNOWN.</p><p class="pa">Proposed: workflow with role master in registry. Why: matches draft template.</p></div>
-
-    </div>
+      <div class="q done"><div class="qn">S2-Q6 · YES</div><h4>workflow + master</h4><p><code>workflow</code> type with <code>role: master</code> in registry (draft proposal).</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v2</div><p>SVG link loop below frame; Q6; job range TBD label.</p></div>
       <div class="q"><div class="qn">v1</div><p>NN01 master framing.</p></div>
     </div>
   </section>
