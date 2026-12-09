@@ -222,12 +222,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · small files core design · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · small files core design · v3</div>
     <h1>Small Files Core Design</h1>
     <p class="lead">Stage 4 moves the stored copy to small files. A whole book is an export, not the live store.</p>
     <div class="titleblock">
       <span>DIRECTOR-RULINGS.md R26, R27; SEQ-FILE-PLAN.md</span>
-      <span>v2 · 2026-12-09</span>
+      <span>v3 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -249,7 +249,7 @@ body { margin: 0; font-size: 16px; }
     <rect class="box" x="50" y="210" width="140" height="48" rx="6"/><text class="t-sub big" x="120" y="238" text-anchor="middle">face-00</text><text class="t-chip" x="120" y="252" text-anchor="middle">registry</text>
     <rect class="box" x="210" y="210" width="140" height="48" rx="6"/><text class="t-sub big" x="280" y="238" text-anchor="middle">other faces</text><text class="t-chip" x="280" y="252" text-anchor="middle">may be code</text>
     <rect class="box" x="420" y="82" width="300" height="90" rx="8"/><text class="t-title" x="570" y="112" text-anchor="middle">.seq export</text><text class="t-sub big" x="570" y="138" text-anchor="middle">proposal queue only · not live store</text>
-    <line class="e e-tmpl" x1="350" y1="127" x2="416" y2="127"/><text class="t-edge l-tmpl" x="378" y="118">export later</text>
+    <polyline class="e e-tmpl" fill="none" points="350,76 418,76 418,127 420,127"/><text class="t-edge l-tmpl" x="384" y="68">export later</text>
     <rect class="host" x="420" y="200" width="700" height="80" rx="8"/><text class="t-sub big" x="440" y="232">Five-step write fsyncs these files in order → recovery moves unfinished bytes aside → index points into them</text>
   </svg></div><figcaption>R26 stored form; R27 face 04 plain, other faces may be code on disk.</figcaption></figure>
   <ul class="plain">
@@ -279,6 +279,7 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v3</div><p>REVIEW-16: export arrow above page-folder box (y=76), not through it.</p></div>
       <div class="q"><div class="qn">v2</div><p>Folder diagram, stack connection, export vs store, on-screen <code>ls</code> example.</p></div>
       <div class="q"><div class="qn">v1</div><p>First Stage 4 small files core design core.</p></div>
     </div>
