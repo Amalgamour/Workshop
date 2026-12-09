@@ -4,7 +4,7 @@ Read-only index for v2 cores at `93f506e6` parent commit lineage. **Do not edit 
 
 | Id | Assumption | Shows on |
 |----|------------|----------|
-| S2-A1 | Design cores may proceed; `05.NN` passes stay parked (t829u, t830u) — **ruling via Prima** | `STAGE2-CORE-LIST.md` A1; `PRIMA-ANSWERS.md` S2-Q1; Overview (pending REVIEW-2 sync on Decided cards) |
+| S2-A1 | Design cores may proceed; `05.NN` passes stay parked (t829u, t830u) — **ruling via Prima** | `STAGE2-CORE-LIST.md` A1; `PRIMA-ANSWERS.md` S2-Q1; Overview Answered S2-Q1 |
 | S2-A2 | Example desk `90.50.10`; bands 1000 / 1400 / 1700 in drawings | All Stage 2 HTML; `STAGE2-CORE-LIST.md` A2 |
 | S2-A3 | Core design is pre-work before page setup (t824u brief) | `STAGE2-CORE-LIST.md` A3 |
 | S2-A4 | Framing first; fsync / refuse detail later (t813u) | Lock the Door dashed frame; Overview |

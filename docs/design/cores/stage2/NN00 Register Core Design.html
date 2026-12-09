@@ -111,10 +111,10 @@ th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var
 .two > * { min-width: 0; }
 .stack { display: grid; gap: 12px; min-width: 0; }
 .fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
-.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.fixnote span { color: var(--muted); display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
 ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
 .part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
-.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part .tag { font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
 .part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
 
 /* Work-order view mock */
@@ -213,12 +213,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · NN00 register core design · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · NN00 register core design · v3</div>
     <h1>NN00 Register Core Design</h1>
     <p class="lead">Every band begins at <code>NN00</code>. The register is compute-controlled; a Prime opens the band. This is the door into the hundred.</p>
     <div class="titleblock">
       <span>NN00-REGISTER-TEMPLATE.md (draft); STAGE-PAGE-SPACES-NOTES Note 1–2</span>
-      <span>v2 · 2026-12-09</span>
+      <span>v3 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -243,6 +243,26 @@ body { margin: 0; font-size: 16px; }
     </figure>
   </section>
   <section>
+    <div class="eyebrow">2 · NN99 continuation</div>
+    <h2>Sentinel chain (Note 2)</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 240" role="img" aria-label="Chain NN00 door in, NN99 continuation, next NN00 door in, repeating.">
+          <defs><marker id="n99" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-tmpl" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="box-tmpl" x="80" y="70" width="200" height="72" rx="8"/><text class="t-title t-tmpl" x="180" y="100" text-anchor="middle">NN00</text><text class="t-sub big" x="180" y="122" text-anchor="middle">door in · register</text>
+          <line class="e e-tmpl" x1="280" y1="106" x2="326" y2="106" marker-end="url(#n99)"/>
+          <rect class="box" x="328" y="70" width="200" height="72" rx="8"/><text class="t-title" x="428" y="100" text-anchor="middle">NN99</text><text class="t-sub big" x="428" y="122" text-anchor="middle">continuation</text>
+          <line class="e e-tmpl" x1="528" y1="106" x2="574" y2="106" marker-end="url(#n99)"/>
+          <rect class="box-tmpl" x="576" y="70" width="200" height="72" rx="8"/><text class="t-title t-tmpl" x="676" y="100" text-anchor="middle">next NN00</text><text class="t-sub big" x="676" y="122" text-anchor="middle">door in</text>
+          <line class="e e-read" x1="776" y1="106" x2="822" y2="106" marker-end="url(#n99)"/>
+          <text class="t-sub" x="900" y="106" text-anchor="middle">NN00 ↔ NN99 ↔ NN00 …</text>
+          <text class="t-sub" x="590" y="190" text-anchor="middle">"NN99 points to the continuation." (Note 2)</text>
+        </svg>
+      </div>
+      <figcaption>RQ5 / REVIEW-2 NR1: numbered §2 with flow, not host-box text only.</figcaption>
+    </figure>
+  </section>
+  <section>
     <div class="eyebrow">On screen</div>
     <h2>What someone types</h2>
 <pre class="screen"><span class="w">wf:</span> Band role? (plan-docs / dev / labs)
@@ -263,15 +283,17 @@ body { margin: 0; font-size: 16px; }
     </div>
   </section>
   <section>
-    <div class="eyebrow">Open questions</div>
-    <h2>Still to decide</h2>
+    <div class="eyebrow">Answered</div>
     <div class="qs">
-      <div class="q done"><div class="qn">S2-Q5 · YES</div><h4>state: draft</h4><p>Band stays <code>draft</code> until seated. Say <em>drafted</em>, not band “ready”.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div>
+      <div class="q done"><div class="qn">S2-Q5 · YES</div><h4>state: draft</h4><p>Band stays <code>draft</code> until seated. Say <em>drafted</em>, not band “ready”.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+    </div>
+    <p class="note">Open questions empty. See <code>PRIMA-ANSWERS.md</code>.</p>
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
-      <div class="q"><div class="qn">v2</div><p>Note 1/2 quotes; NN99 section; Q5.</p></div>
+      <div class="q"><div class="qn">v3</div><p>§2 NN99 chain diagram (RQ5); Q5 in Answered.</p></div>
+      <div class="q"><div class="qn">v2</div><p>Note 1/2 quotes; Q5.</p></div>
       <div class="q"><div class="qn">v1</div><p>NN00 register framing from P4 kit draft.</p></div>
     </div>
   </section>

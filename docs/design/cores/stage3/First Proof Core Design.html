@@ -70,7 +70,7 @@ figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
 .chip { fill: var(--soft); stroke: none; }
 .host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
-.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
 .t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
 .t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
 .t-edge { font-family: var(--f-mono); font-size: 11px; }
@@ -99,7 +99,7 @@ table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14p
 .tablewrap.narrow table { min-width: 0; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: none; }
-th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
 td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
 .mv { font-family: var(--f-mono); white-space: nowrap; }
 .gcell { color: var(--guard); }
@@ -111,10 +111,10 @@ th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var
 .two > * { min-width: 0; }
 .stack { display: grid; gap: 12px; min-width: 0; }
 .fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
-.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.fixnote span { color: var(--muted); display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
 ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
 .part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
-.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part .tag { font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
 .part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
 
 /* Work-order view mock */
@@ -221,12 +221,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · first proof core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · first proof core design · v3</div>
     <h1>First Proof Core Design</h1>
     <p class="lead">Stage 3 must prove one model can act on another's review, with nothing typed by hand. The guard and the locked door make the proof mean something.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md §3 Stage 3; GUARDIAN-LAYER.md §6</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v3 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -251,7 +251,19 @@ body { margin: 0; font-size: 16px; }
     </figure>
   </section>
   <section>
-    <div class="eyebrow">2 · Axiom check</div>
+    <div class="eyebrow">2 · Roadmap built list</div>
+    <h2>Five deliverables (ROADMAP §3)</h2>
+    <div class="rulegrid">
+      <div class="rule"><b>face 09</b><br><span style="color:var(--muted)">View of allow/deny + review log</span></div>
+      <div class="rule"><b>Review T5</b><br><span style="color:var(--muted)">Bound to exact version</span></div>
+      <div class="rule"><b>K11</b><br><span style="color:var(--muted)">Base fingerprint</span></div>
+      <div class="rule"><b>B11</b><br><span style="color:var(--muted)">Start-up rebuild</span></div>
+      <div class="rule"><b>Part F</b><br><span style="color:var(--muted)">10 tests</span></div>
+    </div>
+    <p class="note">Detail on T5 faces: <code>Review Tool Core Design.html</code>. Design only; pass order not seated.</p>
+  </section>
+  <section>
+    <div class="eyebrow">3 · Axiom check</div>
     <h2>Guardianship draft §6</h2>
     <ul class="plain">
       <li>Cold set before write: <code>1.7.8</code> cited in draft.</li>
@@ -273,7 +285,10 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>Roadmap + guardianship §6 framing.</p></div></div>
+    <div class="qs">
+      <div class="q"><div class="qn">v3</div><p>§2 five built items; font floor; links Review Tool core.</p></div>
+      <div class="q"><div class="qn">v1</div><p>Roadmap + guardianship §6 framing.</p></div>
+    </div>
   </section>
 </main>
 </body>
