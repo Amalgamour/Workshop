@@ -222,10 +222,10 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 7 labs core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 7 labs core design · v2</div>
     <h1>Stage 7 Labs Core Design</h1>
     <p class="lead">Stage 7 labs in <code>6700–6799</code> (N7). Smoke status strip, inbox, and portal refuse-drag before N4 seats app code.</p>
-    <div class="titleblock"><span>STAGE-PAGE-SPACES.md §4; STAGE7-ASSUMPTIONS.md S7-A9</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>STAGE-PAGE-SPACES.md §4; S7-A9/S7-A12</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Lab band</div><h2>6700–6799</h2>
@@ -239,13 +239,17 @@ body { margin: 0; font-size: 16px; }
     <div class="card k-prove"><h4>Lab A · Strip rebuild</h4><p>Change log line → strip counts update without stored strip file.</p></div>
     <div class="card k-prove"><h4>Lab B · Inbox answer</h4><p>Answer books + message to asker; strip question count drops.</p></div>
     <div class="card k-build"><h4>Lab C · Portal refuse drag</h4><p>Drag-only POST returns B12 handback; command POST books move.</p></div>
+    <div class="card k-prove"><h4>Lab D · Book → pass drill</h4><p>One portal session: open book card, page board loads, move one 05.NN — log + strip (S7-A12).</p></div>
   </div></section>
   <section><div class="eyebrow">3 · Connect</div><ol class="plain"><li>Specs at 6001; trials at 6701.</li><li>Outcomes visible in T9 day pane + strip.</li><li>No N4 seated passes (S7-A8).</li></ol></section>
   <section><div class="eyebrow">On screen</div><pre class="screen">$ wf build
-<span class="w">wf:</span> Stage 7 N7 at 90.50.10.6701 — lab C portal drag refuse?
-<span class="ok">recorded</span> on 6701 · handback matches B12 screen</pre></section>
-  <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S7-A9</div><h4>First lab themes</h4><p>Strip rebuild (A); inbox answer (B); portal refuse drag (C).</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 7 batch 2 labs.</p></div></div></section>
+<span class="w">wf:</span> Stage 7 N7 at 90.50.10.6701 — lab D book→pass drill?
+<span class="w">portal:</span> book 90.50.10.0001 → page board · POST /portal.move 05.03
+<span class="ok">recorded</span> on 6701 · strip + both boards rebuilt from log</pre></section>
+  <section><div class="eyebrow">Answered</div><div class="qs">
+    <div class="q done"><div class="qn">S7-A9</div><h4>Labs A–C</h4><p>Strip rebuild; inbox answer; portal refuse drag.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+    <div class="q done"><div class="qn">S7-A12</div><h4>Lab D</h4><p>Framing lab: book board → page board drill-down in one portal session.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 3: Lab D + screen.</p></div><div class="q"><div class="qn">v1</div><p>Stage 7 batch 2 labs.</p></div></div></section>
 </main>
 </body>
 </html>

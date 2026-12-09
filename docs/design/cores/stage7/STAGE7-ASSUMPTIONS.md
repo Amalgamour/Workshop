@@ -7,15 +7,17 @@
 | S7-A1 | Prime opens **N0 at 6000** before N4/N7 bands | Band Open; NN00 |
 | S7-A2 | Stage 7 design OK; **passes parked** until Matthew unparks (after Stage 1) | All cores Open note |
 | S7-A3 | Example desk **`90.50.10`** | Overview screen; app examples |
-| S7-A4 | **Day view** + **bots' message log** stay **pointers** to Stage 6 T9 / Stage 5 — no duplicate Stage 7 cores | Overview; Status Strip reader panes |
-| S7-A5 | **WF-T3** + **R2** roadmap built items framed as **Overview prose only** in batch 2 — no N4/N7 pass pages | Overview S7-A8 |
-| S7-A6 | Same as S7-A4 (reader app **displays** T9 + Stage 5 panes) | Overview v2; Status Strip |
-| S7-A7 | **QD06** suggested review order: **status strip → question inbox → work board** (Matthew chooses) | Overview; Status Strip |
-| S7-A8 | **R2 / WF-T3:** no seated passes under N4/N7; parked | Overview |
-| S7-A9 | Stage 7 labs: **strip rebuild · inbox answer · portal refuse drag** (framing) | Stage 7 Labs |
+| S7-A6 | **Day view** + **bots' message log** — pointers to Stage 6 T9 / Stage 5; reader **displays** only | Overview; Status Strip |
+| S7-A7 | **QD06** review order: strip → inbox → board (Matthew chooses) | Overview; Status Strip |
+| S7-A8 | **R2 / WF-T3** — Overview prose only; no N4/N7 pass pages | Overview |
+| S7-A9 | Labs A–C: strip rebuild · inbox answer · portal refuse drag | Stage 7 Labs |
+| S7-A10 | **U7** cite **ROADMAP-2026-11-18.md §U7** only — no URL; no portal Page file in repo | Body-shop Portal |
+| S7-A11 | **&lt;LOCAL-SPACE&gt;** placeholder until Matthew names path | Workshop on Matthew's Machine |
+| S7-A12 | **Lab D** — book board → page board drill in one portal session | Stage 7 Labs |
+| S7-A13 | **U7 warn** stays on **Body-shop Portal** core; Overview **pointer only** (no separate U7 warn card) | Overview v3; Portal |
 
-**Decided ids:** S7-D2 roadmap built list · S7-D3 §4 map · S7-D4 Stage 7 unlock (Overview + NN01 + Status Strip).
+**Decided ids:** S7-D2 roadmap built · S7-D3 §4 map · S7-D4 unlock.
 
-**Matthew quotes:** t259u **2.5** (Status Strip); t212u request (Workshop on Matthew's Machine).
+**Matthew quotes:** t259u **2.5** (Status Strip). **t212u** = request, not ruling (Workshop).
 
-**Needs (open):** **QD56**, **QD06** detail after strip review.
+**Needs (open):** **QD56**, **QD06** detail.

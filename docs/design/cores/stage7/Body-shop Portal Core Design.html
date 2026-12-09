@@ -222,15 +222,17 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · body-shop portal core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · body-shop portal core design · v3</div>
     <h1>Body-shop Portal Core Design</h1>
     <p class="lead">Log in, see book + pass boards, assign or move work — every change is a compute command on the log (ROADMAP U7 later note).</p>
-    <div class="titleblock"><span>ROADMAP U7; STAGE7-ASSUMPTIONS.md</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP-2026-11-18.md §U7 later note; S7-A10; REVIEW-12</span><span>v3 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Where this sits</div><h2>Portal on the log</h2>
-  <p>Roadmap <strong>U7</strong> (later Stage 7 note): body-shop portal — you log in, see <strong>both boards</strong>, and assign or move work. Not seated; design frames behavior before QD56 packaging.</p></section>
-  <section><div class="eyebrow">2 · Plain steps</div><h2>Login · see · command</h2>
+  <p>Roadmap <strong>§U7</strong> (later Stage 7 note): body-shop portal — window on the log, not a second door (same ruling family as t262u). Not seated; frames Matthew screen review after <strong>Status Strip</strong> (S7-A7).</p></section>
+  <section><div class="eyebrow">2 · Why</div><h2>Assign without fake state</h2>
+  <p>Stage 7 unlock needs Matthew to <em>move work</em> without holding the board in memory. If the UI reorders cards locally, book and pass logs disagree — axioms fail. Portal only shows projections from <strong>Work Board</strong> and accepts commands that book face&nbsp;09 lines.</p></section>
+  <section><div class="eyebrow">3 · Plain steps</div><h2>Login · both boards · command</h2>
   <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 280" role="img" aria-label="Body shop portal login work board assign move compute command log refuse fake drag.">
     <rect class="box-clerk" x="60" y="48" width="200" height="64" rx="8"/><text class="t-sub big" x="160" y="84" text-anchor="middle">Person login</text>
     <rect class="box-tmpl" x="300" y="48" width="280" height="64" rx="8"/><text class="t-sub big" x="440" y="84" text-anchor="middle">Both boards</text>
@@ -240,15 +242,39 @@ body { margin: 0; font-size: 16px; }
     <text class="t-sub" x="60" y="140">Every assign or move is a command to the compute, written in the log</text>
     <text class="t-sub" x="60" y="168">A drag that only changes the screen is not allowed</text>
   </svg></div></figure>
-  <ol class="plain"><li>Authenticate to compute (locked door).</li><li>Load book board + page board projections.</li><li>User picks assign or move — UI sends POST, not a local reorder.</li><li>Compute books; boards rebuild; strip updates.</li></ol></section>
-  <section><div class="eyebrow">3 · Connect</div><p>Hosts <strong>Work Board</strong> UI; needs <strong>QD56</strong> for worker HTTP. Refused drags use Stage 6 <strong>B12</strong> handback shape.</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">POST /portal.assign  <span class="w">pass:</span> 90.50.10.0001/05.02  <span class="w">builder:</span> grok-cheap
+  <ol class="plain">
+      <li>Person signs in — compute issues session; locked door checks grant.</li>
+      <li>Portal loads <strong>book board</strong> (one card per page) and drills into <strong>page board</strong> (05.NN cards).</li>
+      <li>Assign or move sends <code>POST /portal.*</code> — compute validates, books line, rebuilds both boards.</li>
+      <li><strong>Status strip</strong> and <strong>Question inbox</strong> update from the same log; no portal-side cache of truth.</li>
+    </ol></section>
+  <section><div class="eyebrow">4 · QD56 wiring (proposal)</div><h2>HTTP into both boards</h2>
+  <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 260" role="img" aria-label="QD56 proposal portal HTTP client to compute API book board and page board projections from logs.">
+    <rect class="box-clerk" x="40" y="48" width="200" height="64" rx="8"/><text class="t-sub big" x="140" y="84" text-anchor="middle">Portal UI</text>
+    <rect class="box-guard" x="280" y="48" width="220" height="64" rx="8"/><text class="t-sub big" x="390" y="84" text-anchor="middle">QD56 HTTP</text>
+    <rect class="box-tmpl" x="540" y="48" width="240" height="64" rx="8"/><text class="t-sub big" x="660" y="84" text-anchor="middle">Compute API</text>
+    <rect class="box-store" x="820" y="48" width="160" height="64" rx="8"/><text class="t-sub big" x="900" y="84" text-anchor="middle">Book board</text>
+    <rect class="box-store" x="1000" y="48" width="140" height="64" rx="8"/><text class="t-sub big" x="1070" y="84" text-anchor="middle">Pass board</text>
+    <line class="e e-issue" x1="240" y1="80" x2="278" y2="80"/><line class="e e-issue" x1="500" y1="80" x2="538" y2="80"/><line class="e e-read" x1="780" y1="70" x2="818" y2="70"/><line class="e e-read" x1="780" y1="90" x2="998" y2="90"/>
+    <text class="t-sub" x="40" y="140">QD56: one-way commands in — projections read back out (proposal, open)</text>
+  </svg></div></figure>
+  <p class="note"><strong>QD56</strong> is a Stage 7 <em>need</em> — not seated. Portal never writes around the API.</p></section>
+  <section><div class="eyebrow">5 · Connect</div><p>Rendered inside <strong>Workshop on Matthew's Machine</strong> or hosted app. Refused drags → Stage 6 <strong>B12</strong>. <strong>Lab D</strong> (6701) drills book → pass in one session.</p></section>
+  <section><div class="eyebrow">On screen · login</div><pre class="screen">POST /portal.login  <span class="w">identity:</span> prime  <span class="w">desk:</span> 90.50.10
+<span class="w">compute:</span> grant ok · session sess-7f2a
+<span class="w">locked door:</span> read boards · assign · move · refuse drag-only</pre></section>
+  <section><div class="eyebrow">On screen · boards</div><pre class="screen"><span class="dim"># sess-7f2a · desk 90.50.10</span>
+PORTAL  book board (3 cards)  |  page board 90.50.10.0001 (4 passes)
+  [ drag attempt blocked ]
+
+POST /portal.assign  <span class="w">pass:</span> 05.02  <span class="w">builder:</span> grok-cheap
 <span class="w">compute:</span> assign line <span class="ok">booked</span> · boards rebuilt
 
-POST /portal.drag-only  …  <span class="dim">(client coords, no command)</span>
-HTTP 403  <span class="w">refused:</span> screen-only drag</pre></section>
-  <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">U7</div><h4>Roadmap later note</h4><p>Portal Page framing — not seated as Matthew ruling.</p><p class="pa">ROADMAP U7 · Prima portal Page.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 7 batch 2 portal core.</p></div></div></section>
+POST /portal.drag-only  <span class="w">payload:</span> client reorder only
+HTTP 403  { "refused": "screen_only_drag", "next": "POST /portal.move …" }</pre></section>
+  <section><div class="eyebrow">Answered</div><div class="qs"><div class="q done"><div class="qn">S7-A10</div><h4>U7 citation</h4><p>Cite <code>ROADMAP-2026-11-18.md</code> <strong>§U7</strong> only — no URL; no separate portal Page file in repo.</p><p class="pa">Prima assumption, 2026-12-09.</p></div></div></section>
+  <section><div class="eyebrow">Proposal</div><div class="qs"><div class="q warn"><div class="qn">U7</div><h4>Body-shop portal (later note)</h4><p>"You log in, see both boards, and assign or move work. Every assign or move is a command to the compute, written in the log. A drag that only changes the screen is not allowed."</p><p class="pa">ROADMAP-2026-11-18.md §U7 · Prima's proposal, not seated.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v3</div><p>REVIEW-12: login/grant screen, QD56 wiring diagram.</p></div><div class="q"><div class="qn">v2</div><p>Batch 3 depth: both boards, refused drag, §U7 cite.</p></div><div class="q"><div class="qn">v1</div><p>Stage 7 batch 2 portal core.</p></div></div></section>
 </main>
 </body>
 </html>
