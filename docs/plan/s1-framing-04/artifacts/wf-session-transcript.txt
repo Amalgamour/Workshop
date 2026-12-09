@@ -125,3 +125,13 @@ claimed 05.04. Read pages/90.50.10.0498/05.04/PROMPT.md and pages/90.50.10.0498/
 }
 === exit: 0 ===
 
+=== $ wf return 90.50.10.0498 4 --branch pass/90.50.10.0498.05.04 --commit 0a914603734eafdb8b49e263e7d0334f9250199e --file .workshop/returns/90.50.10.0498.05.04.md --as Cursor-Builder-1 ===
+# time: 2026-12-09T17:30:50Z
+return filed on 05.04. Next: a checker runs wf check 90.50.10.0498 4 --as <checker>
+=== exit: 0 ===
+
+=== $ wf release 90.50.10.0498 --as Cursor-Builder-1 ===
+# time: 2026-12-09T17:30:50Z
+released face 05. The page has no holder.
+=== exit: 0 ===
+
