@@ -222,10 +222,10 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · NN01 master core design · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · NN01 master core design · v3</div>
     <h1>NN01 Master Core Design</h1>
     <p class="lead">NN01 master pages at <strong>6001</strong>, <strong>6401</strong>, and <strong>6701</strong> hold the live index for each Stage 7 band.</p>
-    <div class="titleblock"><span>STAGE-PAGE-SPACES.md §4; STAGE7-ASSUMPTIONS.md S7-A3</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>STAGE-PAGE-SPACES.md §4; STAGE7-ASSUMPTIONS.md S7-A3</span><span>v3 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
 
   <section><div class="eyebrow">1 · Master role</div><h2>One master per band</h2>
@@ -235,13 +235,26 @@ body { margin: 0; font-size: 16px; }
     <rect class="box-guard" x="420" y="48" width="280" height="64" rx="8"/><text class="t-sub big" x="560" y="88" text-anchor="middle">6401 · N4 master</text>
     <rect class="box-note" x="760" y="48" width="280" height="64" rx="8"/><text class="t-sub big" x="900" y="88" text-anchor="middle">6701 · N7 master</text>
   </svg></div></figure></section>
-  <section><div class="eyebrow">2 · Connect</div><p>Unlock <strong>S7-D4</strong> on master: the page holds what is moving — masters only link; authority stays on page logs.</p></section>
-  <section><div class="eyebrow">3 · Plain steps</div><p><strong>Why:</strong> app masters index cores per band — navigation HTML only; passes parked.</p>
-  <ol class="plain"><li>Keep master <strong>6001</strong> links on this design page.</li><li>Do not <code>wf open</code> bands on the design branch — framing only.</li><li>When seated, Prime follows N0-first assumption for the stage.</li></ol></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">GET /page?addr=90.50.10.6001
-<span class="w">compute:</span> master · links: 6000 reg · status-strip spec · question-inbox spec · …</pre></section>
+  <section><div class="eyebrow">2 · Why</div><p>Masters are navigation indexes only — authority stays on page logs. Unlock <strong>S7-D4</strong> partial: the page holds what is moving. Desk <code>90.50.10</code> (S7-A3).</p></section>
+  <section><div class="eyebrow">3 · N0 index (6001)</div><p>Stage-specific links (design pages, not seated bands):</p>
+  <ul class="plain">
+    <li><a href="Stage%207%20Overview%20Core%20Design.html">Stage 7 Overview</a></li>
+    <li><a href="Status%20Strip%20Core%20Design.html">Status Strip</a></li>
+    <li><a href="Question%20Inbox%20Core%20Design.html">Question Inbox</a></li>
+    <li><a href="Work%20Board%20Core%20Design.html">Work Board</a></li>
+    <li><a href="Body-shop%20Portal%20Core%20Design.html">Body-shop Portal</a></li>
+    <li><a href="Workshop%20on%20Matthew%27s%20Machine%20Core%20Design.html">Workshop on Matthew's Machine</a></li>
+    <li><a href="Stage%207%20Labs%20Core%20Design.html">Stage 7 Labs</a> (6701)</li>
+  </ul></section>
+  <section><div class="eyebrow">4 · Plain steps</div><ol class="plain"><li>Maintain compact master diagram — no redraw required.</li><li>Keep <strong>6001</strong> link list current when app cores change.</li><li>Framing only — passes parked (S7-A2); bands not opened on design branch.</li></ol></section>
+  <section><div class="eyebrow">5 · Connect</div><p><a href="NN00%20Register%20Core%20Design.html">NN00</a> · <a href="Band%20Open%20Core%20Design.html">Band Open</a> · Stage 6 <a href="../stage6/Journal%20and%20Day%20View%20Core%20Design.html">Journal / day view</a> (messages).</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen">$ wf build
+<span class="w">wf:</span> Update NN01 master design page (6001 framing)?
+desk <span class="w">90.50.10</span> · master links: overview · strip · inbox · board · portal · local
+<span class="dim">design HTML only</span> · <span class="ok">bands not opened</span></pre></section>
+  <section><div class="eyebrow">Open questions</div><p class="note">QD06 suggested review order — proposal on Overview. See <code>QUESTIONS-FOR-PRIMA.md</code>.</p></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S7-D4</div><h4>Unlock (partial)</h4><p>the page holds it</p><p class="pa">ROADMAP Stage 7 unlock on NN01 index.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Cross-stage deepen (REVIEW-16).</p></div><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1 NN01.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v3</div><p>REVIEW-17: Stage 7 core link list on 6001; framing depth.</p></div><div class="q"><div class="qn">v2</div><p>Cross-stage deepen (REVIEW-16).</p></div><div class="q"><div class="qn">v1</div><p>Stage 7 batch 1 NN01.</p></div></div></section>
 
 </main>
 </body>

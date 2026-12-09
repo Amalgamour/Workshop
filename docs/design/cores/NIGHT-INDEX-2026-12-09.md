@@ -51,7 +51,7 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 | [Guardianship Rule List](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage3/Guardianship%20Rule%20List%20Core%20Design.html) | `stage3/Guardianship Rule List Core Design.html` | **Fits** |
 | [First Proof](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage3/First%20Proof%20Core%20Design.html) | `stage3/First Proof Core Design.html` | **Fits** |
 | [Review Tool](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage3/Review%20Tool%20Core%20Design.html) | `stage3/Review Tool Core Design.html` | **Fits** |
-| [Stage 3 Labs](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage3/Stage%203%20Labs%20Core%20Design.html) | `stage3/Stage 3 Labs Core Design.html` | **Thin** (~200 w) |
+| [Stage 3 Labs](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage3/Stage%203%20Labs%20Core%20Design.html) | `stage3/Stage 3 Labs Core Design.html` | **Fits** (v4 · REVIEW-17) |
 
 **Prima assumptions:** N0 **2000** opens first (S3-Q1); guardian separate from instruction-guard (S3-Q6); “proposal until Q1” labels (S3-Q7). `stage3/STAGE3-ASSUMPTIONS.md`, `PRIMA-ANSWERS-STAGE3.md`.
 
@@ -76,7 +76,7 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 | [NN00](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/NN00%20Register%20Core%20Design.html) | `stage4/NN00 Register Core Design.html` | **Fits** |
 | [NN01](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/NN01%20Master%20Core%20Design.html) | `stage4/NN01 Master Core Design.html` | **Fits** |
 | [Band Open](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Band%20Open%20Core%20Design.html) | `stage4/Band Open Core Design.html` | **Fits** |
-| [Stage 4 Labs](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Stage%204%20Labs%20Core%20Design.html) | `stage4/Stage 4 Labs Core Design.html` | **Thin** |
+| [Stage 4 Labs](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage4/Stage%204%20Labs%20Core%20Design.html) | `stage4/Stage 4 Labs Core Design.html` | **Fits** (v2 · REVIEW-17) |
 
 **Prima assumptions:** N0 **3000** first (S4-A1); passes parked (S4-A2). `stage4/STAGE4-ASSUMPTIONS.md`.
 
@@ -164,16 +164,16 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 |------|------|---------|
 | [Stage 8 Overview](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Stage%208%20Overview%20Core%20Design.html) | `stage8/Stage 8 Overview Core Design.html` | **Fits** |
 | [NN00](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/NN00%20Register%20Core%20Design.html) | `stage8/NN00 Register Core Design.html` | **Fits** |
-| [NN01](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/NN01%20Master%20Core%20Design.html) | `stage8/NN01 Master Core Design.html` | **Thin** |
+| [NN01](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/NN01%20Master%20Core%20Design.html) | `stage8/NN01 Master Core Design.html` | **Fits** (v4 · REVIEW-17) |
 | [Band Open](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Band%20Open%20Core%20Design.html) | `stage8/Band Open Core Design.html` | **Fits** |
 | [Compute Runs the Work](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Compute%20Runs%20the%20Work%20Core%20Design.html) | `stage8/Compute Runs the Work Core Design.html` | **Fits** |
 | [Several Models on One Page](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Several%20Models%20on%20One%20Page%20Core%20Design.html) | `stage8/Several Models on One Page Core Design.html` | **Fits** (diagram v5) |
 | [Brands on Every Read](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Brands%20on%20Every%20Read%20Core%20Design.html) | `stage8/Brands on Every Read Core Design.html` | **Fits** |
-| [Desks, Shelves and Books](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Desks%20Shelves%20and%20Books%20Core%20Design.html) | `stage8/Desks Shelves and Books Core Design.html` | **Thin** |
+| [Desks, Shelves and Books](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Desks%20Shelves%20and%20Books%20Core%20Design.html) | `stage8/Desks Shelves and Books Core Design.html` | **Fits** (v3 · REVIEW-17) |
 | [Inheritance Down the Chain](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Inheritance%20Down%20the%20Chain%20Core%20Design.html) | `stage8/Inheritance Down the Chain Core Design.html` | **Fits** |
 | [Seeded Defaults and Local Changes](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Seeded%20Defaults%20and%20Local%20Changes%20Core%20Design.html) | `stage8/Seeded Defaults and Local Changes Core Design.html` | **Fits** |
 | [Lessons Promoted to Shelf Guidance](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Lessons%20Promoted%20to%20Shelf%20Guidance%20Core%20Design.html) | `stage8/Lessons Promoted to Shelf Guidance Core Design.html` | **Fits** |
-| [Stage 8 Labs](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Stage%208%20Labs%20Core%20Design.html) | `stage8/Stage 8 Labs Core Design.html` | **Thin** |
+| [Stage 8 Labs](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage8/Stage%208%20Labs%20Core%20Design.html) | `stage8/Stage 8 Labs Core Design.html` | **Fits** (v2 · REVIEW-17) |
 
 **Prima assumptions:** **C10** / `0000-0009` **open** — morning report only, no Matthew pickup tonight (2026-12-09); shelf promotion **location open (proposal)** (S8-A10). `stage8/STAGE8-ASSUMPTIONS.md`.
 
@@ -193,7 +193,7 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 | [Matthew Picks the Game](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Matthew%20Picks%20the%20Game%20Core%20Design.html) | `stage9/Matthew Picks the Game Core Design.html` | **Fits** (v3) |
 | [NN00](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/NN00%20Register%20Core%20Design.html) | `stage9/NN00 Register Core Design.html` | **Fits** (v2) |
 | [NN01](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/NN01%20Master%20Core%20Design.html) | `stage9/NN01 Master Core Design.html` | **Fits** |
-| [Band Open](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Band%20Open%20Core%20Design.html) | `stage9/Band Open Core Design.html` | **Thin** |
+| [Band Open](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Band%20Open%20Core%20Design.html) | `stage9/Band Open Core Design.html` | **Fits** (v4 · REVIEW-17) |
 | [Stage 9 Labs](https://github.com/Amalgamour/Workshop/blob/cursor/stage2-cores-2026-12-09/docs/design/cores/stage9/Stage%209%20Labs%20Core%20Design.html) | `stage9/Stage 9 Labs Core Design.html` | **Fits** |
 
 **Prima assumptions:** framing only — **bands not opened** (S9-A5); fixture **`game-fixture-01`** @ **`90.50.10`** (S9-A6); **t289u candidate only** (S9-A7); **S9-A8** bench pointer on Overview + Labs (**proposal** — roadmap stage measures, no new scorecard). `stage9/STAGE9-ASSUMPTIONS.md`.
@@ -222,7 +222,14 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 
 ## Review hygiene (not on design branch)
 
-REVIEW markdown lives on `cursor/stage2-cores-review-2026-12-09` only. Latest folded: **REVIEW-15** (Several Models v4/v5, Stage 9 batch 3). **REVIEW-16** in progress — diagram re-check + viewBox.
+REVIEW markdown lives on `cursor/stage2-cores-review-2026-12-09` only. Folded on design branch (not copied): **REVIEW-17** @ `56cf0b53` (diagram hygiene complete; Stage 4/9 depth; night index); **REVIEW-16** @ `2b568088`; **REVIEW-15** and earlier.
+
+### Still thin (framing OK; optional later pass)
+
+| Page | Stage | Note |
+|------|-------|------|
+| Stage 5/6 **Band Open** (long flow SVG) | 5–6 | v1–v2; already structural |
+| Stage 6 **Menus** / misc if any | 6 | spot-check next pass |
 
 ---
 

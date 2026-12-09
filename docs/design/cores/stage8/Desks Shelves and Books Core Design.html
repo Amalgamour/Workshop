@@ -222,10 +222,10 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · desks, shelves and books core design · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · desks, shelves and books core design · v3</div>
     <h1>Desks, Shelves and Books Core Design</h1>
     <p class="lead">Checked SeqAddr levels — desk, shelf, book — replace label-only trial groupings.</p>
-    <div class="titleblock"><span>ROADMAP §U7 Stage 8 adds; desk 90.50.10 example</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>ROADMAP §U7 Stage 8 adds; desk 90.50.10 example</span><span>v3 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
   <section><div class="eyebrow">1 · Where this sits</div><h2>Stage 8 levels</h2>
   <p>First U7 add: <strong>real desks, shelves and books with checked addresses</strong>. Enables inheritance and 0000-0009 local changes on real books.</p></section>
@@ -242,9 +242,13 @@ body { margin: 0; font-size: 16px; }
     <li>Address checker on create/move; fixtures marked until seated.</li>
     <li>Portal boards remain log projections (Stage 7).</li></ol></section>
   <section><div class="eyebrow">4 · Connect</div><p><a href="Inheritance%20Down%20the%20Chain%20Core%20Design.html">Inheritance</a> · <a href="NN00%20Register%20Core%20Design.html">NN00</a> at 7000.</p></section>
-  <section><div class="eyebrow">On screen</div><pre class="screen">POST /seqaddr.book.create  <span class="w">desk:</span> 90.50.10  <span class="w">shelf:</span> S-01  <span class="w">book:</span> B-driving-example
-<span class="w">compute:</span> address checked <span class="ok">booked</span> on log</pre></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen">$ wf build
+<span class="w">wf:</span> Update Desks/Shelves/Books design page?
+POST /seqaddr.book.create  <span class="w">desk:</span> 90.50.10  <span class="w">shelf:</span> S-01  <span class="w">book:</span> B-driving-example
+<span class="w">compute:</span> address checked <span class="ok">booked</span> on log (design example)
+<span class="dim">fixture labels · bands not opened</span></pre></section>
+  <section><div class="eyebrow">Open questions</div><p class="note">Shelf guidance record location stays open (proposal, S8-A10). C10/Q30 for morning report only.</p></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">U7</div><h4>Stage 8 adds</h4><p>real desks, shelves and books with checked addresses</p><p class="pa">ROADMAP §U7.</p></div></div></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>Depth: why, diagram, steps.</p></div><div class="q"><div class="qn">v1</div><p>Batch 2 U7 add.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v3</div><p>REVIEW-17: screen + open questions (framing depth).</p></div><div class="q"><div class="qn">v2</div><p>Depth: why, diagram, steps.</p></div><div class="q"><div class="qn">v1</div><p>Batch 2 U7 add.</p></div></div></section>
 </main></body>
 </html>
