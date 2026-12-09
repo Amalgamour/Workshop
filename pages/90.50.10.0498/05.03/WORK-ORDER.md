@@ -15,7 +15,7 @@ checks: test -f docs/plan/s1-framing-03/MVP-EVIDENCE-05.03.md; test -f docs/plan
 PACK.md and PROMPT.md: see 05.03/; agents_hash fd9bf36b3e58 prompt_hash 099933bc37bf
 
 ## 3 claim
-not yet
+builder: Cursor-Builder-1 (claim recorded)
 
 ## 4 return
 not yet
