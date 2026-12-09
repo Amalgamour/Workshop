@@ -72,4 +72,45 @@ All `wf` invocations used `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_CONFIG_SYSTEM=/
 
 **No** — no checker **`wf check`** verdict on **`packs`**; crit **10** **partial**. Prime may still decide policy; checker does not sign off, close, or move the pin.
 
+---
+
+## Re-check (2026-12-09 CST)
+
+**Trigger:** Builder **`wf verify --fix`** + **`release`** logged at **`seq` 27** (lockout **24**) on **`packs`** **`9c345b7b`**; REPORT/WF-CHAIN corrected (PR #35).
+
+**Packs head (after re-check push):** `984d87af` (checker **`seq` 28–30**)
+
+**Ended (CST):** 2026-12-09 12:36:57 CST
+
+### For Matthew (re-check)
+
+| Line | Judgment |
+| --- | --- |
+| **Pass 05.01** | Return still **`e9faa46f`** (`seq` **26**); **`wf check` verdict pass** at return commit (`seq` **29**). |
+| **Crit 10** | **Proven (scoped)** — Separate **0405** non-code **SOP** through page grammar (init, faces, draft/pack/issue/claim/return, board); misfit list names friction only; **`publish-pack`** / **`try-out`** off-log is **documented misfit**, not a grammar failure. |
+
+### Re-check commands
+
+| Step | Command | Exit | Notes |
+| --- | --- | ---: | --- |
+| wf build | `CARGO_TARGET_DIR=target-check cargo build --release` @ `f8ae3863` | 0 | |
+| wf verify | `wf verify 90.50.10.0405` @ `packs` `9c345b7b` | 0 | **27** entries; views match |
+| wf lockout | `wf lockout 90.50.10.0405 05 … --as Cursor-Checker-1` | 0 | **`seq` 28** |
+| wf try-out | `wf try-out 90.50.10.0405 --as Cursor-Checker-1` | 0 | lock held |
+| wf check | `wf check 90.50.10.0405 1 --as Cursor-Checker-1 --note …` | 0 | verdict **`pass`**; commit **`e9faa46f`**; **`seq` 29** |
+| wf release | `wf release 90.50.10.0405 --as Cursor-Checker-1` | 0 | **`seq` 30** |
+| packs push | `git push origin packs` | 0 | **`984d87af`** |
+
+### Criterion 10 — judgment (re-check)
+
+**Proven (scoped).** With **`seq` 27** release, checker hand completes: **`wf check` pass** on all five pack checks at **`e9faa46f`**. Evidence is **real:** **`packs`** page log **1 → 18 → 21 → 22 → 25 → 26 → 27**; checker **28–30**; docs-only grant; **`wf board`** showed **0405** / **05.01** waiting check before check. **Scoped** because **`publish-pack`** ran (per corrected WF-CHAIN) without a log row — return misfit and wf design, **not** “second field doesn’t fit”; **PAGES.csv** still says “unused” while init lives on **`packs`**.
+
+### Re-check recommendation
+
+**Pass** the check record (logged **`seq` 29**).
+
+### Ready for Prime signoff (re-check)
+
+**Yes** — independent **`wf check` pass**; crit **10** **proven (scoped)** for framing. Prime **signoff** and **close** still required; checker does not close.
+
 Model: Cursor (checker)
