@@ -15,7 +15,7 @@ checks: test -f docs/plan/s1-crit10-0405/CURSOR-CLOUD-AGENT-SETUP-SOP.md; test -
 PACK.md and PROMPT.md: see 05.01/; agents_hash 127aa1e2136f prompt_hash ce445cfca067
 
 ## 3 claim
-not yet
+builder: Cursor-Builder-1 (claim recorded)
 
 ## 4 return
 not yet
@@ -31,4 +31,5 @@ not yet
 
 ## 8 notes
 entry 15 face 06 (Prima): CURSOR-S1-CRIT10-01 pass 05.01: SOP under docs/plan/s1-crit10-0405/; stop at returned; checker independent (D156).
+entry 22 issue (Prima)
 
