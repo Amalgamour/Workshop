@@ -38,7 +38,7 @@ Smallest shop pieces for the framing loop:
 | 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
 | 6 | S1-SET-13 | **DONE** | **0413.05.02** closed passed on `packs` **0dc4f13** with **0498.05.02** (PR **#15** / **#16**); **G5** |
 | 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
-| 8 | S1-SET-18 | **FRAMING (in progress)** | **05.04** closed @ **2fa564bb** (PR **#20** / **#21**); next **05.05** for crit **3, 7**; **s4:** **1,2,4,5,8** proven |
+| 8 | S1-SET-18 | **FRAMING (in progress)** | **05.09** closed @ **7f6a2790** (PR **#28** / **#29**); crit **3, 7** proven; next **05.10** for **9** |
 | — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
 | 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement); first framing loop is done |
 | 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |
@@ -52,7 +52,8 @@ Smallest shop pieces for the framing loop:
 | — | **S1-LATER-G** | **LATER** | Full wf suite @ **16d338eb**: 1 timing fail (`draft_refuses_a_99th_pass` > 10s on Cursor VM) |
 | — | **S1-LATER-H** | **LATER** | Face **00** person mismatch: **matthew** on **0413**, **mat** on **0498** — normalize |
 | — | **S1-LATER-I** | **LATER** | wf must refuse or flag non-person actor logging as person (checker **release** as **mat** @ seq **73** on **0498**); builder **auto-release face 05** on return |
-| — | **S1-LATER-J** | **LATER** | **0423** band-door **assign-set** cleanup (leftover from earlier set; not blocking **05.05**) |
+| — | **S1-LATER-J** | **LATER** | **0423** band-door **assign-set** cleanup (leftover from earlier set; not blocking framing) |
+| — | **S1-LATER-K** | **LATER** | Evidence hygiene from **05.05–05.08**: no snapshot inside search scope; no transcript that cites its own return SHA; use **live named-record** pack `checks:`; **`WF-CHAIN.md` on report branch after return**; pathspec excludes evidence artifacts; **step-5 gate** (builder stops at **return**, return SHA on **origin** before check). Sub-lead **never** logs check / signoff / close (hard rule in Cursor prompts). |
 
 **Stage 1 done (ruled):** **G1–G7 + 0498 §4** per **D131** (not every stage-plan page). Route extras trail after the framing loop unless Matthew reopens scope.
 
@@ -275,17 +276,27 @@ Smallest shop pieces for the framing loop:
 | --- | --- |
 | **Track** | **FRAMING** — MVP §4 evidence on **0498** (**G2**). |
 | **Pages** | 0498 (+ evidence files) |
-| **Progress** | **05.04** closed **passed** @ **2fa564bb** (report PR **#20**, check PR **#21**, `docs/plan/s1-framing-04/CHECK.md`). MVP §4: **1, 2, 4, 5, 8 proven**; **3, 7 partial**; **6 partial** (awaits **0424**); **9, 10 open**; **11** end-only. |
-| **Next pass** | **0498.05.05** — make **3** and **7** fully proven (see **NEXT.md**). |
-| **Done when** | Criteria **1–10** evidenced; **6** completes with **SET-03**; **11** separate (**t816u**). |
-| **Depends on** | **SET-03** for crit. **6**; **05.05** then **9**/**10** per framing plan below |
+| **Pass log** | **05.05** failed (check PR **#23**): return SHA not on origin; sub-lead borrowed names for check/close (seqs **112–118**; face **06** note). **05.06** withdrawn (**127**). **05.07** failed (PR **#25**): empty snapshot. **05.08** failed (PR **#27**): pathspec did not exclude artifacts; builder past step-5 gate. **05.09** **passed** @ **7f6a2790** (PR **#28** / **#29**): crit **3** scoped (**WF-CHAIN.md** on report branch post-return); crit **7** live named-record checks. |
+| **MVP §4** | **1, 2, 3, 4, 5, 7, 8 proven**; **6** partial (**0424** / **SET-03**); **9, 10 open**; **11** end-only. |
+| **Next pass** | **0498.05.10** — crit **9** (see **NEXT.md**). |
+| **Done when** | Criteria **1–10** evidenced; **6** with **SET-03**; **11** separate (**t816u**). |
+| **Depends on** | **SET-03** for crit. **6**; **05.10** then crit **10** page |
 
 #### MVP §4 criteria **9** and **10** (framing-first, no hardening)
 
-| Crit | Smallest real proof | Join **05.05**? |
+| Crit | Smallest real proof | Page / pass |
 | --- | --- | --- |
-| **9** One worker per page | One **log refusal** while a **second page** advances in parallel — e.g. second claim on same page refused, with cited `log.jsonl` lines; **no** requirement to close **0423.05.08** or full test suite. A **scoped walkthrough script** on an existing page pair is enough. | **No** — keep **05.05** for **3** and **7** only. Plan **0498.05.06** (or **0413** second worker attempt in log) after **05.05** closes. |
-| **10** Second-field trial | One **small non-code** job on a **new** **04NN** page (MVP §4: 0498 must not grow). Smallest: init page + one pass pack→close + board line; field picked when **9** is proven. | **No** — **own page** (e.g. next free **04xx** slot Prima reserves); after **0498** §4 otherwise complete except **11**. |
+| **9** One worker per page | One **wf refusal** on an active face while a **second page** log shows forward motion in the same window; cited by **named** log lines / refusal text in live `checks:` — **no** **0423.05.08** close, no lock test suite (**t813u**). Evidence pattern: **S1-LATER-K** (**WF-CHAIN.md** after return, step-5 gate). | **0498.05.10** on **0498** (scripted demo; parallel page e.g. **0413**). |
+| **10** Second-field trial | See **[Crit 10 — reserved page](#crit-10--reserved-page-0405)** below. | **90.50.10.0405** (after **9**); **0498** does not grow. |
+
+#### Crit 10 — reserved page **0405**
+
+| Field | Content |
+| --- | --- |
+| **Page** | **90.50.10.0405** — band slot currently **unused** in **STAGE1-MAP** (was “Windows tests → lab”); reclaimed for crit **10** so **0498** stays the code/MVP tie-together only. |
+| **Second field (concrete)** | A **non-code** shop job Matthew picks on face **01** title/why — e.g. a **recipe**, **body-shop procedure**, or **SOP checklist** — whose deliverable is **markdown/docs** under `docs/` (no `src/` grant). Same grammar: faces **01/04/05**, one seated pass, `wf board` line. |
+| **Smallest proof** | `init_page` → face **01** goal → one pass **05.01** through **return** (builder only) → independent check → **Prima** signoff/close; return lists any word/step that did not fit the grammar; board shows the page once. |
+| **Field pick** | Matthew names the job on **01** when Prima opens the page; planner does not invent the title. |
 
 ### S1-SET-19 — 0422 worker reports (Claude track)
 
