@@ -15,6 +15,9 @@
 | S6-A10 | **Journal dial default** TBD for Matthew — show min–max dial, **no** default min/normal in design | Journal and Day View |
 | S6-A11 | **T11 export** includes message lines as face **09** rows (S5-A8 family); no separate message export | Book Export |
 | S6-A12 | Stage 6 Overview may **pointer-only** forward to Stage **7** needs **QD56** + **QD06** | Stage 6 Overview v3 |
+| S6-A13 | **C19 developer role** for promote — who that is stays **open** for Matthew; design does not name a role | Retire and Promote v3 |
+| S6-A14 | **K7 / B14** journal line shape on Journal v2/v3 is **proposal only** — waiting for Matthew; not seated | Journal and Day View v3 |
+| S6-A15 | Stage 6 **passes stay parked** (S6-A2); **no unpark order** in design — Matthew after Stage 1 | All Stage 6 cores |
 
 **Decided ids:** S6-D1 Matthew t268u:5 · S6-D2 roadmap built list · S6-D3 §4 map · S6-D4 Stage 6 unlock (Overview + NN01).
 
