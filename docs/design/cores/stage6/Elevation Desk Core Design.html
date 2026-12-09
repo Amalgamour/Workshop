@@ -222,14 +222,14 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · elevation desk core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · elevation desk core design · v2</div>
     <h1>Elevation Desk Core Design</h1>
     <p class="lead">Hold every case the compute could not settle; pass to model then person; record each step (T7).</p>
-    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T7</span><span>v1 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+    <div class="titleblock"><span>CORE-AND-TOOLS-SPEC.md §T7</span><span>v2 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
   </header>
   
   <section><div class="eyebrow">1 · Where this sits</div><h2>After copy check, before Matthew</h2>
-  <p>When the gate or T6 cannot settle a case, compute opens an <strong>elevation record</strong> (today <code>Elevate</code> returns 409 — planned path T7). The desk routes: model when delegated and highly certain, person when not, always logged on face 09.</p></section>
+    <p>When the gate or T6 cannot settle a case, compute opens an <strong>elevation record</strong> (today <code>Elevate</code> returns 409 — planned path T7). The desk routes: model when delegated and highly certain, person when not, always logged on face 09. <strong>R35</strong> already rules model-then-person for the <strong>copy check</strong>; other case types wait on <strong>K10</strong> (proposal).</p></section>
   <section><div class="eyebrow">2 · Plain steps</div><h2>Case walks the desk</h2>
   <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 360" role="img" aria-label="Elevation desk gate opens case model answers or not highly certain person decides booked or refused each step logged.">
     <rect class="box-guard" x="40" y="48" width="200" height="64" rx="8"/><text class="t-sub big" x="140" y="84" text-anchor="middle">① Gate / T6</text>
@@ -246,21 +246,32 @@ body { margin: 0; font-size: 16px; }
     <div class="rule"><b>Person</b> Final allow/refuse with why.</div>
   </div></section>
   <section><div class="eyebrow">3 · Connect</div><h2>Same log as Stage 5</h2>
-  <p>Each elevation step books on the page <strong>face&nbsp;09</strong> chain (with writes and <code>kind: message</code> lines). A future day view (T9) projects those lines read-only — <strong>S5-A6</strong> / <strong>S6-A5</strong>.</p></section>
+  <p>Each elevation step books on the page <strong>face&nbsp;09</strong> chain (with writes and <code>kind: message</code> lines). The day view (T9) projects those lines read-only — <strong>S5-A6</strong> / <strong>S6-A6</strong>.</p></section>
 
   <section><div class="eyebrow">On screen</div><pre class="screen"><span class="dim"># framed — title mismatch on write (B9)</span>
 POST /propose  <span class="w">page:</span> 90.50.10.5108
 <span class="w">compute:</span> elevate case elv-22c… rule:title_mismatch
-<span class="w">compute:</span> route → model:checker <span class="dim">(listed type K10)</span>
+<span class="w">compute:</span> route → model:checker <span class="dim">(copy-check overlap — R35)</span>
 <span class="w">model:</span> allow · rule R29 · cite 90.50.10.2001:card-04
 <span class="w">compute:</span> face-09 <span class="ok">booked</span> with elevation step lines</pre></section>
+  <section><div class="eyebrow">4 · K10 example (proposal only)</div>
+  <h2>Not decided — waiting for Matthew</h2>
+  <p class="note"><strong>Prima assumption, 2026-12-09 (S6-A8):</strong> Illustrative only. <strong>Copy check</strong> elevation order is <strong>ruled</strong> (R35). Rows below marked *proposal* are not law until K10 is answered.</p>
+  <div class="tablewrap"><table>
+  <thead><tr><th>Case type</th><th>Model may settle?</th><th>Status</th></tr></thead>
+  <tbody>
+  <tr><td class="mv">copy_check · partial overlap</td><td>allow / refuse / cite</td><td><strong>Ruled</strong> (R35)</td></tr>
+  <tr><td class="mv">title_mismatch · write</td><td>refuse only</td><td><em>proposal</em> (K10)</td></tr>
+  <tr><td class="mv">quote · cite does not resolve</td><td>refuse; never allow</td><td><em>proposal</em> (K10)</td></tr>
+  <tr><td class="mv">everything else</td><td>hand to person</td><td><em>proposal</em> (K10)</td></tr>
+  </tbody></table></div></section>
   <section><div class="eyebrow">Proposal (spec · Matthew decides)</div><div class="qs">
-<div class="q warn"><div class="qn">K10</div><h4>Which cases may a model settle?</h4><p>Listed types only; copy-check overlaps may allow/refuse/cite; judging model ≠ proposer.</p><p class="pa">CORE-AND-TOOLS-SPEC.md §K10 · proposal.</p></div>
+<div class="q warn"><div class="qn">K10</div><h4>Which cases may a model settle?</h4><p><strong>Waiting for Matthew.</strong> Example table above is not seated. Proposed: listed types only; judging model ≠ proposer.</p><p class="pa">CORE-AND-TOOLS-SPEC.md §K10 · open.</p></div>
 <div class="q warn"><div class="qn">K6</div><h4>Nobody available</h4><p>Draft waits; day view shows "waiting for you"; never auto-decide.</p><p class="pa">§K6 proposed answer.</p></div>
 <div class="q warn"><div class="qn">K7</div><h4>Tool version on runs</h4><p>Journal records tool name, version, fingerprint at normal level+ (T9 batch 2).</p><p class="pa">§K7 proposed answer.</p></div></div></section>
   <section><div class="eyebrow">Decided</div><div class="qs"><div class="q done"><div class="qn">S6-D2</div><h4>Built tool</h4><p>elevation desk (T7)</p><p class="pa">ROADMAP Stage 6 built.</p></div></div></section>
   <section><div class="eyebrow">Open questions</div><p class="note">Stage 6 passes parked (S6-A2). See <code>QUESTIONS-FOR-PRIMA.md</code>.</p></section>
-  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 depth.</p></div></div></section>
+  <section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v2</div><p>K10 example table (proposal); R35 vs K10; Prima S6-A8.</p></div><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 depth.</p></div></div></section>
 </main>
 </body>
 </html>

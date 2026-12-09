@@ -8,7 +8,7 @@
 | S5-A2 | Stage 5 design OK; **passes parked** until unpark | All cores Open note |
 | S5-A3 | Example desk **`90.50.10`** | Overview screen; pass page examples |
 | S5-A4 | **Pass-scoped messages** on that page's log (roadmap Prima proposal S5-P1) | Pass Messages core |
-| S5-A5 | Stage 5 labs: grant refuse + chain replay smoke (framing) | Stage 5 Labs |
+| S5-A5 | Stage 5 labs: grant refuse, chain replay, deliver round-trip (framing) | Stage 5 Labs |
 | S5-A6 | **Page log is authoritative**; inbox/global feeds are read-only views built from log lines (axiom 2) | Message, Pass, Bots Read |
 | S5-A7 | **Grant shape TBD** — show logged grant only; Matthew picks storage | Who May Message |
 | S5-A8 | **Message lines on face 09** same chain as writes (`kind: message`); no sibling stream | Message; Pass |

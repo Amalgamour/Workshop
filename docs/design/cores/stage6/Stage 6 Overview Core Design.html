@@ -222,12 +222,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 6 overview core design · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 6 overview core design · v2</div>
     <h1>Stage 6 Overview Core Design</h1>
     <p class="lead">Stage 6 is <em>The tools</em> — elevation, menus, and copy check so models work inside the compute on the log, not beside it.</p>
     <div class="titleblock">
       <span>ROADMAP-2026-11-18.md §3; STAGE-PAGE-SPACES.md §4</span>
-      <span>v1 · 2026-12-09</span>
+      <span>v2 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -242,12 +242,12 @@ body { margin: 0; font-size: 16px; }
       <rect class="box-note" x="490" y="48" width="200" height="80" rx="8"/><text class="t-title" x="590" y="78" text-anchor="middle">N7 · 5700–5799</text><text class="t-chip" x="590" y="102" text-anchor="middle">reg 5700 · master 5701 · labs</text>
       <rect class="box-store" x="720" y="48" width="420" height="80" rx="8"/><text class="t-title" x="930" y="78" text-anchor="middle">Batch 1 cores</text><text class="t-sub big" x="930" y="102" text-anchor="middle">T7 elevation · T3 menus · T6 copy check</text>
       <rect class="host" x="30" y="160" width="1120" height="70" rx="8"/><text class="t-sub big" x="50" y="192">After Stage 5 messages · WF moves inside compute (t268u) · passes parked (S6-A2)</text>
-    </svg></div><figcaption>STAGE-PAGE-SPACES.md §4 row 6. Journal/day view (T9) deferred to batch 2 — cites S5-A6 when drawn.</figcaption></figure>
+    </svg></div><figcaption>STAGE-PAGE-SPACES.md §4 row 6. Full roadmap built in fourteen cores (batch 1 + 2).</figcaption></figure>
   </section>
   <section>
     <div class="eyebrow">2 · How the pieces connect</div>
-    <h2>Tool stack (batch 1)</h2>
-    <p><strong>Menus (T3)</strong> frame what a model may ask for. <strong>Copy check (T6)</strong> refuses silent reuse. Cases the compute cannot settle go to the <strong>elevation desk (T7)</strong> — model when highly certain, person when not. All run on the same log Stage 5 chained (messages + face 09 writes). Later batch: journal/day view (T9), preflight (T8), retire/promote (T12), book export (T11), handbacks (B12).</p>
+    <h2>Tool stack (batch 1 + 2)</h2>
+    <p><strong>Menus (T3)</strong> → <strong>Copy check (T6)</strong> → <strong>Elevation desk (T7)</strong> on the Stage 5 log. <strong>WF inside compute</strong> (t268u) and <strong>preflight (T8)</strong> are separate cores (S6-A7). <strong>Journal &amp; day view (T9)</strong> projects all booked line kinds read-only (S5-A6 / S6-A6). Plus retire/promote (T12), book export (T11), handbacks (B12), and N7 labs.</p>
     <figure class="flow"><div class="scroll"><svg viewBox="0 0 1180 120" role="img" aria-label="Chain menus copy check elevation desk WF inside compute Rust.">
       <rect class="box-tmpl" x="20" y="32" width="150" height="48" rx="6"/><text class="t-chip" x="95" y="60" text-anchor="middle">T3 menus</text>
       <rect class="box" x="190" y="32" width="150" height="48" rx="6"/><text class="t-chip" x="265" y="60" text-anchor="middle">T6 copy check</text>
@@ -262,7 +262,7 @@ body { margin: 0; font-size: 16px; }
 <span class="w">wf:</span> Stage 6 N0 at 90.50.10.5000 — frame tool specs?
 <span class="ok">drafted (state: draft).</span> Not seated. Passes parked.
 
-<span class="w">wf:</span> cores: elevation-desk · menus · copy-check · (+ batch 2 journal …)</pre>
+<span class="w">wf:</span> cores: menus · copy-check · elevation · wf-in-core · preflight · journal-day · …</pre>
   </section>
   <section>
     <div class="eyebrow">Decided</div>
@@ -283,7 +283,7 @@ body { margin: 0; font-size: 16px; }
   </section>
   <section>
     <div class="eyebrow">Changes by version</div>
-    <div class="qs"><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 overview + tool chain.</p></div></div>
+    <div class="qs"><div class="q"><div class="qn">v2</div><p>Batch 2 full roadmap stack; S6-A6/A7 notes.</p></div><div class="q"><div class="qn">v1</div><p>Stage 6 batch 1 overview + tool chain.</p></div></div>
   </section>
 </main>
 </body>
