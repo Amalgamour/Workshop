@@ -321,6 +321,25 @@ fn publish_pack_outside_set_refused() {
 }
 
 #[test]
+fn sublead_issue_outside_set_refused() {
+    let e = Env::new("issue-out");
+    door_init(&e);
+    work_ready(&e, WORK, true);
+    assign_live(&e);
+    work_ready(&e, OUT, false);
+    write_pack(&e, OUT);
+    held_addr(&e, OUT, "05", PRI, &["pack", OUT, "1", "--as", PRI]);
+    held_no_addr(
+        &e,
+        OUT,
+        "05",
+        SUB,
+        &["issue", OUT, "1", "--as", SUB],
+        "outside the page-set",
+    );
+}
+
+#[test]
 fn sublead_pack_logs_delegate_role() {
     let e = Env::new("deleg-pack");
     door_init(&e);
