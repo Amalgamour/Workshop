@@ -40,13 +40,32 @@ overflow: none
 ```
 
 ## 5 check
-not yet
+checker: Cursor-Checker-1  verdict: pass
+  check ok: test -f docs/plan/s1-framing-09/MVP-EVIDENCE-05.09.md
+  check ok: git grep -lF '90.50.10.0498' -- labs/stage1-route/ | grep -q .
+  check ok: git grep -lF '90.50.10.0498' -- labs/mvp-plan/ | grep -q .
+  check ok: git grep -lF 'CURSOR-S1-FRAMING-09' -- docs/plan/s1-framing-09/ | grep -q .
+  frame ok: changed A .workshop/returns/90.50.10.0498.05.09.md, A docs/plan/s1-framing-09/MVP-EVIDENCE-05.09.md
+  job w01: done why: CHECK PR 27 failed 05.08 (cmp gate, false proof); 05.09 uses live named-record search and WF-CHAIN for crit 3 (Prima design). did: MVP-EVIDENCE-05.09.md; ran all checks: on working tree pre-push and in detached worktree at pushed SHA before wf return (exits in REPORT). issues: none
+  done when (01): MVP-EVIDENCE-05.09.md documents three named searchable records and passes live grep checks at return; log binds return SHA on origin; WF-CHAIN on report branch post-return (not sealed on pass). -> checks ok; the checker judges the rest
+
 
 ## 6 signoff
-not yet
+signed off: Prima at entry 187  outcome: passed
 
 ## 7 close
-not yet
+```
+close record 90.50.10.0498.05.09
+pack:       9479520a2e4cbf577d84108968383ebc33079f29d38a2b61018d0b186b06de19
+return:     1f726f7c1dca216216d7e6d415eeb068e61fad30c7ade2800c09ed08773c9ebb
+commit:     adba000ef9674fb13dd0b08e9e8ef13e984fdbf8 on pass/90.50.10.0498.05.09 (not merged by wf v0)
+check:      by Cursor-Checker-1: pass (test -f docs/plan/s1-framing-09/MVP-EVIDENCE-05.09.md ok; git grep -lF '90.50.10.0498' -- labs/stage1-route/ | grep -q . ok; git grep -lF '90.50.10.0498' -- labs/mvp-plan/ | grep -q . ok; git grep -lF 'CURSOR-S1-FRAMING-09' -- docs/plan/s1-framing-09/ | grep -q . ok)
+signed off: Prima, face 00 prime at entry 187
+outcome:    passed
+cards:      w01 accepted
+note:       CHECK PR #29 (seq 184 pass). Crit 3 proven (scoped: WF-CHAIN.md on report PR #28 matches log 171-182) and crit 7 proven (live named-record greps). With 05.04: MVP s4 1-5,7,8 proven; 6 waits 0424; 9,10 open; 11 end-only.
+git: A .workshop/returns/90.50.10.0498.05.09.md, A docs/plan/s1-framing-09/MVP-EVIDENCE-05.09.md
+```
 
 ## 8 notes
 entry 172 face 06 (Prima): 05.09: crit 3+7 — live named-record grep checks (no snapshot); WF-CHAIN on report branch; step-5 gate before return (CHECK PR 27).
