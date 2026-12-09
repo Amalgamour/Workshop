@@ -38,7 +38,7 @@ Smallest shop pieces for the framing loop:
 | 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
 | 6 | S1-SET-13 | **FRAMING** | Read-only work-order view (**G5**) from log |
 | 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
-| 8 | S1-SET-18 | **FRAMING** | Run MVP §4 walkthrough; Matthew go (**G2**) |
+| 8 | S1-SET-18 | **FRAMING** | More **0498** passes for MVP §4 evidence (**G2**); Director go recorded outside loop (**t816u**) |
 | — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
 | 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement); first framing loop is done |
 | 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |
