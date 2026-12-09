@@ -13,5 +13,6 @@
 | 9 | **2026-12-09 11:31** | **2026-12-09 11:32** | Prima record; PR 17–18 | 0498.05.03 @ 1a6d4cb; 05.04 in flight; LATER I | Record only — no handout |
 | 10 | **2026-12-09 11:36** | **2026-12-09 11:38** | PR 19–21 | SET-02 DONE; 05.04 @ 2fa564bb; queue 05.05 | Prima planner update |
 | 11 | **2026-12-09 12:14** | **2026-12-09 12:16** | PR 23–29 | 05.09 @ 7f6a2790; LATER K; queue 05.10 | Prima planner update |
+| 12 | **2026-12-09 12:29** | **2026-12-09 12:31** | PR 31–33 | 05.11 @ 7b214599; crit 9 proven; SET-21 0405 brief | Prima planner run 8 |
 
 Model: Cursor (planner)

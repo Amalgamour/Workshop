@@ -38,7 +38,8 @@ Smallest shop pieces for the framing loop:
 | 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
 | 6 | S1-SET-13 | **DONE** | **0413.05.02** closed passed on `packs` **0dc4f13** with **0498.05.02** (PR **#15** / **#16**); **G5** |
 | 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
-| 8 | S1-SET-18 | **FRAMING (in progress)** | **05.09** closed @ **7f6a2790** (PR **#28** / **#29**); crit **3, 7** proven; next **05.10** for **9** |
+| 8 | S1-SET-18 | **FRAMING** | **05.11** closed @ **7b214599** (check PR **#33**); crit **9** proven (scoped); **0498** §4 evidence complete except **6**/**11** |
+| 9 | S1-SET-21 | **FRAMING (ready)** | Crit **10**: **90.50.10.0405** — Cursor cloud agent setup SOP (**NEXT.md**) |
 | — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
 | 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement); first framing loop is done |
 | 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |

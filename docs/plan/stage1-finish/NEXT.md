@@ -1,62 +1,103 @@
 # Next queue for Prima
 
-**Steer:** **t813u** framing first; **t816u** — never cast the person in the loop; **11** is end-only go. Nothing waits on Matthew except new rulings, crit **10** field pick, and final go.
+**Steer:** **t813u** framing first; **t816u** — Director is not a gear in the loop; **11** is end-only go (may swap crit **10** job at that review only).
 
-**Done sets:** **16**, **17**, **13**, **02** (`packs` **2087d7c**, check PR **#19**).
+**Done sets:** **16**, **17**, **13**, **02**, **18** (0498 §4 crit **1–5, 7–9** on `packs`; **05.11** @ **7b214599**, check PR **#33**).
 
 **In flight:** Codex-2 **SET-03** (**0424**); Codex-2 **0427**.
 
-**0498 pass tail:** **05.05** fail (PR **#23**); **05.06** withdrawn; **05.07** fail (PR **#25**); **05.08** fail (PR **#27**); **05.09** **closed** @ **7f6a2790** (PR **#28** / **#29**). Lessons → **S1-LATER-K** in **PLAN.md**.
+**0498 crit 9:** **05.10** failed @ **53751842** (PR **#31**). **05.11** **passed**, closed @ **7b214599** (PR **#33**, seq **269**). Scoped: wf does **not** log claim refusals — verbatim refusal in **0498** face **06** seq **263**; **0413** seq **71** in same window.
 
 ---
 
-## MVP §4 — after **0498.05.09** (`packs` **7f6a2790**)
+## MVP §4 — after **0498.05.11** (`packs` **7b214599**)
 
 | Crit | Status | Notes |
 | --- | --- | --- |
 | **1** | **Proven** | |
 | **2** | **Proven** | |
-| **3** | **Proven** | Scoped: **WF-CHAIN.md** on report branch (post-return), matches log |
+| **3** | **Proven** | Scoped **WF-CHAIN** (**05.09**) |
 | **4** | **Proven** | |
 | **5** | **Proven** | |
-| **6** | **Partial** | Awaits **0424** / **SET-03** (Codex-2) |
-| **7** | **Proven** | Live checks: lines must hit **named** records; no snapshot / `cmp` |
+| **6** | **Partial** | **SET-03** / **0424** (Codex-2) |
+| **7** | **Proven** | Live named-record checks |
 | **8** | **Proven** | |
-| **9** | **Open** | **Ready now** → **05.10** |
-| **10** | **Open** | **90.50.10.0405** after **9** — see **PLAN.md** |
-| **11** | **Open (end only)** | Director go — separate record |
+| **9** | **Proven** | Scoped (**05.11**); face **06** + **0413** seq **71** |
+| **10** | **Open** | **Ready now** → **0405** (**SET-21**) |
+| **11** | **Open (end only)** | Director go / hold / redo — separate record |
 
 ---
 
-## Ready now — FRAMING
+## Ready now — FRAMING (**SET-21**, crit **10**)
 
-### **0498.05.10** — MVP §4 **9** one worker per page (SET-18)
+### **90.50.10.0405** — second-field trial
 
-Hand one Cursor sub-lead **0498** only, pass **05.10**. **No** **0423.05.08** / lock suite (**t813u**).
+Hand one Cursor sub-lead **0405** only. **Framing only** — no **0423** locks, no enforcement suite (**t813u**).
 
-**Goal:** One **refusal** on this page while a **second page** (e.g. **0413**) shows parallel progress in its log — MVP §4.9 evidence without hardening closes.
+#### Before init
 
-**Walkthrough (builder + sub-lead orchestration)**
+- On `packs`, confirm **90.50.10.0405** is **unused** (no existing page tree / log). Stop and escalate if initialized.
 
-1. Open an **active** hold on **0498** face **05** (or **01**/**04** per pack) via normal claim/return through **step 5** only.
-2. In the same window, drive **0413** (or other assigned page) one visible step forward (claim/return or equivalent) so its `log.jsonl` advances.
-3. Attempt a **second worker** action on **0498** that wf must **refuse** (second claim, face-write, draft, pack, etc. — pack names which).
-4. Sub-lead stops at **return**; **return SHA pushed to origin** before any check (**step-5 gate**). Sub-lead **does not** log check, signoff, or close.
+#### Face **01** (goal)
 
-**Evidence** — same design as **05.09** / **S1-LATER-K**
+| Field | Content |
+| --- | --- |
+| **Title** | **Cursor cloud agent setup SOP** (Prima default; Matthew may swap at end-only review) |
+| **Why** | MVP §4 crit **10**: run a **non-code** job through the same grammar (page, faces, passes, board) without growing **0498**. |
+| **Done-when** | One pass **05.01** closed **passed**; SOP delivered; misfit list in return; board shows **0405** once. |
 
-- Pack **`checks:`** — **live** commands that must find **named** records (refusal text, seq ids, parallel page lines). **No** empty snapshot; **no** `cmp` to a saved grep file; **no** evidence file inside the search pathspec.
-- Pathspec **excludes** evidence artifacts (`docs/plan/s1-framing-*`, transcripts, snapshots).
-- After return is on **origin**, checker/report branch carries **`WF-CHAIN.md`** narrating the scenario and pointing at log lines (written **after** return — must not embed the return commit SHA as proof inside the searched tree).
-- Checker PR + report PR; **Prima** signoff + close only.
+#### Grant (docs only)
 
-**Authority:** **D156**; wf pin **f8ae3863**. **Out of scope:** crit **6**, **10**, **0423** assign-set (**LATER-J**).
+- **In:** `docs/plan/s1-crit10-0405/**` (and page faces / pass pack as usual).
+- **Out:** `src/**`, `Cargo.toml`, force push, merge `main`, credential-bearing remotes.
+
+#### Deliverable
+
+A short markdown SOP under `docs/plan/s1-crit10-0405/` that tells a Cursor cloud agent how to set up for Workshop **wf** work:
+
+1. Clone the granted repo.
+2. Build **wf** from workflow pin **f8ae3863** (not `packs` tip for the binary).
+3. Run **wf** with `GIT_CONFIG_GLOBAL=/dev/null` `GIT_CONFIG_SYSTEM=/dev/null` (**S1-LATER-A** recipe until code fix).
+4. Fetch `packs` with an **explicit refspec** (no implied credentials in URL).
+5. **Stage by path only**; never `git add -A` / `commit -a`.
+6. Push **only** granted branches; **never** `--force` / force-with-lease unless Prime reopens.
+7. **Never** merge `main` (or default trunk).
+8. **Secret scan** on staged diff before every commit (same patterns as builder queue).
+9. **Stop at return** — builder/sub-lead does **not** check, signoff, or close.
+
+#### Pass **05.01** flow
+
+`draft` → `pack` → `publish-pack` → `issue` → `claim` → build SOP → `return` → (**checker**) → (**Prima** signoff + close).
+
+- Sub-lead orchestrates; **never** logs check, signoff, or close.
+- **Step-5 gate:** return commit pushed to **origin** before check.
+- Return body must include **misfit list**: any word or step that did not fit page / faces / passes / board grammar (or state **none**).
+
+#### Evidence (**05.09** / **05.11**, **S1-LATER-K**)
+
+- Pack **`checks:`** — **live** commands finding **named** records (page init, pass ids, board line for **0405**). No snapshot files; no `cmp` to saved grep; evidence paths **outside** search pathspec.
+- Exclude `docs/plan/s1-framing-*` and crit-10 evidence drafts from commit pathspec if they would pollute searches.
+- Checker/report branch: **`WF-CHAIN.md`** written **after** return (must not cite its own return SHA inside searched tree).
+- Independent check PR + builder report PR.
+
+#### Board
+
+- After close, `wf board` (or book board when **0424** lands) must show **0405** at least once in the evidence packet; pack names the exact command.
+
+**Authority:** **D156**; wf pin **f8ae3863**. **Prima** signoff + close only.
 
 ---
 
-## Criteria **10** (after **05.10** closes)
+## After crit **10** closes — what remains for Stage 1
 
-Reserve **90.50.10.0405**; Matthew picks the non-code job on face **01**. Smallest proof in **PLAN.md** (init → one pass → close + misfit list).
+| Item | Kind | Notes |
+| --- | --- | --- |
+| MVP §4 **6** | Framing | Full board line — **SET-03** / **0424** (Codex-2); partial until check/close on pin |
+| MVP §4 **11** | End-only | Matthew walkthrough + go/hold/redo in `docs/review` — **not** in builder loop |
+| **G1–G7** polish | **LATER** | **SET-01**, route sets, **LATER A–K** — hardening after framing (**t813u**) |
+| **0427** shop clock | Framing adj. | **SET-20** after Codex design |
+
+Stage 1 **done** ruling unchanged: **G1–G7 + 0498 §4** (**D131**); crit **10** on **0405** completes §4 evidence except **6** and **11**.
 
 ---
 
@@ -64,8 +105,8 @@ Reserve **90.50.10.0405**; Matthew picks the non-code job on face **01**. Smalle
 
 | Item | Why |
 | --- | --- |
-| **SET-03** / **0424** | Full MVP **§4.6** |
-| **SET-20** | After Codex **0427** design |
-| **SET-01**, **LATER A–K** | Hardening / evidence hygiene (**PLAN.md**) |
+| **SET-03** / **0424** | MVP **§4.6** |
+| **SET-20** | **0427** build after design |
+| **SET-01**, **LATER A–K** | Post-framing hardening |
 
 Model: Cursor (planner)
