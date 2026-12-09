@@ -15,5 +15,6 @@
 | 11 | **2026-12-09 12:14** | **2026-12-09 12:16** | PR 23–29 | 05.09 @ 7f6a2790; LATER K; queue 05.10 | Prima planner update |
 | 12 | **2026-12-09 12:29** | **2026-12-09 12:31** | PR 31–33 | 05.11 @ 7b214599; crit 9 proven; SET-21 0405 brief | Prima planner run 8 |
 | 13 | **2026-12-09 12:38** | **2026-12-09 12:40** | PR 36; packs 1ab04797 | SET-21 DONE; crit 10 scoped; SET-03 brief | Prima planner post-10 |
+| 14 | **2026-12-09 12:46** | **2026-12-09 12:48** | PR 37; packs 4da3f2af | SET-03 DONE; crit 6 scoped; END-REVIEW-CRIT11 | Prima planner post-6 |
 
 Model: Cursor (planner)
