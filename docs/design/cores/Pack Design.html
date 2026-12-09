@@ -196,18 +196,19 @@ body { margin: 0; font-size: 16px; }
 .qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
 .pa { color: var(--ident); }
 .q.done { border-color: var(--ident); }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); }
 </style>
 </head>
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · pack design · v4</div>
+    <div class="eyebrow">Amalgamour Workshop · pack design · v5</div>
     <h1>Pack Design</h1>
-    <p class="lead">Face 01 frames the work. Each pack is one pass. Each task item is one step. The last step saves what was learned. wf, the compute, holds every template, so each piece comes out the same shape.</p>
+    <p class="lead">Face 01 frames the work. Each pack is one pass. Each task item is one step. The last step, the note, is saved in the return. wf, the compute, holds every template, so each piece comes out the same shape.</p>
     <div class="titleblock">
       <span>From Matthew's words pack (0504.words) and today's wf pack</span>
-      <span>v4 · 2026-12-09</span>
-      <span class="status">Approved by Matthew, 2026-12-09: "Yes, it aligns"</span>
+      <span>v5 · 2026-12-09</span>
+      <span class="status">Status: proposal, not seated · v4 approved; v5 applies Matthew's t823u answers</span>
     </div>
   </header>
 
@@ -217,7 +218,7 @@ body { margin: 0; font-size: 16px; }
     <h2>wf runs both sessions</h2>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1180 410" role="img" aria-label="Top row, the Prime builds the pack: design the page, faces 01 and 04; ask for a new pack; wf checks the packs and tells what exists; give the task items one at a time; confirm, and wf seals and issues the pack. Middle, wf the compute holds every template: page 01, why 04, pack 05, return, note 06. Bottom row, the worker runs the pack: sign in with name and role; ask for the next pack by page number; wf hands over w01 and on, one piece at a time; complete each piece, then the final report; wf formats the return, ready for review.">
+        <svg viewBox="0 0 1180 410" role="img" aria-label="Top row, the Prime builds the pack: design the page, faces 01 and 04; ask for a new pack; wf checks the packs and tells what exists; give the task items one at a time; confirm, and wf seals and issues the pack. Middle, wf the compute holds every template: page 01, why 04, pack 05, return, and the leads' notes 06. Bottom row, the worker runs the pack: sign in with name and role; ask for the next pack by page number; wf hands over w01 and on, one piece at a time; complete each piece, then the final report; wf formats the return, ready for review.">
           <defs>
             <marker id="s0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="s0p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-guard" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -241,7 +242,7 @@ body { margin: 0; font-size: 16px; }
           <rect class="box-tmpl" x="740" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="786" y="216" text-anchor="middle">04 why</text>
           <rect class="box-tmpl" x="840" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="886" y="216" text-anchor="middle">05 pack</text>
           <rect class="box-tmpl" x="940" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="986" y="216" text-anchor="middle">return</text>
-          <rect class="box-tmpl" x="1040" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="1086" y="216" text-anchor="middle">06 note</text>
+          <rect class="box-tmpl" x="1040" y="196" width="92" height="30" rx="6"/><text class="t-chipl" x="1086" y="216" text-anchor="middle">06 leads</text>
 
           <line class="e e-read" x1="1050" y1="134" x2="1050" y2="172" marker-end="url(#s0)"/>
           <text class="t-edge l-read" x="1058" y="158">pack ready</text>
@@ -271,7 +272,7 @@ body { margin: 0; font-size: 16px; }
     <h2>How a page holds the work</h2>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1180 600" role="img" aria-label="A page holds the work. Face 01 holds the goal and frame, face 04 the why, the face 06 seat what to read first. Face 01 frames every pack. Pack 05.01 builds the field, paddles and ball in six steps. Pack 05.02 builds the score in five steps. Pack 05.03 judges the game in three steps, and its judge step checks the MVP against face 01. Every pack ends with a note step, and the notes go to face 06, where the next pack reads them.">
+        <svg viewBox="0 0 1180 600" role="img" aria-label="A page holds the work. Face 01 holds the goal and frame, face 04 the why, the face 06 seat what to read first. Face 01 frames every pack. Pack 05.01 builds the field, paddles and ball in six steps. Pack 05.02 builds the score in five steps. Pack 05.03 judges the game in three steps, and its judge step checks the MVP against face 01. Every pack ends with a note step, saved in that pack's return. Face 06 holds the leads' notes. Each pass runs draft, ready, return, review, closed.">
           <defs>
             <marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="d1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-ident" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -299,10 +300,10 @@ body { margin: 0; font-size: 16px; }
           <text class="t-title t-guard" x="50" y="330">Face 06 seat · read first</text>
           <text class="t-sub big" x="50" y="352">standing instructions</text>
 
-          <rect class="box-note" x="30" y="440" width="270" height="86" rx="8"/>
-          <text class="t-title tx-note" x="50" y="470">06.01, 06.02 … · notes</text>
-          <text class="t-sub big" x="50" y="492">learnings · unprompted findings</text>
-          <text class="t-sub big" x="50" y="512">the next pack reads them</text>
+          <rect class="box-guard" x="30" y="440" width="270" height="86" rx="8"/>
+          <text class="t-title t-guard" x="50" y="470">06.01, 06.02 … · leads</text>
+          <text class="t-sub big" x="50" y="492">the Prime's notes for the page</text>
+          <text class="t-sub big" x="50" y="512">written before each draft</text>
 
           <!-- frames arrow -->
           <line class="e" style="stroke:var(--tmpl)" x1="300" y1="134" x2="376" y2="134" marker-end="url(#d1t)"/>
@@ -343,13 +344,9 @@ body { margin: 0; font-size: 16px; }
           </g>
 
           <!-- notes bus -->
-          <line class="e" style="stroke:var(--ident)" x1="500" y1="360" x2="500" y2="460"/>
-          <line class="e" style="stroke:var(--ident)" x1="770" y1="322" x2="770" y2="460"/>
-          <line class="e" style="stroke:var(--ident)" x1="1040" y1="246" x2="1040" y2="460"/>
-          <line class="e" style="stroke:var(--ident)" x1="1040" y1="460" x2="304" y2="460" marker-end="url(#d1g)"/>
-          <text class="t-edge" style="fill:var(--ident)" x="660" y="452" text-anchor="middle">every pack ends with a note</text>
-          <line class="e" style="stroke:var(--ident);stroke-dasharray:5 4" x1="300" y1="500" x2="560" y2="500" marker-end="url(#d1g)"/>
-          <text class="t-edge" style="fill:var(--ident)" x="570" y="504">the next pack reads them first</text>
+          <text class="t-edge" style="fill:var(--ident)" x="770" y="430" text-anchor="middle">every pack ends with a note · it is saved in that pack's return</text>
+          <text class="t-edge" style="fill:var(--guard)" x="380" y="470">each pass: draft → ready → return → review → closed</text>
+          <text class="t-edge" style="fill:var(--guard)" x="380" y="492">face 06 is for leads, not workers (t823u)</text>
 
           <!-- legend -->
           <rect class="chip-b" x="30" y="556" width="90" height="28" rx="6"/><text class="t-chipl tx-build" x="75" y="575" text-anchor="middle">build</text>
@@ -394,7 +391,7 @@ body { margin: 0; font-size: 16px; }
 
           <rect class="box-note" x="300" y="314" width="580" height="62" rx="8"/>
           <text class="t-title tx-note" x="320" y="342">Last item · note</text>
-          <text class="t-sub big" x="320" y="364">what was learned · findings no one asked for · issues → the 06 note</text>
+          <text class="t-sub big" x="320" y="364">what was learned · findings no one asked for · issues · saved in the return</text>
           <text class="t-who" x="900" y="350">the worker answers</text>
           <line class="e e-read" x1="590" y1="376" x2="590" y2="394" marker-end="url(#d2)"/>
 
@@ -505,13 +502,18 @@ body { margin: 0; font-size: 16px; }
             <line class="e e-read" x1="440" y1="479" x2="736" y2="479" marker-end="url(#d4)"/>
 
             <rect class="chip-n" x="140" y="510" width="300" height="30" rx="5"/><text class="t-chipl" x="156" y="530">last step: &gt;note what was learned</text>
-            <rect class="chip-n" x="740" y="510" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="530">last item: note → the 06 note</text>
+            <rect class="chip-n" x="740" y="510" width="300" height="30" rx="5"/><text class="t-chipl" x="756" y="530">last item: note → in the return</text>
             <line class="e e-read" x1="440" y1="525" x2="736" y2="525" marker-end="url(#d4)"/>
           </g>
         </svg>
       </div>
       <figcaption>Your old pack already had the right shape. What changes: plainer names, a check on every item, and wf filling in who, when, state and the return path.</figcaption>
     </figure>
+    <div class="qs" style="margin-top:6px">
+      <div class="q first"><div class="qn">NEW SHAPE</div><h4>Items with fields</h4><p>kind · title · reason · how · file · size · done when · check</p><p class="pa">wf work hands each field over.</p></div>
+      <div class="q warn"><div class="qn">OLD SHAPE · BACKWARD COMPATIBILITY ONLY</div><h4>Plain job lines</h4><p>"w01: Write …"</p><p class="pa">wf work shows each line as one plain step and asks the same why, status, did and issues. Every pack on the packs branch today, 0498 included, is in this shape. It will be discontinued soon (t823u).</p></div>
+    </div>
+
   </section>
 
   <!-- ===== 5: PONG 05.01 AS CARDS ===== -->
@@ -533,7 +535,7 @@ body { margin: 0; font-size: 16px; }
       <div class="card k-build"><div class="ch"><span class="vb">build</span> w03 · size 2</div><h4>The ball and the walls</h4><p><b>How</b> the ball starts in the centre at a fixed speed and bounces off the top and bottom.</p><p><b>Done when</b> the ball bounces off the top and bottom.</p><p><b>Check</b> watch 10 seconds: it never leaves.</p></div>
       <div class="card k-build"><div class="ch"><span class="vb">build</span> w04 · size 2</div><h4>The paddle hits</h4><p><b>How</b> a ball that touches a paddle turns back. Where it hits sets the angle. Each hit adds 5% speed, up to a limit.</p><p><b>Done when</b> both paddles send it back at different angles.</p><p><b>Check</b> hit with the edge, then the middle: the angles differ.</p></div>
       <div class="card k-prove"><div class="ch"><span class="vb">prove</span> w05 · size 1</div><h4>The rules, without a browser</h4><p><b>How</b> pong/test.js checks a wall bounce, a paddle hit, and a ball that passes a paddle.</p><p><b>Done when</b> <code>node pong/test.js</code> prints pass.</p><p><b>Check</b> the pack's checks line runs it.</p></div>
-      <div class="card k-note"><div class="ch"><span class="vb">note</span> w06 · size 1</div><h4>What was learned</h4><p><b>How</b> wf asks the handoff questions, including any findings no one asked for and any issues, and writes them as the 06 note.</p><p><b>Done when</b> the note says what was tried, learned, and what comes next.</p><p><b>Check</b> doing, stopped-at and next are filled in.</p></div>
+      <div class="card k-note"><div class="ch"><span class="vb">note</span> w06 · size 1</div><h4>What was learned</h4><p><b>How</b> wf asks the note questions, including any findings no one asked for and any issues, and saves the answers in the return.</p><p><b>Done when</b> the note says what was tried, learned, and what comes next.</p><p><b>Check</b> doing, stopped-at and next are filled in.</p></div>
     </div>
   </section>
 
@@ -543,9 +545,20 @@ body { margin: 0; font-size: 16px; }
     <h2>Matthew's answers (2026-12-09)</h2>
     <div class="qs">
       <div class="q done"><div class="qn">C1 · YES</div><h4>wf is the compute</h4><p>"Yes that is correct."</p><p class="pa">wf holds the templates for faces 01 and 04, the pack, the return and the note. The Prime builds a pack through a wf session. The worker signs in with name and role and runs it through a wf session.</p></div>
-      <div class="q done"><div class="qn">P1 · YES</div><h4>Every pack ends with a note</h4><p>"A note should be included, it's where the unprompted intelligence findings go. It's how issues can be communicated and recorded."</p><p class="pa">The note holds what was learned, findings no one asked for, and issues. It becomes the 06 note.</p></div>
+      <div class="q done"><div class="qn">P1 · YES</div><h4>Every pack ends with a note</h4><p>"A note should be included, it's where the unprompted intelligence findings go. It's how issues can be communicated and recorded."</p><p class="pa">The note holds what was learned, findings no one asked for, and issues. <s style="color:var(--muted)">It becomes the 06 note.</s> Changed by t823u: the note is saved in the return.</p></div>
       <div class="q done"><div class="qn">P2 · YES</div><h4>A check on every item</h4><p>"Yes that is good."</p><p class="pa">Every task item says how it is proven, as well as the pack's checks line.</p></div>
       <div class="q done"><div class="qn">P3 · YES</div><h4>Keep the reason and the why</h4><p>"Yes keep."</p><p class="pa">The packer's reason guides the worker. The worker's own why shows it understood, and lets it decline.</p></div>
+      <div class="q done"><div class="qn">t823u · 1</div><h4>The note stays in the return</h4><p>"The notes are part of the return. So a pack goes > draft > ready > return > review > closed. That is the pass cycle as a 05.NN. The 06 isn't for workers it's for leads."</p><p class="pa">Every pack still ends with a note (P1). It is saved in the return on that 05.NN. Face 06 is the leads' notes.</p></div>
+      <div class="q done"><div class="qn">t823u · 2</div><h4>Read both pack shapes</h4><p>"Sure we can include both shapes but soon the old will be discontinued. This is backwards compatibility we are going to use."</p><p class="pa">New packs use item fields. Old plain job lines are still read, for backward compatibility only.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Changes by version</div>
+    <div class="qs">
+      <div class="q"><div class="qn">v5</div><p>• The note is saved in the return, not face 06. Face 06 is for leads (t823u · 1).</p><p>• The pass cycle is shown: draft, ready, return, review, closed (t823u · 1).</p><p>• The old pack shape is shown, for backward compatibility only (t823u · 2).</p><p>• P1's "becomes the 06 note" is struck through and kept as history.</p></div>
+      <div class="q"><div class="qn">v4</div><p>wf is the compute and runs both sessions (C1). Approved.</p></div>
+      <div class="q"><div class="qn">v1–v3</div><p>The first drawing, then the diagrams, then P1 to P3.</p></div>
     </div>
   </section>
 </main>

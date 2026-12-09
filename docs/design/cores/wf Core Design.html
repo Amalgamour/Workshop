@@ -210,14 +210,14 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · wf core design · v4</div>
+    <div class="eyebrow">Amalgamour Workshop · wf core design · v5</div>
     <h1>wf Core Design</h1>
     <p class="lead">wf is the compute. It holds every template and runs two sessions. The Prime builds a pack with <code>wf build</code>. The worker signs in and runs it with <code>wf work</code>. Nobody writes a page, a pack or a return by hand.</p>
     <div class="titleblock">
       <span>From Matthew's t819u and t820u, Prima's brief, and the approved Pack Design</span>
-      <span>v4 · 2026-12-09</span>
+      <span>v5 · 2026-12-09</span>
       <span>Based on wf <code>f8ae3863</code> (branch workflow)</span>
-      <span class="status">Approved by Matthew, 2026-12-09: "Yes that is a good design. I'm going with v4"</span>
+      <span class="status">Status: proposal, not seated · v4 approved; v5 applies Matthew's t823u answers</span>
     </div>
   </header>
 
@@ -433,15 +433,15 @@ body { margin: 0; font-size: 16px; }
           <line class="e e-issue" x1="590" y1="646" x2="590" y2="662" marker-end="url(#m-flow)"/>
           <rect class="box-guard" x="360" y="664" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="684" text-anchor="middle">7c · Do the work</text>
-          <text class="t-sub" x="590" y="702" text-anchor="middle">type words (saved to the file) · or edit, then ready</text>
+          <text class="t-sub" x="590" y="702" text-anchor="middle">type your words · or edit the files, then ready</text>
           <line class="e e-issue" x1="590" y1="712" x2="590" y2="728" marker-end="url(#m-flow)"/>
           <rect class="box" x="360" y="730" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="750" text-anchor="middle">7d · How did it go?</text>
           <text class="t-sub" x="590" y="768" text-anchor="middle">status · what you did · issues</text>
           <polyline class="e e-issue" points="820,754 838,754 838,556 822,556" marker-end="url(#m-flow)"/>
           <text class="t-edge l-issue" x="858" y="660">next job</text>
-          <text class="t-sub" x="340" y="684" text-anchor="end">Matthew's ruling: typed words</text>
-          <text class="t-sub" x="340" y="701" text-anchor="end">go into the file too (W1).</text>
+          <text class="t-sub" x="340" y="684" text-anchor="end">Typed words go in the return (W1).</text>
+          <text class="t-sub" x="340" y="701" text-anchor="end">A document item also adds them to the file.</text>
           <rect class="chip" x="870" y="664" width="280" height="54" rx="4"/>
           <text class="t-chip" x="884" y="685">Only the files the job may touch</text>
           <text class="t-sub" x="884" y="705">any other file is refused</text>
@@ -518,7 +518,7 @@ body { margin: 0; font-size: 16px; }
     <h2>Each part of the pack has a step</h2>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1180 470" role="img" aria-label="Each part of the pack feeds a step of the session. The header feeds step 5, take it. Face 01 and the overview feed step 6, show the goal. The task items w01 to wNN feed step 7, each job, one at a time. The last item, the note, feeds the handoff questions and becomes the 06 note. The return is built at steps 8 to 11.">
+        <svg viewBox="0 0 1180 470" role="img" aria-label="Each part of the pack feeds a step of the session. The header feeds step 5, take it. Face 01 and the overview feed step 6, show the goal. The task items w01 to wNN feed step 7, each job, one at a time. The last item, the note, feeds the note questions, and the answers are saved in the return. The return is built at steps 8 to 11.">
           <defs>
             <marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
           </defs>
@@ -552,7 +552,7 @@ body { margin: 0; font-size: 16px; }
           <rect class="box-note" x="120" y="300" width="340" height="58" rx="8"/>
           <text class="t-title tx-note" x="140" y="326">Last item · note</text><text class="t-sub big" x="140" y="346">what this pack learned</text>
           <rect class="box-note" x="700" y="300" width="360" height="58" rx="8"/>
-          <text class="t-title tx-note" x="720" y="326">7 · the note step</text><text class="t-sub big" x="720" y="346">handoff questions → the 06 note</text>
+          <text class="t-title tx-note" x="720" y="326">7 · the note step</text><text class="t-sub big" x="720" y="346">note questions → saved in the return</text>
           <line class="e e-read" x1="460" y1="329" x2="696" y2="329" marker-end="url(#f2)"/>
 
           <rect class="box-store" x="120" y="374" width="340" height="58" rx="8"/>
@@ -588,7 +588,7 @@ body { margin: 0; font-size: 16px; }
        Done when: a dark field with a centre line, redrawn every frame.
 <span class="w">wf:</span> Why does this job exist?
 &gt; everything else draws into this field
-<span class="w">wf:</span> Type your work, or edit the file and type "ready".
+<span class="w">wf:</span> This is a code item. Edit the file, then type "ready".
 &gt; ready
 <span class="w">wf:</span> Changed: pong/index.html. Allowed.
 <span class="w">wf:</span> How did it go?  done / partly-done / declined / need / blocked
@@ -604,6 +604,7 @@ body { margin: 0; font-size: 16px; }
 <span class="w">wf:</span> What did you learn?       &gt; check the hit before moving the ball
 <span class="w">wf:</span> Where did you stop?       &gt; all 6 jobs done
 <span class="w">wf:</span> What comes next?          &gt; 05.02: the score
+<span class="w">wf:</span> Saved in the return.
 <span class="dim">────────────────────────────────────────</span>
 <span class="w">wf:</span> Running the checks: node pong/test.js ... <span class="ok">pass</span>
 <span class="w">wf:</span> Here is your return. File it? (yes / no)
@@ -667,7 +668,7 @@ body { margin: 0; font-size: 16px; }
     <h2>Who does each step</h2>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1180 400" role="img" aria-label="The whole pass by role. The Prime or the page-set sub-lead drafts, packs, issues and publishes. A builder runs wf work: claim, the jobs, the return. A checker, never the builder, checks. The Prime signs off and closes. A set sub-lead never claims, never checks its own issue, and never closes.">
+        <svg viewBox="0 0 1180 410" role="img" aria-label="The whole pass by role. The Prime or the page-set sub-lead drafts, packs, issues and publishes. A builder runs wf work: claim, the jobs, the return. A checker, never the builder, checks. The Prime signs off and closes. A set sub-lead never claims, never checks its own issue, and never closes.">
           <defs>
             <marker id="f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker>
           </defs>
@@ -704,6 +705,7 @@ body { margin: 0; font-size: 16px; }
 
           <text class="t-sub big" x="170" y="236">A set sub-lead never claims,</text>
           <text class="t-sub big" x="170" y="256">never checks its own issue, and never closes.</text>
+          <text class="t-sub big" style="fill:var(--guard)" x="170" y="390">The pass on 05.NN: draft → ready → return → review → closed (t823u).</text>
           <text class="t-sub big" x="170" y="336">Only the Prime unclaims a stuck claim, with a why.</text>
         </svg>
       </div>
@@ -719,7 +721,8 @@ body { margin: 0; font-size: 16px; }
         <p>• <code>wf work</code>: page, next ready pack, claim, jobs one at a time, the note, checks, show, file</p>
         <p>• <code>wf build</code>: page, design check, existing packs, overview, items, note, seal, issue</p>
         <p>• sign in with name and role (C1)</p>
-        <p>• typed words saved into the job's file (W1)</p>
+        <p>• typed words saved in the return; added to the end of the file only for a document item (W1)</p>
+        <p>• reads both pack shapes; the old plain-line shape for backward compatibility only (t823u · 2)</p>
         <p>• the "ready" path, for work done in an editor</p>
         <p>• one lock for the whole session</p>
         <p>• <code>wf show &lt;page&gt; &lt;NN&gt;</code>, read only</p></div>
@@ -738,7 +741,7 @@ body { margin: 0; font-size: 16px; }
     <h2>How wf runs today</h2>
     <div class="qs">
       <div class="q"><div class="qn">LIVE wf</div><p>The workflow branch at <code>f8ae3863</code>. It matches Prima's pin.</p></div>
-      <div class="q warn"><div class="qn">ONE-WAY STEP</div><p>No live page log has an <code>issue</code> entry yet. The old wf can't read one. After the first live issue, every builder must use the new wf.</p></div>
+      <div class="q"><div class="qn">ISSUE ENTRIES</div><p>Seven live pages on the packs branch already have issue entries, 11 of them on 0498. wf <code>f8ae3863</code> verifies those logs as ok (Prima, t823u). v4's "one-way step" note was wrong and is removed.</p></div>
       <div class="q"><div class="qn">HISTORY</div><p>The build branch shares no git history with <code>prima/build</code>.</p></div>
     </div>
   </section>
@@ -748,7 +751,9 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">9 · Decided so far</div>
     <h2>Your answers</h2>
     <div class="qs">
-      <div class="q done"><div class="qn">W1</div><h4>Typed words go into the file too</h4><p>As well as the return. (2026-12-09)</p></div>
+      <div class="q done"><div class="qn">W1 · CHANGED BY t823u</div><h4>Typed words go into the return first</h4><p>Was: "into the file too" (2026-12-09).</p><p class="pa">Typed words always go in the return. Only a writing item on a document also adds them to the end of the file, so nothing is lost. A code item: edit the file, then type "ready". wf never adds typed words to a code file. This answers Q1.</p></div>
+      <div class="q done"><div class="qn">t823u · 1</div><h4>The note stays in the return</h4><p>"The notes are part of the return. So a pack goes > draft > ready > return > review > closed. That is the pass cycle as a 05.NN. The 06 isn't for workers it's for leads."</p><p class="pa">Face 06 is the leads' notes. The Prime's fresh 06 note before a draft stays as wf requires today.</p></div>
+      <div class="q done"><div class="qn">t823u · 2</div><h4>wf work reads both pack shapes</h4><p>"Sure we can include both shapes but soon the old will be discontinued."</p><p class="pa">An old "w01: …" line is shown as one plain step, with the same why, status, did and issues. Every pack on the packs branch today, 0498 included, is in the old shape.</p></div>
       <div class="q done"><div class="qn">C1</div><h4>wf is the compute</h4><p>It holds the templates and runs both sessions. Sign in first, with name and role. ("Yes that is correct.")</p></div>
       <div class="q done"><div class="qn">PACK</div><h4>Pack Design approved</h4><p>v4, with P1 to P3 and C1. Saved in <code>D:\Git\claude\cores</code>.</p></div>
     </div>
@@ -758,8 +763,7 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">10 · Still to decide, one at a time</div>
     <h2>Open questions</h2>
     <div class="qs">
-      <div class="q now"><div class="qn">Q1 · NEXT</div><h4>Add to the end, or replace?</h4><p>When wf saves your typed words into a file.</p><p class="pa">Proposed: add to the end. Nothing is lost.</p></div>
-      <div class="q"><div class="qn">Q2</div><h4>Stop partway?</h4><p>Keep your answers and come back later.</p><p class="pa">Proposed: yes, but later.</p></div>
+      <div class="q now"><div class="qn">Q2 · NEXT</div><h4>Stop partway?</h4><p>Keep your answers and come back later.</p><p class="pa">Proposed: yes, but later.</p></div>
       <div class="q"><div class="qn">Q3</div><h4>Several files?</h4><p>When a job may touch more than one file.</p><p class="pa">Proposed: wf lists them; you type a number.</p></div>
       <div class="q"><div class="qn">Q4</div><h4>What wf show displays</h4><p>For one returned pass.</p><p class="pa">Proposed: goal, each job's why and status, files, proof, tail.</p></div>
       <div class="q"><div class="qn">Q6</div><h4>Command names</h4><p><code>wf build</code> for the Prime, <code>wf work</code> for the worker.</p><p class="pa">Proposed: keep these two names.</p></div>
@@ -770,7 +774,8 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
-      <div class="q"><div class="qn">v4</div><p>wf is the compute (C1). Added the Prime's session, <code>wf build</code>, with its drawing and screen. Sign-in now comes first in the worker's session. Sections renumbered.</p></div>
+      <div class="q"><div class="qn">v5</div><p>• Typed words go in the return first; only document items add them to the file. Q1 answered (W1, t823u · 3).</p><p>• The note answers are saved in the return, not face 06 (t823u · 1).</p><p>• The pass cycle is shown in the roles drawing (t823u · 1).</p><p>• wf work reads both pack shapes (t823u · 2).</p><p>• The wrong "one-way step" issue note is removed (t823u · 4).</p></div>
+      <div class="q"><div class="qn">v4 · approved</div><p>wf is the compute (C1). Added the Prime's session, <code>wf build</code>, with its drawing and screen. Sign-in now comes first in the worker's session. Sections renumbered.</p></div>
       <div class="q"><div class="qn">v3</div><p>Redrawn as dark diagrams. The pack-to-session map is new. The pong pack is shown on screen. Today vs wf work and the roles are drawn. The pack questions moved to the Pack Design (approved).</p></div>
       <div class="q"><div class="qn">v2</div><p>Added the pack parts and the pong example. These now live in the Pack Design.</p></div>
       <div class="q"><div class="qn">v1</div><p>The first drawing of the wf work session.</p></div>
