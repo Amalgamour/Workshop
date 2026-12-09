@@ -4,6 +4,20 @@ Planner could **not** prove these from repo state on 2026-12-09. Decisions are *
 
 ---
 
+## Rulings from Prima (planner run 2, 2026-12-09)
+
+| Id | Question | Ruling |
+| --- | --- | --- |
+| **Q1** | Stage 1 done scope | **G1–G7 + 0498 MVP §4** per **D131** (already adopted). Stage-plan “every page passed” is **not** the gate for this finish push. |
+| **Q2** | Keep **0409** retire on route? | **Yes** (default A). Schedule in **LATER** (**S1-SET-10**). |
+| **Q3** | **0430–0439** reservation in band 04xx | **Keep** per **D154**; no wf init until trial needs it. |
+| **Q4** | Set-prime for **0426** / M1 | **Deferred** until **0426** is scheduled (**S1-SET-07**). |
+| **F2** | Sub-lead writing face **06** notes | **Allowed** inside granted page set (**D156**). wf tool enforcement **LATER** (tool gap row in PLAN.md). |
+
+**Director steer recorded:** **t813u** — one complete loop (framing) before enforcement/hardening sets (**S1-SET-01**, guards, locks).
+
+---
+
 ## Doc conflicts (newer vs older)
 
 | Topic | Older source | Newer source | Note |

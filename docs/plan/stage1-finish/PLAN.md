@@ -1,8 +1,51 @@
 # Stage 1 finish plan — page sets for sub-leads
 
+**Director steer (t813u):** Finish **one complete loop** end to end first — the **framing**. Guards, Prime-only close proof, refusal tests, and lock hardening are **later** (“locks on the doors after the framing”). Do not overwork.
+
 Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). Authority: **D156** (sub-lead completes inside the grant; Prime signoff/close only), **D153** (grant is a page set), **D157–D159** (typo notes, issue lock, check tiers). **Prime-only:** `close`, `publish-pack`, `unclaim` (D160). **Issue before claim** on pin `f8ae3863`.
 
 **Do not schedule:** Codex-2 active **0424** / **0427** branches (see STAGE1-MAP).
+
+---
+
+## What “one complete loop” means (Stage 1 framing)
+
+In plain words: **one real work page** goes from **goal on face 01** through **today’s wf** — draft → pack → publish-pack → issue → claim → build → return → **check by another view** → **Prime signoff** → **close** — with **handoffs in the log**, and while that runs Matthew can see **who holds what** on the **book board** (**G3**, page 0424) and **who is on the clock** locally (**0427**, when built). The loop is **proven on page 0498** against **MVP section 4** and Matthew’s go (**G2**, **D131**).
+
+Sources: `docs/plan/STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md` (G2, G3, G5–G7); `docs/plan/MVP-GOAL-PROPOSAL.md` §4 (criteria 1–8, 11 for the first loop); **D131** (Stage 1 = seven goals); **D156** (sub-lead works inside grant; Prime closes). **Not** required for this framing pass: **G1** enforcement proofs (Prime-only close tests, full-suite counts), one-worker lock enforcement (**0423.05.08**), or board **guard** micro-passes — those are **LATER** hardening.
+
+Smallest shop pieces for the framing loop:
+
+| Piece | Why it is framing |
+| --- | --- |
+| **0498** faces + first seated pack (**G2**, **G4** with D130) | The tie-together page that demonstrates the loop |
+| **G6** two templates | Shape of a real pack/return before 0498 pack is judged |
+| **0424** book board (**G3**) | “Holder, step, next” visible during the run |
+| **0427** punch clock (after Codex design) | Who is working — Matthew’s shop view |
+| **0413** work-order view (**G5**) | Read-only history for one pass id |
+| **0404** design-review line (when needed) | A honest return in the loop, not a guard assert |
+
+---
+
+## Set order: FRAMING first, then LATER
+
+| Order | Set | Track | One line why |
+| --- | --- | --- | --- |
+| 1 | S1-SET-16 | **FRAMING** | Pack/return templates (**G6**) before a real 0498 pack |
+| 2 | S1-SET-17 | **FRAMING** | Init **0498**, face 01 + first seated pack (**G2**, **G4**) |
+| 3 | S1-SET-03 | **FRAMING** | Finish **0424** board labels (**G3**); Codex-2 in flight |
+| 4 | S1-SET-20 | **FRAMING** | Build **0427** after Codex design — shop clock |
+| 5 | S1-SET-08 | **FRAMING** | Return carries `design review:` when the walkthrough needs v4 |
+| 6 | S1-SET-13 | **FRAMING** | Read-only work-order view (**G5**) from log |
+| 7 | S1-SET-05 | **FRAMING** | Seated-05 in core when 0498 pack needs it (**G4**) |
+| 8 | S1-SET-18 | **FRAMING** | Run MVP §4 walkthrough; Matthew go (**G2**) |
+| — | S1-SET-04 | **FRAMING** | Reserved: Codex-2 owns **0427** design (D150) |
+| — | S1-SET-02 | **LATER** | **Already running** — board guard + withdrawn column; hardening, not framing |
+| 9 | S1-SET-01 | **LATER** | **Deferred** — Prime-only close proof (**G1** enforcement) |
+| 10+ | S1-SET-06,07,09–12,14,15,19 | **LATER** | Book Prime, split wf, automate route, builder-name enforcement, Windows parity, 0422 |
+| — | (tool gap) | **LATER** | **F2:** wf should enforce face-06 rules; Prima ruled sub-lead **may** write face **06** notes in-grant now (**D156**); code catches up later |
+
+**Stage 1 done (ruled):** **G1–G7 + 0498 §4** per **D131** (not every stage-plan page). Route extras trail after the framing loop unless Matthew reopens scope.
 
 ### Compliance with D150–D161 (loop 3 check)
 
@@ -17,33 +60,37 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 | **D161** | Build from `workflow` @ **f8ae3863**; `wf issue` before `wf claim` on new packs. |
 | **D152** | Board copy: **claimed by** / **lock held by** — satisfied by S1-SET-03, not re-done in other sets. |
 
-**G1–G7 coverage:** G1→S1-SET-01; G2→S1-SET-17/18; G3→S1-SET-03 (+S1-SET-02); G4→S1-SET-05 (+0498 in SET-17); G5→S1-SET-13; G6→S1-SET-16; G7→S1-SET-03/04 (Codex, in flight). **Stage-plan “all pages passed”** extras: S1-SET-06–12, 15, 19 unless Matthew holds Stage 1 to D131 goals only (see OPEN-QUESTIONS).
+**G1–G7 coverage (framing vs later):** G2/G4→SET-17/18; G3→SET-03; G5→SET-13; G6→SET-16; G7→SET-03/04; **G1→SET-01 (LATER)**. SET-02 is **G3 polish** but **LATER** hardening.
 
 ---
 
-## Page sets (ordered)
+## Set detail (framing sets listed first in table above)
 
-### S1-SET-01 — G1: Prime-only close and publish (wf pin `f8ae3863`)
+## Later / deferred sets
+
+### S1-SET-01 — G1: Prime-only close and publish (wf pin `f8ae3863`) — **DEFERRED**
 
 | Field | Content |
 | --- | --- |
 | **Pages** | 90.50.10.0423 (`05.08` issued) |
-| **Why now** | Unblocks **G1** and MVP criterion 9; enforcement exists in wf (REVIEW.md) but needs a **passed** close on record. |
+| **Track** | **LATER** — enforcement / “locks on the door”; **not** framing (t813u). |
+| **Why now** | After one loop works on **0498**; then prove **G1(a)** and MVP criterion 9 on record. |
 | **Goals / MVP** | Face 01: only Prime may `close` / `publish-pack` — tests in `tests/page_close_who.rs` (see `BUILDER-BOARD.md`). |
 | **Read first** | `docs/plan/cursor-wf-build/REVIEW.md` (workflow tip); `pages/90.50.10.0423/05.08/PACK.md` on `packs`; D156, D161; `docs/plan/BUILDER-BOARD.md` |
 | **Sub-lead thinks about** | Builder runs from pin `f8ae3863`; **`wf issue` before `wf claim`**; refuse paths; checker **not** the builder (D159 full tier); record full test output **twice** for G1(b). |
 | **Done when** | 0423.05.08 closed **passed**; checker pass on same wf binary; note in set report: lib count + `--test wf` count ×2 green. |
 | **Risk** | Issued pack stale vs pin — retarget start if `pack` warns stale pin. |
 | **Size** | ~1 pass + verification (~2–4 h builder) |
-| **Depends on** | None (parallel to Codex 0424 **except** shared Grok builders) |
-| **Parallel** | With S1-SET-04 if different builders |
+| **Depends on** | Framing loop on **0498** complete |
+| **Parallel** | No |
 
 ### S1-SET-02 — Issued board/guard packs (Nov 30 queue)
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — guard assert + withdrawn-column tests; **already running**; not required for first end-to-end loop. |
 | **Pages** | 0404 (`05.06`), 0408 (`05.05`) |
-| **Why now** | Already issued on `packs`; finishes visible **G3** board polish started after 0424.05.02. |
+| **Why now** | Finish in flight; do not assign a second sub-lead. |
 | **Goals / MVP** | Face 01 on each page (guard assert; withdrawn column) — not full original 0404 design-review MVP. |
 | **Read first** | `packs` face 01 + `05.06` / `05.05` PACK.md; `docs/plan/BUILDER-BOARD.md`; closed 0424 log |
 | **Sub-lead thinks about** | Start from closed 0424 tip lineage; D157 if pack typo non-blocking. |
@@ -51,12 +98,13 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 | **Risk** | Scope creep into 0404 t416u MVP — keep to face 01 Done-when only. |
 | **Size** | 2 passes |
 | **Depends on** | 0424.05.02 closed (done) |
-| **Parallel** | S1-SET-01 |
+| **Parallel** | — |
 
 ### S1-SET-03 — 0424 relabel track (reserved — Codex-2 in flight)
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — book board for the loop (**G3**). |
 | **Pages** | 90.50.10.0424 (`05.03` at check) |
 | **Why now** | **G3** + D152; already owned by Codex-2 (D134, D147). |
 | **Action for Prima** | No new sub-lead; wait for Codex-2; then Prime signoff/close per D156. |
@@ -66,14 +114,16 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — design gate before **S1-SET-20** build. |
 | **Pages** | 90.50.10.0427 |
 | **Why now** | Shop visibility (BUILDER-BOARD); D150 design owner Codex-2. |
-| **Action for Prima** | Wait for `codex-2/0427-01`; then assign **build** set (S1-SET-18) after packs reviewed. |
+| **Action for Prima** | Wait for `codex-2/0427-01`; then assign **S1-SET-20** after packs reviewed. |
 
 ### S1-SET-05 — G4: Core seated-05 (0418)
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — seated pack for **0498** (**G4**). |
 | **Pages** | 90.50.10.0418 |
 | **Why now** | First **seated-05** in compute core; prerequisite for G4 on 0498. |
 | **Goals / MVP** | Face 01: seated body on face 05 in seqaddr-core; trial `tests/lab_0418.rs`. |
@@ -82,13 +132,14 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 | **Done when** | Page closed **passed**; lab trial passes on checker box. |
 | **Risk** | Overlap with 0421 (wf seated-05) — stay in core crate grant only. |
 | **Size** | 3–5 passes |
-| **Depends on** | Pin stable; 0424 board baseline |
-| **Parallel** | After S1-SET-01 started |
+| **Depends on** | SET-17 started; 0424 baseline |
+| **Parallel** | With SET-17 if grants disjoint |
 
 ### S1-SET-06 — 0425 book Prime page
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — overrides; not needed for first loop. |
 | **Pages** | 90.50.10.0425 |
 | **Why now** | Records book Prime on `90.50.10.0000`; unlocks overrides and 0423 live enforcement. |
 | **Goals / MVP** | **MVP missing** — draft only today; sub-lead must write face 01 Done-when before pack. |
@@ -102,6 +153,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — refactor; set-prime deferred until scheduled (Prima run 2). |
 | **Pages** | 90.50.10.0426 |
 | **Why now** | Long-term maintainability; was blocked on 0424 + M1. |
 | **Goals / MVP** | Face 01: split kernel/commands, no behaviour change. |
@@ -115,6 +167,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — honest return in the loop (not 05.06 guard). |
 | **Pages** | 90.50.10.0404 |
 | **Why now** | Stage loop first job (t402u); blocks honest 0498 need for 0404. |
 | **Goals / MVP** | STAGE-PLAN §11.3: v4 return template; refusal without `design review:` line. |
@@ -128,6 +181,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — band door automation beyond first loop. |
 | **Pages** | 0407, 0701 (trial `lab_0407`) |
 | **Why now** | Band door truth; failed 05.01 with carried lab. |
 | **Done when** | 0407 closed **passed**; `tests/lab_0407.rs` passes. |
@@ -139,9 +193,10 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — retire **0409** stays on route (Prima Q2). |
 | **Pages** | 0408, 0409 (init) |
 | **Why now** | Withdraw MVP + retire; stage plan waves 4–7. |
-| **Goals / MVP** | STAGE-PLAN §10.2 for each; Q1 on 0409 scope. |
+| **Goals / MVP** | STAGE-PLAN §10.2 for each; 0409 on route per Prima ruling. |
 | **Done when** | Both pages closed passed with lab trials. |
 | **Size** | 5–7 passes |
 | **Depends on** | 0406 or hand links until tool lands |
@@ -151,6 +206,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — tool for face-08 links. |
 | **Pages** | 0406 |
 | **Why now** | Stops hand-written face 08 drift; needed for 0498. |
 | **Done when** | Lab trial passes; verify catches one-way links. |
@@ -161,6 +217,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — runner/grant enforcement. |
 | **Pages** | 0411, 0412 |
 | **Why now** | t424 Q1/Q8 seated in wf. |
 | **Done when** | Both closed passed; trials pass. |
@@ -171,6 +228,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — read-only pass view (**G5**). |
 | **Pages** | 0413 |
 | **Why now** | **G5**; Matthew visibility into pass history. |
 | **Goals / MVP** | STAGE-PLAN §14: read-only `WORK-ORDER.md` from log. |
@@ -182,6 +240,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — claim/name enforcement. |
 | **Pages** | 0414 |
 | **Why now** | t439u; reduces hand-edited prompts. |
 | **Done when** | Closed passed; wrong-name claim elevates. |
@@ -192,6 +251,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — platform parity hardening. |
 | **Pages** | 0416, 0701 |
 | **Why now** | Windows builder path; closes failed 05.01 carries. |
 | **Done when** | `cargo test --test wf` green on Windows **and** Linux proof recorded. |
@@ -202,6 +262,7 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — first in queue (**G6**). |
 | **Pages** | (no wf page yet — Prima drafts book `00.00.02` slice) + seeds for 0498 |
 | **Why now** | **G6**; checker compares 0498 pack/return to templates. |
 | **Goals / MVP** | Two templates with field/check pairs on face 02. |
@@ -214,28 +275,31 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — the loop’s home page (**G2**, **G4**). |
 | **Pages** | 0498 |
 | **Why now** | Integration page; **G2** target. |
 | **Goals / MVP** | MVP-GOAL-PROPOSAL §4 (11 lines); face 01 **MVP missing** until written. |
 | **Read first** | MVP §4; STAGE-PLAN §10.3; D130 seated-05 |
 | **Done when** | Faces drafted; first real pack seated with D130; ready for walkthrough set. |
 | **Size** | 3–5 passes |
-| **Depends on** | G1 partial; G3; most automate pages |
+| **Depends on** | SET-16; 0424 usable for board (**SET-03**); not blocked on SET-01 |
 
 ### S1-SET-18 — G2: 0498 walkthrough execution
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — prove MVP §4; Matthew go. |
 | **Pages** | 0498 (+ evidence files) |
 | **Why now** | Stage done-when; Matthew go (criterion 11). |
 | **Done when** | Section 4 evidence captured; Matthew go/hold/redo recorded. |
 | **Size** | 1–2 passes + Matthew run |
-| **Depends on** | S1-SET-17; S1-SET-01–14 materially complete |
+| **Depends on** | SET-17; SET-03; SET-13/05/08 as needed by walkthrough scope |
 
 ### S1-SET-19 — 0422 worker reports (Claude track)
 
 | Field | Content |
 | --- | --- |
+| **Track** | **LATER** — not MVP blocker. |
 | **Pages** | 0422 |
 | **Why now** | Automation; **not** MVP blocker (G8). |
 | **Done when** | Prima accepts or defers post-0498. |
@@ -246,41 +310,39 @@ Each **page set** is sized for one Cursor sub-lead run (~3–8 builder passes). 
 
 | Field | Content |
 | --- | --- |
+| **Track** | **FRAMING** — shop clock after Codex design. |
 | **Pages** | 0427 (`05.02+`) |
 | **Why now** | Operational board + punch clock after design approved. |
 | **Depends on** | S1-SET-04 complete |
 
 ---
 
-## Critical path to “Stage 1 done” (G1–G7 + 0498)
+## Critical path — framing first (t813u), then hardening
 
 ```mermaid
 graph TD
-  PIN[workflow pin f8ae3863 D161]
-  G1[S1-SET-01 0423.05.08 G1]
-  G3[S1-SET-03 0424 Codex-2 G3]
-  G3B[S1-SET-02 board packs]
-  G4[S1-SET-05 0418 G4]
-  LOOP[S1-SET-08..14 automate pages]
-  G6[S1-SET-16 templates G6]
-  G5[S1-SET-13 0413 G5]
-  G2A[S1-SET-17 0498 init G2]
-  G2B[S1-SET-18 0498 walk Matthew]
-  G7[G7 Codex track closes]
-  PIN --> G1
-  PIN --> G3
-  G3 --> G3B
-  G1 --> LOOP
-  G3 --> G4
-  LOOP --> G5
-  G4 --> G6
-  G5 --> G2A
+  PIN[wf pin f8ae3863]
+  G6[SET-16 templates G6]
+  G2A[SET-17 0498 init]
+  G3[SET-03 0424 board G3]
+  CLK[SET-20 0427 clock]
+  G5[SET-13 work-order G5]
+  G4[SET-05 0418 G4 if needed]
+  G2B[SET-18 MVP walk Matthew]
+  L1[SET-01 Prime-close G1 LATER]
+  L2[SET-02 guards running LATER]
+  PIN --> G6
   G6 --> G2A
+  G3 --> G2A
   G2A --> G2B
-  G3 --> G7
+  G3 --> CLK
+  G2A --> G5
+  G2A --> G4
+  G2B --> L1
+  G2B --> L2
 ```
 
-**Narrative:** Land **G1** proof (0423.05.08 + test counts) while **Codex-2** finishes **G3/G7** on 0424/0427. Close **0418 (G4)** and **automation wave** (0404–0414) with **0701** trials. Seat **G6** templates; init **0498**; run MVP §4 walkthrough (**G2**). **Stage plan** “all pages passed” may require additional route pages (0417, 0420–0421, 0426) — schedule after critical path unless Matthew narrows scope to G1–G7 only (D131).
+**Narrative:** **SET-16 → SET-17 → SET-18** is the framing spine (**G2**, **G6**, **G4**). **SET-03** (Codex **0424**) and **SET-20** (**0427**) run alongside for shop visibility (**G3**, **G7**). **SET-01**, **SET-02**, and the automate route sets wait until the loop works once. **Stage 1 done** remains **G1–G7 + 0498 §4** (**D131**); **G1** proof moves to **LATER** after framing.
 
 ---
 
