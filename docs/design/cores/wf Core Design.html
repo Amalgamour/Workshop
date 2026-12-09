@@ -210,14 +210,14 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · wf core design · v6</div>
+    <div class="eyebrow">Amalgamour Workshop · wf core design · v5</div>
     <h1>wf Core Design</h1>
     <p class="lead">wf is the compute. It holds every template and runs two sessions. The Prime builds a pack with <code>wf build</code>. The worker signs in and runs it with <code>wf work</code>. Nobody writes a page, a pack or a return by hand.</p>
     <div class="titleblock">
       <span>From Matthew's t819u and t820u, Prima's brief, and the approved Pack Design</span>
-      <span>v6 · 2026-12-09</span>
+      <span>v5 · 2026-12-09</span>
       <span>Based on wf <code>f8ae3863</code> (branch workflow)</span>
-      <span class="status">Status: proposal, not seated · v4 approved; v5 and v6 apply Matthew's later answers</span>
+      <span class="status">Status: proposal, not seated · v4 approved; v5 applies Matthew's t823u answers and W2</span>
     </div>
   </header>
 
@@ -755,7 +755,7 @@ body { margin: 0; font-size: 16px; }
     <h2>Your answers</h2>
     <div class="qs">
       <div class="q done"><div class="qn">W1 · CHANGED BY t823u</div><h4>Typed words go into the return first</h4><p>Was: "into the file too" (2026-12-09).</p><p class="pa">Typed words always go in the return. Only a writing item on a document also adds them to the end of the file, so nothing is lost. A code item: edit the file, then type "ready". wf never adds typed words to a code file. This answers Q1.</p></div>
-      <div class="q done"><div class="qn">W2 · YES, FIRST BUILD</div><h4>Stop partway, come back later</h4><p>"Yes, in first build." (was Q2)</p><p class="pa">Typing "stop" keeps every answer so far. The next <code>wf work</code> on that page offers to resume at the same job. Proposed detail: the claim stays yours while stopped, and the page lock is released so the page is not blocked.</p></div>
+      <div class="q done"><div class="qn">W2 · YES, FIRST BUILD</div><h4>Stop partway, come back later</h4><p>"Yes, in first build." (was Q2)</p><p class="pa">Typing "stop" keeps every answer so far. The next <code>wf work</code> on that page offers to resume at the same job.</p></div>
       <div class="q done"><div class="qn">t823u · 1</div><h4>The note stays in the return</h4><p>"The notes are part of the return. So a pack goes > draft > ready > return > review > closed. That is the pass cycle as a 05.NN. The 06 isn't for workers it's for leads."</p><p class="pa">Face 06 is the leads' notes. The Prime's fresh 06 note before a draft stays as wf requires today.</p></div>
       <div class="q done"><div class="qn">t823u · 2</div><h4>wf work reads both pack shapes</h4><p>"Sure we can include both shapes but soon the old will be discontinued."</p><p class="pa">An old "w01: …" line is shown as one plain step, with the same why, status, did and issues. Every pack on the packs branch today, 0498 included, is in the old shape.</p></div>
       <div class="q done"><div class="qn">C1</div><h4>wf is the compute</h4><p>It holds the templates and runs both sessions. Sign in first, with name and role. ("Yes that is correct.")</p></div>
@@ -767,7 +767,7 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">10 · Still to decide, one at a time</div>
     <h2>Open questions</h2>
     <div class="qs">
-            <div class="q now"><div class="qn">Q3 · NEXT</div><h4>Several files?</h4><p>When a job may touch more than one file.</p><p class="pa">Proposed: wf lists them; you type a number.</p></div>
+            <div class="q"><div class="qn">Q3</div><h4>Several files?</h4><p>When a job may touch more than one file.</p><p class="pa">Proposed: wf lists them; you type a number.</p></div>
       <div class="q"><div class="qn">Q4</div><h4>What wf show displays</h4><p>For one returned pass.</p><p class="pa">Proposed: goal, each job's why and status, files, proof, tail.</p></div>
       <div class="q"><div class="qn">Q6</div><h4>Command names</h4><p><code>wf build</code> for the Prime, <code>wf work</code> for the worker.</p><p class="pa">Proposed: keep these two names.</p></div>
       <div class="q"><div class="qn">Q5</div><h4>Same words for models?</h4><p>Or a shorter version of the same steps.</p><p class="pa">Proposed: the same words. One path is easier to check.</p></div>
@@ -777,8 +777,7 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
-      <div class="q"><div class="qn">v6</div><p>• Q2 answered: stop partway and come back is in the first build (W2). Added to the drawing, the first-build card and the decisions.</p></div>
-      <div class="q"><div class="qn">v5</div><p>• Typed words go in the return first; only document items add them to the file. Q1 answered (W1, t823u · 3).</p><p>• The note answers are saved in the return, not face 06 (t823u · 1).</p><p>• The pass cycle is shown in the roles drawing (t823u · 1).</p><p>• wf work reads both pack shapes (t823u · 2).</p><p>• The wrong "one-way step" issue note is removed (t823u · 4).</p></div>
+      <div class="q"><div class="qn">v5</div><p>• Typed words go in the return first; only document items add them to the file. Q1 answered (W1, t823u · 3).</p><p>• The note answers are saved in the return, not face 06 (t823u · 1).</p><p>• The pass cycle is shown in the roles drawing (t823u · 1).</p><p>• wf work reads both pack shapes (t823u · 2).</p><p>• The wrong "one-way step" issue note is removed (t823u · 4).</p><p>• Q2 answered: stop partway and come back is in the first build (W2).</p></div>
       <div class="q"><div class="qn">v4 · approved</div><p>wf is the compute (C1). Added the Prime's session, <code>wf build</code>, with its drawing and screen. Sign-in now comes first in the worker's session. Sections renumbered.</p></div>
       <div class="q"><div class="qn">v3</div><p>Redrawn as dark diagrams. The pack-to-session map is new. The pong pack is shown on screen. Today vs wf work and the roles are drawn. The pack questions moved to the Pack Design (approved).</p></div>
       <div class="q"><div class="qn">v2</div><p>Added the pack parts and the pong example. These now live in the Pack Design.</p></div>
