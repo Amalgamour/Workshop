@@ -1,0 +1,16 @@
+# Recorded before wf claim 90.50.10.0498 pass 3 (CURSOR-S1-FRAMING-03)
+# Command: /tmp/seqaddr-target/release/seqaddr validate 90.50.10.0498
+# Time: 2026-12-09T17:23:28Z (UTC)
+{
+  "address": {
+    "band": 4,
+    "face": null,
+    "form": "full",
+    "kind": "page",
+    "page_kind": "standard_band",
+    "tail": null,
+    "title": null,
+    "written": "90.50.10.0498"
+  },
+  "ok": true
+}
