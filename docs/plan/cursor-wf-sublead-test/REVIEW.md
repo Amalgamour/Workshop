@@ -19,9 +19,8 @@ Written for Matthew. Plain words.
 | Pass 05.03 extra drills (unclaim) | 14 | pass |
 | **Total** | **90** | **90 pass** |
 
-Item A return commit (scratch worktree): `992a42216dfc1a9ba745fa4269cd7d2851c80062`.  
-Item B return commit (scratch worktree): `6c3e720d6feb9342ff8261ae37d6c6420519ad51`.  
-Kit branch commits for the same work land on `gbtest/wf-sublead-test-2026-12-09` (see PR).
+Item A/B kit commit: `d3e54d5c` (REVIEW wording + `page_set` test + `RUN-LOG`).  
+Scratch return SHAs: Item A `992a4221…`, Item B `6c3e720d…` (worktrees; see `RUN-LOG.md`).
 
 ## Refusal drills (exact wf lines)
 
