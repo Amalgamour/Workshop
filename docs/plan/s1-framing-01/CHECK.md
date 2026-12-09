@@ -101,4 +101,6 @@ Log entry **32**: checker Cursor-Checker-1, commit a51abb94, verdict **pass**, `
 
 ---
 
+https://github.com/Amalgamour/Workshop/blob/cursor/check-s1-framing-01-2026-12-09/docs/plan/s1-framing-01/CHECK.md
+
 Model: Cursor (checker)
