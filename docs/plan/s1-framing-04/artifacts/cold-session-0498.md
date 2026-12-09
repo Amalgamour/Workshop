@@ -13,7 +13,7 @@
 | `pages/90.50.10.0498/log.jsonl` @ **`1a6d4cb2`**, line **72** | JSONL entry `"seq":72`, `"kind":"return"`, actor `Cursor-Builder-1` |
 | same file @ **`1a6d4cb2`**, line **69** | `"kind":"lockout"`, builder still holds face **05** (no builder release before seq 73) |
 | same file @ **`1a6d4cb2`**, line **73** | `"kind":"release"`, `"actor":"mat"` — checker override, not builder |
-| `docs/plan/s1-framing-03/CHECK.md` @ **`origin/cursor/check-s1-framing-03-2026-12-09`**, lines **52–54** | Med finding: builder never released after return |
+| `docs/plan/s1-framing-03/CHECK.md` @ **`origin/cursor/check-s1-framing-03-2026-12-09`**, lines **53–54** | Med finding: builder never released after return |
 | `pages/90.50.10.0498/05.04/PACK.md` @ **`f0bc68bc`**, job **w01** text | Requires `wf release` after return (published pack on packs) |
 
 Line numbers for `log.jsonl` verified with: `git show 1a6d4cb2:pages/90.50.10.0498/log.jsonl | nl -ba | sed -n '69,73p'`.
