@@ -15,10 +15,29 @@ checks: test -f docs/plan/s1-framing-08/artifacts/wf-session-transcript.txt; tes
 PACK.md and PROMPT.md: see 05.08/; agents_hash fd9bf36b3e58 prompt_hash 8b504140a845
 
 ## 3 claim
-not yet
+builder: Cursor-Builder-1 (claim recorded)
 
 ## 4 return
-not yet
+file: .workshop/returns/90.50.10.0498.05.08.md  commit: 742a69ac16b4274f83b08ea4e5587777783399b3  hash: 17c1a7e2722e
+```
+# Return 90.50.10.0498.05.08
+pack: 973b16d8186cad608c2f7eb4c9df73140963064c62e821a1ccea62eb108bbc7e
+done: MVP crit 3 and 7 evidence in docs/plan/s1-framing-08/ — 2-block builder wf transcript (try-out, claim), scoped git-grep snapshot, return at pushed SHA.
+changed: create docs/plan/s1-framing-08/ and this return file.
+noticed: Return and release are log-only (not in wf-session-transcript.txt per 05.08 design).
+w01:
+  why: CHECK PR 25 failed 05.07 (empty grep, transcript SHA drift, false proof); 05.08 fixes self-reference and Next-chain scope (t816u).
+  status: done
+  did: MVP-EVIDENCE-05.08.md; wf-session-transcript.txt (2 blocks); git-grep-full.txt populated with sealed grep command; push then wf return at same commit.
+  issues: none
+pack-typo: none
+pack review: checks: count=2 and scoped cmp; transcript excludes return/release; grep file non-empty under artifacts/ (excluded from grep scope).
+proof: before push on working tree: all four checks: lines exit 0; after push: same checks exit 0 in clean detached worktree at pushed SHA (recorded in MVP-EVIDENCE).
+design review: Compared to kit docs/AXIOMS.md and docs/DESIGN.md at f8ae3863 — evidence-only.
+not done: check, signoff, close (checker / Prima only).
+unprompted: none
+overflow: none
+```
 
 ## 5 check
 not yet
