@@ -4,7 +4,7 @@
 | --- | --- |
 | **Verdict** | **PASS** |
 | **Checker branch** | `firesale/live-board-claims-next-check-2026-12-10` |
-| **Checker tip** | `8a87750a6533e4b95fd1e0579631598238b7b3e4` |
+| **Checker tip** | `cbd2a3b6dd79edad65dcfd31d639afe46364f1c7` |
 | **Trial branch** | `firesale/live-board-claims-next-2026-12-10` |
 | **Trial tip** | `e6574f58be043f86a8e04717aae5b739a0650624` |
 | **Parent trial** | `firesale/live-board-next-acts-2026-12-10` @ `f9f77d60ae89145414f0b4f09605571bb1f22e6a` |
