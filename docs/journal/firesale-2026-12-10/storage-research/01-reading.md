@@ -135,6 +135,7 @@ These are easy to miss on the core pages. They matter for a crash.
 
 These cores do not add a second storage rule.
 
+- Example desk on the drawings is `90.50.10` (S4-A3).
 - NN00 and NN01: N0 at 3000/3001, N4 at 3400/3401, N7 at 3700/3701. N0 opens first (S4-A1). N4's job range is still TBD (S4-A7). Masters name what B5, B6, and the power-cut test must prove. They are design targets while passes are parked.
 - Band Open: Prime opens N0, then N4, then N7, inside `wf build`. When 3000 opens, a copy of the safe-storage draft may sit in N0. No seated page number is invented (S4-A6).
 - Labs: 3700–3799. Three framing trials. Lab A is a crash after step 2, with a recovery folder and no double book. Lab B is allow and deny lines on face 09. Lab C is one replay with the face 09 log visible. Assumption S4-A8. Nothing is built.
