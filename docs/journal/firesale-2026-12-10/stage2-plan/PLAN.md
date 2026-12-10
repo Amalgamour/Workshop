@@ -353,3 +353,97 @@ Sets 1 through 6 do not need `wf build` or `wf work`. They need `init-page`, `fa
 Set 7 needs `wf build`. That command is on the work-session tip and not on the pin. The set stays behind a yes, and behind a choice of tree.
 
 The drawings' sign-in screen and band-open screen are ahead of the tool. The work orders use the commands that exist, and they say so.
+
+---
+
+## Phase 5 — Questions for Matthew
+
+Four parts each. Nothing in this section is decided. The suggested default is what the queue already does, so a silence leaves the draft as written.
+
+### Q1. May Stage 2 passes open when Stage 1 is a go?
+
+Why it matters. The cores still say builder passes are parked. If they stay parked, this plan waits on the shelf. If the go opens them, Prime can init the doors the same day.
+
+Options. (a) The go opens Stage 2 passes. (b) Stage 2 stays parked until a separate sentence. (c) Only the plan-band pages (set 1) may open. Dev and labs wait.
+
+Suggested default. (b) is the safer reading of the cores. The goal you set for this fire sale was that Stage 2 be ready to start the same day. Default here: (a), and only because you asked for that readiness. Say (b) if the park still stands.
+
+### Q2. Do these pages live on desk `90.50.10`?
+
+Why it matters. Every address in the work orders uses that desk. A different desk changes every line.
+
+Options. (a) Keep `90.50.10`, the desk Stage 1 already uses. (b) A new desk for Stage 2. (c) A new book on shelf 50.
+
+Suggested default. (a). S2-Q2 already assumed it. It is still your call.
+
+### Q3. Are these page numbers the ones to reserve?
+
+Why it matters. The cores left the job range open. This plan fills 1002–1006, 1402–1408, and 1702–1705. A clash with a number you already have in mind would move every work order.
+
+Options. (a) Reserve these numbers. (b) Reserve only the six doors and masters, and pick job numbers on the day. (c) Give a different block.
+
+Suggested default. (a). Doors and masters stay as the cores drew them. The added numbers are the smallest block that gives each goal a page.
+
+### Q4. Does the first band open also create NN99?
+
+Why it matters. Note 2 says the door is NN00 and NN99. wf cannot create a pointer page. Set 7 does not create 1099, 1499, or 1799.
+
+Options. (a) Leave those three empty until a later pass. (b) Prime inits them by hand as pointer pages with face 08 only, in set 1. (c) Band open is not done until NN99 exists, so set 7 waits on a wf change that can make a pointer.
+
+Suggested default. (a). The four goals do not need the continuation page.
+
+### Q5. Where does the Workshop Manager code live?
+
+Why it matters. Sets 2 through 5 need a grant path. The wrong folder either collides with the December demo or starts a second copy.
+
+Options. (a) New folder `apps/wm/` on the Workshop repo. (b) Continue `gbtest/wm-demo-01`. (c) A different repo.
+
+Suggested default. (a). The demo stays a picture. D111 keeps the code in the repo. The view does not write `books/` or `pages/*/log.jsonl`.
+
+### Q6. What do the first Stage 2 labs try?
+
+Why it matters. S2-Q9, a Prima assumption, named a `books/` refuse and a writer list. You later moved lock the door out of Stage 2. This plan's labs try the board, the sign-in, and the walk instead.
+
+Options. (a) Labs try the four goals, as set 6. (b) Keep the S2-Q9 themes on the lab pages, still without building the lock. (c) Open 1700 and 1701 only. Add lab pages when you name the trials.
+
+Suggested default. (a). A lab that only describes a lock does not help the four goals. The lock stays unbuilt either way.
+
+### Q7. Is band open in this queue, and on which wf tree?
+
+Why it matters. Sets 7 and 8 need `wf build`. That command is on `cursor/wf-work-session-2026-12-09` (`e801b06f`). It is not on pin `f8ae3863`. S2-Q7 (no new command name, inside `wf build`) is a Prima assumption.
+
+Options. (a) Queue sets 7 and 8, and change the work-session tree only after you name it. Do not move the pin in this plan. (b) Drop sets 7 and 8. Prime keeps using `init-page` by hand. (c) Move the pin first, then run set 7. That move is a separate ruling, like D161.
+
+Suggested default. (a). Sets 1 through 6 do not wait on it.
+
+### Q8. Does Note 5 move the Stage 1 labs off 0700?
+
+Why it matters. t434 seated labs at 0700–0799. Note 5 puts Stage 2 labs at 1700 and the cores say shared 0700 is dropped for Stage 2 and later. Reading that as "move 0701" would reopen a closed Stage 1 choice.
+
+Options. (a) 0700 stays Stage 1. 1700 is added for Stage 2. (b) Stage 2 labs also use 0700, and 1700 is not opened. (c) Move Stage 1 labs to some later band. That is a new ruling and is not in these work orders.
+
+Suggested default. (a).
+
+### Q9. Is the first view a local browser page?
+
+Why it matters. Goal 1 says you can see the work without running commands. `wf board` already shows the rows in a terminal. A browser page is new code. A terminal alias is smaller and is not "without a command".
+
+Options. (a) A local browser page that reads the log, as sets 2 through 5. (b) Stay with `wf board` until Stage 7. (c) Extend the 8 Dec demo instead of a new folder.
+
+Suggested default. (a), with (c) rejected by Q5's default. Goal 1 is the reason. The page stays local and read-only.
+
+### Q10. What counts as "who is working" in this stage?
+
+Why it matters. D150 gives the punch clock to Codex-2. D139 says sign-in works before it is secured. The log knows who holds a pass. It does not know who is present and idle.
+
+Options. (a) A local name marked not secured, plus a separate list of open claims. No clock states. (b) Wait until 0427's clock is real, and show only that. (c) Treat the `wf work` session name as the sign-in. That command is not on the pin, and the name is not stored.
+
+Suggested default. (a). Set 4 is written that way.
+
+### Q11. Do we seat `role: master` now?
+
+Why it matters. S2-Q6 proposed page type `workflow` and `role: master`. wf has no such field. Set 1 only writes the words on 1006. Seating the type would be a spec change.
+
+Options. (a) Leave the words as a proposal mark on 1006. Do not change wf's page types. (b) Seat the type before any NN01 is init'd. (c) Drop the role mark until a later stage.
+
+Suggested default. (a).
