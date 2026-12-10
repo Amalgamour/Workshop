@@ -2,6 +2,14 @@
 
 Branch: `cursor/wf-work-session-2026-12-09`
 
+## Round 10 (packed vs ready display)
+
+| Item | Change |
+|------|--------|
+| **Display** | Log tail stays `pack`; UI shows **`packed`** (no `issue`) vs **`ready`** (issued, unclaimed) in `show`, `status`, `board`, `wf build` Existing packs. |
+| **Board** | New **Packed** column; **Ready** is issued-only; book board counts `draft, packed, ready, …` and `step` uses display labels. |
+| **Docs** | HOWTO explains Existing packs labels. |
+
 ## Round 9 (06 note + loop docs)
 
 | Item | Change |
@@ -42,8 +50,8 @@ Interactive **`wf build`** (`src/build.rs`): sign-in, page pick, **page-set** ga
 
 `CARGO_TARGET_DIR=target-builder cargo test --tests`:
 
-- **With identity:** **378** passed, **0** failed
-- **Without global identity** (`HOME=/tmp/wf-empty-home`, `cargo test --tests --no-fail-fast`): **375** passed, **3** failed (baseline `page_0423` ×2, `lab_0423`)
+- **With identity:** **379** passed, **0** failed
+- **Without global identity** (`HOME=/tmp/wf-empty-home`, `cargo test --tests --no-fail-fast`): **376** passed, **3** failed (baseline `page_0423` ×2, `lab_0423`)
 
 ## Matthew (Windows)
 

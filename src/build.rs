@@ -315,7 +315,7 @@ fn list_packs(pr: &mut dyn Prompter, page: &Page) {
     pr.say("Existing packs:");
     for nn in page.passes.keys() {
         let x = &page.passes[nn];
-        pr.say(&format!("  05.{nn:02} — tail {}", x.tail));
+        pr.say(&format!("  05.{nn:02} — tail {}", crate::status::display_tail(x)));
     }
 }
 

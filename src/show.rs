@@ -5,6 +5,7 @@ use crate::log::Res;
 use crate::page::{s, Page};
 use crate::render;
 use crate::cmd::why_first;
+use crate::status::display_tail;
 
 pub fn run(root: &std::path::Path, pos: &[String], full: bool) -> Res<()> {
     let addr = pos.first().ok_or("give the page address")?;
@@ -29,7 +30,7 @@ pub fn run(root: &std::path::Path, pos: &[String], full: bool) -> Res<()> {
         }
         return Ok(());
     }
-    println!("05.{nn:02} on {}  tail: {}", addr, x.tail);
+    println!("05.{nn:02} on {}  tail: {}", addr, display_tail(&x));
     println!("goal:");
     let f01 = s(pk, "face01");
     if f01.is_empty() {
@@ -74,7 +75,7 @@ pub fn run(root: &std::path::Path, pos: &[String], full: bool) -> Res<()> {
     } else {
         println!("(no return yet)");
     }
-    println!("tail: {}", x.tail);
+    println!("tail: {}", display_tail(&x));
     Ok(())
 }
 

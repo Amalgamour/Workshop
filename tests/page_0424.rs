@@ -86,7 +86,7 @@ fn after_pack_before_claim_holder_none_step_pack() {
     assert!(line.contains("| claimed by none |"), "{line}");
     assert!(!line.contains("lock held by"), "{line}");
     assert!(!line.contains("holder"), "{line}");
-    assert!(line.contains("| step pack |"), "{line}");
+    assert!(line.contains("| step packed |"), "{line}");
     assert!(line.contains("wf issue"), "{line}");
 }
 
@@ -100,6 +100,9 @@ fn board_ready_next_says_issue_or_claim_after_issue() {
     e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
     let card = e.ok(&["board", PG, "--card", "1"]);
     assert!(card.contains("wf claim"), "{card}");
+    let line = book_line(&e);
+    assert!(line.contains("| step ready |"), "{line}");
+    assert!(line.contains("wf claim"), "{line}");
 }
 
 #[test]
@@ -182,6 +185,7 @@ fn withdrawn_pass_is_not_current() {
     assert!(line.contains("wf draft"), "{line}");
     assert!(!line.contains("| step withdrawn |"), "{line}");
     assert!(!line.contains("| step pack |"), "{line}");
+    assert!(!line.contains("| step packed |"), "{line}");
 }
 
 #[test]

@@ -127,6 +127,8 @@ Use these with the no-pack kit when faces **01** and **04** are already written 
 
 When **docs/** already has files, wf lists them under **Files under may touch** and you may pick by number instead of typing a path.
 
+**Existing packs** (at the start of **`wf build`**) lists each pass with a display tail: **`packed`** = sealed but Prime has not run **`wf issue`** yet; **`ready`** = issued and waiting for a builder **`wf claim`**. The log still stores tail **`pack`** for both until someone claims.
+
 After **05.01** is **closed**, a second **`wf build`** asks **`06 note? >`** (before the pack overview) with the text you type appended to face 06. That note is required before the next draft.
 
 ### Sample answers (`wf work`, same kit, after `wf build`)

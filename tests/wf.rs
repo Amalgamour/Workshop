@@ -1724,11 +1724,12 @@ fn board_puts_each_tail_in_its_column() {
         ("bob", "builder", "return", serde_json::json!({"pass": 3, "commit": "c3".repeat(20), "file": "f", "jobs": {"w01": "done - x"}})),
         ("pri", "prime", "draft", seed_draft(4)), ("pri", "prime", "pack", seed_pack(4)), ("ann", "builder", "claim", serde_json::json!({"pass": 4})),
         ("pri", "prime", "draft", seed_draft(5)), ("pri", "prime", "pack", seed_pack(5)),
-        ("pri", "prime", "draft", seed_draft(6)),
+        ("pri", "prime", "draft", seed_draft(6)), ("pri", "prime", "draft", seed_draft(7)),
+        ("pri", "prime", "pack", seed_pack(7)), ("pri", "prime", "issue", serde_json::json!({"pass": 7})),
     ]);
     let b = e.ok(&["board", PG]);
     let lines: Vec<&str> = b.lines().collect();
-    for (col, nn) in [("Draft [estimate]: 1", 6), ("Ready [ready for a bay]: 1", 5), ("Working [in the bay]: 1", 4),
+    for (col, nn) in [("Draft [estimate]: 1", 6), ("Packed [sealed, not issued]: 1", 5), ("Ready [ready for a bay]: 1", 7), ("Working [in the bay]: 1", 4),
                       ("Waiting check [waiting QC]: 1", 3), ("Checked [QC done]: 1", 1), ("Closed [delivered]: 1 (passed 0, failed 1", 2)] {
         let i = lines.iter().position(|l| l.starts_with(&format!("  {col}"))).unwrap_or_else(|| panic!("{col}: {b}"));
         assert!(lines[i + 1].starts_with(&format!("    05.{nn:02}")), "{col}: {b}");

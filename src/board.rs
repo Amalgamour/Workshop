@@ -7,7 +7,7 @@ use crate::chars::escape_line;
 use crate::log::{iso, now, Res};
 use crate::page::{s, Page, Pass};
 use crate::render::{self, git_changed_text, ViewDiff};
-use crate::status::{drift, how_to_resume, observe, pass_next};
+use crate::status::{display_tail, drift, how_to_resume, observe, pass_next};
 use crate::Args;
 use std::path::Path;
 
@@ -22,9 +22,10 @@ const WIDTH: usize = 90;
 /// (tail, column, body-shop side label, who owes the next move).
 /// Build stage, pending Director answer (WF-BOARD.md Q1): tool words are the columns,
 /// the body-shop words are side labels only.
-pub const COLUMNS: [(&str, &str, &str, &str); 6] = [
+pub const COLUMNS: [(&str, &str, &str, &str); 7] = [
     ("draft", "Draft", "estimate", "Prime: wf pack"),
-    ("pack", "Ready", "ready for a bay", "any builder: wf claim"),
+    ("packed", "Packed", "sealed, not issued", "Prime: wf issue"),
+    ("ready", "Ready", "ready for a bay", "any builder: wf claim"),
     ("open", "Working", "in the bay", "the builder who claimed it"),
     ("return", "Waiting check", "waiting QC", "a checker who is not the builder"),
     ("review", "Checked", "QC done", "Prime: wf signoff, then wf close"),
@@ -133,8 +134,13 @@ fn e(text: &str) -> String {
     escape_line(text)
 }
 
-fn column_of(tail: &str) -> usize {
-    COLUMNS.iter().position(|c| c.0 == tail).unwrap_or(0)
+fn column_of_pass(x: &Pass) -> usize {
+    let key = match x.tail.as_str() {
+        "pack" if x.issue.is_some() => "ready",
+        "pack" => "packed",
+        _ => &x.tail,
+    };
+    COLUMNS.iter().position(|c| c.0 == key).unwrap_or(0)
 }
 
 /// The time of entry `seq`; None when the entry has no time.
@@ -268,7 +274,7 @@ fn short_card(p: &Page, x: &Pass, stall_hours: u64, t: u64) -> Vec<String> {
     }
     let mark = if stale(p, x, stall_hours, t).is_empty() { "" } else { "  STALE" };
     vec![
-        format!("    05.{:02}  {outcome}  ({}){mark}", x.nn, e(&x.tail)),
+        format!("    05.{:02}  {outcome}  ({}){mark}", x.nn, e(display_tail(x))),
         format!("           held by {} | next: {} | age {} | open questions {}, refused returns {}, failed checks {}",
             e(x.claim.as_deref().unwrap_or("nobody")), e(&pass_next(p, x)), age(p, x.last_seq, t),
             open_questions(p, x.nn), x.refusals.len(), failed_checks(p, x.nn)),
@@ -295,10 +301,10 @@ pub fn page_board(p: &Page, edited: &Res<ViewDiff>, o: &Opts, t: u64) -> String 
     must(&mut units, "COLUMNS (tool word [side label]: count; who owes the next move)".into());
     let mut older_closed = 0;
     for (i, (_, name, label, owner)) in COLUMNS.iter().enumerate() {
-        let mut xs: Vec<&Pass> = p.passes.values().filter(|x| column_of(&x.tail) == i).collect();
+        let mut xs: Vec<&Pass> = p.passes.values().filter(|x| column_of_pass(x) == i).collect();
         let count = xs.len();
         let mut head = format!("  {name} [{label}]: {count}; next move: {owner}");
-        if i == 5 {
+        if *name == "Closed" {
             let n = |w: &str| xs.iter().filter(|x| x.close.as_ref().map(|c| s(c, "outcome")).as_deref() == Some(w)).count();
             let known = n("passed") + n("failed") + n("blocked") + n("needs-authority");
             head = format!("  {name} [{label}]: {count} (passed {}, failed {}, blocked {}, needs-authority {}{}); next move: {owner}",
@@ -348,7 +354,7 @@ pub fn card(p: &Page, x: &Pass, stall_hours: u64, t: u64) -> String {
     let n = x.nn;
     let addr = e(&p.addr);
     let dir = format!("pages/{addr}/05.{n:02}");
-    let (_, col, label, owner_static) = COLUMNS[column_of(&x.tail)];
+    let (_, col, label, owner_static) = COLUMNS[column_of_pass(x)];
     let owner = if x.tail == "pack" {
         e(&pass_next(p, x))
     } else {
@@ -360,7 +366,7 @@ pub fn card(p: &Page, x: &Pass, stall_hours: u64, t: u64) -> String {
     let draft = format!("draft entry {}", last_entry(p, n, "draft"));
     let mut l = vec![
         format!("CARD 05.{n:02}  page {addr} ({})  read only, built from pages/{addr}/log.jsonl", e(&p.title)),
-        format!("  column:     {col} [{label}]; tail {} (entry {}); next move owed by {}", e(&x.tail), x.last_seq, owner),
+        format!("  column:     {col} [{label}]; tail {} (entry {}); next move owed by {}", e(display_tail(x)), x.last_seq, owner),
         format!("  outcome:    {} ({draft})", field("outcome")),
     ];
     for (k, v) in render::jobs(&x.fields) {
@@ -487,6 +493,8 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
             match load(&dir) {
                 Err(why) => format!("  {}  unreadable: {}", e(&name), clip(&why, WIDTH)),
                 Ok(p) => {
+                    let packed = p.passes.values().filter(|x| x.tail == "pack" && x.issue.is_none()).count();
+                    let ready = p.passes.values().filter(|x| x.tail == "pack" && x.issue.is_some()).count();
                     let c = |tail: &str| p.passes.values().filter(|x| x.tail == tail).count();
                     let attn = attention(&p, &render::edited(&p), stall_hours, t).len();
                     // Highest pass whose tail is neither closed nor withdrawn (05.02: withdrawn is not current).
@@ -503,7 +511,7 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
                         ),
                         Some(x) => {
                             let claim = e(x.claim.as_deref().unwrap_or("none"));
-                            let step = e(&x.tail);
+                            let step = e(display_tail(x));
                             let next = if p.halt.is_some() {
                                 format!("halted. {}", how_to_resume(&p))
                             } else {
@@ -517,10 +525,10 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
                         Some(h) => format!("lock held by {} | ", e(&h.worker)),
                         None => String::new(),
                     };
-                    format!("  {}  {}  entries {}, last {} | claimed by {} | {}step {} | next: {} | draft {}, ready {}, working {}, waiting check {}, checked {}, closed {} | attention {}{}",
+                    format!("  {}  {}  entries {}, last {} | claimed by {} | {}step {} | next: {} | draft {}, packed {}, ready {}, working {}, waiting check {}, checked {}, closed {} | attention {}{}",
                         e(&name), clip(&p.title, 30), p.events.len(), p.events.last().map(|ev| when(ev.time)).unwrap_or_else(|| UNKNOWN.into()),
                         claim, lock, step, e(&next),
-                        c("draft"), c("pack"), c("open"), c("return"), c("review"), c("closed"), attn, if p.halt.is_some() { ", HALTED" } else { "" })
+                        c("draft"), packed, ready, c("open"), c("return"), c("review"), c("closed"), attn, if p.halt.is_some() { ", HALTED" } else { "" })
                 }
             }
         };
@@ -550,10 +558,17 @@ mod tests {
         seq
     }
 
-    fn pass(p: &mut Page, nn: u32, tail: &str) {
+    fn pass(p: &mut Page, nn: u32, col_key: &str) {
+        let tail = match col_key {
+            "packed" | "ready" => "pack",
+            _ => col_key,
+        };
         let seq = ev(p, tail, T0, json!({"pass": nn}));
         let mut x = Pass { nn, tail: tail.into(), last_seq: seq, ..Default::default() };
         x.fields.insert("outcome".into(), json!(format!("outcome {nn}")));
+        if col_key == "ready" {
+            x.issue = Some(json!({"pass": nn}));
+        }
         if tail == "closed" {
             x.close = Some(json!({"outcome": "passed"}));
         }
@@ -584,8 +599,8 @@ mod tests {
     #[test]
     fn each_tail_shows_in_its_column() {
         let mut p = page();
-        for (i, (tail, ..)) in COLUMNS.iter().enumerate() {
-            pass(&mut p, i as u32 + 1, tail);
+        for (i, (col_key, ..)) in COLUMNS.iter().enumerate() {
+            pass(&mut p, i as u32 + 1, col_key);
         }
         let b = board(&p, false, T0);
         let lines: Vec<&str> = b.lines().collect();

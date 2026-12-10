@@ -380,6 +380,63 @@ fn wf_build_issues_second_pass_after_close_and_06_note() {
         .is_some_and(|f| f.text.contains("read closed 05.01")));
 }
 
+struct BuildSay {
+    says: Vec<String>,
+    lines: Vec<String>,
+    i: usize,
+}
+
+impl Prompter for BuildSay {
+    fn say(&mut self, line: &str) {
+        self.says.push(line.to_string());
+    }
+    fn ask(&mut self, _prompt: &str) -> AskResult {
+        if self.i >= self.lines.len() {
+            return AskResult::Eof;
+        }
+        let ans = self.lines[self.i].clone();
+        self.i += 1;
+        AskResult::Answer(ans)
+    }
+}
+
+fn run_build_until_pack_list(e: &Env, packed_only: bool) -> String {
+    let f = e.root.join("pack.txt");
+    std::fs::write(
+        &f,
+        "repo: game\nstart: main\noutcome: a = 2\nw01: set a to 2\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: b must change\ndone-when: checks pass.\n",
+    )
+    .unwrap();
+    page_held(&e, "04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
+    page_held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    if !packed_only {
+        page_held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
+    }
+    let mut pr = BuildSay {
+        says: vec![],
+        lines: vec!["pri".into(), "prime".into(), PG.into()],
+        i: 0,
+    };
+    let _ = run_with(&e.root, &mut pr).unwrap_err();
+    pr.says.join("\n")
+}
+
+#[test]
+fn wf_build_existing_packs_shows_packed_tail_before_issue() {
+    let e = Env::new("wf-build-packed");
+    init_page_for_build(&e);
+    let joined = run_build_until_pack_list(&e, true);
+    assert!(joined.contains("05.01 — tail packed"), "{joined}");
+}
+
+#[test]
+fn wf_build_existing_packs_shows_ready_tail_after_issue() {
+    let e = Env::new("wf-build-ready");
+    init_page_for_build(&e);
+    let joined = run_build_until_pack_list(&e, false);
+    assert!(joined.contains("05.01 — tail ready"), "{joined}");
+}
+
 #[test]
 fn wf_build_refuses_out_of_set_sub_lead() {
     let e = Env::new("wf-build-refuse");
