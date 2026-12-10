@@ -30,7 +30,7 @@
     const tbody = document.querySelector("#claims-table tbody");
     tbody.innerHTML = "";
     if (!claims.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="muted">No open passes with a claim in the fixture.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="muted">No live passes with a claim in the fixture.</td></tr>';
       return;
     }
     for (const c of claims) {
