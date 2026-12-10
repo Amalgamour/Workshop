@@ -715,6 +715,34 @@ tr:last-child td {
 .log-span-days-unreadable {
   margin: 0;
 }
+.distinct-log-dates-groups {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.distinct-log-dates-list {
+  margin: 0 0 8px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.distinct-log-dates-group {
+  margin-bottom: 10px;
+}
+.distinct-log-dates-label {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.distinct-log-dates-pages {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.distinct-log-dates-unreadable {
+  margin: 0;
+}
 .open-claims {
   margin-top: 20px;
 }

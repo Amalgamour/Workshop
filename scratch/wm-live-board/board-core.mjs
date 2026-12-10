@@ -263,6 +263,7 @@ export function bookRowFromPage(name, folded) {
   }
   const distinctLogActorCount = logActorsFromEvents(p.events).length;
   const distinctLogKindCount = logKindsFromEvents(p.events).length;
+  const distinctLogDateCount = distinctLogDatesFromEvents(p.events).length;
   return {
     address: name,
     title: p.title,
@@ -275,6 +276,7 @@ export function bookRowFromPage(name, folded) {
     grantEntries,
     distinctLogActorCount,
     distinctLogKindCount,
+    distinctLogDateCount,
     firstTime: isoTime(first),
     lastTime: isoTime(last),
     lastEventKind: last.kind || "unknown",
@@ -325,6 +327,27 @@ export function logKindsFromEvents(events) {
     if (e && typeof e.kind === "string" && e.kind.trim()) kinds.add(e.kind.trim());
   }
   return [...kinds].sort((a, b) => a.localeCompare(b));
+}
+
+/** UTC calendar date (`YYYY-MM-DD`) from one log event's time; missing/unparseable → skip (returns `null`). */
+export function utcCalendarDateFromEvent(ev) {
+  const iso = isoTime(ev);
+  if (iso === "unknown (no time in the log)") return null;
+  if (typeof iso === "string") {
+    const i = iso.indexOf("T");
+    if (i > 0) return iso.slice(0, i);
+  }
+  return null;
+}
+
+/** Sorted distinct UTC calendar dates among log entry times on one page. */
+export function distinctLogDatesFromEvents(events) {
+  const dates = new Set();
+  for (const e of events) {
+    const d = utcCalendarDateFromEvent(e);
+    if (d) dates.add(d);
+  }
+  return [...dates].sort((a, b) => a.localeCompare(b));
 }
 
 export function loadPageFromLogText(name, text) {
@@ -1219,6 +1242,48 @@ export function pagesByLogSpanDaysFromRows(rows) {
   }
 
   const groups = [...bySpan.values()].sort((a, b) => a.logSpanDays - b.logSpanDays);
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** How many distinct UTC calendar dates appear in a readable row's log entry times, or 0 when not a finite number. */
+export function distinctLogDateCountFromRow(row) {
+  const n = row.distinctLogDateCount;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many distinct UTC calendar dates appear in that page's log entry times.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not log span days, first log date, or last log date.
+ */
+export function pagesByDistinctLogDatesFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const distinctLogDateCount = distinctLogDateCountFromRow(row);
+    let g = byCount.get(distinctLogDateCount);
+    if (!g) {
+      g = { distinctLogDateCount, pages: [] };
+      byCount.set(distinctLogDateCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort(
+    (a, b) => a.distinctLogDateCount - b.distinctLogDateCount,
+  );
 
   return { groups, readablePages, unreadablePages };
 }

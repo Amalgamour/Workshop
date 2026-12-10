@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T09:50:31.895Z",
+    "generated": "2026-12-10T09:52:13.385Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -21,6 +21,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 7,
+      "distinctLogDateCount": 1,
       "firstTime": "2026-11-19T17:57:37Z",
       "lastTime": "2026-11-19T18:05:49Z",
       "lastEventKind": "elevate",
@@ -70,6 +71,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 7,
+      "distinctLogDateCount": 1,
       "firstTime": "2026-11-19T18:22:49Z",
       "lastTime": "2026-11-19T19:03:49Z",
       "lastEventKind": "elevate",
@@ -119,6 +121,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 1,
       "distinctLogActorCount": 6,
       "distinctLogKindCount": 11,
+      "distinctLogDateCount": 2,
       "firstTime": "2026-11-19T20:27:28Z",
       "lastTime": "2026-11-23T18:07:47Z",
       "lastEventKind": "close",
@@ -169,6 +172,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 5,
       "distinctLogKindCount": 10,
+      "distinctLogDateCount": 2,
       "firstTime": "2026-11-23T16:30:14Z",
       "lastTime": "2026-11-25T18:37:04Z",
       "lastEventKind": "close",
@@ -211,6 +215,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
+      "distinctLogDateCount": 1,
       "firstTime": "2026-11-23T16:30:20Z",
       "lastTime": "2026-11-23T20:26:05Z",
       "lastEventKind": "close",
@@ -253,6 +258,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
+      "distinctLogDateCount": 2,
       "firstTime": "2026-11-19T20:27:24Z",
       "lastTime": "2026-11-23T18:16:38Z",
       "lastEventKind": "close",
@@ -295,6 +301,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
+      "distinctLogDateCount": 1,
       "firstTime": "2026-11-23T18:18:24Z",
       "lastTime": "2026-11-23T20:36:40Z",
       "lastEventKind": "close",
@@ -337,6 +344,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 1,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 10,
+      "distinctLogDateCount": 2,
       "firstTime": "2026-11-23T16:31:12Z",
       "lastTime": "2026-11-25T18:07:21Z",
       "lastEventKind": "close",
@@ -387,6 +395,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 1,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 10,
+      "distinctLogDateCount": 3,
       "firstTime": "2026-11-23T20:22:16Z",
       "lastTime": "2026-11-25T20:09:50Z",
       "lastEventKind": "grant",
@@ -437,6 +446,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 1,
       "distinctLogActorCount": 5,
       "distinctLogKindCount": 15,
+      "distinctLogDateCount": 3,
       "firstTime": "2026-11-23T19:43:44Z",
       "lastTime": "2026-12-08T17:11:36Z",
       "lastEventKind": "return",
@@ -502,6 +512,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 2,
       "distinctLogKindCount": 4,
+      "distinctLogDateCount": 1,
       "firstTime": "2026-11-23T20:22:17Z",
       "lastTime": "2026-11-23T20:39:22Z",
       "lastEventKind": "pack",
@@ -544,6 +555,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 7,
       "distinctLogKindCount": 10,
+      "distinctLogDateCount": 4,
       "firstTime": "2026-11-19T19:22:27Z",
       "lastTime": "2026-11-25T18:05:02Z",
       "lastEventKind": "close",
@@ -610,6 +622,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 6,
       "distinctLogKindCount": 9,
+      "distinctLogDateCount": 2,
       "firstTime": "2026-11-19T20:03:35Z",
       "lastTime": "2026-11-23T18:07:32Z",
       "lastEventKind": "close",
@@ -668,6 +681,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 5,
       "distinctLogKindCount": 9,
+      "distinctLogDateCount": 2,
       "firstTime": "2026-11-19T20:03:35Z",
       "lastTime": "2026-11-23T19:33:45Z",
       "lastEventKind": "close",
@@ -718,6 +732,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
+      "distinctLogDateCount": 1,
       "firstTime": "2026-11-23T16:48:59Z",
       "lastTime": "2026-11-23T17:40:53Z",
       "lastEventKind": "close",
@@ -760,6 +775,7 @@ window.WM_BOARD_DATA = {
       "grantEntries": 0,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
+      "distinctLogDateCount": 1,
       "firstTime": "2026-11-23T16:57:09Z",
       "lastTime": "2026-11-23T19:32:05Z",
       "lastEventKind": "close",
@@ -1730,6 +1746,48 @@ window.WM_BOARD_DATA = {
         "logSpanDays": 15,
         "pages": [
           "90.50.10.0424"
+        ]
+      }
+    ],
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "pagesByDistinctLogDates": {
+    "groups": [
+      {
+        "distinctLogDateCount": 1,
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403",
+          "90.50.10.0408",
+          "90.50.10.0416",
+          "90.50.10.0426",
+          "90.50.10.0704",
+          "90.50.10.0705"
+        ]
+      },
+      {
+        "distinctLogDateCount": 2,
+        "pages": [
+          "90.50.10.0404",
+          "90.50.10.0407",
+          "90.50.10.0415",
+          "90.50.10.0419",
+          "90.50.10.0702",
+          "90.50.10.0703"
+        ]
+      },
+      {
+        "distinctLogDateCount": 3,
+        "pages": [
+          "90.50.10.0423",
+          "90.50.10.0424"
+        ]
+      },
+      {
+        "distinctLogDateCount": 4,
+        "pages": [
+          "90.50.10.0701"
         ]
       }
     ],
