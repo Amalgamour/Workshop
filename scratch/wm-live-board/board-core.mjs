@@ -247,6 +247,7 @@ export function bookRowFromPage(name, folded) {
     step: displayTail(x),
     next: passNext(p, x),
   }));
+  const first = p.events[0];
   const last = p.events[p.events.length - 1];
   const lastActor =
     last && typeof last.actor === "string" && last.actor.trim() ? last.actor.trim() : null;
@@ -256,6 +257,7 @@ export function bookRowFromPage(name, folded) {
     person: p.person,
     prime: p.prime,
     entries: p.events.length,
+    firstTime: isoTime(first),
     lastTime: isoTime(last),
     lastEventKind: last.kind || "unknown",
     lastEventActor: lastActor,
@@ -843,6 +845,55 @@ export function pagesByFirstPassHolderFromRows(rows) {
   const groups = [...byHolder.values()].sort((a, b) =>
     a.firstPassHolder.localeCompare(b.firstPassHolder),
   );
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** UTC calendar date from a readable row's existing `firstTime` (init entry; portion before `T`); missing/empty → `none`. */
+export function firstLogDateFromRow(row) {
+  const t = row.firstTime;
+  if (t == null || (typeof t === "string" && !t.trim())) return "none";
+  if (typeof t === "string") {
+    const i = t.indexOf("T");
+    if (i > 0) return t.slice(0, i);
+  }
+  return "none";
+}
+
+/**
+ * Group readable book rows by the UTC calendar date of each row's `firstTime` (init entry).
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not last log date, page step, or log entry count.
+ */
+export function pagesByFirstLogDateFromRows(rows) {
+  const byDate = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const firstLogDate = firstLogDateFromRow(row);
+    let g = byDate.get(firstLogDate);
+    if (!g) {
+      g = { firstLogDate, pages: [] };
+      byDate.set(firstLogDate, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byDate.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byDate.values()].sort((a, b) => {
+    if (a.firstLogDate === "none") return 1;
+    if (b.firstLogDate === "none") return -1;
+    return a.firstLogDate.localeCompare(b.firstLogDate);
+  });
 
   return { groups, readablePages, unreadablePages };
 }

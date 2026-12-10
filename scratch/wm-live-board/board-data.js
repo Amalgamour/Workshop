@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T09:32:25.419Z",
+    "generated": "2026-12-10T09:36:10.267Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -15,6 +15,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 9,
+      "firstTime": "2026-11-19T17:57:37Z",
       "lastTime": "2026-11-19T18:05:49Z",
       "lastEventKind": "elevate",
       "lastEventActor": "wf",
@@ -57,6 +58,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 9,
+      "firstTime": "2026-11-19T18:22:49Z",
       "lastTime": "2026-11-19T19:03:49Z",
       "lastEventKind": "elevate",
       "lastEventActor": "wf",
@@ -99,6 +101,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 22,
+      "firstTime": "2026-11-19T20:27:28Z",
       "lastTime": "2026-11-23T18:07:47Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -142,6 +145,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 12,
+      "firstTime": "2026-11-23T16:30:14Z",
       "lastTime": "2026-11-25T18:37:04Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -177,6 +181,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 11,
+      "firstTime": "2026-11-23T16:30:20Z",
       "lastTime": "2026-11-23T20:26:05Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -212,6 +217,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 11,
+      "firstTime": "2026-11-19T20:27:24Z",
       "lastTime": "2026-11-23T18:16:38Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -247,6 +253,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 12,
+      "firstTime": "2026-11-23T18:18:24Z",
       "lastTime": "2026-11-23T20:36:40Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -282,6 +289,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 22,
+      "firstTime": "2026-11-23T16:31:12Z",
       "lastTime": "2026-11-25T18:07:21Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -325,6 +333,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 23,
+      "firstTime": "2026-11-23T20:22:16Z",
       "lastTime": "2026-11-25T20:09:50Z",
       "lastEventKind": "grant",
       "lastEventActor": "matthew",
@@ -368,6 +377,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 57,
+      "firstTime": "2026-11-23T19:43:44Z",
       "lastTime": "2026-12-08T17:11:36Z",
       "lastEventKind": "return",
       "lastEventActor": "Grok-5",
@@ -426,6 +436,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "Claude",
       "entries": 8,
+      "firstTime": "2026-11-23T20:22:17Z",
       "lastTime": "2026-11-23T20:39:22Z",
       "lastEventKind": "pack",
       "lastEventActor": "Claude",
@@ -461,6 +472,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 42,
+      "firstTime": "2026-11-19T19:22:27Z",
       "lastTime": "2026-11-25T18:05:02Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -520,6 +532,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 29,
+      "firstTime": "2026-11-19T20:03:35Z",
       "lastTime": "2026-11-23T18:07:32Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -571,6 +584,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 20,
+      "firstTime": "2026-11-19T20:03:35Z",
       "lastTime": "2026-11-23T19:33:45Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -614,6 +628,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 11,
+      "firstTime": "2026-11-23T16:48:59Z",
       "lastTime": "2026-11-23T17:40:53Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -649,6 +664,7 @@ window.WM_BOARD_DATA = {
       "person": "matthew",
       "prime": "prima",
       "entries": 21,
+      "firstTime": "2026-11-23T16:57:09Z",
       "lastTime": "2026-11-23T19:32:05Z",
       "lastEventKind": "close",
       "lastEventActor": "prima",
@@ -1272,6 +1288,38 @@ window.WM_BOARD_DATA = {
         "pages": [
           "90.50.10.0424",
           "90.50.10.0426"
+        ]
+      }
+    ],
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "pagesByFirstLogDate": {
+    "groups": [
+      {
+        "firstLogDate": "2026-11-19",
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403",
+          "90.50.10.0404",
+          "90.50.10.0415",
+          "90.50.10.0701",
+          "90.50.10.0702",
+          "90.50.10.0703"
+        ]
+      },
+      {
+        "firstLogDate": "2026-11-23",
+        "pages": [
+          "90.50.10.0407",
+          "90.50.10.0408",
+          "90.50.10.0416",
+          "90.50.10.0419",
+          "90.50.10.0423",
+          "90.50.10.0424",
+          "90.50.10.0426",
+          "90.50.10.0704",
+          "90.50.10.0705"
         ]
       }
     ],

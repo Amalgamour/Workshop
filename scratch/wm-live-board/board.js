@@ -355,6 +355,35 @@
         : `Unreadable page logs: ${pagesByLogEntryCount.unreadablePages} — excluded from log-entry-count groups above`;
   }
 
+  function renderPagesByFirstLogDate(pagesByFirstLogDate) {
+    const list = document.getElementById("first-log-date-list");
+    const unreadEl = document.getElementById("first-log-date-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByFirstLogDate) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByFirstLogDate.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "first-log-date-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="first-log-date-label">${esc(g.firstLogDate)}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="first-log-date-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByFirstLogDate.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from first-log-date groups above)"
+        : `Unreadable page logs: ${pagesByFirstLogDate.unreadablePages} — excluded from first-log-date groups above`;
+  }
+
   function renderPagesByFirstPassHolder(pagesByFirstPassHolder) {
     const list = document.getElementById("first-pass-holder-list");
     const unreadEl = document.getElementById("first-pass-holder-unreadable");
@@ -501,6 +530,7 @@
     renderPagesByLastLogDate(data.pagesByLastLogDate);
     renderPagesByLogEntryCount(data.pagesByLogEntryCount);
     renderPagesByFirstPassHolder(data.pagesByFirstPassHolder);
+    renderPagesByFirstLogDate(data.pagesByFirstLogDate);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);
