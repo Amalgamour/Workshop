@@ -1,0 +1,30 @@
+=== RUN 1 stop after job 1 ===
+ws: You are cursor-demo, builder, in /agent/repos/Workshop/demo/workstation/sample-worker. Right? (yes / no)
+> ws: Signed in.
+ws: Pack ready. Page 10.10.10.9091 "practice" · pass 05.01 · hand: full pack
+ws: Goal: practice ws guided work
+ws: Done when: both jobs reported and return filed
+ws: May touch: docs/practice.md · Must not: anything outside grant
+ws: Stop if: the change needs a new page face
+ws: Job 1 of 2 w01: Write docs/practice.md line one: practice ws
+ws: Job 2 of 2 w02: Write docs/practice.md line two: stop and resume works
+ws: Links:
+ws:   pages/10.10.10.9091/05.01/PROMPT.md — released hand-out text
+ws:   pages/10.10.10.9091/05.01/AGENTS.md — builder rules for this pass
+ws: Hand-back: RETURN-TEMPLATE.md fields (pack and worker filled at file time)
+ws: Commands: help · show pack · show links · show job · answers · stop
+ws: Job 1 — why are you taking this job?
+> ws: w01 status? (one of: done, partly-done, need, blocked, declined)
+> ws: What did you do? (short)
+> ws: Job 2 — why are you taking this job?
+> ws: Stopped. Session saved. Run ws again to resume.
+
+=== RUN 2 resume and finish ===
+ws: You are cursor-demo, builder, in /agent/repos/Workshop/demo/workstation/sample-worker. Right? (yes / no)
+> ws: Signed in.
+ws: Resuming 10.10.10.9091 05.01 at job 2.
+ws: Job 2 — why are you taking this job?
+> ws: w02 status? (one of: done, partly-done, need, blocked, declined)
+> ws: What did you do? (short)
+> ws: Return filed: .ws/outbox/10.10.10.9091.05.01.return.md
+ws: PUSH-STUB.json written. Compute delivers when ready.

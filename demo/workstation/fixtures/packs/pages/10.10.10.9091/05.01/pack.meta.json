@@ -1,0 +1,35 @@
+{
+  "page": "10.10.10.9091",
+  "title": "practice",
+  "pass": "05.01",
+  "state": "ready",
+  "template_version": "v5",
+  "goal": "practice ws guided work",
+  "done_when": "both jobs reported and return filed",
+  "grant": "docs/practice.md",
+  "may_touch": "docs/practice.md",
+  "must_not": "anything outside grant",
+  "stop_if": "the change needs a new page face",
+  "branch": "pass/10.10.10.9091.05.01",
+  "pack_hash": "0eb884580bb06bac9a3de16629339e3c0356e1d7e346e44e63b391470d30d874",
+  "jobs": [
+    {
+      "id": "w01",
+      "text": "Write docs/practice.md line one: practice ws"
+    },
+    {
+      "id": "w02",
+      "text": "Write docs/practice.md line two: stop and resume works"
+    }
+  ],
+  "links": [
+    {
+      "path": "pages/10.10.10.9091/05.01/PROMPT.md",
+      "why": "released hand-out text"
+    },
+    {
+      "path": "pages/10.10.10.9091/05.01/AGENTS.md",
+      "why": "builder rules for this pass"
+    }
+  ]
+}
