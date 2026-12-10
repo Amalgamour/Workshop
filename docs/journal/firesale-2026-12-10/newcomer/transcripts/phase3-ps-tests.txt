@@ -1,0 +1,62 @@
+===== file bytes of the three ps1 scripts =====
+run-practice.ps1: len=440 bom=False crlf=0 lf_only=0 non_ascii=[]
+setup-practice-build.ps1: len=2915 bom=False crlf=0 lf_only=0 non_ascii=[]
+setup-practice.ps1: len=3490 bom=False crlf=0 lf_only=0 non_ascii=[]
+
+===== pwsh Set-Content encoding of a here-string (what the script does) =====
+bytes=22
+head=114,101,112,111,58,32,103,97,109,101,10,115,116
+
+===== CRLF pack file through wf draft on a fresh no-pack kit =====
+page 10.10.10.9091 started. Next: Prime writes 01 and 04 goals.
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+released face 04. The page has no holder.
+locked face 01. Next: wf try-out 10.10.10.9091 before work.
+released face 01. The page has no holder.
+
+Practice kit ready at: /tmp/wf-crlf-kit
+wf build:  cd /tmp/wf-crlf-kit && WF_ROOT=. /home/ubuntu/newcomer-workshop/target-builder/release/wf build   (sign in as pri)
+Page 10.10.10.9091 has faces 01 and 04; no pack yet — issue 05.01 with wf build.
+After issue, wf work as a worker; pack-old.txt / pack-new.txt are for manual draft later.
+crlf pack bytes 374 cr count 9
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+drafted 05.01. Next: wf pack 10.10.10.9091 1 --as pri
+CRLF_DRAFT_EXIT:0
+released face 04. The page has no holder.
+
+===== UTF-16 LE pack (what Out-File would write; the scripts use Set-Content) =====
+utf16 head b'\xff\xfer\x00e\x00p\x00'
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+wf: cannot read /tmp/wf-crlf-kit/pack-utf16.txt: stream did not contain valid UTF-8
+UTF16_DRAFT_EXIT:1
+released face 04. The page has no holder.
+
+===== UTF-8 BOM pack =====
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+wf: --field cannot contain control characters
+BOM_DRAFT_EXIT:1
+released face 04. The page has no holder.
+
+===== correct ps1 byte check =====
+run-practice.ps1: bytes=440 BOM=False CRLF=0 LF=9 non_ascii=0
+setup-practice-build.ps1: bytes=2915 BOM=False CRLF=0 LF=76 non_ascii=0
+setup-practice.ps1: bytes=3490 BOM=False CRLF=0 LF=90 non_ascii=0
+
+===== git init when default branch is already main =====
+branch after init: main
+checkout -b main exit:0
+branch now: main
+
+===== same two git lines under pwsh, native-error preference FALSE (this machine default) =====
+pref=False
+continued after checkout
+branch=main
+PWSH_FALSE_EXIT:0
+
+===== same lines with native-error preference TRUE =====
+continued after checkout
+PWSH_TRUE_EXIT:0
+
+===== Remove-Item -Recurse -Force on a git dir with read-only files =====
+REMOVE_FAILED: Access to the path '/tmp/git-ro/.git/logs/refs/heads/master' is denied.
+still there? YES

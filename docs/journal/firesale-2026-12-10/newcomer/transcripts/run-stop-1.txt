@@ -1,0 +1,71 @@
+Using wf: /home/ubuntu/newcomer-workshop/target-builder/release/wf
+[6n                                                                                                                                                                                                                                                                                                      page 10.10.10.9091 started. Next: Prime writes 01 and 04 goals.
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+released face 04. The page has no holder.
+locked face 01. Next: wf try-out 10.10.10.9091 before work.
+released face 01. The page has no holder.
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+drafted 05.01. Next: wf pack 10.10.10.9091 1 --as pri
+released face 04. The page has no holder.
+locked face 05. Next: wf try-out 10.10.10.9091 before work.
+=== WORKSHOP JOB 10.10.10.9091.05.01 ===
+Pack hash: d77a3e49e028abb25b341a832c9697738d36264ad864b9442bc879a38da9a375 (log entry 13, 2026-12-10T05:19:12Z)
+You are: the builder. Claim first:
+  wf claim 10.10.10.9091 01 --as <your-name>
+Repo: game   Branch: pass/10.10.10.9091.05.01   Start: 1e724329356034b274afeefe5e1bdc16839d5196
+Read first: pages/10.10.10.9091/05.01/AGENTS.md (sha256 ab3ef5bd7abe), and in the kit folder (the folder with src/ and AGENTS.md, not the run folder that holds pages/): docs/AXIOMS.md, docs/DESIGN.md
+Goal (face 01):
+Goal: practice wf work.
+Done when: checks pass.
+Jobs:
+  w01: Write docs/practice.md line one
+  w02: kind: note | title: learned | reason: close | how: answer | file: none | done when: done | check: none
+May touch: docs/
+Must not: anything else (the return check refuses it)
+The return file under .workshop/returns/ is always allowed and must be listed in changed.
+Checks: file-exists:docs/practice.md
+Done when (face 01): checks pass.
+Stop if: none (then end that job `need` or `blocked`, say why)
+Hand back: copy pages/10.10.10.9091/05.01/RETURN-TEMPLATE.md to .workshop/returns/10.10.10.9091.05.01.md,
+fill it, commit on your pass branch, created from the start commit; push only where your setup says, then:
+  wf return 10.10.10.9091 01 --branch pass/10.10.10.9091.05.01 --commit <sha> --file .workshop/returns/10.10.10.9091.05.01.md --as <your-name>
+Pass numbers may be written 1 or 01. Hashes are sha256 (12-char prefix).
+=== END JOB ===
+issued 05.01. Next: a builder runs wf claim 10.10.10.9091 1 --as <name>
+released face 05. The page has no holder.
+                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Practice kit ready at: /home/ubuntu/newcomer-workshop/practice-wf-work
+[6n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            From repo root (/home/ubuntu/newcomer-workshop), one command:
+[6n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              .\docs\plan\wf-work\run-practice.ps1
+[6n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            If scripts are blocked:
+[6n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              powershell -ExecutionPolicy Bypass -File .\docs\plan\wf-work\run-practice.ps1
+[6n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Or after setup only:
+[6n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              $env:WF_ROOT = Join-Path $PWD 'practice-wf-work'; & '/home/ubuntu/newcomer-workshop/target-builder/release/wf' work
+[6n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Page: 10.10.10.9091 has issued 05.01.
+[6n                                                                                                                                                                                                                                                                                                      Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] worker
+worker
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+Page 10.10.10.9091 "practice". Next ready pack: 05.01.
+Take it? (yes / no) > 
+[[SEND 4 prompt='Take it? (yes / no) >']] yes
+yes
+claimed 05.01. Read pages/10.10.10.9091/05.01/PROMPT.md and pages/10.10.10.9091/05.01/AGENTS.md
+You have 05.01. I made your branch. I hold the page until you finish.
+GOAL
+Goal: practice wf work.
+Done when: checks pass.
+JOB 1 of 2 w01
+Write docs/practice.md line one
+Why does this job exist? > 
+[[SEND 5 prompt='Why does this job exist? >']] stop
+stop
+Stopped. Your answers are saved. Run wf work again on this page to resume.
+                                                                                                                                                                                                                                                                                                      
+[[READ_ERR [Errno 5] Input/output error]]

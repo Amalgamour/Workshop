@@ -1,0 +1,109 @@
+Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] worker
+worker
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+You already hold 05.01 (claimed as Matthew).
+Resume where you stopped? (yes / no) > 
+[[SEND 4 prompt='Resume where you stopped? (yes / no) >']] yes
+yes
+Resuming 05.01.
+JOB 1 of 2 w01
+Write docs/practice.md line one
+Your saved answer — why: practice the job
+Your saved typed words: line one
+Add more typed words (blank line ends).
+> 
+[[SEND 5 prompt='>']] line two
+line two
+> 
+[[SEND 6 prompt='>']] 
+
+Wrote docs/practice.md.
+How did it go? done / partly-done / declined / need / blocked > 
+[[SEND 7 prompt='How did it go? done / partly-done / declined / need / blocked >']] finished
+finished
+Pick one of: done, partly-done, declined, need, blocked.
+How did it go? done / partly-done / declined / need / blocked > 
+[[SEND 8 prompt='How did it go? done / partly-done / declined / need / blocked >']] done
+done
+What did you do? > 
+[[SEND 9 prompt='What did you do? >']] wrote two lines
+wrote two lines
+Any issues? > 
+[[SEND 10 prompt='Any issues? >']] none
+none
+JOB 2 of 2 note
+learned
+Reason: close
+How: answer
+Done when: done
+Check: none
+What were you doing? > 
+[[SEND 11 prompt='What were you doing? >']] writing
+writing
+What did not work? > 
+[[SEND 12 prompt='What did not work? >']] nothing
+nothing
+What did you learn? > 
+[[SEND 13 prompt='What did you learn? >']] resume keeps the lines
+resume keeps the lines
+Where did you stop? > 
+[[SEND 14 prompt='Where did you stop? >']] after line two
+after line two
+What comes next? > 
+[[SEND 15 prompt='What comes next? >']] file it
+file it
+Saved in the return.
+Whole-pack questions.
+What did you notice? > 
+[[SEND 16 prompt='What did you notice? >']] none
+none
+What is not done? > 
+[[SEND 17 prompt='What is not done? >']] none
+none
+Anything unprompted? > 
+[[SEND 18 prompt='Anything unprompted? >']] none
+none
+Anything that did not fit? > 
+[[SEND 19 prompt='Anything that did not fit? >']] none
+none
+Design review (files compared and result)? > 
+[[SEND 20 prompt='Design review (files compared and result)? >']] no kit design files in game/docs
+no kit design files in game/docs
+Pack done summary? > 
+[[SEND 21 prompt='Pack done summary? >']] done
+done
+Pack-typo (none or wNN | blocking=yes/no | note: ...)? > 
+[[SEND 22 prompt='Pack-typo (none or wNN | blocking=yes/no | note: ...)? >']] none
+none
+Running the checks...
+  file-exists:docs/practice.md: ok
+Here is your return.
+# Return 10.10.10.9091.05.01
+pack: d77a3e49e028abb25b341a832c9697738d36264ad864b9442bc879a38da9a375
+done: done
+changed: wf will fill from git
+noticed: none
+w01: done - typed: line one
+line two | wrote two lines
+w02: done - doing: writing | stopped: after line two | next: file it
+proof: file-exists:docs/practice.md: ok
+file-exists: docs/practice.md ok
+design review: no kit design files in game/docs
+not done: none
+unprompted: none
+overflow: none
+File it? (yes / no) > 
+[[SEND 23 prompt='File it? (yes / no) >']] y
+y
+return filed on 05.01. Next: wf lockout 10.10.10.9091 05 --reason check --as <checker>; wf check 10.10.10.9091 1 --note <text> --as <checker>; wf release 10.10.10.9091 --as <checker> (checker must not be the builder who claimed)
+DONE. 05.01 is now "return".
+To see it: wf show 10.10.10.9091 05.01
+
+[[READ_ERR [Errno 5] Input/output error]]

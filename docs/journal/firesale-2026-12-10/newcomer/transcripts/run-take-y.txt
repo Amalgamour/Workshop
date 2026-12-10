@@ -1,0 +1,28 @@
+Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] worker
+worker
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+Page 10.10.10.9091 "practice". Next ready pack: 05.02.
+Take it? (yes / no) > 
+[[SEND 4 prompt='Take it? (yes / no) >']] y
+y
+claimed 05.02. Read pages/10.10.10.9091/05.02/PROMPT.md and pages/10.10.10.9091/05.01/AGENTS.md
+You have 05.02. I made your branch. I hold the page until you finish.
+GOAL
+Goal: practice wf build.
+Done when: checks pass.
+JOB 1 of 2 build
+Write doc
+Reason: learn
+How: type words
+File: docs/new.md
+Done when: exists
+Check: file-exists:docs/new.md
+Why does this job exist? > 
+[[UNKNOWN PROMPT]] Why does this job exist? >

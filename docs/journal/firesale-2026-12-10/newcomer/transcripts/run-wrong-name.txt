@@ -1,0 +1,13 @@
+Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] prime
+prime
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+wf: refused: only the prime (pri) or the page-set sub-lead (none) may build on this page, not Matthew
+
+[[READ_ERR [Errno 5] Input/output error]]

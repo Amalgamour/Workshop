@@ -1,0 +1,366 @@
+===== FIRESALE NEWCOMER PHASE 1 TRANSCRIPT =====
+date: 2026-12-10T05:12:39Z
+host: Linux cursor 6.18.67+ #1 SMP PREEMPT_DYNAMIC Mon Dec  7 21:56:55 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+clean checkout: /home/ubuntu/newcomer-workshop
+branch: cursor/wf-work-session-2026-12-09
+commit: 180d292ad50fed8731697539d3bbaed93e930c5f
+note: Workshop path in the HOWTO is D:\Git\Workshop. This machine is Linux. The clean tree is a separate checkout of that branch.
+
+===== LITERAL STEP 1 (paste the HOWTO block into bash) =====
+exit_cd_windows_path=1
+pwd_after_fallback=/home/ubuntu/newcomer-workshop
+
+===== LITERAL STEP 2 (PowerShell lines pasted into bash) =====
+AFTER
+exit_powershell_env_in_bash=0
+
+===== pwsh edition and execution policy (this machine) =====
+PSVersion=7.5.4
+PSEdition=Core
+ExecutionPolicy=Unrestricted
+cwd=/home/ubuntu/newcomer-workshop
+
+
+===== RECAPTURE literal steps with stderr (2>&1) =====
+--- cd D:\Git\Workshop ---
+--: line 6: cd: D:\Git\Workshop: No such file or directory
+exit=1
+--- paste step 2 into bash ---
+bash: line 1: :CARGO_TARGET_DIR: command not found
+CARGO_TARGET_DIR=<unset>
+exit=0
+--- paste the one-command script into bash (before build) ---
+bash: line 1: .docsplanwf-workrun-practice.ps1: command not found
+exit=127
+
+===== pwsh Join-Path backslash probe =====
+PATH=/home/ubuntu/newcomer-workshop/target-builder/release/wf.exe
+EXISTS=False
+PATH=/home/ubuntu/newcomer-workshop/target-builder/release/wf
+EXISTS=True
+PATH=/home/ubuntu/newcomer-workshop/target-builder/debug/wf.exe
+EXISTS=False
+PATH=/home/ubuntu/newcomer-workshop/target-builder/debug/wf
+EXISTS=False
+PATH=/home/ubuntu/newcomer-workshop/bin/wf.exe
+EXISTS=False
+
+===== LITERAL step 3 via pwsh ExecutionPolicy Bypass: setup only first (run-practice starts interactive wf) =====
+Command: pwsh -NoProfile -ExecutionPolicy Bypass -File ./docs/plan/wf-work/setup-practice.ps1
+Using wf: /home/ubuntu/newcomer-workshop/target-builder/release/wf
+page 10.10.10.9091 started. Next: Prime writes 01 and 04 goals.
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+released face 04. The page has no holder.
+locked face 01. Next: wf try-out 10.10.10.9091 before work.
+released face 01. The page has no holder.
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+drafted 05.01. Next: wf pack 10.10.10.9091 1 --as pri
+released face 04. The page has no holder.
+locked face 05. Next: wf try-out 10.10.10.9091 before work.
+=== WORKSHOP JOB 10.10.10.9091.05.01 ===
+Pack hash: 945972669340e45a3b1170a5beab3c93e1e8599956edf52676f0c5655f80a247 (log entry 13, 2026-12-10T05:13:26Z)
+You are: the builder. Claim first:
+  wf claim 10.10.10.9091 01 --as <your-name>
+Repo: game   Branch: pass/10.10.10.9091.05.01   Start: bfeea01a5664c6cb39dda9c45419c39fab4b8497
+Read first: pages/10.10.10.9091/05.01/AGENTS.md (sha256 ab3ef5bd7abe), and in the kit folder (the folder with src/ and AGENTS.md, not the run folder that holds pages/): docs/AXIOMS.md, docs/DESIGN.md
+Goal (face 01):
+Goal: practice wf work.
+Done when: checks pass.
+Jobs:
+  w01: Write docs/practice.md line one
+  w02: kind: note | title: learned | reason: close | how: answer | file: none | done when: done | check: none
+May touch: docs/
+Must not: anything else (the return check refuses it)
+The return file under .workshop/returns/ is always allowed and must be listed in changed.
+Checks: file-exists:docs/practice.md
+Done when (face 01): checks pass.
+Stop if: none (then end that job `need` or `blocked`, say why)
+Hand back: copy pages/10.10.10.9091/05.01/RETURN-TEMPLATE.md to .workshop/returns/10.10.10.9091.05.01.md,
+fill it, commit on your pass branch, created from the start commit; push only where your setup says, then:
+  wf return 10.10.10.9091 01 --branch pass/10.10.10.9091.05.01 --commit <sha> --file .workshop/returns/10.10.10.9091.05.01.md --as <your-name>
+Pass numbers may be written 1 or 01. Hashes are sha256 (12-char prefix).
+=== END JOB ===
+issued 05.01. Next: a builder runs wf claim 10.10.10.9091 1 --as <name>
+released face 05. The page has no holder.
+
+Practice kit ready at: /home/ubuntu/newcomer-workshop/practice-wf-work
+From repo root (/home/ubuntu/newcomer-workshop), one command:
+  .\docs\plan\wf-work\run-practice.ps1
+If scripts are blocked:
+  powershell -ExecutionPolicy Bypass -File .\docs\plan\wf-work\run-practice.ps1
+Or after setup only:
+  $env:WF_ROOT = Join-Path $PWD 'practice-wf-work'; & '/home/ubuntu/newcomer-workshop/target-builder/release/wf' work
+Page: 10.10.10.9091 has issued 05.01.
+setup_ps1_exit=0
+
+===== HOWTO View the return =====
+WF_ROOT=/home/ubuntu/newcomer-workshop/practice-wf-work
+wf=/home/ubuntu/newcomer-workshop/target-builder/release/wf
+--- show ---
+# Return 10.10.10.9091.05.01
+pack: 945972669340e45a3b1170a5beab3c93e1e8599956edf52676f0c5655f80a247
+done: both jobs done
+changed: A .workshop/returns/10.10.10.9091.05.01.md, A docs/practice.md
+noticed: none
+w01: done - typed: line one | wrote the practice line
+w02: done - doing: writing the doc | stopped: at the end of the job | next: file the return
+proof: file-exists:docs/practice.md: ok
+file-exists: docs/practice.md ok
+design review: kit has no AXIOMS.md or DESIGN.md to compare
+not done: none
+unprompted: none
+overflow: none
+SHOW_EXIT=0
+--- verify ---
+ok: log chain holds (19 entries, head f30c62ad9886); every view matches the log
+  05.01: AGENTS.md hash ab3ef5bd7abe holds; PROMPT.md hash 4d1296eb6f3b holds; links 4 hold
+VERIFY_EXIT=0
+--- game git log ---
+3abd39f (HEAD -> pass/10.10.10.9091.05.01) wf work return
+bfeea01 (main) start
+--- practice.md ---
+----
+line one$
+----
+--- return file ---
+practice-wf-work/game/.workshop/returns/10.10.10.9091.05.01.md
+
+===== newcomer tries wf with no args, then --help, then help =====
+--- no args ---
+wf - Workshop workflow tool (see README.md)
+Every command that writes needs --as <name> (or set WF_AS).
+  init-page <page> --title T --person P --prime L --grant "src/,tests/x.rs" --grant-ref t300u [--system --system-ref tNNNu]
+  set-prime <page> <name> --ref tNNNu         person or current prime
+  set-pack-delegate <page> <name> --ref tNNNu [--revoke]   person or prime; a pack-delegate may pack, and may not close or sign off
+  grant <page> --paths "a,b" --ref t301u [--answers <entry>]   person
+  face-write <page> <01|02|04|06|08> --text T | --file F [--section goals|decisions|responses]
+  draft <page> --file pack.txt [--pass NN] [--overlap-ok NN --why T]  prime; pins 04, 06, last closed 05
+  pack <page> <NN> [--overlap-ok NN --why T]    prime or a pack-delegate; the delegate may not close or sign off; checks, then prints the prompt box
+  issue <page> <NN>                             prime; log-only hand-off before claim (does not publish)
+  claim <page> <NN>                             builder; first claim wins (after issue)
+  withdraw <page> <NN> --why T                  prime; a packed pass with no claim; tail becomes withdrawn
+  unclaim <page> <NN> --why T                  prime; clears a stuck open claim so another builder may claim
+  return <page> <NN> --branch B --commit SHA --file PATH   the claim holder's ping
+  check <page> <NN> [--note T] [--fail T] [--dry-run]   checker (never the builder); --dry-run writes nothing
+  signoff <page> <NN> --outcome passed|failed|blocked|needs-authority [--cards w01=accepted,..] [--note T]
+  close <page> <NN>                             prime; writes the close record
+  elevate <page> <NN> --to prime|person --item T
+  answer <page> <entry> --text T
+  halt <page> --note "why (ref)"               prime or person; refused while a pass is open
+  resume <page> --note "why (ref)"             prime or person; draft, pack and claim go on
+  lockout <page> <01|04|05> --reason T          one worker; first lockout wins
+  try-out <page>                                read only: does the lockout hold
+  release <page> [--override --reason T]        holder releases; Prime or person may override
+  status <page>                                 now strip, board, feed (read only)
+  observe <page> [--stall-hours 24] [--record T]   observer signals; --record files a finding
+  verify <page> [--fix]                         check the log chain and every view file
+  pack ... --branch returns                     use the one shared returns branch (t401u)
+  publish-pack <page> [<NN>]                    prime: commit pages/<page> by path, push to packs (never forced); a pack-delegate may not
+  builder-prompt <page> <NN>                    read-only print of the sealed prompt (no log entry)
+  return ... --push                             builder: merge the commit into the branch, record, push it
+  intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
+  board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
+                                                no page: one line per page (book board)
+  work                                          worker session: sign in, claim, jobs, return
+  build                                         Prime session: design check, pack, seal, issue
+  show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
+Root folder: current folder, or WF_ROOT.
+EXIT:0
+--- --help ---
+wf - Workshop workflow tool (see README.md)
+Every command that writes needs --as <name> (or set WF_AS).
+  init-page <page> --title T --person P --prime L --grant "src/,tests/x.rs" --grant-ref t300u [--system --system-ref tNNNu]
+  set-prime <page> <name> --ref tNNNu         person or current prime
+  set-pack-delegate <page> <name> --ref tNNNu [--revoke]   person or prime; a pack-delegate may pack, and may not close or sign off
+  grant <page> --paths "a,b" --ref t301u [--answers <entry>]   person
+  face-write <page> <01|02|04|06|08> --text T | --file F [--section goals|decisions|responses]
+  draft <page> --file pack.txt [--pass NN] [--overlap-ok NN --why T]  prime; pins 04, 06, last closed 05
+  pack <page> <NN> [--overlap-ok NN --why T]    prime or a pack-delegate; the delegate may not close or sign off; checks, then prints the prompt box
+  issue <page> <NN>                             prime; log-only hand-off before claim (does not publish)
+  claim <page> <NN>                             builder; first claim wins (after issue)
+  withdraw <page> <NN> --why T                  prime; a packed pass with no claim; tail becomes withdrawn
+  unclaim <page> <NN> --why T                  prime; clears a stuck open claim so another builder may claim
+  return <page> <NN> --branch B --commit SHA --file PATH   the claim holder's ping
+  check <page> <NN> [--note T] [--fail T] [--dry-run]   checker (never the builder); --dry-run writes nothing
+  signoff <page> <NN> --outcome passed|failed|blocked|needs-authority [--cards w01=accepted,..] [--note T]
+  close <page> <NN>                             prime; writes the close record
+  elevate <page> <NN> --to prime|person --item T
+  answer <page> <entry> --text T
+  halt <page> --note "why (ref)"               prime or person; refused while a pass is open
+  resume <page> --note "why (ref)"             prime or person; draft, pack and claim go on
+  lockout <page> <01|04|05> --reason T          one worker; first lockout wins
+  try-out <page>                                read only: does the lockout hold
+  release <page> [--override --reason T]        holder releases; Prime or person may override
+  status <page>                                 now strip, board, feed (read only)
+  observe <page> [--stall-hours 24] [--record T]   observer signals; --record files a finding
+  verify <page> [--fix]                         check the log chain and every view file
+  pack ... --branch returns                     use the one shared returns branch (t401u)
+  publish-pack <page> [<NN>]                    prime: commit pages/<page> by path, push to packs (never forced); a pack-delegate may not
+  builder-prompt <page> <NN>                    read-only print of the sealed prompt (no log entry)
+  return ... --push                             builder: merge the commit into the branch, record, push it
+  intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
+  board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
+                                                no page: one line per page (book board)
+  work                                          worker session: sign in, claim, jobs, return
+  build                                         Prime session: design check, pack, seal, issue
+  show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
+Root folder: current folder, or WF_ROOT.
+EXIT:0
+--- help ---
+wf - Workshop workflow tool (see README.md)
+Every command that writes needs --as <name> (or set WF_AS).
+  init-page <page> --title T --person P --prime L --grant "src/,tests/x.rs" --grant-ref t300u [--system --system-ref tNNNu]
+  set-prime <page> <name> --ref tNNNu         person or current prime
+  set-pack-delegate <page> <name> --ref tNNNu [--revoke]   person or prime; a pack-delegate may pack, and may not close or sign off
+  grant <page> --paths "a,b" --ref t301u [--answers <entry>]   person
+  face-write <page> <01|02|04|06|08> --text T | --file F [--section goals|decisions|responses]
+  draft <page> --file pack.txt [--pass NN] [--overlap-ok NN --why T]  prime; pins 04, 06, last closed 05
+  pack <page> <NN> [--overlap-ok NN --why T]    prime or a pack-delegate; the delegate may not close or sign off; checks, then prints the prompt box
+  issue <page> <NN>                             prime; log-only hand-off before claim (does not publish)
+  claim <page> <NN>                             builder; first claim wins (after issue)
+  withdraw <page> <NN> --why T                  prime; a packed pass with no claim; tail becomes withdrawn
+  unclaim <page> <NN> --why T                  prime; clears a stuck open claim so another builder may claim
+  return <page> <NN> --branch B --commit SHA --file PATH   the claim holder's ping
+  check <page> <NN> [--note T] [--fail T] [--dry-run]   checker (never the builder); --dry-run writes nothing
+  signoff <page> <NN> --outcome passed|failed|blocked|needs-authority [--cards w01=accepted,..] [--note T]
+  close <page> <NN>                             prime; writes the close record
+  elevate <page> <NN> --to prime|person --item T
+  answer <page> <entry> --text T
+  halt <page> --note "why (ref)"               prime or person; refused while a pass is open
+  resume <page> --note "why (ref)"             prime or person; draft, pack and claim go on
+  lockout <page> <01|04|05> --reason T          one worker; first lockout wins
+  try-out <page>                                read only: does the lockout hold
+  release <page> [--override --reason T]        holder releases; Prime or person may override
+  status <page>                                 now strip, board, feed (read only)
+  observe <page> [--stall-hours 24] [--record T]   observer signals; --record files a finding
+  verify <page> [--fix]                         check the log chain and every view file
+  pack ... --branch returns                     use the one shared returns branch (t401u)
+  publish-pack <page> [<NN>]                    prime: commit pages/<page> by path, push to packs (never forced); a pack-delegate may not
+  builder-prompt <page> <NN>                    read-only print of the sealed prompt (no log entry)
+  return ... --push                             builder: merge the commit into the branch, record, push it
+  intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
+  board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
+                                                no page: one line per page (book board)
+  work                                          worker session: sign in, claim, jobs, return
+  build                                         Prime session: design check, pack, seal, issue
+  show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
+Root folder: current folder, or WF_ROOT.
+EXIT:0
+
+===== HOWTO Try wf build: setup-practice-build.ps1 =====
+Using wf: /home/ubuntu/newcomer-workshop/target-builder/release/wf
+page 10.10.10.9091 started. Next: Prime writes 01 and 04 goals.
+locked face 04. Next: wf try-out 10.10.10.9091 before work.
+released face 04. The page has no holder.
+locked face 01. Next: wf try-out 10.10.10.9091 before work.
+released face 01. The page has no holder.
+
+Practice kit ready at: /home/ubuntu/newcomer-workshop/practice-wf-build
+wf build: set WF_ROOT to this folder, sign in as pri, run: & '/home/ubuntu/newcomer-workshop/target-builder/release/wf' build
+Page 10.10.10.9091 has faces 01 and 04; no pack yet.
+SETUP_BUILD_EXIT:0
+
+===== HOWTO Finish the loop (PowerShell steps, run in bash) =====
+wf=/home/ubuntu/newcomer-workshop/target-builder/release/wf
+--- lockout check ---
+locked face 05. Next: wf try-out 10.10.10.9091 before work.
+EXIT:0
+--- check ---
+check 05.01: pass
+  check ok: file-exists:docs/new.md
+    file-exists: docs/new.md ok
+  frame ok: changed A .workshop/returns/10.10.10.9091.05.01.md, A docs/new.md
+  job w01: done why: practice the job did: wrote the practice line issues: none
+  job w02: done why: the prompt order did: doing: writing the doc | stopped: at the end of the job | next: file the return issues: nothing
+  done when (01): checks pass -> checks ok; the checker judges the rest
+  checker note: looks fine
+EXIT:0
+--- release chk ---
+released face 05. The page has no holder.
+EXIT:0
+--- lockout signoff ---
+locked face 05. Next: wf try-out 10.10.10.9091 before work.
+EXIT:0
+--- signoff ---
+signed off 05.01 passed. Next: wf close 10.10.10.9091 1
+EXIT:0
+--- close ---
+close record 10.10.10.9091.05.01
+pack:       96ba9af06d91756460cfae3e3a5cef6075164966e7dade7d4d0dba0ee50a9148
+return:     3cfec300b894ec0362035b1f82cf0a8cc77fe79d530972fc16d4805b098b8fed
+commit:     78f75c07c27b6c2b00306d9588742b95ab02310b on pass/10.10.10.9091.05.01 (not merged by wf v0)
+check:      by chk: pass (file-exists:docs/new.md ok)
+signed off: pri, face 00 prime at entry 26
+outcome:    passed
+cards:      w01 accepted, w02 accepted
+note:       practice loop ok
+git: A .workshop/returns/10.10.10.9091.05.01.md, A docs/new.md
+EXIT:0
+--- release pri ---
+released face 05. The page has no holder.
+EXIT:0
+--- show 05.01 ---
+05.01 on 10.10.10.9091  tail: closed
+goal:
+  Goal: practice wf build.
+  Done when: checks pass.
+jobs:
+  w01: done why: practice the job did: wrote the practice line issues: none
+  w02: done why: the prompt order did: doing: writing the doc | stopped: at the end of the job | next: file the return issues: nothing
+changed: A .workshop/returns/10.10.10.9091.05.01.md, A docs/new.md
+proof: file-exists:docs/new.md: ok
+tail: closed
+EXIT:0
+--- show 01 --full (HOWTO view command) ---
+# Return 10.10.10.9091.05.01
+pack: 96ba9af06d91756460cfae3e3a5cef6075164966e7dade7d4d0dba0ee50a9148
+done: both jobs done
+changed: A .workshop/returns/10.10.10.9091.05.01.md, A docs/new.md
+noticed: none
+w01:
+  why: practice the job
+  typed: line one
+  status: done
+  did: wrote the practice line
+  issues: none
+w02:
+  why: the prompt order
+  status: done
+  did: doing: writing the doc | stopped: at the end of the job | next: file the return
+  issues: nothing
+pack-typo: none
+pack review: whys were practice
+proof: file-exists:docs/new.md: ok
+file-exists: docs/new.md ok
+design review: kit has no AXIOMS.md or DESIGN.md to compare
+not done: none
+unprompted: none
+overflow: none
+EXIT:0
+--- status ---
+NOW  page 10.10.10.9091 (practice)  prime: pri  person: mat
+  active:  none
+  waiting: nothing
+  next:    Prime writes a 06 note, then wf draft 10.10.10.9091
+  log:     28 entries, last 2026-12-10T05:17:59Z, head 314affe5d08c
+
+BOARD
+  pass   tail     outcome          claim        checker      cards
+  05.01  closed   passed           Matthew      chk          w01 accepted, w02 accepted
+
+FEED (newest first)
+   28 2026-12-10T05:17:59Z release        by pri (worker)
+   27 2026-12-10T05:17:59Z close          05.01 by pri (prime)
+   26 2026-12-10T05:17:59Z signoff        05.01 by pri (prime)
+   25 2026-12-10T05:17:59Z lockout        by pri (worker)
+   24 2026-12-10T05:17:59Z release        by chk (worker)
+   23 2026-12-10T05:17:59Z check          05.01 by chk (checker)
+   22 2026-12-10T05:17:59Z lockout        by chk (worker)
+   21 2026-12-10T05:17:46Z release        by Matthew (worker)
+   20 2026-12-10T05:17:46Z return         05.01 by Matthew (builder)
+   19 2026-12-10T05:17:37Z claim          05.01 by Matthew (builder)
+EXIT:0
+--- verify ---
+ok: log chain holds (28 entries, head 314affe5d08c); every view matches the log
+  05.01: AGENTS.md hash e772e60433aa holds; PROMPT.md hash 6984e537f83f holds; links 4 hold
+EXIT:0

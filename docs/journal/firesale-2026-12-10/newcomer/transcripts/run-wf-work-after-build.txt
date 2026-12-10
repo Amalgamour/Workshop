@@ -1,0 +1,128 @@
+Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] worker
+worker
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+Page 10.10.10.9091 "practice". Next ready pack: 05.01.
+Take it? (yes / no) > 
+[[SEND 4 prompt='Take it? (yes / no) >']] yes
+yes
+claimed 05.01. Read pages/10.10.10.9091/05.01/PROMPT.md and pages/10.10.10.9091/05.01/AGENTS.md
+You have 05.01. I made your branch. I hold the page until you finish.
+GOAL
+Goal: practice wf build.
+Done when: checks pass.
+JOB 1 of 2 build
+Write doc
+Reason: learn
+How: type words
+File: docs/new.md
+Done when: exists
+Check: file-exists:docs/new.md
+Why does this job exist? > 
+[[SEND 5 prompt='Why does this job exist? >']] practice the job
+practice the job
+Type your words for this document item (blank line ends).
+> 
+[[SEND 6 prompt='>']] line one
+line one
+> 
+[[SEND 7 prompt='>']] 
+
+Wrote docs/new.md.
+How did it go? done / partly-done / declined / need / blocked > 
+[[SEND 8 prompt='How did it go? done / partly-done / declined / need / blocked >']] done
+done
+What did you do? > 
+[[SEND 9 prompt='What did you do? >']] wrote the practice line
+wrote the practice line
+Any issues? > 
+[[SEND 10 prompt='Any issues? >']] none
+none
+JOB 2 of 2 note
+Closing note
+Reason: Close pass on practice
+How: Answer the note questions when you finish the other jobs
+Done when: done
+Check: none
+What were you doing? > 
+[[SEND 11 prompt='What were you doing? >']] writing the doc
+writing the doc
+What did not work? > 
+[[SEND 12 prompt='What did not work? >']] nothing
+nothing
+What did you learn? > 
+[[SEND 13 prompt='What did you learn? >']] the prompt order
+the prompt order
+Where did you stop? > 
+[[SEND 14 prompt='Where did you stop? >']] at the end of the job
+at the end of the job
+What comes next? > 
+[[SEND 15 prompt='What comes next? >']] file the return
+file the return
+Saved in the return.
+Whole-pack questions.
+What did you notice? > 
+[[SEND 16 prompt='What did you notice? >']] none
+none
+What is not done? > 
+[[SEND 17 prompt='What is not done? >']] none
+none
+Anything unprompted? > 
+[[SEND 18 prompt='Anything unprompted? >']] none
+none
+Anything that did not fit? > 
+[[SEND 19 prompt='Anything that did not fit? >']] none
+none
+Design review (files compared and result)? > 
+[[SEND 20 prompt='Design review (files compared and result)? >']] kit has no AXIOMS.md or DESIGN.md to compare
+kit has no AXIOMS.md or DESIGN.md to compare
+Pack review (whys and responses)? > 
+[[SEND 21 prompt='Pack review (whys and responses)? >']] whys were practice
+whys were practice
+Pack done summary? > 
+[[SEND 22 prompt='Pack done summary? >']] both jobs done
+both jobs done
+Pack-typo (none or wNN | blocking=yes/no | note: ...)? > 
+[[SEND 23 prompt='Pack-typo (none or wNN | blocking=yes/no | note: ...)? >']] none
+none
+Running the checks...
+  file-exists:docs/new.md: ok
+Here is your return.
+# Return 10.10.10.9091.05.01
+pack: 96ba9af06d91756460cfae3e3a5cef6075164966e7dade7d4d0dba0ee50a9148
+done: both jobs done
+changed: wf will fill from git
+noticed: none
+w01:
+  why: practice the job
+  typed: line one
+  status: done
+  did: wrote the practice line
+  issues: none
+w02:
+  why: the prompt order
+  status: done
+  did: doing: writing the doc | stopped: at the end of the job | next: file the return
+  issues: nothing
+pack-typo: none
+pack review: whys were practice
+proof: file-exists:docs/new.md: ok
+file-exists: docs/new.md ok
+design review: kit has no AXIOMS.md or DESIGN.md to compare
+not done: none
+unprompted: none
+overflow: none
+File it? (yes / no) > 
+[[SEND 24 prompt='File it? (yes / no) >']] yes
+yes
+return filed on 05.01. Next: wf lockout 10.10.10.9091 05 --reason check --as <checker>; wf check 10.10.10.9091 1 --note <text> --as <checker>; wf release 10.10.10.9091 --as <checker> (checker must not be the builder who claimed)
+DONE. 05.01 is now "return".
+To see it: wf show 10.10.10.9091 05.01
+
+[[READ_ERR [Errno 5] Input/output error]]
