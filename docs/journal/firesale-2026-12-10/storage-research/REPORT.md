@@ -24,7 +24,7 @@ Nothing was built. No lock, no fsync call, no test harness. t813u still stands: 
 | `4e5ed901` | Phase 3. Each core page: confirms, warns, failures. |
 | `e7bb0849` | Phase 4. The crash-test plan. Written, not built. |
 | `4fef0093` | Extra. What the book line has to contain, and the boot table. |
-| `REPORT` | This report, the questions, and the summary. The hash is filled in after this file is committed. |
+| `52d5b1d8` | This report, the questions, and the summary. |
 
 ### Checks
 
