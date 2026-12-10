@@ -305,3 +305,46 @@ export function loadPageFromLogText(name, text) {
   if (folded.error) return { address: name, unreadable: folded.error };
   return bookRowFromPage(name, folded);
 }
+
+/** Keys in each readable row's `counts` — packed/ready are display groups over tail `pack`. */
+export const PASS_COUNT_KEYS = [
+  "draft",
+  "packed",
+  "ready",
+  "open",
+  "return",
+  "review",
+  "closed",
+];
+
+/**
+ * Read-only rollup of book rows: sum per-page pass counts; count readable pages by display step.
+ * Unreadable rows are excluded from both rollups; reported separately.
+ */
+export function stepTallyFromRows(rows) {
+  const passCounts = Object.fromEntries(PASS_COUNT_KEYS.map((k) => [k, 0]));
+  const pagesByStep = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const step = row.step ?? "none";
+    pagesByStep.set(step, (pagesByStep.get(step) || 0) + 1);
+    if (row.counts) {
+      for (const k of PASS_COUNT_KEYS) {
+        passCounts[k] += row.counts[k] || 0;
+      }
+    }
+  }
+
+  const pagesByStepObj = Object.fromEntries(
+    [...pagesByStep.entries()].sort(([a], [b]) => a.localeCompare(b)),
+  );
+
+  return { passCounts, pagesByStep: pagesByStepObj, readablePages, unreadablePages };
+}

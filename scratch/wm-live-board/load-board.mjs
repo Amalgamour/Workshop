@@ -1,5 +1,10 @@
 import fs from "node:fs";
-import { loadPageFromLogText, logActorsFromEvents, parseLogJsonl } from "./board-core.mjs";
+import {
+  loadPageFromLogText,
+  logActorsFromEvents,
+  parseLogJsonl,
+  stepTallyFromRows,
+} from "./board-core.mjs";
 import { listPageLogPaths, resolvePagesRoot } from "./pages-root.mjs";
 
 /**
@@ -33,5 +38,6 @@ export function loadBoardPayload() {
     generated: new Date().toISOString(),
     wfPin: "cursor/wf-work-session-2026-12-09 @ 180d292a",
   };
-  return { meta, rows, logActors };
+  const tally = stepTallyFromRows(rows);
+  return { meta, rows, logActors, tally };
 }

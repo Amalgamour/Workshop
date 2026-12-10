@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T08:06:30.455Z",
+    "generated": "2026-12-10T08:12:54.177Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -700,5 +700,23 @@ window.WM_BOARD_DATA = {
     "prima",
     "prima-check",
     "wf"
-  ]
+  ],
+  "tally": {
+    "passCounts": {
+      "draft": 0,
+      "packed": 1,
+      "ready": 0,
+      "open": 0,
+      "return": 3,
+      "review": 0,
+      "closed": 23
+    },
+    "pagesByStep": {
+      "none": 12,
+      "packed": 1,
+      "return": 3
+    },
+    "readablePages": 16,
+    "unreadablePages": 0
+  }
 };

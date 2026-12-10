@@ -53,6 +53,47 @@
     }
   }
 
+  const PASS_COUNT_LABELS = [
+    ["draft", "draft"],
+    ["packed", "packed (display)"],
+    ["ready", "ready (display)"],
+    ["open", "open"],
+    ["return", "return"],
+    ["review", "review"],
+    ["closed", "closed"],
+  ];
+
+  function fillTallyDl(dl, entries) {
+    dl.innerHTML = "";
+    for (const [key, count] of entries) {
+      const dt = document.createElement("dt");
+      dt.className = "step";
+      dt.textContent = key;
+      const dd = document.createElement("dd");
+      dd.textContent = String(count);
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    }
+  }
+
+  function renderStepTally(tally) {
+    const passDl = document.getElementById("tally-pass-counts");
+    const stepDl = document.getElementById("tally-pages-by-step");
+    const unreadEl = document.getElementById("tally-unreadable");
+    if (!passDl || !stepDl || !unreadEl || !tally) return;
+
+    fillTallyDl(
+      passDl,
+      PASS_COUNT_LABELS.map(([k, label]) => [label, tally.passCounts[k] ?? 0]),
+    );
+    const stepEntries = Object.entries(tally.pagesByStep).sort(([a], [b]) => a.localeCompare(b));
+    fillTallyDl(stepDl, stepEntries);
+    unreadEl.textContent =
+      tally.unreadablePages === 0
+        ? "Unreadable page logs: 0 (not counted in either tally above)"
+        : `Unreadable page logs: ${tally.unreadablePages} — not counted in either tally above`;
+  }
+
   function renderBoard(rows) {
     const tbody = document.querySelector("#board-table tbody");
     tbody.innerHTML = "";
@@ -99,6 +140,7 @@
     }
     const mode = data.meta.livePoll ? "live poll" : "snapshot";
     metaEl.textContent = `${data.meta.sourceLabel} · ${data.rows.length} pages · ${mode} · read-only`;
+    renderStepTally(data.tally);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

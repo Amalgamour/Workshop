@@ -26,6 +26,13 @@
     <section>
       <h2>Book board</h2>
       <p class="muted">Each row is one page log under <code>pages/&lt;addr&gt;/log.jsonl</code>. Display step: <strong>packed</strong> (tail <code>pack</code>, not issued), <strong>ready</strong> (issued), <strong>open</strong> (claimed). Stored tail stays <code>pack</code> until claim.</p>
+      <div class="step-tally" id="step-tally" aria-label="Board tally (read-only)">
+        <p class="tally-heading"><strong>Pass counts</strong> <span class="muted">— summed across readable pages (packed and ready are display groups; stored tail stays <code>pack</code> until claim)</span></p>
+        <dl id="tally-pass-counts" class="tally-grid"></dl>
+        <p class="tally-heading"><strong>Pages by current step</strong> <span class="muted">— one step per readable page row (current live pass, or <code>none</code>)</span></p>
+        <dl id="tally-pages-by-step" class="tally-grid"></dl>
+        <p id="tally-unreadable" class="muted tally-unreadable"></p>
+      </div>
       <table id="board-table">
         <thead>
           <tr>

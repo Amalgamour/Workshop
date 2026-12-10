@@ -123,6 +123,38 @@ tr:last-child td {
 .unreadable {
   color: var(--warn);
 }
+.step-tally {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+}
+.tally-heading {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+}
+.tally-heading + .tally-grid {
+  margin-top: 0;
+}
+.tally-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 4px 12px;
+  margin: 0 0 12px;
+}
+.tally-grid dt {
+  margin: 0;
+  font-weight: 500;
+}
+.tally-grid dd {
+  margin: 0 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+.tally-unreadable {
+  margin: 0;
+}
 .open-claims {
   margin-top: 20px;
 }
