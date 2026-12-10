@@ -2,13 +2,26 @@
 
 Do these steps **in order**. The one-command shortcut in step 3 only works after steps 1 and 2.
 
-## Step 1 — Get this branch
+## Step 1 — Get the current wf files
+
+The current version of wf is on the branch named `wf`.
+
+Download the zip. You do not need git commands for this.
+
+[Download the wf branch](https://github.com/Amalgamour/Workshop/archive/refs/heads/wf.zip)
+
+Unzip it. The folder is named `Workshop-wf`. Open PowerShell in that folder.
+
+The branch page is [wf on GitHub](https://github.com/Amalgamour/Workshop/tree/wf).
+
+If you already have the Workshop repo and want to use git instead, run this from the repo folder:
 
 ```powershell
-cd D:\Git\Workshop
-git fetch origin cursor/wf-work-session-2026-12-09
-git checkout cursor/wf-work-session-2026-12-09
+git fetch origin wf:refs/remotes/origin/wf
+git checkout -B wf origin/wf
 ```
+
+Do not use the old commands that fetch `cursor/wf-work-session-2026-12-09`. Use the branch `wf`.
 
 ## Step 2 — Build wf
 
