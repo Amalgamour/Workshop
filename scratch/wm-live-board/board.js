@@ -674,6 +674,35 @@
         : `Unreadable page logs: ${pagesByPersonEntryCount.unreadablePages} — excluded from person-entry-count groups above`;
   }
 
+  function renderPagesByToolEntryCount(pagesByToolEntryCount) {
+    const list = document.getElementById("tool-entry-count-list");
+    const unreadEl = document.getElementById("tool-entry-count-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByToolEntryCount) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByToolEntryCount.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "tool-entry-count-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="tool-entry-count-label">${esc(String(g.toolEntryCount))}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="tool-entry-count-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByToolEntryCount.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from tool-entry-count groups above)"
+        : `Unreadable page logs: ${pagesByToolEntryCount.unreadablePages} — excluded from tool-entry-count groups above`;
+  }
+
   function renderPagesByFirstPassHolder(pagesByFirstPassHolder) {
     const list = document.getElementById("first-pass-holder-list");
     const unreadEl = document.getElementById("first-pass-holder-unreadable");
@@ -831,6 +860,7 @@
     renderPagesByDistinctLogDates(data.pagesByDistinctLogDates);
     renderPagesByDistinctLogRoles(data.pagesByDistinctLogRoles);
     renderPagesByPersonEntryCount(data.pagesByPersonEntryCount);
+    renderPagesByToolEntryCount(data.pagesByToolEntryCount);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);
