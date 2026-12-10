@@ -12,7 +12,7 @@ Line numbers are from this base. A later edit can move a line by a few. Search f
 
 Decisions are named only when the code or a doc on this tree says so. Newer rows in `docs/design/DECISIONS-INDEX.md` on `prima/build` win over older docs when the two disagree. This map does not change code.
 
-Phases still to land in this same file: the test map, dead code, one extra section, then a summary at the top.
+Phases still to land in this same file: dead code, one extra section, then a summary at the top.
 
 ## How a command starts
 
@@ -919,3 +919,100 @@ There is no `templates:` line. The pack entry on that run recorded `"templates":
 | `signoff` | `log.jsonl`, views | one `signoff` line, views, `.wf-lock` for the whole command |
 | `close` | `log.jsonl`, views, `templates/close.txt` inside the binary | one `close` line, views, `.wf-lock` |
 | `status`, `board`, `verify` without `--fix` | `log.jsonl`, and views for the clean check | nothing. `verify --fix` rewrites view files that differ and are still readable |
+
+## 4. Test map
+
+There are 385 `#[test]` functions. 75 live in `src/` next to the code. 310 live in `tests/`. This count is from reading the functions. The suite result from this machine is in the summary.
+
+A test file named `page_04NN` or `lab_04NN` is the page that asked for that behavior.
+
+### Counts
+
+| File | Tests | What they cover |
+|---|---|---|
+| `src/addr.rs` | 3 | Address rules (t413u). |
+| `src/board.rs` | 12 | Columns, stall, escape, card text. |
+| `src/chars.rs` | 3 | Refused characters and escaping. |
+| `src/cmd.rs` | 10 | Return parsing, template default 5, why-ref, pass numbers. |
+| `src/git.rs` | 9 | Name-status, snapshots, clipped check output. |
+| `src/lib.rs` | 5 | The `.wf-lock` file, and that board and try-out do not write. |
+| `src/log.rs` | 6 | Torn lines, the hash chain, the folder sync. |
+| `src/pack_delegate.rs` | 7 | Grant, revoke, and the commands a delegate may not run. |
+| `src/page.rs` | 5 | Paths, open tails, done-when, face 01 drift. |
+| `src/render.rs` | 8 | Template versions 1 through 5. |
+| `src/status.rs` | 1 | `packed` versus `ready`. |
+| `src/why_first.rs` | 6 | The version 5 job block. |
+| `tests/wf.rs` | 160 | The long command suite: init through close, board, hashes, escapes. |
+| `tests/work_session.rs` | 23 | `wf work` from claim to return, stop, and resume. |
+| `tests/build_session.rs` | 7 | `wf build`. |
+| `tests/page_why_first.rs` | 18 | Version 5 returns, pack-typo (D157), no re-pack. |
+| `tests/page_set.rs` | 14 | Page-set grant (D153), init-blank, sub-lead pack and issue. |
+| `tests/page_0423.rs` | 17 | Lockout, try-out, release, `return --push`. |
+| `tests/page_0424.rs` | 12 | Status and board wording for each tail. |
+| `tests/page_0408.rs` | 9 | Withdraw. |
+| `tests/page_render_withdrawn.rs` | 7 | Views after withdraw. |
+| `tests/page_check_tier.rs` | 6 | Light checks (D159). A check is never skipped. |
+| `tests/page_pack_delegate.rs` | 6 | The pack-delegate command. |
+| `tests/page_status_withdrawn.rs` | 5 | Status after withdraw. |
+| `tests/lab_0423.rs` | 4 | Two workers, publish, intake. |
+| `tests/page_issue_session.rs` | 4 | One lock for the issue sequence (D158). |
+| `tests/page_0419.rs` | 4 | The safe `git grep` form. |
+| `tests/page_issue.rs` | 3 | Issue, then claim. |
+| `tests/page_unclaim.rs` | 3 | Unclaim (D160). Prime only. A why is required. |
+| `tests/pass_display_states.rs` | 2 | `wf show` and status say packed or ready. |
+| `tests/lab_0404.rs` | 2 | Design review on template 4 (t416u). |
+| `tests/lab_0408.rs` | 1 | Withdraw, then a later claim is refused. |
+| `tests/lab_0415.rs` | 1 | The log folder sync, by reading the source. |
+| `tests/lab_0419.rs` | 1 | The safe grep form outside the page. |
+| `tests/page_0407.rs` | 1 | A band door lists its pages on face 00. |
+
+### The six commands from the walk-through
+
+`wf build` is `tests/build_session.rs`:
+
+- `wf_build_seals_and_issues_structured_pack`
+- `wf_build_fills_missing_faces_and_issues_pack`
+- `wf_build_refuses_open_pass_before_overview`
+- `wf_build_issues_second_pass_after_close_and_06_note`
+- `wf_build_existing_packs_shows_packed_tail_before_issue`
+- `wf_build_existing_packs_shows_ready_tail_after_issue`
+- `wf_build_refuses_out_of_set_sub_lead`
+
+`wf work` is `tests/work_session.rs`. The names say the case: old shape, new shape, stop and resume, code items, a dirty file that must stay out of the commit, a file outside may-touch, a bad status asked again, a bad pack-typo asked again, a deleted tracked file. `draft_new` in that file leaves `templates` blank, so those packs record version 5 (`pack_templates_defaults_to_5` in `src/cmd.rs`).
+
+`wf show` is thin. `work_old_shape_claim_return_and_show` runs `show` and `show --full` after a return. `pass_display_states.rs` checks packed versus ready, and that a claim still shows `open`.
+
+`wf check` is mostly `tests/wf.rs`: dry-run writes nothing, the builder cannot check, done-when and drift, jobs not done, 40 lines of output, ANSI is escaped, the lock is taken only to append, a second check during the run is refused, a second failure elevates, re-check only after a fail, no check after signoff. `tests/page_check_tier.rs` covers light and `--raise-full`. `tests/page_set.rs` `sublead_cannot_check_own_issue` covers the issuer rule.
+
+`wf signoff` is `tests/wf.rs`: a non-prime is refused, `passed` needs a passing check, unfinished jobs need `--cards` and a note, an open elevation to the person blocks `passed`, face 01 drift needs a note. `tests/page_why_first.rs` covers declined and partly-done. `tests/page_pack_delegate.rs` refuses a delegate. The four outcome words are accepted when replayed (`signoff_outcome_must_be_one_wf_accepts`). That test does not press the card defaults for `failed`, `blocked`, or `needs-authority`.
+
+`wf close` is `tests/wf.rs`: close needs a signoff, a non-prime is refused, a passed close re-runs the signoff refusals, and a face 01 write after the signoff is refused even when a note is stored. `prime_close_after_signoff_ok` is the happy path. `tests/page_set.rs` `close_still_prime_only` keeps close with Prime inside a page set (D141, D156).
+
+### Other commands, in one line each
+
+- `init-page`: `page_needs_its_person_to_start_it`, the address tests at the end of `tests/wf.rs`, and `eight_init_page_runs_leave_one_init`.
+- `init-blank` and `assign-set`: `tests/page_set.rs`.
+- `draft` and `pack`: the first third of `tests/wf.rs` (06 note, stale pin, overlap, grant, pass 0 and pass 99).
+- `issue` and `claim`: `tests/page_issue.rs` and `claim_refuses_before_issue` in `tests/wf.rs`.
+- `return`: holder, missing parts, out of frame, renames, odd paths, hostile text. `return --push` is `tests/page_0423.rs`.
+- `unclaim`: `tests/page_unclaim.rs`.
+- `withdraw`: `tests/page_0408.rs` and `tests/lab_0408.rs`.
+- `lockout`, `try-out`, `release`: `tests/page_0423.rs` and `tests/lab_0423.rs`.
+- `halt` and `resume`: `halt_and_resume_need_prime_or_person_and_a_note_with_ref` and the halted-page tests in `tests/wf.rs`.
+- `observe` and `status`: `observer_reports_and_files_but_prime_cannot`, the escape tests, and `tests/page_0424.rs`.
+- `board`: a block in `tests/wf.rs` plus the unit tests in `src/board.rs`.
+- `verify`: tamper, torn line, symlink, hard link, missing and changed views.
+- `publish-pack` and `intake`: `publish_pack_prime_ok`, `publish_pack_refuses_non_prime`, and `fresh_checker_sees_the_published_release` in `tests/lab_0423.rs`.
+- `set-pack-delegate`: `tests/page_pack_delegate.rs` and `src/pack_delegate.rs`.
+- Hashed views: the `t373u`, `t378u`, `t379u`, and `t381u` tests in `tests/wf.rs`.
+
+### Paths with no test, or only a glancing test
+
+- `wf show` when the pass is not packed, when the page is missing, and `show --full` when no return is filed. The happy path after a return is tested. Those three errors are not.
+- The card word `candidate` is allowed (`CARD_WORDS` in `src/cmd.rs` line 17). No test signs off with `w01=candidate`.
+- `wf build` does not test the branch that calls `publish_pack` because the kit repo is on `packs` (`src/build.rs` line 632). The `publish-pack` command itself is tested.
+- A template 4 note asks "what did you learn" and does not put that answer on the return line. No test asserts that line. The practice run in phase 3 showed the drop.
+- `failed`, `blocked`, and `needs-authority` are tested as legal log outcomes. The card defaults those outcomes would write are not given their own test.
+- `refuse_outside_set` in `src/page_set.rs` line 137 is never called, so nothing tests it. `must_may_prime_work` is the function the commands use, and `tests/page_set.rs` covers that one.
+- `draft_reason` in `src/why_first.rs` line 139 is called only by its own unit test. No command reads it. The attribute on the function says so.
+- The Windows folder sync is checked by reading `src/log.rs` (`sync_dir_source_keeps_unix_fsync_and_windows_does_not_use_file_open` and `tests/lab_0415.rs`). This map's run is Linux. It does not execute the Windows branch.
