@@ -1,0 +1,60 @@
+warning: unused field `edition` in `workspace.package`
+ --> Cargo.toml:6:1
+  |
+6 | edition = "2021"
+  | ^^^^^^^
+  |
+  = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+help: consider removing the field `workspace.package.edition`
+warning: unused field `license` in `workspace.package`
+ --> Cargo.toml:7:1
+  |
+7 | license = "UNLICENSED"
+  | ^^^^^^^
+  |
+help: consider removing the field `workspace.package.license`
+warning: workspace (manifest) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/seqaddr-core/edf2e46ea7be3029/out/seqaddr_core-edf2e46ea7be3029)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/seqaddr.rs (target/debug/build/seqaddr-core/930ac3fb2da45627/out/seqaddr-930ac3fb2da45627)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/grammar.rs (target/debug/build/seqaddr-core/5ebb01e050dca92d/out/grammar-5ebb01e050dca92d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.00s
+
+     Running tests/log_format.rs (target/debug/build/seqaddr-core/14e6afd47f2dca7e/out/log_format-14e6afd47f2dca7e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.00s
+
+     Running tests/repo_books.rs (target/debug/build/seqaddr-core/4ae60a5c359fa247/out/repo_books-4ae60a5c359fa247)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/resolve_validate.rs (target/debug/build/seqaddr-core/5afdff62e2a4343f/out/resolve_validate-5afdff62e2a4343f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 75 filtered out; finished in 0.00s
+
+     Running tests/tails.rs (target/debug/build/seqaddr-core/284bd1235974000c/out/tails-284bd1235974000c)
+
+running 1 test
+test s03_close_needs_outcome ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 0.00s
+

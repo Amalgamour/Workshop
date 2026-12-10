@@ -1,0 +1,7 @@
+20:    print(f"{PREFIX} Not accepted. {msg}", file=sys.stderr)
+155:def hand_back_field_names(folder: Path) -> list[str]:
+166:    return names or ["(no fields parsed from RETURN-TEMPLATE.md)"]
+180:    say("Hand-back fields (RETURN-TEMPLATE.md):")
+181:    for name in hand_back_field_names(folder):
+201:    say("Hand-back fields (RETURN-TEMPLATE.md):")
+202:    for name in hand_back_field_names(folder):

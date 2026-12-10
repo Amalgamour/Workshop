@@ -1,0 +1,15 @@
+ws: You are cursor-demo, builder, in /agent/repos/Workshop/demo/workstation/sample-worker. Right? (yes / no)
+> ws: Signed in.
+ws: Pack ready. Page 10.10.10.9091 "practice" · pass 05.01 · hand: full pack
+ws: Goal: practice ws guided work
+ws: Done when: both jobs reported and return filed
+ws: May touch: docs/practice.md · Must not: anything outside grant
+ws: Stop if: the change needs a new page face
+ws: Job 1 of 2 w01: Write docs/practice.md line one: practice ws
+ws: Job 2 of 2 w02: Write docs/practice.md line two: stop and resume works
+ws: Links:
+ws:   pages/10.10.10.9091/05.01/PROMPT.md — released hand-out text
+ws:   pages/10.10.10.9091/05.01/AGENTS.md — builder rules for this pass
+ws: Hand-back fields (RETURN-TEMPLATE.md):
+ws:   pack
+ws:   worker
