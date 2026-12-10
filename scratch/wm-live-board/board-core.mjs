@@ -348,3 +348,56 @@ export function stepTallyFromRows(rows) {
 
   return { passCounts, pagesByStep: pagesByStepObj, readablePages, unreadablePages };
 }
+
+/** Page address tokens as they appear in wf next sentences. */
+const PAGE_ADDR_RE = /\d{2}\.\d{2}\.\d{2}\.\d{4}/g;
+
+/** Pass number immediately after a wf subcommand (not the "06" in "06 note"). */
+const WF_CMD_PASS_RE =
+  /\bwf (check|close|pack|issue|return|signoff|claim|resume)\s+\d+\b/gi;
+
+/**
+ * Stable next-act kind from a row's `next` string: strip page address and pass number only.
+ * Does not invent acts; unreadable rows must not be passed in.
+ */
+export function normalizeNextActKind(next) {
+  if (typeof next !== "string" || !next.trim()) return "";
+  let s = next.replace(PAGE_ADDR_RE, "");
+  s = s.replace(WF_CMD_PASS_RE, (_, cmd) => `wf ${cmd.toLowerCase()}`);
+  s = s.replace(/\s+/g, " ").trim();
+  return s;
+}
+
+/**
+ * Group readable book rows by normalized next-act kind. Unreadable rows are excluded;
+ * their count is reported separately.
+ */
+export function nextActsFromRows(rows) {
+  const byKind = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const kind = normalizeNextActKind(row.next ?? "");
+    const label = kind || "(empty next)";
+    let g = byKind.get(label);
+    if (!g) {
+      g = { kind: label, pages: [] };
+      byKind.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byKind.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byKind.values()].sort((a, b) => a.kind.localeCompare(b.kind));
+
+  return { groups, readablePages, unreadablePages };
+}

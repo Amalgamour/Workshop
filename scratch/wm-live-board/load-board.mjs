@@ -3,6 +3,7 @@ import {
   loadPageFromLogText,
   logActorsFromEvents,
   parseLogJsonl,
+  nextActsFromRows,
   stepTallyFromRows,
 } from "./board-core.mjs";
 import { listPageLogPaths, resolvePagesRoot } from "./pages-root.mjs";
@@ -39,5 +40,6 @@ export function loadBoardPayload() {
     wfPin: "cursor/wf-work-session-2026-12-09 @ 180d292a",
   };
   const tally = stepTallyFromRows(rows);
-  return { meta, rows, logActors, tally };
+  const nextActs = nextActsFromRows(rows);
+  return { meta, rows, logActors, tally, nextActs };
 }

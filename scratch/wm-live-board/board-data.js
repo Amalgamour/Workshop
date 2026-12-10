@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T08:12:54.177Z",
+    "generated": "2026-12-10T08:20:09.430Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -716,6 +716,43 @@ window.WM_BOARD_DATA = {
       "packed": 1,
       "return": 3
     },
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "nextActs": {
+    "groups": [
+      {
+        "kind": "a checker (not the builder) runs wf check",
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403",
+          "90.50.10.0424"
+        ]
+      },
+      {
+        "kind": "Prime issues it: wf issue --as Claude",
+        "pages": [
+          "90.50.10.0426"
+        ]
+      },
+      {
+        "kind": "Prime writes a 06 note, then wf draft",
+        "pages": [
+          "90.50.10.0404",
+          "90.50.10.0407",
+          "90.50.10.0408",
+          "90.50.10.0415",
+          "90.50.10.0416",
+          "90.50.10.0419",
+          "90.50.10.0423",
+          "90.50.10.0701",
+          "90.50.10.0702",
+          "90.50.10.0703",
+          "90.50.10.0704",
+          "90.50.10.0705"
+        ]
+      }
+    ],
     "readablePages": 16,
     "unreadablePages": 0
   }

@@ -94,6 +94,35 @@
         : `Unreadable page logs: ${tally.unreadablePages} — not counted in either tally above`;
   }
 
+  function renderNextActs(nextActs) {
+    const list = document.getElementById("next-acts-list");
+    const unreadEl = document.getElementById("next-acts-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!nextActs) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = nextActs.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "next-act-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="next-act-kind">${esc(g.kind)}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="next-act-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      nextActs.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from next-act groups above)"
+        : `Unreadable page logs: ${nextActs.unreadablePages} — excluded from next-act groups above`;
+  }
+
   function renderBoard(rows) {
     const tbody = document.querySelector("#board-table tbody");
     tbody.innerHTML = "";
@@ -141,6 +170,7 @@
     const mode = data.meta.livePoll ? "live poll" : "snapshot";
     metaEl.textContent = `${data.meta.sourceLabel} · ${data.rows.length} pages · ${mode} · read-only`;
     renderStepTally(data.tally);
+    renderNextActs(data.nextActs);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

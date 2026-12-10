@@ -22,6 +22,7 @@ const steps = [
   ["check-signin-log-names.mjs", () => run(process.execPath, ["check-signin-log-names.mjs"])],
   ["check-last-event.mjs", () => run(process.execPath, ["check-last-event.mjs"])],
   ["check-step-tally.mjs", () => run(process.execPath, ["check-step-tally.mjs"])],
+  ["check-next-acts.mjs", () => run(process.execPath, ["check-next-acts.mjs"])],
 ];
 
 let passed = 0;
