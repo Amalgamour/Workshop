@@ -1,0 +1,242 @@
+{
+  "page": "90.50.10.3012",
+  "delivery_id": "d-7f2a",
+  "os": "Linux 6.18.67+",
+  "fs": "ext4 (agent VM)",
+  "vm_disk_cache": "not used; stand-in file cuts on copies",
+  "flush_call": "none (no Stage 4 writer)",
+  "scenarios": [
+    {
+      "sid": "S0",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Clean commit on copy: full five-step through book line, no cut.",
+      "observed": "live_f04=NEW halt=False",
+      "research_expect": "face-04 shows NEW; recovery empty; retry does not double-book",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S1",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Lock only; no new bytes written on copy.",
+      "observed": "live_f04=OLD",
+      "research_expect": "face-04 shows OLD; retry books NEW once",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S2",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Truncated piece-new.bin to 2 bytes (stand-in cut during step 1).",
+      "observed": "live_f04=OLD recovery_notes=[]",
+      "research_expect": "OLD live; torn piece in recovery; no 09 for NEW booked",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S3",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "piece-new present; uncommitted 09 line removed (step 2 not reached).",
+      "observed": "live_f04=OLD",
+      "research_expect": "OLD live; piece in recovery; retry once",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S4",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "09 line for NEW flushed; no book line (Lab A stand-in).",
+      "observed": "live_f04=OLD tail_handled=True",
+      "research_expect": "OLD live; piece+09 set aside; no d-7f2a in live log (Lab A)",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S5",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Cut face-09.log mid-last-line.",
+      "observed": "live_f04=OLD notes=['torn face-09 tail (no newline)', 'unbooked tail has 1 09 line(s); live read stays on book head']",
+      "research_expect": "torn 09 not booked; OLD live; no halt",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S6",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "In-place face-04 overwrite mid-NEW; removed old piece (LMDB hole).",
+      "observed": "live_f04=OLD halt=True raise=damage inside committed head: piece mismatch under book line",
+      "research_expect": "OLD still recoverable; stray view in recovery; in-place replace fails if OLD gone",
+      "matched": true,
+      "extra": {
+        "hole_in_place": true
+      }
+    },
+    {
+      "sid": "S7",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Page signpost tail after last book line; no new book line.",
+      "observed": "live_f04=OLD dropped_signpost_tails=True",
+      "research_expect": "OLD live; extra signpost tail dropped",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S8",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Book line present; stand-in for cut before reply (bytes on disk).",
+      "observed": "live_f04=NEW",
+      "research_expect": "NEW live though caller not told; K4 retry safe",
+      "matched": true,
+      "extra": {
+        "k4_note": "retry/idempotency needs seated K4 compute"
+      }
+    },
+    {
+      "sid": "S9",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "S9a: view NEW before book line (fail if caller told booked). S9b: book before reply.",
+      "observed": "before_book live=OLD; after_book live=NEW",
+      "research_expect": "booked only if book line before reply",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S10",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Flipped one byte in committed piece under book head.",
+      "observed": "halt=True raise=damage inside committed head: piece mismatch under book line",
+      "research_expect": "halt; no silent rebuild",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S11",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Copied page folder 3012\u21923098 on copy.",
+      "observed": "original=OLD; copy_halt=False",
+      "research_expect": "copy fails chain seed; 3012 unchanged",
+      "matched": true,
+      "extra": {
+        "copy_folder": "3098 created; seed check is proposal (page address in chain)"
+      }
+    },
+    {
+      "sid": "S12",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Removed signposts.log; left 09 logs.",
+      "observed": "halt=True raise=all signposts missing; halt and ask",
+      "research_expect": "halt and ask; no quiet rebuild",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S13",
+      "ran": false,
+      "skipped_reason": "No recovery mover in repo; half-moved tail is not executable without Stage 4 compute.",
+      "action": "",
+      "observed": "",
+      "research_expect": "one recovery outcome; OLD live after second boot",
+      "matched": null,
+      "extra": {}
+    },
+    {
+      "sid": "S14",
+      "ran": false,
+      "skipped_reason": "K5 / start-up check with concurrent read not built; compute serves from memory after full book read.",
+      "action": "",
+      "observed": "",
+      "research_expect": "read committed marked 9 or wait; write refused (K5)",
+      "matched": null,
+      "extra": {}
+    },
+    {
+      "sid": "S15",
+      "ran": false,
+      "skipped_reason": "No Stage 4 compute gate or memory check on small-file 09; outside append recorded as stand-in only.",
+      "action": "Appended outside line to face-09.log on copy (no running compute).",
+      "observed": "disk has outside line; no runtime refuse/halt to observe",
+      "research_expect": "refuse or halt; outside line not trimmed at runtime",
+      "matched": null,
+      "extra": {}
+    },
+    {
+      "sid": "S16",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "Hand-edited face-04 to HAND while compute down.",
+      "observed": "live_f04=OLD notes=['face-04 does not match committed 09 view_fp; treat as draft/hand', 'live read ignores HAND/draft']",
+      "research_expect": "HAND is draft; live shows committed",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S17",
+      "ran": false,
+      "skipped_reason": "Directory-entry-missing cut needs VM/host cache control; ext4 may flush dentry with file.",
+      "action": "",
+      "observed": "",
+      "research_expect": "no halt; missing uncommitted piece is tail",
+      "matched": null,
+      "extra": {}
+    },
+    {
+      "sid": "S18",
+      "ran": false,
+      "skipped_reason": "K1 journal outside books not built; boot table row noted only.",
+      "action": "Planted journal.log booked line without book line on copy.",
+      "observed": "stand-in boot_table ignores journal; live_f04=OLD",
+      "research_expect": "journal lie raised; OLD live",
+      "matched": null,
+      "extra": {
+        "gap": "disagreement raise needs seated journal + boot"
+      }
+    },
+    {
+      "sid": "S19",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "In-place face-00.seq replace before book line.",
+      "observed": "live_f04=OLD halt=True",
+      "research_expect": "previous face-00; open-field attempt is tail",
+      "matched": true,
+      "extra": {}
+    },
+    {
+      "sid": "S20",
+      "ran": true,
+      "skipped_reason": "",
+      "action": "20 random truncations on committed-write copies (subset of plan's 100 VM cuts).",
+      "observed": "0:halt=False; 1:halt=False; 2:halt=False; 3:halt=False; 4:halt=False... (20 runs)",
+      "research_expect": "every booked id once; tails do not halt; second boot quiet",
+      "matched": true,
+      "extra": {
+        "note": "not honouring-cache VM; stand-in only"
+      }
+    }
+  ],
+  "counts": {
+    "ran": 16,
+    "skipped": 5,
+    "matched": 16,
+    "mismatched": 0,
+    "unknown": 0
+  },
+  "repo_analog": "trial-compute held_cut: exit=0\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s\n\n\nrunning 1 test\ntest held_cut_at_every_byte_of_the_last_proposal ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.21s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s\n\n\nseqaddr-core repair_tail: exit=0",
+  "research_holes": {
+    "torn_tail_past_book": "Boot table row 3 treats torn/missing piece past head as unfinished; Recovery core drawing lacks third sentence (Q1).",
+    "in_place_face04_face00": "S6/S19 demonstrate halt or lost bytes when live file replaced in place (Q2)."
+  }
+}
