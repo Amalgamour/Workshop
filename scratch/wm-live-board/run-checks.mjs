@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+/**
+ * Smoke checks for the live-board spike. Exits non-zero on failure.
+ * Set PAGES_DIR to point at real pages/ when the repo has them.
+ */
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+
+function run(cmd, args, env = process.env) {
+  const r = spawnSync(cmd, args, { cwd: ROOT, env, encoding: "utf8" });
+  if (r.stdout) process.stdout.write(r.stdout);
+  if (r.stderr) process.stderr.write(r.stderr);
+  return r.status ?? 1;
+}
+
+const steps = [
+  ["gen-board-data.mjs", () => run(process.execPath, ["gen-board-data.mjs"])],
+  ["check-board.mjs", () => run(process.execPath, ["check-board.mjs"])],
+];
+
+let passed = 0;
+let failed = 0;
+for (const [name, fn] of steps) {
+  const code = fn();
+  if (code === 0) passed++;
+  else {
+    failed++;
+    console.error(`run-checks: ${name} failed (${code})`);
+  }
+}
+console.log(`run-checks: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

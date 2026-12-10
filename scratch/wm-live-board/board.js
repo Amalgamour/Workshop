@@ -1,0 +1,129 @@
+(function () {
+  const STORAGE_KEY = "wm-live-board-viewer-name";
+  const POLL_MS = 8000;
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function setViewerName(name) {
+    const el = document.getElementById("viewer-name");
+    if (el) el.textContent = name || "(not set)";
+    try {
+      if (name) localStorage.setItem(STORAGE_KEY, name);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {
+      /* private mode */
+    }
+  }
+
+  /** Every live pass (not closed/withdrawn) that still has a claim in the log. */
+  function renderClaims(rows) {
+    const claims = [];
+    for (const row of rows) {
+      if (row.unreadable || !row.openClaims) continue;
+      for (const c of row.openClaims) {
+        claims.push({ page: row.address, ...c });
+      }
+    }
+    const tbody = document.querySelector("#claims-table tbody");
+    tbody.innerHTML = "";
+    if (!claims.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="4" class="muted">No live passes with a claim in the logs.</td></tr>';
+      return;
+    }
+    for (const c of claims) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(c.page)}</td><td>${esc(c.pass)}</td><td class="step">${esc(c.step)}</td><td>${esc(c.holder)}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderBoard(rows) {
+    const tbody = document.querySelector("#board-table tbody");
+    tbody.innerHTML = "";
+    if (!rows.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="5" class="muted">No pages under pages/*/log.jsonl. Set PAGES_DIR or seat logs at repo pages/.</td></tr>';
+      return;
+    }
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      if (row.unreadable) {
+        tr.innerHTML = `<td>${esc(row.address)}</td><td colspan="4" class="unreadable">${esc(row.unreadable)}</td>`;
+        tbody.appendChild(tr);
+        continue;
+      }
+      const lock = row.lockHeldBy
+        ? `<div class="muted">lock: ${esc(row.lockHeldBy)}</div>`
+        : "";
+      tr.innerHTML = `
+        <td><strong>${esc(row.address)}</strong><div class="muted">${esc(row.title || "")}</div></td>
+        <td class="step">${esc(row.step)}</td>
+        <td>${esc(row.claimedBy)}${lock}</td>
+        <td>${esc(row.next)}</td>
+        <td class="muted">${row.entries} entries<br>${esc(row.lastTime)}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function applyData(data) {
+    const metaEl = document.getElementById("fixture-meta");
+    if (!data) {
+      metaEl.textContent = "no board data";
+      return;
+    }
+    const mode = data.meta.livePoll ? "live poll" : "snapshot";
+    metaEl.textContent = `${data.meta.sourceLabel} · ${data.rows.length} pages · ${mode} · read-only`;
+    renderBoard(data.rows);
+    renderClaims(data.rows);
+  }
+
+  async function loadLive() {
+    const res = await fetch("/api/board", { cache: "no-store" });
+    const data = await res.json();
+    data.meta.livePoll = true;
+    return data;
+  }
+
+  function initName() {
+    const input = document.getElementById("name-input");
+    let saved = "";
+    try {
+      saved = localStorage.getItem(STORAGE_KEY) || "";
+    } catch (_) {}
+    if (saved) {
+      input.value = saved;
+      setViewerName(saved);
+    }
+    input.addEventListener("input", () => setViewerName(input.value.trim()));
+  }
+
+  async function init() {
+    initName();
+    const live = location.protocol.startsWith("http");
+    if (live) {
+      const tick = async () => {
+        try {
+          applyData(await loadLive());
+        } catch (e) {
+          document.getElementById("fixture-meta").textContent = `poll failed: ${e}`;
+        }
+      };
+      await tick();
+      setInterval(tick, POLL_MS);
+      return;
+    }
+    applyData(window.WM_BOARD_DATA);
+    if (!window.WM_BOARD_DATA) {
+      document.getElementById("fixture-meta").textContent =
+        "board-data.js missing — run gen-board-data.mjs or node serve.mjs";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

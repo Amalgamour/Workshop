@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop Manager — live board spike (read-only)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Workshop Manager — live board spike</h1>
+      <p class="tag">Trial only · reads pages/*/log.jsonl · no writes</p>
+      <p id="fixture-meta" class="muted"></p>
+    </header>
+
+    <section class="banner signin">
+      <p><strong>Sign-in is not secured.</strong> Local display name only — not a key, not verified, not written to any log.</p>
+      <label for="name-input">Who is looking (local name)</label>
+      <input id="name-input" type="text" name="viewer" autocomplete="name" placeholder="e.g. Matthew">
+      <p class="muted">Viewing as: <span id="viewer-name">(not set)</span></p>
+    </section>
+
+    <section>
+      <h2>Book board</h2>
+      <p class="muted">Each row is one page log under <code>pages/&lt;addr&gt;/log.jsonl</code>. Display step: <strong>packed</strong> (tail <code>pack</code>, not issued), <strong>ready</strong> (issued), <strong>open</strong> (claimed). Stored tail stays <code>pack</code> until claim.</p>
+      <table id="board-table">
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th>Step</th>
+            <th>Held / lock</th>
+            <th>Next</th>
+            <th>Log</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="open-claims">
+      <h2>Passes with a claim (from log)</h2>
+      <p class="muted">Every <em>live</em> pass (not closed or withdrawn) that still has a <code>claim</code> in the log — including return and review, not only tail <code>open</code>. Separate from the local name above.</p>
+      <table id="claims-table">
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th>Pass</th>
+            <th>Step</th>
+            <th>Claimed by</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>Live: <code>node serve.mjs</code> then open <code>http://127.0.0.1:8765/</code> (re-reads logs every few seconds).</p>
+      <p>Offline snapshot: <code>node gen-board-data.mjs</code> then open <code>index.html</code> via file://.</p>
+    </footer>
+  </div>
+  <script src="board-data.js" defer></script>
+  <script src="board.js" defer></script>
+</body>
+</html>
