@@ -29,13 +29,15 @@ Transcript: [DEMO-TRANSCRIPT.txt](./DEMO-TRANSCRIPT.txt)
 | No wf touch | wf branch not checked out or changed |
 | Refusal shape | Bad status would get form hint (not exercised in transcript) |
 
-## What should change in the core design
+## Core design status
 
-| Change | Where |
+| Learning | Core v2.2 |
 | --- | --- |
-| Resume must re-show compact context | Core §6 demo learnings; v2.1 changelog |
-| `stop` is a command, not a why | Demo code + next ws build |
-| Hand-back block on first screen | Show field list like RETURN-TEMPLATE, not one line |
+| Resume compact context | In §2 + WS-P4 |
+| `stop` as command | WS-D10 + §2 + WS-P4 |
+| Hand-back field list | §2 + WS-P7 |
+
+Builder A implements demo to match; transcript refresh on team branch.
 
 ## OPINION NEEDED marks (assumptions used)
 
@@ -48,6 +50,7 @@ Transcript: [DEMO-TRANSCRIPT.txt](./DEMO-TRANSCRIPT.txt)
 | WS-O5 | Full pack (2 jobs) |
 | WS-O6 | `demo/workstation/ws.py` only |
 | WS-O7 | PUSH-STUB.json, no live push |
+| WS-O8 | Confirm sign-in every run (C-WS2) |
 
 ## Gaps found (not fixed tonight)
 
@@ -55,7 +58,7 @@ Transcript: [DEMO-TRANSCRIPT.txt](./DEMO-TRANSCRIPT.txt)
 | --- | --- |
 | No `show return` command | Low |
 | No pull from git; fixtures only | Expected for min demo |
-| Commands only via job prompt hack for stop | Medium — fix next build |
-| Sign-in confirm every run | Low — ask Matthew for fast resume |
+| Commands only via job prompt hack for stop | Medium — Builder A (v2.2 spec) |
+| Sign-in confirm every run | WS-O8 assumption (C-WS2); not blocking |
 
 Matthew is never asked to run shell commands.

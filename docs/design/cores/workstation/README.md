@@ -1,45 +1,44 @@
 # Workstation core design
 
-Proposal for the Workstation (`ws`). **v2** adds build assumptions (t855u) and a min demo at `demo/workstation/`.
+Proposal for the Workstation (`ws`). **v2.2** folds demo learnings into the core drawing (team wave 1).
 
 Main drawing: [Workstation Core Design.html](./Workstation%20Core%20Design.html)
 
 | File | Purpose |
 | --- | --- |
-| DEMO-NOTES.md | What the demo showed and design tweaks |
-| DEMO-TRANSCRIPT.txt | One full practice loop recording |
+| DEMO-NOTES.md | Demo vs design status |
+| DEMO-TRANSCRIPT.txt | Practice loop (updated on team branch by Builder) |
+| team/DESIGNER-RETURN.md | Designer return note |
 
-## What v2 decides to build on
+## v2.2 changes (short)
 
-| Topic | Built assumption |
+| Topic | Design now says |
 | --- | --- |
-| Loop | Same seven steps as v1. Framing first. No locks. |
-| OPINION marks | WS-O1 … WS-O7 in the HTML. Each has assumed answer + why safe for min test. |
-| Demo | Python `demo/workstation/ws.py` beside branch `wf`. |
+| Resume | Compact context block after stop |
+| Stop | Command between jobs, not a why |
+| Hand-back | RETURN-TEMPLATE field list on first screen |
+| Sign-in | Confirm every run (WS-O8) |
 
 ## OPINION NEEDED (summary)
 
 | ID | Assumed for tonight | Safe because |
 | --- | --- | --- |
 | WS-O1 | No paste-return skip; job-by-job walk | t828u interactive |
-| WS-O2 | `.ws/sign-in.log`; do not edit Stage 2 pages | Punch gone in ws only |
+| WS-O2 | `.ws/sign-in.log`; **no** Stage 2 / 0427 edits (C-WS1) | Punch gone in ws only |
 | WS-O3 | All ws metadata under `.ws/` | wf keeps `.workshop/` |
 | WS-O4 | Hash mismatch withholds pack locally | No cross-host lock |
 | WS-O5 | Full pack in demo; 40k split later | Practice pack is tiny |
 | WS-O6 | Demo script only; no wf rename | t851u order |
 | WS-O7 | PUSH-STUB.json, not live push | t400u; t816u |
+| WS-O8 | Confirm yes/no every ws start (C-WS2) | Identity clear in logs |
 
-Matthew: change any row by ruling; we update demo + v3.
-
-## v1 collab reference
-
-Returns and collab work order stay in `docs/design/workstation-collab/`.
+Matthew: change any row by ruling later.
 
 ## t851u steps
 
 | Step | Status |
 | --- | --- |
-| 1 Core design | v2 + demo |
+| 1 Core design | v2.2 |
 | 2 Update files | Not tonight |
 | 3 Rebuild wf → ws | Not tonight |
 

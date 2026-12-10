@@ -32,7 +32,7 @@ Build on WS-O1…WS-O7 assumptions. Do **not** wait on Matthew. Keep OPINION NEE
 | Role | Session | Wave |
 | --- | --- | --- |
 | Researcher | `bc-a2ea489c` | **1 — start now** |
-| Core designer | `bc-59c16144` | **1 — start now** |
+| Core designer | `bc-59c16144` | **1 — v2.2 landed on `cursor/workstation-design-2026-12-10`** |
 | Builder A (knows wf) | `bc-2b6a68a2` | **1 — start now** |
 | Builder B | `bc-46294dc9` | 2 — after Builder A lands demo fixes |
 | Checker | `bc-028c5c02` | 2 — after designer + Builder A return |
