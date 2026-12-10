@@ -239,6 +239,34 @@ tr:last-child td {
 .lock-held-by-unreadable {
   margin: 0;
 }
+.last-event-kind {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.last-event-kind-list {
+  margin: 0 0 8px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.last-event-kind-group {
+  margin-bottom: 10px;
+}
+.last-event-kind-label {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.last-event-kind-pages {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.last-event-kind-unreadable {
+  margin: 0;
+}
 .open-claims {
   margin-top: 20px;
 }

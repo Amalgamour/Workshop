@@ -5,6 +5,7 @@ import {
   parseLogJsonl,
   nextActsFromRows,
   pagesByClaimedByFromRows,
+  pagesByLastEventKindFromRows,
   pagesByLockHeldByFromRows,
   stepTallyFromRows,
 } from "./board-core.mjs";
@@ -45,5 +46,15 @@ export function loadBoardPayload() {
   const nextActs = nextActsFromRows(rows);
   const pagesByClaimedBy = pagesByClaimedByFromRows(rows);
   const pagesByLockHeldBy = pagesByLockHeldByFromRows(rows);
-  return { meta, rows, logActors, tally, nextActs, pagesByClaimedBy, pagesByLockHeldBy };
+  const pagesByLastEventKind = pagesByLastEventKindFromRows(rows);
+  return {
+    meta,
+    rows,
+    logActors,
+    tally,
+    nextActs,
+    pagesByClaimedBy,
+    pagesByLockHeldBy,
+    pagesByLastEventKind,
+  };
 }

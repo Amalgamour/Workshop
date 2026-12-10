@@ -469,3 +469,39 @@ export function pagesByLockHeldByFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/**
+ * Group readable book rows by each row's `lastEventKind` (final log entry kind on the page).
+ * Unreadable rows are excluded; their count is reported separately. Does not use last event actor.
+ */
+export function pagesByLastEventKindFromRows(rows) {
+  const byKind = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const label =
+      typeof row.lastEventKind === "string" && row.lastEventKind.trim()
+        ? row.lastEventKind.trim()
+        : "unknown";
+    let g = byKind.get(label);
+    if (!g) {
+      g = { lastEventKind: label, pages: [] };
+      byKind.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byKind.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byKind.values()].sort((a, b) => a.lastEventKind.localeCompare(b.lastEventKind));
+
+  return { groups, readablePages, unreadablePages };
+}
