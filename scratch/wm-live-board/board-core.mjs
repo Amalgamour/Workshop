@@ -1168,3 +1168,57 @@ export function pagesByGrantEntryCountFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/** Whole UTC calendar days from `firstDate` to `lastDate` (same date → 0); invalid inputs → 0. */
+function utcCalendarDaySpan(firstDate, lastDate) {
+  if (firstDate === "none" || lastDate === "none") return 0;
+  const partsA = firstDate.split("-").map(Number);
+  const partsB = lastDate.split("-").map(Number);
+  if (partsA.length !== 3 || partsB.length !== 3) return 0;
+  const [y1, m1, d1] = partsA;
+  const [y2, m2, d2] = partsB;
+  const dayMs = 86_400_000;
+  return (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / dayMs;
+}
+
+/** UTC calendar-day span from first to last log entry on a readable row; same calendar day → 0. */
+export function logSpanDaysFromRow(row) {
+  const firstLogDate = firstLogDateFromRow(row);
+  const lastLogDate = lastLogDateFromRow(row);
+  const span = utcCalendarDaySpan(firstLogDate, lastLogDate);
+  return typeof span === "number" && Number.isFinite(span) ? span : 0;
+}
+
+/**
+ * Group readable book rows by UTC calendar-day span from first to last log entry.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not first log date, last log date, or log entry count.
+ */
+export function pagesByLogSpanDaysFromRows(rows) {
+  const bySpan = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const logSpanDays = logSpanDaysFromRow(row);
+    let g = bySpan.get(logSpanDays);
+    if (!g) {
+      g = { logSpanDays, pages: [] };
+      bySpan.set(logSpanDays, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of bySpan.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...bySpan.values()].sort((a, b) => a.logSpanDays - b.logSpanDays);
+
+  return { groups, readablePages, unreadablePages };
+}

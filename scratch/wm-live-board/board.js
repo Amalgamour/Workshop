@@ -558,6 +558,35 @@
         : `Unreadable page logs: ${pagesByGrantEntryCount.unreadablePages} — excluded from grant-entry-count groups above`;
   }
 
+  function renderPagesByLogSpanDays(pagesByLogSpanDays) {
+    const list = document.getElementById("log-span-days-list");
+    const unreadEl = document.getElementById("log-span-days-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByLogSpanDays) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByLogSpanDays.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "log-span-days-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="log-span-days-label">${esc(String(g.logSpanDays))}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="log-span-days-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByLogSpanDays.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from log-span-days groups above)"
+        : `Unreadable page logs: ${pagesByLogSpanDays.unreadablePages} — excluded from log-span-days groups above`;
+  }
+
   function renderPagesByFirstPassHolder(pagesByFirstPassHolder) {
     const list = document.getElementById("first-pass-holder-list");
     const unreadEl = document.getElementById("first-pass-holder-unreadable");
@@ -711,6 +740,7 @@
     renderPagesByDistinctLogKinds(data.pagesByDistinctLogKinds);
     renderPagesByElevateEntryCount(data.pagesByElevateEntryCount);
     renderPagesByGrantEntryCount(data.pagesByGrantEntryCount);
+    renderPagesByLogSpanDays(data.pagesByLogSpanDays);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);
