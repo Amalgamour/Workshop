@@ -44,23 +44,24 @@
     const tbody = document.querySelector("#board-table tbody");
     tbody.innerHTML = "";
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="muted">No fixture data. Run export-fixture.sh and open again.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">No fixture data. Run export-fixture.sh and open again.</td></tr>';
       return;
     }
     for (const row of rows) {
       const tr = document.createElement("tr");
       if (row.unreadable) {
-        tr.innerHTML = `<td>${esc(row.address)}</td><td colspan="4" class="unreadable">${esc(row.unreadable)}</td>`;
+        tr.innerHTML = `<td>${esc(row.address)}</td><td colspan="5" class="unreadable">${esc(row.unreadable)}</td>`;
         tbody.appendChild(tr);
         continue;
       }
-      const lock = row.lockHeldBy
-        ? `<div class="muted">lock: ${esc(row.lockHeldBy)}</div>`
+      const lockCell = row.lockHeldBy
+        ? esc(row.lockHeldBy)
         : "";
       tr.innerHTML = `
         <td><strong>${esc(row.address)}</strong><div class="muted">${esc(row.title || "")}</div></td>
         <td class="step">${esc(row.step)}</td>
-        <td>${esc(row.claimedBy)}${lock}</td>
+        <td>${esc(row.claimedBy)}</td>
+        <td>${lockCell}</td>
         <td>${esc(row.next)}</td>
         <td class="muted">${row.entries} entries<br>${esc(row.lastTime)}</td>`;
       tbody.appendChild(tr);
