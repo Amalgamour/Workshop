@@ -699,3 +699,52 @@ export function pagesByClosedPassCountFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/** UTC calendar date from a readable row's existing `lastTime` (portion before `T`); missing/empty → `none`. */
+export function lastLogDateFromRow(row) {
+  const t = row.lastTime;
+  if (t == null || (typeof t === "string" && !t.trim())) return "none";
+  if (typeof t === "string") {
+    const i = t.indexOf("T");
+    if (i > 0) return t.slice(0, i);
+  }
+  return "none";
+}
+
+/**
+ * Group readable book rows by the UTC calendar date of each row's existing `lastTime`.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Does not use step, last event kind, or pass count.
+ */
+export function pagesByLastLogDateFromRows(rows) {
+  const byDate = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const lastLogDate = lastLogDateFromRow(row);
+    let g = byDate.get(lastLogDate);
+    if (!g) {
+      g = { lastLogDate, pages: [] };
+      byDate.set(lastLogDate, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byDate.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byDate.values()].sort((a, b) => {
+    if (a.lastLogDate === "none") return 1;
+    if (b.lastLogDate === "none") return -1;
+    return a.lastLogDate.localeCompare(b.lastLogDate);
+  });
+
+  return { groups, readablePages, unreadablePages };
+}

@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T09:25:27.149Z",
+    "generated": "2026-12-10T09:27:51.268Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -1096,6 +1096,48 @@ window.WM_BOARD_DATA = {
         "closedPassCount": 4,
         "pages": [
           "90.50.10.0701"
+        ]
+      }
+    ],
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "pagesByLastLogDate": {
+    "groups": [
+      {
+        "lastLogDate": "2026-11-19",
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403"
+        ]
+      },
+      {
+        "lastLogDate": "2026-11-23",
+        "pages": [
+          "90.50.10.0404",
+          "90.50.10.0408",
+          "90.50.10.0415",
+          "90.50.10.0416",
+          "90.50.10.0426",
+          "90.50.10.0702",
+          "90.50.10.0703",
+          "90.50.10.0704",
+          "90.50.10.0705"
+        ]
+      },
+      {
+        "lastLogDate": "2026-11-25",
+        "pages": [
+          "90.50.10.0407",
+          "90.50.10.0419",
+          "90.50.10.0423",
+          "90.50.10.0701"
+        ]
+      },
+      {
+        "lastLogDate": "2026-12-08",
+        "pages": [
+          "90.50.10.0424"
         ]
       }
     ],
