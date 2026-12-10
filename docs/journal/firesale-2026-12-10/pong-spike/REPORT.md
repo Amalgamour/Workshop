@@ -10,6 +10,45 @@ reading notes: `docs/journal/firesale-2026-12-10/pong-spike/PHASE-1-READING.md`
 
 This is a practice spike. It is not seated work. It does not push to a throwaway model branch, and it does not touch workflow, packs, or returns.
 
+## Summary
+
+I read every Pong and paddle file on `prima/build`, then built a practice page that follows the Nov 30 Paddle Rally numbers. The later trial rules stay unwritten here, so they were not guessed. Art is plain. There is no sound. No locks and no guards were added.
+
+The page is `scratch/pong-spike/pong.html`. Open that file. It needs no install. Tests read the same script.
+
+Commits on `firesale/pong-spike-2026-12-10`, oldest first:
+
+1. `43735bf6e1221a7eb164c798c8828a073cc1ebf4` — reading notes.
+2. `da524b4c2a67f403534591412ad57261ab7a5f8b` — the page and the tick.
+3. `026f35ae728442e2af72f98edbf39bdd65e4e22a` — the rules tests.
+4. `836685224659c1c5ed0d328b67536f8d5a2ea0e7` — a visible ball, and a whole-number time on screen.
+5. `c0337c8714da0403a94558830ec307b619fe4d8b` — this report.
+6. `d80f26a91592a5bc53ff82d5753873b3dca90ef7` — a long tracked rally.
+
+This summary was written after those six commits.
+
+Test count after that last commit: **52 tests, 402 assertions, 0 failed.** The rules file is 48 tests and 351 assertions. The tracked rally is 4 tests and 51 assertions. Command: `node --test scratch/pong-spike/test/rules.test.js scratch/pong-spike/test/replay.test.js`
+
+Findings:
+
+- The Nov 30 file is the only full set of numbers in this checkout. D130 does not change them. D131 through D161 do not either.
+- The tick matches that file, including the compound speed line and no speed cap.
+- Free flight agrees when a frame is split. A wall bounce does not.
+- Miss time is counted once.
+- A play check found the ball drawn in the paddle's grey, and a long decimal on the rally time. Both are fixed. A second play check showed a light ball, whole milliseconds, a moving paddle, and a miss that advanced the rally.
+- A follower that chases the ball is still inside a classic session after 12000 steps (192 seconds of game time): 41 left saves, 45 right saves, 4 goals. The same policy closes a rotated session in 11480 steps: 5 goals of 7, 189 hits. Reverse matches classic when the keys are reversed.
+
+Questions for Matthew are in the Questions section. Short form:
+
+1. Follow the Nov 30 file, or wait for the Dec 3 numbers?
+2. Keep the compound speed line, or write the additive line and the cap?
+3. Must a split frame land in the same place after a wall bounce?
+4. Should Space serve when a button is focused?
+5. Must the next real pack use the throwaway wf loop?
+6. Should the on-screen time stay a whole millisecond?
+
+Suggested defaults are in each question. None of them is a ruling.
+
 ## What the brief asked
 
 The brief is `docs/plan/WORKSHOP-MODEL-PONG-BRIEF.md`. It is a brief, not a pack and not law. Matthew's aim (t684u) is a small model of the Workshop. Get it working, then break it. The real Workshop is the cathedral. The model is throwaway.
@@ -61,7 +100,9 @@ node --test scratch/pong-spike/test/rules.test.js
 
 No packages. Node v22.23.5.
 
-Count on Thu Dec 10, 2026, after the ball and label fix: **48 tests, 9 suites, 351 assertions, 0 failed.**
+Count on Thu Dec 10, 2026, after the ball and label fix: **48 tests, 9 suites, 351 assertions, 0 failed** in `rules.test.js`.
+
+The extra rally file adds 4 tests and 51 assertions. Together: **52 tests, 402 assertions, 0 failed.** See the extra phase below.
 
 The log is the test run's own summary. The groups are the page file, the filed numbers, the opening state, serve and launch, paddles and keys, walls hits and misses, sessions modes and pause, records, and tick determinism.
 
@@ -87,6 +128,19 @@ The second pass, after the fix, showed a light ball with a dark rim, distinct fr
 Space does nothing if a button still has focus. The first pass lost a serve that way. The page now says to click the court first. That is the filed key rule, not a new one.
 
 The HTML score and rally lines sit under the court. On a short window they need a scroll. The court itself paints the saves and the message, so play does not depend on those lines.
+
+## Extra phase: a tracked rally
+
+The rules tests place the ball by hand. This extra pass does not. A fixed follower moves both paddles toward the ball, with a 4 pixel dead zone, and the tick is always 16 ms. It is a policy for the test, not a player model and not a new game mode.
+
+`scratch/pong-spike/test/replay.test.js` runs that policy.
+
+- Two classic runs of 2000 ticks have the same digest. Each side has saved the ball at least once.
+- At 12000 ticks the classic game is still in play. Left saves 41. Right saves 45. Goals cleared: 4. Total hits in closed rallies: 63. Best rally: 25. The ball is still finite.
+- Reverse, with the reversed keys, lands on the same ball and the same saves as classic. The reverse challenge changes the keys, not the ball.
+- Rotated closes a scored session at tick 11480. Goals 5 of 7. Left saves 96. Right saves 93. Total hits 189. One history row. The message starts "Seven rallies complete. Goals 5 of 7."
+
+12000 ticks is 192 seconds of game time. The follower keeps classic rallies alive that long. That is a finding about this policy, not a change to the rules.
 
 ## Gaps
 
