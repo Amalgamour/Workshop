@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layered Intelligence Core Design</title>
+<meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.lane { fill: var(--soft); stroke: var(--line); }
+.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
+.screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
+.screen b { color: var(--fix); font-weight: 500; }
+.vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · Layered intelligence · ws component · v1</div>
+    <h1>Layered Intelligence Core Design</h1>
+    <p class="lead">Layered intelligence is how the Workshop routes each question to the right kind of mind (t858u). This drawing seats that idea <b>inside the workstation</b> (t860u): five levels acting on the same pass without blurring grants. It extends the <a href="../workstation/Workstation%20Core%20Design.html">Workstation Core Design</a> v2.2 loop; it does not replace ws framing, WS-O1…WS-O8, or t813u “no locks first.” Design only—no demo, no wf rename.</p>
+    <div class="titleblock">
+      <span>From: Draft 01 paper, Clay of Mind journal, Fractal Autonomy companions, Gemini supplemental (advisory t861u)</span>
+      <span>v1 · 2026-12-10</span>
+      <span class="status">Status: proposal, not seated</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">1 · Five levels in ws</div>
+    <h2>Who acts at each step of the guided loop</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 620" role="img" aria-label="Matrix of five intelligence levels against seven workstation loop steps.">
+          <text class="t-zone" x="590" y="20" text-anchor="middle">WORKSTATION GUIDED LOOP (same order as ws core §1)</text>
+          <text class="t-chip" x="200" y="44" text-anchor="middle">1 layout</text>
+          <text class="t-chip" x="320" y="44" text-anchor="middle">2 pull</text>
+          <text class="t-chip" x="440" y="44" text-anchor="middle">3 view</text>
+          <text class="t-chip" x="560" y="44" text-anchor="middle">4 sign-in</text>
+          <text class="t-chip" x="680" y="44" text-anchor="middle">5 hand</text>
+          <text class="t-chip" x="800" y="44" text-anchor="middle">6 walk</text>
+          <text class="t-chip" x="920" y="44" text-anchor="middle">7 push</text>
+          <rect class="box-clerk" x="20" y="56" width="130" height="96" rx="6"/><text class="t-title t-ident" x="85" y="82" text-anchor="middle">L5 Person</text><text class="t-sub" x="85" y="102" text-anchor="middle">direction</text>
+          <rect class="box" x="170" y="72" width="80" height="24" rx="4"/><text class="t-sub" x="210" y="88" text-anchor="middle">config</text>
+          <rect class="box" x="530" y="72" width="80" height="24" rx="4"/><text class="t-sub" x="570" y="88" text-anchor="middle">confirm</text>
+          <rect class="box" x="770" y="72" width="200" height="24" rx="4"/><text class="t-sub" x="870" y="88" text-anchor="middle">grant · override · need</text>
+          <rect class="box-clerk" x="20" y="168" width="130" height="96" rx="6"/><text class="t-title" x="85" y="194" text-anchor="middle">L4 Larger AI</text><text class="t-sub" x="85" y="214" text-anchor="middle">builder model</text>
+          <rect class="box-clerk" x="650" y="184" width="320" height="24" rx="4"/><text class="t-sub" x="810" y="200" text-anchor="middle">read links · why · status · did · explore</text>
+          <rect class="box-clerk" x="20" y="280" width="130" height="96" rx="6"/><text class="t-title" x="85" y="306" text-anchor="middle">L3 Refined compute</text><text class="t-sub" x="85" y="326" text-anchor="middle">ws procedures</text>
+          <rect class="box-clerk" x="290" y="296" width="80" height="24" rx="4"/><text class="t-sub" x="330" y="312" text-anchor="middle">intake</text>
+          <rect class="box-clerk" x="410" y="296" width="80" height="24" rx="4"/><text class="t-sub" x="450" y="312" text-anchor="middle">scan</text>
+          <rect class="box-clerk" x="650" y="296" width="120" height="24" rx="4"/><text class="t-sub" x="710" y="312" text-anchor="middle">guide CLI</text>
+          <rect class="box-clerk" x="770" y="296" width="200" height="24" rx="4"/><text class="t-sub" x="870" y="312" text-anchor="middle">file return · session</text>
+          <rect class="box" x="890" y="336" width="80" height="24" rx="4"/><text class="t-sub" x="930" y="352" text-anchor="middle">push</text>
+          <rect class="box" x="20" y="392" width="130" height="96" rx="6"/><text class="t-title t-guard" x="85" y="418" text-anchor="middle">L2 SeqAddr search</text><text class="t-sub" x="85" y="438" text-anchor="middle">small model</text>
+          <rect class="box" x="290" y="408" width="260" height="24" rx="4"/><text class="t-sub" x="420" y="424" text-anchor="middle">find pack · links · rulings · forks</text>
+          <rect class="box-store" x="20" y="504" width="130" height="96" rx="6"/><text class="t-title" x="85" y="530" text-anchor="middle">L1 Basic compute</text><text class="t-sub" x="85" y="550" text-anchor="middle">exact ops</text>
+          <rect class="box-store" x="290" y="520" width="80" height="24" rx="4"/><text class="t-sub" x="330" y="536" text-anchor="middle">hash</text>
+          <rect class="box-store" x="410" y="520" width="80" height="24" rx="4"/><text class="t-sub" x="450" y="536" text-anchor="middle">JSON</text>
+          <rect class="box-store" x="530" y="520" width="80" height="24" rx="4"/><text class="t-sub" x="570" y="536" text-anchor="middle">log line</text>
+          <rect class="box-store" x="650" y="520" width="120" height="24" rx="4"/><text class="t-sub" x="710" y="536" text-anchor="middle">fill fields</text>
+          <text class="t-sub" x="1050" y="200" text-anchor="start">Primary actor</text>
+          <text class="t-sub" x="1050" y="220" text-anchor="start">per step is</text>
+          <text class="t-sub" x="1050" y="240" text-anchor="start">bold row.</text>
+          <text class="t-sub" x="1050" y="280" text-anchor="start">Twin loop:</text>
+          <text class="t-sub" x="1050" y="300" text-anchor="start">L2 search</text>
+          <text class="t-sub" x="1050" y="320" text-anchor="start">then L1/3</text>
+          <text class="t-sub" x="1050" y="340" text-anchor="start">guardian</text>
+          <text class="t-sub" x="1050" y="360" text-anchor="start">shape (§2)</text>
+        </svg>
+      </div>
+      <figcaption>Rows are intelligence levels (Draft 01). Orange blocks are ws (L3). Purple is SeqAddr search (L2). Grey is basic compute (L1). Step 7 stays outside the interactive conversation (ws core). Levels may reorder for a given pass; the drawing shows the default builder desk.</figcaption>
+    </figure>
+    <div class="qs">
+      <div class="q warn"><div class="qn">FOLD · Research</div><h4>Clay of experience (in flight)</h4><p class="pa"><b>PLACEHOLDER:</b> When the researcher returns an improved “clay of experience → candidate address” contract, fold it into §2 (search packet) and LI-O7. Until then, design stands on Draft 01 + journal.</p></div>
+    </div>
+    <div class="qs">
+      <div class="q warn"><div class="qn">LI-P1 · LEVELS</div><h4>Five levels (summary)</h4><p class="pa"><b>L1</b> Basic compute — hashes, compares, records events.<br><b>L2</b> Small SeqAddr search model — neighborhoods, links, ambiguity flags; read-only.<br><b>L3</b> Refined compute — ws: scan, guide, template walk, session, outbox.<br><b>L4</b> Larger AI — builder: exploration, whys, tradeoffs, evidence in grant.<br><b>L5</b> Person — purpose, grant, override, promotion judgment, goal change.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · Search and guardian twins</div>
+    <h2>Handoff before the hand (Gemini advisory)</h2>
+<pre class="screen"><span class="dim">After folder view, before first screen hand:</span>
+
+<span class="w">search:</span> <span class="ok">packet</span>  (L2 — read-only)
+  candidates: 10.10.10.9091.05.01 · face 04 entry 12 · …
+  governing: grant t300u · axiom refs …
+  forks: rejected w02 2026-11-20 (why: …)
+  flags: <span class="vb-n">MISSING</span> link docs/DESIGN.md in scan
+          <span class="vb-b">AMBIGUOUS</span> two packs match worker name
+
+<span class="w">guardian:</span> <span class="ok">shape</span>  (L1 + L3 rules — not meaning)
+  may-touch: docs/practice.md
+  template v5 fields: pass
+  hash: expected … observed … <span class="ok">match</span>
+  halt: <span class="dim">none</span>  (shape only; ws core: no cross-host locks)
+
+<span class="w">ws:</span> Pack ready. …  <span class="dim">(L3 first screen — then L4 questions)</span></pre>
+    <p class="para">Search answers <em>where and what links</em>. Guardian answers <em>what shape and law apply</em>. Neither grades creative quality (Gemini supplemental §3). Guardian pass ≠ good work. Conflicts with over-broad HALT naming are listed under LI-O6; ws framing still defers distributed enforcement (t813u, WS-O4).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Decided so far</div>
+    <h2>Matthew rulings for this component</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">LI-D1 · GOAL</div><h4>Layered intelligence is the Workshop goal</h4><p>"Layered intelligence is now our goal. This is what Workshop needs to become."</p><p class="pa">t858u, 2026-12-10. This core is one seated component—not the whole Workshop alone.</p></div>
+      <div class="q done"><div class="qn">LI-D2 · WS CORE</div><h4>Design the ws component</h4><p>"The core design for the layered intelligence component of ws needs to be done."</p><p class="pa">t860u, 2026-12-10. Sits beside Workstation Core v2.2; does not reopen settled ws loop order.</p></div>
+      <div class="q done"><div class="qn">LI-D3 · ADVISORY</div><h4>Gemini supplemental</h4><p>"Gemini supplemental attached. Advisory only. It does not override rulings."</p><p class="pa">t861u, 2026-12-10. Search/guardian twin contract and failure modes inform §2 and LI-O; they do not override t813u, t400u, or WS-O marks.</p></div>
+      <div class="q done"><div class="qn">LI-D4 · INHERITS WS</div><h4>Workstation assumptions stand</h4><p>WS-O1 through WS-O8 remain open OPINION marks on the workstation core.</p><p class="pa">This document references them; it does not settle them. Builder and Director paths stay as ws core says.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">4 · Accumulation loop</div>
+    <h2>How one pass adds retrievable intelligence</h2>
+    <p class="para">Draft 01 §4: recognize → locate → explore → make/check → record → promote deliberately → inherit. In ws, <b>record</b> is local return + whys + session; <b>promote</b> stays in wf/page log (protected promotion), not inside the interactive ws loop (LI-O5). The short why at each job is the inheritance hook for the next worker (t637u).</p>
+    <div class="qs">
+      <div class="q warn"><div class="qn">LI-P2 · FAILURE MODES</div><h4>Watch (advisory)</h4><p class="pa">Synthetic intuition (L4→L5), context starvation/noise (L2→L4), guardian overreach (L2→L4), attention atrophy (education desks). Early signals in Gemini supplemental §4—monitor in trials; not seated gates tonight.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">5 · Build assumptions</div>
+    <h2>OPINION NEEDED — layered intelligence (LI-O1 onward)</h2>
+    <p class="para">Assumed answers for design and future ws builds. Do not wait on Matthew. Workstation WS-O1…WS-O8 unchanged on their page.</p>
+    <div class="qs">
+      <div class="q now"><div class="qn">LI-O1 · OPINION NEEDED</div><h4>L2 search model not seated yet</h4><p><b>Assumed:</b> Until the small SeqAddr search model ships, ws uses <b>folder-view</b> + optional <b>.ws/search-packet.json</b> produced by a stub or offline job. Empty packet = degraded L2; ws still runs (aligns with WS-P3 ladder level 1).</p><p class="pa"><b>Safe:</b> Min demo already scans locally. <b>Your opinion:</b> require non-empty search packet before hand?</p></div>
+      <div class="q now"><div class="qn">LI-O2 · OPINION NEEDED</div><h4>Guardian twin implementation</h4><p><b>Assumed:</b> Guardian is <b>L3 ws rules + L1 checks</b> in-process: template field shapes, may-touch echo, hash compare (WS-O4), refusal text. Not a separate daemon in v1.</p><p class="pa"><b>Safe:</b> Matches t813u framing-first. <b>Your opinion:</b> split guardian into compute service before multi-host?</p></div>
+      <div class="q now"><div class="qn">LI-O3 · OPINION NEEDED</div><h4>Level order flexibility</h4><p><b>Assumed:</b> Default order Search → Guardian → ws hand → L4 walk, but L5 may redirect before hand; L4 may trigger re-search via <b>need</b> without finishing walk.</p><p class="pa"><b>Safe:</b> Draft 01 allows reorder. <b>Your opinion:</b> enforce fixed pipeline for builders?</p></div>
+      <div class="q now"><div class="qn">LI-O4 · OPINION NEEDED</div><h4>Classical Study Desk</h4><p><b>Assumed:</b> Education “sparring tutor” desks (Gemini §2) are <b>out of scope</b> for builder ws; separate desk template later.</p><p class="pa"><b>Safe:</b> Keeps tonight’s ws loop minimal. <b>Your opinion:</b> share one ws binary with desk profile flag?</p></div>
+      <div class="q now"><div class="qn">LI-O5 · OPINION NEEDED</div><h4>Promotion inside ws</h4><p><b>Assumed:</b> Protected promotion and signoff stay on page log / wf compute after return delivery—not interactive ws commands.</p><p class="pa"><b>Safe:</b> t400u push outside conversation extends to promotion. <b>Your opinion:</b> ws <code>show promotion state</code> read-only?</p></div>
+      <div class="q now"><div class="qn">LI-O6 · OPINION NEEDED</div><h4>HALT_* vocabulary</h4><p><b>Assumed:</b> Use existing ws withhold + refusal strings until Matthew seats guardian HALT codes (Gemini advisory). Record conflict: supplemental suggests HALT_*; t813u warns against guard sprawl.</p><p class="pa"><b>Safe:</b> Practice packs use hash withhold only. <b>Your opinion:</b> adopt HALT_* in templates 00.00.02?</p></div>
+      <div class="q now"><div class="qn">LI-O7 · OPINION NEEDED</div><h4>Clay → candidate address</h4><p><b>Assumed:</b> ws does not simulate human recognition; search packet may carry <b>AMBIGUOUS</b> and candidate neighborhoods for L4/person to resolve. Researcher may tighten this contract.</p><p class="pa"><b>Safe:</b> Separates intuition from verified addr. <b>FOLD</b> researcher return here. <b>Your opinion:</b> allow L4 to propose addr commits into packet?</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">6 · Conflicts recorded</div>
+    <h2>Not overridden</h2>
+    <div class="qs">
+      <div class="q warn"><div class="qn">C-LI1</div><h4>Guardian HALT vs framing-first</h4><p class="pa">Gemini supplemental guardian may emit HALT_* on hash collision. ws core (t813u, WS-O4) treats mismatch as local withhold without new distributed guards. Design keeps WS-O4; LI-O6 holds naming fork.</p></div>
+      <div class="q warn"><div class="qn">C-LI2</div><h4>Punch / Stage 2</div><p class="pa">Layered sign-in visibility for Manager (WS-O2) vs seated Stage 2 text (C-WS1). Unchanged on ws core; layered design does not edit Stage 2 or 0427.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Changes by version</div>
+    <div class="qs">
+      <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First layered-intelligence core for ws: five levels on guided loop, search/guardian twins, LI-O1…LI-O7, researcher fold placeholder. Sources at inputs branch 39f620cd.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
