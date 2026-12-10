@@ -20,3 +20,13 @@ One player uses both hands.
 ## What is in the file
 
 The rules live in the script tag `pong-engine` inside `pong.html`. Tests read that same tag so the page and the checks cannot drift apart. The page drawing is only the picture.
+
+## Tests
+
+From the repo root:
+
+```
+node --test scratch/pong-spike/test/rules.test.js
+```
+
+No packages to install. The tests call the tick directly.
