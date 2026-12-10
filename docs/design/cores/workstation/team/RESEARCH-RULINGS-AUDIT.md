@@ -13,7 +13,7 @@
 | Result | Count |
 | --- | --- |
 | WS-D / collab alignments | 11 decided cards + 6 proposals |
-| WS-O build assumptions | 7 (unchanged tonight) |
+| WS-O build assumptions | 8 (WS-O1…WS-O8; WS-O8 confirm-every-run added Wave 1) |
 | Conflicts recorded | **C-WS1** (punch / D145–D150 / Stage 2 / 0427) — both sides kept; **build = WS-O2** per Prima |
 | | **C-WS2** (fast resume) — closed for Wave 1; confirm every run stays OPINION NEEDED per Prima |
 | | **C-WS3** (Stage 2 goal 3 vs ws-only sign-in) — recorded; no Stage 2 edits tonight |
@@ -62,8 +62,8 @@
 | WS-D7 | Manual sign-in for dev/testing | t849u; D139/D143 unsecured local sign-in | No — confirm yes/no in demo |
 | WS-D8 | Punch clock gone in **ws** | t849u; collab §14 | **C-WS1** vs D145–D150 |
 | WS-D9 | Compute pushes on routine path | t400u; collab §13 | Demo uses WS-O7 stub (assumption, not override) |
-| WS-D10 | help, show pack, show links, show job, answers, stop | collab §18 [AGREED] | Demo: stop via job-prompt hack (gap in DEMO-NOTES) |
-| WS-D11 | Skeleton proved; need guidance + resume | t847u; collab §11 | Demo proved stop/resume; core v2.1 learnings pending |
+| WS-D10 | help, show pack, show links, show job, answers, stop | collab §18 [AGREED] | Demo: `stop` via `command_gate` / `run_commands` (Builder A; matches v2.2) |
+| WS-D11 | Skeleton proved; need guidance + resume | t847u; collab §11 | Demo proved stop/resume; core **v2.2** folded learnings |
 
 ---
 
@@ -78,6 +78,7 @@
 | WS-O5 | Full pack (2 jobs); 40k split later | t849u hand full pieces; practice pack tiny | No |
 | WS-O6 | `demo/workstation/ws.py` only; no wf rename | t851u; collab §5 step 3 not tonight | No |
 | WS-O7 | `PUSH-STUB.json`; no live push | t400u compute push; t816u Matthew not a gear | No |
+| WS-O8 | Confirm yes/no every ws start (incl. resume) | C-WS2; identity clear in logs | No (Prima: keep OPINION NEEDED) |
 
 ---
 
@@ -101,10 +102,10 @@
 | Python CLI beside wf | `demo/workstation/ws.py` | WS-O6; t724u no wf code change | `wf` branch untouched |
 | Practice page `10.10.10.9091` | `fixtures/` + `sample-worker/` | WS-P6 | Not wf book `90.50.10` |
 | Folder view first | `rebuild_folder_view()` | WS-D6 | |
-| Sign-in confirm | config name + yes/no | WS-D7; D139; WS-O2 | Appends `.ws/sign-in.log` |
+| Sign-in confirm | config name + yes/no every start | WS-D7; D139; WS-O2; **WS-O8** | Appends `.ws/sign-in.log` |
 | Full pack on first screen | PROMPT + both jobs | WS-O5; WS-D5 | |
 | Why per job | interactive loop | WS-O1; t828u | |
-| `stop` + resume | `.ws/sessions/` | WS-P4; DEMO-NOTES medium gap on stop-as-command | |
+| `stop` + resume | `.ws/sessions/` + `command_gate` / compact resume frame | WS-P4; v2.2 / Builder A | Stop is a command, not a why |
 | Return file local | `.ws/outbox/...return.md` | WS-D9 local file before push | |
 | PUSH-STUB | no network | WS-O7 | |
 | `pack.meta.json` state `"ready"` | fixture metadata | collab pass-cycle t828u | Display label only; not a ruling change |
