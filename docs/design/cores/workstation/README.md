@@ -1,45 +1,63 @@
 # Workstation core design
 
-Proposal for the Workstation (`ws`). **v2.2** folds demo learnings into the core drawing (team wave 1).
+Proposal for the Workstation (`ws`). **v3.0** finishes the **turn from wf → ws** as design (t867u / t849u), on top of the v2.2 guided loop.
 
 Main drawing: [Workstation Core Design.html](./Workstation%20Core%20Design.html)
 
 | File | Purpose |
 | --- | --- |
 | DEMO-NOTES.md | Demo vs design status |
-| DEMO-TRANSCRIPT.txt | Practice loop (updated on team branch by Builder) |
-| team/DESIGNER-RETURN.md | Designer return note |
+| DEMO-TRANSCRIPT.txt | Practice loop |
+| team/SUBPRIME-RETURN.md | This project return (t867u) |
 
-## v2.2 changes (short)
+## v3.0 (short)
 
 | Topic | Design now says |
 | --- | --- |
-| Resume | Compact context block after stop |
-| Stop | Command between jobs, not a why |
-| Hand-back | RETURN-TEMPLATE field list on first screen |
-| Sign-in | Confirm every run (WS-O8) |
+| Name | Public design name stays **ws**; **wstat** is OP-WS-1 only (t867u) |
+| Turn | §0: what wf does today, what ws adds, what stays, turn steps |
+| Layers | Cites layered-intelligence core + Draft 02; station as meeting place |
+| Product | Branch **wf** untouched until OP-WS-2 rebuild |
 
-## OPINION NEEDED (summary)
+## OPINION NEEDED
 
-| ID | Assumed for tonight | Safe because |
-| --- | --- | --- |
-| WS-O1 | Job-by-job; no paste filled-return skip (C-WS4). Paste path stays OPINION NEEDED; t849u not overridden. | t828u interactive |
-| WS-O2 | `.ws/sign-in.log`; **no** Stage 2 / 0427 edits (C-WS1) | Punch gone in ws only |
-| WS-O3 | All ws metadata under `.ws/` | wf keeps `.workshop/` |
-| WS-O4 | Hash mismatch withholds pack locally | No cross-host lock |
-| WS-O5 | Full pack in demo; 40k split later | Practice pack is tiny |
-| WS-O6 | Demo script only; no wf rename | t851u order |
-| WS-O7 | PUSH-STUB.json, not live push | t400u; t816u |
-| WS-O8 | Confirm yes/no every ws start (C-WS2) | Identity clear in logs |
+### Keep (WS-O1…WS-O8)
 
-Matthew: change any row by ruling later.
+| ID | Assumed |
+| --- | --- |
+| WS-O1 | Job-by-job; no paste skip |
+| WS-O2 | `.ws/sign-in.log`; no Stage 2 / 0427 edits |
+| WS-O3 | Station metadata under `.ws/` |
+| WS-O4 | Hash mismatch withholds pack locally |
+| WS-O5 | Full pack in demo; 40k split later |
+| WS-O6 | Demo beside wf until product turn |
+| WS-O7 | PUSH-STUB; no live push in loop |
+| WS-O8 | Confirm sign-in every run |
 
-## t851u steps
+### New (OP-WS)
+
+| ID | Assumed |
+| --- | --- |
+| OP-WS-1 | Keep name **ws** in design; **wstat** suggestion only |
+| OP-WS-2 | Product binary turn waits on Matthew; wf branch unchanged tonight |
+| OP-WS-3 | Do not redraw Stage 2–9 cores tonight (t865u) |
+
+## Conflicts recorded
+
+| ID | Note |
+| --- | --- |
+| C-WS-TURN-1 | workshop-core-layered “v17” label vs Dec 1 v17 — proposal only |
+| C-WS-TURN-2 | Punch / Stage 2 vs t849u — hold WS-O2 |
+| C-WS-TURN-3 | Draft 02 proof ceiling — design ≠ proof |
+
+## t851u / turn steps
 
 | Step | Status |
 | --- | --- |
-| 1 Core design | v2.2 |
-| 2 Update files | Not tonight |
-| 3 Rebuild wf → ws | Not tonight |
+| 1 Core design | **v3.0** (this drawing) |
+| 2 Demo beside wf | Done (min demo); keep proving |
+| 3 Rebuild product | Not tonight (OP-WS-2) |
 
-No PR unless asked. Branch `wf` untouched.
+No PR. Branch `wf` untouched. No stage-core updates (t865u).
+
+Model: Cursor (sub-lead/planner/checker)

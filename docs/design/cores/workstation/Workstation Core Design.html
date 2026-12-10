@@ -210,15 +210,31 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · Workstation core · v2.2</div>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v3.0 · turn wf → ws</div>
     <h1>Workstation Core Design</h1>
-    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop: a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. <b>v2.2</b> folds demo learnings into the drawing: resume context, <b>stop</b> as a command, and a named hand-back field list on the first screen. Every build fork stays in WS-O1…WS-O8 below. Framing first—one complete guided loop. No locks, guards, or cross-host hardening.</p>
+    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop (t849u): a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. <b>v3.0</b> finishes the <b>turn from wf to ws</b> as design: what today’s <b>wf</b> already does, what the station adds, what stays, the turn steps, and how that supports layered intelligence and Draft 02. Design name stays <b>ws</b>; <b>wstat</b> is an open name opinion (t867u), not a rename. Branch <b>wf</b> stays the download—unchanged tonight. Framing first. No locks-first sprawl (t813u). Matthew is never a gear (t816u).</p>
     <div class="titleblock">
-      <span>From: collab inputs + DEMO-NOTES learnings (team wave 1)</span>
-      <span>v2.2 · 2026-12-10</span>
-      <span class="status">Status: proposal, not seated</span>
+      <span>From: v2.2 + wf tip c5be1ad7 + LI core 7e165e6d + Draft 02</span>
+      <span>v3.0 · 2026-12-10</span>
+      <span class="status">Status: proposal, not seated · design only</span>
     </div>
   </header>
+
+
+  <section>
+    <div class="eyebrow">0 · The turn (wf → workstation)</div>
+    <h2>What we keep, what we add, how we turn</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">TODAY · wf</div><h4>What branch wf already is</h4><p class="pa">Pin/read tip <b>c5be1ad7</b> on branch <b>wf</b> (read-only). Log is truth (<code>pages/&lt;page&gt;/log.jsonl</code>). Commands people and models run: init-page, grant, draft, pack, issue, claim, return, check, signoff, close, board, status, publish-pack, intake, builder-prompt, plus session helpers (<code>work</code> / <code>build</code>). Packs seal prompts; returns record branch/commit/file; compute owns publish and intake. Repo metadata under <b>.workshop/</b>. Binary name still <b>wf</b> until a later rebuild (WS-O6 / OP-WS-2).</p></div>
+      <div class="q done"><div class="qn">ADDS · ws</div><h4>What the station adds on top</h4><p class="pa"><b>Guided work</b> in an assigned worker folder: rebuildable folder-view, local sign-in (no punch clock), full-hand first screen, why-first job walk, <b>stop</b>/<b>resume</b> with compact context, RETURN-TEMPLATE field list, local outbox return + PUSH-STUB (compute delivers). Demo proof: <code>demo/workstation/ws.py</code>. Interactive words stay (t828u). Punch clock gone in ws behavior (t849u / WS-D8).</p></div>
+      <div class="q done"><div class="qn">SAME</div><h4>What does not change in the turn</h4><p class="pa">Append-only page log; pack seal / issue / claim / check / signoff / close authority; grants and may-touch; other-view check; Prime close; compute push/intake outside the model chat (t400u); Matthew never runs shell as a gear (t816u); branch <b>wf</b> download left alone until Matthew seats a rebuild. Stage 2 / 0427 pages not edited by this core (WS-O2).</p></div>
+    </div>
+    <div class="qs">
+      <div class="q warn"><div class="qn">STEPS · Turn</div><h4>Design sequence (not executed tonight)</h4><p class="pa"><b>1.</b> Core design (this drawing v3.0 + v2.2 loop).<br><b>2.</b> Hold demo beside wf; keep proving the guided loop.<br><b>3.</b> When Matthew rules: rebuild / rename product so the station binary replaces “workflow” naming—still without making Matthew a gear.<br><b>4.</b> Fold search/guardian twins from layered-intelligence core as they seat (LI-O1…LI-O7 cited; not rebuilt here).<br><b>5.</b> Later: update other stage cores once the layered workshop workstation is complete (t865u)—<b>not tonight</b>.</p></div>
+      <div class="q warn"><div class="qn">LAYERS · Draft 02</div><h4>How ws serves layered intelligence</h4><p class="pa">Draft 02 (§3): the workstation is where five levels meet—search locates, compute verifies and presents, the larger model walks with whys, checker judges, person directs. This core keeps L3 refined compute as <b>ws</b> guidance; L1 hashes/fills; L4 builder; L5 person. Clay recognition stays with the person (candidate address)—see layered core v1.1 and clay improved doc. Proof plan (researcher) marks search twin / multi-view as <b>not proved tonight</b>; design cites them without claiming proof.</p></div>
+      <div class="q now"><div class="qn">NAME · ws</div><h4>Public name stays ws</h4><p class="pa">Design, demo, and docs say <b>ws</b>. Matthew suggested <b>wstat</b> for clarity (t867u)—recorded as <b>OP-WS-1</b> only. No file, command, or branch rename in this pass.</p></div>
+    </div>
+  </section>
 
   <section>
     <div class="eyebrow">1 · One guided loop</div>
@@ -345,9 +361,22 @@ body { margin: 0; font-size: 16px; }
       <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
       <div class="q now"><div class="qn">WS-O4 · OPINION NEEDED</div><h4>Hash or seal mismatch at intake</h4><p><b>Assumed:</b> Compare meta hash to disk; on mismatch print expected vs observed and withhold pack from ready list. No remote lock (t813u).</p><p class="pa"><b>Safe for min test:</b> Exact print without cross-host guards. <b>Your opinion:</b> warn but still hand practice packs?</p></div>
       <div class="q now"><div class="qn">WS-O5 · OPINION NEEDED</div><h4>Default context budget</h4><p><b>Assumed:</b> Full pack for 10.10.10.9091 (two jobs). Split only above <b>40 000</b> estimated tokens later; demo never splits.</p><p class="pa"><b>Safe for min test:</b> Exercises full-hand default. <b>Your opinion:</b> default budget per runner profile?</p></div>
-      <div class="q now"><div class="qn">WS-O6 · OPINION NEEDED</div><h4>When wf becomes ws in the repo</h4><p><b>Assumed:</b> <b>demo/workstation/ws.py</b> only tonight; wf branch and download unchanged until step 3 rebuild.</p><p class="pa"><b>Safe for min test:</b> t851u order. <b>Your opinion:</b> earlier rename after demo passes?</p></div>
+      <div class="q now"><div class="qn">WS-O6 · OPINION NEEDED</div><h4>When wf becomes ws in the repo</h4><p><b>Assumed:</b> <b>demo/workstation/ws.py</b> proves the station beside wf; branch <b>wf</b> and download unchanged until Matthew seats the product turn (see OP-WS-2 / §0 steps).</p><p class="pa"><b>Safe for min test:</b> t851u order. <b>Your opinion:</b> earlier product rename after which proof?</p></div>
       <div class="q now"><div class="qn">WS-O7 · OPINION NEEDED</div><h4>Demo delivery without live Git push</h4><p><b>Assumed:</b> <b>.ws/outbox/PUSH-STUB.json</b> after local return file; compute or builder pushes later (t400u, t816u).</p><p class="pa"><b>Safe for min test:</b> Loop test without network. <b>Your opinion:</b> call <code>wf return</code> when wf is on PATH?</p></div>
       <div class="q now"><div class="qn">WS-O8 · OPINION NEEDED</div><h4>Sign-in confirm on every run</h4><p><b>Assumed:</b> Every ws start—including resume after <b>stop</b>—shows “You are … Right? yes / no” before work. No silent fast path tonight.</p><p class="pa"><b>Safe for min test:</b> Identity is obvious in logs; fresh terminal or model always re-confirms. <b>Prima C-WS2:</b> keep as assumption; do not block on Matthew tonight. <b>Your opinion:</b> skip confirm when session worker matches config?</p></div>
+      <div class="q now"><div class="qn">OP-WS-1 · OPINION NEEDED</div><h4>Public name: ws vs wstat</h4><p><b>Assumed:</b> Design and demo keep the name <b>ws</b>. Matthew’s clearer suggestion <b>wstat</b> (t867u) is recorded only—no rename of files, commands, or branches until he rules.</p><p class="pa"><b>Safe:</b> Avoids churn while the turn design finishes. <b>Your opinion:</b> seat <code>wstat</code> as the public CLI name later?</p></div>
+      <div class="q now"><div class="qn">OP-WS-2 · OPINION NEEDED</div><h4>When the product binary turns</h4><p><b>Assumed:</b> Tonight = design + existing min demo beside wf. Product rebuild that makes the download speak “workstation” waits for Matthew (extends WS-O6 / t851u step 3). Branch <b>wf</b> untouched.</p><p class="pa"><b>Safe:</b> t849u goal without premature rename. <b>Your opinion:</b> trigger rebuild after which proof?</p></div>
+      <div class="q now"><div class="qn">OP-WS-3 · OPINION NEEDED</div><h4>Stage cores after layered ws</h4><p><b>Assumed:</b> Do <b>not</b> update Stage 2–9 core drawings in this pass (t865u). They will need a pass once layered workshop workstation is complete.</p><p class="pa"><b>Safe:</b> Avoids thrashing stage docs. <b>Your opinion:</b> order of stage redraws after ws seats?</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">5b · Conflicts recorded</div>
+    <h2>Not overridden</h2>
+    <div class="qs">
+      <div class="q warn"><div class="qn">C-WS-TURN-1</div><h4>Workshop-core-layered “v17” label</h4><p class="pa">Branch <code>cursor/workshop-core-layered-2026-12-10</code> @ a52b9b42 is labeled v17 but Matthew’s Dec 1 v17 overview is a different seated object. <b>Treat as proposal only</b>; do not edit v17 overview files; do not merge labels.</p></div>
+      <div class="q warn"><div class="qn">C-WS-TURN-2</div><h4>Punch / Stage 2 vs t849u</h4><p class="pa">Same tension as WS-O2 / C-WS1 / C-LI8: keep sign-in log only; no Stage 2 or 0427 edits; punch gone in ws. Prima already held WS-O2.</p></div>
+      <div class="q warn"><div class="qn">C-WS-TURN-3</div><h4>Draft 02 proof ceiling</h4><p class="pa">Researcher proof plan: search twin, guardian twin, multi-view equivalence, full wf→ws rebuild are <b>not proved tonight</b>. This core cites them as design targets, not evidence.</p></div>
     </div>
   </section>
 
@@ -356,13 +385,14 @@ body { margin: 0; font-size: 16px; }
     <h2>What we built to test this drawing</h2>
     <p class="para">Path: <b>demo/workstation/</b>. Run from <b>demo/workstation/sample-worker/</b>: <code>python3 ../ws.py</code>. Fixture pack 10.10.10.9091 · 05.01. Transcript and notes in this folder.</p>
     <div class="qs">
-      <div class="q warn"><div class="qn">Demo ↔ design</div><h4>v2.2 spec (Builder A implements)</h4><p class="pa">Prior demo proved the loop; v2.2 above is the target. Builder aligns <code>demo/workstation/ws.py</code> to: compact resume block, <b>stop</b> as command, RETURN-TEMPLATE field list on first screen. Transcript on team branch updates when Builder re-runs.</p></div>
+      <div class="q warn"><div class="qn">Demo ↔ design</div><h4>Min demo stands beside wf</h4><p class="pa">v2.2 loop is implemented in <code>demo/workstation/ws.py</code> (resume, stop-as-command, hand-back fields). v3.0 adds the turn map only—no product rewrite tonight. Demo remains the test harness for the station until OP-WS-2 rebuild.</p></div>
     </div>
   </section>
 
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v3.0 · 2026-12-10</div><p>t867u sub-prime: §0 turn wf→ws (today / adds / same / steps); Draft 02 + layered core cited; OP-WS-1…3 (wstat name, rebuild timing, stage cores later); conflicts C-WS-TURN-1…3. Design only; branch wf untouched.</p></div>
       <div class="q"><div class="qn">v2.2 · 2026-12-10</div><p>Team wave 1: demo learnings → §2 screen, WS-P4/P7, WS-D10; WS-O8 confirm-every-run; Prima C-WS1/C-WS2. No Stage 2 / 0427 edits.</p></div>
       <div class="q"><div class="qn">v2.1 · 2026-12-10</div><p>After demo: resume context + explicit stop command noted in §6. Transcript and DEMO-NOTES.md added.</p></div>
       <div class="q"><div class="qn">v2 · 2026-12-10</div><p>t855u: OPINION NEEDED assumptions; min demo beside wf; no Stage 2/3 core edits.</p></div>
