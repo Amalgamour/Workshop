@@ -67,6 +67,11 @@
           <ul id="pass-count-list" class="pass-count-list"></ul>
           <p id="pass-count-unreadable" class="muted pass-count-unreadable"></p>
         </div>
+        <div class="latest-pass-holder-groups" id="latest-pass-holder-groups" aria-label="Pages grouped by latest pass holder (read-only)">
+          <p class="tally-heading"><strong>Pages by latest pass holder</strong> <span class="muted">— readable rows only; grouped by the <code>holder</code> on the last pass in each row's <code>passes</code> array (<code>none</code> when empty or missing). Not step, claimed by, lock held by, prime, or last event actor.</span></p>
+          <ul id="latest-pass-holder-list" class="latest-pass-holder-list"></ul>
+          <p id="latest-pass-holder-unreadable" class="muted latest-pass-holder-unreadable"></p>
+        </div>
       </div>
       <table id="board-table">
         <thead>

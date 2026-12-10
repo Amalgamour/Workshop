@@ -611,3 +611,51 @@ export function pagesByPassCountFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/** Holder on the last entry in a readable row's `passes` array (highest nn), or `none`. */
+export function latestPassHolderLabelFromRow(row) {
+  const passes = row.passes;
+  if (!Array.isArray(passes) || !passes.length) return "none";
+  const last = passes[passes.length - 1];
+  const holder = last?.holder;
+  if (typeof holder !== "string") return "none";
+  const trimmed = holder.trim();
+  if (!trimmed || trimmed === "—") return "none";
+  return trimmed;
+}
+
+/**
+ * Group readable book rows by the holder of the last pass in each row's `passes` array.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Does not use step, claimed by, lock held by, prime, or last event actor.
+ */
+export function pagesByLatestPassHolderFromRows(rows) {
+  const byHolder = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const label = latestPassHolderLabelFromRow(row);
+    let g = byHolder.get(label);
+    if (!g) {
+      g = { latestPassHolder: label, pages: [] };
+      byHolder.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byHolder.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byHolder.values()].sort((a, b) =>
+    a.latestPassHolder.localeCompare(b.latestPassHolder),
+  );
+
+  return { groups, readablePages, unreadablePages };
+}

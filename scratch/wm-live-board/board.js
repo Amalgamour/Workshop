@@ -239,6 +239,35 @@
         : `Unreadable page logs: ${pagesByPassCount.unreadablePages} — excluded from pass-count groups above`;
   }
 
+  function renderPagesByLatestPassHolder(pagesByLatestPassHolder) {
+    const list = document.getElementById("latest-pass-holder-list");
+    const unreadEl = document.getElementById("latest-pass-holder-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByLatestPassHolder) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByLatestPassHolder.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "latest-pass-holder-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="latest-pass-holder-label">${esc(g.latestPassHolder)}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="latest-pass-holder-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByLatestPassHolder.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from latest-pass-holder groups above)"
+        : `Unreadable page logs: ${pagesByLatestPassHolder.unreadablePages} — excluded from latest-pass-holder groups above`;
+  }
+
   function renderPagesByLockHeldBy(pagesByLockHeldBy) {
     const list = document.getElementById("lock-held-by-list");
     const unreadEl = document.getElementById("lock-held-by-unreadable");
@@ -351,6 +380,7 @@
     renderPagesByLastEventActor(data.pagesByLastEventActor);
     renderPagesByPrime(data.pagesByPrime);
     renderPagesByPassCount(data.pagesByPassCount);
+    renderPagesByLatestPassHolder(data.pagesByLatestPassHolder);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

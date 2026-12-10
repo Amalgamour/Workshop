@@ -351,6 +351,34 @@ tr:last-child td {
 .pass-count-unreadable {
   margin: 0;
 }
+.latest-pass-holder-groups {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.latest-pass-holder-list {
+  margin: 0 0 8px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.latest-pass-holder-group {
+  margin-bottom: 10px;
+}
+.latest-pass-holder-label {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.latest-pass-holder-pages {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.latest-pass-holder-unreadable {
+  margin: 0;
+}
 .open-claims {
   margin-top: 20px;
 }

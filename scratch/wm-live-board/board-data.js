@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T09:18:32.975Z",
+    "generated": "2026-12-10T09:22:02.734Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -987,6 +987,68 @@ window.WM_BOARD_DATA = {
         "passCount": 4,
         "pages": [
           "90.50.10.0701"
+        ]
+      }
+    ],
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "pagesByLatestPassHolder": {
+    "groups": [
+      {
+        "latestPassHolder": "Claude",
+        "pages": [
+          "90.50.10.0702",
+          "90.50.10.0705"
+        ]
+      },
+      {
+        "latestPassHolder": "Codex",
+        "pages": [
+          "90.50.10.0703",
+          "90.50.10.0704"
+        ]
+      },
+      {
+        "latestPassHolder": "Cursor-1",
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403",
+          "90.50.10.0404",
+          "90.50.10.0415"
+        ]
+      },
+      {
+        "latestPassHolder": "Grok-1",
+        "pages": [
+          "90.50.10.0407",
+          "90.50.10.0416",
+          "90.50.10.0701"
+        ]
+      },
+      {
+        "latestPassHolder": "Grok-2",
+        "pages": [
+          "90.50.10.0408",
+          "90.50.10.0423"
+        ]
+      },
+      {
+        "latestPassHolder": "Grok-3",
+        "pages": [
+          "90.50.10.0419"
+        ]
+      },
+      {
+        "latestPassHolder": "Grok-5",
+        "pages": [
+          "90.50.10.0424"
+        ]
+      },
+      {
+        "latestPassHolder": "none",
+        "pages": [
+          "90.50.10.0426"
         ]
       }
     ],
