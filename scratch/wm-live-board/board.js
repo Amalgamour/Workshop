@@ -268,6 +268,35 @@
         : `Unreadable page logs: ${pagesByLatestPassHolder.unreadablePages} — excluded from latest-pass-holder groups above`;
   }
 
+  function renderPagesByClosedPassCount(pagesByClosedPassCount) {
+    const list = document.getElementById("closed-pass-count-list");
+    const unreadEl = document.getElementById("closed-pass-count-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByClosedPassCount) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByClosedPassCount.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "closed-pass-count-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="closed-pass-count-label">${esc(String(g.closedPassCount))}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="closed-pass-count-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByClosedPassCount.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from closed-pass-count groups above)"
+        : `Unreadable page logs: ${pagesByClosedPassCount.unreadablePages} — excluded from closed-pass-count groups above`;
+  }
+
   function renderPagesByLockHeldBy(pagesByLockHeldBy) {
     const list = document.getElementById("lock-held-by-list");
     const unreadEl = document.getElementById("lock-held-by-unreadable");
@@ -381,6 +410,7 @@
     renderPagesByPrime(data.pagesByPrime);
     renderPagesByPassCount(data.pagesByPassCount);
     renderPagesByLatestPassHolder(data.pagesByLatestPassHolder);
+    renderPagesByClosedPassCount(data.pagesByClosedPassCount);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

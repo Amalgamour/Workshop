@@ -72,6 +72,11 @@
           <ul id="latest-pass-holder-list" class="latest-pass-holder-list"></ul>
           <p id="latest-pass-holder-unreadable" class="muted latest-pass-holder-unreadable"></p>
         </div>
+        <div class="closed-pass-count-groups" id="closed-pass-count-groups" aria-label="Pages grouped by closed pass count (read-only)">
+          <p class="tally-heading"><strong>Pages by closed pass count</strong> <span class="muted">— readable rows only; grouped by each row's existing <code>counts.closed</code> (0 when none). Not page step, total pass count, claimed by, lock held by, prime, or last event actor. Withdrawn passes are not closed passes.</span></p>
+          <ul id="closed-pass-count-list" class="closed-pass-count-list"></ul>
+          <p id="closed-pass-count-unreadable" class="muted closed-pass-count-unreadable"></p>
+        </div>
       </div>
       <table id="board-table">
         <thead>

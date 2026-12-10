@@ -659,3 +659,43 @@ export function pagesByLatestPassHolderFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/** Closed-pass tally on a readable row from existing `counts.closed` (withdrawn passes are not closed). */
+export function closedPassCountFromRow(row) {
+  const n = row.counts?.closed;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by `counts.closed` on each row.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Does not use step, total pass count, claimed by, lock held by, or prime.
+ */
+export function pagesByClosedPassCountFromRows(rows) {
+  const byClosed = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const closedCount = closedPassCountFromRow(row);
+    let g = byClosed.get(closedCount);
+    if (!g) {
+      g = { closedPassCount: closedCount, pages: [] };
+      byClosed.set(closedCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byClosed.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byClosed.values()].sort((a, b) => a.closedPassCount - b.closedPassCount);
+
+  return { groups, readablePages, unreadablePages };
+}

@@ -31,6 +31,7 @@ const steps = [
   ["check-prime.mjs", () => run(process.execPath, ["check-prime.mjs"])],
   ["check-pass-count.mjs", () => run(process.execPath, ["check-pass-count.mjs"])],
   ["check-latest-pass-holder.mjs", () => run(process.execPath, ["check-latest-pass-holder.mjs"])],
+  ["check-closed-count.mjs", () => run(process.execPath, ["check-closed-count.mjs"])],
 ];
 
 let passed = 0;
