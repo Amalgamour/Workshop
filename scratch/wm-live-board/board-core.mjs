@@ -257,6 +257,7 @@ export function bookRowFromPage(name, folded) {
   let grantEntries = 0;
   let personEntries = 0;
   let toolEntries = 0;
+  let primeEntries = 0;
   for (const e of p.events) {
     if (e.kind === "face") faceEntries++;
     if (e.kind === "claim") claimEntries++;
@@ -264,6 +265,7 @@ export function bookRowFromPage(name, folded) {
     if (e.kind === "grant") grantEntries++;
     if (e.role === "person") personEntries++;
     if (e.role === "tool") toolEntries++;
+    if (e.role === "prime") primeEntries++;
   }
   const distinctLogActorCount = logActorsFromEvents(p.events).length;
   const distinctLogKindCount = logKindsFromEvents(p.events).length;
@@ -281,6 +283,7 @@ export function bookRowFromPage(name, folded) {
     grantEntries,
     personEntries,
     toolEntries,
+    primeEntries,
     distinctLogActorCount,
     distinctLogKindCount,
     distinctLogDateCount,
@@ -1423,6 +1426,46 @@ export function pagesByToolEntryCountFromRows(rows) {
   }
 
   const groups = [...byCount.values()].sort((a, b) => a.toolEntryCount - b.toolEntryCount);
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Prime entry count on a readable row (log events with role exactly `prime`), or 0 when not a finite number. */
+export function primeEntryCountFromRow(row) {
+  const n = row.primeEntries;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many log entries on that page have role `prime`.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not the page prime field, tool entry count, or log entry count.
+ */
+export function pagesByPrimeEntryCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const primeEntryCount = primeEntryCountFromRow(row);
+    let g = byCount.get(primeEntryCount);
+    if (!g) {
+      g = { primeEntryCount, pages: [] };
+      byCount.set(primeEntryCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.primeEntryCount - b.primeEntryCount);
 
   return { groups, readablePages, unreadablePages };
 }
