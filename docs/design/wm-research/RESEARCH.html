@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop Manager Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+  --f-display: "IBM Plex Sans Condensed", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 40px; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; margin: 0; }
+h1 { font-size: clamp(26px, 4vw, 38px); }
+h2 { font-size: 22px; }
+p { margin: 0; max-width: 72ch; }
+.lead { font-size: 18px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+header { border-bottom: 1px solid var(--line); padding-bottom: 18px; display: grid; gap: 10px; }
+.titleblock { font-family: var(--f-mono); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.status { border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; color: var(--fg); }
+section { display: grid; gap: 12px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 84ch; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c, var(--line)); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+.card h3 { margin: 0; font-size: 17px; font-family: var(--f-display); }
+.card p { font-size: 15px; }
+.k-find { --c: var(--ident); } .k-warn { --c: var(--fix); } .k-tmpl { --c: var(--tmpl); } .k-read { --c: var(--read); }
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2; }
+.box-wms { fill: var(--soft); stroke: var(--issue); stroke-width: 1.8; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.8; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2; }
+.t-title { font-family: var(--f-display); font-size: 15px; font-weight: 600; fill: var(--fg); }
+.t-sub { font-size: 12.5px; fill: var(--muted); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); letter-spacing: .06em; }
+.t-tmpl { fill: var(--tmpl); } .t-guard { fill: var(--guard); }
+.e { fill: none; stroke-width: 2; }
+.e-read { stroke: var(--read); } .e-tmpl { stroke: var(--tmpl); } .e-write { stroke: var(--write); stroke-width: 2.5; }
+.m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); } .m-write { fill: var(--write); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; color: var(--muted); background: var(--soft); }
+tr:last-child td { border-bottom: none; }
+td code { font-family: var(--f-mono); font-size: 0.9em; }
+.fixnote { border-left: 3px solid var(--fix); padding: 10px 14px; background: var(--panel); font-size: 15px; }
+ul.plain { margin: 0; padding-left: 1.2em; max-width: 72ch; display: grid; gap: 6px; }
+pre.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; font-family: var(--f-mono); font-size: 13px; overflow-x: auto; white-space: pre; }
+.screen .w { color: var(--tmpl); } .screen .ok { color: var(--ident); }
+a { color: var(--issue); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · workshop manager research · proposal</div>
+    <h1>Workshop Manager: research and design</h1>
+    <p class="lead">Second line of work (Matthew t833u–t834u). Findings first. Design only — no Workshop code. Honors two books, face 02 checks, and Stage 2 WM goals.</p>
+    <div class="titleblock">
+      <span>Branch cursor/wm-research-2026-12-09</span>
+      <span>2026-12-09</span>
+      <span class="status">Proposal · not seated</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">Findings</div>
+    <h2>Seven lines to keep</h2>
+    <div class="cards">
+      <div class="card k-find"><h3>1 · Board</h3><p>Rows = pages/passes. Show holder, step, next. Log is truth; WM displays (like Carbon MES floor board).</p></div>
+      <div class="card k-find"><h3>2 · wf stays clerk</h3><p>Stage 2 connects wm to wf. Claim, return, check, close stay on the log.</p></div>
+      <div class="card k-find"><h3>3 · Two books</h3><p>Work <code>90.50.10</code>. Templates <code>00.00.02</code> on kernel desk — not the same book.</p></div>
+      <div class="card k-find"><h3>4 · Templates</h3><p>Compute’s main job: hand-out + hand-back. Checks on face 02 beside each field.</p></div>
+      <div class="card k-find"><h3>5 · Band heads</h3><p>NN00 register + NN01 master. N0 / N4 / N7 inside each stage thousand.</p></div>
+      <div class="card k-find"><h3>6 · Build order</h3><p>Derive board → read-only WM → sign-in view → template book → actions later.</p></div>
+      <div class="card k-warn"><h3>7 · Door clash</h3><p>R13 all-zero vs Note 2 NN00+NN99. Both stay. SeqAddr amendment later.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">1 · Two books</div>
+    <h2>Work book and template book</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 420" role="img" aria-label="Kernel desk. Template book 00.00.02 templates holds recipe pages. Work book 90.50.10 holds pages passes and log. Compute wf reads templates and writes work log. Workshop Manager reads log and shows board.">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-tmpl" d="M0,0 L10,5 L0,10z"/></marker>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10z"/></marker>
+          </defs>
+          <text class="t-zone" x="40" y="32">KERNEL DESK</text>
+          <rect class="box-tmpl" x="40" y="50" width="340" height="120" rx="8"/>
+          <text class="t-title t-tmpl" x="210" y="88" text-anchor="middle">Book 00.00.02 · templates</text>
+          <text class="t-sub" x="210" y="112" text-anchor="middle">Face 02 fields + checks</text>
+          <text class="t-sub" x="210" y="132" text-anchor="middle">Face 03 act and pull</text>
+          <rect class="box-store" x="420" y="50" width="340" height="120" rx="8"/>
+          <text class="t-title" x="590" y="88" text-anchor="middle">Book 90.50.10 · work</text>
+          <text class="t-sub" x="590" y="112" text-anchor="middle">Pages, 05 passes, log.jsonl</text>
+          <text class="t-sub" x="590" y="132" text-anchor="middle">Stage 2 bands 1000–1999</text>
+          <rect class="box-clerk" x="200" y="210" width="360" height="70" rx="8"/>
+          <text class="t-title" x="380" y="242" text-anchor="middle">wf · compute</text>
+          <text class="t-sub" x="380" y="262" text-anchor="middle">Loads template · writes log</text>
+          <rect class="box-wms" x="620" y="210" width="300" height="70" rx="8"/>
+          <text class="t-title" x="770" y="242" text-anchor="middle">Workshop Manager</text>
+          <text class="t-sub" x="770" y="262" text-anchor="middle">Reads log · board UI</text>
+          <line class="e e-tmpl" x1="210" y1="170" x2="300" y2="206" marker-end="url(#ar)"/>
+          <text class="t-sub" x="230" y="195">pull template</text>
+          <line class="e e-write" x1="590" y1="170" x2="460" y2="206" marker-end="url(#ar)"/>
+          <text class="t-sub" x="500" y="195">write pass</text>
+          <line class="e e-read" x1="590" y1="170" x2="700" y2="206" marker-end="url(#ar2)"/>
+          <text class="t-sub" x="640" y="195">read only (S2)</text>
+        </svg>
+      </div>
+      <figcaption>Red stroke = writes to work log. Teal = template book. Blue = WM read path in Stage 2.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · Compute runs a template</div>
+    <h2>Hand-out, hand-back, checks</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 520" role="img" aria-label="Steps: open template page in 00.00.02, show hand-out fields, collect hand-back at return step, run checks on face 02, write values to work page log, never edit template.">
+          <rect class="box-tmpl" x="60" y="40" width="200" height="56" rx="6"/><text class="t-title t-tmpl" x="160" y="72" text-anchor="middle">Open template page</text>
+          <rect class="box-tmpl" x="300" y="40" width="200" height="56" rx="6"/><text class="t-title" x="400" y="72" text-anchor="middle">Show hand-out</text>
+          <rect class="box-guard" x="540" y="40" width="200" height="56" rx="6"/><text class="t-title t-guard" x="640" y="72" text-anchor="middle">Model / worker</text>
+          <rect class="box-tmpl" x="780" y="40" width="200" height="56" rx="6"/><text class="t-title" x="880" y="72" text-anchor="middle">Collect hand-back</text>
+          <rect class="box-guard" x="300" y="140" width="240" height="56" rx="6"/><text class="t-title t-guard" x="420" y="172" text-anchor="middle">Run checks on face 02</text>
+          <rect class="box-store" x="580" y="140" width="240" height="56" rx="6"/><text class="t-title" x="700" y="172" text-anchor="middle">Log value on work page</text>
+          <line class="e e-tmpl" x1="260" y1="68" x2="296" y2="68"/><line class="e e-tmpl" x1="500" y1="68" x2="536" y2="68"/><line class="e e-tmpl" x1="740" y1="68" x2="776" y2="68"/>
+          <line class="e e-tmpl" x1="880" y1="96" x2="880" y2="118"/><line class="e e-tmpl" x1="880" y1="118" x2="420" y2="118"/><line class="e e-tmpl" x1="420" y1="118" x2="420" y2="136"/>
+          <line class="e e-write" x1="540" y1="168" x2="576" y2="168"/>
+          <text class="t-sub" x="60" y="230">Template page is never edited by a fill. Values are log steps on the work book page.</text>
+          <rect class="box" x="60" y="280" width="1060" height="200" rx="8"/>
+          <text class="t-zone" x="80" y="308">EXAMPLE FACE 02 CARD (PACK)</text>
+          <text class="t-sub" x="80" y="336" style="font-family:monospace;fill:var(--fg)">## Job Why</text>
+          <text class="t-sub" x="80" y="358" style="font-family:monospace;fill:var(--muted)">side: hand-back · when: return · lands-on: 05</text>
+          <text class="t-sub" x="80" y="380" style="font-family:monospace;fill:var(--tmpl)">checks: not-empty; not-placeholder; names-pack-axioms</text>
+          <text class="t-sub" x="80" y="410" style="font-family:monospace;fill:var(--guard)">guardian beside field (t746u)</text>
+          <text class="t-sub" x="80" y="448">Reuses template-fields branch WORKED-PACK.md — not seated.</text>
+        </svg>
+      </div>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Book setup</div>
+    <h2>Register, master, bands</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Band</th><th>NN00 register</th><th>NN01 master</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td>1000–1099</td><td><code>1000</code></td><td><code>1001</code></td><td>N0 plan and docs</td></tr>
+          <tr><td>1400–1499</td><td><code>1400</code></td><td><code>1401</code></td><td>N4 dev / workflow start</td></tr>
+          <tr><td>1700–1799</td><td><code>1700</code></td><td><code>1701</code></td><td>N7 labs</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Prime opens a band from wf templates. Compute fills register fields. Reuses <code>NN00-REGISTER-TEMPLATE.md</code> and Stage 2 cores.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">4 · WM pages (views)</div>
+    <h2>What Matthew sees in Stage 2</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Screen</th><th>Reads</th><th>Writes (Stage 2)</th></tr></thead>
+        <tbody>
+          <tr><td>Board</td><td>All page logs in book</td><td>None</td></tr>
+          <tr><td>Page</td><td>Faces 00–08, pass list</td><td>None</td></tr>
+          <tr><td>Work order</td><td>One <code>05.NN</code> + PACK.md</td><td>None</td></tr>
+          <tr><td>Who is working</td><td>Claims + clock (sample)</td><td>None</td></tr>
+          <tr><td>Review notes</td><td>WM notes file</td><td>Notes only</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>From WM-DEMO-01-DESIGN-2026-12-08.md — reuse derivation rules from wf <code>page.rs</code>.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">5 · Stack layers</div>
+    <h2>What to build first</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1180 360" role="img" aria-label="Layers bottom to top: log records, template pages, wf compute, derive board, WM UI. Build order: derive spec, read-only WM, sign-in display, template book design, wf load templates, WM actions later.">
+          <rect class="box-store" x="340" y="260" width="500" height="44" rx="6"/><text class="t-title" x="590" y="288" text-anchor="middle">1 · log.jsonl records</text>
+          <rect class="box-tmpl" x="340" y="200" width="500" height="44" rx="6"/><text class="t-title" x="590" y="228" text-anchor="middle">2 · templates 00.00.02 + NN00</text>
+          <rect class="box-clerk" x="340" y="140" width="500" height="44" rx="6"/><text class="t-title" x="590" y="168" text-anchor="middle">3 · wf compute</text>
+          <rect class="box" x="340" y="80" width="500" height="44" rx="6"/><text class="t-title" x="590" y="108" text-anchor="middle">4 · derive board (pure)</text>
+          <rect class="box-wms" x="340" y="20" width="500" height="44" rx="6"/><text class="t-title" x="590" y="48" text-anchor="middle">5 · Workshop Manager UI</text>
+          <text class="t-sub" x="870" y="288">first truth</text>
+          <text class="t-sub" x="870" y="168">C1 holds templates</text>
+          <text class="t-sub" x="870" y="48">t832u goals</text>
+          <rect class="host" x="60" y="20" width="240" height="284" rx="8" style="stroke:var(--muted);stroke-width:1.2;fill:none;stroke-dasharray:6 5"/>
+          <text class="t-zone" x="80" y="48">LATER STAGE</text>
+          <text class="t-sub" x="80" y="76">lock the door</text>
+          <text class="t-sub" x="80" y="98">writer list · fsync</text>
+        </svg>
+      </div>
+      <figcaption>Framing before locks (t813u). Lock the door moved out of Stage 2 (S2-D12).</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">On screen</div>
+    <h2>How compute uses a template (fiction)</h2>
+<pre class="screen"><span class="w">wf:</span> Pack uses template 00.00.02.#### pack-handout v3
+<span class="w">wf:</span> Hand-out: goal, jobs, may-touch (from face 02)
+<span class="w">wf:</span> Builder returns pass 05.02 on 90.50.10.1408
+<span class="w">wf:</span> Hand-back field job-why — checks: not-empty; names-pack-axioms
+&gt; Because we need the board to match wf board output.
+<span class="ok">wf: checks passed. return filed on log.</span></pre>
+  </section>
+
+  <section>
+    <div class="eyebrow">Reuse</div>
+    <h2>Already in the repo</h2>
+    <ul class="plain">
+      <li>WM-DEMO derivation table and golden tests</li>
+      <li>Stage 2 NN00 / Band Open / Sign-in core HTML (not edited here)</li>
+      <li><code>template-fields</code> branch: DESIGN, KINDS, WORKED-PACK, WORKED-FACE00</li>
+      <li>STAGE-PAGE-SPACES v2 + Notes 1–6</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="eyebrow">Conflicts</div>
+    <h2>Keep the rulings</h2>
+    <div class="fixnote">R13 (all-zero door) and Note 2 (NN00 + NN99 pair) both stay on the record. Industry boards that reschedule on drag are <strong>not</strong> copied — wf stays clerk.</div>
+    <p>Full list: <a href="RESEARCH.md">RESEARCH.md</a> §6. URLs: <a href="SOURCES.md">SOURCES.md</a>.</p>
+  </section>
+</main>
+</body>
+</html>
