@@ -62,7 +62,7 @@
   <pre id="diagram">Left hand          Right hand
 F up               J up
 S down             K down</pre>
-  <p id="keys">One player. Serve starts the count. Space does the same from the court. Seven rallies make a scored session. Arrow keys follow J and K.</p>
+  <p id="keys">One player. Serve starts the count. Space does the same from the court. If a button has the highlight, click the court first. Space then serves. Seven rallies make a scored session. Arrow keys follow J and K.</p>
   <p id="bests">No personal best yet.</p>
   <p id="rally">Rally 1 of 7. Target 5 seconds. Left serves.</p>
   <p id="status">Left serves. Space starts the count.</p>
@@ -542,7 +542,7 @@ function createPaddleRally(storage, options) {
     var rallyNo = state.goalsPlayed + 1;
     if (rallyNo > PONG.rallyCount) rallyNo = PONG.rallyCount;
     if (live) {
-      return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " This rally " + state.rallyHits + " hits. Active time " + state.rallyMs + " ms.";
+      return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " This rally " + state.rallyHits + " hits. Active time " + Math.round(state.rallyMs) + " ms.";
     }
     return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " " + serverName() + " serves.";
   }
@@ -1370,7 +1370,11 @@ if (typeof document !== "undefined") {
     }
     ctx.beginPath();
     ctx.arc(s.ball.x, s.ball.y, s.ball.r, 0, Math.PI * 2);
+    ctx.fillStyle = "#f4f1ea";
     ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#101418";
+    ctx.stroke();
     ctx.fillStyle = "#f4f1ea";
     ctx.font = "64px system-ui, sans-serif";
     ctx.textAlign = "center";

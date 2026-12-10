@@ -685,6 +685,15 @@ describe("walls, hits, and misses", function () {
     near(game.state.rallies[0].ms, expected);
   });
 
+  test("the on-screen rally time is a whole millisecond and the stored time is not", function () {
+    const game = fresh();
+    launch(game);
+    game.state.rallyMs = 16.6;
+    game.state.rallyHits = 2;
+    ok(game.rallyLabel().indexOf("Active time 17 ms.") !== -1);
+    eq(game.state.rallyMs, 16.6);
+  });
+
   test("a goal reached in open play does not tick up again", function () {
     const game = fresh();
     game.state.phase = "play";
