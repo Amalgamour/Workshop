@@ -1,0 +1,792 @@
+Stale reference scan
+origin branches: 136
+origin/workflow: f8ae386366dd5f06c3e5e0380594bd5c77d6dccb
+files scanned: 563
+
+## Branch-like tokens not on origin (42)
+  10  prima/assignments
+      docs/MASTER-DIRECTORY.md:12  `prima/assignments`
+      docs/MASTER-DIRECTORY.md:75  `prima/assignments`
+      docs/MASTER-DIRECTORY.md:278  `prima/assignments`
+      docs/review/BATCH1-CODEX-CHECK-2026-11-28.md:41  `prima/assignments`
+      docs/review/CODEX-LIBRARIAN-TOOLS-REVIEW.md:52  `prima/assignments`
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DIRECTORY.md:12  `prima/assignments`
+  10  prime/handbook
+      docs/plan/workorders/WO-GROKBUILD-SUBPRIME-TRIAL-2026-11-30.md:36  `prime/handbook`
+      docs/plan/workorders/WO-GROKBUILD-SUBPRIME-TRIAL-2026-11-30.md:46  `prime/handbook`
+      docs/plan/workorders/WO-GROKBUILD-SUBPRIME-TRIAL-2026-11-30.md:55  `prime/handbook`
+      docs/plan/workorders/WO-GROKBUILD-SUBPRIME-TRIAL-2026-11-30.md:335  `prime/handbook`
+      docs/plan/workorders/WO-GROKBUILD-SUBPRIME-TRIAL-2026-11-30.md:356  `prime/handbook`
+      docs/plan/workorders/WO-GROKBUILD-SUBPRIME-TRIAL-2026-11-30.md:356  `prime/handbook`
+   9  sof/gm-kit
+      docs/MASTER-DIRECTORY.md:12  `sof/gm-kit`
+      docs/MASTER-DIRECTORY.md:137  `sof/gm-kit`
+      docs/MASTER-DIRECTORY.md:278  `sof/gm-kit`
+      docs/review/BATCH1-CODEX-CHECK-2026-11-28.md:41  `sof/gm-kit`
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DIRECTORY.md:12  `sof/gm-kit`
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DIRECTORY.md:134  `sof/gm-kit`
+   6  claude/project-management-design
+      docs/plan/WORK-PAGE-2026-11-29.md:35  `claude/project-management-design`
+      docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md:64  `claude/project-management-design`
+      docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md:88  `claude/project-management-design`
+      docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md:118  `claude/project-management-design`
+      docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md:142  `claude/project-management-design`
+      docs/plan/PROJECT-MANAGEMENT-DESIGN-FRAME.md:149  `claude/project-management-design`
+   2  cloud/design
+      docs/MASTER-DIRECTORY.md:286  `cloud/design`
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DIRECTORY.md:283  `cloud/design`
+   2  cloud/pack
+      docs/MASTER-DIRECTORY.md:286  `cloud/pack`
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DIRECTORY.md:283  `cloud/pack`
+   2  cloud/pack-probe
+      docs/MASTER-DIRECTORY.md:286  `cloud/pack-probe`
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DIRECTORY.md:283  `cloud/pack-probe`
+   2  cloud/test
+      docs/MASTER-DIRECTORY.md:286  `cloud/test`
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DIRECTORY.md:283  `cloud/test`
+   2  firesale/proto-2026-11-26
+      docs/review/FIRE-SALE-2026-11-26-PROTOTYPES.md:8  `firesale/proto-2026-11-26`
+      docs/review/FIRE-SALE-2026-11-26-PROTOTYPES.md:89  `firesale/proto-2026-11-26`
+   2  prima/returns
+      docs/review/CODEX-LIBRARIAN-TOOLS-REVIEW.md:52  `prima/returns`
+      docs/reference/LIB-BUILD-SURVEY.md:22  `prima/returns`
+   2  grok4/0423-close-who-2026-11-30
+      docs/plan/BUILDER-BOARD.md:18  `grok4/0423-close-who-2026-11-30`
+      docs/review/gemini-pack-2026-12-01/05-status/BUILDER-BOARD.md:18  `grok4/0423-close-who-2026-11-30`
+   2  grok3/signin-0427-05-01-2026-11-30
+      docs/review/gemini-pack-2026-12-01/05-status/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md:220  `grok3/signin-0427-05-01-2026-11-30`
+      docs/plan/workorders/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md:220  `grok3/signin-0427-05-01-2026-11-30`
+   2  grok/signin-local-2026-11-30
+      docs/review/gemini-pack-2026-12-01/05-status/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md:221  `grok/signin-local-2026-11-30`
+      docs/plan/workorders/WO-SIGNIN-LOCAL-BUILD-2026-11-30.md:221  `grok/signin-local-2026-11-30`
+   2  gbtest/chores-2026-12-08
+      docs/plan/workorders/WO-GROK-BUILD-TEST-01-2026-12-08.md:118  `gbtest/chores-2026-12-08`
+      docs/plan/workorders/WO-GROK-BUILD-TEST-01-2026-12-08.md:164  `gbtest/chores-2026-12-08`
+   1  firesale-proto/golden-norm
+      docs/review/FIRE-SALE-2026-11-26-PROTOTYPES.md:46  `firesale-proto/golden-norm`
+   1  prime/grok-core-review-pass03
+      docs/review/CODEX-LIBRARIAN-TOOLS-REVIEW.md:19  `origin/prime/grok-core-review-pass03`
+   1  cursor/brand-clerk-v0-43b3
+      docs/review/CODEX-LIBRARIAN-TOOLS-REVIEW.md:21  `origin/cursor/brand-clerk-v0-43b3`
+   1  templates/kernel-update-review-v1/v2
+      docs/reference/LIB-BUILD-SURVEY.md:107  `templates/kernel-update-review-v1/v2`
+   1  wf-run/wfdev
+      docs/reference/LIB-MINE-M1.md:182  `wf-run/wfdev`
+   1  claude/template-fields-2026-11-29
+      docs/quality/CATCH-LOG.md:59  `claude/template-fields-2026-11-29`
+   1  cloud/0424-book-board-candidate
+      docs/checks/0707.05.03-PRIME-REVIEW.md:93  `cloud/0424-book-board-candidate`
+   1  repo/target
+      docs/design/PLAN-2026-11-18-core-via-wf.md:44  `repo/target`
+   1  wf-run/core
+      docs/design/PLAN-2026-11-18-core-via-wf.md:130  `wf-run/core`
+   1  repo/books
+      docs/design/INSTRUCTION-GUARD-t309u.md:161  `repo/books`
+   1  wf-run/pages
+      docs/design/INSTRUCTION-GUARD-t309u.md:161  `wf-run/pages`
+   1  application/json
+      docs/design/CORE-AND-TOOLS-SPEC.md:253  `application/json`
+   1  sublead/codex/0701-lab-0408
+      docs/plan/STAGE1-STATUS-AND-SUBLEAD-2026-11-28.md:157  `sublead/codex/0701-lab-0408`
+   1  builder/grok-a/0701-lab-0408
+      docs/plan/STAGE1-STATUS-AND-SUBLEAD-2026-11-28.md:159  `builder/grok-a/0701-lab-0408`
+   1  builder/grok-b/0701-lab-0408-h
+      docs/plan/STAGE1-STATUS-AND-SUBLEAD-2026-11-28.md:161  `builder/grok-b/0701-lab-0408-h`
+   1  target/k9-trial
+      docs/trial/kernel-trial-9.md:232  `target/k9-trial`
+   1  changing/there/needed/achieve
+      docs/trial/kernel-trial-4.md:66  `changing/there/needed/achieve`
+   1  target/k4-trial
+      docs/trial/kernel-trial-4.md:305  `target/k4-trial`
+   1  target/k7-trial
+      docs/trial/kernel-trial-7.md:262  `target/k7-trial`
+   1  target/k5-trial
+      docs/trial/kernel-trial-5.md:265  `target/k5-trial`
+   1  info/attributes
+      docs/trial/kernel-trial-6.md:228  `info/attributes`
+   1  target/k6-trial
+      docs/trial/kernel-trial-6.md:300  `target/k6-trial`
+   1  target/k8-trial
+      docs/trial/kernel-trial-8.md:272  `target/k8-trial`
+   1  copy/note/merge/promote
+      docs/spec/review.md:155  `copy/note/merge/promote`
+   1  grok3/0427-t1-2026-12
+      docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md:110  `grok3/0427-t1-2026-12`
+   1  grok4/0427-t2-2026-12
+      docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md:110  `grok4/0427-t2-2026-12`
+   1  templates/v4
+      docs/spec/drafts/TEMPLATE-FIELDS.md:100  `templates/v4`
+   1  templates/v5
+      docs/spec/drafts/TEMPLATE-FIELDS.md:100  `templates/v5`
+
+## Live branch mentions (top)
+ 241  prima/build
+ 210  workflow
+ 171  returns
+ 127  packs
+  32  claude
+  22  reference/lib-build
+  19  cloud/stage2-spec-kit-2026-11-29
+  15  cloud/stage-page-spaces
+  14  pass/90.50.10.0423.05.03
+  14  claude-build/signin-core-2026-11-30
+  10  cloud/stage1-repack-kit-2026-11-29
+  10  cursor/build
+  10  cloud/wf-withdraw-why-2026-11-29
+   9  codex/0701-lab-0408/grok-1
+   9  bench
+   8  claude-build/core-design-v16-2026-12-01
+   7  codex/0701-lab-0408/lead
+   6  pass/90.50.10.0419.05.02
+   6  cloud/check-p4-2026-11-29
+   6  cloud/wf-why-first
+   6  codex/0701-lab-0408/grok-2
+   6  gbtest/subprime-plan-2026-12-08
+   6  gbtest/wm-demo-01
+   5  cloud/check-p5-2026-11-29
+   5  cleanup/cloud-salvage-2026-11-28
+
+## Blob ids still in the repo, not commits (12)
+24a27e08bfb78ff75b1f7a2b91e82e2956a1163f  hits=1  docs/trial/kernel-trial-7.md:245
+2bf1da6ff8c4bd77943150da2786f07d93fe824d  hits=1  docs/trial/kernel-trial-6.md:279
+30dacb86b111050a814c79b76da9d272305ed901  hits=1  docs/trial/kernel-trial-4.md:260
+55d9b12b9881d93a39a08308a5337d5680f4fb40  hits=1  docs/trial/kernel-trial-6.md:280
+9d78c5f11b0d919b8a8e859c4a8db3bf9d9b29af  hits=1  docs/trial/kernel-trial-4.md:253
+a5d253d5e12722956afea38e79cb7fc1cf492c7b  hits=2  kernel/QUESTIONS.md:293
+aba5a58a9072f8467b55ff2944927e75662e9aeb  hits=1  docs/trial/kernel-trial-5.md:237
+cc339e0a734e8972b82de8bed66adcf1edb675d9  hits=1  docs/trial/kernel-trial-4.md:256
+0430347c  hits=1  docs/design/R23-R25-six-tests.md:105
+5415cef2  hits=1  docs/BUILD-LOG.md:149
+5872ea1d  hits=1  docs/trial/kernel-trial-3.md:210
+543a9ba  hits=1  docs/spec/examples/real/README.md:8
+
+## Commit-like ids that do not resolve (164)
+b521febd5b0251192f8c789bfcb37bd4608e51cd  hits=1
+      docs/design/R23-R25-six-tests.md:122
+ba67cf142fbbd66dc3ba43368403c328321e87f7  hits=1
+      docs/design/R23-R25-six-tests.md:123
+dd4cd00a7c4e75b66e3a0716d564a19e5beca59f  hits=1
+      docs/review/CODEX-LIBRARIAN-TOOLS-REVIEW.md:20
+d110772b85d2c698  hits=1
+      docs/journal/2026-11-19-first-real-job-90.50.md:8
+067058a34641  hits=2
+      docs/design/agents-pieces/INDEX.md:18
+      docs/design/agents-pieces/EXAMPLE-AGENTS.md:41
+46be27fa22a7  hits=2
+      .workshop/returns/90.20.00.0001.05.01.md:5
+      .workshop/returns/90.20.00.0001.05.02.md:5
+552014964d27  hits=2
+      .workshop/returns/90.20.00.0001.05.01.md:5
+      .workshop/returns/90.20.00.0001.05.02.md:5
+7cb97f0fef8a  hits=2
+      docs/design/agents-pieces/INDEX.md:19
+      docs/design/agents-pieces/EXAMPLE-AGENTS.md:46
+8a53de3e35c6  hits=1
+      docs/checks/CURSOR-WF-REWRITE-TEST-01-2026-12-08.md:8
+aea042dd8ab8  hits=1
+      docs/reviews/0701-codex-review-2026-11-29.md:66
+cb38ff8ae9c4  hits=1
+      docs/design/drafts/90.50.10.0700/PACK-0701-05.01.md:118
+0dca7c82  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:65
+14ce04b8  hits=2
+      docs/design/R23-R25-six-tests.md:43
+      docs/design/WORKING-PATH-SIX-TESTS.md:59
+697dfbe6  hits=1
+      docs/trial/kernel-trial-8.md:184
+bb2bc0da  hits=4
+      docs/checks/0423.05.07-PRIME-REVIEW.md:21
+      docs/checks/0423.05.07-PRIME-REVIEW.md:43
+      docs/checks/0707.05.04-PRIME-REVIEW.md:34
+      docs/checks/0707.05.04-PRIME-REVIEW.md:40
+04a1015  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:118
+050c7bd  hits=1
+      docs/trial/kernel-trial-2.md:134
+068bd51  hits=1
+      docs/design/SAMPLE-PAGE.md:8
+07cd904  hits=4
+      docs/review/FIRE-SALE-2026-11-26-PROTOTYPES.md:89
+      docs/review/FIRE-SALE-2026-11-26-SEQADDR-SPEC-FIX-PROPOSAL.md:5
+      docs/journal/FIRE-SALE-2026-11-26.md:51
+      docs/journal/FIRE-SALE-2026-11-26.md:168
+093c64a  hits=2
+      docs/design/PACK-TEMPLATE.md:31
+      docs/review/gemini-pack-2026-12-01/04-workflow-sources/PACK-TEMPLATE.md:31
+10d6a70  hits=2
+      docs/trial/kernel-trial-10.md:6
+      docs/trial/kernel-trial-10.md:108
+17ad57f  hits=1
+      docs/reference/LIB-BUILD-SURVEY.md:7
+18b9cfa  hits=4
+      docs/design/WHY-GAPS.md:7
+      docs/trial/kernel-trial-5.md:11
+      docs/review/gemini-pack-2026-12-01/04-workflow-sources/WHY-GAPS.md:7
+      docs/spec/examples/real/README.md:8
+18dd576  hits=2
+      docs/trial/kernel-trial-6.md:56
+      docs/trial/kernel-trial-6.md:165
+1be71e9  hits=1
+      docs/design/WORKING-PATH-SIX-TESTS-ANSWER.md:4
+1cd06de  hits=3
+      docs/design/WHY-GAPS.md:7
+      docs/design/PASS-RECORD-t436u.md:189
+      docs/review/gemini-pack-2026-12-01/04-workflow-sources/WHY-GAPS.md:7
+20e8b6c  hits=1
+      docs/trial/core-trial.md:3
+2166b46  hits=3
+      docs/journal/2026-11-18-write-once.md:24
+      docs/journal/2026-11-18-write-once.md:266
+      docs/spec/WRITE-ONCE.md:3
+227933e  hits=1
+      docs/design/PASS-RECORD-t436u.md:380
+22d42df  hits=1
+      docs/design/WORKING-PATH-D373-EVAL.md:4
+26a17be  hits=1
+      docs/review/CORE-SPEC-REVIEWS-t210u.md:6
+26cea71  hits=1
+      docs/design/WORKING-PATH-D401-EVAL.md:36
+280ff80  hits=1
+      docs/journal/2026-11-18-write-once.md:143
+2864e51  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:91
+2b3efd7  hits=2
+      docs/BUILD-LOG.md:352
+      docs/design/WORKING-PATH-SIX-TESTS-ANSWER.md:100
+2bf48d1  hits=1
+      docs/trial/compute-trial.md:10
+2db15dd  hits=3
+      kernel/QUESTIONS.md:380
+      docs/trial/kernel-trial-7.md:54
+      docs/trial/kernel-trial-7.md:235
+2f66bda  hits=8
+      docs/journal/2026-11-18-write-once.md:171
+      docs/master/MASTER-DOC-short.md:59
+      docs/master/MASTER-DOC-short.md:61
+      docs/master/MASTER-DOC-long.md:161
+      docs/spec/WRITE-ONCE.md:3
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-short.md:59
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-short.md:61
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-long.md:161
+3092f7b  hits=3
+      docs/trial/kernel-trial-10.md:6
+      docs/trial/kernel-trial-10.md:171
+      docs/trial/kernel-trial-10.md:172
+35e2f49  hits=2
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:162
+      docs/review/FIRE-SALE-2026-11-26-CATCH-LOG-AUDIT.md:61
+385052b  hits=1
+      docs/trial/kernel-trial-10.md:6
+3c7401f  hits=2
+      docs/design/SEQ-FILE-PLAN.md:53
+      docs/design/SEQ-FILE-PLAN.md:1135
+3ca9d9d  hits=1
+      docs/design/WORKING-PATH-D434-EVAL.md:66
+3cbd972  hits=2
+      docs/research/BOARD-DESIGN-ALTERNATIVES-2026-11-26.md:9
+      docs/research/BOARD-DESIGN-ALTERNATIVES-2026-11-26.md:16
+3f30562  hits=1
+      docs/BUILD-LOG.md:301
+42ffbc9  hits=4
+      docs/BUILD-LOG.md:149
+      docs/trial/kernel-trial-2.md:269
+      kernel/00.00.00/00.00.00.0056.drafting.05.01.md:5
+      kernel/samples/10.11.21/10.11.21.1001.bob.05.01.md:5
+488d2ba  hits=9
+      docs/master/MASTER-DOC-short.md:53
+      docs/master/MASTER-DOC-short.md:54
+      docs/master/MASTER-DOC-long.md:114
+      docs/master/MASTER-DOC-long.md:122
+      docs/design/AGENTS-MANAGER-DEV.md:7
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-short.md:53
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-short.md:54
+      docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-long.md:114
+4a0c361  hits=3
+      docs/journal/FIRE-SALE-2026-11-26.md:45
+      docs/journal/FIRE-SALE-2026-11-26.md:150
+      docs/journal/FIRE-SALE-2026-11-26.md:217
+4b369fa  hits=10
+      docs/BUILD-LOG.md:205
+      docs/BUILD-LOG.md:217
+      docs/BUILD-LOG.md:233
+      docs/BUILD-LOG.md:247
+      kernel/QUESTIONS.md:289
+      kernel/QUESTIONS.md:297
+      kernel/QUESTIONS.md:310
+      docs/trial/kernel-trial-5.md:113
+4b94caf  hits=1
+      docs/trial/kernel-trial-8.md:7
+4cce10d  hits=2
+      docs/design/WORKING-PATH-D428-EVAL.md:4
+      docs/design/WORKING-PATH-D428-EVAL.md:59
+4d7d502  hits=1
+      docs/BUILD-LOG.md:173
+4e94864  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:170
+50fdfac  hits=2
+      docs/design/SEQ-FILE-PLAN.md:47
+      docs/design/SEQ-FILE-PLAN.md:1135
+514b850  hits=2
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:96
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:136
+54b737d  hits=2
+      docs/design/PACK-TEMPLATE.md:31
+      docs/review/gemini-pack-2026-12-01/04-workflow-sources/PACK-TEMPLATE.md:31
+5524c16  hits=1
+      docs/journal/2026-11-19-kernel-file-titles.md:23
+55db4f4  hits=2
+      docs/journal/FIRE-SALE-2026-11-26.md:23
+      docs/journal/FIRE-SALE-2026-11-26.md:91
+5aa1c09  hits=1
+      docs/design/SAMPLE-PAGE-PATHS.md:27
+5e63ad8  hits=1
+      docs/design/CORE-AND-TOOLS-SPEC.md:205
+5f279b7  hits=1
+      docs/trial/kernel-trial.md:4
+5f2f43d  hits=3
+      kernel/QUESTIONS.md:488
+      docs/trial/kernel-trial-10.md:6
+      docs/trial/kernel-trial-10.md:171
+5f5343c  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:19
+5fb5d2a  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:118
+61e1c29  hits=1
+      docs/BUILD-LOG.md:267
+679d49e  hits=4
+      docs/design/R23-R25-six-tests.md:44
+      docs/design/WORKING-PATH-SIX-TESTS.md:77
+      docs/trial/kernel-trial-7.md:45
+      docs/trial/kernel-trial-7.md:188
+688b9df  hits=1
+      docs/review/CURSOR-BUILD-REVIEW.md:27
+697dfbe  hits=1
+      docs/trial/kernel-trial-8.md:47
+699fa07  hits=4
+      docs/design/drafts/90.50.10/RELEASE-CHECK-0400-face01-v3.md:34
+      docs/design/drafts/90.50.10/RELEASE-CHECK-0404.md:67
+      docs/design/drafts/90.50.10/0400-face01-v3.md:47
+      docs/design/drafts/90.50.10/PACK-0404.md:100
+6a1fee5  hits=3
+      docs/BUILD-LOG.md:205
+      kernel/QUESTIONS.md:310
+      docs/trial/kernel-trial-6.md:184
+6b0c5c1  hits=2
+      docs/design/WORKING-PATH-D387-EVAL.md:5
+      docs/design/WORKING-PATH-D387-EVAL.md:39
+6d3a0e6  hits=1
+      docs/trial/kernel-trial-9.md:6
+6d61a27  hits=1
+      docs/reference/LIB-BUILD-SURVEY.md:22
+6daa3a6  hits=1
+      docs/design/CORE-AND-TOOLS-SPEC.md:6
+6f307c5  hits=1
+      docs/design/R23-R25-six-tests.md:123
+71e45ee  hits=1
+      docs/design/SEQ-FILE-PLAN.md:57
+7289c45  hits=3
+      docs/design/SEQ-FILE-PLAN.md:7
+      docs/design/SEQ-FILE-PLAN.md:52
+      docs/design/SEQ-FILE-PLAN.md:64
+72ae0a1  hits=1
+      docs/BUILD-LOG.md:247
+74bf268  hits=1
+      docs/design/WORKING-PATH-D378-EVAL.md:4
+7b08cbf  hits=3
+      docs/design/R23-R25-six-tests.md:44
+      docs/design/WORKING-PATH-SIX-TESTS.md:77
+      docs/trial/kernel-trial-4.md:103
+7c41aa0  hits=5
+      docs/design/SAMPLE-PAGE.md:213
+      docs/design/SAMPLE-PAGE.md:217
+      docs/design/SAMPLE-PAGE.md:229
+      docs/design/SAMPLE-PAGE.md:249
+      docs/design/SAMPLE-PAGE.md:263
+7e67b97  hits=1
+      docs/design/SEQ-FILE-PLAN.md:1135
+7eb27d0  hits=1
+      docs/BUILD-LOG.md:233
+7fe0dbf  hits=1
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:152
+800ea5e  hits=3
+      docs/journal/2026-11-18-write-once.md:88
+      docs/journal/2026-11-18-write-once.md:266
+      docs/spec/WRITE-ONCE.md:296
+803cbcd  hits=1
+      docs/research/PM-DESIGN-2026-11-19.md:6
+8050b3d  hits=2
+      docs/design/WORKING-PATH-D408-EVAL.md:4
+      docs/design/WORKING-PATH-D408-EVAL.md:41
+8263b87  hits=1
+      docs/design/R23-R25-six-tests.md:122
+8315a17  hits=1
+      docs/design/INSTRUCTION-GUARD-t309u.md:6
+83eade6  hits=2
+      docs/design/WORKING-PATH-D401-EVAL.md:4
+      docs/design/WORKING-PATH-D401-EVAL.md:36
+8470f14  hits=2
+      docs/journal/FIRE-SALE-2026-11-26.md:65
+      docs/journal/FIRE-SALE-2026-11-26.md:67
+84d6bd9  hits=1
+      docs/design/R23-R25-six-tests.md:23
+865b880  hits=3
+      docs/design/SECTIONS-AND-CARDS.md:59
+      docs/design/SEQ-FILE-PLAN.md:7
+      docs/design/SEQ-FILE-PLAN.md:53
+86aaa9d  hits=4
+      docs/BUILD-LOG.md:217
+      docs/BUILD-LOG.md:233
+      docs/BUILD-LOG.md:247
+      docs/trial/kernel-trial-7.md:192
+877bc1e  hits=1
+      docs/design/WORK-BOOK-SPEC.md:372
+87eb383  hits=2
+      docs/BUILD-LOG.md:145
+      docs/design/DECISIONS-LOG.md:358
+8b2e909  hits=2
+      docs/design/DECISIONS-LOG.md:587
+      docs/trial/kernel-trial-3.md:6
+8b75b43  hits=1
+      docs/design/WORK-BOOK-SPEC.md:36
+8ba452d  hits=3
+      docs/trial/kernel-trial-6.md:208
+      docs/trial/kernel-trial-6.md:236
+      docs/trial/kernel-trial-6.md:238
+8c8f780  hits=3
+      docs/trial/kernel-trial-4.md:92
+      kernel/00.00.00/00.00.00.0051.seqaddr.05.01.md:5
+      kernel/00.00.00/00.00.00.0055.brands.05.01.md:5
+8cb7cd5  hits=2
+      docs/BUILD-LOG.md:267
+      docs/trial/kernel-trial-whys-2.md:6
+8ccda4e  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:118
+8d29a0a  hits=1
+      docs/BUILD-LOG.md:247
+8f6e9a7  hits=2
+      docs/design/SECTIONS-AND-CARDS.md:64
+      docs/design/SEQ-FILE-PLAN.md:55
+8f8e810  hits=1
+      docs/BUILD-LOG.md:346
+9514d97  hits=2
+      docs/research/BOARD-DESIGN-ALTERNATIVES-2026-11-26.md:43
+      docs/research/BOARD-DESIGN-ALTERNATIVES-2026-11-26.md:115
+957d348  hits=1
+      docs/journal/2026-11-18-write-once.md:33
+9718fd0  hits=1
+      docs/design/R23-R25-lineage.md:6
+99d2030  hits=1
+      docs/review/CODEX-MANAGER-DRAFT-t304u.md:5
+99fec8c  hits=1
+      docs/trial/kernel-trial-6.md:208
+9ac8d58  hits=1
+      docs/review/gemini-pack-2026-12-01/04-workflow-sources/wf-tool-at-pin-3a88c649/wf-README.md:142
+9cf70d7  hits=2
+      docs/journal/2026-11-19-kernel-file-titles.md:23
+      docs/spec/KERNEL-FILE-TITLES.md:3
+a05c237  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:67
+a09b043  hits=2
+      docs/BUILD-LOG.md:267
+      docs/trial/kernel-trial-whys.md:45
+a150d03  hits=1
+      docs/design/CORE-AND-TOOLS-SPEC.md:205
+a398778  hits=1
+      docs/journal/2026-11-18-write-once.md:114
+a45807d  hits=3
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:74
+      docs/review/FIRE-SALE-2026-11-26-CATCH-LOG-AUDIT.md:44
+      docs/review/FIRE-SALE-2026-11-26-CATCH-LOG-AUDIT.md:47
+a718c91  hits=3
+      docs/trial/kernel-trial-whys.md:6
+      docs/trial/kernel-trial-9.md:6
+      docs/trial/kernel-trial-9.md:223
+a8e8dd3  hits=2
+      docs/design/SEQ-FILE-PLAN.md:7
+      docs/design/SEQ-FILE-PLAN.md:54
+ab152b6  hits=2
+      docs/design/WORK-BOOK-SPEC.md:44
+      docs/design/WORK-BOOK-SPEC.md:372
+ab73a9d  hits=1
+      docs/design/WORKING-PATH-D428-EVAL.md:59
+af8cee9  hits=3
+      kernel/QUESTIONS.md:345
+      docs/trial/kernel-trial-6.md:166
+      docs/trial/kernel-trial-6.md:167
+b12dc00  hits=1
+      docs/design/SEQ-FILE-PLAN.md:1135
+b1de73d  hits=1
+      docs/review/FIRE-SALE-2026-11-26-SEQADDR-SPEC-FIX-PROPOSAL.md:3
+bbc21d0  hits=2
+      docs/journal/FIRE-SALE-2026-11-26.md:91
+      docs/journal/FIRE-SALE-2026-11-26.md:216
+bbdc1a9  hits=4
+      docs/BUILD-LOG.md:267
+      docs/trial/kernel-trial-10.md:172
+      docs/trial/kernel-trial-whys-2.md:6
+      docs/trial/kernel-trial-whys-2.md:37
+bcd5aac  hits=1
+      docs/review/CORE-SPEC-HOSTILE-PASS.md:113
+c2a291c  hits=1
+      docs/design/ONE-PAGE-WORK.md:19
+c438459  hits=2
+      docs/design/WORKING-PATH-D434-EVAL.md:4
+      docs/design/WORKING-PATH-D434-EVAL.md:66
+c7bb4d6  hits=2
+      docs/trial/kernel-trial-5.md:11
+      docs/trial/kernel-trial-5.md:11
+c96b1df  hits=2
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:128
+      docs/review/FIRE-SALE-2026-11-26-CATCH-LOG-AUDIT.md:61
+cad88d0  hits=1
+      docs/review/OUR-CODE-VS-CURSOR-LESSONS.md:7
+ce5f81d  hits=2
+      docs/design/WORKING-PATH-D422-EVAL.md:4
+      docs/design/WORKING-PATH-D422-EVAL.md:52
+cea450a  hits=1
+      docs/design/WORKING-PATH-D385-EVAL.md:36
+ceb8fd2  hits=1
+      docs/trial/kernel-trial-4.md:92
+cf31c93  hits=1
+      docs/research/BOARD-DESIGN-ALTERNATIVES-2026-11-26.md:62
+d37e532  hits=20
+      docs/design/R23-R25-six-tests.md:142
+      docs/trial/kernel-trial-6.md:207
+      docs/trial/kernel-trial-6.md:207
+      docs/trial/kernel-trial-6.md:238
+      docs/review/gemini-pack-2026-12-01/01-axioms/axiom-faces/00.00.axioms.05.02.md:62
+      kernel/00.00.axioms/00.00.axioms.05.02.md:62
+      kernel/00.00.00/00.00.00.0052.faces.05.01.md:17
+      kernel/00.00.00/00.00.00.0057.workflow-loop.05.01.md:16
+d4b46ae  hits=1
+      docs/trial/kernel-trial-10.md:6
+d5bc892  hits=1
+      docs/review/CODEX-LIBRARIAN-TOOLS-REVIEW.md:23
+d675cb6  hits=1
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:164
+d85d4f8  hits=1
+      docs/design/CORE-AND-TOOLS-SPEC.md:205
+dd0ef69  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:91
+dd4cd00  hits=1
+      docs/review/CODEX-LIBRARIAN-TOOLS-REVIEW.md:280
+de3b8eb  hits=3
+      docs/design/PACK-TEMPLATE.md:46
+      docs/design/WORK-BOOK-CONCEPT.md:141
+      docs/review/gemini-pack-2026-12-01/04-workflow-sources/PACK-TEMPLATE.md:46
+dfe94d7  hits=1
+      docs/design/DECISIONS-LOG.md:431
+e1a60aa  hits=3
+      docs/design/SEQ-FILE-PLAN.md:7
+      docs/design/SEQ-FILE-PLAN.md:64
+      docs/design/SEQ-FILE-PLAN.md:1137
+e2f9b40  hits=7
+      docs/design/SAMPLE-PAGE-PATHS.md:29
+      docs/design/SAMPLE-PAGE.md:22
+      docs/design/SAMPLE-PAGE.md:274
+      docs/design/SAMPLE-PAGE.md:303
+      docs/design/SAMPLE-PAGE.md:309
+      docs/design/SAMPLE-PAGE.md:322
+      docs/design/SAMPLE-PAGE.md:392
+e47c69c  hits=2
+      docs/design/WORKING-PATH-D415-EVAL.md:4
+      docs/design/WORKING-PATH-D415-EVAL.md:43
+e80cf62  hits=1
+      docs/design/WORKING-PATH-D422-EVAL.md:52
+e99665e  hits=2
+      docs/design/SEQ-FILE-PLAN.md:49
+      docs/design/SEQ-FILE-PLAN.md:1135
+eb67403  hits=1
+      docs/journal/FIRE-SALE-2026-11-26.md:67
+ed82086  hits=8
+      docs/BUILD-LOG.md:233
+      docs/BUILD-LOG.md:247
+      kernel/QUESTIONS.md:289
+      kernel/QUESTIONS.md:310
+      docs/trial/kernel-trial-4.md:49
+      docs/trial/kernel-trial-4.md:77
+      docs/trial/kernel-trial-4.md:78
+      docs/trial/kernel-trial-4.md:106
+ef01ee8  hits=1
+      docs/design/WORKING-PATH-D415-EVAL.md:43
+ef28051  hits=1
+      docs/trial/kernel-trial-4.md:92
+f0486ff  hits=1
+      docs/BUILD-LOG.md:204
+f2c8459  hits=4
+      docs/design/SEQ-FILE-PLAN.md:7
+      docs/design/SEQ-FILE-PLAN.md:50
+      docs/design/SEQ-FILE-PLAN.md:64
+      docs/design/SEQ-FILE-PLAN.md:1137
+f363e28  hits=3
+      docs/journal/2026-11-18-write-once.md:65
+      docs/journal/2026-11-18-write-once.md:266
+      docs/spec/WRITE-ONCE.md:296
+f3ed48d  hits=1
+      docs/journal/2026-11-18-write-once.md:266
+f5ff716  hits=2
+      docs/journal/FIRE-SALE-2026-11-26.md:24
+      docs/journal/FIRE-SALE-2026-11-26.md:91
+f6d47b0  hits=1
+      docs/review/FIRE-SALE-2026-11-26-DIRECTOR-WORDS-DRAFT.md:163
+fae009a  hits=13
+      docs/design/R23-R25-six-tests.md:149
+      docs/design/R23-R25-six-tests.md:151
+      docs/design/00-counter.md:577
+      docs/design/WORKING-PATH-00-COUNTER-EVAL.md:124
+      docs/design/WORKING-PATH-SIX-TESTS.md:72
+      docs/design/WORKING-PATH-LINEAGE.md:18
+      docs/design/R23-R25-lineage.md:58
+      docs/trial/kernel-trial-3.md:6
+fd453dd  hits=3
+      docs/journal/FIRE-SALE-2026-11-26.md:43
+      docs/journal/FIRE-SALE-2026-11-26.md:149
+      docs/journal/FIRE-SALE-2026-11-26.md:217
+ff05d7b  hits=1
+      docs/design/WORKING-PATH-D394-EVAL.md:4
+ff60c28  hits=3
+      docs/design/SEQ-FILE-PLAN.md:7
+      docs/design/SEQ-FILE-PLAN.md:52
+      docs/design/SEQ-FILE-PLAN.md:64
+
+## Resolved commits not contained in any origin branch (0)
+
+## sha256-shaped values seen (prefix only): 31
+These are not git commit ids. Counted so they are not mistaken for pins.
+
+## Lines that talk about a live pin or a wf build pin
+docs/review/FIRE-SALE-2026-11-26-PROTOTYPES.md:63  [a823ee28 is not workflow tip; a00bc53 is not workflow tip]
+    - Binary: `/workspace/workshop-build/wf-bin-a823/bin/wf` (built from a823ee28, the pinned wf that reads template 4). The older `wf-bin/wf` (a00bc53) refused the page: `unknown template version "4"`.
+docs/review/CODEX-WF-REVIEW-t275u-TRIAGE.md:6  [693e608 is not workflow tip]
+    `WF=<path to wf built from 693e608> ./<script>.sh`). Outputs below are copied from real runs.
+docs/review/WF-TESTING-REPORT-2026-11-19.md:74  [a00bc53 is not workflow tip]
+    I checked the same three counts today with the pinned tool `wf-bin/wf` (built from a00bc53).
+docs/review/CORE-SPEC-HOSTILE-PASS.md:113  [bcd5aac missing]
+    What I ran (scratch /tmp/live, compute built from bcd5aac):
+docs/journal/2026-11-18-wf-90.30.md:23  [a00bc53 is not workflow tip; a00bc53 is not workflow tip; 8eb1fdb is not workflow tip]
+    - **Where it is:** on the `workflow` branch as a00bc53, which restores the 05.01 return file. Pushed to GitHub Amalgamour/Workshop, branch `workflow`. The pin `/workspace/workshop-build/wf-bin/wf` was rebuilt from a00bc5
+docs/journal/2026-11-18-wf-90.30.md:116  [a00bc53 is not workflow tip; a00bc53 is not workflow tip]
+    The pin was rebuilt from a00bc53 at about 3:10 PM EST. The `workflow` branch is at a00bc53, pushed to GitHub.
+docs/journal/2026-11-18-wf-90.30.md:136  [a00bc53 is not workflow tip; 8eb1fdb is not workflow tip]
+    - **The pin:** `/workspace/workshop-build/wf-bin/wf`, built from a00bc53. Old pin: `wf-8eb1fdb`.
+docs/master/MASTER-DOC-short.md:65  [a00bc53 is not workflow tip; 8eb1fdb is not workflow tip]
+    `wf` — a small command-line tool that runs one work page and keeps the record; people and models ask it and do not edit page files by hand; the log `pages/<page>/log.jsonl` is the truth, and page files are copies printed
+docs/master/MASTER-DOC-long.md:198  [a00bc53 is not workflow tip]
+    Pinned binary in use: `/workspace/workshop-build/wf-bin/wf`, built from `a00bc53` (same as `workflow`).
+docs/quality/CATCH-LOG.md:36  [314784b8 is not workflow tip]
+    | 14 | Wed Nov 25, 1:04 PM | 0423 (pin a823) | catch | The 0423 lockout closed passed, but workers still run the pinned a823 wf, which has neither the lockout nor withdraw. So "closed" is not "live", and nothing records 
+docs/quality/CATCH-LOG.md:86  [3a88c649 is not workflow tip]
+    | 64 | Mon Nov 30, 3:07 PM | 0424 | mistake | On the live pin 3a88c649, wf refuses a face 06 write without a lockout. Prima's 06 note for the 05.01 withdraw was refused, and Prima ran the withdraw anyway, so the 06 note 
+docs/lessons/2026-11-23-first-labs.md:47  [c09fa60c is not workflow tip; a823ee28 is not workflow tip]
+    **What happened.** A wf built from `c09fa60c` does not know template 4. `packed_templates` treats `"4"` as an unknown version and refuses the pack. The build that first accepts template 4 is `a823ee28` (the 0404 return o
+docs/checks/0424.05.03-ISSUE-FRICTION.md:2  [7346621b is not workflow tip; 1034432b is not workflow tip]
+    Run folder: /workspace/workshop-build/wf-run-gh (branch packs, 7346621b = origin/packs). wf: built from workflow pin 1034432b.
+docs/design/DECISIONS-INDEX.md:190  [3a88c649 is not workflow tip; a00bc535 is not workflow tip; 3a88c649 is not workflow tip]
+    | D132 | One fast-forward push of `workflow` to the live pin `3a88c649` is granted for that push only. Matthew, same card and time. Done: `workflow` moved from `a00bc535` to `3a88c649`, fast-forward, no force. | STAGE-1-
+docs/design/DECISIONS-INDEX.md:195  [812b2478 is not workflow tip]
+    | D137 | Push to the `intro` branch is granted to fix the intro pack (workflow pin note, face-freeze wording R32/R34, tiered-ceremony note). Matthew, same card and time. Done in `812b2478`. | intro/02, 03, 04 on branch i
+docs/design/DECISIONS-INDEX.md:209  [3a88c649 is not workflow tip; 1034432b is not workflow tip]
+    | D151 | The workflow pin moves from 3a88c649 to 1034432b (0424.05.02 board work, closed Nov 30, Linux check passed Dec 8 as scaffold). Director yes on Dec 8 2026. | docs/checks/0424.05.02-PRIME-REVIEW.md; packs log 90.5
+docs/design/DECISIONS-INDEX.md:213  [1034432b is not workflow tip]
+    | D155 | Page block 90.50.10.0445-0449 (5 pages) is reserved for the Cursor sub-prime's wf rewrite (draft only). Matthew, Dec 8 2026, t795u, verbatim: "I think 5 pages reserved is enough for this. It can prompt for more 
+docs/design/DECISIONS-INDEX.md:219  [1034432b is not workflow tip; f8ae3863 is workflow tip; 1034432b is not workflow tip; f8ae3863 is workflow tip]
+    | D161 | The workflow pin moves from 1034432b to f8ae3863: the D153-D160 wf rewrite (15 packs, PR #10, branch gbtest/wf-build-2026-12-08), landed by fast-forward of `workflow`. Proof: full cargo test green, independent c
+docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md:298  [3a88c649 is not workflow tip]
+    What wf at the live pin `3a88c649` does today:
+docs/design/WM-DEMO-01-DESIGN-2026-12-08.md:37  [1034432b is not workflow tip]
+    | wf at the live pin, `workflow` tip `1034432b` (`src/page.rs`, `src/board.rs`, `src/status.rs`), run by Prima on Dec 8 | The exact rules for step and next, and a live `wf board` over 22 pages. The WM copies these rules,
+docs/plan/CODEX-2-0424-PROMPT-2026-12-07.md:8  [3a88c649 is not workflow tip]
+    - The `workflow` branch now sits at the live pin `3a88c649` (fast-forwarded Dec 7, 2026).
+docs/plan/CODEX-2-0424-PROMPT-2026-12-07.md:33  [3a88c649 is not workflow tip]
+    - wf source is on the `workflow` branch, tip `3a88c649`, the live pin.
+docs/plan/CODEX-2-0424-PROMPT-2026-12-07.md:46  [3a88c649 is not workflow tip]
+    - publish a pack, run `wf publish-pack`, claim, sign off or close. Only Prime does (axiom 9). I will pack with the live pin `3a88c649`. SUB-LEADS.md mentions an older pin (a823); do not use it.
+docs/plan/SUB-LEADS.md:38  [a823ee284574be3d9f6247925b9088137a27a539 is not workflow tip; a823ee284574be3d9f6247925b9088137a27a539 is not workflow tip]
+    ~~Prima packs, and only with wf built from `a823ee284574be3d9f6247925b9088137a27a539`.~~ *(struck Nov 28, 2026, t623u: Codex may pack its own track with the a823 wf; Prima still packs other tracks.)* Prima packs tracks t
+docs/plan/SUB-LEADS.md:44  [a823ee284574be3d9f6247925b9088137a27a539 is not workflow tip]
+    **Codex** takes the MVP track, ending at 0498 (the MVP target; gaps G1-G8 are answered in docs/plan/MVP-GOAL-PROPOSAL.md). Workspace: `D:\Git\codex`. Its `wf.exe` is built from `a823ee284574be3d9f6247925b9088137a27a539`.
+docs/plan/SUB-LEADS.md:99  [a823ee284574be3d9f6247925b9088137a27a539 is not workflow tip]
+    1. Use the wf.exe in D:\Git\codex, built from a823ee284574be3d9f6247925b9088137a27a539. If it is older, rebuild from a823 first. Set WF_AS=Codex. You will not run wf pack or wf claim in this job.
+docs/plan/CLAUDE-LEAD-0422.md:162  [a823ee284574be3d9f6247925b9088137a27a539 is not workflow tip]
+    1. Use the wf.exe built from a823ee284574be3d9f6247925b9088137a27a539. Set WF_AS=Claude. You will not run wf pack or wf claim in this job.
+docs/plan/WORKER-ROSTER.md:13  [3a88c649a3a83b3612286597b095be50fa5fa5c8 is not workflow tip; a823ee28 is not workflow tip; 3a88c649 is not workflow tip]
+    Live wf pin: `3a88c649a3a83b3612286597b095be50fa5fa5c8` (door 90.50.10.0400 face 08, entry 7; Matthew okayed it, answer to t701s3132, 1:18 PM EST Nov 30, 2026). The old pin a823ee28 and the helper wf are retired. Every b
+docs/plan/CORE-RUN.md:27  [3a88c649 is not workflow tip; a823ee28 is not workflow tip]
+    Folder: `D:\Git\grok4`. Use wf from the live pin `3a88c649` (door 90.50.10.0400 face 08; Matthew okayed it, answer to t701s3132, 1:18 PM EST Nov 30), same as the other Grok builders. The old pin `a823ee28` is retired.
+docs/plan/CORE-RUN.md:29  [3a88c649a3a83b3612286597b095be50fa5fa5c8 is not workflow tip]
+    1. Put `wf.exe` in `D:\Git\grok4\wf-bin` (built from `3a88c649a3a83b3612286597b095be50fa5fa5c8`).
+docs/spec/WF-90.30.md:3  [a00bc53 is not workflow tip; a00bc53 is not workflow tip; 8eb1fdb is not workflow tip]
+    state: describes the wf tool on branch `workflow` at a00bc53 (GitHub Amalgamour/Workshop, branch workflow). The pinned binary is `/workspace/workshop-build/wf-bin/wf`, built from a00bc53. The old pin is kept as `wf-8eb1f
+docs/spec/WF-90.30.md:34  [8eb1fdb is not workflow tip; a00bc53 is not workflow tip]
+    The halt only stops a tool that knows the command. The old pin (8eb1fdb) ignores halt. The pin was rebuilt from a00bc53 at about 3:10 PM EST, so halt is now live.
+docs/spec/WF-90.30.md:123  [a00bc53 is not workflow tip]
+    The pin was rebuilt from a00bc53. Halt, the new hints, and the character checks are live in the pin.
+docs/review/gemini-pack-2026-12-01/04-workflow-sources/WF-90.30.md:3  [a00bc53 is not workflow tip; a00bc53 is not workflow tip; 8eb1fdb is not workflow tip]
+    state: describes the wf tool on branch `workflow` at a00bc53 (GitHub Amalgamour/Workshop, branch workflow). The pinned binary is `/workspace/workshop-build/wf-bin/wf`, built from a00bc53. The old pin is kept as `wf-8eb1f
+docs/review/gemini-pack-2026-12-01/04-workflow-sources/WF-90.30.md:34  [8eb1fdb is not workflow tip; a00bc53 is not workflow tip]
+    The halt only stops a tool that knows the command. The old pin (8eb1fdb) ignores halt. The pin was rebuilt from a00bc53 at about 3:10 PM EST, so halt is now live.
+docs/review/gemini-pack-2026-12-01/04-workflow-sources/WF-90.30.md:123  [a00bc53 is not workflow tip]
+    The pin was rebuilt from a00bc53. Halt, the new hints, and the character checks are live in the pin.
+docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-short.md:65  [a00bc53 is not workflow tip; 8eb1fdb is not workflow tip]
+    `wf` — a small command-line tool that runs one work page and keeps the record; people and models ask it and do not edit page files by hand; the log `pages/<page>/log.jsonl` is the truth, and page files are copies printed
+docs/review/gemini-pack-2026-12-01/03-master-document/MASTER-DOC-long.md:198  [a00bc53 is not workflow tip]
+    Pinned binary in use: `/workspace/workshop-build/wf-bin/wf`, built from `a00bc53` (same as `workflow`).
+docs/review/gemini-pack-2026-12-01/04-workflow-sources/example-issued-pack/PACK.md:13  [3a88c649 is not workflow tip; 3a88c649 is not workflow tip]
+    outcome:     Checker-1 designs and drafts the P3 pack (cloud/0424 onto the live pin 3a88c649, full suite green on Windows and Linux) and the three follow-on packs on 3a88c649 in docs/checks/ toward the face 01 MVP, runs 
+docs/review/gemini-pack-2026-12-01/02-design/background/WORKSHOP-CORE-DESIGN-v4-2026-11-30.md:298  [3a88c649 is not workflow tip]
+    What wf at the live pin `3a88c649` does today:
+docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md:7  [6cee2002 is not workflow tip; 3a88c649 is not workflow tip]
+    repo: Amalgamour/Workshop. Base: `prima/build` at `6cee2002`. wf live pin: `3a88c649` (also the tip of `workflow`, D132).
+docs/plan/workorders/WO-CURSOR-WF-REWRITE-01-2026-12-08.md:115  [1034432b is not workflow tip]
+    - Any move of the live pin (`1034432b`, D151). Moving it needs Matthew's yes.
+docs/plan/workorders/WO-GROK-BUILD-TEST-01-2026-12-08.md:54  [a823ee28 is not workflow tip; 1034432b is not workflow tip]
+    | wf | built from `a823ee28` | built from `1034432b` |
+docs/plan/workorders/WO-MODEL-SIGNIN-2026-11-30.md:74  [3a88c649a3a83b3612286597b095be50fa5fa5c8 is not workflow tip]
+    Live pin: `3a88c649a3a83b3612286597b095be50fa5fa5c8`, okayed by Matthew at 1:18 PM EST (t701s3132), on door 0400 face 08, entry 7.
+docs/plan/repack-2026-11-29/PIN-MOVE-CHECKLIST.md:6  [3a88c649a3a83b3612286597b095be50fa5fa5c8 is not workflow tip]
+    **Done Mon Nov 30, 2026, 1:18 PM EST.** Matthew okayed the pin (answer to t701s3132): live pin `3a88c649a3a83b3612286597b095be50fa5fa5c8`, recorded on face 08 of door 90.50.10.0400 (entry 7; Matthew kept that default at 
+docs/plan/repack-2026-11-29/PIN-MOVE-CHECKLIST.md:14  [f1e2481a05a95cb506c3f22dec2e35326dbb437a is not workflow tip]
+    | Chain start (0423.05.03 return) | `f1e2481a05a95cb506c3f22dec2e35326dbb437a` | N2 default A; accepted helpers; not yet the live pin |
+
+## Decisions index rows
+rows: 161
+unique ids: 161
+duplicate ids: none
+missing numbers from 1 to 161: none
+  decided: 124
+  open: 37
+  spec (status starts with spec): 88
+  ruling (status starts with ruling): 36
+  printed totals in the file say spec 88, ruling 19, open 37, all 144
+
+## Decided D-numbers whose nearby words say open (30)
+docs/design/DECISIONS-LOG.md:140  D12  | D181 | The dictionary's 03.00 is a door (R16). This clashes with R9, so the kernel keeps the copied 03.00 menu text and builds nothing on it. | open - QD10 (R16 vs R9 held 7) | DIRECTOR-RULINGS.md:6
+docs/design/DECISIONS-LOG.md:149  D41  | D41 | Counter tails: draft, pack, open, return, review. Bare means closed. | settled-by-spec v2:44 | v2:44-51, seqAddr.md:128, decisions.md:96; rv12 [DECISIONS-INDEX.md] | crates/seqaddr-core state;
+docs/design/DECISIONS-LOG.md:155  D47  | D47 | `retired` refuses `pack`, `open`, `return` and `review` without a counter. | settled-by-spec seqAddr.md:287 | seqAddr.md:287 [DECISIONS-INDEX.md] | crates/seqaddr-core state; kernel 0053 |
+docs/design/DECISIONS-LOG.md:245  D85  | D85 | One compute per repository owns every book. Reads are open, writes are proposals, and only the compute writes. | settled-by-spec format.md:14-18 | format.md:14-18, Design.md:47, AGENTS.md:39-4
+docs/design/DECISIONS-LOG.md:439  D14  | D366 | WORKING PATH (Tester), not a ruling: yes, add `question` as a named card type (QD26 / CONFLICTS D14), with the fields already in use (`forms`, `answer`, and the rest as already written). If a
+docs/design/QUESTIONS-FOR-DIRECTOR.md:21  D16  Counts: 66 open, 1 held (do not re-ask), 40 answered or closed. (CONFLICTS D11, D12, D13, D14 and D16 are still open, as QD25, QD10, QD13, QD26 and QD24.) Updated 2026-11-11 evening (Designer): R23-R2
+docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.html:614  D55  <tr><td class="mv">Checked → Closed<br><code style="color:var(--muted)">review → bare</code></td><td>Prime (the lead) reviews and closes the pack. A sub-lead never closes. Close and publish-pack stay 
+docs/design/parked-door-lessons.md:53  D49  leave O14 open; a book must have a door to be legal (D49).
+docs/design/WF-SUBLEAD-GRANT-01-2026-12-08.md:21  D153  - Decision section 9 is now **decided** (D153). One smaller point is still open (section 9).
+docs/design/page-types.md:7  D156  kernel Q33; face00.md (F10 and the field sets); OPEN O35; D37, D152, D156;
+docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md:103  D57  - **Prima's answer:** the user list is open fields on face 00 of the book's page 0000 (R10, R36). Every change is tracked (CD-D57) and gets a 00.counter fingerprint (R25). Keep each entry short: name,
+docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md:145  D57  **N-4 (optional):** he did not ask for a single list, so Prima's proposed answer stands as wording, not as a new ruling of his: the user list is open fields on face 00 of the book's page 0000 (R10, R3
+docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md:191  D57  - N-4 (Prima's wording; Matthew did not ask for a single list). The user list is open fields on face 00 of the book's page 0000 (R10, R36). Every change is tracked (CD-D57) and gets a 00.counter finge
+docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md:84  D32  | CD-D32 | A failed return needs no new fields. It is the same open to return tail. | Quote: "Returns have tails that is already settled." | CONFIRMED (t776s3515, Dec 8 2026, 9:35 AM CST)
+docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md:86  D36  | CD-D36 | Pack states map to tails: draft, pack, open, return, review, bare (closed). | Quote: "Yes I agree write it up" | CONFIRMED (t776s3515, Dec 8 2026, 9:35 AM CST)
+docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md:131  D28  3. CD-D28: drop the leftover re-open wording.
+docs/spec/seqpage.md:86  D151  - `title`, `type`, `axioms` are read from the stamp fields in face 00's body when present (`-` when not). Where they live is settled: S9 is closed by R12 ("The stamp should go in the .00 as the reg lo
+docs/review/gemini-pack-2026-12-01/02-design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.html:614  D55  <tr><td class="mv">Checked → Closed<br><code style="color:var(--muted)">review → bare</code></td><td>Prime (the lead) reviews and closes the pack. A sub-lead never closes. Close and publish-pack stay 
+docs/review/gemini-pack-2026-12-01/02-design/CORE-DESIGN-v17-REVIEW-2026-12-01.md:103  D57  - **Prima's answer:** the user list is open fields on face 00 of the book's page 0000 (R10, R36). Every change is tracked (CD-D57) and gets a 00.counter fingerprint (R25). Keep each entry short: name,
+docs/review/gemini-pack-2026-12-01/02-design/CORE-DESIGN-v17-REVIEW-2026-12-01.md:145  D57  **N-4 (optional):** he did not ask for a single list, so Prima's proposed answer stands as wording, not as a new ruling of his: the user list is open fields on face 00 of the book's page 0000 (R10, R3
+docs/review/gemini-pack-2026-12-01/02-design/CORE-DESIGN-v17-REVIEW-2026-12-01.md:191  D57  - N-4 (Prima's wording; Matthew did not ask for a single list). The user list is open fields on face 00 of the book's page 0000 (R10, R36). Every change is tracked (CD-D57) and gets a 00.counter finge
+docs/review/gemini-pack-2026-12-01/02-design/rulings/QUESTIONS-FOR-DIRECTOR.md:21  D16  Counts: 66 open, 1 held (do not re-ask), 40 answered or closed. (CONFLICTS D11, D12, D13, D14 and D16 are still open, as QD25, QD10, QD13, QD26 and QD24.) Updated 2026-11-11 evening (Designer): R23-R2
+docs/review/gemini-pack-2026-12-01/02-design/rulings/DECISIONS-INDEX.md:77  D41  | D41 | Counter tails: draft, pack, open, return, review. Bare means closed. | v2:44-51, seqAddr.md:128, decisions.md:96; rv12 | spec |
+docs/review/gemini-pack-2026-12-01/02-design/rulings/DECISIONS-INDEX.md:83  D47  | D47 | `retired` refuses `pack`, `open`, `return` and `review` without a counter. | seqAddr.md:287 | spec |
+docs/review/gemini-pack-2026-12-01/02-design/rulings/DECISIONS-INDEX.md:146  D85  | D85 | One compute per repository owns every book. Reads are open, writes are proposals, and only the compute writes. | format.md:14-18, Design.md:47, AGENTS.md:39-42; rv55 | spec |
+docs/review/gemini-pack-2026-12-01/02-design/background/seqpage.md:86  D151  - `title`, `type`, `axioms` are read from the stamp fields in face 00's body when present (`-` when not). Where they live is settled: S9 is closed by R12 ("The stamp should go in the .00 as the reg lo
+docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md:3  D146  state: PROPOSAL. Decisions M1, M2, M3, M4 and M6 answered by Matthew (card t778s3529, Dec 8 2026, 9:49 AM CST; D146-D150). M5 open. Still PROPOSAL until Codex-2 drafts the 0427 design and the 05.01 pa
+docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md:197  D145  | M5 | Which machine? | **Open.** Default from D145: Matthew's PC hosts the clock. | - |
+kernel/00.00.00/00.00.00.0054.types.05.02.md:15  D14  open: Q22, Q33, Q49; O35; CONFLICTS D14
+kernel/samples/10.11.21/10.11.21.0013.common-questions.05.02.md:15  D14  open: Q33, Q49; CONFLICTS D14; O18
