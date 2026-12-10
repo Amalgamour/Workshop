@@ -1,6 +1,42 @@
 # Newcomer walkthrough — Dec 10 fire sale
 
-This is the main report. A short summary is added at the top when the last phase is done.
+## Summary
+
+I played a newcomer who had only the HOWTO. I followed it on a clean checkout of `cursor/wf-work-session-2026-12-09` at `180d292a`, then compared every prompt to the stage2 designs and the decisions index, then reviewed the PowerShell scripts. No wf code was changed. The original HOWTO was not edited.
+
+Commits on `firesale/newcomer-walkthrough-2026-12-10`:
+
+| Commit | What |
+|---|---|
+| `5ec491d4` | Phase 1 transcript and stuck-point notes |
+| `2eb2bd6d` | Phase 2 prompt words vs the designs |
+| `126476cc` | Phase 3 PowerShell 5.1 review |
+| `dbc11787` | Phase 4 walkthrough and proposed HOWTO |
+| `3f0abf87` | Phase 5 glossary |
+| this commit | Extra phase (the job box's manual path) and this summary |
+
+Tests: `cargo test -p wf` on that checkout finished with exit 0. 26 suites, **384 passed, 0 failed, 0 ignored**. That is the existing suite. This branch adds no tests, because it adds no code. The practice runs are the transcripts below.
+
+Findings, short:
+
+- PowerShell pasted into Git Bash breaks before wf starts. The Windows scripts did run under PowerShell 7.5.4.
+- The quick-start list does not name the real questions. The later sample table is labeled for a different kit.
+- Forgetting `WF_ROOT` says the page does not exist.
+- The practice game folder does not contain the design files the job tells you to open. `wf verify` still says the links hold.
+- `stop` resumes with `Resume where you stopped?`. Closing the window leaves `.wf-lock` and then asks `Continue this pack?`.
+- Role `worker` is stored on the claim as `builder`. Kind `write` is shown as `build`.
+- The happy path (build, work, check, signoff, close, second build with `06 note?`) works when you use the sample answers.
+- The job box's hand path (`wf claim`, commit, `wf return`) does not work from those words alone. See the extra phase.
+
+Questions for Matthew:
+
+1. Which face-name list should the HOWTO teach? D24 (law, schema, tasks), the tool (`agents card`, `dev space`, `work`), or pack design v5 (goal and frame, why, packs)? Suggested default: teach the words the tool prints. Do not change the tool in this pass. Details in `PHASE2-WORDS.md`.
+
+2. Should `Kind?` keep offering `write`? The design kinds are `build`, `prove`, `judge`, `note`. After you type `write`, the job screen says `build`. Suggested default: a later pass offers `build / prove / judge` and still accepts `write` as another spelling. No code change here.
+
+3. Should the printed job box keep the hand claim and `wf return` lines? Following them hits `lockout first`, no pass branch, and `fetch it first` on a kit with no remote. `wf work` does those steps. Suggested default: a later pass changes the box so it points at `wf work`. This fire sale only records it.
+
+## How the walkthrough was run
 
 I followed only `docs/plan/wf-work/HOWTO.md` and the practice scripts, on a clean checkout of `cursor/wf-work-session-2026-12-09` at `180d292a`. The checkout was `/home/ubuntu/newcomer-workshop`. This machine is Linux. Matthew's machine is Windows. PowerShell here was 7.5.4, not Windows PowerShell 5.1.
 
@@ -149,6 +185,24 @@ The finish block (lockout, check, signoff, close, show, status, verify) all exit
 
 `Publish skipped` printed after each seal. The following line said the pack was ready. For this practice, skipped means you are not pushing the `packs` branch.
 
+## Extra phase — the job box's other path
+
+The job text says claim by hand, copy the return template, commit, and run `wf return`. I did that on a fresh kit. Full notes: `EXTRA-MANUAL-PATH.md`. Transcript: `transcripts/extra-manual-return.txt`.
+
+`wf claim` without a lockout:
+
+```text
+wf: refused: lockout first
+```
+
+After a lockout taken from `wf` help, claim succeeded and still did not create `pass/10.10.10.9091.05.01`. That sentence ("I made your branch") is only printed by `wf work`. The hand commit landed on `main`. Then:
+
+```text
+wf: return refused (recorded): branch pass/10.10.10.9091.05.01 not found (fetch it first)
+```
+
+This kit has no remote. "Fetch it first" does not say to run `wf work`.
+
 ## Transcript index
 
 | File | What it shows |
@@ -163,3 +217,4 @@ The finish block (lockout, check, signoff, close, show, status, verify) all exit
 | `transcripts/run-bad-answers.txt` | Extra typed line, a bad status word, `y` at File it |
 | `transcripts/run-wrong-name.txt` | Build as Matthew |
 | `transcripts/phase3-ps-tests.txt` | CRLF pack, UTF-16 pack, BOM, read-only delete |
+| `transcripts/extra-manual-return.txt` | Job-box claim and `wf return` |
