@@ -15,6 +15,8 @@ Manual sign-in for tests:
 python3 ../ws.py sign-in as test-name builder
 ```
 
+Between jobs, the job gate accepts **commands** (`stop`, `help`, `show pack`, …) or Enter to continue into the why prompt. On resume, ws prints a short frame (goal, jobs already answered, next job, hand-back field names).
+
 ## Layout
 
 | Path | Role |

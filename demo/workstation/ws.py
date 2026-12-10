@@ -152,6 +152,20 @@ def save_session(state: dict) -> None:
     save_json(session_path(state["page"], state["pass"]), state)
 
 
+def hand_back_field_names(folder: Path) -> list[str]:
+    tpl = folder / "RETURN-TEMPLATE.md"
+    if not tpl.is_file():
+        return ["RETURN-TEMPLATE.md missing"]
+    names: list[str] = []
+    for line in tpl.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if ":" in line:
+            names.append(line.split(":", 1)[0].strip())
+    return names or ["(no fields parsed from RETURN-TEMPLATE.md)"]
+
+
 def print_hand(meta: dict, folder: Path, hand: str = "full pack") -> None:
     say(f"Pack ready. Page {meta['page']} \"{meta.get('title', '')}\" · pass {meta['pass']} · hand: {hand}")
     say(f"Goal: {meta.get('goal', '')}")
@@ -163,7 +177,30 @@ def print_hand(meta: dict, folder: Path, hand: str = "full pack") -> None:
     say("Links:")
     for link in meta.get("links", []):
         say(f"  {link['path']} — {link.get('why', '')}")
-    say("Hand-back: RETURN-TEMPLATE.md fields (pack and worker filled at file time)")
+    say("Hand-back fields (RETURN-TEMPLATE.md):")
+    for name in hand_back_field_names(folder):
+        say(f"  {name}")
+    say("Commands: help · show pack · show links · show job · answers · stop")
+
+
+def print_resume_frame(meta: dict, folder: Path, state: dict) -> None:
+    jobs = meta.get("jobs", [])
+    idx = state.get("job_index", 0)
+    answered = list(state.get("answers", {}).keys())
+    say(f"Resume · page {meta['page']} · pass {meta['pass']}")
+    say(f"Goal: {meta.get('goal', '')}")
+    if answered:
+        say(f"Jobs already answered: {', '.join(answered)}")
+    else:
+        say("Jobs already answered: (none)")
+    if idx < len(jobs):
+        job = jobs[idx]
+        say(f"Next job: {job['id']} — {job['text']}")
+    else:
+        say("Next: file return")
+    say("Hand-back fields (RETURN-TEMPLATE.md):")
+    for name in hand_back_field_names(folder):
+        say(f"  {name}")
     say("Commands: help · show pack · show links · show job · answers · stop")
 
 
@@ -210,8 +247,30 @@ def run_commands(state: dict, folder: Path, meta: dict, line: str) -> bool:
         save_session(state)
         say("Stopped. Session saved. Run ws again to resume.")
         return False
-    err(f"Unknown command. Valid: help, show pack, show links, show job, answers, stop.")
+    err("Unknown command. Valid: help, show pack, show links, show job, answers, stop.")
     return True
+
+
+def command_gate(state: dict, folder: Path, meta: dict) -> bool:
+    """Between jobs: command line, or Enter to walk the next job. False = stop filed."""
+    jobs = meta.get("jobs", [])
+    idx = state.get("job_index", 0)
+    if idx >= len(jobs):
+        return True
+    job = jobs[idx]
+    say(
+        f"Job {idx + 1} of {len(jobs)} ({job['id']}). "
+        "Command (help, stop, show job, …) or Enter to continue:"
+    )
+    while True:
+        line = input("> ").strip()
+        if not line:
+            return True
+        if run_commands(state, folder, meta, line):
+            if idx != state.get("job_index", 0):
+                return True
+            continue
+        return False
 
 
 def file_return(state: dict, meta: dict, identity: dict) -> Path:
@@ -247,7 +306,11 @@ def file_return(state: dict, meta: dict, identity: dict) -> Path:
 def resume_or_start(meta: dict, folder: Path, identity: dict) -> None:
     state = load_session(meta["page"], meta["pass"])
     if state and state.get("stopped") and not state.get("completed"):
-        say(f"Resuming {meta['page']} {meta['pass']} at job {state.get('job_index', 0) + 1}.")
+        state["stopped"] = False
+        save_session(state)
+        print_resume_frame(meta, folder, state)
+    elif state and not state.get("completed") and state.get("answers"):
+        print_resume_frame(meta, folder, state)
     else:
         state = {
             "page": meta["page"],
@@ -267,11 +330,15 @@ def resume_or_start(meta: dict, folder: Path, identity: dict) -> None:
             if job["id"] in state.get("answers", {}):
                 state["job_index"] += 1
                 continue
+            if not command_gate(state, folder, meta):
+                return
+            if state["job_index"] >= len(meta.get("jobs", [])):
+                continue
+            job = meta["jobs"][state["job_index"]]
+            if job["id"] in state.get("answers", {}):
+                continue
             say(f"Job {state['job_index'] + 1} — why are you taking this job?")
             why = input("> ").strip()
-            if why.lower() in {"stop"}:
-                run_commands(state, folder, meta, "stop")
-                return
             if not why:
                 err(refusal_form("why"))
                 continue

@@ -210,12 +210,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · Workstation core · v2</div>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v2.2</div>
     <h1>Workstation Core Design</h1>
-    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop: a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. This v2 drawing is <b>built for a minimum test tonight</b> (t855u): every former open point carries an explicit assumption below. Framing first—one complete guided loop. No locks, guards, or cross-host hardening.</p>
+    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop: a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. <b>v2.2</b> folds demo learnings into the drawing: resume context, <b>stop</b> as a command, and a named hand-back field list on the first screen. Every build fork stays in WS-O1…WS-O8 below. Framing first—one complete guided loop. No locks, guards, or cross-host hardening.</p>
     <div class="titleblock">
-      <span>From: collab inputs + demo ws in demo/workstation/</span>
-      <span>v2 · 2026-12-10</span>
+      <span>From: collab inputs + DEMO-NOTES learnings (team wave 1)</span>
+      <span>v2.2 · 2026-12-10</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -281,12 +281,26 @@ body { margin: 0; font-size: 16px; }
      May touch: … · Must not: … · Stop if: …
      Job 1 of 2: …  (why first for every job)
      Links: PROMPT.md — why it matters · AGENTS.md — …
-     Hand-back fields: pack hash <span class="dim">(filled)</span> · status · did · issues · …
+     Hand-back (RETURN-TEMPLATE fields):
+       pack <span class="dim">compute</span> · worker <span class="dim">compute</span> · filed_at <span class="dim">compute</span>
+       w01 status + did · w02 status + did · each with why in session
+       did · issues · <span class="dim">overflow optional</span>
      Commands: help · show pack · show links · show job · answers · stop
 
 <span class="w">ws:</span> Job 1 — why are you taking this job?
+&gt; …
+<span class="dim">(between jobs, line starting with a command word is a command—e.g. stop—not a why)</span>
+&gt; stop
+<span class="w">ws:</span> Stopped. Session saved.
+
+<span class="w">ws:</span> <span class="ok">Resume.</span> Page 10.10.10.9091 · pass 05.01 · hand: full pack
+     Jobs done: w01 (done)
+     Next: Job 2 of 2 w02 — …
+     Goal / done-when / grant: <span class="dim">one line each</span>
+     Commands: help · show pack · show links · show job · answers · stop
+<span class="w">ws:</span> Job 2 — why are you taking this job?
 &gt; …</pre>
-    <p class="para">Released PROMPT and AGENTS text prints exactly as published; navigation and coaching sit outside that text (t373u, t378u). Refusals use one shape: reason, valid form, example, and one next action (collab §18).</p>
+    <p class="para">Released PROMPT and AGENTS text prints exactly as published; navigation and coaching sit outside that text (t373u, t378u). Refusals use one shape: reason, valid form, example, and one next action (collab §18). After <b>stop</b>, the next start prints the <b>compact resume block</b> (not only a job number). Sign-in confirm still runs each start (WS-O8).</p>
   </section>
 
   <section>
@@ -302,7 +316,7 @@ body { margin: 0; font-size: 16px; }
       <div class="q done"><div class="qn">WS-D7 · SIGN-IN</div><h4>Manual sign-in for dev</h4><p>"I can manually sign in is important too as a dev ability for testing and such."</p><p class="pa">Config-driven sign-in for real runs; explicit manual path for test workspaces. t849u; Lab 0705 cited in collab §13.</p></div>
       <div class="q done"><div class="qn">WS-D8 · PUNCH</div><h4>Punch clock gone</h4><p>"The punch clock is gone and we will stay that way."</p><p class="pa">ws does not implement a punch clock. Stage 2 page text is untouched; design assumption WS-O2 records how we proceed without editing those pages. t849u.</p></div>
       <div class="q done"><div class="qn">WS-D9 · PUSH</div><h4>Compute pushes</h4><p>"the compute pushes it"</p><p class="pa">Delivery to Git is compute-owned on the routine path; the model files locally inside the loop. t400u; tension with casual "model will push" wording noted in collab §19—ruling stands.</p></div>
-      <div class="q done"><div class="qn">WS-D10 · COMMANDS</div><h4>First command set</h4><p>Agreed set: help, show pack, show links, show job, answers, stop.</p><p class="pa">Every refusal names the accepted form and a valid next action. Collab §18 [AGREED]. Extra commands (find, show prompt, show return) are proposals for the first proof.</p></div>
+      <div class="q done"><div class="qn">WS-D10 · COMMANDS</div><h4>First command set</h4><p>Agreed set: help, show pack, show links, show job, answers, stop.</p><p class="pa">Every refusal names the accepted form and a valid next action. Collab §18 [AGREED]. <b>stop</b> is a command between jobs, not a why string (v2.2). Extra commands (find, show prompt, show return) remain optional for the min proof.</p></div>
       <div class="q done"><div class="qn">WS-D11 · LOOP</div><h4>Skeleton loop proved</h4><p>Substance recorded at t847u.</p><p class="pa">Guided ws must add finding work, useful hand size, screen context, and resume—without Matthew hand-holding the page URL. Collab §11.</p></div>
     </div>
   </section>
@@ -314,7 +328,8 @@ body { margin: 0; font-size: 16px; }
       <div class="q warn"><div class="qn">WS-P1 · LAYOUT</div><h4>Worker folder</h4><p class="pa">Assigned Git root; <b>.ws/config.json</b> (name, role, packs path); packs tree at configured path; optional <b>work/</b> checkout; <b>.ws/folder-view.json</b> (rebuildable scan); <b>.ws/sessions/</b> resume; <b>.ws/outbox/</b> filed returns and push stub. Prefix <b>.ws/</b> per assumption WS-O3. wf’s existing <b>.workshop/</b> at repo root stays compute-owned on branch wf.</p></div>
       <div class="q warn"><div class="qn">WS-P2 · INTAKE</div><h4>Land pack at printed path</h4><p class="pa">Read published page at issued ref; land under <b>pages/&lt;page&gt;/05.NN/</b> relative to packs checkout; resolve shared AGENTS as printed. Identity comes from pass log + seal kit already in compute—first screen shows expected vs observed on mismatch without inventing new guard rails in this pass.</p></div>
       <div class="q warn"><div class="qn">WS-P3 · FIND</div><h4>Deeper search levels</h4><p class="pa">(1) Refresh scan / pull packs. (2) Read-only scan other roster folders on machine. (3) Plain "cannot find" with what was searched + <b>need</b>. (4) Later: compute internal search. All three returns accept this ladder; <b>find</b> command optional in v1 proof.</p></div>
-      <div class="q warn"><div class="qn">WS-P4 · SESSION</div><h4>Runner + records</h4><p class="pa">Keep fixed Cursor session across jobs in the roster (t840u). ws never times out; <b>stop</b> / resume carry answers. Fresh model must recover from resume file + folder view, not from ws memory alone.</p></div>
+      <div class="q warn"><div class="qn">WS-P4 · SESSION</div><h4>Runner + records</h4><p class="pa">Keep fixed Cursor session across jobs in the roster (t840u). ws never times out. <b>stop</b> saves session between jobs when typed as a <b>command</b> (empty prompt or command line—not as job why). Resume reloads session and prints compact context: page, pass, jobs done, next job, one-line goal/done-when/grant, then commands. Fresh model recovers from session file + folder view, not ws memory alone.</p></div>
+      <div class="q warn"><div class="qn">WS-P7 · FIRST SCREEN</div><h4>Hand-back field list</h4><p class="pa">First hand prints every RETURN-TEMPLATE field name with who fills it (compute vs worker). Not a single vague “hand-back” line. Matches practice pack 10.10.10.9091 layout.</p></div>
       <div class="q warn"><div class="qn">WS-P5 · RETURN</div><h4>Who fills what</h4><p class="pa">Compute: page, pass, hashes, refs, branch, template version, worker, timestamps, changed paths, check results. Worker: whys, statuses, judgments, pack assessment, overflow notes. Grant/override stay person fields. Kit <b>templates/vN</b> now; single presentation path until Book 00.00.02 is seated (CD-D34).</p></div>
       <div class="q warn"><div class="qn">WS-P6 · PROOF</div><h4>Smallest loop</h4><p class="pa">One local worker; one real two-card pack in a scratch book; land pack → sign-in → full hand → why-first answers → local file → one <b>stop</b>/resume → compute push; fresh checker traces diff and both whys. No rename in this step.</p></div>
     </div>
@@ -326,12 +341,13 @@ body { margin: 0; font-size: 16px; }
     <p class="para">Reverse of a question card: the assumption is already in the min demo at <b>demo/workstation/</b>. These do not override [RULING] or [AGREED].</p>
     <div class="qs">
       <div class="q now"><div class="qn">WS-O1 · OPINION NEEDED</div><h4>Paste a filled return inside the session</h4><p><b>Assumed:</b> No. The model answers job-by-job in the interactive CLI. The compute may assemble a filled return file after the walk; the model does not paste one blob to skip questions.</p><p class="pa"><b>Safe for min test:</b> Matches t828u. Honors t849u “fully filled return” as compute output, not a bypass. <b>Your opinion:</b> allow optional <code>paste return</code> that keeps the session open?</p></div>
-      <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. Stage 2 seated pages are not edited. Manager later reads ws + page events; punch clock stays gone in behavior (t849u).</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire.</p></div>
+      <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. <b>Do not edit</b> Stage 2 core pages or page 0427 punch material. Manager later reads ws + page events; punch clock stays gone in ws behavior (t849u). Tension with D145–D150 remains listed for Prima; design does not pick a side on seated pages.</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock and without reopening seated Stage 2 / 0427 text tonight. <b>Prima C-WS1:</b> keep this assumption. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire when you rule.</p></div>
       <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
       <div class="q now"><div class="qn">WS-O4 · OPINION NEEDED</div><h4>Hash or seal mismatch at intake</h4><p><b>Assumed:</b> Compare meta hash to disk; on mismatch print expected vs observed and withhold pack from ready list. No remote lock (t813u).</p><p class="pa"><b>Safe for min test:</b> Exact print without cross-host guards. <b>Your opinion:</b> warn but still hand practice packs?</p></div>
       <div class="q now"><div class="qn">WS-O5 · OPINION NEEDED</div><h4>Default context budget</h4><p><b>Assumed:</b> Full pack for 10.10.10.9091 (two jobs). Split only above <b>40 000</b> estimated tokens later; demo never splits.</p><p class="pa"><b>Safe for min test:</b> Exercises full-hand default. <b>Your opinion:</b> default budget per runner profile?</p></div>
       <div class="q now"><div class="qn">WS-O6 · OPINION NEEDED</div><h4>When wf becomes ws in the repo</h4><p><b>Assumed:</b> <b>demo/workstation/ws.py</b> only tonight; wf branch and download unchanged until step 3 rebuild.</p><p class="pa"><b>Safe for min test:</b> t851u order. <b>Your opinion:</b> earlier rename after demo passes?</p></div>
       <div class="q now"><div class="qn">WS-O7 · OPINION NEEDED</div><h4>Demo delivery without live Git push</h4><p><b>Assumed:</b> <b>.ws/outbox/PUSH-STUB.json</b> after local return file; compute or builder pushes later (t400u, t816u).</p><p class="pa"><b>Safe for min test:</b> Loop test without network. <b>Your opinion:</b> call <code>wf return</code> when wf is on PATH?</p></div>
+      <div class="q now"><div class="qn">WS-O8 · OPINION NEEDED</div><h4>Sign-in confirm on every run</h4><p><b>Assumed:</b> Every ws start—including resume after <b>stop</b>—shows “You are … Right? yes / no” before work. No silent fast path tonight.</p><p class="pa"><b>Safe for min test:</b> Identity is obvious in logs; fresh terminal or model always re-confirms. <b>Prima C-WS2:</b> keep as assumption; do not block on Matthew tonight. <b>Your opinion:</b> skip confirm when session worker matches config?</p></div>
     </div>
   </section>
 
@@ -340,13 +356,14 @@ body { margin: 0; font-size: 16px; }
     <h2>What we built to test this drawing</h2>
     <p class="para">Path: <b>demo/workstation/</b>. Run from <b>demo/workstation/sample-worker/</b>: <code>python3 ../ws.py</code>. Fixture pack 10.10.10.9091 · 05.01. Transcript and notes in this folder.</p>
     <div class="qs">
-      <div class="q warn"><div class="qn">Demo learnings</div><h4>Adjust next build</h4><p class="pa"><b>Resume:</b> after <b>stop</b>, reopen with a short context block (page, pass, jobs done, next job)—not only “Resuming at job N”. Fresh model must see frame without re-reading the whole pack.<br><b>Stop:</b> treat <b>stop</b> as a command between jobs, not as a why string.<br><b>Sign-in:</b> keep confirm on each run for now; optional fast resume path is OPINION NEEDED later.</p></div>
+      <div class="q warn"><div class="qn">Demo ↔ design</div><h4>v2.2 spec (Builder A implements)</h4><p class="pa">Prior demo proved the loop; v2.2 above is the target. Builder aligns <code>demo/workstation/ws.py</code> to: compact resume block, <b>stop</b> as command, RETURN-TEMPLATE field list on first screen. Transcript on team branch updates when Builder re-runs.</p></div>
     </div>
   </section>
 
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v2.2 · 2026-12-10</div><p>Team wave 1: demo learnings → §2 screen, WS-P4/P7, WS-D10; WS-O8 confirm-every-run; Prima C-WS1/C-WS2. No Stage 2 / 0427 edits.</p></div>
       <div class="q"><div class="qn">v2.1 · 2026-12-10</div><p>After demo: resume context + explicit stop command noted in §6. Transcript and DEMO-NOTES.md added.</p></div>
       <div class="q"><div class="qn">v2 · 2026-12-10</div><p>t855u: OPINION NEEDED assumptions; min demo beside wf; no Stage 2/3 core edits.</p></div>
       <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First drawing from collab inputs and three returns.</p></div>

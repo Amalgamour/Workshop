@@ -7,80 +7,66 @@ Director: Matthew (t855u / t856u). Prima: check + conflict answers only.
 ## Branch
 
 **Push target:** `cursor/workstation-team-2026-12-10`  
-Started from tip `5621a97e` on `cursor/workstation-demo-2026-12-10` (designer bc-59c16144 alone).  
-Do **not** push to `wf`, `prima/build`, `main`, or `cursor/stage2-cores-2026-12-09`.  
-No PR. No force push. No merge. Do not rename branch `wf`. Do not rebuild wf → ws tonight.
+Started from tip `5621a97e` on `cursor/workstation-demo-2026-12-10`.  
+Wave 1 worker tips combined from `3dc4868c`: design `5358bdf3`, build-a `77844979`, research `3a408abb`.  
+Do **not** push to `wf`, `prima/build`, `main`, `cursor/stage2-cores-2026-12-09`, or the three worker branches.  
+No PR. No force push. Do not rename branch `wf`. Do not rebuild wf → ws tonight.
 
-## Goal (rest of tonight)
+## Goal
 
-Keep the min demo. Improve the **core design** from what the demo already proved. Budget: hope ~10%, max 30%.  
-Build on WS-O1…WS-O7 assumptions. Do **not** wait on Matthew. Keep OPINION NEEDED marks; do not turn them into blocking questions.
+Keep the min demo. Improve the core from what the demo proved. Budget: hope ~10%, max 30%.  
+Build on WS-O1…WS-O8. Do **not** wait on Matthew. Keep OPINION NEEDED marks.
 
-## Starting point (keep)
+## Wave 1 — landed on team branch
 
-| Path | Role |
-| --- | --- |
-| `docs/design/cores/workstation/Workstation Core Design.html` | Core v2 / v2.1 |
-| `docs/design/cores/workstation/README.md` | Index + opinion table |
-| `docs/design/cores/workstation/DEMO-NOTES.md` | Learnings |
-| `docs/design/cores/workstation/DEMO-TRANSCRIPT.txt` | Practice loop |
-| `demo/workstation/ws.py` | Min demo CLI |
-| `demo/workstation/fixtures/` · `sample-worker/` | Practice pack |
+| Worker | Source branch @ tip | Combined into team |
+| --- | --- | --- |
+| Core designer `bc-59c16144` | `cursor/workstation-design-2026-12-10` @ `5358bdf3` | HTML v2.2, README, DESIGNER-RETURN; DEMO-NOTES design half |
+| Builder A `bc-2b6a68a2` | `cursor/workstation-build-a-2026-12-10` @ `77844979` | `ws.py`, demo README, transcript, BUILDER-A-RETURN; DEMO-NOTES fix half |
+| Researcher `bc-a2ea489c` | `cursor/workstation-research-2026-12-10` @ `3a408abb` | RESEARCH-RULINGS-AUDIT; NIGHT-BOARD conflict rows C-WS1…C-WS4 |
+
+**Same-file merges:** `DEMO-NOTES.md` (designer + Builder A), `NIGHT-BOARD.md` (researcher conflicts + this land status). Opinion marks kept (WS-O1…WS-O8).
 
 ## Fixed team
 
 | Role | Session | Wave |
 | --- | --- | --- |
-| Researcher | `bc-a2ea489c` | **1 — start now** |
-| Core designer | `bc-59c16144` | **1 — start now** |
-| Builder A (knows wf) | `bc-2b6a68a2` | **1 — start now** |
-| Builder B | `bc-46294dc9` | 2 — after Builder A lands demo fixes |
-| Checker | `bc-028c5c02` | 2 — after designer + Builder A return |
+| Researcher | `bc-a2ea489c` | 1 — done |
+| Core designer | `bc-59c16144` | 1 — done (v2.2) |
+| Builder A | `bc-2b6a68a2` | 1 — done (demo fixes) |
+| Builder B | `bc-46294dc9` | **2 — not needed** (see below) |
+| Checker | `bc-028c5c02` | **2 — start now** |
 
-No other sessions.
+## Wave 2
 
-## Order of work
-
-1. **Wave 1 (parallel)**  
-   - Researcher: rulings / collab audit vs WS assumptions and demo. Flag conflicts for Prima; do not override.  
-   - Core designer: fold DEMO-NOTES learnings into core (resume compact context; stop as command; hand-back field list). Keep WS-O*. Bump changelog (v2.2).  
-   - Builder A: implement those three demo fixes in `demo/workstation/` only. Re-run one practice loop; update transcript + notes. Never touch branch `wf` or wf code.
-2. **Wave 2**  
-   - Builder B: one more min polish only if Wave 1 left a listed gap (e.g. `show return`); else help re-run transcript and tighten fixtures. Still no wf.  
-   - Checker: design ↔ demo ↔ transcript ↔ WS-O table. Report pass/fail with file paths. No redesign.
-3. **Sub-prime** integrates returns on this team branch; Prima only settles conflicts listed below.
+1. **Checker** (`ORDER-CHECKER-bc-028c5c02.md`): design ↔ demo ↔ transcript ↔ opinion table. Pass/fail with paths. No redesign.
+2. **Builder B:** **not needed.** Remaining gaps are Low / expected (`show return`; fixtures-only). No make-work order. Session stays idle unless Prima reopens it.
+3. Sub-prime integrates checker return; Prima only if new conflict appears.
 
 ## Demo keep-minimum rules
 
-- Stay beside wf: `demo/workstation/ws.py` only (WS-O6).  
-- PUSH-STUB only (WS-O7). No live push.  
-- Metadata under `.ws/` (WS-O3).  
-- Job-by-job walk (WS-O1).  
-- Matthew is never a gear (no shell chores for him).
+- `demo/workstation/ws.py` only (WS-O6). PUSH-STUB only (WS-O7). `.ws/` (WS-O3). Job-by-job (WS-O1). Confirm every run (WS-O8).  
+- Matthew is never a gear.
 
-## Conflicts for Prima (do not override)
+## Conflicts — Prima answered (do not reopen tonight)
 
-| ID | Tension | What stands until Prima answers |
-| --- | --- | --- |
-| C-WS1 | **WS-D8 / t849u** “punch clock is gone” vs **D145–D150** (local punch clock / page 0427 / Codex-2 owns design) | Demo keeps WS-O2: `.ws/sign-in.log` only; **do not edit** Stage 2 or 0427 pages. Researcher must cite both sides; Prima settles remap. |
-| C-WS2 | DEMO-NOTES “ask Matthew for fast resume” sounds like a wait | Convert to OPINION NEEDED assumption (keep confirm-every-run for now). Do not block Wave 1. |
+| ID | Prima answer (build base) |
+| --- | --- |
+| C-WS1 | Keep **WS-O2**. Sign-in log only. Do not edit Stage 2 or 0427. Stage 2 wording for Matthew tomorrow. |
+| C-WS2 | Keep confirm-every-run as **WS-O8** OPINION NEEDED. Do not ask Matthew tonight. |
+| C-WS3 | Same as C-WS1: keep **WS-O2**; Stage 2 / 0427 untouched. |
+| C-WS4 | Keep job-by-job for min demo (**WS-O1**). Filled-return paste stays **OPINION NEEDED**. Do not treat t849u as overridden. |
 
-Researcher may add more conflict rows; append here, do not silently pick a side.
+Audit detail: `team/RESEARCH-RULINGS-AUDIT.md`.
 
-## OPINION NEEDED (unchanged until Matthew rules tomorrow)
+## OPINION NEEDED (until Matthew tomorrow)
 
-WS-O1…WS-O7 stay as built assumptions in README + HTML. Wave 1 may add a new mark only if a new fork appears; must include assumed answer + why safe for min test.
-
-## Return slots
-
-Each Wave 1 order names what to return. Land returns as commits on `cursor/workstation-team-2026-12-10` (or a clearly named path-only commit message Prima can hand off). Trailer: `Model: Cursor (sub-lead/planner/checker)` for planner/checker; workers use the trailer named in their order if Prima sets one, else `Model: Cursor (sub-lead/planner/checker)`.
+WS-O1…WS-O8 in README + HTML. Do not convert to wait questions.
 
 ## Done for tonight when
 
-- Core HTML/README reflect demo learnings (v2.2).  
-- Demo implements resume context, stop-as-command, hand-back fields.  
-- Fresh transcript + notes.  
+- Wave 1 combined (done).  
 - Checker report filed.  
-- Conflicts listed for Prima; no ruling overridden.
+- Conflicts answered; no ruling overridden.
 
 Model: Cursor (sub-lead/planner/checker)
