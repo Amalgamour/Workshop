@@ -355,6 +355,35 @@
         : `Unreadable page logs: ${pagesByLogEntryCount.unreadablePages} — excluded from log-entry-count groups above`;
   }
 
+  function renderPagesByFirstPassHolder(pagesByFirstPassHolder) {
+    const list = document.getElementById("first-pass-holder-list");
+    const unreadEl = document.getElementById("first-pass-holder-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByFirstPassHolder) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByFirstPassHolder.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "first-pass-holder-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="first-pass-holder-label">${esc(g.firstPassHolder)}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="first-pass-holder-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByFirstPassHolder.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from first-pass-holder groups above)"
+        : `Unreadable page logs: ${pagesByFirstPassHolder.unreadablePages} — excluded from first-pass-holder groups above`;
+  }
+
   function renderPagesByLockHeldBy(pagesByLockHeldBy) {
     const list = document.getElementById("lock-held-by-list");
     const unreadEl = document.getElementById("lock-held-by-unreadable");
@@ -471,6 +500,7 @@
     renderPagesByClosedPassCount(data.pagesByClosedPassCount);
     renderPagesByLastLogDate(data.pagesByLastLogDate);
     renderPagesByLogEntryCount(data.pagesByLogEntryCount);
+    renderPagesByFirstPassHolder(data.pagesByFirstPassHolder);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

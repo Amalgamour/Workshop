@@ -788,3 +788,61 @@ export function pagesByLogEntryCountFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/** First pass in a readable row's `passes` list (lowest `nn`, else first item), or `null`. */
+export function firstPassInRow(row) {
+  const passes = row.passes;
+  if (!Array.isArray(passes) || !passes.length) return null;
+  const withNn = passes.filter((p) => typeof p.nn === "number" && Number.isFinite(p.nn));
+  if (withNn.length) {
+    return withNn.reduce((a, b) => (a.nn <= b.nn ? a : b));
+  }
+  return passes[0];
+}
+
+/** Holder on the first pass in a readable row's `passes` array, or `none` when missing/empty. */
+export function firstPassHolderLabelFromRow(row) {
+  const pass = firstPassInRow(row);
+  if (!pass) return "none";
+  const holder = pass?.holder;
+  if (typeof holder !== "string") return "none";
+  const trimmed = holder.trim();
+  if (!trimmed || trimmed === "—") return "none";
+  return trimmed;
+}
+
+/**
+ * Group readable book rows by the holder of the first pass in each row's `passes` array.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Does not use step, claimed by, lock held by, latest pass holder, or last event actor.
+ */
+export function pagesByFirstPassHolderFromRows(rows) {
+  const byHolder = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const label = firstPassHolderLabelFromRow(row);
+    let g = byHolder.get(label);
+    if (!g) {
+      g = { firstPassHolder: label, pages: [] };
+      byHolder.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byHolder.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byHolder.values()].sort((a, b) =>
+    a.firstPassHolder.localeCompare(b.firstPassHolder),
+  );
+
+  return { groups, readablePages, unreadablePages };
+}
