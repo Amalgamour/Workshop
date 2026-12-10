@@ -18,6 +18,7 @@ Commits on `firesale/why-collector-2026-12-10`, off `prima/build` at `97c6309`:
 | `ca281392` | The Rust spike. Plain-file index. Not wired into wf. |
 | `131a0cbd` | Spike result, and questions Q1-Q6. |
 | `79764439` | Extra: the web grows as each word is typed. |
+| `f9556a90` | Summary, rebuild timings, and Q7. |
 
 Tests: `cargo test` in `scratch/why-collector-spike/`. 8 unit tests and 18 integration tests. 26 passed, 0 failed.
 
