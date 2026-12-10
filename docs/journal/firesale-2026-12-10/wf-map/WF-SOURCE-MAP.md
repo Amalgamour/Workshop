@@ -12,7 +12,69 @@ Line numbers are from this base. A later edit can move a line by a few. Search f
 
 Decisions are named only when the code or a doc on this tree says so. Newer rows in `docs/design/DECISIONS-INDEX.md` on `prima/build` win over older docs when the two disagree. This map does not change code.
 
-The summary at the top is added in the last commit, after the test run.
+## Summary
+
+This is a plain-words map of the `wf` Rust source. It is so you can find each behavior and change it yourself. No file under `src/` was edited. No lock or guard was added.
+
+### What landed
+
+Six commits, then this one, on `firesale/wf-source-map-2026-12-10`, from `cursor/wf-work-session-2026-12-09` at `180d292a`.
+
+| Commit | What |
+|---|---|
+| `e98cf8ca` | Phase 1. One section per `src` file: what it does, the main functions, the command that uses it, and the rulings the code or the docs already name. |
+| `02254290` | Phase 2. Step-by-step call paths for `wf build`, `work`, `show`, `check`, `signoff`, and `close`, with file and line. |
+| `a4ab2af8` | Phase 3. Every page file, plus the lock, the session scratch file, and the build draft. The examples are from a real run. |
+| `738d6844` | Phase 4. Which tests cover which command, and the paths with no test. |
+| `4a80bca8` | Phase 5. Dead code and duplication. Report only. |
+| `ee2a8e8f` | Extra. A change cookbook: the function to open, and the test that should move. |
+
+The same text is in `WF-SOURCE-MAP.html` in this folder, with a diagram of the modules.
+
+### Tests
+
+`CARGO_TARGET_DIR=target-builder cargo test -p wf --offline` exited 0. On this Linux machine, 384 tests passed and 0 failed. 75 of those are the unit tests inside `src/`. `tests/wf.rs` is 160. `tests/work_session.rs` is 23. One more test is in the source and did not run: `bracket_form_matches_a_heading_under_cmd` in `tests/page_0419.rs` is `#[cfg(windows)]`.
+
+### Practice run
+
+`docs/plan/wf-work/setup-practice.sh` built page `10.10.10.9091`. `wf work` as `bob` filed the return. `kim` checked it. `pri` signed off `passed` and closed it. `wf verify` said the log chain holds, 26 entries, head `6b8c8f44e2cd`. A second run, `wf build` on the no-pack kit, recorded template version 5 because the draft file has no `templates:` line. A third run stopped mid-job and left `.workshop/work-sessions/10.10.10.9091.05.01.json`. Those folders are gitignored. They are not in this commit.
+
+### Findings
+
+- A draft with no `templates:` line records version 5. The comment above `pack_templates` still says 4. See the question below.
+- On a template 4 closing note, the session asks what you learned and does not put that answer on the return line. Template 5 keeps it.
+- `WorkItem.size` is never read. The release build warns about it.
+- `draft_reason` and `refuse_outside_set` are never called by a command.
+- Two functions are both named `book_addr`. One means the book page `0000`. The other means the band door `NN00`.
+- `wf help` does not list `assign-set`, `init-blank`, or `override-decline`. The commands exist.
+- The comment on `override_decline` says the log kind is not seated. It is seated. A real run of the command writes the entry.
+- `AGENTS.md` and `README.md` still say new packs record template version 2. The code does not.
+
+### Questions for Matthew
+
+Question: When a draft has no `templates:` line, should the pack record version 4 or version 5?
+
+Why it matters: Version 5 returns must use the why-block. Version 4 returns use `done`, `need`, or `blocked` as the first word. `wf build` does not write a `templates:` line, so it gets this default. The running code records 5. The comment above the function still says 4. An older return on this tree also describes the blank default as 4.
+
+Options: Leave the code at 5. Or change the blank default back to 4, and keep 5 only when the draft names it.
+
+Suggested default: Leave the code at 5, because that is what runs today, and fix the comment so it matches. Do not change the default in a doc-only pass.
+
+Question: Should a template 4 closing note keep the "what did you learn" answer in the return?
+
+Why it matters: The session asks. The return line drops it. A checker cannot see it. Template 5 stores it as `why`. Packs from `wf build` are version 5 today, so those keep the answer.
+
+Options: Leave the version 4 line short. Or add the learned text to that line.
+
+Suggested default: Leave version 4. New interactive packs are version 5.
+
+### Hardening ideas
+
+These are notes only. Nothing was built. D139 already says sign-in is used now and is not secured. A later pass can secure it. This map does not add a lock.
+
+- The name you type is the name the log stores. There is no key behind it.
+- On `wf build` and `wf work`, the role word is checked for bad characters. It is not compared to a role in the log.
+- `.wf-lock` is an empty file on one machine. It does not coordinate two computers. A later read trusts the log chain, not that file.
 
 ## How a command starts
 
@@ -922,7 +984,7 @@ There is no `templates:` line. The pack entry on that run recorded `"templates":
 
 ## 4. Test map
 
-There are 385 `#[test]` functions. 75 live in `src/` next to the code. 310 live in `tests/`. This count is from reading the functions. The suite result from this machine is in the summary.
+There are 385 `#[test]` functions. 75 live in `src/` next to the code. 310 live in `tests/`. One of them, `bracket_form_matches_a_heading_under_cmd` in `tests/page_0419.rs`, is `#[cfg(windows)]`. The Linux run in the summary passed 384 and failed 0.
 
 A test file named `page_04NN` or `lab_04NN` is the page that asked for that behavior.
 
