@@ -78,7 +78,7 @@ Audit: `docs/design/cores/workstation/team/RESEARCH-RULINGS-AUDIT.md`.
 | Researcher return | `3a408abb760287ba77d3f98523567f76af226c5e` (`cursor/workstation-research-2026-12-10`) |
 | Team after Wave 1 combine | `b1172189313f00e7a86c96aa6a08c976c9a3d027` |
 | Checker return | `ee5ac46db45f0e90fbe04e981f74e714bb3e6132` (`cursor/workstation-check-2026-12-10`) |
-| Team tip (this close) | see commit after push on `cursor/workstation-team-2026-12-10` |
+| Team tip (this close) | `deaa6952326206c60339fe0e910407b0e9967dcc` (`cursor/workstation-team-2026-12-10`) |
 
 GitHub team branch: https://github.com/Amalgamour/Workshop/tree/cursor/workstation-team-2026-12-10/docs/design/cores/workstation
 
