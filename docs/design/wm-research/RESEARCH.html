@@ -76,15 +76,14 @@ a { color: var(--issue); }
 
   <section>
     <div class="eyebrow">Findings</div>
-    <h2>Seven lines to keep</h2>
+    <h2>Six Stage 2 lines to keep</h2>
     <div class="cards">
       <div class="card k-find"><h3>1 · Board</h3><p>Rows = pages/passes. Show holder, step, next. Log is truth; WM displays (like Carbon MES floor board).</p></div>
       <div class="card k-find"><h3>2 · wf stays clerk</h3><p>Stage 2 connects wm to wf. Claim, return, check, close stay on the log.</p></div>
       <div class="card k-find"><h3>3 · Two books</h3><p>Work <code>90.50.10</code>. Templates <code>00.00.02</code> on kernel desk — not the same book.</p></div>
       <div class="card k-find"><h3>4 · Templates</h3><p>Compute’s main job: hand-out + hand-back. Checks on face 02 beside each field.</p></div>
       <div class="card k-find"><h3>5 · Band heads</h3><p>NN00 register + NN01 master. N0 / N4 / N7 inside each stage thousand.</p></div>
-      <div class="card k-find"><h3>6 · Build order</h3><p>Derive board → read-only WM → sign-in view → template book → actions later.</p></div>
-      <div class="card k-warn"><h3>7 · Door clash</h3><p>R13 all-zero vs Note 2 NN00+NN99. Both stay. SeqAddr amendment later.</p></div>
+      <div class="card k-find"><h3>6 · Build order</h3><p>Derive board → read-only WM → sign-in view → template book → actions later. Lock the door is a later stage (S2-D12).</p></div>
     </div>
   </section>
 
@@ -151,6 +150,7 @@ a { color: var(--issue); }
         </svg>
       </div>
     </figure>
+    <p><strong>Shape B · pack steps (t828u):</strong> draft → packed → ready (issued, not claimed) → open → return → review → closed. Packed is sealed, not issued; ready is issued, not claimed; return is after work is done.</p>
   </section>
 
   <section>
@@ -236,7 +236,7 @@ a { color: var(--issue); }
   <section>
     <div class="eyebrow">Conflicts</div>
     <h2>Keep the rulings</h2>
-    <div class="fixnote">R13 (all-zero door) and Note 2 (NN00 + NN99 pair) both stay on the record. Industry boards that reschedule on drag are <strong>not</strong> copied — wf stays clerk.</div>
+    <div class="fixnote"><strong>Recorded note (not a Stage 2 goal):</strong> R13 (all-zero door) vs Note 2 (NN00 + NN99) both stay on the record; SeqAddr amendment later. Lock the door is a later stage, not Stage 2. Industry boards that reschedule on drag are <strong>not</strong> copied — wf stays clerk.</div>
     <p>Full list: <a href="RESEARCH.md">RESEARCH.md</a> §6. URLs: <a href="SOURCES.md">SOURCES.md</a>.</p>
   </section>
 </main>

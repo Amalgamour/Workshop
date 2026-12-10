@@ -19,9 +19,9 @@
 
 5. **Book shape:** NN00 register (compute-heavy) + NN01 master (plan frame) open each band. N0 plan/docs, N4 dev/workflow, N7 labs inside each stage thousand (Note 6). Register is **templated**; Prime opens bands (Note 1).
 
-6. **Build order:** Record/log truth first → derive board → read-only WM → sign-in/punch (separate store, wf still truth for passes) → template book pages that tell compute how to hand work → WM actions through wf later. Framing before locks (t813u).
+6. **Build order:** Record/log truth first → derive board → read-only WM → sign-in/punch (separate store, wf still truth for passes) → template book pages that tell compute how to hand work → WM actions through wf later. Framing before locks (t813u). **Lock the door** is not Stage 2; it moved to a **later stage** (Matthew, 2026-12-09, S2-D12).
 
-7. **Conflict to keep visible:** Seated **R13** (all-zero door) vs **Note 2** (door = NN00 + NN99 pair). Do not delete either (axiom 6). SEQADDR amendment is follow-up C.
+**Recorded note (not a Stage 2 goal):** Seated **R13** (all-zero door) vs **Note 2** (door = NN00 + NN99 pair) both stay on the record (axiom 6). SeqAddr amendment is follow-up C.
 
 ---
 
@@ -30,8 +30,8 @@
 | Piece | Where | Reuse in this proposal |
 | --- | --- | --- |
 | Stage 2 four goals | `Stage 2 Overview Core Design.html` | WM scope boundary |
-| Board columns and fields | WM-DEMO-01; D152; `wf board` | Draft / Ready / Working / Waiting check / Checked / Closed; claimed by; lock held by; step; next |
-| Pass tails from log | WM-DEMO-01 §6; `src/page.rs` | Single derivation table for WM and wf |
+| Board columns and fields | WM-DEMO-01; D152; `wf board` | Target pass words (t828u): draft → packed → ready (issued) → working → …; claimed by; lock held by; step; next. WM-DEMO/wf labels may lag until aligned. |
+| Pass tails from log | WM-DEMO-01 §6; `src/page.rs` | Derivation table; step names should match t828u (packed ≠ ready). |
 | NN00 / NN01 band heads | `STAGE-PAGE-SPACES.md` §1–2; stage2 core HTML | Register 1000/1400/1700; master 1001/1401/1701 |
 | NN00 register draft fields | `NN00-REGISTER-TEMPLATE.md` | Compute vs Prime split |
 | Template field model | `template-fields` branch: `DESIGN.md`, `KINDS.md`, `WORKED-PACK.md` | Face 02 cards, hand-out/hand-back, checks |
@@ -50,7 +50,7 @@ Plain reading of public MES and work-order material. Mapped to Workshop words.
 ### 1.1 Board and work orders
 
 - **One row per job** (here: per **page** or per **open pass**). Show status, assignee, and next action ([FlowSense lifecycle](https://www.flowsense.solutions/blog/work-order-management-job-shop); [Apslo Kanban](https://apslo.com/board/blog/kanban-boards-for-manufacturing-a-practical-guide)).
-- **Columns = stages**, not people. Workshop already uses pass tails: draft → ready (pack) → open (working) → return → review → closed (t828u).
+- **Columns = stages**, not people. Pass cycle (t828u): **draft → packed → ready (issued, not claimed) → open → return → review → closed**. Packed is sealed, not yet issued; **ready** is issued and ready for a builder to claim; **return** is after work is completed.
 - **Separate “return filed” from “checked”.** WM-DEMO and punch-clock WO §4 match MES practice of distinct evidence lines ([WEEC operator workflow](https://weec.com.tr/en/mes-operator-task-workflow/)).
 - **Board for the room; log for truth.** Carbon: floor schedule is **display**; ERP reschedules ([Carbon floor guide](https://docs.carbon.ms/guides/floor)). Workshop: **wf log** is truth; WM **reads** it (G5).
 
@@ -127,7 +127,7 @@ Four shapes reuse `template-fields` + NN00 drafts.
 | start-sha | hand-out | pack | commit-exists |
 | pack-hash | hand-out | pack | matches-entry |
 
-- **Steps:** draft → pack (ready for building) → claim → … → close.
+- **Steps:** draft → packed → ready (issued, not claimed) → open → return → review → closed (t828u).
 
 **Reuses:** Pack Design core; kit `templates/v4/pack.txt` until migrated.
 
@@ -277,7 +277,7 @@ Layer 1  SeqAddr records (pages, faces, cards, log.jsonl)
 
 | ID | Conflict | Keep |
 | --- | --- | --- |
-| K1 | R13 all-zero door vs Note 2 NN00+NN99 | Both on record; amendment C |
+| K1 | R13 all-zero door vs Note 2 NN00+NN99 | Recorded spec tension only — **not** a Stage 2 goal. Both on record; amendment C. Lock the door is a later stage (S2-D12). |
 | K2 | Industry “board dispatches work” vs wf clerk | WM read-only Stage 2 |
 | K3 | template-fields puts checks in `checks:` line vs CD-D7 “beside each field” | Same face 02 row in UI; one card per field |
 | K4 | NN01 as master vs seqAddr job range NN01–NN98 | Q2 template wins; amendment needed |
