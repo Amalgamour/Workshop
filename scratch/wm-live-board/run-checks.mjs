@@ -48,6 +48,7 @@ const steps = [
   ["check-person-count.mjs", () => run(process.execPath, ["check-person-count.mjs"])],
   ["check-tool-count.mjs", () => run(process.execPath, ["check-tool-count.mjs"])],
   ["check-prime-count.mjs", () => run(process.execPath, ["check-prime-count.mjs"])],
+  ["check-prima-count.mjs", () => run(process.execPath, ["check-prima-count.mjs"])],
 ];
 
 let passed = 0;

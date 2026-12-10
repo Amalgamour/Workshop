@@ -258,6 +258,7 @@ export function bookRowFromPage(name, folded) {
   let personEntries = 0;
   let toolEntries = 0;
   let primeEntries = 0;
+  let primaEntries = 0;
   for (const e of p.events) {
     if (e.kind === "face") faceEntries++;
     if (e.kind === "claim") claimEntries++;
@@ -266,6 +267,7 @@ export function bookRowFromPage(name, folded) {
     if (e.role === "person") personEntries++;
     if (e.role === "tool") toolEntries++;
     if (e.role === "prime") primeEntries++;
+    if (e.actor === "prima") primaEntries++;
   }
   const distinctLogActorCount = logActorsFromEvents(p.events).length;
   const distinctLogKindCount = logKindsFromEvents(p.events).length;
@@ -284,6 +286,7 @@ export function bookRowFromPage(name, folded) {
     personEntries,
     toolEntries,
     primeEntries,
+    primaEntries,
     distinctLogActorCount,
     distinctLogKindCount,
     distinctLogDateCount,
@@ -1466,6 +1469,46 @@ export function pagesByPrimeEntryCountFromRows(rows) {
   }
 
   const groups = [...byCount.values()].sort((a, b) => a.primeEntryCount - b.primeEntryCount);
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Prima entry count on a readable row (log events with actor exactly `prima`), or 0 when not a finite number. */
+export function primaEntryCountFromRow(row) {
+  const n = row.primaEntries;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many log entries on that page have actor `prima`.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not prime entry count, the page prime field, actor prima-check, or log entry count.
+ */
+export function pagesByPrimaEntryCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const primaEntryCount = primaEntryCountFromRow(row);
+    let g = byCount.get(primaEntryCount);
+    if (!g) {
+      g = { primaEntryCount, pages: [] };
+      byCount.set(primaEntryCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.primaEntryCount - b.primaEntryCount);
 
   return { groups, readablePages, unreadablePages };
 }

@@ -27,6 +27,7 @@ import {
   pagesByPersonEntryCountFromRows,
   pagesByToolEntryCountFromRows,
   pagesByPrimeEntryCountFromRows,
+  pagesByPrimaEntryCountFromRows,
   pagesByLockHeldByFromRows,
   stepTallyFromRows,
 } from "./board-core.mjs";
@@ -89,6 +90,7 @@ export function loadBoardPayload() {
   const pagesByPersonEntryCount = pagesByPersonEntryCountFromRows(rows);
   const pagesByToolEntryCount = pagesByToolEntryCountFromRows(rows);
   const pagesByPrimeEntryCount = pagesByPrimeEntryCountFromRows(rows);
+  const pagesByPrimaEntryCount = pagesByPrimaEntryCountFromRows(rows);
   return {
     meta,
     rows,
@@ -119,5 +121,6 @@ export function loadBoardPayload() {
     pagesByPersonEntryCount,
     pagesByToolEntryCount,
     pagesByPrimeEntryCount,
+    pagesByPrimaEntryCount,
   };
 }

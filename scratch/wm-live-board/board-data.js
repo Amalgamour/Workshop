@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T10:00:57.289Z",
+    "generated": "2026-12-10T10:04:00.926Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -22,6 +22,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 1,
       "primeEntries": 5,
+      "primaEntries": 5,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 7,
       "distinctLogDateCount": 1,
@@ -76,6 +77,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 1,
       "primeEntries": 5,
+      "primaEntries": 5,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 7,
       "distinctLogDateCount": 1,
@@ -130,6 +132,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 2,
       "toolEntries": 3,
       "primeEntries": 11,
+      "primaEntries": 13,
       "distinctLogActorCount": 6,
       "distinctLogKindCount": 11,
       "distinctLogDateCount": 2,
@@ -185,6 +188,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 2,
       "primeEntries": 6,
+      "primaEntries": 7,
       "distinctLogActorCount": 5,
       "distinctLogKindCount": 10,
       "distinctLogDateCount": 2,
@@ -232,6 +236,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 1,
       "primeEntries": 6,
+      "primaEntries": 7,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
       "distinctLogDateCount": 1,
@@ -279,6 +284,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 1,
       "primeEntries": 6,
+      "primaEntries": 7,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
       "distinctLogDateCount": 2,
@@ -326,6 +332,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 1,
       "primeEntries": 7,
+      "primaEntries": 8,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
       "distinctLogDateCount": 1,
@@ -373,6 +380,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 2,
       "toolEntries": 2,
       "primeEntries": 12,
+      "primaEntries": 14,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 10,
       "distinctLogDateCount": 2,
@@ -428,6 +436,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 2,
       "toolEntries": 2,
       "primeEntries": 13,
+      "primaEntries": 15,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 10,
       "distinctLogDateCount": 3,
@@ -483,6 +492,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 3,
       "toolEntries": 2,
       "primeEntries": 19,
+      "primaEntries": 40,
       "distinctLogActorCount": 5,
       "distinctLogKindCount": 15,
       "distinctLogDateCount": 3,
@@ -553,6 +563,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 0,
       "primeEntries": 7,
+      "primaEntries": 0,
       "distinctLogActorCount": 2,
       "distinctLogKindCount": 4,
       "distinctLogDateCount": 1,
@@ -600,6 +611,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 5,
       "primeEntries": 24,
+      "primaEntries": 28,
       "distinctLogActorCount": 7,
       "distinctLogKindCount": 10,
       "distinctLogDateCount": 4,
@@ -671,6 +683,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 3,
       "primeEntries": 16,
+      "primaEntries": 19,
       "distinctLogActorCount": 6,
       "distinctLogKindCount": 9,
       "distinctLogDateCount": 2,
@@ -734,6 +747,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 2,
       "primeEntries": 11,
+      "primaEntries": 13,
       "distinctLogActorCount": 5,
       "distinctLogKindCount": 9,
       "distinctLogDateCount": 2,
@@ -789,6 +803,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 1,
       "primeEntries": 6,
+      "primaEntries": 7,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
       "distinctLogDateCount": 1,
@@ -836,6 +851,7 @@ window.WM_BOARD_DATA = {
       "personEntries": 1,
       "toolEntries": 2,
       "primeEntries": 12,
+      "primaEntries": 14,
       "distinctLogActorCount": 4,
       "distinctLogKindCount": 9,
       "distinctLogDateCount": 1,
@@ -2045,6 +2061,78 @@ window.WM_BOARD_DATA = {
         "primeEntryCount": 24,
         "pages": [
           "90.50.10.0701"
+        ]
+      }
+    ],
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "pagesByPrimaEntryCount": {
+    "groups": [
+      {
+        "primaEntryCount": 0,
+        "pages": [
+          "90.50.10.0426"
+        ]
+      },
+      {
+        "primaEntryCount": 5,
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403"
+        ]
+      },
+      {
+        "primaEntryCount": 7,
+        "pages": [
+          "90.50.10.0407",
+          "90.50.10.0408",
+          "90.50.10.0415",
+          "90.50.10.0704"
+        ]
+      },
+      {
+        "primaEntryCount": 8,
+        "pages": [
+          "90.50.10.0416"
+        ]
+      },
+      {
+        "primaEntryCount": 13,
+        "pages": [
+          "90.50.10.0404",
+          "90.50.10.0703"
+        ]
+      },
+      {
+        "primaEntryCount": 14,
+        "pages": [
+          "90.50.10.0419",
+          "90.50.10.0705"
+        ]
+      },
+      {
+        "primaEntryCount": 15,
+        "pages": [
+          "90.50.10.0423"
+        ]
+      },
+      {
+        "primaEntryCount": 19,
+        "pages": [
+          "90.50.10.0702"
+        ]
+      },
+      {
+        "primaEntryCount": 28,
+        "pages": [
+          "90.50.10.0701"
+        ]
+      },
+      {
+        "primaEntryCount": 40,
+        "pages": [
+          "90.50.10.0424"
         ]
       }
     ],
