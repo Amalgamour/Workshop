@@ -96,7 +96,7 @@ None material. The NOTE does not reopen settled rulings, does not schedule goal 
 **Pass.** The goal 4 framing note is accurate against the settled Stage 2 rulings, `MAP.md`, the live board report, goal 2 framing, and the map checker on the read contract, log folding, claim vs lockout, secondary claims scope, Matthew-in-browser, and rehearsal vs product. Log layout is stated correctly: **`pages/`** for live runs, **`.workshop/logs`** noted as the same shape for pin/archive trials.
 
 **Checker branch:** `firesale/goal4-framing-check-2026-12-10`
-**Checker tip:** `b17ae72afc8f2cc923c6e041549008cf71ffb37d`
+**Checker tip:** `ea4e0ae47c9a354394c45bcb62d1f2a6d8bed45b`
 
 ---
 
