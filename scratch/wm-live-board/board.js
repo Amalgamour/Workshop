@@ -43,12 +43,12 @@
     tbody.innerHTML = "";
     if (!claims.length) {
       tbody.innerHTML =
-        '<tr><td colspan="4" class="muted">No live passes with a claim in the logs.</td></tr>';
+        '<tr><td colspan="5" class="muted">No live passes with a claim in the logs.</td></tr>';
       return;
     }
     for (const c of claims) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${esc(c.page)}</td><td>${esc(c.pass)}</td><td class="step">${esc(c.step)}</td><td>${esc(c.holder)}</td>`;
+      tr.innerHTML = `<td>${esc(c.page)}</td><td>${esc(c.pass)}</td><td class="step">${esc(c.step)}</td><td>${esc(c.holder)}</td><td>${esc(c.next || "")}</td>`;
       tbody.appendChild(tr);
     }
   }
