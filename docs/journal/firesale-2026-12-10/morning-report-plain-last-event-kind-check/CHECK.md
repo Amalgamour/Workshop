@@ -5,8 +5,7 @@
 **Draft branch:** `firesale/morning-report-plain-last-event-kind-2026-12-10`  
 **Draft tip reviewed:** `6de30ed6f9dbb6f13e5b68453bcc936eceee9cf0`  
 **Parent draft:** `docs/journal/firesale-2026-12-10/morning-report-plain-lock-held-by/DRAFT.md` on `firesale/morning-report-plain-lock-held-by-2026-12-10` @ `1d3043399acb590a96c754922d31b6d8a07edf2a`  
-**Checker branch:** `firesale/morning-report-plain-last-event-kind-check-2026-12-10`  
-**Checker tip (pushed):** `7d987bba21e6878010fb6e21000b391cc7b326d4`
+**Checker branch:** `firesale/morning-report-plain-last-event-kind-check-2026-12-10`
 
 ## Verdict: **PASS**
 
