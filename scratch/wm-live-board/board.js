@@ -326,6 +326,35 @@
         : `Unreadable page logs: ${pagesByLastLogDate.unreadablePages} — excluded from last-log-date groups above`;
   }
 
+  function renderPagesByLogEntryCount(pagesByLogEntryCount) {
+    const list = document.getElementById("log-entry-count-list");
+    const unreadEl = document.getElementById("log-entry-count-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByLogEntryCount) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByLogEntryCount.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "log-entry-count-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="log-entry-count-label">${esc(String(g.entryCount))}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="log-entry-count-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByLogEntryCount.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from log-entry-count groups above)"
+        : `Unreadable page logs: ${pagesByLogEntryCount.unreadablePages} — excluded from log-entry-count groups above`;
+  }
+
   function renderPagesByLockHeldBy(pagesByLockHeldBy) {
     const list = document.getElementById("lock-held-by-list");
     const unreadEl = document.getElementById("lock-held-by-unreadable");
@@ -441,6 +470,7 @@
     renderPagesByLatestPassHolder(data.pagesByLatestPassHolder);
     renderPagesByClosedPassCount(data.pagesByClosedPassCount);
     renderPagesByLastLogDate(data.pagesByLastLogDate);
+    renderPagesByLogEntryCount(data.pagesByLogEntryCount);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

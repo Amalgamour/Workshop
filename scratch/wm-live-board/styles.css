@@ -435,6 +435,34 @@ tr:last-child td {
 .last-log-date-unreadable {
   margin: 0;
 }
+.log-entry-count-groups {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.log-entry-count-list {
+  margin: 0 0 8px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.log-entry-count-group {
+  margin-bottom: 10px;
+}
+.log-entry-count-label {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.log-entry-count-pages {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.log-entry-count-unreadable {
+  margin: 0;
+}
 .open-claims {
   margin-top: 20px;
 }

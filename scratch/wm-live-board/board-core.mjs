@@ -748,3 +748,43 @@ export function pagesByLastLogDateFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/** Log entry count on a readable row (`entries` from the page log), or 0 when not a finite number. */
+export function logEntryCountFromRow(row) {
+  const n = row.entries;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by each row's existing `entries` value (log event count).
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not pass count, closed pass count, or page step.
+ */
+export function pagesByLogEntryCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const entryCount = logEntryCountFromRow(row);
+    let g = byCount.get(entryCount);
+    if (!g) {
+      g = { entryCount, pages: [] };
+      byCount.set(entryCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.entryCount - b.entryCount);
+
+  return { groups, readablePages, unreadablePages };
+}

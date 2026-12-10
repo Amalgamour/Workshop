@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T09:27:51.268Z",
+    "generated": "2026-12-10T09:30:07.100Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -1136,6 +1136,83 @@ window.WM_BOARD_DATA = {
       },
       {
         "lastLogDate": "2026-12-08",
+        "pages": [
+          "90.50.10.0424"
+        ]
+      }
+    ],
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "pagesByLogEntryCount": {
+    "groups": [
+      {
+        "entryCount": 8,
+        "pages": [
+          "90.50.10.0426"
+        ]
+      },
+      {
+        "entryCount": 9,
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403"
+        ]
+      },
+      {
+        "entryCount": 11,
+        "pages": [
+          "90.50.10.0408",
+          "90.50.10.0415",
+          "90.50.10.0704"
+        ]
+      },
+      {
+        "entryCount": 12,
+        "pages": [
+          "90.50.10.0407",
+          "90.50.10.0416"
+        ]
+      },
+      {
+        "entryCount": 20,
+        "pages": [
+          "90.50.10.0703"
+        ]
+      },
+      {
+        "entryCount": 21,
+        "pages": [
+          "90.50.10.0705"
+        ]
+      },
+      {
+        "entryCount": 22,
+        "pages": [
+          "90.50.10.0404",
+          "90.50.10.0419"
+        ]
+      },
+      {
+        "entryCount": 23,
+        "pages": [
+          "90.50.10.0423"
+        ]
+      },
+      {
+        "entryCount": 29,
+        "pages": [
+          "90.50.10.0702"
+        ]
+      },
+      {
+        "entryCount": 42,
+        "pages": [
+          "90.50.10.0701"
+        ]
+      },
+      {
+        "entryCount": 57,
         "pages": [
           "90.50.10.0424"
         ]
