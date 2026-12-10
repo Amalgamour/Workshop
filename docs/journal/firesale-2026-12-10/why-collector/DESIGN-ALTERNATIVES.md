@@ -246,6 +246,112 @@ Reading of the table, not a choice of store:
 
 The spike builds A. Suggest uses the memory map, so C's lookup is in the same run. B is not built. Which store to keep, if any, is a question in the last section. It is not decided here.
 
+## Spike
+
+The plain-file design (A) is built at `scratch/why-collector-spike/`. It is its own Cargo project. It is not a member of the Workshop workspace, and it is not wired into wf. Rust standard library only.
+
+What it does: read a folder of markdown face files, rank pages for a typed word list, and print each face 04 `why:` line copied from the page. It also prints the connect web. `written` and `one-way` come from `target:` lines. `shared-word` comes from key words inside why lines. The header of the text says it is derived.
+
+Checked on the fixture pages, which include the real sample sentence from `kernel/samples/10.11.21/10.11.21.0013.common-questions.04.draft.md`:
+
+- `suggest ... what is my name` returns `10.11.21.0013` at score 4/4, with `why what-is-my-name: This is how we let the compute solve.`
+- The same query also returns `10.11.21.1300` at score 2/4, with `hole: no face 04 why line`. The page is a brand card and has no 04. The tool does not invent one.
+- `suggest ... recipes rot` ranks the page that has both words (4/4) above the page that has only `rot` (2/4).
+- A one-way `target:` stays one-way. The back-link is not added.
+- A second render of the same pages is the same text. After the why line changes, the old sentence is gone.
+- A file with byte `0xE9` is skipped and reported. The other pages in that folder are still indexed.
+- A missing directory exits 1. It does not guess.
+
+`cargo test` in that folder: 8 unit tests and 16 integration tests, 24 passed, 0 failed.
+
+## Questions for Matthew
+
+These are not decided. Each one is in four parts.
+
+### Q1. Which store do we keep?
+
+Question: For a real why collector, which store should we build: the plain text index, SQLite, or memory only?
+
+Why it matters: The three disagree on what you can open, what can rot, and what you can change yourself. D136 says the speed goal is later. SQLite adds a C search engine you cannot edit the way you can edit Rust.
+
+Options:
+
+- A. Plain text, rebuilt from the pages on every run. The spike does this.
+- B. SQLite, rebuilt from the pages. Faster when the library is large. Harder to read, and harder to change.
+- C. Memory only. Starting again is the rebuild. A text file is printed only when you ask.
+
+Suggested default: A for the stored copy, with the memory map kept during the run so typing does not reread the file. That is C's lookup on top of A's file. Look at B only when a full reread is too slow.
+
+### Q2. May a shared word become a face 08 link?
+
+Question: When two pages share a key word in their why lines, may that pair ever be written onto face 08?
+
+Why it matters: Axiom 8 says two pieces that match are not connected by the match. O36, how face 08 is stored, is still open. If a later tool promotes a `shared-word` line, the map is no longer something you wrote.
+
+Options:
+
+- A. Never write them. Show them as suggestions. Face 08 changes only when you write both directions.
+- B. You confirm one pair. The compute then writes both directions through the normal proposal path.
+- C. The compute writes the pairs on its own.
+
+Suggested default: A. Option C fights axiom 8. Option B can wait until O36 has an answer.
+
+### Q3. Does this become a concordance page?
+
+Question: Does the index become a page in the book, or stay a derived file outside the book?
+
+Why it matters: D126 and O18 option B propose a word-to-page concordance. It is not seated. D64 says the dictionary is only an index. Copying the why text onto a new page would move the reason off face 04.
+
+Options:
+
+- A. A derived file only. Not a page. Not seated.
+- B. A concordance page that stores addresses, not the why text, and is rebuilt. The why stays on face 04.
+- C. Grow the dictionary (page 0012) so it holds this index.
+
+Suggested default: A, until you seat a concordance. If you want B, the page should store addresses only.
+
+### Q4. What about a brand card with no why?
+
+Question: When a face 01 card has no face 04 card, should the collector show that as a hole, or treat it as allowed silence?
+
+Why it matters: Index D32 says every 01 or 02 card has a 04 with a why line and a body. R15 says a brand card on face 01 does not need a 04. OPEN O17 still lists both. The decisions index does not mention R15. The spike reports the hole and still returns the page. It does not write a why.
+
+Options:
+
+- A. Report the hole for every 01 or 02 card, including brands. Do not invent a why.
+- B. Report the hole except where the card says `type: brand`, following R15.
+- C. Stay silent. A missing why is not this tool's job.
+
+Suggested default: A, until you close O17. A report is not a refusal, and it is not a write.
+
+### Q5. Whose word list?
+
+Question: Which list decides what counts as an important word?
+
+Why it matters: `crates/ask` already has a list, and it is marked provisional. The spike copied that reading into `src/words.rs`. Two copies will drift (axiom 2). In that list the word `why` is a question word, so it does not tie every page together. Changing that choice changes the web.
+
+Options:
+
+- A. One list, in the ask crate. This tool uses that list when the two are later joined. Until then the spike's copy is only a reading.
+- B. Seat the list on a kernel page you can edit without a code change.
+- C. Each book keeps its own list of words to ignore.
+
+Suggested default: A for the code. Choose B if you want to edit the list yourself. Not C yet. D68 is about meanings, not about words to ignore.
+
+### Q6. Where does lookup-as-you-type run?
+
+Question: The lookup while you type: this spike, a read route on the Rust compute, or the Next.js word screen?
+
+Why it matters: The word screen already lights up brand words and then loads written links (`app/components/WordBox.tsx`). It does not return why lines. D90 puts the compute in Rust and the app in TypeScript. D85 says only the compute writes. A reader may sit beside it. Putting the index in the app would split the word rules again.
+
+Options:
+
+- A. Leave the spike as the reader until you pick a store. Then add a read-only compute route that returns the same suggestions. The app shows them.
+- B. Put it inside the compute now.
+- C. Put it only in the Next.js screen, and let the screen read the pages.
+
+Suggested default: A. The screen stays a viewer. The Rust reader owns the match.
+
 ## Hardening ideas (not built)
 
 t813u: report these. Do not build locks or guards.
