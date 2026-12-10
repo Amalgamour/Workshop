@@ -254,10 +254,12 @@ export function bookRowFromPage(name, folded) {
   let faceEntries = 0;
   let claimEntries = 0;
   let elevateEntries = 0;
+  let grantEntries = 0;
   for (const e of p.events) {
     if (e.kind === "face") faceEntries++;
     if (e.kind === "claim") claimEntries++;
     if (e.kind === "elevate") elevateEntries++;
+    if (e.kind === "grant") grantEntries++;
   }
   const distinctLogActorCount = logActorsFromEvents(p.events).length;
   const distinctLogKindCount = logKindsFromEvents(p.events).length;
@@ -270,6 +272,7 @@ export function bookRowFromPage(name, folded) {
     faceEntries,
     claimEntries,
     elevateEntries,
+    grantEntries,
     distinctLogActorCount,
     distinctLogKindCount,
     firstTime: isoTime(first),
@@ -1122,6 +1125,46 @@ export function pagesByElevateEntryCountFromRows(rows) {
   }
 
   const groups = [...byCount.values()].sort((a, b) => a.elevateEntryCount - b.elevateEntryCount);
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Grant entry count on a readable row (log events with kind `grant`), or 0 when not a finite number. */
+export function grantEntryCountFromRow(row) {
+  const n = row.grantEntries;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many log entries on that page have kind `grant`.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not page step, last event kind, or lock held by.
+ */
+export function pagesByGrantEntryCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const grantEntryCount = grantEntryCountFromRow(row);
+    let g = byCount.get(grantEntryCount);
+    if (!g) {
+      g = { grantEntryCount, pages: [] };
+      byCount.set(grantEntryCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.grantEntryCount - b.grantEntryCount);
 
   return { groups, readablePages, unreadablePages };
 }

@@ -41,6 +41,7 @@ const steps = [
   ["check-distinct-actors.mjs", () => run(process.execPath, ["check-distinct-actors.mjs"])],
   ["check-distinct-kinds.mjs", () => run(process.execPath, ["check-distinct-kinds.mjs"])],
   ["check-elevate-count.mjs", () => run(process.execPath, ["check-elevate-count.mjs"])],
+  ["check-grant-count.mjs", () => run(process.execPath, ["check-grant-count.mjs"])],
 ];
 
 let passed = 0;
