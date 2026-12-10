@@ -45,6 +45,8 @@ Linux / Git Bash: `bash docs/plan/wf-work/setup-practice.sh`
 
 Set **`WF_ROOT`** to `practice-wf-work`. Page data is not read from the Workshop tree unless `WF_ROOT` points at the kit.
 
+For **`wf build`** practice (page with faces 01/04 but **no pack yet**), use `setup-practice-build` instead — see **Try `wf build` (Prime)** below. The usual `setup-practice.sh` / `run-practice.ps1` kit still issues **05.01** for `wf work`.
+
 ## What to type at the prompts
 
 1. **Name:** `Matthew`
@@ -67,15 +69,34 @@ $wf = (Get-Content .\practice-wf-work\.wf-path.txt).Trim()
 
 ## Try `wf build` (Prime)
 
-Same **Step 1** and **Step 2** as above, then from `D:\Git\Workshop`:
+Same **Step 1** and **Step 2** as above.
+
+**Sign-in:** use the page **Prime** name exactly (`pri` on the practice page). The **Role** line is not checked against the log — any short role text is fine.
+
+**Kit:** do **not** use the default `practice-wf-work` folder from `run-practice.ps1` (that page already has **05.01** issued). Use the **no-pack** setup:
 
 ```powershell
-$env:WF_ROOT = Join-Path $PWD "practice-wf-work"
-$wf = (Get-Content .\practice-wf-work\.wf-path.txt).Trim()
+powershell -ExecutionPolicy Bypass -File .\docs\plan\wf-work\setup-practice-build.ps1
+$env:WF_ROOT = Join-Path $PWD "practice-wf-build"
+$wf = (Get-Content .\practice-wf-build\.wf-path.txt).Trim()
 & $wf build
 ```
 
-Sign in as **Prime** (`Name` / `Role` per your page). Type the page address when asked. Follow the overview and item prompts; type **`yes`** at **Seal it?** `wf build` does not yet save mid-session the way `wf work` does — finish in one sitting when you can.
+**Linux** (tested here; **Windows steps above are untested** on this branch):
+
+```bash
+cd /path/to/Workshop
+CARGO_TARGET_DIR=target-builder cargo build --release -p wf
+bash docs/plan/wf-work/setup-practice-build.sh
+export WF_ROOT=$PWD/practice-wf-build
+export WF=$PWD/target-builder/release/wf
+$WF build    # Name: pri  Role: prime  Page: 10.10.10.9091  …  Seal it? yes
+$WF work      # worker, same page, take 05.01, finish jobs, File it? yes
+$WF show 10.10.10.9091 01 --full
+$WF verify 10.10.10.9091
+```
+
+Follow overview and item prompts; pick **files** by number when listed (not grant folders). Type **`yes`** at **Seal it?** `wf build` does not yet save mid-session the way `wf work` does — finish in one sitting when you can.
 
 ## Tips
 

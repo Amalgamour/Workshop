@@ -1108,6 +1108,21 @@ fn deleted_tracked_in_scope_can_still_file_return() {
     assert!(ok, "{out}");
     let page = wf::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
+    let ret = page.pass(1).unwrap().ret.as_ref().unwrap();
+    let commit = ret["commit"].as_str().unwrap();
+    let names = e.git(&["show", "--name-status", "--pretty=format:", commit]);
+    assert!(
+        names.contains("D\tdocs/sub/t.md") || names.contains("D docs/sub/t.md"),
+        "expected deletion staged; got: {names}"
+    );
+    let rfile = page.pass(1).unwrap().pack.as_ref().map(|pk| pk["return_file"].as_str().unwrap());
+    let rfile = rfile.expect("return_file");
+    let body = fs::read_to_string(e.root.join("game").join(rfile)).unwrap();
+    assert!(
+        body.lines()
+            .any(|l| l.starts_with("changed:") && l.contains('D') && l.contains("docs/sub/t.md")),
+        "changed line should list deletion: {body}"
+    );
 }
 
 #[test]

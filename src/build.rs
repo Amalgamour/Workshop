@@ -7,6 +7,7 @@ use crate::prompt::{need_yes_no, AskResult, Prompter, StdinPrompt};
 use crate::render;
 use crate::Args;
 use serde_json::json;
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -79,16 +80,17 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
 
     let prime_role = crate::page_set::must_may_prime_work(root, &page, &name, "build")?;
 
-    ensure_faces(pr, &dir, &mut page, &name, prime_role)?;
+    ensure_faces(pr, root, &dir, &mut page, &name, prime_role)?;
 
     list_packs(pr, &page);
 
     let nn = next_pack_nn(&page);
     pr.say(&format!("Next pack number: 05.{nn:02}."));
+    refuse_open_pass_before_draft(&page, nn)?;
 
     let (overview, items) = loop {
         let overview = ask_overview(pr, &page)?;
-        let items = ask_task_items(pr, &page, &overview)?;
+        let items = ask_task_items(pr, root, &page, &overview)?;
         show_pack_preview(pr, &overview, &items);
         if let Some(true) = need_yes_no(pr, "Seal it? (yes / no) > ")? {
             break (overview, items);
@@ -131,6 +133,7 @@ fn face_designed(page: &Page, face: &str) -> bool {
 
 fn ensure_faces(
     pr: &mut dyn Prompter,
+    _root: &Path,
     dir: &Path,
     page: &mut Page,
     who: &str,
@@ -145,22 +148,40 @@ fn ensure_faces(
         let goal = ask_line(pr, "Goal? > ")?;
         let done = ask_line(pr, "Done when? > ")?;
         let text = format!("Goal: {goal}\nDone when: {done}");
-        prime_face_write(page, who, role, "01", &text, None)?;
+        prime_face_write(dir, page, who, role, "01", &text, None)?;
         *page = Page::load(dir)?;
     }
     if !face_designed(page, "04") {
         let goals = ask_line(pr, "Face 04 goals? > ")?;
-        prime_face_write(page, who, role, "04", &goals, Some("goals"))?;
+        prime_face_write(dir, page, who, role, "04", &goals, Some("goals"))?;
         *page = Page::load(dir)?;
     }
     if !face_designed(page, "06") {
-        prime_face_write(page, who, role, "06", "wf build session.", None)?;
+        prime_face_write(dir, page, who, role, "06", "wf build session.", None)?;
         *page = Page::load(dir)?;
     }
     Ok(())
 }
 
+fn lockout_face(face: &str) -> &str {
+    match crate::page::lock_face(face) {
+        Some(Some(f)) => f,
+        Some(None) => face,
+        None => face,
+    }
+}
+
+/// Face 06 is appended under a face-01 lockout (same as manual `face-write` practice).
+fn lockout_face_for_write(face: &str) -> &str {
+    if face == "06" {
+        "01"
+    } else {
+        lockout_face(face)
+    }
+}
+
 fn prime_face_write(
+    dir: &Path,
     page: &mut Page,
     who: &str,
     role: &str,
@@ -168,9 +189,8 @@ fn prime_face_write(
     text: &str,
     section: Option<&str>,
 ) -> Res<()> {
-    if let Some(need_face) = crate::page::lock_face(face) {
-        page.lock_block(who, need_face)?;
-    }
+    let hold = lockout_face_for_write(face);
+    held_start(page, who, role, hold)?;
     let mut d = json!({"face": face, "mode": if face == "06" { "append" } else { "replace" }, "text": text});
     if let Some(sec) = section {
         d["section"] = json!(sec);
@@ -178,6 +198,33 @@ fn prime_face_write(
     }
     page.add(who, role, "face", d)?;
     render::write_after_append(page)?;
+    held_end(page, who, role)?;
+    *page = Page::load(dir)?;
+    Ok(())
+}
+
+fn refuse_open_pass_before_draft(page: &Page, n: u32) -> Res<()> {
+    for x in page
+        .passes
+        .values()
+        .filter(|x| x.nn != n && x.tail != "closed" && x.tail != "withdrawn")
+    {
+        let redo = if x.tail == "draft" {
+            format!(
+                ", or redraft it: wf draft {} --pass {}",
+                page.addr, x.nn
+            )
+        } else {
+            String::new()
+        };
+        return Err(format!(
+            "refused: 05.{:02} is at '{}' and not closed. Draft the next pass after it closes. Next for 05.{:02}: {}{redo}",
+            x.nn,
+            x.tail,
+            x.nn,
+            crate::status::pass_next(page, x)
+        ));
+    }
     Ok(())
 }
 
@@ -203,7 +250,7 @@ fn ask_overview(pr: &mut dyn Prompter, page: &Page) -> Res<Overview> {
     Ok(Overview {
         outcome: ask_line(pr, "Outcome (do)? > ")?,
         stop_if: ask_line(pr, "Stop if? > ")?,
-        may_touch: pick_paths(pr, &page.grant, "May touch? (comma-separated paths, or pick by number) > ")?,
+        may_touch: pick_grant_dirs(pr, &page.grant, "May touch? (comma-separated paths, or pick by number) > ")?,
         checks: ask_line(pr, "Checks? > ")?,
         done_when: ask_line(pr, "Done when? > ")?,
         repo: {
@@ -221,44 +268,134 @@ fn ask_overview(pr: &mut dyn Prompter, page: &Page) -> Res<Overview> {
     })
 }
 
-fn pick_paths(pr: &mut dyn Prompter, allowed: &[String], prompt: &str) -> Res<String> {
+fn pick_grant_dirs(pr: &mut dyn Prompter, allowed: &[String], prompt: &str) -> Res<String> {
+    pick_numbered(pr, allowed, "Allowed from the grant:", prompt, None)
+}
+
+fn pick_numbered(
+    pr: &mut dyn Prompter,
+    allowed: &[String],
+    list_title: &str,
+    prompt: &str,
+    empty_default: Option<&str>,
+) -> Res<String> {
     if allowed.is_empty() {
         return ask_line(pr, prompt);
     }
-    pr.say("Allowed from the grant:");
+    pr.say(list_title);
     for (i, p) in allowed.iter().enumerate() {
         pr.say(&format!("  {}. {}", i + 1, p));
     }
     loop {
         let a = ask_line(pr, prompt)?;
         if a.is_empty() {
-            return Ok(allowed.join(","));
+            return Ok(
+                empty_default
+                    .map(|s| s.to_string())
+                    .unwrap_or_else(|| allowed.join(",")),
+            );
         }
-        if a.chars().all(|c| c.is_ascii_digit() || c == ',' || c.is_whitespace()) {
+        if a.chars()
+            .all(|c| c.is_ascii_digit() || c == ',' || c.is_whitespace())
+        {
             let mut out = Vec::new();
+            let mut bad = false;
             for part in a.split(|c: char| c == ',' || c.is_whitespace()) {
                 let part = part.trim();
                 if part.is_empty() {
                     continue;
                 }
-                if let Ok(n) = part.parse::<usize>() {
-                    if n == 0 || n > allowed.len() {
-                        pr.say("Pick a number from the list.");
-                        out.clear();
-                        break;
-                    }
-                    out.push(allowed[n - 1].clone());
+                let Ok(n) = part.parse::<usize>() else {
+                    bad = true;
+                    break;
+                };
+                if n == 0 || n > allowed.len() {
+                    bad = true;
+                    break;
                 }
+                out.push(allowed[n - 1].clone());
+            }
+            if bad {
+                pr.say("Pick a number from the list.");
+                continue;
             }
             if !out.is_empty() {
                 return Ok(out.join(","));
             }
+            continue;
         }
         return Ok(a);
     }
 }
 
-fn ask_task_items(pr: &mut dyn Prompter, page: &Page, overview: &Overview) -> Res<Vec<DraftItem>> {
+fn repo_rel_path(repo_root: &Path, path: &Path) -> Option<String> {
+    path.strip_prefix(repo_root)
+        .ok()
+        .map(|p| p.to_string_lossy().replace('\\', "/"))
+}
+
+fn walk_repo_files(repo_root: &Path, dir: &Path, out: &mut BTreeSet<String>) -> Res<()> {
+    if !dir.is_dir() {
+        return Ok(());
+    }
+    for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+        if path.file_name().is_some_and(|n| n == ".git") {
+            continue;
+        }
+        if path.is_dir() {
+            walk_repo_files(repo_root, &path, out)?;
+        } else if let Some(rel) = repo_rel_path(repo_root, &path) {
+            out.insert(rel);
+        }
+    }
+    Ok(())
+}
+
+fn files_under_grant(repo_root: &Path, prefixes: &[String]) -> Res<Vec<String>> {
+    let mut set = BTreeSet::new();
+    for raw in prefixes {
+        let p = raw.trim().trim_end_matches('/');
+        if p.is_empty() {
+            continue;
+        }
+        let base = repo_root.join(p);
+        if base.is_file() {
+            if let Some(rel) = repo_rel_path(repo_root, &base) {
+                set.insert(rel);
+            }
+        } else if base.is_dir() {
+            walk_repo_files(repo_root, &base, &mut set)?;
+        }
+    }
+    Ok(set.into_iter().collect())
+}
+
+fn pick_file_path(
+    pr: &mut dyn Prompter,
+    root: &Path,
+    repo_name: &str,
+    prefixes: &[String],
+    prompt: &str,
+) -> Res<String> {
+    let repo_root = root.join(repo_name);
+    let files = files_under_grant(&repo_root, prefixes)?;
+    pick_numbered(
+        pr,
+        &files,
+        "Files under may touch (or type a new path):",
+        prompt,
+        None,
+    )
+}
+
+fn ask_task_items(
+    pr: &mut dyn Prompter,
+    root: &Path,
+    page: &Page,
+    overview: &Overview,
+) -> Res<Vec<DraftItem>> {
     let allowed = crate::page::split_list(&overview.may_touch);
     let mut items = Vec::new();
     loop {
@@ -275,7 +412,7 @@ fn ask_task_items(pr: &mut dyn Prompter, page: &Page, overview: &Overview) -> Re
         let reason = ask_line(pr, "Reason? > ")?;
         let how = ask_line(pr, "How? > ")?;
         let file = if matches!(kind.as_str(), "build" | "write") {
-            pick_paths(pr, &allowed, "File? (path or number) > ")?
+            pick_file_path(pr, root, &overview.repo, &allowed, "File? (path or number) > ")?
         } else {
             ask_line(pr, "File? (none) > ")?
         };

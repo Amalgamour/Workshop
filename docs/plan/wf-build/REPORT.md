@@ -2,32 +2,37 @@
 
 Branch: `cursor/wf-work-session-2026-12-09`
 
-## What was built
+## Round 7 (framing)
 
-Interactive **`wf build`** (`src/build.rs`): sign-in, page pick, **page-set** gate (`must_may_prime_work` with act `build`), face 01/04 fill when missing, existing-pack list, overview + structured task items (build/write/prove/judge), automatic **note** job last, seal loop, then `wf draft` / `wf pack` / `wf issue` and **publish-pack** when the run folder is on the `packs` branch.
+| Fix | Change |
+|-----|--------|
+| **D1** | `ensure_faces` holds lockout on the face (06 under 01) before each `face-write`, then releases — no more `lockout first`. |
+| **D2** | `path_is_tracked`: drop invalid `git ls-files --quiet` so tracked deletions stage and appear in `changed:`. |
+| **D4** | Open-pass check runs right after pack list / next number; same refusal as `wf draft`. `setup-practice-build.*` leaves **9091** with 01/04 and no pack. |
+| **D3** | **File** prompt lists repo files under may-touch, numbered; out-of-range numbers re-asked (may-touch grant dirs unchanged). |
+| **D5** | HOWTO: sign in as `pri`, no-pack kit, Linux walkthrough; Windows build path marked untested. |
 
-Packs use template **5** fields (`kind`, `title`, `reason`, `how`, `file`, `size`, `done when`, `check`) so **`wf work`** can run them. File choice uses numbered paths from the grant (t828u Q3).
+## What was built (round 6+)
 
-**M1:** return filing no longer runs `git add` on paths that are missing and were never tracked (`path_is_tracked`).
+Interactive **`wf build`** (`src/build.rs`): sign-in, page pick, **page-set** gate, face fill, pack list, early open-pass gate, overview + items, note last, seal, `draft` / `pack` / `issue`.
 
-**Stop/resume for `wf build`:** not implemented this round (would need a parallel session store like `wf work`); HOWTO notes finishing in one sitting.
+**Stop/resume for `wf build`:** still deferred.
 
 ## Try it
 
-1. Checkout `cursor/wf-work-session-2026-12-09` and `cargo build --release -p wf` with `CARGO_TARGET_DIR=target-builder`.
-2. Point `WF_ROOT` at a practice kit (see [wf work HOWTO](../wf-work/HOWTO.md)).
-3. Run `wf build` as the page Prime; answer through **Seal it?** with `yes`.
+1. Checkout `cursor/wf-work-session-2026-12-09` and build wf (`CARGO_TARGET_DIR=target-builder`).
+2. `bash docs/plan/wf-work/setup-practice-build.sh` (or `.ps1`); `WF_ROOT=practice-wf-build`.
+3. `wf build` as **`pri`**; then `wf work` as a worker.
 
 ## Tests
 
-- `tests/build_session.rs` — happy-path seal/issue; refusal for non-prime without set grant.
-- `tests/work_session.rs` — M1: deleted untracked (and tracked) in scope during session.
-- `work_session`: **23** tests; `build_session`: **2** tests.
+- `build_session`: **4** tests (faces fill, open-pass early refuse, happy path, sub-lead refuse).
+- `work_session`: **23** tests (deleted untracked + tracked deletion in return).
 
 `CARGO_TARGET_DIR=target-builder cargo test --tests`:
 
-- **With identity:** **376** passed, **0** failed
-- **Without global identity** (`HOME=/tmp/wf-empty-home`, `cargo test --tests --no-fail-fast`): **373** passed, **3** failed (known baseline: two `page_0423` push tests, one `lab_0423`)
+- **With identity:** **378** passed, **0** failed
+- **Without global identity** (`HOME=/tmp/wf-empty-home`, `cargo test --tests --no-fail-fast`): **375** passed, **3** failed (baseline `page_0423` ×2, `lab_0423`)
 
 ## Matthew (Windows)
 
