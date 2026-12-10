@@ -82,6 +82,8 @@ $wf = (Get-Content .\practice-wf-build\.wf-path.txt).Trim()
 & $wf build
 ```
 
+**Empty `docs/`:** the no-pack kit has no files under `docs/` yet (only `src/a.rs` is committed). The **File** step therefore shows **no numbered list** — type the path, e.g. **`docs/new.md`** (wf creates it when the worker runs `wf work`).
+
 **Linux** (tested here; **Windows steps above are untested** on this branch):
 
 ```bash
@@ -90,13 +92,72 @@ CARGO_TARGET_DIR=target-builder cargo build --release -p wf
 bash docs/plan/wf-work/setup-practice-build.sh
 export WF_ROOT=$PWD/practice-wf-build
 export WF=$PWD/target-builder/release/wf
-$WF build    # Name: pri  Role: prime  Page: 10.10.10.9091  …  Seal it? yes
-$WF work      # worker, same page, take 05.01, finish jobs, File it? yes
+$WF build
+$WF work
 $WF show 10.10.10.9091 01 --full
 $WF verify 10.10.10.9091
 ```
 
-Follow overview and item prompts; pick **files** by number when listed (not grant folders). Type **`yes`** at **Seal it?** `wf build` does not yet save mid-session the way `wf work` does — finish in one sitting when you can.
+### Sample answers (`wf build`, prompt order)
+
+Use these with the no-pack kit when faces **01** and **04** are already written (setup script). **May touch** lists grant dirs (`1` = `src/`, `2` = `docs/`). **Repo folder** and **Start branch or commit** accept **Enter** for defaults (`game`, `main`).
+
+| Prompt | Answer |
+|--------|--------|
+| Name? | `pri` |
+| Role? | `prime` |
+| Which page? | `10.10.10.9091` |
+| Outcome (do)? | `Make a doc` |
+| Stop if? | `none` |
+| May touch? (comma-separated paths, or pick by number) | `2` |
+| Checks? | `file-exists:docs/new.md` |
+| Done when? | `checks pass` |
+| Repo folder (game)? | *(Enter)* |
+| Start branch or commit (main)? | *(Enter)* |
+| Kind? build / write / prove / judge | `write` |
+| Title? | `Write doc` |
+| Reason? | `learn` |
+| How? | `type words` |
+| File? (path or number) | `docs/new.md` |
+| Size? | `small` |
+| Done when? | `exists` |
+| Check? | `file-exists:docs/new.md` |
+| Another item? (yes / no) | `no` |
+| Seal it? (yes / no) | `yes` |
+
+When **docs/** already has files, wf lists them under **Files under may touch** and you may pick by number instead of typing a path.
+
+### Sample answers (`wf work`, same kit, after `wf build`)
+
+Template **5** pack from `wf build` includes a **note** job and asks **Pack review (whys and responses)?** with the other whole-pack questions.
+
+| Prompt | Answer |
+|--------|--------|
+| Name? | `Matthew` |
+| Role? | `worker` |
+| Which page? | `10.10.10.9091` |
+| Take it? (yes / no) | `yes` |
+| Why does this job exist? | any words |
+| `>` (typed words; blank line ends) | one or more lines, then blank |
+| How did it go? done / partly-done / declined / need / blocked | `done` |
+| What did you do? | any words |
+| Any issues? | `none` |
+| What were you doing? | any words |
+| What did not work? | any words |
+| What did you learn? | any words |
+| Where did you stop? | any words |
+| What comes next? | any words |
+| What did you notice? | `none` |
+| What is not done? | `none` |
+| Anything unprompted? | `none` |
+| Anything that did not fit? | `none` |
+| Design review (files compared and result)? | any words |
+| Pack review (whys and responses)? | any words |
+| Pack done summary? | any words |
+| Pack-typo (none or wNN \| blocking=yes/no \| note: ...)? | `none` |
+| File it? (yes / no) | `yes` |
+
+`wf build` does not yet save mid-session the way `wf work` does — finish build in one sitting when you can.
 
 ## Tips
 

@@ -2,6 +2,10 @@
 
 Branch: `cursor/wf-work-session-2026-12-09`
 
+## Round 8 (HOWTO samples)
+
+Prompt-order answer tables for `wf build` + `wf work` on the no-pack kit; `practice-wf-build/` gitignored; `pack-new.txt` in `.ps1` setup. No code changes.
+
 ## Round 7 (wf build framing)
 
 Face fill lockout, early open-pass refuse, numbered file list, `path_is_tracked` fix, `setup-practice-build` kit. See [wf-build REPORT](../wf-build/REPORT.md).

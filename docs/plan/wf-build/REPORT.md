@@ -2,6 +2,10 @@
 
 Branch: `cursor/wf-work-session-2026-12-09`
 
+## Round 8 (docs only)
+
+HOWTO: sample `wf build` / `wf work` answers for the no-pack kit (`docs/new.md` when **File** has no list); `.gitignore` adds `practice-wf-build/`; `setup-practice-build.ps1` writes `pack-new.txt` like the shell script. No wf code changes.
+
 ## Round 7 (framing)
 
 | Fix | Change |

@@ -58,6 +58,19 @@ stop if: none
 done-when: checks pass.
 '@ | Set-Content -Path $packOld -NoNewline
 
+$packNew = Join-Path $prac "pack-new.txt"
+@'
+repo: game
+start: main
+outcome: practice new shape
+w01: kind: build | title: Doc | reason: learn | how: type words | file: docs/new.md | done when: exists | check: file-exists:docs/new.md
+w02: kind: note | title: note | reason: r | how: h | file: none | done when: d | check: n
+may touch: docs/
+checks: file-exists:docs/new.md
+stop if: none
+done-when: checks pass.
+'@ | Set-Content -Path $packNew -NoNewline
+
 Write-Host ""
 Write-Host "Practice kit ready at: $prac"
 Write-Host "wf build: set WF_ROOT to this folder, sign in as pri, run: & '$wf' build"
