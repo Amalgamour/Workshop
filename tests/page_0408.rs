@@ -158,7 +158,7 @@ fn old_withdraw_log_without_why_still_replays() {
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let mut p = wf::page::Page::load(&e.page()).unwrap();
     p.add("pri", "prime", "withdraw", json!({"pass": 1})).unwrap();
-    wf::render::write(&p).unwrap();
+    wf::reprint_views(&p).unwrap();
     let log = e.log();
     let line = log.lines().find(|l| l.contains("\"kind\":\"withdraw\"")).expect("withdraw line");
     assert!(line.contains("\"pass\":1"), "{line}");

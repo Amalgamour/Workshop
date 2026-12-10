@@ -25,6 +25,15 @@ fn next_step(p: &Page) -> String {
     }
 }
 
+/// User-facing pass state for display. Log tail stays `pack` until claimed.
+pub fn display_tail(x: &crate::page::Pass) -> &str {
+    match x.tail.as_str() {
+        "pack" if x.issue.is_some() => "ready",
+        "pack" => "packed",
+        _ => &x.tail,
+    }
+}
+
 /// The next step for one pass. Withdrawn is final: the next act is a new draft, not signoff.
 pub fn pass_next(p: &Page, x: &crate::page::Pass) -> String {
     let n = x.nn;
@@ -44,7 +53,7 @@ pub fn status(p: &Page) -> String {
     // Every name and text here comes from the log, so it is escaped (chars.rs), like observe and board.
     let mut o = format!("NOW  page {} ({})  prime: {}  person: {}\n", p.addr, escape_line(&p.title), escape_line(&p.prime), escape_line(&p.person));
     let open: Vec<String> = p.passes.values().filter(|x| live(x))
-        .map(|x| format!("05.{:02} {} {}", x.nn, x.tail, x.claim.as_deref().map(|c| format!("(held by {})", escape_line(c))).unwrap_or_default())).collect();
+        .map(|x| format!("05.{:02} {} {}", x.nn, display_tail(x), x.claim.as_deref().map(|c| format!("(held by {})", escape_line(c))).unwrap_or_default())).collect();
     o += &format!("  active:  {}\n", if open.is_empty() { "none".into() } else { open.join("; ") });
     // Withdrawn stays in the log (one space, same phrase as the old active line) but is not active.
     // tests/page_0408.rs:28 looks for "05.01 withdrawn" and this pack cannot edit that file.
@@ -71,7 +80,7 @@ pub fn status(p: &Page) -> String {
         let cards = x.close.as_ref().map(|c| escape_line(&cards_text(&c["cards"]))).unwrap_or("-".into());
         let checker = x.check.as_ref().map(|c| escape_line(&c.0)).unwrap_or("-".into());
         let claim = escape_line(x.claim.as_deref().unwrap_or("-"));
-        o += &format!("  05.{:02}  {:<8} {:<16} {:<12} {:<12} {}\n", x.nn, x.tail, outcome, claim, checker, cards);
+        o += &format!("  05.{:02}  {:<8} {:<16} {:<12} {:<12} {}\n", x.nn, display_tail(x), outcome, claim, checker, cards);
     }
     o += "\nFEED (newest first)\n";
     for e in p.events.iter().rev().take(10) {
@@ -151,4 +160,33 @@ pub fn observe(p: &Page, stall_hours: u64) -> Vec<String> {
         f.push(format!("unanswered: entry {} to {}: {}", e.seq, escape_line(&e.to), escape_line(&e.item)));
     }
     f
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::page::Pass;
+    use serde_json::json;
+
+    fn pack(issued: bool) -> Pass {
+        let mut x = Pass {
+            nn: 1,
+            tail: "pack".into(),
+            last_seq: 1,
+            ..Default::default()
+        };
+        if issued {
+            x.issue = Some(json!({"pass": 1}));
+        }
+        x
+    }
+
+    #[test]
+    fn display_tail_splits_packed_and_ready() {
+        assert_eq!(display_tail(&pack(false)), "packed");
+        assert_eq!(display_tail(&pack(true)), "ready");
+        let mut o = pack(false);
+        o.tail = "open".into();
+        assert_eq!(display_tail(&o), "open");
+    }
 }

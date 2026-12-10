@@ -182,7 +182,7 @@ pub fn fields(text: &str) -> Map<String, Value> {
     m
 }
 
-fn repo(root: &Path, x: &Pass) -> PathBuf {
+pub(crate) fn repo(root: &Path, x: &Pass) -> PathBuf {
     root.join(x.fields.get("repo").and_then(|v| v.as_str()).unwrap_or("."))
 }
 
@@ -914,8 +914,8 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
 }
 
 /// D157: `pack-typo: wNN | blocking=yes/no | note: …` on the return (or `none`).
-fn apply_pack_typos(f: &Map<String, Value>, out: &mut Map<String, Value>) -> Res<()> {
-    let raw = f.get("pack-typo").and_then(|v| v.as_str()).unwrap_or("").trim();
+pub fn validate_pack_typo_answer(raw: &str) -> Res<()> {
+    let raw = raw.trim();
     if raw.is_empty() || raw.eq_ignore_ascii_case("none") {
         return Ok(());
     }
@@ -925,13 +925,40 @@ fn apply_pack_typos(f: &Map<String, Value>, out: &mut Map<String, Value>) -> Res
             continue;
         }
         let parts: Vec<&str> = line.split('|').map(str::trim).collect();
-        need(parts.len() >= 2, format!("pack-typo line must be wNN | blocking=yes/no | note: …, got {}", chars::escape_line(line)))?;
-        let job = parts[0].trim();
+        need(
+            parts.len() >= 2,
+            format!(
+                "pack-typo line must be wNN | blocking=yes/no | note: …, got {}",
+                chars::escape_line(line)
+            ),
+        )?;
         let blocking = parts[1].strip_prefix("blocking=").unwrap_or(parts[1]).trim();
         need(
             blocking == "yes" || blocking == "no",
-            format!("pack-typo blocking must be yes or no, got {}", chars::escape_line(blocking))
+            format!(
+                "pack-typo blocking must be yes or no, got {}",
+                chars::escape_line(blocking)
+            ),
         )?;
+    }
+    Ok(())
+}
+
+fn apply_pack_typos(f: &Map<String, Value>, out: &mut Map<String, Value>) -> Res<()> {
+    let raw = f.get("pack-typo").and_then(|v| v.as_str()).unwrap_or("");
+    validate_pack_typo_answer(raw)?;
+    let raw = raw.trim();
+    if raw.is_empty() || raw.eq_ignore_ascii_case("none") {
+        return Ok(());
+    }
+    for line in raw.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let parts: Vec<&str> = line.split('|').map(str::trim).collect();
+        let job = parts[0].trim();
+        let blocking = parts[1].strip_prefix("blocking=").unwrap_or(parts[1]).trim();
         if blocking == "yes" {
             if let Some(v) = out.get_mut(job) {
                 let text = v.as_str().unwrap_or("").to_string();
@@ -995,7 +1022,10 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
                     p.add("wf", "tool", "elevate", json!({"pass": n, "to": "prime", "item": format!("{k} {text}")}))?;
                 }
             }
-            println!("return filed on 05.{n:02}. Next: a checker runs wf check {} {n} --as <checker>", p.addr);
+            println!(
+                "return filed on 05.{n:02}. Next: wf lockout {} 05 --reason check --as <checker>; wf check {} {n} --note <text> --as <checker>; wf release {} --as <checker> (checker must not be the builder who claimed)",
+                p.addr, p.addr, p.addr
+            );
             if push {
                 crate::render::write(p)?;
                 push_log(p, &repo(root, &x), &branch, n)?;
@@ -1271,7 +1301,15 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         x.fields["checks"].as_str().unwrap_or("").split(';').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect()
     };
     need(!cmds.is_empty() || dry, "refused: a check must run at least one command; never skip check")?;
-    let results = git::in_worktree(&repo(root, &x), &commit, |dir| cmds.iter().map(|c| (c.clone(), git::run(dir, c))).collect::<Vec<_>>())?;
+    let results = git::in_worktree(
+        &repo(root, &x),
+        &commit,
+        |dir| {
+            cmds.iter()
+                .map(|c| (c.clone(), git::run_check(dir, c)))
+                .collect::<Vec<_>>()
+        },
+    )?;
     let scope = split_list(x.fields["may touch"].as_str().unwrap_or(""));
     let frame_ok = ret_change_paths(&r).iter().all(|f| *f == s(&r, "file") || inside(f, &scope));
     let pass = results.iter().all(|r| r.1 .0) && frame_ok && a.flag("fail").is_none();

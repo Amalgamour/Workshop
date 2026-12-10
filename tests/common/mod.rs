@@ -332,7 +332,7 @@ pub fn seed_closed_passes(e: &Env, count: u32) {
             add_held(&mut p, actor, role, kind, data);
         }
     }
-    wf::render::write(&p).unwrap();
+    wf::reprint_views(&p).unwrap();
 }
 
 /// Every entry of one pass from draft to close, in the order the log rules need.

@@ -56,6 +56,10 @@ pub fn parse_job(id: &str, raw: &str) -> Result<Job, String> {
         }
         if let Some((k, v)) = line.split_once(':') {
             let key = k.trim();
+            if key == "typed" {
+                cur = None;
+                continue;
+            }
             if matches!(key, "why" | "status" | "did" | "issues") {
                 let val = v.trim().to_string();
                 match key {
