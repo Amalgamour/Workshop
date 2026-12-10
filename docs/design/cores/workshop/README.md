@@ -1,11 +1,13 @@
 # Workshop Core Design
 
-| Version | Path |
+| Label | Path |
 | --- | --- |
-| v17 (proposal) | [Workshop Core Design.html](./Workshop%20Core%20Design.html) |
-| v16 (source) | `research/reference` @ `44310f4f` — not edited |
+| **Proposal, after v16** (2026-12-10) | [Workshop Core Design.html](./Workshop%20Core%20Design.html) |
+| v16 (seated source, unchanged) | `research/reference` @ `44310f4f` |
 
-## v17 adds (t865u)
+Matthew’s **v17** (Dec 1, 2026) is the separate design overview—never edited here.
+
+## Proposal adds (t865u)
 
 | Topic | Where in HTML |
 | --- | --- |
@@ -13,7 +15,7 @@
 | Layered intelligence goal | t858u table + five-level map |
 | Workstation (ws) | § Workstation in Workshop + link to child core |
 | Layered intelligence detail | Link to `../layered-intelligence/` child core |
-| Draft 02 proof hooks | § Proof plan hooks (navigation only) |
+| Draft 02 proof hooks | § Proof plan hooks → `CLAY-DRAFT-02-PROOF-PLAN.md` @ `b45a79e6` |
 | Child opinions | WS-O1…WS-O8 and LI-O1…LI-O7 **not settled** here (WC-O4) |
 
 ## Workshop OPINION NEEDED
