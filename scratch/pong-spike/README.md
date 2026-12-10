@@ -26,7 +26,7 @@ The rules live in the script tag `pong-engine` inside `pong.html`. Tests read th
 From the repo root:
 
 ```
-node --test scratch/pong-spike/test/rules.test.js
+node --test scratch/pong-spike/test/rules.test.js scratch/pong-spike/test/replay.test.js
 ```
 
-No packages to install. The tests call the tick directly.
+No packages to install. The tests call the tick directly. `rules.test.js` checks the rules one at a time. `replay.test.js` follows the ball with a fixed paddle policy and checks a long rally.
