@@ -1,0 +1,22 @@
+Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] worker
+worker
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+You already hold 05.01 (claimed as Matthew).
+Resume where you stopped? (yes / no) > 
+[[SEND 4 prompt='Resume where you stopped? (yes / no) >']] yes
+yes
+Resuming 05.01.
+JOB 1 of 2 w01
+Write docs/practice.md line one
+Your saved answer — why: practice the job
+Your saved typed words: line one
+Add more typed words (blank line ends).
+> 
+[[UNKNOWN PROMPT]] >

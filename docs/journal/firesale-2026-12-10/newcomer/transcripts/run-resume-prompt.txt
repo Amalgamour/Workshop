@@ -1,0 +1,13 @@
+Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] worker
+worker
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+You already hold 05.01 (claimed as Matthew).
+Resume where you stopped? (yes / no) > 
+[[UNKNOWN PROMPT]] Resume where you stopped? (yes / no) >

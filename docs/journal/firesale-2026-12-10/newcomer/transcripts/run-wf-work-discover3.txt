@@ -1,0 +1,13 @@
+Sign in.
+Name? > 
+[[SEND 1 prompt='Name? >']] Matthew
+Matthew
+Role? > 
+[[SEND 2 prompt='Role? >']] worker
+worker
+Which page? > 
+[[SEND 3 prompt='Which page? >']] 10.10.10.9091
+10.10.10.9091
+wf: another wf command is writing this page (/home/ubuntu/newcomer-workshop/practice-wf-work/pages/10.10.10.9091/.wf-lock exists). If none is running, remove that file.
+
+[[READ_ERR [Errno 5] Input/output error]]

@@ -1,0 +1,22 @@
+===== same person check after lockout (work kit, return filed) =====
+locked face 05. Next: wf try-out 10.10.10.9091 before work.
+LOCK_EXIT:0
+wf: refused: the builder may not check its own work
+CHECK_EXIT:1
+released face 05. The page has no holder.
+RELEASE_EXIT:0
+
+===== verify from practice-wf-work (bash script tells you to cd here) =====
+ok: log chain holds (25 entries, head 586e019c9a44); every view matches the log
+  05.01: AGENTS.md hash ab3ef5bd7abe holds; PROMPT.md hash 067a48fcf236 holds; links 4 hold
+VERIFY_FROM_KIT_EXIT:0
+
+===== verify from game repo =====
+ok: log chain holds (25 entries, head 586e019c9a44); every view matches the log
+  05.01: AGENTS.md hash ab3ef5bd7abe holds; PROMPT.md hash 067a48fcf236 holds; links 4 hold
+VERIFY_FROM_GAME_EXIT:0
+
+===== verify from /tmp =====
+ok: log chain holds (25 entries, head 586e019c9a44); every view matches the log
+  05.01: AGENTS.md hash ab3ef5bd7abe holds; PROMPT.md hash 067a48fcf236 holds; links 4 hold
+VERIFY_FROM_TMP_EXIT:0
