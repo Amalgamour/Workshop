@@ -4,6 +4,35 @@ State: design, not a ruling. By Prima's fire-sale worker, Thu Dec 10 2026.
 Base: `prima/build` at `97c6309`. Reading notes: `READ-NOTES.md` in this folder.
 Nothing here seats a page, edits wf, or closes an open question.
 
+## Summary
+
+What I did: Read the design pins, wrote three store designs, scored them against the nine axioms, and spiked the plain-file one in Rust. An extra pass shows the connect web growing as each word is typed, and times a rebuild on a few hundred pages.
+
+Commits on `firesale/why-collector-2026-12-10`, off `prima/build` at `97c6309`:
+
+| Commit | What |
+|---|---|
+| `f8c925a6` | Reading notes. Axioms, faces, and the open clashes. |
+| `31da8222` | Three stores: plain text, SQLite, memory. |
+| `8770e6a9` | The three stores scored against the axioms. |
+| `ca281392` | The Rust spike. Plain-file index. Not wired into wf. |
+| `131a0cbd` | Spike result, and questions Q1-Q6. |
+| `79764439` | Extra: the web grows as each word is typed. |
+
+Tests: `cargo test` in `scratch/why-collector-spike/`. 8 unit tests and 18 integration tests. 26 passed, 0 failed.
+
+Findings:
+
+- The pages stay the source. Two renders of the same pages match byte for byte. Change the why line, and the old sentence is gone.
+- `what is my name` returns `10.11.21.0013` with the real sample line: `This is how we let the compute solve.`
+- A brand card with no face 04 comes back as a hole. No why is invented.
+- A one-way `target:` stays one-way.
+- A shared word is labeled `shared-word`. It is not written onto a page.
+- Release build, reread every time: 400 pages in about 0.004 seconds, 2000 pages in 0.017 seconds. Suggest of one word in the 2000 found the right why line. SQLite is not needed at this size.
+- A why-word on 30 pages drew 435 pair lines. The full web gets noisy. The typing view only draws edges among the pages just suggested. See Q7.
+
+Questions for Matthew: Q1 store, Q2 shared words as links, Q3 concordance page, Q4 brand cards with no why, Q5 whose word list, Q6 where typing runs, Q7 cap on a common why-word. Suggested defaults are in each question. None is a ruling.
+
 A why is the reason. A recipe is the steps. The recipe rots when the reason is gone. The collector stores the reason, in a place a person can open, and can find it again from the words Matthew types.
 
 The plain pages stay the source. Every design below can be thrown away and built again from those pages.
@@ -262,7 +291,7 @@ Checked on the fixture pages, which include the real sample sentence from `kerne
 - A file with byte `0xE9` is skipped and reported. The other pages in that folder are still indexed.
 - A missing directory exits 1. It does not guess.
 
-`cargo test` in that folder: 8 unit tests and 16 integration tests, 24 passed, 0 failed.
+`cargo test` in that folder, after the extra pass below: 8 unit tests and 18 integration tests, 26 passed, 0 failed. The first spike commit had the 24 tests. The typing pass added two.
 
 ## Questions for Matthew
 
@@ -351,6 +380,46 @@ Options:
 - C. Put it only in the Next.js screen, and let the screen read the pages.
 
 Suggested default: A. The screen stays a viewer. The Rust reader owns the match.
+
+### Q7. Should a common why-word draw every pair?
+
+Question: When one key word sits in many why lines, should the full web draw a line between every pair of those pages?
+
+Why it matters: The web is for a person to look at. I built 30 small pages that all used the word `rot` in the why line. The tool drew 435 `shared-word` lines, which is every pair. At 100 pages that would be 4,950 lines. The lines are still not lawful links (axiom 8). They just stop being readable.
+
+Options:
+
+- A. Draw every pair. The view is complete, and it is noisy.
+- B. Once a word is on more than a few pages, stop drawing its pairs and print that the word is common. A starting number to try is 8. It is not a law.
+- C. On the typing view, draw edges only among the pages the words just suggested. Leave a full-library print for later.
+
+Suggested default: C for typing. The spike already does this. The word `timer`, then `recipes`, draws one `shared-word` line and one `one-way` line, only among the pages on screen. Use B only if you want a full-library print. Not A.
+
+## Extra phase: typing, rebuild time, and a noisy web
+
+This pass stays inside the same reader. It does not pick a store, and it does not write a page.
+
+`why-collector type` prints one block per important word. Filler is skipped, so `the timer recipes` has two blocks. After `timer` the only page is `10.11.21.1200`, and the web among the suggestions is empty. After `recipes` the list adds `10.11.21.1100` and `10.11.21.1500`. The web among those pages is:
+
+- `one-way 10.11.21.1200 -> 10.11.21.1100` (already written on face 08)
+- `shared-word 10.11.21.1100 ~ 10.11.21.1500`
+
+The why lines in both blocks are the lines on the pages. The second block does not rewrite the first page's why.
+
+Rebuild cost, release build, each command rereads the folder. Pages were generated outside the repo and then deleted. Each why line used its own words, so the web did not explode.
+
+| Pages | Index, two runs | Same bytes | Suggest one word |
+|---|---|---|---|
+| 400 | 0.0037 s, then 0.0034 s | yes | 0.0031 s, right page and right why line |
+| 2000 | 0.017 s | not compared | 0.014 s, right page and right why line |
+
+A second check of the 400 pages was 0.0040 s, then 0.0037 s. The bytes matched again.
+
+A missing word prints `no page matched`. That is the whole answer.
+
+So for a personal library of this size, alternative A (and C, which is the same read) is fast enough that alternative B does not earn its engine. Index D136's later speed goal is about a hot lookup, not about this reread. This reread is already a short pause. I did not measure a lookup against a map kept hot between keystrokes. The `type` command builds the index once per run, then ranks each new word from that map.
+
+The noisy-web trial is the other result, and it is Q7. Thirty pages sharing `rot` produced 435 pair lines. The typing view avoids that by drawing only the pages just suggested. A full dump does not. I did not add a cap. That would be a new rule.
 
 ## Hardening ideas (not built)
 
