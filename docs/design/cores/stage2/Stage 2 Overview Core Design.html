@@ -213,15 +213,26 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · stage 2 overview core design · v3</div>
+    <div class="eyebrow">Amalgamour Workshop · stage 2 overview core design · v5</div>
     <h1>Stage 2 Overview Core Design</h1>
-    <p class="lead">Stage 2 is the <em>Lock the door</em> ring. This drawing names the page bands inside 1000–1999 and what we design before any page is seated.</p>
+    <p class="lead">Stage 2 works toward the <em>Workshop Manager</em>: the board, sign-in, and the start of seeing wf connected into the Workshop Manager. Lock the door moves to a later stage.</p>
     <div class="titleblock">
-      <span>ROADMAP-2026-11-18.md §3; STAGE-PAGE-SPACES.md; Matthew t813u, t824u</span>
-      <span>v3 · 2026-12-09</span>
+      <span>Matthew t832u; STAGE-PAGE-SPACES.md; Matthew t813u, t824u</span>
+      <span>v5 · 2026-12-09</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
+  <section>
+    <div class="eyebrow">Goals</div>
+    <h2>What Stage 2 works toward</h2>
+    <div class="cards">
+      <div class="card k-build"><h4>1 · Start the Workshop Manager</h4><p>Start the Workshop Manager, so you can see the work without running commands.</p></div>
+      <div class="card k-note"><h4>2 · Show the board</h4><p>Show the board in the Workshop Manager: who holds each page, what step it's on, and what's next.</p></div>
+      <div class="card k-judge"><h4>3 · Add sign-in</h4><p>Add sign-in, so the Workshop Manager knows who is working.</p></div>
+      <div class="card k-prove"><h4>4 · Connect wf</h4><p>Start connecting wf into the Workshop Manager, so the board and sign-in read what wf records.</p></div>
+    </div>
+    <p class="note">These four goals are the ones Matthew approved on 2026-12-09 (t832u). Proposal, not seated. Lock the door is not a Stage 2 goal; it moves to a later stage. Which later stage is not named yet.</p>
+  </section>
   <section>
     <div class="eyebrow">1 · The thousand</div>
     <h2>Three bands we frame first</h2>
@@ -229,17 +240,17 @@ body { margin: 0; font-size: 16px; }
       <div class="scroll">
         <svg viewBox="0 0 1180 520" role="img" aria-label="Stage 2 thousand 1000 to 1999. N0 plan band 1000 to 1099 with register 1000 and master 1001. N4 dev band 1400 to 1499 we start here. N7 labs 1700 to 1799. Other hundreds TBD. Grey wf holds templates. Purple only Prime opens bands. Red only compute writes after lock.">
           <defs><marker id="o1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-          <text class="t-zone" x="30" y="28">STAGE 2 · 1000–1999 · LOCK THE DOOR (FRAMING)</text>
+          <text class="t-zone" x="30" y="28">STAGE 2 · 1000–1999 · WORKSHOP MANAGER (FRAMING)</text>
           <rect class="box-tmpl" x="30" y="48" width="220" height="90" rx="8"/><text class="t-title t-tmpl" x="140" y="82" text-anchor="middle">N0 · 1000–1099</text><text class="t-sub big" x="140" y="108" text-anchor="middle">plan and docs</text><text class="t-chip" x="140" y="128" text-anchor="middle">reg 1000 · master 1001</text>
           <rect class="box-guard" x="280" y="48" width="220" height="90" rx="8"/><text class="t-title t-guard" x="390" y="82" text-anchor="middle">N4 · 1400–1499</text><text class="t-sub big" x="390" y="108" text-anchor="middle">dev / workflow start</text><text class="t-chip" x="390" y="128" text-anchor="middle">reg 1400 · master 1401</text>
           <rect class="box" x="530" y="48" width="180" height="90" rx="8"/><text class="t-title" x="620" y="88" text-anchor="middle">1100–1399</text><text class="t-sub" x="620" y="112" text-anchor="middle">TBD</text>
           <rect class="box" x="730" y="48" width="180" height="90" rx="8"/><text class="t-title" x="820" y="88" text-anchor="middle">1500–1699</text><text class="t-sub" x="820" y="112" text-anchor="middle">TBD</text>
           <rect class="box-note" x="930" y="48" width="220" height="90" rx="8"/><text class="t-title" x="1040" y="82" text-anchor="middle">N7 · 1700–1799</text><text class="t-sub big" x="1040" y="108" text-anchor="middle">Stage 2 labs</text><text class="t-chip" x="1040" y="128" text-anchor="middle">reg 1700 · master 1701</text>
-          <rect class="box-clerk" x="30" y="180" width="1120" height="64" rx="8"/><text class="t-title big2" x="50" y="212">wf · compute · holds templates (C1)</text><text class="t-sub big" x="50" y="234">Prime opens bands · workers run packs · only compute writes books after the door locks</text>
+          <rect class="box-clerk" x="30" y="180" width="1120" height="64" rx="8"/><text class="t-title big2" x="50" y="212">wf · compute · holds templates (C1)</text><text class="t-sub big" x="50" y="234">Prime opens bands · workers run packs · lock the door is a later stage</text>
           <rect class="box-store" x="360" y="280" width="460" height="54" rx="6"/><text class="t-title" x="590" y="303" text-anchor="middle">Gate · /propose</text><text class="t-sub" x="590" y="323" text-anchor="middle">only path to books/</text>
           <line class="e e-write" x1="590" y1="244" x2="590" y2="276" marker-end="url(#o1)"/>
           <text class="t-edge l-write" x="598" y="262">writes</text>
-          <rect class="host" x="30" y="370" width="1120" height="120" rx="8"/><text class="t-zone" x="50" y="398">LATER (NOT THIS DRAWING)</text><text class="t-sub big" x="50" y="424">fsync · crash tests · writer list file outside books/</text><text class="t-sub big" x="50" y="448">named in Lock the Door core · built in Stage 2 passes</text>
+          <rect class="host" x="30" y="370" width="1120" height="120" rx="8"/><text class="t-zone" x="50" y="398">LATER (NOT THIS DRAWING)</text><text class="t-sub big" x="50" y="424">fsync · crash tests · writer list file outside books/</text><text class="t-sub big" x="50" y="448">lock the door moved to a later stage (Matthew, 2026-12-09)</text>
         </svg>
       </div>
       <figcaption>Teal = templates and band heads. Purple = Prime steps. Red = compute writes. Dashed = later hardening.</figcaption>
@@ -250,17 +261,14 @@ body { margin: 0; font-size: 16px; }
     <h2>What page setup follows these cores</h2>
     <figure class="flow">
       <div class="scroll">
-        <svg viewBox="0 0 1180 280" role="img" aria-label="Order: plan band N0, then lock the door framing, then N4 dev band open, then labs N7. Passes on 05.NN use draft ready return review closed.">
+        <svg viewBox="0 0 1180 280" role="img" aria-label="Order: plan band N0, then N4 dev band open, then labs N7. Lock the door moved to a later stage. Passes on 05.NN use draft ready return review closed.">
           <defs><marker id="o2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-guard" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-          <rect class="box-tmpl" x="40" y="60" width="200" height="70" rx="8"/><text class="t-title" x="140" y="92" text-anchor="middle">1 · Plan band</text><text class="t-sub" x="140" y="114" text-anchor="middle">1000–1001</text>
-          <rect class="box-store" x="270" y="60" width="200" height="70" rx="8"/><text class="t-title" x="370" y="92" text-anchor="middle">2 · Lock door</text><text class="t-sub" x="370" y="114" text-anchor="middle">gate framing</text>
-          <rect class="box-guard" x="500" y="60" width="200" height="70" rx="8"/><text class="t-title t-guard" x="600" y="92" text-anchor="middle">3 · Open N4</text><text class="t-sub" x="600" y="114" text-anchor="middle">1400–1401</text>
-          <rect class="box-note" x="730" y="60" width="200" height="70" rx="8"/><text class="t-title" x="830" y="92" text-anchor="middle">4 · Labs N7</text><text class="t-sub" x="830" y="114" text-anchor="middle">1700–1701</text>
-          <rect class="host" x="960" y="60" width="180" height="70" rx="8"/><text class="t-title" x="1050" y="100" text-anchor="middle">N4 jobs</text><text class="t-sub" x="1050" y="122" text-anchor="middle">range TBD</text>
-          <line class="e" style="stroke:var(--guard)" x1="240" y1="95" x2="266" y2="95" marker-end="url(#o2)"/>
-          <line class="e" style="stroke:var(--guard)" x1="470" y1="95" x2="496" y2="95" marker-end="url(#o2)"/>
-          <line class="e" style="stroke:var(--guard)" x1="700" y1="95" x2="726" y2="95" marker-end="url(#o2)"/>
-          <line class="e" style="stroke:var(--guard)" x1="930" y1="95" x2="956" y2="95" marker-end="url(#o2)"/>
+          <rect class="box-tmpl" x="40" y="60" width="220" height="70" rx="8"/><text class="t-title" x="150" y="92" text-anchor="middle">1 · Plan band</text><text class="t-sub" x="150" y="114" text-anchor="middle">1000–1001</text>
+          <rect class="box-guard" x="310" y="60" width="220" height="70" rx="8"/><text class="t-title t-guard" x="420" y="92" text-anchor="middle">2 · Open N4</text><text class="t-sub" x="420" y="114" text-anchor="middle">1400–1401</text>
+          <rect class="box-note" x="580" y="60" width="220" height="70" rx="8"/><text class="t-title" x="690" y="92" text-anchor="middle">3 · Labs N7</text><text class="t-sub" x="690" y="114" text-anchor="middle">1700–1701</text>
+          <rect class="host" x="850" y="60" width="280" height="70" rx="8"/><text class="t-title" x="990" y="92" text-anchor="middle">Lock the door</text><text class="t-sub" x="990" y="114" text-anchor="middle">moved to a later stage</text>
+          <line class="e" style="stroke:var(--guard)" x1="260" y1="95" x2="306" y2="95" marker-end="url(#o2)"/>
+          <line class="e" style="stroke:var(--guard)" x1="530" y1="95" x2="576" y2="95" marker-end="url(#o2)"/>
           <text class="t-sub" x="590" y="200" text-anchor="middle">Pack on 05.NN: draft → ready → return → review → closed (t823u). “Ready” = pack ready for building (t828u), not band state.</text>
         </svg>
       </div>
@@ -305,6 +313,9 @@ body { margin: 0; font-size: 16px; }
       
       <div class="q done"><div class="qn">S2-D2</div><h4>N4 is where we start dev</h4><p>"N4 is the dev space we start with.  N0 is the location the MPV, specs, design, docs,  N7 is the labs space, everything else is TBD.  We don't have work for them yet."</p><p class="pa">Matthew widget answer, Note 6 (STAGE-PAGE-SPACES-NOTES.md). Stage 2 N4 = 1400–1499 per §2 table.</p></div>
       
+      <div class="q done"><div class="qn">S2-D11</div><h4>Stage 2 works toward the Workshop Manager</h4><p>"isn't stage two our working towards our workshop manager, with the board, the sign in and being able to start to see the wf being interconnected into the workshop manager? I don't see any goals on it yet."</p><p class="pa">Matthew, t832u, 2026-12-09. He then approved these four goals and moved lock the door to a later stage.</p></div>
+      <div class="q done"><div class="qn">S2-D12</div><h4>Lock the door moves later</h4><p>"Move lock the door to a later stage."</p><p class="pa">Matthew, answer to the Stage 2 question, 2026-12-09. The later stage is not named.</p></div>
+      <div class="q done"><div class="qn">S2-D13</div><h4>Four Stage 2 goals</h4><p>"Yes, use those four goals."</p><p class="pa">Matthew, answer to the Stage 2 question, 2026-12-09. The four goals are in the Goals section above.</p></div>
       <div class="q done"><div class="qn">S2-D1</div><h4>Stage 2 at 1000</h4><p>"It should live at 1700-1799.  1000-1999 is stage 2 N7 is the normal place for labs.  So labs band would be 1700-1799"</p><p class="pa">Stage 2 thousand and N7 labs band. Source: STAGE-PAGE-SPACES-NOTES.md Note 5 (Matthew).</p></div>
     </div>
   </section>
@@ -320,6 +331,7 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
+      <div class="q"><div class="qn">v5</div><p>Matthew t832u: goals added. Stage 2 works toward the Workshop Manager, the board, sign-in, and wf connected into it. Lock the door moved to a later stage.</p></div>
       <div class="q"><div class="qn">v4</div><p>REVIEW-21: S2-D10 verbatim t813u.</p></div>
       <div class="q"><div class="qn">v3</div><p>§3 door sense; S2-D10; full Note 5/6 quotes; Q1/Q2 to Answered (REVIEW-2 NR2).</p></div>
       <div class="q"><div class="qn">v2</div><p>Door R13+Note 2; N7 master 1701; page-setup caption; fonts.</p></div>

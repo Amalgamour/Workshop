@@ -5,7 +5,9 @@ Branch: `cursor/stage2-cores-2026-12-09`.
 Date: 2026-12-09.
 Model: Cursor (designer).
 
-Stage 2 roadmap name: **Lock the door** (`docs/design/ROADMAP-2026-11-18.md` §3).
+Stage 2 goal (Matthew, 2026-12-09, t832u): work toward the **Workshop Manager**, with the board, sign-in, and wf starting to connect into the Workshop Manager.
+
+The old roadmap name was **Lock the door** (`docs/design/ROADMAP-2026-11-18.md` §3). Matthew moved lock the door to a later stage. Which later stage is not named yet.
 Page space: **1000–1999** (`docs/spec/STAGE-PAGE-SPACES.md` v2 on `workflow`).
 
 These cores are **design-only** pre-work before Matthew seats pages.
@@ -20,7 +22,7 @@ Decision prefix on these pages: **S2-Dn** (Stage 2 core; never bare `Dn`).
 | # | Core page | Why Stage 2 needs it | Source cite | Page designs it (proposed) |
 |---|-----------|---------------------|-------------|----------------------------|
 | 1 | [Stage 2 Overview Core Design.html](Stage%202%20Overview%20Core%20Design.html) | Frames the thousand, N0 / N4 / N7 bands, and the MVP slice builders open first. | `ROADMAP-2026-11-18.md` §3; `STAGE-PAGE-SPACES.md` §2; Matthew t813u (framing first). | `90.50.10.1000`–`1001` (plan band); pointer pages only for other hundreds. |
-| 2 | [Lock the Door Core Design.html](Lock%20the%20Door%20Core%20Design.html) | Stage 2 goal: only the compute writes books; nothing goes around the gate. | `ROADMAP-2026-11-18.md` §3 (K8 step 1); roadmap D3; `AGENTS.md` compute-only writes. | Kernel / gate pages (not numbered here until seated). |
+| 2 | [Lock the Door Core Design.html](Lock%20the%20Door%20Core%20Design.html) | Later stage, not Stage 2 (Matthew, 2026-12-09): only the compute writes books; nothing goes around the gate. | `ROADMAP-2026-11-18.md` §3 (K8 step 1); roadmap D3; `AGENTS.md` compute-only writes. | Kernel / gate pages (not numbered here until seated). |
 | 3 | [NN00 Register Core Design.html](NN00%20Register%20Core%20Design.html) | Every band starts at NN00; register is compute-controlled and templated. | `STAGE-PAGE-SPACES-NOTES.md` Note 1–2; `NN00-REGISTER-TEMPLATE.md` (draft, cloud kit). | `…NN00` on each band (e.g. `1400`, `1000`, `1700`). |
 | 4 | [NN01 Master Core Design.html](NN01%20Master%20Core%20Design.html) | NN01 is master authority, lead, and frame of the band (Q2). | `STAGE-PAGE-SPACES.md` §1.2; `NN01-MASTER-TEMPLATE.md` (draft). | `…NN01` on each band (e.g. `1401`, `1001`, `1701`). |
 | 5 | [Band Open Core Design.html](Band%20Open%20Core%20Design.html) | Prime opens a Stage 2 band from wf templates; links NN00 ↔ NN01. | Notes Follow-up A; wf as compute + templates (C1, wf Core Design). | First open of N0, N4, N7 bands in `90.50.10`. |
