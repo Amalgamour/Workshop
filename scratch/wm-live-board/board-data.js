@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T06:07:31.091Z",
+    "generated": "2026-12-10T08:00:20.690Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -654,5 +654,19 @@ window.WM_BOARD_DATA = {
         }
       ]
     }
+  ],
+  "logActors": [
+    "Claude",
+    "Codex",
+    "Cursor-1",
+    "Grok-1",
+    "Grok-2",
+    "Grok-3",
+    "Grok-5",
+    "Grok-Check",
+    "matthew",
+    "prima",
+    "prima-check",
+    "wf"
   ]
 };

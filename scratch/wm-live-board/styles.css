@@ -73,6 +73,18 @@ h1 {
   background: var(--panel);
   color: var(--fg);
 }
+.log-actors-label {
+  margin: 12px 0 4px;
+}
+.log-actors {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+}
+.log-actors:empty::before {
+  content: "\00a0";
+  display: block;
+}
 table {
   width: 100%;
   border-collapse: collapse;

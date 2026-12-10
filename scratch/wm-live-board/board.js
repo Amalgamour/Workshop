@@ -69,6 +69,18 @@
     }
   }
 
+  function renderLogActors(names) {
+    const list = document.getElementById("log-actors");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!names || !names.length) return;
+    for (const name of names) {
+      const li = document.createElement("li");
+      li.textContent = name;
+      list.appendChild(li);
+    }
+  }
+
   function applyData(data) {
     const metaEl = document.getElementById("fixture-meta");
     if (!data) {
@@ -79,6 +91,7 @@
     metaEl.textContent = `${data.meta.sourceLabel} · ${data.rows.length} pages · ${mode} · read-only`;
     renderBoard(data.rows);
     renderClaims(data.rows);
+    renderLogActors(data.logActors);
   }
 
   async function loadLive() {

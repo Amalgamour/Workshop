@@ -285,6 +285,15 @@ function pageHalted(p) {
   return !!p.halt;
 }
 
+/** Distinct non-empty actor strings from one page log (wf-recorded names only). */
+export function logActorsFromEvents(events) {
+  const names = new Set();
+  for (const e of events) {
+    if (e && typeof e.actor === "string" && e.actor.trim()) names.add(e.actor.trim());
+  }
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
 export function loadPageFromLogText(name, text) {
   const parsed = parseLogJsonl(text);
   if (parsed.error) return { address: name, unreadable: parsed.error };

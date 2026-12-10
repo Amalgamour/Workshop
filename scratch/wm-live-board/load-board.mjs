@@ -1,11 +1,21 @@
 import fs from "node:fs";
-import { loadPageFromLogText } from "./board-core.mjs";
+import { loadPageFromLogText, logActorsFromEvents, parseLogJsonl } from "./board-core.mjs";
 import { listPageLogPaths, resolvePagesRoot } from "./pages-root.mjs";
 
 /**
  * Read all page logs from the resolved pages/ tree (or fallback).
  * @returns {{ meta: object, rows: object[] }}
  */
+function collectLogActors(pages) {
+  const names = new Set();
+  for (const { logPath } of pages) {
+    const parsed = parseLogJsonl(fs.readFileSync(logPath, "utf8"));
+    if (parsed.error) continue;
+    for (const name of logActorsFromEvents(parsed.events)) names.add(name);
+  }
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
 export function loadBoardPayload() {
   const { root, label, fallback } = resolvePagesRoot();
   const pages = listPageLogPaths(root);
@@ -14,6 +24,7 @@ export function loadBoardPayload() {
     const text = fs.readFileSync(logPath, "utf8");
     rows.push(loadPageFromLogText(addr, text));
   }
+  const logActors = collectLogActors(pages);
   const meta = {
     pagesRoot: root,
     sourceLabel: label,
@@ -22,5 +33,5 @@ export function loadBoardPayload() {
     generated: new Date().toISOString(),
     wfPin: "cursor/wf-work-session-2026-12-09 @ 180d292a",
   };
-  return { meta, rows };
+  return { meta, rows, logActors };
 }
