@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paddle Rally (practice spike)</title>
+<style>
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #101418;
+    color: #f4f1ea;
+    font-family: system-ui, sans-serif;
+  }
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  p, li, label, button { font-size: 18px; }
+  p { margin: 0 0 10px; }
+  button {
+    background: #1c2833;
+    color: #f4f1ea;
+    border: 2px solid #d0d4dc;
+    padding: 8px 12px;
+    margin: 0 8px 8px 0;
+    font-family: inherit;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #1c2833;
+    border: 4px solid #d0d4dc;
+  }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 72px;
+    font: 16px ui-monospace, monospace;
+    background: #101418;
+    color: #f4f1ea;
+    border: 2px solid #d0d4dc;
+  }
+  #diagram {
+    min-height: 84px;
+    margin: 0 0 10px;
+    font: 18px ui-monospace, monospace;
+    white-space: pre;
+  }
+  #tune { width: 180px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Paddle Rally</h1>
+  <p>Practice spike. Plain shapes. No sound. Rules from the filed Nov 30 design.</p>
+  <canvas id="court" width="800" height="450"></canvas>
+  <p id="scores">Left saves 0. Right saves 0.</p>
+  <p id="controls">Classic. Left hand: S down, F up. Right hand: J up, K down.</p>
+  <pre id="diagram">Left hand          Right hand
+F up               J up
+S down             K down</pre>
+  <p id="keys">One player. Serve starts the count. Space does the same from the court. Seven rallies make a scored session. Arrow keys follow J and K.</p>
+  <p id="bests">No personal best yet.</p>
+  <p id="rally">Rally 1 of 7. Target 5 seconds. Left serves.</p>
+  <p id="status">Left serves. Space starts the count.</p>
+  <p>
+    <button type="button" id="classic">Classic</button>
+    <button type="button" id="reverse">Reverse</button>
+    <button type="button" id="rotated">Rotated</button>
+    <button type="button" id="scored">Scored</button>
+    <button type="button" id="practice">Practice</button>
+    <button type="button" id="tuning">Tuning</button>
+    <button type="button" id="serve">Serve</button>
+    <label><input type="checkbox" id="marker"> Practice landing marker</label>
+  </p>
+  <p>
+    <label id="tune-label">Speed-up per hit
+      <input id="tune" type="range" min="0.5" max="10" step="0.5" value="3">
+      <span id="tune-read">3%</span>
+    </label>
+    Scored preset is 3% per hit.
+  </p>
+  <p id="hands">In-game hand performance. Left saves unavailable. Right saves unavailable.</p>
+  <p id="compare">Hand comparison in Paddle Rally. These numbers are hand performance in this game. Rally order, speed, controls, and practice change them.</p>
+  <p id="cue"></p>
+  <p id="storage"></p>
+  <p><button type="button" id="resume">Resume</button></p>
+  <h2>Last ten scored sessions</h2>
+  <ol id="history"></ol>
+  <h2>Export</h2>
+  <textarea id="export" readonly></textarea>
+  <h2>Import</h2>
+  <textarea id="import"></textarea>
+  <p><button type="button" id="import-now">Import</button></p>
+</main>
+<script id="pong-engine">
+"use strict";
+
+// Practice spike. Rules and tick follow docs/plan/hemi-wars-design-2026-11-30.html.
+// Drawing is outside this engine. Sound is absent on purpose.
+var PONG = {
+  source: "docs/plan/hemi-wars-design-2026-11-30.html",
+  courtW: 800,
+  courtH: 450,
+  paddleW: 14,
+  paddleH: 80,
+  rotatedW: 80,
+  rotatedH: 14,
+  ballR: 8,
+  inset: 28,
+  scoredBase: 6,
+  practiceBase: 3,
+  scoredRate: 0.03,
+  practiceRate: 0.005,
+  tuneMin: 0.5,
+  tuneMax: 10,
+  tuneStart: 3,
+  targets: [5000, 10000, 15000, 20000, 25000, 30000, 35000],
+  paths: [{ vy: 3 }, { vy: -2 }, { vy: 1.5 }],
+  preset: "scored-3",
+  storageKey: "paddle-rally-history-v1",
+  paddleSpeed: 7,
+  frameMs: 16,
+  countdownMs: 3000,
+  separate: 0.1,
+  angleDiv: 20,
+  historyLimit: 10,
+  rallyCount: 7,
+  pageDtCap: 100,
+  landingSteps: 20
+};
+
+function capFrameDt(dt) {
+  if (typeof dt === "number" && dt > PONG.pageDtCap) return PONG.pageDtCap;
+  return dt;
+}
+
+function createPaddleRally(storage, options) {
+  options = options || {};
+  var court = { w: PONG.courtW, h: PONG.courtH };
+  var paddleW = PONG.paddleW;
+  var paddleH = PONG.paddleH;
+  var store = storage || null;
+  var state = {
+    court: court,
+    paddleW: paddleW,
+    paddleH: paddleH,
+    left: { x: PONG.inset, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0 },
+    right: { x: court.w - PONG.inset - paddleW, y: (court.h - paddleH) / 2, saves: 0, opportunities: 0 },
+    ball: { x: court.w / 2, y: court.h / 2, vx: 0, vy: 0, r: PONG.ballR },
+    phase: "ready",
+    mode: "scored",
+    challenge: "classic",
+    bests: [],
+    bestNote: "",
+    keys: Object.create(null),
+    message: "Space serves.",
+    cue: "",
+    cueBallY: null,
+    cuePaddleY: null,
+    baseSpeed: PONG.scoredBase,
+    rallyRate: PONG.scoredRate,
+    tunePct: PONG.tuneStart,
+    targetMs: PONG.targets[0],
+    goalsPlayed: 0,
+    goalCleared: false,
+    goalsCleared: 0,
+    countdownMs: 0,
+    pausedFrom: "",
+    server: "left",
+    rallyHits: 0,
+    rallyMs: 0,
+    rallyIndex: 0,
+    rallies: [],
+    totalHits: 0,
+    bestHits: 0,
+    longestMs: 0,
+    history: [],
+    sessionsDone: 0,
+    sessionId: "",
+    sessionSaved: false,
+    clock: 0,
+    crossSide: "",
+    crossBallY: null,
+    crossPaddleY: null,
+    crossBallX: null,
+    crossPaddleX: null,
+    serveToRight: true,
+    markerWanted: false,
+    markerOn: false,
+    landingX: null,
+    landingY: null,
+    storageOk: !!store
+  };
+
+  function now() {
+    if (typeof options.now === "function") return options.now();
+    return Date.now();
+  }
+
+  function random() {
+    if (typeof options.random === "function") return options.random();
+    return Math.random();
+  }
+
+  function rotated() {
+    return state.challenge === "rotated";
+  }
+
+  function layout() {
+    if (rotated()) {
+      paddleW = PONG.rotatedW;
+      paddleH = PONG.rotatedH;
+      state.left.x = (court.w - paddleW) / 2;
+      state.left.y = PONG.inset;
+      state.right.x = (court.w - paddleW) / 2;
+      state.right.y = court.h - PONG.inset - paddleH;
+    } else {
+      paddleW = PONG.paddleW;
+      paddleH = PONG.paddleH;
+      state.left.x = PONG.inset;
+      state.left.y = (court.h - paddleH) / 2;
+      state.right.x = court.w - PONG.inset - paddleW;
+      state.right.y = (court.h - paddleH) / 2;
+    }
+    state.paddleW = paddleW;
+    state.paddleH = paddleH;
+  }
+
+  function clamp(paddle) {
+    if (rotated()) {
+      if (paddle.x < 0) paddle.x = 0;
+      if (paddle.x > court.w - paddleW) paddle.x = court.w - paddleW;
+    } else {
+      if (paddle.y < 0) paddle.y = 0;
+      if (paddle.y > court.h - paddleH) paddle.y = court.h - paddleH;
+    }
+  }
+
+  function overlaps(paddle) {
+    var b = state.ball;
+    var hitX = b.x + b.r >= paddle.x && b.x - b.r <= paddle.x + paddleW;
+    var hitY = b.y + b.r >= paddle.y && b.y - b.r <= paddle.y + paddleH;
+    return hitX && hitY;
+  }
+
+  function isNum(n) {
+    return typeof n === "number" && isFinite(n);
+  }
+
+  function isValidSession(item) {
+    return !!item &&
+      typeof item.id === "string" && item.id.length > 0 &&
+      isNum(item.hits) && isNum(item.bestHits) && isNum(item.longestMs) &&
+      !!item.left && isNum(item.left.saves) && isNum(item.left.opportunities) &&
+      !!item.right && isNum(item.right.saves) && isNum(item.right.opportunities);
+  }
+
+  function copySession(item) {
+    var copy = {
+      id: item.id,
+      hits: item.hits,
+      bestHits: item.bestHits,
+      longestMs: item.longestMs,
+      left: { saves: item.left.saves, opportunities: item.left.opportunities },
+      right: { saves: item.right.saves, opportunities: item.right.opportunities }
+    };
+    if (isNum(item.completedAt)) copy.completedAt = item.completedAt;
+    if (typeof item.preset === "string" && item.preset) copy.preset = item.preset;
+    if (isNum(item.goalsCleared)) copy.goalsCleared = item.goalsCleared;
+    if (item.challenge === "classic" || item.challenge === "reverse" || item.challenge === "rotated") {
+      copy.challenge = item.challenge;
+    }
+    return copy;
+  }
+
+  function stamp() {
+    var t = now();
+    if (!(t > state.clock)) t = state.clock + 1;
+    state.clock = t;
+    return t;
+  }
+
+  function maxSessionNumber(list) {
+    var maxN = 0;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var match = /^session-(\d+)$/.exec(list[i].id);
+      if (match) maxN = Math.max(maxN, Number(match[1]));
+    }
+    return maxN;
+  }
+
+  function dedupeAndTrim(list) {
+    var byId = Object.create(null);
+    var order = [];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!isValidSession(item)) continue;
+      if (Object.prototype.hasOwnProperty.call(byId, item.id)) continue;
+      byId[item.id] = copySession(item);
+      order.push(item.id);
+    }
+    var ranked = order.slice();
+    ranked.sort(function (a, b) {
+      var ia = order.indexOf(a);
+      var ib = order.indexOf(b);
+      var ka = isNum(byId[a].completedAt) ? byId[a].completedAt : ia;
+      var kb = isNum(byId[b].completedAt) ? byId[b].completedAt : ib;
+      if (ka !== kb) return ka - kb;
+      return ia - ib;
+    });
+    ranked = ranked.slice(-PONG.historyLimit);
+    var out = [];
+    for (i = 0; i < ranked.length; i++) out.push(byId[ranked[i]]);
+    return out;
+  }
+
+  function persist() {
+    if (!store) {
+      state.storageOk = false;
+      return;
+    }
+    try {
+      store.setItem(PONG.storageKey, JSON.stringify({
+        sessionsDone: state.sessionsDone,
+        history: state.history,
+        bests: state.bests
+      }));
+      state.storageOk = true;
+    } catch (err) {
+      state.storageOk = false;
+    }
+  }
+
+  function loadFromStore() {
+    if (!store) return;
+    var raw;
+    try {
+      raw = store.getItem(PONG.storageKey);
+    } catch (err) {
+      state.storageOk = false;
+      return;
+    }
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return;
+      if (Array.isArray(data.history)) {
+        state.history = dedupeAndTrim(data.history);
+        var done = isNum(data.sessionsDone) ? data.sessionsDone : 0;
+        state.sessionsDone = Math.max(done, maxSessionNumber(state.history));
+      }
+      if (Array.isArray(data.bests)) {
+        state.bests = [];
+        for (var b = 0; b < data.bests.length; b++) absorbBest(data.bests[b]);
+      }
+    } catch (err) {
+      state.storageOk = false;
+    }
+  }
+
+  function isChallenge(name) {
+    return name === "classic" || name === "reverse" || name === "rotated";
+  }
+
+  function findBest(challenge, preset) {
+    var i;
+    for (i = 0; i < state.bests.length; i++) {
+      if (state.bests[i].challenge === challenge && state.bests[i].preset === preset) return state.bests[i];
+    }
+    return null;
+  }
+
+  function formatNum(n) {
+    return String(Math.round(n * 10) / 10);
+  }
+
+  function raiseBest(challenge, preset, goals, longestMs, bestHits) {
+    if (!isChallenge(challenge) || typeof preset !== "string" || !preset) return false;
+    if (!isNum(goals) || !isNum(longestMs) || !isNum(bestHits)) return false;
+    var found = findBest(challenge, preset);
+    if (!found) {
+      state.bests.push({
+        challenge: challenge,
+        preset: preset,
+        goals: goals,
+        longestMs: longestMs,
+        bestHits: bestHits
+      });
+      return true;
+    }
+    var raised = false;
+    if (goals > found.goals) {
+      found.goals = goals;
+      raised = true;
+    }
+    if (longestMs > found.longestMs) {
+      found.longestMs = longestMs;
+      raised = true;
+    }
+    if (bestHits > found.bestHits) {
+      found.bestHits = bestHits;
+      raised = true;
+    }
+    return raised;
+  }
+
+  function absorbBest(item) {
+    if (!item || !isChallenge(item.challenge) || typeof item.preset !== "string" || !item.preset) return;
+    if (isNum(item.goals) && isNum(item.longestMs) && isNum(item.bestHits)) {
+      raiseBest(item.challenge, item.preset, item.goals, item.longestMs, item.bestHits);
+      return;
+    }
+    if (isNum(item.goalsCleared) && isNum(item.longestMs) && isNum(item.bestHits)) {
+      raiseBest(item.challenge, item.preset, item.goalsCleared, item.longestMs, item.bestHits);
+    }
+  }
+
+  function considerBest() {
+    var goals = state.goalsCleared;
+    var longest = state.longestMs;
+    var hits = state.bestHits;
+    var found = findBest(state.challenge, PONG.preset);
+    if (!found) {
+      raiseBest(state.challenge, PONG.preset, goals, longest, hits);
+      state.bestNote = "Initial record.";
+      return;
+    }
+    var notes = [];
+    if (goals > found.goals) {
+      notes.push("Goals improved by " + formatNum(goals - found.goals) + ".");
+      found.goals = goals;
+    }
+    if (longest > found.longestMs) {
+      notes.push("Longest improved by " + formatNum(longest - found.longestMs) + " ms.");
+      found.longestMs = longest;
+    }
+    if (hits > found.bestHits) {
+      notes.push("Best rally improved by " + formatNum(hits - found.bestHits) + ".");
+      found.bestHits = hits;
+    }
+    state.bestNote = notes.join(" ");
+  }
+
+  function noteChance(side, saved) {
+    var stats = side === "left" ? state.left : state.right;
+    stats.opportunities += 1;
+    if (saved) stats.saves += 1;
+  }
+
+  function sideText(name, stats) {
+    if (!stats.opportunities) return name + " saves unavailable";
+    return name + " " + stats.saves + " of " + stats.opportunities;
+  }
+
+  function endName(side) {
+    if (rotated()) return side === "right" ? "Bottom" : "Top";
+    return side === "right" ? "Right" : "Left";
+  }
+
+  function handLine() {
+    return "In-game hand performance. " + sideText(endName("left"), state.left) + ". " + sideText(endName("right"), state.right) + ".";
+  }
+
+  function targetAt(index) {
+    if (index < 0) index = 0;
+    if (index > PONG.targets.length - 1) index = PONG.targets.length - 1;
+    return PONG.targets[index];
+  }
+
+  function targetLabel() {
+    var text = "Target " + (state.targetMs / 1000) + " seconds";
+    if (state.goalCleared) text += " cleared";
+    return text + ".";
+  }
+
+  function scoreLine() {
+    return endName("left") + " saves " + state.left.saves + ". " + endName("right") + " saves " + state.right.saves + ".";
+  }
+
+  function serverName() {
+    return endName(state.server);
+  }
+
+  function controlLine() {
+    if (state.challenge === "reverse") {
+      return "Reverse. Left hand: S up, F down. Right hand: J down, K up.";
+    }
+    if (rotated()) {
+      return "Rotated. Left hand on the top paddle: S left, F right. Right hand on the bottom paddle: J left, K right.";
+    }
+    return "Classic. Left hand: S down, F up. Right hand: J up, K down.";
+  }
+
+  function diagramLine() {
+    if (state.challenge === "reverse") {
+      return "Left hand          Right hand\nF down             J down\nS up               K up";
+    }
+    if (rotated()) {
+      return "Top paddle         Bottom paddle\nS left             J left\nF right            K right";
+    }
+    return "Left hand          Right hand\nF up               J up\nS down             K down";
+  }
+
+  function bestLine() {
+    var found = findBest(state.challenge, PONG.preset);
+    if (!found) return "No personal best yet.";
+    var text = "Personal best. " + found.challenge + ". " + found.preset + ". Goals " + found.goals + ". Longest " + found.longestMs + " ms. Best rally " + found.bestHits + ".";
+    if (state.bestNote) text += " " + state.bestNote;
+    return text;
+  }
+
+  function sessionLabel(item) {
+    if (item && (item.challenge === "classic" || item.challenge === "reverse" || item.challenge === "rotated")) {
+      return item.challenge;
+    }
+    return "Earlier rules";
+  }
+
+  function countdownWord() {
+    if (state.countdownMs >= 2250) return "START!";
+    if (state.countdownMs >= 1500) return "1";
+    if (state.countdownMs >= 750) return "2";
+    return "3";
+  }
+
+  function countdownText() {
+    return serverName() + " serves. " + countdownWord();
+  }
+
+  function rallyLabel() {
+    if (state.phase === "summary") {
+      return "Seven rallies complete. Goals " + state.goalsCleared + " of 7. Hits " + state.totalHits + ". Best rally " + state.bestHits + ". Longest " + state.longestMs + " ms.";
+    }
+    var mode = state.mode === "practice" ? "Practice. " : (state.mode === "tuning" ? "Tuning. " : "");
+    var live = state.phase === "play" || (state.phase === "paused" && state.pausedFrom === "play");
+    var rallyNo = state.goalsPlayed + 1;
+    if (rallyNo > PONG.rallyCount) rallyNo = PONG.rallyCount;
+    if (live) {
+      return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " This rally " + state.rallyHits + " hits. Active time " + state.rallyMs + " ms.";
+    }
+    return mode + "Rally " + rallyNo + " of 7. " + targetLabel() + " " + serverName() + " serves.";
+  }
+
+  function clearCross() {
+    state.crossSide = "";
+    state.crossBallY = null;
+    state.crossPaddleY = null;
+    state.crossBallX = null;
+    state.crossPaddleX = null;
+  }
+
+  function recordCue(side) {
+    var paddle = side === "left" ? state.left : state.right;
+    var name = endName(side);
+    var ballAt = rotated() ? state.ball.x : state.ball.y;
+    var paddleAt = rotated() ? paddle.x : paddle.y;
+    var extent = rotated() ? paddleW : paddleH;
+    var earlier = "move up earlier";
+    var later = "move down earlier";
+    if (rotated()) {
+      earlier = "move left earlier";
+      later = "move right earlier";
+      if (state.crossSide === side && state.crossBallX !== null && state.crossPaddleX !== null) {
+        ballAt = state.crossBallX;
+        paddleAt = state.crossPaddleX;
+      }
+    } else if (state.crossSide === side && state.crossBallY !== null && state.crossPaddleY !== null) {
+      ballAt = state.crossBallY;
+      paddleAt = state.crossPaddleY;
+    }
+    state.cueBallY = rotated() ? null : ballAt;
+    state.cuePaddleY = rotated() ? null : paddleAt;
+    clearCross();
+    var line = name + " paddle was at " + Math.round(paddleAt) + ". Ball crossed at " + Math.round(ballAt) + ".";
+    if (ballAt < paddleAt) {
+      line += " " + name + " paddle: " + earlier + ".";
+    } else if (ballAt > paddleAt + extent) {
+      line += " " + name + " paddle: " + later + ".";
+    }
+    state.cue = line;
+  }
+
+  function beginSession() {
+    layout();
+    state.sessionSaved = false;
+    state.rallies = [];
+    state.totalHits = 0;
+    state.bestHits = 0;
+    state.longestMs = 0;
+    state.rallyHits = 0;
+    state.rallyMs = 0;
+    state.rallyIndex = 0;
+    state.left.saves = 0;
+    state.left.opportunities = 0;
+    state.right.saves = 0;
+    state.right.opportunities = 0;
+    state.cue = "";
+    state.cueBallY = null;
+    state.cuePaddleY = null;
+    state.bestNote = "";
+    clearCross();
+    state.sessionId = "s-" + (state.sessionsDone + 1) + "-" + stamp() + "-" + random().toString(36).slice(2);
+    state.server = state.sessionsDone % 2 === 0 ? "left" : "right";
+    state.serveToRight = state.server === "left";
+    state.goalsPlayed = 0;
+    state.goalCleared = false;
+    state.goalsCleared = 0;
+    state.targetMs = targetAt(0);
+    state.countdownMs = 0;
+    state.pausedFrom = "";
+    state.phase = "ready";
+    state.ball.x = court.w / 2;
+    state.ball.y = court.h / 2;
+    state.ball.vx = 0;
+    state.ball.vy = 0;
+    state.markerOn = state.mode === "practice" && state.markerWanted;
+    state.landingX = null;
+    state.landingY = null;
+    state.message = serverName() + " serves. Space starts the count.";
+  }
+
+  function saveSession() {
+    if (state.sessionSaved) return;
+    state.sessionSaved = true;
+    var record = {
+      id: state.sessionId,
+      completedAt: stamp(),
+      hits: state.totalHits,
+      bestHits: state.bestHits,
+      longestMs: state.longestMs,
+      goalsCleared: state.goalsCleared,
+      preset: PONG.preset,
+      challenge: state.challenge,
+      left: { saves: state.left.saves, opportunities: state.left.opportunities },
+      right: { saves: state.right.saves, opportunities: state.right.opportunities }
+    };
+    considerBest();
+    var order = [];
+    var i;
+    for (i = 0; i < state.history.length; i++) order.push(state.history[i]);
+    order.push(record);
+    state.history = dedupeAndTrim(order);
+    state.sessionsDone += 1;
+    persist();
+  }
+
+  function endRally(side) {
+    if (state.phase !== "play") return;
+    noteChance(side, false);
+    recordCue(side);
+    var sample = { hits: state.rallyHits, ms: state.rallyMs, side: side, cleared: state.goalCleared };
+    state.server = side;
+    state.serveToRight = state.server === "left";
+    state.goalsPlayed += 1;
+    state.targetMs = targetAt(state.goalsPlayed);
+    state.goalCleared = false;
+    state.countdownMs = 0;
+    state.ball.x = court.w / 2;
+    state.ball.y = court.h / 2;
+    state.ball.vx = 0;
+    state.ball.vy = 0;
+    state.landingX = null;
+    state.landingY = null;
+    if (state.mode === "practice" || state.mode === "tuning") {
+      state.phase = "ready";
+      state.message = serverName() + " serves. " + state.cue;
+      return;
+    }
+    state.rallies.push(sample);
+    state.totalHits += sample.hits;
+    if (sample.hits > state.bestHits) state.bestHits = sample.hits;
+    if (sample.ms > state.longestMs) state.longestMs = sample.ms;
+    if (state.rallies.length >= PONG.rallyCount) {
+      state.phase = "summary";
+      state.message = "Seven rallies complete. Goals " + state.goalsCleared + " of 7.";
+      saveSession();
+      if (state.bestNote) state.message += " " + state.bestNote;
+    } else {
+      state.phase = "ready";
+      state.message = serverName() + " serves. " + state.cue;
+    }
+  }
+
+  function hit(side) {
+    var paddle = side === "left" ? state.left : state.right;
+    var b = state.ball;
+    state.rallyHits += 1;
+    noteChance(side, true);
+    var rate = isNum(state.rallyRate) ? state.rallyRate : PONG.scoredRate;
+    var speed = state.baseSpeed * (1 + rate * state.rallyHits);
+    var sign = side === "left" ? 1 : -1;
+    if (rotated()) {
+      b.vx += (b.x - (paddle.x + paddleW / 2)) / PONG.angleDiv;
+      var magY = Math.hypot(b.vx, b.vy);
+      if (magY < 1e-9) {
+        b.vy = sign * speed;
+        b.vx = 0;
+      } else {
+        b.vy = sign * Math.abs((b.vy / magY) * speed);
+        b.vx = (b.vx / magY) * speed;
+      }
+      if (side === "right") b.y = paddle.y - b.r - PONG.separate;
+      else b.y = paddle.y + paddleH + b.r + PONG.separate;
+      return;
+    }
+    b.vy += (b.y - (paddle.y + paddleH / 2)) / PONG.angleDiv;
+    var mag = Math.hypot(b.vx, b.vy);
+    if (mag < 1e-9) {
+      b.vx = sign * speed;
+      b.vy = 0;
+    } else {
+      b.vx = sign * Math.abs((b.vx / mag) * speed);
+      b.vy = (b.vy / mag) * speed;
+    }
+    if (side === "right") b.x = paddle.x - b.r - PONG.separate;
+    else b.x = paddle.x + paddleW + b.r + PONG.separate;
+  }
+
+  function bounceWalls() {
+    var b = state.ball;
+    if (rotated()) {
+      if (b.x - b.r <= 0) {
+        b.x = b.r;
+        b.vx = Math.abs(b.vx);
+      } else if (b.x + b.r >= court.w) {
+        b.x = court.w - b.r;
+        b.vx = -Math.abs(b.vx);
+      }
+      return;
+    }
+    if (b.y - b.r <= 0) {
+      b.y = b.r;
+      b.vy = Math.abs(b.vy);
+    } else if (b.y + b.r >= court.h) {
+      b.y = court.h - b.r;
+      b.vy = -Math.abs(b.vy);
+    }
+  }
+
+  function predictLanding() {
+    var b = state.ball;
+    if (!(state.mode === "practice" && state.markerOn) || state.phase !== "play") {
+      state.landingX = null;
+      state.landingY = null;
+      return;
+    }
+    if (rotated()) {
+      if (b.vy === 0) {
+        state.landingX = null;
+        state.landingY = null;
+        return;
+      }
+      var xr = b.x;
+      var yr = b.y;
+      var vxr = b.vx;
+      var vyr = b.vy;
+      var targetY = vyr > 0 ? state.right.y : state.left.y + paddleH;
+      var bouncesR = 0;
+      while (bouncesR < PONG.landingSteps) {
+        bouncesR += 1;
+        if (Math.abs(vyr) < 1e-9) break;
+        var dyR = targetY - yr;
+        if ((vyr > 0 && dyR <= 0) || (vyr < 0 && dyR >= 0)) break;
+        var timeR = dyR / vyr;
+        var nextX = xr + vxr * timeR;
+        var limitX = vxr > 0 ? court.w - b.r : b.r;
+        if (vxr !== 0 && ((vxr > 0 && nextX > limitX) || (vxr < 0 && nextX < limitX))) {
+          var timeWallX = (limitX - xr) / vxr;
+          if (!(timeWallX >= 0) || timeWallX >= timeR) {
+            xr = nextX;
+            yr = targetY;
+            break;
+          }
+          yr = yr + vyr * timeWallX;
+          xr = limitX;
+          vxr = -vxr;
+          continue;
+        }
+        xr = nextX;
+        yr = targetY;
+        break;
+      }
+      state.landingX = xr;
+      state.landingY = targetY;
+      return;
+    }
+    if (b.vx === 0) {
+      state.landingX = null;
+      state.landingY = null;
+      return;
+    }
+    var x = b.x;
+    var y = b.y;
+    var vx = b.vx;
+    var vy = b.vy;
+    var targetX = vx > 0 ? state.right.x : state.left.x + paddleW;
+    var bounces = 0;
+    while (bounces < PONG.landingSteps) {
+      bounces += 1;
+      if (Math.abs(vx) < 1e-9) break;
+      var dx = targetX - x;
+      if ((vx > 0 && dx <= 0) || (vx < 0 && dx >= 0)) break;
+      var time = dx / vx;
+      var nextY = y + vy * time;
+      var limit = vy > 0 ? court.h - b.r : b.r;
+      if (vy !== 0 && ((vy > 0 && nextY > limit) || (vy < 0 && nextY < limit))) {
+        var timeWall = (limit - y) / vy;
+        if (!(timeWall >= 0) || timeWall >= time) {
+          y = nextY;
+          x = targetX;
+          break;
+        }
+        x = x + vx * timeWall;
+        y = limit;
+        vy = -vy;
+        continue;
+      }
+      y = nextY;
+      x = targetX;
+      break;
+    }
+    state.landingX = targetX;
+    state.landingY = y;
+  }
+
+  function rateForMode() {
+    if (state.mode === "tuning") return state.tunePct / 100;
+    if (state.mode === "practice") return PONG.practiceRate;
+    return PONG.scoredRate;
+  }
+
+  function serve() {
+    if (state.phase !== "ready") return;
+    state.baseSpeed = state.mode === "practice" ? PONG.practiceBase : PONG.scoredBase;
+    if (rotated()) {
+      state.ball.x = court.w / 2;
+      state.ball.y = state.server === "right" ? court.h * 0.75 : court.h * 0.25;
+    } else {
+      state.ball.x = state.server === "right" ? court.w * 0.75 : court.w * 0.25;
+      state.ball.y = court.h / 2;
+    }
+    state.ball.vx = 0;
+    state.ball.vy = 0;
+    state.rallyHits = 0;
+    state.rallyMs = 0;
+    state.goalCleared = false;
+    state.cue = "";
+    clearCross();
+    state.countdownMs = 0;
+    state.phase = "countdown";
+    state.markerOn = false;
+    state.landingX = null;
+    state.landingY = null;
+    state.message = countdownText();
+  }
+
+  function launch() {
+    var index = state.rallyIndex;
+    var path = PONG.paths[Math.floor(index / 2) % PONG.paths.length];
+    var vy = path.vy * (state.baseSpeed / PONG.scoredBase);
+    var speed = state.baseSpeed;
+    var vx = Math.sqrt(Math.max(0, speed * speed - vy * vy));
+    if (rotated()) {
+      state.ball.vy = state.server === "right" ? -vx : vx;
+      state.ball.vx = vy;
+    } else {
+      state.ball.vx = state.server === "right" ? -vx : vx;
+      state.ball.vy = vy;
+    }
+    state.rallyRate = rateForMode();
+    state.phase = "play";
+    state.rallyIndex = index + 1;
+    state.markerOn = state.mode === "practice" && state.markerWanted;
+    if (state.mode === "practice") state.message = "Practice rally.";
+    else if (state.mode === "tuning") state.message = "Tuning rally.";
+    else state.message = "Rally in play.";
+    predictLanding();
+  }
+
+  function bindName(key) {
+    if (key === "KeyS" || key === "s") return "s";
+    if (key === "KeyF" || key === "f") return "f";
+    if (key === "KeyJ" || key === "j") return "j";
+    if (key === "KeyK" || key === "k") return "k";
+    if (key === "ArrowUp") return "up";
+    if (key === "ArrowDown") return "down";
+    if (key === "ArrowLeft") return "left";
+    if (key === "ArrowRight") return "right";
+    if (key === " " || key === "Space") return "space";
+    return "";
+  }
+
+  function rawBinding(event) {
+    var code = event.code || "";
+    if (code && bindName(code)) return code;
+    if (code.indexOf("Key") === 0) return "";
+    if (event.key && bindName(event.key)) return event.key;
+    return "";
+  }
+
+  function press(key, down) {
+    var name = bindName(key);
+    if (!name) return;
+    state.keys[name] = !!down;
+    // Resume is a button. A held Space key must not start the clock again.
+    if (down && name === "space" && state.phase !== "countdown" && state.phase !== "paused") {
+      requestServe();
+    }
+  }
+
+  function requestServe() {
+    if (state.phase === "summary") beginSession();
+    if (state.phase === "ready") serve();
+  }
+
+  function releaseKeys() {
+    state.keys = Object.create(null);
+  }
+
+  function ownsKeys(event) {
+    if (!event || !event.target || !event.target.tagName) return false;
+    var tag = String(event.target.tagName).toUpperCase();
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    if (tag === "BUTTON" || tag === "A") {
+      var key = event.key;
+      var code = event.code || "";
+      return key === " " || key === "Enter" || code === "Space" || code === "Enter";
+    }
+    return false;
+  }
+
+  function onKeyDown(event) {
+    if (!event) return;
+    if (ownsKeys(event)) return;
+    var key = event.key;
+    var code = event.code || "";
+    var arrow = key === "ArrowUp" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowRight" ||
+      code === "ArrowUp" || code === "ArrowDown" || code === "ArrowLeft" || code === "ArrowRight";
+    var space = key === " " || code === "Space";
+    if ((arrow || space) && event.preventDefault) event.preventDefault();
+    if (event.repeat) return;
+    var raw = rawBinding(event);
+    if (!raw) return;
+    press(raw, true);
+  }
+
+  function onKeyUp(event) {
+    if (!event) return;
+    if (ownsKeys(event)) return;
+    var raw = rawBinding(event);
+    if (!raw) return;
+    press(raw, false);
+  }
+
+  function pause() {
+    if (state.phase !== "play" && state.phase !== "countdown") return;
+    state.pausedFrom = state.phase;
+    state.phase = "paused";
+    state.keys = Object.create(null);
+    state.message = "Paused. Choose Resume to continue.";
+  }
+
+  function resume() {
+    if (state.phase !== "paused") return;
+    state.phase = state.pausedFrom === "countdown" ? "countdown" : "play";
+    state.pausedFrom = "";
+    state.message = state.phase === "countdown" ? countdownText() : "Rally in play.";
+  }
+
+  function setMode(mode) {
+    if (mode !== "scored" && mode !== "practice" && mode !== "tuning") return;
+    if (state.phase !== "ready" && state.phase !== "summary") {
+      state.message = "Finish the rally before changing mode.";
+      return;
+    }
+    if (state.mode === mode && state.phase !== "summary") return;
+    state.mode = mode;
+    beginSession();
+  }
+
+  function setChallenge(name) {
+    if (!isChallenge(name)) return;
+    if (state.phase === "play" || state.phase === "countdown" || state.phase === "paused") {
+      state.message = "Finish the rally before changing the challenge.";
+      return;
+    }
+    if (state.mode === "scored" && state.phase !== "summary" && (state.goalsPlayed > 0 || state.rallies.length > 0)) {
+      state.message = "The challenge stays fixed for this scored session.";
+      return;
+    }
+    if (state.challenge === name && state.phase !== "summary") return;
+    state.challenge = name;
+    beginSession();
+  }
+
+  function setTune(pct) {
+    var n = Number(pct);
+    if (!isNum(n)) return;
+    if (n < PONG.tuneMin) n = PONG.tuneMin;
+    if (n > PONG.tuneMax) n = PONG.tuneMax;
+    state.tunePct = Math.round(n * 2) / 2;
+  }
+
+  function setMarker(on) {
+    state.markerWanted = !!on;
+    state.markerOn = state.mode === "practice" && state.markerWanted;
+    predictLanding();
+  }
+
+  function exportHistory() {
+    return JSON.stringify({ history: state.history, bests: state.bests });
+  }
+
+  function importHistory(text) {
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      state.message = "Import did not change the saved sessions.";
+      return false;
+    }
+    var incoming = null;
+    if (parsed && Array.isArray(parsed.history)) incoming = parsed.history;
+    else if (Array.isArray(parsed)) incoming = parsed;
+    if (!incoming) {
+      state.message = "Import did not change the saved sessions.";
+      return false;
+    }
+    var valid = [];
+    var i;
+    for (i = 0; i < incoming.length; i++) {
+      if (isValidSession(incoming[i])) valid.push(incoming[i]);
+    }
+    if (incoming.length > 0 && valid.length === 0) {
+      state.message = "Import did not change the saved sessions.";
+      return false;
+    }
+    var merged = [];
+    for (i = 0; i < state.history.length; i++) merged.push(state.history[i]);
+    for (i = 0; i < valid.length; i++) merged.push(valid[i]);
+    state.history = dedupeAndTrim(merged);
+    var maxN = maxSessionNumber(state.history);
+    if (maxN > state.sessionsDone) state.sessionsDone = maxN;
+    if (parsed && Array.isArray(parsed.bests)) {
+      for (i = 0; i < parsed.bests.length; i++) absorbBest(parsed.bests[i]);
+    }
+    for (i = 0; i < valid.length; i++) absorbBest(valid[i]);
+    state.bestNote = "";
+    persist();
+    state.message = "Imported the newest scored sessions.";
+    return true;
+  }
+
+  function movePaddles(scale) {
+    var speed = PONG.paddleSpeed * scale;
+    if (rotated()) {
+      if (state.keys.s) state.left.x -= speed;
+      if (state.keys.f) state.left.x += speed;
+      if (state.keys.j || state.keys.left || state.keys.up) state.right.x -= speed;
+      if (state.keys.k || state.keys.right || state.keys.down) state.right.x += speed;
+    } else if (state.challenge === "reverse") {
+      if (state.keys.s) state.left.y -= speed;
+      if (state.keys.f) state.left.y += speed;
+      if (state.keys.j || state.keys.up) state.right.y += speed;
+      if (state.keys.k || state.keys.down) state.right.y -= speed;
+    } else {
+      if (state.keys.f) state.left.y -= speed;
+      if (state.keys.s) state.left.y += speed;
+      if (state.keys.j || state.keys.up) state.right.y -= speed;
+      if (state.keys.k || state.keys.down) state.right.y += speed;
+    }
+    clamp(state.left);
+    clamp(state.right);
+  }
+
+  function notePlane(side, x0, y0, x1, y1) {
+    if (state.crossSide) return;
+    var paddle = side === "left" ? state.left : state.right;
+    if (rotated()) {
+      var planeY = side === "right" ? paddle.y - state.ball.r : paddle.y + paddleH + state.ball.r;
+      var crossedY = side === "right" ? y0 < planeY && y1 >= planeY : y0 > planeY && y1 <= planeY;
+      if (!crossedY) return;
+      var dy = y1 - y0;
+      var ty = dy === 0 ? 1 : (planeY - y0) / dy;
+      state.crossSide = side;
+      state.crossBallX = x0 + (x1 - x0) * ty;
+      state.crossPaddleX = paddle.x;
+      return;
+    }
+    var plane = side === "right" ? paddle.x - state.ball.r : paddle.x + paddleW + state.ball.r;
+    var crossed = side === "right" ? x0 < plane && x1 >= plane : x0 > plane && x1 <= plane;
+    if (!crossed) return;
+    var dx = x1 - x0;
+    var t = dx === 0 ? 1 : (plane - x0) / dx;
+    state.crossSide = side;
+    state.crossBallY = y0 + (y1 - y0) * t;
+    state.crossPaddleY = paddle.y;
+  }
+
+  function missSide() {
+    var b = state.ball;
+    if (rotated()) {
+      if (b.y - b.r >= court.h) return "right";
+      if (b.y + b.r <= 0) return "left";
+      return "";
+    }
+    if (b.x - b.r >= court.w) return "right";
+    if (b.x + b.r <= 0) return "left";
+    return "";
+  }
+
+  function unitFraction(from, to, bound) {
+    var span = to - from;
+    if (span === 0) return 0;
+    var t = (bound - from) / span;
+    if (t < 0) return 0;
+    if (t > 1) return 1;
+    return t;
+  }
+
+  function addPlayTime(ms) {
+    if (!(ms > 0)) return;
+    state.rallyMs += ms;
+    if (!state.goalCleared && state.rallyMs >= state.targetMs) {
+      state.goalCleared = true;
+      state.goalsCleared += 1;
+    }
+  }
+
+  function integrate(scale, dt) {
+    var b = state.ball;
+    var dist = Math.hypot(b.vx, b.vy) * scale;
+    // Short steps so a fast ball still meets a paddle it crosses.
+    var steps = Math.max(1, Math.ceil(dist / (Math.min(paddleW, paddleH) / 2)));
+    var step = scale / steps;
+    var i;
+    for (i = 0; i < steps; i++) {
+      if (state.phase !== "play") return;
+      var x0 = b.x;
+      var y0 = b.y;
+      var vx0 = b.vx;
+      var vy0 = b.vy;
+      b.x += b.vx * step;
+      b.y += b.vy * step;
+      var x1 = b.x;
+      var y1 = b.y;
+      bounceWalls();
+      var saved = false;
+      if (rotated()) {
+        if (vy0 > 0 && overlaps(state.right)) {
+          hit("right");
+          saved = true;
+        } else if (vy0 < 0 && overlaps(state.left)) {
+          hit("left");
+          saved = true;
+        }
+      } else if (vx0 > 0 && overlaps(state.right)) {
+        hit("right");
+        saved = true;
+      } else if (vx0 < 0 && overlaps(state.left)) {
+        hit("left");
+        saved = true;
+      }
+      if (saved) {
+        clearCross();
+      } else if (rotated()) {
+        if (vy0 > 0) notePlane("right", x0, y0, x1, y1);
+        else if (vy0 < 0) notePlane("left", x0, y0, x1, y1);
+      } else if (vx0 > 0) {
+        notePlane("right", x0, y0, x1, y1);
+      } else if (vx0 < 0) {
+        notePlane("left", x0, y0, x1, y1);
+      }
+      if (state.phase !== "play") return;
+      var missed = missSide();
+      if (missed) {
+        var from = rotated() ? y0 : x0;
+        var to = rotated() ? y1 : x1;
+        var bound = rotated()
+          ? (missed === "right" ? court.h + b.r : -b.r)
+          : (missed === "right" ? court.w + b.r : -b.r);
+        var elapsed = dt * (i + unitFraction(from, to, bound)) / steps;
+        if (elapsed > 0) addPlayTime(elapsed);
+        if (!state.goalCleared && state.rallyMs >= state.targetMs) {
+          state.goalCleared = true;
+          state.goalsCleared += 1;
+        }
+        endRally(missed);
+        return;
+      }
+    }
+    if (state.phase === "play") addPlayTime(dt);
+  }
+
+  function tick(dt) {
+    if (typeof dt !== "number" || !(dt > 0)) dt = PONG.frameMs;
+    if (state.phase === "paused") return;
+    movePaddles(dt / PONG.frameMs);
+    if (state.phase === "countdown") {
+      state.countdownMs += dt;
+      if (state.countdownMs >= PONG.countdownMs) {
+        state.countdownMs = PONG.countdownMs;
+        launch();
+        return;
+      }
+      state.message = countdownText();
+      return;
+    }
+    if (state.phase !== "play") return;
+    integrate(dt / PONG.frameMs, dt);
+    predictLanding();
+  }
+
+  function digest() {
+    var b = state.ball;
+    return JSON.stringify({
+      phase: state.phase,
+      mode: state.mode,
+      challenge: state.challenge,
+      server: state.server,
+      ball: { x: b.x, y: b.y, vx: b.vx, vy: b.vy },
+      left: { x: state.left.x, y: state.left.y, saves: state.left.saves, opportunities: state.left.opportunities },
+      right: { x: state.right.x, y: state.right.y, saves: state.right.saves, opportunities: state.right.opportunities },
+      rallyHits: state.rallyHits,
+      rallyMs: state.rallyMs,
+      rallyIndex: state.rallyIndex,
+      goalsPlayed: state.goalsPlayed,
+      goalsCleared: state.goalsCleared,
+      goalCleared: state.goalCleared,
+      targetMs: state.targetMs,
+      countdownMs: state.countdownMs,
+      totalHits: state.totalHits,
+      bestHits: state.bestHits,
+      longestMs: state.longestMs,
+      sessionsDone: state.sessionsDone,
+      history: state.history.length
+    });
+  }
+
+  loadFromStore();
+  beginSession();
+
+  return {
+    state: state,
+    press: press,
+    tick: tick,
+    pause: pause,
+    resume: resume,
+    setMode: setMode,
+    setMarker: setMarker,
+    exportHistory: exportHistory,
+    importHistory: importHistory,
+    handLine: handLine,
+    rallyLabel: rallyLabel,
+    scoreLine: scoreLine,
+    onKeyDown: onKeyDown,
+    onKeyUp: onKeyUp,
+    releaseKeys: releaseKeys,
+    setTune: setTune,
+    setChallenge: setChallenge,
+    requestServe: requestServe,
+    controlLine: controlLine,
+    diagramLine: diagramLine,
+    bestLine: bestLine,
+    sessionLabel: sessionLabel,
+    digest: digest
+  };
+}
+
+var pongEngineApi = {
+  createPaddleRally: createPaddleRally,
+  capFrameDt: capFrameDt,
+  PONG: PONG
+};
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = pongEngineApi;
+}
+
+if (typeof document !== "undefined") {
+  var browserStore = null;
+  try {
+    var probe = window.localStorage;
+    probe.setItem(PONG.storageKey + "-probe", "1");
+    probe.removeItem(PONG.storageKey + "-probe");
+    browserStore = probe;
+  } catch (err) {
+    browserStore = null;
+  }
+  var game = createPaddleRally(browserStore);
+  window.paddleRally = game;
+  var canvas = document.getElementById("court");
+  var rallyLine = document.getElementById("rally");
+  var handsLine = document.getElementById("hands");
+  var scoresLine = document.getElementById("scores");
+  var statusLine = document.getElementById("status");
+  var cueLine = document.getElementById("cue");
+  var storageLine = document.getElementById("storage");
+  var historyList = document.getElementById("history");
+  var exportBox = document.getElementById("export");
+  var importBox = document.getElementById("import");
+  var markerBox = document.getElementById("marker");
+  var controlsLine = document.getElementById("controls");
+  var diagramBox = document.getElementById("diagram");
+  var bestsLine = document.getElementById("bests");
+  var ctx = canvas.getContext("2d");
+  var last = 0;
+
+  function historyItemText(item) {
+    function brief(side) {
+      if (!side || !side.opportunities) return "saves unavailable";
+      return side.saves + " of " + side.opportunities;
+    }
+    var text = item.id + ". Best " + item.bestHits + " hits. Longest " + item.longestMs + " ms. Left " + brief(item.left) + ". Right " + brief(item.right) + ".";
+    if (item.preset) text += " Preset " + item.preset + ".";
+    if (typeof item.goalsCleared === "number") text += " Goals " + item.goalsCleared + " of 7.";
+    var label = game.sessionLabel(item);
+    if (label === "Earlier rules") text += " Earlier rules.";
+    else text += " Mode " + label + ".";
+    return text;
+  }
+
+  function draw() {
+    var s = game.state;
+    rallyLine.textContent = game.rallyLabel();
+    handsLine.textContent = game.handLine();
+    scoresLine.textContent = game.scoreLine();
+    statusLine.textContent = s.message;
+    cueLine.textContent = s.cue || "";
+    controlsLine.textContent = game.controlLine();
+    diagramBox.textContent = game.diagramLine();
+    bestsLine.textContent = game.bestLine();
+    storageLine.textContent = s.storageOk ? "" : "This browser kept the sessions in the page only. Use export before you close it.";
+    exportBox.value = game.exportHistory();
+    historyList.textContent = "";
+    var i;
+    for (i = 0; i < s.history.length; i++) {
+      var li = document.createElement("li");
+      li.textContent = historyItemText(s.history[i]);
+      historyList.appendChild(li);
+    }
+    ctx.fillStyle = "#1c2833";
+    ctx.fillRect(0, 0, s.court.w, s.court.h);
+    ctx.strokeStyle = "#d0d4dc";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    if (s.challenge === "rotated") {
+      ctx.moveTo(24, s.court.h / 2);
+      ctx.lineTo(s.court.w - 24, s.court.h / 2);
+    } else {
+      ctx.moveTo(s.court.w / 2, 24);
+      ctx.lineTo(s.court.w / 2, s.court.h - 24);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#f4f1ea";
+    ctx.fillRect(s.left.x, s.left.y, s.paddleW, s.paddleH);
+    ctx.fillStyle = "#9aa3b2";
+    ctx.fillRect(s.right.x, s.right.y, s.paddleW, s.paddleH);
+    if (s.landingY !== null && s.landingX !== null) {
+      ctx.fillStyle = "#f4f1ea";
+      ctx.fillRect(s.landingX - 6, s.landingY - 3, 12, 6);
+    }
+    ctx.beginPath();
+    ctx.arc(s.ball.x, s.ball.y, s.ball.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f4f1ea";
+    ctx.font = "64px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (s.challenge === "rotated") {
+      ctx.fillText(String(s.left.saves), s.court.w / 2, s.court.h * 0.28);
+      ctx.fillText(String(s.right.saves), s.court.w / 2, s.court.h * 0.72);
+    } else {
+      ctx.fillText(String(s.left.saves), s.court.w * 0.26, s.court.h * 0.52);
+      ctx.fillText(String(s.right.saves), s.court.w * 0.74, s.court.h * 0.52);
+    }
+    ctx.font = "16px system-ui, sans-serif";
+    var banner = "Target " + (s.targetMs / 1000) + "s";
+    if (s.goalCleared) banner += " cleared";
+    if (s.challenge === "reverse") banner += ". S up. F down. J down. K up.";
+    else if (s.challenge === "rotated") banner += ". Top S left F right. Bottom J left K right.";
+    else banner += ". S down. F up. J up. K down.";
+    ctx.textBaseline = "middle";
+    ctx.fillText(banner, s.court.w / 2, 16);
+    if (s.phase === "countdown") {
+      ctx.font = "64px system-ui, sans-serif";
+      ctx.fillText(s.countdownMs >= 2250 ? "START!" : (s.countdownMs >= 1500 ? "1" : (s.countdownMs >= 750 ? "2" : "3")), s.court.w / 2, s.court.h / 2 - 78);
+    }
+    if (s.phase === "paused") {
+      ctx.font = "48px system-ui, sans-serif";
+      ctx.fillText("Paused", s.court.w / 2, s.court.h / 2);
+    }
+    ctx.font = "20px system-ui, sans-serif";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(s.message, s.court.w / 2, s.court.h - 16);
+  }
+
+  window.addEventListener("keydown", function (event) { game.onKeyDown(event); });
+  window.addEventListener("keyup", function (event) { game.onKeyUp(event); });
+  document.addEventListener("focusin", function (event) {
+    var tag = event.target && event.target.tagName ? String(event.target.tagName).toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || tag === "A") {
+      game.releaseKeys();
+    }
+  });
+  window.addEventListener("blur", function () { game.pause(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) game.pause();
+  });
+  document.getElementById("resume").addEventListener("click", function () {
+    last = 0;
+    game.resume();
+  });
+  document.getElementById("classic").addEventListener("click", function () { game.setChallenge("classic"); });
+  document.getElementById("reverse").addEventListener("click", function () { game.setChallenge("reverse"); });
+  document.getElementById("rotated").addEventListener("click", function () { game.setChallenge("rotated"); });
+  document.getElementById("scored").addEventListener("click", function () { game.setMode("scored"); });
+  document.getElementById("practice").addEventListener("click", function () { game.setMode("practice"); });
+  document.getElementById("tuning").addEventListener("click", function () { game.setMode("tuning"); });
+  document.getElementById("serve").addEventListener("click", function () { game.requestServe(); });
+  var tuneBox = document.getElementById("tune");
+  var tuneRead = document.getElementById("tune-read");
+  tuneBox.addEventListener("input", function () {
+    game.setTune(tuneBox.value);
+    tuneRead.textContent = game.state.tunePct + "%";
+  });
+  markerBox.addEventListener("change", function () { game.setMarker(markerBox.checked); });
+  document.getElementById("import-now").addEventListener("click", function () {
+    game.importHistory(importBox.value);
+  });
+
+  function frame(nowMs) {
+    if (document.hidden) game.pause();
+    if (!last || game.state.phase === "paused" || document.hidden) {
+      last = nowMs;
+    } else {
+      var dt = capFrameDt(nowMs - last);
+      last = nowMs;
+      game.tick(dt);
+    }
+    draw();
+    window.requestAnimationFrame(frame);
+  }
+  draw();
+  window.requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
