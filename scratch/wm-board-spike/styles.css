@@ -1,0 +1,125 @@
+:root {
+  --bg: #f4f6f4;
+  --panel: #fff;
+  --fg: #15201c;
+  --muted: #5c6761;
+  --line: #c5cdc8;
+  --accent: #1d4ed8;
+  --warn: #9a3412;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121614;
+    --panel: #1a211e;
+    --fg: #e6ece8;
+    --muted: #97a39c;
+    --line: #35403a;
+    --accent: #7aa7ff;
+    --warn: #fb923c;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.45;
+}
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 6px;
+}
+.tag {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.banner {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.banner strong {
+  color: var(--warn);
+}
+.signin label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.signin input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  width: min(280px, 100%);
+  background: var(--panel);
+  color: var(--fg);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--panel) 92%, var(--fg));
+}
+tr:last-child td {
+  border-bottom: none;
+}
+.step {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.muted {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.unreadable {
+  color: var(--warn);
+}
+.open-claims {
+  margin-top: 20px;
+}
+.open-claims h2 {
+  font-size: 1rem;
+  margin: 0 0 8px;
+}
+footer {
+  margin-top: 24px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}

@@ -1,0 +1,294 @@
+/**
+ * Read-only fold of wf page logs for the Workshop Manager board spike.
+ * Mirrors wf src/page.rs apply() and src/board.rs book() / display_tail / pass_next.
+ */
+
+export function str(v, k) {
+  return (v && v[k] != null && typeof v[k] === "string") ? v[k] : "";
+}
+
+export function parseLogJsonl(text) {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  const events = [];
+  for (let i = 0; i < lines.length; i++) {
+    try {
+      const e = JSON.parse(lines[i]);
+      e.seq = e.seq ?? i + 1;
+      events.push(e);
+    } catch {
+      return { error: `line ${i + 1} is not valid JSON` };
+    }
+  }
+  return { events };
+}
+
+export function displayTail(pass) {
+  if (pass.tail === "pack") return pass.issue ? "ready" : "packed";
+  return pass.tail;
+}
+
+export function passNext(page, pass) {
+  const n = pass.nn;
+  const addr = page.addr;
+  const prime = page.prime || "?";
+  switch (pass.tail) {
+    case "draft":
+      return `Prime releases it: wf pack ${addr} ${n}`;
+    case "pack":
+      if (pass.issue) return `a builder claims it: wf claim ${addr} ${n} --as <name>`;
+      return `Prime issues it: wf issue ${addr} ${n} --as ${prime}`;
+    case "open":
+      return `${pass.claim || "?"} pushes the work, then wf return ${addr} ${n}`;
+    case "return":
+      return `a checker (not the builder) runs wf check ${addr} ${n}`;
+    case "withdrawn":
+      return `the next act is a new 06 note, then wf draft ${addr}`;
+    default:
+      if (pass.signoff) return `wf close ${addr} ${n}`;
+      return `Prime (${prime}) reads the check report, then wf signoff ${addr} ${n}`;
+  }
+}
+
+function howToResume(page) {
+  return `Prime (${page.prime}) or the person (${page.person}) resumes it: wf resume ${page.addr} --note "why (ref)"`;
+}
+
+function live(pass) {
+  return pass.tail !== "closed" && pass.tail !== "withdrawn";
+}
+
+export function foldPage(events) {
+  const page = {
+    addr: "",
+    title: "",
+    person: "",
+    prime: "",
+    passes: new Map(),
+    elevs: [],
+    halt: null,
+    hold: null,
+    seenLockout: false,
+    events: [],
+  };
+
+  if (!events.length) return { error: "the log is empty (no init entry)" };
+  if (events[0].kind !== "init") {
+    return { error: `log entry 1 is a ${events[0].kind}, not the init entry` };
+  }
+
+  for (const e of events) {
+    page.events.push(e);
+    const d = e.data || {};
+    const nn = Number(d.pass || 0);
+    try {
+      applyEvent(page, e, nn);
+    } catch (err) {
+      return { error: `log entry ${e.seq} is out of order: ${err.message}` };
+    }
+  }
+  return { page };
+}
+
+function applyEvent(page, e, nn) {
+  const d = e.data || {};
+  switch (e.kind) {
+    case "init":
+      page.addr = str(d, "address");
+      page.title = str(d, "title");
+      page.person = str(d, "person");
+      page.prime = str(d, "prime");
+      break;
+    case "prime":
+      page.prime = str(d, "name");
+      break;
+    case "draft": {
+      const p = page.passes.get(nn) || emptyPass(nn);
+      p.nn = nn;
+      p.tail = "draft";
+      p.issue = null;
+      p.claim = null;
+      p.pack = null;
+      p.signoff = null;
+      page.passes.set(nn, p);
+      break;
+    }
+    case "pack": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`a pack for 05.${String(nn).padStart(2, "0")}, which was never drafted`);
+      p.tail = "pack";
+      p.pack = d;
+      break;
+    }
+    case "issue": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.issue = d;
+      break;
+    }
+    case "claim": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.tail = "open";
+      p.claim = e.actor;
+      break;
+    }
+    case "unclaim": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.claim = null;
+      p.tail = "pack";
+      break;
+    }
+    case "withdraw": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.tail = "withdrawn";
+      break;
+    }
+    case "return": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.tail = "return";
+      p.ret = d;
+      break;
+    }
+    case "check": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.tail = "review";
+      p.check = [e.actor, d];
+      break;
+    }
+    case "signoff": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.signoff = [e.actor, e.seq, d];
+      break;
+    }
+    case "close": {
+      const p = page.passes.get(nn);
+      if (!p) throw new Error(`missing pass ${nn}`);
+      p.tail = "closed";
+      p.close = d;
+      break;
+    }
+    case "elevate":
+      page.elevs.push({
+        seq: e.seq,
+        pass: nn,
+        to: str(d, "to"),
+        by: e.actor,
+        item: str(d, "item"),
+        answer: null,
+      });
+      break;
+    case "answer": {
+      const at = Number(d.elevation || 0);
+      const el = page.elevs.find((x) => x.seq === at);
+      if (el) el.answer = `${str(d, "text")} (by ${e.actor}, entry ${e.seq})`;
+      break;
+    }
+    case "halt":
+      page.halt = { who: e.actor, note: str(d, "note"), seq: e.seq };
+      break;
+    case "resume":
+      page.halt = null;
+      break;
+    case "lockout":
+      page.seenLockout = true;
+      page.hold = { worker: e.actor, seq: e.seq };
+      break;
+    case "release":
+      page.hold = null;
+      break;
+    default:
+      break;
+  }
+  if (nn > 0 && page.passes.has(nn)) {
+    page.passes.get(nn).lastSeq = e.seq;
+  }
+}
+
+function emptyPass(nn) {
+  return { nn, tail: "", claim: null, issue: null, pack: null, signoff: null, lastSeq: 0 };
+}
+
+function isoTime(ev) {
+  if (ev.time) return ev.time;
+  if (ev.time_s) return new Date(ev.time_s * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  return "unknown (no time in the log)";
+}
+
+export function bookRowFromPage(name, folded) {
+  if (folded.error) {
+    return { address: name, unreadable: folded.error, title: null };
+  }
+  const p = folded.page;
+  const passes = [...p.passes.values()];
+  const countTail = (tail) => passes.filter((x) => x.tail === tail).length;
+  const packed = passes.filter((x) => x.tail === "pack" && !x.issue).length;
+  const ready = passes.filter((x) => x.tail === "pack" && x.issue).length;
+  const cur = passes.filter((x) => x.tail !== "closed" && x.tail !== "withdrawn").sort((a, b) => b.nn - a.nn)[0];
+  let claim = "none";
+  let step = "none";
+  let next;
+  if (pageHalted(p)) {
+    next = `halted. ${howToResume(p)}`;
+  } else if (!cur) {
+    next = `Prime writes a 06 note, then wf draft ${p.addr}`;
+  } else {
+    claim = cur.claim || "none";
+    step = displayTail(cur);
+    next = passNext(p, cur);
+  }
+  const openClaims = passes.filter((x) => live(x) && x.claim).map((x) => ({
+    pass: `05.${String(x.nn).padStart(2, "0")}`,
+    holder: x.claim,
+    step: displayTail(x),
+    next: passNext(p, x),
+  }));
+  const last = p.events[p.events.length - 1];
+  return {
+    address: name,
+    title: p.title,
+    person: p.person,
+    prime: p.prime,
+    entries: p.events.length,
+    lastTime: isoTime(last),
+    claimedBy: claim,
+    lockHeldBy: p.hold ? p.hold.worker : null,
+    step,
+    next,
+    counts: {
+      draft: countTail("draft"),
+      packed,
+      ready,
+      open: countTail("open"),
+      return: countTail("return"),
+      review: countTail("review"),
+      closed: countTail("closed"),
+    },
+    halted: !!p.halt,
+    openClaims,
+    passes: passes.map((x) => ({
+      nn: x.nn,
+      label: `05.${String(x.nn).padStart(2, "0")}`,
+      step: displayTail(x),
+      holder: x.claim || "—",
+      next: passNext(p, x),
+      tailStored: x.tail,
+    })).sort((a, b) => a.nn - b.nn),
+  };
+}
+
+function pageHalted(p) {
+  return !!p.halt;
+}
+
+export function loadPageFromLogText(name, text) {
+  const parsed = parseLogJsonl(text);
+  if (parsed.error) return { address: name, unreadable: parsed.error };
+  const folded = foldPage(parsed.events);
+  if (folded.error) return { address: name, unreadable: folded.error };
+  return bookRowFromPage(name, folded);
+}

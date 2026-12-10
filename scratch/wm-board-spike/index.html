@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop Manager — board spike (read-only)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Workshop Manager — board spike</h1>
+      <p class="tag">Trial only · read-only · no writes to wf logs</p>
+      <p id="fixture-meta" class="muted"></p>
+    </header>
+
+    <section class="banner signin">
+      <p><strong>Sign-in is not secured.</strong> This is a local display name only. It is not a key, not verified, and not written to any log.</p>
+      <label for="name-input">Who is looking (local name)</label>
+      <input id="name-input" type="text" name="viewer" autocomplete="name" placeholder="e.g. Matthew">
+      <p class="muted">Viewing as: <span id="viewer-name">(not set)</span></p>
+    </section>
+
+    <section>
+      <h2>Book board</h2>
+      <p class="muted">Each row is one page from the wf fixture. Step words: packed (tail pack, not issued), ready (issued), open (claimed), return, review, closed. Stored tail stays <code>pack</code> until claim.</p>
+      <table id="board-table">
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th>Step</th>
+            <th>Held / lock</th>
+            <th>Next</th>
+            <th>Log</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="open-claims">
+      <h2>Open passes in wf (from log)</h2>
+      <p class="muted">Who is working on an open pass according to claim entries — separate from the local name above.</p>
+      <table id="claims-table">
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th>Pass</th>
+            <th>Step</th>
+            <th>Claimed by</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <footer>
+      Open <code>index.html</code> in a browser (file:// is fine). Data from <code>board-data.js</code>, exported from wf pass logs.
+    </footer>
+  </div>
+  <script src="board-data.js"></script>
+  <script src="board.js"></script>
+</body>
+</html>
