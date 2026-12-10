@@ -12,7 +12,7 @@ Line numbers are from this base. A later edit can move a line by a few. Search f
 
 Decisions are named only when the code or a doc on this tree says so. Newer rows in `docs/design/DECISIONS-INDEX.md` on `prima/build` win over older docs when the two disagree. This map does not change code.
 
-Phases still to land in this same file: one extra section, then a summary at the top.
+The summary at the top is added in the last commit, after the test run.
 
 ## How a command starts
 
@@ -1056,3 +1056,65 @@ On a template 4 pack, the closing note asks five questions, including "What did 
 ### Not dead: the double gate
 
 `page::order` and the command functions both check the tail. That is on purpose. `order` runs again when the log is loaded, so a hand-written line cannot skip the command. Do not delete one of them as a duplicate.
+
+## 6. Change cookbook
+
+This is the extra pass. It stays inside the map. It does not change `src/`. Each recipe is one edit a person can make, the function to open, and the test that should move if the edit is wrong.
+
+Do one recipe at a time. Run the named test before you run the whole suite. Build with `CARGO_TARGET_DIR=target-builder` so you do not overwrite a pinned `wf`.
+
+### Change the sentence a command prints
+
+| You want | Open | Test that notices |
+|---|---|---|
+| The help text | `src/lib.rs` `HELP` (line 28) | `help_lists_overlap_ok_and_check_flags`, `help_says_a_pack_delegate_may_pack_and_may_not_close` |
+| "Next:" after a tail | `src/status.rs` `pass_next` (line 38) | `tests/page_0424.rs` |
+| Status layout | `src/status.rs` `status` (line 52) | `tests/page_0424.rs`, `tests/page_status_withdrawn.rs` |
+| Board column names | `src/board.rs` `COLUMNS` (line 25) | `each_tail_shows_in_its_column`, `board_puts_each_tail_in_its_column` |
+| Show layout | `src/show.rs` `run` (line 10) | `pass_display_states.rs`, `work_old_shape_claim_return_and_show` |
+| Stall hours default | `src/board.rs` `STALL_HOURS` (line 37) and the `24` in `src/lib.rs` observe (line 243) | `open_pass_is_stale_after_the_stall_hours` |
+
+`display_tail` (status line 29) is the only place that turns log tail `pack` into the words `packed` and `ready`. Change it once. Status, show, and the board all call it.
+
+### Change who may do something
+
+| You want | Open | Test |
+|---|---|---|
+| Only Prime may sign off or close | `src/cmd.rs` `signoff` (line 1357) and `close` (line 1415), and `refuse_if_delegate` | `non_prime_cannot_sign_off_and_close_needs_signoff`, `close_still_prime_only` |
+| Who may pack | `src/pack_delegate.rs` `must_may_pack` (line 17) | `tests/page_pack_delegate.rs` |
+| Who may draft inside a page set | `src/page_set.rs` `must_may_prime_work` (line 112) | `sublead_draft_outside_set_refused` |
+| Builder cannot check | `src/cmd.rs` `check` (line 1275) | `builder_cannot_check_own_work` |
+| First claim wins | `src/cmd.rs` `claim` (line 573) | `first_claim_wins_and_only_holder_returns` |
+
+### Change what a return must contain
+
+Open `parse_return` (`src/cmd.rs` line 876) and `RETURN_KEYS` (line 19). Version 5 shape is `src/why_first.rs` `parse_job`. The blank the builder copies is `templates/v5/return.txt` for version 5 and `templates/v4/return.txt` for version 4. `packed_templates` (`src/render.rs` line 46) picks the file.
+
+Tests: `return_with_missing_parts_is_refused`, `v5_return_with_why_status_did_issues_and_pack_review_is_accepted`, `v4_return_in_the_old_shape_is_accepted`.
+
+A new required line is a new template version. Do not edit `templates/v1/` or an older `vN` file if old packs must stay byte-for-byte. Add `templates/v6/`, teach `packed_templates`, and leave `TEMPLATE_VER` as the newest known number. The live default for a blank draft is `pack_templates`, not `TEMPLATE_VER`.
+
+### Change the questions `wf build` or `wf work` asks
+
+`wf build` questions are `ask_overview` and `ask_task_items` in `src/build.rs`. The file it writes is `write_pack_file`. Tests are the seven functions in `tests/build_session.rs`.
+
+`wf work` questions are the loop in `run_session_inner` (`src/work.rs` line 309) and `note_questions` (line 1043). Tests are `tests/work_session.rs`. If you add a question, add one answer line to the script in the test, or the next answer will be eaten by the new question.
+
+### Change a rule that also lives in the log
+
+If you change which tail may come next, change both places:
+
+1. The command, in `src/cmd.rs`.
+2. `Page::order` in `src/page.rs` line 449, the `want` table.
+
+Then add a forged-log case near `wrong_order_entries_make_the_page_unreadable` in `tests/wf.rs`. A command-only change lets a hand-written log skip your new rule. `order` is what stops that.
+
+### Change the lock file
+
+The 5 second wait is `Lock::take` (`src/lib.rs` line 103). The unit tests `acquire_waits_then_succeeds` and `acquire_refuses_after_the_wait` use a shorter wait on purpose. They call `Lock::acquire` directly. Changing 5 seconds does not change those tests. `eight_claim_runs_leave_one_claim` is the one that feels the real wait.
+
+The session lockout (a log line, face 01, 04, or 05) is `cmd::lockout` and `Page::lock_block`. It is not the `.wf-lock` file.
+
+### Characters
+
+One table. `src/chars.rs` `check_text` and `escape_line`. Tests: `categories_and_fillers_match_the_table` and `printed_fields_refuse_every_unsafe_char_class`. If you allow a character, status, observe, board, and show will stop escaping it too. That is the same function.
