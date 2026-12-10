@@ -2,6 +2,13 @@
 
 Branch: `cursor/wf-work-session-2026-12-09`
 
+## Round 9 (06 note + loop docs)
+
+| Item | Change |
+|------|--------|
+| **L2** | After next pack number: ask **`06 note? >`** when face 06 is older than last closed pass; write with face-01 lockout; `with_held` + release `wf build session` lockout on seal failure. Test: close **05.01** then build **05.02**. |
+| **L1** | Return **Next** line names `wf lockout` 05 before check; HOWTO **Finish the loop** (check / signoff / close). |
+
 ## Round 8 (docs only)
 
 HOWTO: sample `wf build` / `wf work` answers for the no-pack kit (`docs/new.md` when **File** has no list); `.gitignore` adds `practice-wf-build/`; `setup-practice-build.ps1` writes `pack-new.txt` like the shell script. No wf code changes.
@@ -30,7 +37,7 @@ Interactive **`wf build`** (`src/build.rs`): sign-in, page pick, **page-set** ga
 
 ## Tests
 
-- `build_session`: **4** tests (faces fill, open-pass early refuse, happy path, sub-lead refuse).
+- `build_session`: **5** tests (includes second pass after close + 06 note) (faces fill, open-pass early refuse, happy path, sub-lead refuse).
 - `work_session`: **23** tests (deleted untracked + tracked deletion in return).
 
 `CARGO_TARGET_DIR=target-builder cargo test --tests`:

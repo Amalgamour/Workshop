@@ -1022,7 +1022,10 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
                     p.add("wf", "tool", "elevate", json!({"pass": n, "to": "prime", "item": format!("{k} {text}")}))?;
                 }
             }
-            println!("return filed on 05.{n:02}. Next: a checker runs wf check {} {n} --as <checker>", p.addr);
+            println!(
+                "return filed on 05.{n:02}. Next: wf lockout {} 05 --reason check --as <checker>; wf check {} {n} --note <text> --as <checker>; wf release {} --as <checker> (checker must not be the builder who claimed)",
+                p.addr, p.addr, p.addr
+            );
             if push {
                 crate::render::write(p)?;
                 push_log(p, &repo(root, &x), &branch, n)?;

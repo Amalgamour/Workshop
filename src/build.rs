@@ -80,17 +80,42 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
 
     let prime_role = crate::page_set::must_may_prime_work(root, &page, &name, "build")?;
 
-    ensure_faces(pr, root, &dir, &mut page, &name, prime_role)?;
+    let out = build_session(
+        root,
+        &dir,
+        &mut page,
+        pr,
+        &name,
+        prime_role,
+    );
+    if out.is_err() {
+        if let Ok(mut p) = Page::load(&dir) {
+            let _ = release_wf_build_session_hold(&mut p, &name, prime_role);
+        }
+    }
+    out
+}
 
-    list_packs(pr, &page);
+fn build_session(
+    root: &Path,
+    dir: &Path,
+    page: &mut Page,
+    pr: &mut dyn Prompter,
+    name: &str,
+    prime_role: &str,
+) -> Res<()> {
+    ensure_faces(pr, root, dir, page, name, prime_role)?;
 
-    let nn = next_pack_nn(&page);
+    list_packs(pr, page);
+
+    let nn = next_pack_nn(page);
     pr.say(&format!("Next pack number: 05.{nn:02}."));
-    refuse_open_pass_before_draft(&page, nn)?;
+    refuse_open_pass_before_draft(page, nn)?;
+    ensure_06_note_for_draft(pr, dir, page, name, prime_role)?;
 
     let (overview, items) = loop {
-        let overview = ask_overview(pr, &page)?;
-        let items = ask_task_items(pr, root, &page, &overview)?;
+        let overview = ask_overview(pr, page)?;
+        let items = ask_task_items(pr, root, page, &overview)?;
         show_pack_preview(pr, &overview, &items);
         if let Some(true) = need_yes_no(pr, "Seal it? (yes / no) > ")? {
             break (overview, items);
@@ -100,21 +125,75 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
 
     let pack_path = write_pack_file(root, nn, &overview, &items)?;
     let addr = page.addr.clone();
-    seal_and_issue(
+    match seal_and_issue(
         root,
-        &dir,
-        &mut page,
+        dir,
+        page,
         pr,
-        &name,
+        name,
         prime_role,
         &addr,
         nn,
         &pack_path,
-    )?;
+    ) {
+        Ok(()) => {}
+        Err(e) => {
+            release_wf_build_session_hold(page, name, prime_role)?;
+            return Err(e);
+        }
+    }
 
     pr.say(&format!(
         "Pack ready: 05.{nn:02} is issued and ready for a worker. Next: wf work on page {addr}."
     ));
+    Ok(())
+}
+
+fn needs_06_note_since_close(page: &Page) -> bool {
+    let since = page.last_closed().map(|x| x.last_seq).unwrap_or(0);
+    !page
+        .faces
+        .get("06")
+        .map(|x| x.seq > since)
+        .unwrap_or(false)
+}
+
+fn ensure_06_note_for_draft(
+    pr: &mut dyn Prompter,
+    dir: &Path,
+    page: &mut Page,
+    who: &str,
+    role: &str,
+) -> Res<()> {
+    if !needs_06_note_since_close(page) {
+        return Ok(());
+    }
+    pr.say("Prime writes a 06 note, then wf draft.");
+    let text = ask_line(pr, "06 note? > ")?;
+    crate::chars::check_text_nl(&text, "06 note")?;
+    if text.is_empty() {
+        return Err("refused: 06 note cannot be empty".into());
+    }
+    prime_face_write(dir, page, who, role, "06", &text, None)?;
+    *page = Page::load(dir)?;
+    Ok(())
+}
+
+fn release_wf_build_session_hold(page: &mut Page, who: &str, role: &str) -> Res<()> {
+    let Some(h) = page.hold.clone() else {
+        return Ok(());
+    };
+    if h.worker != who || h.reason != "wf build session" {
+        return Ok(());
+    }
+    page.add(
+        who,
+        role,
+        "release",
+        json!({"face": h.face, "lockout": h.seq}),
+    )?;
+    render::write_after_append(page)?;
+    *page = Page::load(&page.dir)?;
     Ok(())
 }
 
@@ -498,6 +577,20 @@ impl DraftItem {
     }
 }
 
+fn with_held<F>(page: &mut Page, who: &str, role: &str, face: &str, f: F) -> Res<()>
+where
+    F: FnOnce(&mut Page) -> Res<()>,
+{
+    held_start(page, who, role, face)?;
+    match f(page) {
+        Ok(()) => held_end(page, who, role),
+        Err(e) => {
+            let _ = held_end(page, who, role);
+            Err(e)
+        }
+    }
+}
+
 fn seal_and_issue(
     root: &Path,
     dir: &Path,
@@ -510,26 +603,28 @@ fn seal_and_issue(
     pack_path: &Path,
 ) -> Res<()> {
     let pack_str = pack_path.to_str().ok_or("pack path not UTF-8")?;
-    held_start(page, who, role, "04")?;
-    let a = Args::parse(&[addr.to_string(), "--file".into(), pack_str.to_string()]);
-    cmd::draft(page, &a, root, who)?;
-    held_end(page, who, role)?;
+    let addr_d = addr.to_string();
+    let pack_arg = pack_str.to_string();
+    with_held(page, who, role, "04", |page| {
+        let a = Args::parse(&[addr_d.clone(), "--file".into(), pack_arg.clone()]);
+        cmd::draft(page, &a, root, who)
+    })?;
     *page = Page::load(dir)?;
 
-    held_start(page, who, role, "05")?;
-    let a = Args::parse(&[addr.to_string(), nn.to_string()]);
-    cmd::pack(page, root, &a, who)?;
-    held_end(page, who, role)?;
+    with_held(page, who, role, "05", |page| {
+        let a = Args::parse(&[addr.to_string(), nn.to_string()]);
+        cmd::pack(page, root, &a, who)
+    })?;
     *page = Page::load(dir)?;
 
     let x = page.pass(nn)?.clone();
     let hash = x.pack.as_ref().map(|p| s(p, "pack_hash")).unwrap_or_default();
     let short = if hash.len() >= 8 { &hash[..8] } else { &hash };
 
-    held_start(page, who, role, "05")?;
-    let a = Args::parse(&[addr.to_string(), nn.to_string()]);
-    cmd::issue(page, root, &a, who)?;
-    held_end(page, who, role)?;
+    with_held(page, who, role, "05", |page| {
+        let a = Args::parse(&[addr.to_string(), nn.to_string()]);
+        cmd::issue(page, root, &a, who)
+    })?;
     *page = Page::load(dir)?;
 
     pr.say(&format!("Sealed. Pack hash {short}…  Issued."));

@@ -127,6 +127,8 @@ Use these with the no-pack kit when faces **01** and **04** are already written 
 
 When **docs/** already has files, wf lists them under **Files under may touch** and you may pick by number instead of typing a path.
 
+After **05.01** is **closed**, a second **`wf build`** asks **`06 note? >`** (before the pack overview) with the text you type appended to face 06. That note is required before the next draft.
+
 ### Sample answers (`wf work`, same kit, after `wf build`)
 
 Template **5** pack from `wf build` includes a **note** job and asks **Pack review (whys and responses)?** with the other whole-pack questions.
@@ -158,6 +160,56 @@ Template **5** pack from `wf build` includes a **note** job and asks **Pack revi
 | File it? (yes / no) | `yes` |
 
 `wf build` does not yet save mid-session the way `wf work` does — finish build in one sitting when you can.
+
+After **`wf work`** files the return, wf prints a **Next** line that names **`wf lockout`** on face **05** before **`wf check`**. The checker must **not** be the builder who claimed the pass. **`wf signoff`** and **`wf close`** are **Prime only** (`pri` on the practice page).
+
+## Finish the loop (check, signoff, close)
+
+Use **`chk`** (or any name that is **not** the worker who claimed **05.01**). Prime is **`pri`**.
+
+**Linux / bash:**
+
+```bash
+export WF_ROOT=$PWD/practice-wf-build   # or practice-wf-work after wf work
+export WF=$PWD/target-builder/release/wf
+PAGE=10.10.10.9091
+
+$WF lockout $PAGE 05 --reason check --as chk
+$WF check $PAGE 1 --note "looks fine" --as chk
+$WF release $PAGE --as chk
+
+$WF lockout $PAGE 05 --reason signoff --as pri
+$WF signoff $PAGE 1 --outcome passed --note "practice loop ok" --as pri
+$WF close $PAGE 1 --as pri
+$WF release $PAGE --as pri
+
+$WF show $PAGE 05.01
+$WF status $PAGE
+$WF verify $PAGE
+```
+
+**PowerShell** (same steps; **untested** on Windows in this branch):
+
+```powershell
+$env:WF_ROOT = Join-Path $PWD "practice-wf-build"
+$wf = (Get-Content .\practice-wf-build\.wf-path.txt).Trim()
+$page = "10.10.10.9091"
+
+& $wf lockout $page 05 --reason check --as chk
+& $wf check $page 1 --note "looks fine" --as chk
+& $wf release $page --as chk
+
+& $wf lockout $page 05 --reason signoff --as pri
+& $wf signoff $page 1 --outcome passed --note "practice loop ok" --as pri
+& $wf close $page 1 --as pri
+& $wf release $page --as pri
+
+& $wf show $page 05.01
+& $wf status $page
+& $wf verify $page
+```
+
+Then run **`wf build`** again as **`pri`**; answer **`06 note?`** before drafting **05.02**.
 
 ## Tips
 

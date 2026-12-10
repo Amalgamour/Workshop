@@ -11,18 +11,19 @@ fn page_dir(e: &Env) -> std::path::PathBuf {
     e.root.join("pages").join(PG)
 }
 
-fn lock(e: &Env, face: &str, who: &str) {
+fn page_lock(e: &Env, face: &str, who: &str) {
     e.ok(&["lockout", PG, face, "--reason", "build", "--as", who]);
 }
 
-fn unlock(e: &Env, who: &str) {
+fn page_unlock(e: &Env, who: &str) {
     e.ok(&["release", PG, "--as", who]);
 }
 
-fn held(e: &Env, face: &str, who: &str, args: &[&str]) {
-    lock(e, face, who);
-    e.ok(args);
-    unlock(e, who);
+fn page_held(e: &Env, face: &str, who: &str, args: &[&str]) -> String {
+    page_lock(e, face, who);
+    let out = e.ok(args);
+    page_unlock(e, who);
+    out
 }
 
 fn init_page_for_build(e: &Env) {
@@ -42,7 +43,7 @@ fn init_page_for_build(e: &Env) {
         "--as",
         "mat",
     ]);
-    held(
+    page_held(
         e,
         "04",
         "pri",
@@ -58,7 +59,7 @@ fn init_page_for_build(e: &Env) {
             "pri",
         ],
     );
-    lock(e, "01", "pri");
+    page_lock(e, "01", "pri");
     e.ok(&[
         "face-write",
         PG,
@@ -69,7 +70,7 @@ fn init_page_for_build(e: &Env) {
         "pri",
     ]);
     e.ok(&["face-write", PG, "06", "--text", "note", "--as", "pri"]);
-    unlock(e, "pri");
+    page_unlock(e, "pri");
 }
 
 struct BuildScript {
@@ -210,20 +211,173 @@ fn wf_build_refuses_open_pass_before_overview() {
         "repo: game\nstart: main\noutcome: x\nw01: kind: note | title: n | reason: r | how: h | file: none | done when: d | check: n\nmay touch: docs/\nchecks: none\nstop if: none\ndone-when: ok.\n",
     )
     .unwrap();
-    held(
+    page_held(
         &e,
         "04",
         "pri",
         &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"],
     );
-    held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
-    held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
+    page_held(&e, "05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    page_held(&e, "05", "pri", &["issue", PG, "1", "--as", "pri"]);
     let mut pr = BuildScript {
         lines: vec!["pri".into(), "prime".into(), PG.into()],
         i: 0,
     };
     let err = run_with(&e.root, &mut pr).unwrap_err();
     assert!(err.contains("05.01") && err.contains("not closed"), "{err}");
+}
+
+fn first_build_script() -> String {
+    [
+        "pri",
+        "prime",
+        PG,
+        "write",
+        "practice",
+        "2",
+        "file-exists:docs/b.md",
+        "checks pass",
+        "",
+        "",
+        "write",
+        "Doc item",
+        "learn",
+        "type words",
+        "docs/b.md",
+        "small",
+        "file exists",
+        "file-exists:docs/b.md",
+        "no",
+        "yes",
+    ]
+    .join("\n")
+}
+
+fn close_pass_one(e: &Env) {
+    page_held(&e, "05", "bob", &["claim", PG, "1", "--as", "bob"]);
+    let pg_dir = page_dir(e);
+    let prompt = std::fs::read_to_string(pg_dir.join("05.01/PROMPT.md")).unwrap();
+    let hash = prompt
+        .lines()
+        .find_map(|l| l.strip_prefix("Pack hash: "))
+        .unwrap()
+        .split(' ')
+        .next()
+        .unwrap();
+    let branch = format!("pass/{PG}.05.01");
+    e.git(&["checkout", "-q", "-B", &branch, "main"]);
+    std::fs::write(e.root.join("game/docs/b.md"), "line\n").unwrap();
+    std::fs::create_dir_all(e.root.join("game/.workshop/returns")).unwrap();
+    let ret = format!(
+        "pack: {hash}\ndone: practice\nchanged: A docs/b.md\nnoticed: none\nw01:\n  why: learn\n  status: done\n  did: typed\n  issues: none\nw02:\n  why: close\n  status: done\n  did: note\n  issues: none\npack review: ok\nproof: ok\ndesign review: ok\nnot done: none\nunprompted: none\noverflow: none\n"
+    );
+    std::fs::write(
+        e.root.join(format!("game/.workshop/returns/{PG}.05.01.md")),
+        ret,
+    )
+    .unwrap();
+    e.git(&["add", "docs/b.md", ".workshop/returns/"]);
+    e.git(&["commit", "-q", "-m", "work"]);
+    let sha = e.git(&["rev-parse", "HEAD"]);
+    e.git(&["checkout", "-q", "main"]);
+    let file = format!(".workshop/returns/{PG}.05.01.md");
+    page_held(
+        e,
+        "05",
+        "bob",
+        &[
+            "return",
+            PG,
+            "1",
+            "--branch",
+            &branch,
+            "--commit",
+            &sha,
+            "--file",
+            &file,
+            "--as",
+            "bob",
+        ],
+    );
+    page_held(
+        e,
+        "05",
+        "cat",
+        &["check", PG, "1", "--note", "fine", "--as", "cat"],
+    );
+    page_lock(e, "05", "pri");
+    e.ok(&[
+        "signoff",
+        PG,
+        "1",
+        "--outcome",
+        "passed",
+        "--note",
+        "ok",
+        "--as",
+        "pri",
+    ]);
+    e.ok(&["close", PG, "1", "--as", "pri"]);
+    page_unlock(e, "pri");
+}
+
+#[test]
+fn wf_build_issues_second_pass_after_close_and_06_note() {
+    let e = Env::new("wf-build-r2");
+    init_page_for_build(&e);
+    std::fs::create_dir_all(e.root.join("game/docs")).unwrap();
+    std::fs::write(e.root.join("game/docs/b.md"), "b\n").unwrap();
+    let mut pr = BuildScript {
+        lines: first_build_script()
+            .lines()
+            .map(|s| s.to_string())
+            .collect(),
+        i: 0,
+    };
+    run_with(&e.root, &mut pr).unwrap();
+    close_pass_one(&e);
+    let page = Page::load(&page_dir(&e)).unwrap();
+    assert_eq!(page.pass(1).unwrap().tail, "closed");
+    let script2 = [
+        "pri",
+        "prime",
+        PG,
+        "read closed 05.01 and face 04",
+        "pass two",
+        "none",
+        "2",
+        "file-exists:docs/c.md",
+        "checks pass",
+        "",
+        "",
+        "write",
+        "Second doc",
+        "learn",
+        "type",
+        "docs/c.md",
+        "small",
+        "exists",
+        "file-exists:docs/c.md",
+        "no",
+        "yes",
+    ]
+    .join("\n");
+    let mut pr2 = BuildScript {
+        lines: script2.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+    };
+    run_with(&e.root, &mut pr2).unwrap();
+    let page = Page::load(&page_dir(&e)).unwrap();
+    assert_eq!(page.pass(2).unwrap().tail, "pack");
+    assert!(page.pass(2).unwrap().issue.is_some());
+    assert!(
+        page.hold.is_none(),
+        "wf build must not leave a session lockout held"
+    );
+    assert!(page
+        .faces
+        .get("06")
+        .is_some_and(|f| f.text.contains("read closed 05.01")));
 }
 
 #[test]
