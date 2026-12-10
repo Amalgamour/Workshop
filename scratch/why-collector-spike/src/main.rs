@@ -1,12 +1,14 @@
 //! Command line for the why-collector spike.
 //!
 //! `index` prints the derived text. `suggest` ranks pages for the typed words.
-//! `web` prints the connect web. Every command rereads the pages.
+//! `web` prints the connect web. `type` prints the suggestion after each new word.
+//! Every command rereads the pages.
 
 use std::env;
 use std::process::ExitCode;
-use why_collector_spike::{derive, load_dir, suggest_text};
 use why_collector_spike::plain::{render, render_hits};
+use why_collector_spike::typing::{as_you_type, render_steps};
+use why_collector_spike::{derive, load_dir, suggest_text};
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
@@ -53,6 +55,15 @@ fn main() -> ExitCode {
                 eprintln!("finding: {}: {}", finding.path, finding.detail);
             }
         }
+        "type" => {
+            let words: Vec<String> = args.collect();
+            if words.is_empty() {
+                usage();
+                return ExitCode::from(2);
+            }
+            let steps = as_you_type(&index, &words.join(" "));
+            print!("{}", render_steps(&steps));
+        }
         _ => {
             usage();
             return ExitCode::from(2);
@@ -67,6 +78,7 @@ fn usage() {
 usage:
   why-collector index <dir>
   why-collector suggest <dir> <words...>
+  why-collector type <dir> <words...>
   why-collector web <dir>
 
 Reads markdown face files. Prints a derived view. Does not write the pages."

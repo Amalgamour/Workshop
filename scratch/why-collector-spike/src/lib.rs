@@ -8,9 +8,11 @@ pub mod index;
 pub mod page;
 pub mod plain;
 pub mod suggest;
+pub mod typing;
 pub mod web;
 pub mod words;
 
 pub use index::{load_dir, Index};
 pub use suggest::suggest_text;
+pub use typing::as_you_type;
 pub use web::derive;

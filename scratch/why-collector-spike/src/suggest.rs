@@ -1,7 +1,7 @@
 //! Rank pages for a typed word list. Copy why lines. Do not invent one.
 
 use crate::index::{query_words, Index, WhyLine};
-use crate::words::Kind;
+use crate::words::{Kind, Word};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Hit {
@@ -21,7 +21,11 @@ pub struct Hit {
 
 /// Pages that share the typed words, best first. No match returns an empty list.
 pub fn suggest_text(index: &Index, text: &str) -> Vec<Hit> {
-    let query = query_words(text);
+    suggest_words(index, &query_words(text))
+}
+
+/// Same ranking as `suggest_text`, for a word list already split.
+pub fn suggest_words(index: &Index, query: &[Word]) -> Vec<Hit> {
     if query.is_empty() {
         return Vec::new();
     }
@@ -31,7 +35,7 @@ pub fn suggest_text(index: &Index, text: &str) -> Vec<Hit> {
         let mut matched = Vec::new();
         let mut num = 0;
         let mut why_hits = 0;
-        for word in &query {
+        for word in query {
             if page.words.contains_key(&word.norm) {
                 matched.push(word.norm.clone());
                 num += word.kind.weight();

@@ -14,6 +14,7 @@ From this folder:
 cargo test
 cargo run -- index tests/fixtures/pages
 cargo run -- suggest tests/fixtures/pages what is my name
+cargo run -- type tests/fixtures/pages timer recipes
 cargo run -- web tests/fixtures/pages
 ```
 
@@ -49,6 +50,12 @@ The word lists are a reading of `crates/ask/src/lib.rs` (ruling R11). They live 
 ## Score
 
 `score 4/4` means every typed important word was found, and the top number is the sum of their weights. A key word weighs 2. A linking word or a question word weighs 1. Ties break toward the page whose why line holds more of the matched key words, then by address.
+
+## As you type
+
+`type` prints one block per important word, in order. Filler words do not get a block. Each block is the ranking after that word, the why lines of those pages, and the edges that run between those pages only. The rest of the library stays in the index. It is not drawn until a typed word reaches it.
+
+A later word can add a page or a `shared-word` line. It cannot change the text of a why line. That text is still the line on the page.
 
 ## What this spike does not do
 

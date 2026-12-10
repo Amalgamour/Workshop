@@ -4,6 +4,7 @@ use std::process::Command;
 use why_collector_spike::index::build;
 use why_collector_spike::page::{Card, Face};
 use why_collector_spike::plain::{render, render_hits};
+use why_collector_spike::typing::as_you_type;
 use why_collector_spike::web::EdgeKind;
 use why_collector_spike::{derive, load_dir, suggest_text};
 
@@ -187,6 +188,30 @@ fn readme_is_ignored_and_orphan_is_a_finding() {
     assert!(index.findings.iter().any(|f| f.path.ends_with("no-address.md")));
     assert!(index.findings.iter().all(|f| !f.path.ends_with("README.md")));
     assert!(index.pages.keys().all(|p| p.starts_with("10.11.21.")));
+}
+
+#[test]
+fn typing_grows_the_web_and_keeps_the_why() {
+    let index = loaded();
+    let steps = as_you_type(&index, "the timer recipes");
+    let words: Vec<_> = steps.iter().map(|s| s.word.as_str()).collect();
+    assert_eq!(words, vec!["timer", "recipes"]);
+    assert_eq!(steps[0].hits.len(), 1);
+    assert_eq!(steps[0].hits[0].page, "10.11.21.1200");
+    assert_eq!(steps[0].hits[0].whys[0].why, "A timer marks the pass. Why wait.");
+    assert!(steps[0].edges.is_empty());
+    assert!(steps[1].hits.iter().any(|h| h.page == "10.11.21.1100"));
+    assert!(steps[1].hits.iter().any(|h| h.page == "10.11.21.1500"));
+    assert!(steps[1].edges.iter().any(|e| {
+        e.kind == EdgeKind::SharedWord && e.from == "10.11.21.1100" && e.to == "10.11.21.1500"
+    }));
+    let lunch = steps[1].hits.iter().find(|h| h.page == "10.11.21.1100").unwrap();
+    assert_eq!(lunch.whys[0].why, index.page("10.11.21.1100").unwrap().whys[0].why);
+}
+
+#[test]
+fn filler_only_typing_is_empty() {
+    assert!(as_you_type(&loaded(), "the a an").is_empty());
 }
 
 #[test]
