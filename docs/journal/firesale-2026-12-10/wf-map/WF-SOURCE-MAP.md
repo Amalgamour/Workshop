@@ -12,7 +12,7 @@ Line numbers are from this base. A later edit can move a line by a few. Search f
 
 Decisions are named only when the code or a doc on this tree says so. Newer rows in `docs/design/DECISIONS-INDEX.md` on `prima/build` win over older docs when the two disagree. This map does not change code.
 
-Phases still to land in this same file: command walk-throughs, the data map from a practice run, the test map, dead code, one extra section, then a summary at the top.
+Phases still to land in this same file: the data map from a practice run, the test map, dead code, one extra section, then a summary at the top.
 
 ## How a command starts
 
@@ -493,3 +493,223 @@ Rulings: the module comment states the limit. D141 and D156 are the close rule t
 | How check runs git | `src/git.rs` `run_check` and `in_worktree` |
 
 Templates live in `templates/`. `render.rs` compiles them into the binary. A wording change there is a new template version, not an edit of an old file, if you want old packs to stay byte-for-byte (axiom 6). AGENTS.md and README still say new packs record version 2. That sentence is older than the code. The code records 1–5 as named, and 5 when the draft leaves the field blank.
+
+## 2. Command walk-throughs
+
+Each step names the file and the line where that step starts. The line is the function or the branch, not every inner call.
+
+Shared start for almost every command:
+
+1. `src/main.rs:5` `main` collects arguments and calls `wf::run`.
+2. `src/lib.rs:147` `run` reads the command word.
+3. `src/lib.rs:150` root is `WF_ROOT` or `.`.
+4. `src/lib.rs:151` the name is `--as` or `WF_AS`.
+
+`build`, `work`, and `show` return from `run` before the shared page lock. `check`, `signoff`, and `close` use the shared path.
+
+### `wf build`
+
+No page argument. The session asks for the page.
+
+1. `src/lib.rs:172` sees `build` and calls `build::run`.
+2. `src/build.rs:39` `run` uses stdin. Tests call `run_with` (line 44) with a scripted prompt.
+3. `src/build.rs:45` prints `Sign in.`
+4. `src/build.rs:46` asks `Name?`. `src/chars.rs:236` `check_text` refuses a bad character.
+5. `src/build.rs:48` asks `Role?` and checks the characters. The role word is not compared to the log. The variable is dropped at line 50.
+6. `src/build.rs:52` asks `Which page?` until the address passes `page::check_addr` (`src/page.rs:117`). `stop` or end of input returns Ok and writes nothing.
+7. `src/build.rs:67` the folder is `<root>/pages/<address>/`. Missing `log.jsonl` is an error.
+8. `src/build.rs:71` `Lock::take` creates `.wf-lock` (`src/lib.rs:103`).
+9. `src/build.rs:72` `Page::load` replays the log (`src/page.rs:247`, which calls `src/log.rs:62`).
+10. `src/build.rs:73` `render::edited` (`src/render.rs:739`). A hand-edited view refuses the session.
+11. `src/build.rs:81` `page_set::must_may_prime_work` (`src/page_set.rs:112`). You must be the page Prime, or the sub-lead of a set that contains this page. The returned word is the role stored on later log lines (`prime` or `delegate`).
+12. `src/build.rs:83` `build_session`. If it returns an error, line 91 reloads the page and `release_wf_build_session_hold` (line 182) releases a lockout whose reason is `wf build session` and whose worker is you. It does not release someone else's lock.
+
+Inside `build_session` (`src/build.rs:99`):
+
+13. `ensure_faces` (line 213). If face 01 and face 04 already have text, this returns at line 222 and writes nothing. If 01 is empty, it asks Goal and Done when, then `prime_face_write` (line 262). If 04 is empty, it asks goals and appends them. If 06 is empty, it appends the fixed note `wf build session.`
+14. `prime_face_write` calls `held_start` (line 645): if no lockout is held, it appends a `lockout` on the face that write needs, reason `wf build session`. Face 06 is written under a face 01 lock (`lockout_face_for_write`, line 254). Then `page.add` writes a `face` entry (`src/page.rs:278`). Then `render::write_after_append` (`src/render.rs:813`). Then `held_end` (line 660) appends `release` and reprints. The page is reloaded from disk.
+15. `list_packs` (line 310) prints each pass and `display_tail` (`src/status.rs:29`).
+16. `next_pack_nn` (line 322) is one higher than the highest pass number, or 1.
+17. `refuse_open_pass_before_draft` (line 285). Any pass that is not `closed` and not `withdrawn` stops the session. Same idea as `cmd::draft` lines 377–384.
+18. `ensure_06_note_for_draft` (line 161). If face 06's entry is not newer than the last close, it asks `06 note?` and appends it. A second pack on a page that already closed needs this note. The first pack needs it only when step 13 did not write 06.
+19. `ask_overview` (line 326). Outcome, stop if, may touch (numbers from the grant, or a typed path), checks, done when, repo (empty means `game`), start (empty means `main`).
+20. `ask_task_items` (line 472). Repeats kind, title, reason, how, file, size, done when, check. Kind must be build, write, prove, or judge. File for build or write is picked from files under the grant (`pick_file_path`, line 454). You can type a new path. A `note` item is added after you say no to another item (line 515).
+21. `show_pack_preview` (line 532). `Seal it?` uses `need_yes_no` (`src/prompt.rs:76`). No goes back to step 19. Yes continues.
+22. `write_pack_file` (line 545) writes `<root>/.workshop/build-draft-05.NN.txt`. There is no `templates:` line in that file.
+23. `seal_and_issue` (line 594):
+    - Hold face 04, call `cmd::draft` (`src/cmd.rs:349`) with `--file` pointing at the draft file. Draft checks the 06 note, the open-pass rule, pass 01–98, and appends a `draft` entry. Pins of 04, 06, and the last closed 05 are stored.
+    - Reload.
+    - Hold face 05, call `cmd::pack` (`src/cmd.rs:465`). Pack checks fields, grant, light tier, overlap, stale pins, and the start commit. It appends a `pack` entry and prints the prompt.
+    - Reload.
+    - Hold face 05, call `cmd::issue` (`src/cmd.rs:590`). Issue appends an `issue` entry. The log tail stays `pack`. Status and show will say `ready`.
+    - If `git rev-parse --abbrev-ref HEAD` in the kit root is `packs`, call `cmd::publish_pack` (`src/cmd.rs:1121`). Otherwise say publish was skipped.
+24. `src/build.rs:146` says the pack is issued and names `wf work` as the next step.
+25. The `.wf-lock` from step 8 is dropped when `run_with` returns (`src/lib.rs:124`).
+
+Each hold in step 23 is its own lockout and release (`with_held`, line 580). That is three short locks, not one `issue` session. The D158 session lock (`--session issue`) is a different path, in `cmd::lockout` (`src/cmd.rs:788`). `wf build` does not set that flag.
+
+### `wf work`
+
+No page argument. The session asks.
+
+1. `src/lib.rs:169` sees `work` and calls `work::run`.
+2. `src/work.rs:24` `run_with`. `Sign in.`, then `Name?` and `Role?`. Both go through `check_text`. The role is not matched to a log role.
+3. `src/work.rs:37` `Which page?` until `check_addr` accepts it. `stop` or end of input returns Ok.
+4. `src/work.rs:52` missing `log.jsonl` is an error.
+5. `src/work.rs:57` takes `.wf-lock`.
+6. `src/work.rs:58` loads the page. `src/work.rs:59` refuses hand-edited views.
+7. `resume_pass` (line 134). If you already have an `open` claim:
+    - A session file at `.workshop/work-sessions/<page>.05.NN.json` (line 141) asks `Resume where you stopped?`. Yes calls `resume_session` (line 170), which loads that JSON and enters `run_session_inner` with the saved state.
+    - No session file, and the tail is still `open`, asks `Continue this pack?`. Yes starts `run_session` with `already_claimed` true (line 79). No returns Ok and leaves the claim in place.
+8. If you have no open claim, `next_ready` (line 126) picks the lowest pass with tail `pack`, an issue entry, and no claim. None: `nothing_ready_msg` (line 102) and return. A packed pass that was not issued says Prime must issue first.
+9. `src/work.rs:95` asks `Take it?`. No returns Ok. The pass stays ready for someone else.
+10. `run_session` (line 190) calls `run_session_inner` (line 203) with no saved state.
+
+Inside a new session (`state` is None, line 214):
+
+11. If no lockout is held, append `lockout` face `05`, reason `wf work session` (line 216). Reprint and reload.
+12. `lock_block` for face 05 (`src/page.rs:291`). Someone else's lock refuses you.
+13. If you did not already claim, `cmd::claim` (`src/cmd.rs:565`). Claim requires tail `pack`, an issue whose pack hash matches, no other open claim, and you are not a page-set sub-lead. It appends `claim`. The tail becomes `open`. Reprint and reload.
+14. `ensure_branch` (line 1182). First claim resets the branch to the pack's start commit (`checkout -B`). A resume checks the branch out and does not reset it.
+15. `show_goal` (line 1163) prints up to 8 lines of the packed face 01 text.
+
+Then the jobs (`src/work.rs:256`):
+
+16. `parse_items` (`src/work_item.rs:56`) and `may_touch_list`.
+17. If the saved session has no `tree_snapshot`, `git::worktree_snapshot` (`src/git.rs:271`) records the repo as it is now. Later, only paths that differ from this snapshot are candidates for the return commit (`src/work.rs:1255`).
+18. For each job, `show_step` (`src/work_item.rs:145`).
+19. A note item calls `note_questions` (line 1043): doing, not work, learned, stopped, next. `stop` saves and returns.
+20. Any other job asks, in order, unless a saved partial already has that step:
+    - `Why does this job exist?` (line 370).
+    - `do_work` (line 839). A code item tells you to edit the file and type `ready` (line 882). It does not write your keystrokes into the file. A document item (a `.md` path, `is_document_path` at `src/work_item.rs:182`) collects lines until a blank line and writes them (`partial_write_doc`, line 1013). `stop` or end of input flushes typed lines and saves the session (`PausedDoc`, line 411).
+    - Status must be one of done, partly-done, declined, need, blocked (line 438). Those words are `why_first::STATUSES` (`src/why_first.rs:7`).
+    - `What did you do?` (line 473).
+    - `Any issues?` (line 495).
+21. `format_job_block` (line 776). Template version 5 stores a why-block. Any other version stores `status - did`, and includes typed words when you typed some.
+22. After the jobs, whole-pack questions (line 520): noticed, not done, unprompted, overflow, design review. Version 5 also asks pack review (line 538). Then pack done summary (line 553). Then pack-typo (line 1071), checked by `validate_pack_typo_answer` (`src/cmd.rs:917`, D157).
+23. `run_checks` (line 819) checks out the pass branch and runs each `checks` command with `git::run_check` (`src/git.rs:218`). The output is stored as the proof line. A failed check is printed. It does not by itself refuse the return.
+24. `build_return_text` (line 1195) assembles the return. The `changed:` line is a placeholder until filing.
+25. The first 40 lines are shown. `ask_file_it` (line 801).
+    - `no` asks the done summary again and rebuilds the text.
+    - `stop` or end of input calls `save_exit` (line 689): write the session JSON, release your lockout, print that you can resume.
+    - `yes` calls `file_return` (line 1282).
+
+`file_return`:
+
+26. Check out the pass branch (line 1299).
+27. Write the return file at the pack's `return_file` path, usually `.workshop/returns/<page>.05.NN.md` inside the repo named by the pack.
+28. `return_commit_paths` (line 1255). The return file is always included. Other paths changed since the snapshot are included only when they sit in may-touch. A path outside may-touch is a warning, not a commit path, unless it is under `.workshop/work-sessions/` or the return file's folder (`is_work_internal_path`, line 1103).
+29. `git add` those paths. `staged_since_start` (`src/git.rs:164`) builds the `changed:` summary. The return file is rewritten with that summary and added again.
+30. `parse_return` (`src/cmd.rs:876`) checks the text before the commit. A bad return does not commit.
+31. `git::commit_paths` (`src/git.rs:381`) commits with message `wf work return`, using your name. If the repo has no identity, `worker_email` (`src/git.rs:64`) supplies one for that commit only.
+32. `cmd::ret` (`src/cmd.rs:979`) checks branch, file, commit, ancestry, and may-touch, then appends `return`. A job that is not `done` appends `elevate` to prime. A failed check here appends `return-refused` and leaves the tail at `open`.
+33. Views are reprinted (line 1363). The session file is deleted (line 591). `release_session` (line 1368) appends `release`. The session says the tail is now `return`.
+
+The `.wf-lock` is dropped when `run_with` returns.
+
+### `wf show <page> <NN> [--full]`
+
+Read only. No `--as`. No lock. No log line.
+
+1. `src/lib.rs:175` sees `show`. `--full` is set when the flag is present, even with an empty value (`flag` at line 87). It calls `show::run` (line 178).
+2. `src/show.rs:11` the first positional word is the page. `page::check_addr` (`src/page.rs:117`).
+3. `src/show.rs:13` the second word is the pass. `cmd::parse_pass` (`src/cmd.rs:133`) accepts `1`, `01`, or `05.01`. `+1` is refused.
+4. `src/show.rs:15` missing `log.jsonl` is `no page <addr>`.
+5. `src/show.rs:19` `Page::load`. A broken log chain stops here (`src/log.rs:62`). Show does not look at hand-edited views. It reads the log.
+6. `src/show.rs:20` `Page::pass`. A missing pass names `05.NN` when the number is 01–98 (`src/page.rs:257`).
+7. `src/show.rs:21` no pack entry is `this pass is not packed yet`.
+8. `--full` (line 22): print `ret.text`, or `(no return filed yet)`.
+9. Otherwise (line 33):
+    - One line with the address and `display_tail` (`src/status.rs:29`). Issued pack prints `ready`. Packed and not issued prints `packed`.
+    - Up to 6 lines of `face01` stored on the pack. If that field is empty, up to 6 lines of the current face 01.
+    - Each job. A version 5 block that `why_first::parse_job` accepts (`src/why_first.rs:46`) prints status, why, and did. Anything else prints the raw line, escaped (`src/chars.rs:273`).
+    - `render::git_changed_text` (`src/render.rs:866`) when the return stored a changed list.
+    - The `proof:` line from the return text, via `fields_line` (line 82).
+    - The tail word again (line 78).
+
+Show does not reprint views and does not notice a hand edit.
+
+### `wf check <page> <NN>`
+
+Flags: `--note`, `--fail`, `--dry-run`, `--raise-full`, and `--as`.
+
+1. `src/lib.rs:137` `writes` is false for `check`, so step 2 does not take `.wf-lock`. The checks can run while another command holds the file lock. The append takes the lock later.
+2. `src/lib.rs:204` would take the lock for a writing command. Check skips that.
+3. `src/lib.rs:205` loads the page.
+4. `src/lib.rs:206` computes `edited`.
+5. `src/lib.rs:256` a hand-edited view refuses check, including `--dry-run`, before `cmd::check`.
+6. `src/lib.rs:267` requires a name, then calls `cmd::check` (`src/cmd.rs:1264`). The `return` means `lib.rs` does not reprint again. `cmd::check` reprints itself on success.
+
+Inside `cmd::check`:
+
+7. `src/cmd.rs:1265` `lock_block` for face 05. You need a lockout on 05, or an issue-session lockout in your name (`src/page.rs:291`). `wf work` released its lock at the end of the return. The checker takes a new one with `wf lockout <page> 05 --reason …` before check, and `wf release` after. The message printed by `ret` (line 1025) says that.
+8. `src/cmd.rs:1267` a note or fail text is checked for bad characters.
+9. `src/cmd.rs:1274` the tail must be `return` or `review`.
+10. `src/cmd.rs:1275` you must not be the claim holder.
+11. `src/cmd.rs:1277` you must not be the name on the issue entry (`by`).
+12. A signoff already filed refuses a real check (line 1280). `--dry-run` skips that refusal and the "already passed" refusal (lines 1279–1288).
+13. A real re-check is allowed only when the last verdict is `fail` (line 1286).
+14. The pack and the return must be present (lines 1289–1290).
+15. Check commands (line 1296). Default: the draft field `checks`, split on `;`. `--raise-full` uses `full-checks` and refuses when that field is empty.
+16. Line 1303: at least one command, unless `--dry-run`. The error says a check must run at least one command.
+17. `git::in_worktree` (`src/git.rs:190`) checks out the returned commit in a temporary worktree. `git::run_check` (`src/git.rs:218`) runs each command there. This is the slow part, and it does not hold `.wf-lock`.
+18. `frame_ok` (line 1314): every changed path is the return file or inside may-touch.
+19. Verdict is `pass` only when every command passed, the frame is ok, and `--fail` was not set (line 1315). `--fail` forces `fail` even when the commands passed. That is how a checker marks a done-when line that the commands cannot see.
+20. `--dry-run` (line 1317) prints the report from `check_report` (line 1227) and returns. Nothing is appended.
+21. Line 1322 takes `.wf-lock`, reloads, and refuses if views were edited during the run.
+22. Line 1327: the tail, the signoff, the pack hash, the return hash, and the previous check must still match what was loaded in step 9. A change during the run refuses the append.
+23. The same builder and re-check rules run again on the reloaded page (lines 1338–1341).
+24. `check_report` (line 1227) builds the text: each command, the frame, each job, jobs not done, packed done-when, face 01 drift (`face01_drift`, `src/page.rs:199`), the note, and the fail text.
+25. Line 1345 appends `check` with verdict, report, commit, and at most 40 lines of each command's output (`clip_check_out`, `src/git.rs:409`). The tail becomes `review` (`src/page.rs:570`).
+26. Line 1347: two or more failed checks on this pass append `elevate` to prime, actor `wf`, role `tool`.
+27. Line 1351 prints the verdict and the report, escaped.
+28. Line 1352 `render::write_after_append`. The lock from step 21 drops when `check` returns.
+
+### `wf signoff <page> <NN> --outcome …`
+
+1. `src/lib.rs:137` signoff writes, so `src/lib.rs:204` takes `.wf-lock` before the load.
+2. `src/lib.rs:205` loads the page. `src/lib.rs:256` refuses hand-edited views.
+3. `src/lib.rs:287` requires a name.
+4. `src/lib.rs:288` `pack_delegate::refuse_if_delegate` (`src/pack_delegate.rs:37`). A live pack-delegate who is not Prime and not the person is refused.
+5. `src/lib.rs:303` calls `cmd::signoff` (`src/cmd.rs:1355`).
+6. `src/cmd.rs:1356` `lock_block` for face 05. Same lockout rule as check.
+7. `src/cmd.rs:1357` `must_be` prime (`src/cmd.rs:83`). A sub-lead who is not the page Prime cannot sign off. That is the D141 / D156 close rule, enforced here by "only the prime".
+8. `src/cmd.rs:1360` tail must be `review`. A check must have been filed. There is no signoff from `return`.
+9. `src/cmd.rs:1361` `--outcome` is required. It must be one of passed, failed, blocked, needs-authority (`OUTCOMES`, line 18).
+10. `src/cmd.rs:1364` `passed` requires the check verdict `pass`.
+11. Cards named in `--cards` are split on commas (`split_list`, `src/page.rs:101`). Each piece is `wNN=word`.
+12. If the outcome is `passed`, `refuse_passed` (line 1208):
+    - Every job whose first word is need, blocked, declined, or partly-done (`jobs_not_done`, line 71) must appear in `--cards`.
+    - An elevation to person on this pass must have an answer.
+    - Face 01 drift needs a `--note`.
+13. Default cards (line 1377). A declined or partly-done job becomes `carried` even when the outcome is passed (line 1381). Otherwise: passed means accepted, failed means discarded, a `done` job on blocked or needs-authority means accepted, and the rest mean carried.
+14. `--cards` may replace a default. The word must be accepted, carried, discarded, or candidate (`CARD_WORDS`, line 17). The job id must already exist.
+15. A note with a reason and a `(ref)` is required when the outcome is passed and a job is not done or face 01 drifted, or when you changed a default card (`why_ref`, line 53). Otherwise a note is optional and `none` is stored when you omit it.
+16. Line 1408 appends `signoff`. The tail stays `review` (`apply` sets `signoff` and does not change the tail, `src/page.rs:575`).
+17. The function prints the next step: `wf close`.
+18. Back in `src/lib.rs:320`, `render::write_after_append` reprints views. On an error after a successful append, `src/lib.rs:317` still tries `render::write`.
+
+### `wf close <page> <NN>`
+
+1. Same front door as signoff: `.wf-lock` (`src/lib.rs:204`), load, refuse a hand edit (`src/lib.rs:256`), require a name (`src/lib.rs:287`), refuse a pack-delegate (`src/lib.rs:288`).
+2. `src/lib.rs:308` calls `cmd::close` (`src/cmd.rs:1413`).
+3. `src/cmd.rs:1414` `lock_block` for face 05.
+4. `src/cmd.rs:1415` only the page Prime.
+5. `src/cmd.rs:1418` tail must be `review`.
+6. `src/cmd.rs:1419` a signoff must exist. The message is `Prime has not signed off this pass`.
+7. `src/cmd.rs:1420` the stored signer must equal `prime_at` for that entry (`src/page.rs:273`). The caller must be the current prime (step 4). The caller does not have to be the signer. If `set-prime` ran after the signoff, the new prime may close, as long as the old signer really was prime at the signoff entry. A signature whose actor was not prime at that entry is refused.
+
+```rust
+need(p.prime_at(seq) == signer, format!("refused: {} was not prime at entry {seq}", ...))?;
+```
+
+Yes: the stored signer must have been prime at that entry. The caller must be the current prime (must_be). They can be different people if set-prime happened after the signoff. I should say that accurately and not the confused sentence.
+
+8. Pack, return, and check must all be present (line 1421).
+9. If the signoff outcome is `passed`, `refuse_passed` runs again (line 1424). The note on the signoff must itself be a valid why-ref, or the drift half of `refuse_passed` fails. Then face 01's current entry number must be less than or equal to the signoff entry (line 1426). A face 01 write after the signoff refuses a passed close. The stored note does not waive that second check.
+10. `fill` (`src/render.rs:64`) fills `templates/close.txt` (`T_CLOSE` in `src/render.rs:18`). The record includes pack hash, return hash, commit, branch, checker, check summary, signer, entry, outcome, cards, and note. Git changed paths are appended when the return has them (line 1432).
+11. Line 1439 appends `close` with the outcome, the cards, the record, and `record_hash`. `apply` sets the tail to `closed` (`src/page.rs:576`).
+12. The record is printed, escaped.
+13. `src/lib.rs:320` reprints views. Face 05 and `05.NN` views now show the close record (`src/render.rs:373`).
+
+Close does not run the check commands again. It re-runs the passed-signoff refusals only.
