@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop Manager research · templates, books, pages, stack</title>
+<style>
+:root{--bg:#121614;--panel:#1a1f1d;--fg:#e4eae7;--muted:#9aa49f;--line:#34403b;--soft:#222926;--submit:#fb923c;--write:#fb7185;--issue:#7aa7ff;--ident:#4ade80;--fix:#facc15;--read:#8f9a95;--guard:#c4a5ff;--tmpl:#2dd4bf;
+--f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.sheet{max-width:1080px;margin:0 auto;padding:28px 18px 56px;display:grid;gap:30px}
+header{display:grid;gap:10px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.status{display:inline-block;color:var(--fg);border:1px solid var(--fg);padding:0 6px;border-radius:3px;font-family:var(--f-mono);font-size:12px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0 0 6px;letter-spacing:.01em}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.15} h2{font-size:23px;color:var(--tmpl)} h3{font-size:17px;margin-top:10px}
+section{display:grid;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
+section:empty{display:none}
+p{margin:0;max-width:78ch} ul,ol{margin:0;padding-left:22px;display:grid;gap:5px;max-width:84ch}
+code{font-family:var(--f-mono);font-size:13.5px;background:var(--soft);padding:1px 5px;border-radius:3px;color:var(--tmpl)}
+pre{font-family:var(--f-mono);font-size:13.5px;background:#0d100f;border:1px solid var(--line);border-left:3px solid var(--tmpl);border-radius:6px;padding:14px 16px;overflow-x:auto;margin:0;line-height:1.5}
+.tbl{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14.5px} th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--soft)}
+a{color:var(--issue);word-break:break-all} strong{color:#fff}
+section:nth-of-type(2) h2{color:var(--ident)}
+</style></head><body><main class="sheet">
+<header><div class="eyebrow">Amalgamour Workshop · Workshop Manager research · v1</div><span class="status">Status: proposal, not seated</span></header>
+<section><h1>Workshop Manager research: templates, books, pages, and how to build the stack</h1>
+<p><strong>Status: proposal, not seated.</strong> This is research only. It changes no ruling, opens no pass, and seats nothing.<br>Written Wed Dec 9, 2026, about 8:05 PM CST, for Matthew (t833u).<br>Repo read: Amalgamour/Workshop. Branch <code>cursor/stage2-cores-2026-12-09</code> at <code>a89b8474</code>, plus <code>workflow</code> at <code>f8ae3863</code> for wf's live templates.</p>
+<p>Short lines. Findings first. Details after.</p>
+</section><section><h2>1. Findings first</h2>
+<ol><li><strong>Real shop systems all share one shape.</strong> A work order is a card. It sits in one column at a time. One person holds it. A clock records who is working on it. Our design already has this shape: pages are the cars, <code>05.NN</code> passes are the work orders.</li><li><strong>The best systems keep a log and build every screen from it.</strong> Temporal and event sourcing both work this way. Our rule "the log is the truth, faces are views" matches. Keep it.</li><li><strong>Good forms put the check right next to the field.</strong> GitHub issue forms and AI "structured outputs" both do this. That is exactly t746u: guardian checks on face 02, beside each field.</li><li><strong>Moving a card is a gated step, not a drag.</strong> Jira runs conditions, validators, and post-functions on each move. Our version: wf is the clerk, the guardian checks each hand-in, and the board only reads.</li><li><strong>A template should be a pair: hand-out and hand-back.</strong> The model gets act, pull, and the fields to fill. The compute keeps the checks. Both read the same template page, so they cannot drift.</li><li><strong>Five template shapes cover the first loop:</strong> work (pack + return), check note, band open (NN00 + NN01), sign-in session, and a template for writing templates. Each one reuses a draft we already have.</li><li><strong>A book starts at its door (<code>0000</code>) and grows by bands.</strong> Each band opens with a register (<code>NN00</code>, compute-owned) and a master (<code>NN01</code>, the frame and goals). Work pages come after.</li><li><strong>Build the stack in layers, bottom up:</strong> record, clerk (wf), guardian, template book, views (the Workshop Manager), sign-in. Each layer only talks to the one below it.</li><li><strong>Build first: a thin slice that works end to end.</strong> This is Cockburn's "walking skeleton" and Gall's law. For us that slice is the four Stage 2 goals: open the Workshop Manager, show the board, add sign-in, read wf.</li><li><strong>Nothing here overrides a ruling.</strong> Nine places where research or older drafts differ from a ruling are listed in section 8. The ruling is kept every time.</li></ol>
+</section><section><h2>2. What already exists (read before proposing)</h2>
+<p>Everything below is on <code>cursor/stage2-cores-2026-12-09</code> (<code>a89b8474</code>) unless marked.</p>
+<div class="tbl"><table><thead><tr><th>Piece</th><th>Where</th><th>What it gives us</th></tr></thead><tbody><tr><td>Two books, template book design</td><td><code>docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md</code></td><td>t743u (two books), t744u (act, pull, fill, check), D2 (<code>00.00.02</code> "templates"), the work-order view, N9 test for "finished"</td></tr><tr><td>Template rulings</td><td><code>docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md</code> Theme 6; <code>docs/design/DECISIONS-INDEX.md</code> D140</td><td>CD-D24 seat at 00.00.02; CD-D34 pack checked against its template version; CD-D38 template holds how, what to fill, what may be edited, kernel refs; D140 temporary book now, vetted before all desks</td></tr><tr><td>Templates as fields</td><td><code>docs/spec/drafts/TEMPLATE-FIELDS.md</code> (draft)</td><td>field record (owner, kind, data, checks, when), field kinds, data kinds, worked return example</td></tr><tr><td>NN00 register template</td><td><code>docs/spec/templates/NN00-REGISTER-TEMPLATE.md</code> (draft)</td><td>what compute fills at band open, what a Prime fills</td></tr><tr><td>NN01 master template</td><td><code>docs/spec/templates/NN01-MASTER-TEMPLATE.md</code> (draft)</td><td>goal, why, minimum deliverable, done when, order, out of frame</td></tr><tr><td>Stage 2 cores</td><td><code>docs/design/cores/stage2/</code> (Overview, NN00, NN01, Band Open, Sign-in and Writer, Labs)</td><td>Stage 2 goals (t832u), band open flow, pass cycle (t823u, t828u)</td></tr><tr><td>Workshop Manager demo</td><td><code>docs/design/WM-DEMO-01-DESIGN-2026-12-08.md</code></td><td>five screens: Board, Page, Work order, Who is working, Review notes. Read-only from the wf log</td></tr><tr><td>Board plan</td><td><code>docs/design/WF-BOARD.md</code></td><td>columns, attention rules, stale shown as stale</td></tr><tr><td>Punch clock</td><td><code>docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md</code></td><td>off clock / standby / working (D146); clock never writes wf</td></tr><tr><td>Sign-in</td><td><code>docs/plan/workorders/WO-MODEL-SIGNIN-2026-11-30.md</code>, <code>docs/checks/SIGNIN-PHASE1-RULINGS.md</code></td><td>local, not secured first (D139, D143, D145)</td></tr><tr><td>Book layout</td><td><code>docs/design/book-layout.md</code> (draft, Q30 open)</td><td>door, overrides, required static pages, working pages, bands</td></tr><tr><td>Face jobs</td><td><code>DECISIONS-INDEX.md</code> D24</td><td>01 law, 02 schema, 03 operate, 04 user why, 05 tasks, 06 notes, 07 reserved, 08 map</td></tr><tr><td>Address code</td><td><code>crates/seqaddr-core/</code></td><td>address parse, faces, log, validate</td></tr><tr><td>wf's live templates</td><td><code>workflow</code> branch <code>templates/v5/prompt.txt</code>, <code>templates/v5/return.txt</code></td><td>today's real hand-out and hand-back</td></tr><tr><td>Stage 8 cores</td><td><code>docs/design/cores/stage8/</code> ("Compute Runs the Work", "Desks Shelves and Books")</td><td>the long-term automation picture</td></tr></tbody></table></div>
+<p><strong>What does not exist yet:</strong> any page in <code>00.00.02</code>. Stage 1 goal G6 (first two templates, pack and return) is "Not started" (<code>docs/plan/STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md</code>).</p>
+</section><section><h2>3. Best practices from real systems</h2>
+<h3>3.1 Work orders</h3>
+<ul><li><strong>Body shops.</strong> CCC ONE builds a repair plan out of repair phases, such as teardown, bodywork, mechanical, and refinish. Shops watch them on digital production boards. [S1, S2]</li><li><strong>Shopmonkey.</strong> An order has only one status at a time: estimate, repair order, or invoice. Moving it to a set board column changes its status. [S3]</li><li><strong>Take for us:</strong> one work order = one <code>05.NN</code> pass. It is in one state at a time: draft, ready, return, review, or closed (t823u, t828u).</li><li><strong>Do not take:</strong> "drag a card to change status". On our board a card moves only when wf records a step (CD-D4, G5).</li></ul>
+<h3>3.2 The board</h3>
+<ul><li><strong>Kanban Method:</strong> see the work, limit work in progress, manage flow, make policies explicit. [S4]</li><li><strong>Jira:</strong> a column shows one or more statuses. Teams can set limits on a column. [S5]</li><li><strong>Take for us:</strong><br>• one row per page, one card per work order (WF-BOARD, WM demo).<br>• columns from D152: Draft, Ready, Working, Waiting check, Checked, Closed.<br>• "make policies explicit" = show <strong>next</strong> on every row: who owes the next move.<br>• an <strong>attention</strong> list first (WF-BOARD §4). Stale shown as stale.</li><li><strong>Later, not now:</strong> limits on work in progress per column. No ruling covers it yet.</li></ul>
+<h3>3.3 Sign-in and the clock</h3>
+<ul><li><strong>Tekmetric:</strong> a technician clocks in to a job. The clock keeps running until stopped. When the labor is marked complete, the clock stops on its own. [S6]</li><li><strong>Take for us:</strong><br>• sign in, then on clock (standby), on clock (working), off clock (D146).<br>• the clock stops when the return is filed, so no one forgets.<br>The 11-30 design already says: filing a return drops the claim and lock in the same step.<br>• the clock records time. It <strong>never</strong> writes wf (Q7 ruling A).</li></ul>
+<h3>3.4 Assignment</h3>
+<ul><li><strong>Camunda user tasks:</strong> a task has one <code>assignee</code>, plus <code>candidateUsers</code> and <code>candidateGroups</code> who may claim it. [S7]</li><li><strong>GitHub issue forms</strong> can set default assignees in the form. [S8]</li><li><strong>Take for us:</strong><br>• a pass in Ready has "candidates" (who may claim). Once claimed, it has one holder.<br>• this matches "claimed by" and "lock held by" (D152).<br>• who may claim comes from the template and the grant, not from the board.</li></ul>
+<h3>3.5 Status moves (the gate)</h3>
+<ul><li><strong>Jira:</strong> each move can have conditions (may this person do it?), validators (is the input good?), and post-functions (what happens after). Moves are one-way. [S9, S10]</li><li><strong>Jira:</strong> editing a live workflow makes a draft first, then publishes it. [S9]</li><li><strong>Take for us:</strong><br>• condition = sign-in and grant.<br>• validator = the guardian, reading the checks on face 02 of the template.<br>• post-function = the writer records the entry (and drops the claim on return).<br>• changing a template = a new pass on the template page, never an edit in place. CD-D34 then checks each pack against the template version it was made with.</li></ul>
+<h3>3.6 The record</h3>
+<ul><li><strong>Event sourcing:</strong> every change is stored as an event, in order. The past state can be rebuilt from the log. [S11]</li><li><strong>Temporal:</strong> the event history is the full log of a workflow run. It is how a run recovers after a crash. [S12, S13]</li><li><strong>Take for us:</strong> this is our page log. "Past runs" = the log, read in order (N11). The Workshop Manager must not keep a second list.</li></ul>
+</section><section><h2>4. How the compute runs a template</h2>
+<h3>4.1 The run, in five steps</h3>
+<ol><li><strong>Pick.</strong> The clerk (wf) finds the template for this hand-in in <code>00.00.02</code>, at an exact entry.</li><li><strong>Pull.</strong> It gathers what the template says to pull: the pack page, the grant, past fix lists. It sends the <strong>content</strong>, pinned to an exact entry (N12, v17 item 9).</li><li><strong>Hand out.</strong> It sends the model: act (how), pull (what to read), and fill (the fields). Compute-owned fields are already filled.</li><li><strong>Take back.</strong> The model hands in the filled fields.</li><li><strong>Check and record.</strong> The guardian runs each field's check from face 02. Pass: the writer records it. Fail: the writer records the refusal and sends a fix list. The claim stays.</li></ol>
+<p>This is the "prompt chaining with a gate" pattern: each step is checked by code before the next. [S14]<br>AI structured outputs show the same lesson: a schema forces required fields and allowed values, but the app must still check rules the schema cannot say. [S15] For us that is the checker, who judges meaning (TEMPLATE-FIELDS §4).</p>
+<h3>4.2 Where each part of a template sits (faces)</h3>
+<p>One template = one page in <code>00.00.02</code>. Each part goes on the face that already has that job (D24).</p>
+<div class="tbl"><table><thead><tr><th>Face</th><th>Job (D24)</th><th>On a template page</th></tr></thead><tbody><tr><td>00</td><td>stamp and registry</td><td>address, title, template kind, which pages and faces it may be used for</td></tr><tr><td>01</td><td>law</td><td>the rules that govern this template: axioms cited, who may use it</td></tr><tr><td>02</td><td>schema / templates</td><td><strong>every field, with its guardian check right next to it (t746u)</strong></td></tr><tr><td>03</td><td>operate</td><td>act (how to do it) and pull (what to read first)</td></tr><tr><td>04</td><td>user why</td><td>why this template exists, in plain words</td></tr><tr><td>05</td><td>tasks</td><td>its own passes: how the template itself changes (lineage)</td></tr><tr><td>06</td><td>notes</td><td>lessons from past runs</td></tr><tr><td>07</td><td>reserved</td><td>not used</td></tr><tr><td>08</td><td>map</td><td>links to the pages it pulls and the pages that use it</td></tr></tbody></table></div>
+<p>Reuses: the 11-30 design N14 (one page per piece of work), with the checks moved to face 02 by t746u. See conflict K1.</p>
+<h3>4.3 One field row on face 02</h3>
+<p>Reused from TEMPLATE-FIELDS §4. Each field is one row.</p>
+<div class="tbl"><table><thead><tr><th>key</th><th>label</th><th>owner</th><th>required</th><th>data</th><th>when</th><th>guardian check</th></tr></thead><tbody></tbody></table></div>
+<ul><li><strong>owner</strong> is compute, person, or model (axiom 3).</li><li>A compute-owned field is never typed by a model. If one is, the return is refused.</li><li>The guardian checks shape only. The checker judges meaning.</li></ul>
+<h3>4.4 Template shape T1: work (pack + return)</h3>
+<p>The main one. Reuses wf v5 <code>prompt.txt</code> and <code>return.txt</code>, TEMPLATE-FIELDS §8, and the 11-30 return-face example.</p>
+<pre>00.00.02.PPPP   title: work · return            (page number waits on Q30)
+
+03 operate · act
+  Do the jobs in your pack. Write the why first for each job.
+  Commit on your pass branch. Then fill this face and hand it in.
+  Do not release your claim. The clerk does that when it records your return.
+
+03 operate · pull
+  - the pack page: goal, done when, may touch, stop if (face 01, 05)
+  - your claim on this work order
+  - the fix list from any earlier run on this order
+
+02 schema · fill + check
+  key            owner    data       guardian check
+  pass           compute  text       matches page.05.NN
+  pack           compute  SHA        sha256 of the pack entry; model may not type it
+  commit         compute  SHA        40 hex; on the pass branch; from start commit
+  files          compute  paths      every path inside may-touch
+  job.why        model    why        not empty; not a placeholder; names pack axioms
+  job.status     model    choice     done | partly-done | declined | need | blocked
+  job.did        model    text       not empty
+  tests          model    text       "passed" only with output
+  not-done       model    text       not empty ("none" allowed)
+
+04 why    The return is how a worker proves the work against the pack.
+08 map    used by: every 05.NN pack · pulls: pack page, claim, fix list</pre>
+<h3>4.5 Template shape T2: check note</h3>
+<p>Reuses the moves table in the 11-30 design (Returned → Checked).</p>
+<pre>title: work · check note
+03 act    Read the return and the commit. Run the tests. Judge each claim.
+03 pull   the return, the pack, the commit diff, the test output
+02 fill + check
+  verdict    checker  choice  pass | fail
+  checker    compute  text    not the builder (from sign-in)
+  findings   checker  list    each finding cites evidence (file, line, or output)
+  fix-list   checker  list    required if verdict is fail</pre>
+<h3>4.6 Template shape T3: band open (NN00 register + NN01 master)</h3>
+<p>Reuses the NN00 and NN01 draft templates and the Band Open core.</p>
+<pre>title: band · open
+03 act    Open a band. The compute makes NN00. You frame NN01.
+02 fill + check (NN00, register)
+  address         compute  SeqAddr  ends in 00
+  master          compute  SeqAddr  same hundred, ends in 01
+  contents        compute  list     derived from pages in NN00-NN99
+  title           prime    text     required
+  role            prime    choice   plan-docs | dev | labs
+02 fill + check (NN01, master)
+  goal            prime    text     not empty
+  why             prime    why      not empty
+  minimum         prime    text     not empty
+  done-when       prime    list     each line checkable
+  band-register   compute  SeqAddr  must match NN00 (both-way link, axiom 8)</pre>
+<h3>4.7 Template shape T4: sign-in session</h3>
+<p>Reuses WO-PUNCH-CLOCK-01 (D146) and the sign-in rulings (D139: not secured first).</p>
+<pre>title: session · punch
+02 fill + check
+  who        person/model  choice  a known slot name (t718u)
+  state      compute       choice  off clock | on clock (standby) | on clock (working)
+  page-pass  compute       text    a real claim in the wf log
+  time       compute       time    server clock, zone named
+rule: the clock never writes wf. A return filed stops "working".</pre>
+<h3>4.8 Template shape T5: template for templates</h3>
+<p>Reuses N9 ("a template for writing templates").</p>
+<pre>title: template · write
+02 fill + check
+  title          prime    text     not empty
+  used-for       prime    list     page types and faces it may be used with
+  fields         prime    list     each row has key, owner, data, check
+  act / pull     prime    text     not empty
+  why            prime    why      not empty
+  tried-by       compute  text     someone who did not write it ran it (axiom 9)</pre>
+<p>With T1 to T5, plus small ones for pack, assignment, and close, the N9 test can run: one pack from Draft to Closed using only templates, checked by someone who did not write them.</p>
+</section><section><h2>5. How to set up a book</h2>
+<h3>5.1 Two books (t743u)</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Work book</th><th>Template book</th></tr></thead><tbody><tr><td>What</td><td>the record of building the Workshop project</td><td>how to act, what to pull, what to fill, what is checked</td></tr><tr><td>Address</td><td>its own address in the library (N8, CD-D35)</td><td><code>00.00.02</code>, titled "templates", a desk book on the kernel desk</td></tr><tr><td>Who reads</td><td>everyone, through the board</td><td>the clerk (to make forms) and the guardian (to check)</td></tr><tr><td>Who writes</td><td>the writer, as work is recorded</td><td>the writer, only when a pack changes a template</td></tr><tr><td>Now</td><td>exists</td><td>temporary book now; vetted before all desks use it (D140)</td></tr></tbody></table></div>
+<p>The template book is not a renamed work book (t743u).</p>
+<h3>5.2 What a book holds (from the book-layout draft; Q30 still open)</h3>
+<div class="tbl"><table><thead><tr><th>Range</th><th>What it is</th></tr></thead><tbody><tr><td><code>0000</code></td><td>the door: the book's identity (title in the stamp, N15)</td></tr><tr><td><code>0001-0009</code></td><td>overrides (none while the app is built, R21)</td></tr><tr><td><code>0010-0019</code></td><td>required static pages: contents, dictionary, concordance</td></tr><tr><td><code>0020-0099</code></td><td>working pages (R17)</td></tr><tr><td><code>0100-0999</code></td><td>standard bands from the kernel</td></tr><tr><td><code>1000-9998</code></td><td>user space: our bands</td></tr><tr><td><code>9999</code></td><td>continuation</td></tr></tbody></table></div>
+<h3>5.3 How a book starts</h3>
+<ol><li><strong>Door.</strong> The compute writes <code>0000</code> with the title.</li><li><strong>Required pages.</strong> Contents, dictionary, concordance. The compute keeps contents up to date.</li><li><strong>First band.</strong> A Prime asks wf to open a band. The compute makes <code>NN00</code> from template T3. The Prime frames <code>NN01</code>.</li><li><strong>Work pages.</strong> Each piece of work gets its own page. Its passes are work orders on <code>05.NN</code>.</li></ol>
+<h3>5.4 Register and master</h3>
+<ul><li><strong>NN00, register.</strong> The door into the band. Owned by the compute. Lists what is in the band and points to the master and the continuation. Not a job page.</li><li><strong>NN01, master.</strong> The frame of the band: goal, why, minimum deliverable, done when, order, out of frame. Authority and lead.</li><li>Each points at the other. A mismatch is a finding (axiom 8).</li></ul>
+<h3>5.5 How templates connect to books</h3>
+<ul><li>A work page <strong>cites</strong> the template it was made with, by address, title, and entry (CD-D34).</li><li>The template content is <strong>sent</strong>, pinned to that entry (N12). The worker never browses the template book (v17 item 9).</li><li>A template change is a new pass on the template page. Old packs keep their old version.</li></ul>
+</section><section><h2>6. The kinds of pages we need</h2>
+<div class="tbl"><table><thead><tr><th>Page kind</th><th>Where</th><th>Who writes it</th><th>How it works</th></tr></thead><tbody><tr><td>Door</td><td><code>0000</code></td><td>compute</td><td>identity only (face 00)</td></tr><tr><td>Contents, dictionary, concordance</td><td><code>0010-0019</code></td><td>compute</td><td>lists built from the log</td></tr><tr><td>Register</td><td><code>NN00</code></td><td>compute</td><td>door into a band; lists pages</td></tr><tr><td>Master</td><td><code>NN01</code></td><td>Prime (compute checks links)</td><td>band frame and goals</td></tr><tr><td>Work page (the car)</td><td><code>NN02-NN98</code> (proposed, not seated)</td><td>wf, from passes</td><td>holds the job; passes on <code>05.NN</code> are the work orders</td></tr><tr><td>Continuation</td><td><code>NN99</code></td><td>compute</td><td>points to the next <code>NN00</code></td></tr><tr><td>Labs page</td><td>Stage band N7</td><td>Prime</td><td>trials, linked from work pages</td></tr><tr><td>Template page</td><td><code>00.00.02</code></td><td>writer, by pack only</td><td>act, pull, fill, check (section 4)</td></tr><tr><td>Model register</td><td>own desk book beside <code>00.00.02</code> (N1, proposal)</td><td>Prime</td><td>slot names, keys later</td></tr></tbody></table></div>
+<p><strong>How every page works:</strong></p>
+<ul><li>it has an address and a title, fixed forever once paired (R31).</li><li>its faces are printed from its log. Nobody hand-edits a face.</li><li>its links go both ways (axiom 8).</li><li>the Workshop Manager can open any of them and show how it connects (face 08).</li></ul>
+</section><section><h2>7. How to build a complex stack like this</h2>
+<h3>7.1 Layers</h3>
+<p>Each layer only talks to the layer under it.</p>
+<pre>6  Sign-in and clock     who is working          (local, not secured first)
+5  Views                 Workshop Manager, board  read only, built from the log
+4  Template book         00.00.02                 what to send, what to check
+3  Guardian              checks each hand-in      reads templates, no write handle
+2  Clerk / writer        wf                       the only writer
+1  Record                page logs, seqaddr-core  the truth</pre>
+<h3>7.2 Rules from the research</h3>
+<ul><li><strong>The log is the truth.</strong> Screens are built from it. [S11, S12]</li><li><strong>One writer.</strong> Everything goes through wf. The board and clock never write wf.</li><li><strong>Forms and checks live together.</strong> Field and check on one face. [S8, S15]</li><li><strong>Write decisions down.</strong> A short record per decision, with its reason. We already do this in DECISIONS-INDEX. This is the ADR habit. [S16]</li><li><strong>Draw it at a few zoom levels.</strong> The whole system, then its parts, then the parts inside a part. This is the C4 model, and our core pages already work this way. [S17]</li><li><strong>Start simple and working.</strong> "A complex system that works is invariably found to have evolved from a simple system that worked." [S18] Build a thin end-to-end slice first, using real parts. [S19]</li></ul>
+<h3>7.3 What to build first (maps to the Stage 2 goals)</h3>
+<ol><li><strong>Goal 1, start the Workshop Manager.</strong> Build WM demo 01 as it is designed: a local, read-only page over a wf log snapshot.</li><li><strong>Goal 2, show the board.</strong> Use wf's own rules for holder, step, and next. Test against <code>wf board</code> output.</li><li><strong>Goal 3, add sign-in.</strong> A name picker marked "not secured", then the local punch clock (D139, D146).</li><li><strong>Goal 4, connect wf.</strong> The Workshop Manager reads the live wf log instead of a snapshot.</li><li><strong>Templates, alongside.</strong> Write T1 (work) as the first page in the temporary template book (G6, D140). The Work order screen shows it: each field, its check, pass or fix.</li></ol>
+<p><strong>Later:</strong> the guardian as its own module, WIP limits, T2 to T5, lock the door, hosting.</p>
+</section><section><h2>8. Conflicts with rulings (flagged; the ruling is kept)</h2>
+<div class="tbl"><table><thead><tr><th>#</th><th>Where</th><th>What differs</th><th>What we keep</th></tr></thead><tbody><tr><td>K1</td><td>11-30 core design, N14</td><td>puts guardian checks on face 01</td><td><strong>t746u:</strong> checks on face 02, next to each field</td></tr><tr><td>K2</td><td>TEMPLATE-FIELDS draft §1</td><td>uses older face jobs (01 agents card, 02 pseudo code, 03 menu, 04 dev, 07 labs, 08 connections)</td><td><strong>D24 face jobs:</strong> 01 law, 02 schema/templates, 03 operate, 04 why, 05 tasks, 06 notes, 07 reserved, 08 map. The draft's <code>face</code> column needs remapping.</td></tr><tr><td>K3</td><td>11-30 design (seven states); WF-BOARD (tails draft/pack/open/return/review/closed)</td><td>different state lists</td><td><strong>Pass cycle:</strong> draft, ready, return, review, closed (t823u, t828u). "Assigned" and "Working" are board views from the claim and clock, not pass states.</td></tr><tr><td>K4</td><td>Shop software (Shopmonkey)</td><td>drag a card to change its status</td><td><strong>Read-only board;</strong> wf is the clerk (CD-D4, G5)</td></tr><tr><td>K5</td><td>Industry habit</td><td>lock down sign-in first</td><td><strong>t832u:</strong> lock the door moved to a later stage. Sign-in is local and not secured first (D139, D143, D145).</td></tr><tr><td>K6</td><td>Tekmetric</td><td>the clock is part of the shop system</td><td><strong>Q7 ruling A:</strong> the clock never writes wf</td></tr><tr><td>K7</td><td>TEMPLATE-FIELDS, v17 (R28)</td><td>name the page log "face 09"</td><td><strong>Faces 00-08.</strong> Show "page log" as its own tab (WM demo C8).</td></tr><tr><td>K8</td><td>Stage 2 core list, item 6</td><td>"After the door locks, who may sign in"</td><td><strong>t832u:</strong> sign-in is a Stage 2 goal; locking is later. The line is stale.</td></tr><tr><td>K9</td><td>TEMPLATE-FIELDS §8 and §11 Q9 (a "templates band")</td><td>templates on a band in the work desk</td><td><strong>D2 / t743u:</strong> templates live in their own book, <code>00.00.02</code></td></tr></tbody></table></div>
+<p>No research finding is used to change a ruling.</p>
+</section><section><h2>9. Open questions</h2>
+<p><strong>No new questions for Matthew.</strong> Everything above is settled from rulings or marked as a proposal.</p>
+<p>Already open elsewhere, and they touch this work:</p>
+<ul><li><strong>Q30:</strong> which page numbers templates use inside <code>00.00.02</code>. Until then, T1 to T5 have no page numbers.</li><li><strong>N2:</strong> which faces on a pack page hold the assignment and sessions.</li><li><strong>Which later stage gets lock the door</strong> (t832u left it open).</li></ul>
+</section><section><h2>10. Sources</h2>
+<h3>Outside sources (all opened Dec 9, 2026)</h3>
+<ul><li>S1. CCC, "Overview - Repair Plans and Repair Phases". <a href="https://help.cccis.com/webhelp/repair_facility/estimating/web/Content/Profiles/Repair%20Plans/Overview%20Repair%20Plans%20and%20Repair%20Phases.htm">https://help.cccis.com/webhelp/repair_facility/estimating/web/Content/Profiles/Repair%20Plans/Overview%20Repair%20Plans%20and%20Repair%20Phases.htm</a></li><li>S2. CCC, "Vehicle Workflow Management" (digital production boards). <a href="https://www.cccis.com/collision-repairers/shop-management/vehicle-workflow">https://www.cccis.com/collision-repairers/shop-management/vehicle-workflow</a></li><li>S3. Shopmonkey, "Repair Order Status". <a href="https://support.shopmonkey.io/hc/en-us/articles/38743969407124-Repair-Order-Status">https://support.shopmonkey.io/hc/en-us/articles/38743969407124-Repair-Order-Status</a></li><li>S4. Kanban University, "The Official Guide to the Kanban Method". <a href="https://kanban.university/kanban-guide/">https://kanban.university/kanban-guide/</a></li><li>S5. Atlassian, "Configure columns" (Jira Cloud). <a href="https://support.atlassian.com/jira-software-cloud/docs/configure-columns/">https://support.atlassian.com/jira-software-cloud/docs/configure-columns/</a></li><li>S6. Tekmetric, "How to Use Job Clock - Technicians". <a href="https://support.tekmetric.com/hc/en-us/articles/360040457873-How-to-Use-Job-Clock-Technicians">https://support.tekmetric.com/hc/en-us/articles/360040457873-How-to-Use-Job-Clock-Technicians</a></li><li>S7. Camunda 8 Docs, "User tasks". <a href="https://docs.camunda.io/docs/components/modeler/bpmn/user-tasks/">https://docs.camunda.io/docs/components/modeler/bpmn/user-tasks/</a></li><li>S8. GitHub Docs, "Syntax for issue forms". <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms">https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms</a></li><li>S9. Atlassian, "Working with workflows" (Jira Server). <a href="https://confluence.atlassian.com/adminjiraserver0908/working-with-workflows-1236936082.html">https://confluence.atlassian.com/adminjiraserver0908/working-with-workflows-1236936082.html</a></li><li>S10. Atlassian, "Configure advanced work item workflows". <a href="https://support.atlassian.com/jira-cloud-administration/docs/configure-advanced-issue-workflows/">https://support.atlassian.com/jira-cloud-administration/docs/configure-advanced-issue-workflows/</a></li><li>S11. Martin Fowler, "Event Sourcing". <a href="https://martinfowler.com/eaaDev/EventSourcing.html">https://martinfowler.com/eaaDev/EventSourcing.html</a></li><li>S12. Temporal, "Event History". <a href="https://docs.temporal.io/encyclopedia/event-history">https://docs.temporal.io/encyclopedia/event-history</a></li><li>S13. Temporal, "What is Durable Execution?". <a href="https://docs.temporal.io/durable-execution">https://docs.temporal.io/durable-execution</a></li><li>S14. Anthropic, "Building effective agents". <a href="https://www.anthropic.com/research/building-effective-agents">https://www.anthropic.com/research/building-effective-agents</a></li><li>S15. OpenAI, "Structured model outputs". <a href="https://developers.openai.com/api/docs/guides/structured-outputs">https://developers.openai.com/api/docs/guides/structured-outputs</a></li><li>S16. Michael Nygard, "Documenting Architecture Decisions". <a href="https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions">https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions</a></li><li>S17. C4 model, "Introduction". <a href="https://c4model.com/introduction">https://c4model.com/introduction</a></li><li>S18. John Gall, quoted on Wikiquote. <a href="https://en.wikiquote.org/wiki/John_Gall">https://en.wikiquote.org/wiki/John_Gall</a></li><li>S19. Kieran Potts, "Walking skeleton" (quotes Alistair Cockburn). <a href="https://kieranpotts.com/garden/walking-skeleton.html">https://kieranpotts.com/garden/walking-skeleton.html</a></li></ul>
+<h3>Workshop docs used</h3>
+<p>Branch <code>cursor/stage2-cores-2026-12-09</code> at <code>a89b8474</code>:</p>
+<ul><li><code>docs/design/WORKSHOP-CORE-DESIGN-2026-11-30.md</code></li><li><code>docs/design/WORKSHOP-CORE-DESIGN-v17-2026-12-01.md</code></li><li><code>docs/design/DECISIONS-INDEX.md</code> (D24, D140, D146, D152)</li><li><code>docs/plan/V17-RULINGS-TO-CONFIRM-2026-12-07.md</code> (Theme 6)</li><li><code>docs/plan/STAGE-1-GOALS-AND-ASSESSMENT-2026-12-07.md</code> (G3, G5, G6)</li><li><code>docs/spec/drafts/TEMPLATE-FIELDS.md</code></li><li><code>docs/spec/templates/NN00-REGISTER-TEMPLATE.md</code>, <code>docs/spec/templates/NN01-MASTER-TEMPLATE.md</code></li><li><code>docs/design/WM-DEMO-01-DESIGN-2026-12-08.md</code></li><li><code>docs/design/WF-BOARD.md</code></li><li><code>docs/plan/workorders/WO-PUNCH-CLOCK-01-2026-12-08.md</code></li><li><code>docs/design/book-layout.md</code></li><li><code>docs/design/cores/README.md</code>, <code>docs/design/cores/stage2/</code> (Overview, STAGE2-CORE-LIST.md)</li><li><code>docs/design/cores/stage8/Compute Runs the Work Core Design.html</code></li></ul>
+<p>Branch <code>workflow</code> at <code>f8ae3863</code>: <code>templates/v5/prompt.txt</code>, <code>templates/v5/return.txt</code>.</p>
+</section>
+</main></body></html>
