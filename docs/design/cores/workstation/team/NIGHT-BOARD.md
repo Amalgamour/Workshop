@@ -60,12 +60,14 @@ No other sessions.
 
 ## Conflicts for Prima (do not override)
 
-| ID | Tension | What stands until Prima answers |
+| ID | Tension | Status / build base |
 | --- | --- | --- |
-| C-WS1 | **WS-D8 / t849u** “punch clock is gone” vs **D145–D150** (local punch clock / page 0427 / Codex-2 owns design) | Demo keeps WS-O2: `.ws/sign-in.log` only; **do not edit** Stage 2 or 0427 pages. Researcher must cite both sides; Prima settles remap. |
-| C-WS2 | DEMO-NOTES “ask Matthew for fast resume” sounds like a wait | Convert to OPINION NEEDED assumption (keep confirm-every-run for now). Do not block Wave 1. |
+| C-WS1 | **WS-D8 / t849u** “punch clock is gone” vs **D145–D150** (local punch clock / page 0427 / Codex-2 owns design) vs **Stage 2 goal 3** (WM sign-in) | **Prima answered:** Keep **WS-O2** — `.ws/sign-in.log` only; punch gone **in ws** (t849u). **Do not edit** Stage 2 or 0427. **Both sides on record**; Matthew remaps Stage 2 wording **tomorrow**. Audit: `RESEARCH-RULINGS-AUDIT.md` §C-WS1. |
+| C-WS2 | DEMO-NOTES “ask Matthew for fast resume” sounds like a wait | **Prima answered:** Confirm every run stays **OPINION NEEDED**; fast resume not asked tonight. Wave 1 unblocked. |
+| C-WS3 | **Stage 2 goal 3** (WM knows who is working) vs **WS-O2** (local log only; no WM wire-up in min demo) | **Recorded** (researcher). Build base **WS-O2**. Stage 2 cores unchanged tonight. Matthew tomorrow (with C-WS1 remap). |
+| C-WS4 | **t849u** compute may hand a fully filled return vs **WS-O1** job-by-job (no paste skip) | **Recorded** (researcher). Min demo keeps **WS-O1**. Matthew may allow paste path later. |
 
-Researcher may add more conflict rows; append here, do not silently pick a side.
+Researcher audit: `docs/design/cores/workstation/team/RESEARCH-RULINGS-AUDIT.md`. Append new `C-WSn` here; do not silently pick a side over a [RULING].
 
 ## OPINION NEEDED (unchanged until Matthew rules tomorrow)
 
