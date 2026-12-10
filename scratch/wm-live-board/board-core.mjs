@@ -264,6 +264,7 @@ export function bookRowFromPage(name, folded) {
   const distinctLogActorCount = logActorsFromEvents(p.events).length;
   const distinctLogKindCount = logKindsFromEvents(p.events).length;
   const distinctLogDateCount = distinctLogDatesFromEvents(p.events).length;
+  const distinctLogRoleCount = logRolesFromEvents(p.events).length;
   return {
     address: name,
     title: p.title,
@@ -277,6 +278,7 @@ export function bookRowFromPage(name, folded) {
     distinctLogActorCount,
     distinctLogKindCount,
     distinctLogDateCount,
+    distinctLogRoleCount,
     firstTime: isoTime(first),
     lastTime: isoTime(last),
     lastEventKind: last.kind || "unknown",
@@ -327,6 +329,15 @@ export function logKindsFromEvents(events) {
     if (e && typeof e.kind === "string" && e.kind.trim()) kinds.add(e.kind.trim());
   }
   return [...kinds].sort((a, b) => a.localeCompare(b));
+}
+
+/** Distinct non-empty role strings from one page log. Entries with no role are skipped. */
+export function logRolesFromEvents(events) {
+  const roles = new Set();
+  for (const e of events) {
+    if (e && typeof e.role === "string" && e.role.trim()) roles.add(e.role.trim());
+  }
+  return [...roles].sort((a, b) => a.localeCompare(b));
 }
 
 /** UTC calendar date (`YYYY-MM-DD`) from one log event's time; missing/unparseable → skip (returns `null`). */
@@ -1283,6 +1294,48 @@ export function pagesByDistinctLogDatesFromRows(rows) {
 
   const groups = [...byCount.values()].sort(
     (a, b) => a.distinctLogDateCount - b.distinctLogDateCount,
+  );
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Distinct log role count on a readable row (from page log events), or 0 when not a finite number. */
+export function distinctLogRoleCountFromRow(row) {
+  const n = row.distinctLogRoleCount;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many different role values appear in that page's log.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not distinct log actors, distinct log kinds, or distinct log dates.
+ */
+export function pagesByDistinctLogRolesFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const distinctLogRoleCount = distinctLogRoleCountFromRow(row);
+    let g = byCount.get(distinctLogRoleCount);
+    if (!g) {
+      g = { distinctLogRoleCount, pages: [] };
+      byCount.set(distinctLogRoleCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort(
+    (a, b) => a.distinctLogRoleCount - b.distinctLogRoleCount,
   );
 
   return { groups, readablePages, unreadablePages };

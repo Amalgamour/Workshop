@@ -616,6 +616,35 @@
         : `Unreadable page logs: ${pagesByDistinctLogDates.unreadablePages} — excluded from distinct-log-dates groups above`;
   }
 
+  function renderPagesByDistinctLogRoles(pagesByDistinctLogRoles) {
+    const list = document.getElementById("distinct-log-roles-list");
+    const unreadEl = document.getElementById("distinct-log-roles-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByDistinctLogRoles) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByDistinctLogRoles.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "distinct-log-roles-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="distinct-log-roles-label">${esc(String(g.distinctLogRoleCount))}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="distinct-log-roles-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByDistinctLogRoles.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from distinct-log-roles groups above)"
+        : `Unreadable page logs: ${pagesByDistinctLogRoles.unreadablePages} — excluded from distinct-log-roles groups above`;
+  }
+
   function renderPagesByFirstPassHolder(pagesByFirstPassHolder) {
     const list = document.getElementById("first-pass-holder-list");
     const unreadEl = document.getElementById("first-pass-holder-unreadable");
@@ -771,6 +800,7 @@
     renderPagesByGrantEntryCount(data.pagesByGrantEntryCount);
     renderPagesByLogSpanDays(data.pagesByLogSpanDays);
     renderPagesByDistinctLogDates(data.pagesByDistinctLogDates);
+    renderPagesByDistinctLogRoles(data.pagesByDistinctLogRoles);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

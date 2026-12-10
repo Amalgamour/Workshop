@@ -44,6 +44,7 @@ const steps = [
   ["check-grant-count.mjs", () => run(process.execPath, ["check-grant-count.mjs"])],
   ["check-log-span.mjs", () => run(process.execPath, ["check-log-span.mjs"])],
   ["check-distinct-dates.mjs", () => run(process.execPath, ["check-distinct-dates.mjs"])],
+  ["check-distinct-roles.mjs", () => run(process.execPath, ["check-distinct-roles.mjs"])],
 ];
 
 let passed = 0;
