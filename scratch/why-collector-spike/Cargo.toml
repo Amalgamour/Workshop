@@ -1,0 +1,14 @@
+[package]
+name = "why-collector-spike"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+description = "Standalone spike: index markdown pages and suggest their why lines. Not part of wf."
+
+# Own workspace, so this folder is not a member of the Workshop workspace and is not wired into wf.
+[workspace]
+
+[[bin]]
+name = "why-collector"
+path = "src/main.rs"
