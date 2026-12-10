@@ -69,7 +69,7 @@ Sentences that hand Matthew work, say something waits, or say he owes Stage 1 ve
 | Item | Value |
 |------|--------|
 | Branch | `firesale/morning-draft-stale-lines-2026-12-10` |
-| Tip (after commit) | *(set at commit)* |
+| Tip (after commit) | `4c926898d18357f26cc0cf2ef373c3b23c443ed6` |
 | Stale entries (table) | **15** |
 | `firesale/*` heads on origin | **179** @ **2026-12-10 02:47:55 EST** |
 
