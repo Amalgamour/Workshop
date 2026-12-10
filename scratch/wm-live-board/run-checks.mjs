@@ -28,6 +28,7 @@ const steps = [
   ["check-lock-held-by.mjs", () => run(process.execPath, ["check-lock-held-by.mjs"])],
   ["check-last-event-kind.mjs", () => run(process.execPath, ["check-last-event-kind.mjs"])],
   ["check-last-event-actor.mjs", () => run(process.execPath, ["check-last-event-actor.mjs"])],
+  ["check-prime.mjs", () => run(process.execPath, ["check-prime.mjs"])],
 ];
 
 let passed = 0;

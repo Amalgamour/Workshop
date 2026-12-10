@@ -7,6 +7,7 @@ import {
   pagesByClaimedByFromRows,
   pagesByLastEventActorFromRows,
   pagesByLastEventKindFromRows,
+  pagesByPrimeFromRows,
   pagesByLockHeldByFromRows,
   stepTallyFromRows,
 } from "./board-core.mjs";
@@ -49,6 +50,7 @@ export function loadBoardPayload() {
   const pagesByLockHeldBy = pagesByLockHeldByFromRows(rows);
   const pagesByLastEventKind = pagesByLastEventKindFromRows(rows);
   const pagesByLastEventActor = pagesByLastEventActorFromRows(rows);
+  const pagesByPrime = pagesByPrimeFromRows(rows);
   return {
     meta,
     rows,
@@ -59,5 +61,6 @@ export function loadBoardPayload() {
     pagesByLockHeldBy,
     pagesByLastEventKind,
     pagesByLastEventActor,
+    pagesByPrime,
   };
 }

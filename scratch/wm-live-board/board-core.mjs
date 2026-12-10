@@ -542,3 +542,38 @@ export function pagesByLastEventActorFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/**
+ * Group readable book rows by each row's `prime` (from the page log).
+ * Missing prime is grouped as `none`. Unreadable rows are excluded; their count is reported separately.
+ * Does not use claimed by, lock held by, or last event actor.
+ */
+export function pagesByPrimeFromRows(rows) {
+  const byPrime = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const label =
+      typeof row.prime === "string" && row.prime.trim() ? row.prime.trim() : "none";
+    let g = byPrime.get(label);
+    if (!g) {
+      g = { prime: label, pages: [] };
+      byPrime.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byPrime.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byPrime.values()].sort((a, b) => a.prime.localeCompare(b.prime));
+
+  return { groups, readablePages, unreadablePages };
+}

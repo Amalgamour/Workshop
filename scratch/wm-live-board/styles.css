@@ -295,6 +295,34 @@ tr:last-child td {
 .last-event-actor-unreadable {
   margin: 0;
 }
+.prime-groups {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.prime-list {
+  margin: 0 0 8px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.prime-group {
+  margin-bottom: 10px;
+}
+.prime-label {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.prime-pages {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.prime-unreadable {
+  margin: 0;
+}
 .open-claims {
   margin-top: 20px;
 }
