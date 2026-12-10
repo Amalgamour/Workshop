@@ -3,7 +3,7 @@
 **Date:** 10 Dec 2026  
 **Checker:** Cursor (checker), report for Prima and Matthew (Director).  
 **Read:** every `origin/firesale/*` head on origin (`git ls-remote origin 'refs/heads/firesale/*'`).  
-**Branch count:** **35** (includes this summary branch after push).  
+**Branch count:** **37** on origin after this push (`git ls-remote origin 'refs/heads/firesale/*'`).  
 **Starting ref for this branch:** `firesale/index-2026-12-10` @ `4dd4d3b60c193107f0c90b193f27d2de3c5ffcf3`.  
 **This branch:** `firesale/night-summary-2026-12-10`.
 
@@ -17,7 +17,7 @@ Overnight work mostly **frames and queues** Stage 2 (Workshop Manager) and **sur
 There is a **queued Stage 2 plan**, a **static WM board spike** in scratch, and **checker passes** on research, plans, and wf docs.  
 **wf** was exercised with hostile repros; **no seated fixes** landed on `src/`.  
 **Doc audit** fixed many links but **touched the Gemini-pack v17 copy** — leave that branch unmerged until that is split off.  
-The **earlier firesale index** listed **20** branches and said **wm-board-spike** and **storage-crash-tests** were not on origin. Both are pushed now. **35** heads are on origin before this summary branch.
+The **earlier firesale index** listed **20** branches and said **wm-board-spike** and **storage-crash-tests** were not on origin. Both are pushed now. **`stage2-work-orders-check-2026-12-10`** landed on origin during this checker pass.
 
 Matthew’s four goals from **9 Dec 2026** stay the north star: start WM, show the board, sign-in, connect wf read paths. **Lock the door** stays on a **later unnamed stage**.
 
@@ -45,6 +45,7 @@ For each branch: tip commit (full SHA from origin), primary report path, short f
 | `firesale/stage1-snags-2026-12-10` | `259198184b0e4acddda891b5e9c617053615b624` | `docs/journal/firesale-2026-12-10/stage1-snags/COMPARE.md` | Compares HOWTO, newcomer notes, and checklist; Stage 1 can finish if shell and WF_ROOT are right. | No (compare) |
 | `firesale/stage2-plan-2026-12-10` | `d132c9b4ad3c2c83accf3498264e295b40f9cd5e` | `docs/journal/firesale-2026-12-10/stage2-plan/PLAN.md` | Queued WM plan: 8 sets, 29 passes, 11 Director questions, 8 work orders; **no lock built**. | **Yes** (queue) |
 | `firesale/stage2-plan-check-2026-12-10` | `ea21577a54028fa050ddd20668e20344ac709905` | `docs/journal/firesale-2026-12-10/stage2-plan-check/CHECK.md` | Checker: sets 1–6 cover all four goals; sets 7–8 wait on `wf build` and a separate yes. | No (check) |
+| `firesale/stage2-work-orders-check-2026-12-10` | `102b6d317772387ad3ebc7a0683a157b3939e49e` | `docs/journal/firesale-2026-12-10/stage2-work-orders-check/CHECK.md` | Checker: eight work orders match four goals; WM spike rehearses goals 2–4 on fixture; no lock passes. | No (check) |
 | `firesale/stage3-framing-2026-12-10` | `c82f8be615812ae6ba50961ed3e0045eea256edd` | `docs/journal/firesale-2026-12-10/stage3-framing/FRAMING.md` | Plain-words Stage 3 core survey; passes parked; cores not edited. | **Yes** (framing) |
 | `firesale/stage3-framing-check-2026-12-10` | `dbba9e1f4a5886be77c99a16b2a37a72469177cb` | `docs/journal/firesale-2026-12-10/stage3-framing-check/CHECK.md` | One stale lock-the-door line in framing; Stage 3 cores still say Stage 2 locks door in places. | No (check) |
 | `firesale/stage4-5-framing-2026-12-10` | `af646ef189d4f4067d6e23aa9edee8e98bc08b59` | `docs/journal/firesale-2026-12-10/stage4-5-framing/FRAMING.md` | Stage 4 safe storage and Stage 5 compute framing; lists stale roadmap lock wording. | **Yes** (framing) |
@@ -64,8 +65,7 @@ For each branch: tip commit (full SHA from origin), primary report path, short f
 | `firesale/wm-board-spike-2026-12-10` | `f1a70ad969c9a7c1f9a684422a7401d1dc723a28` | `docs/journal/firesale-2026-12-10/wm-board-spike/REPORT.md` | Static WM board + local sign-in label; fixture logs from wf; 16/16 check-board match. | **Yes** (scratch spike) |
 | `firesale/wm-board-review-2026-12-10` | `82142e7393dd7570abe439b979bccc2e179828f7` | `docs/journal/firesale-2026-12-10/wm-board-review/REVIEW.md` | Checker reran check-board OK; flags stale **ddbcd91c** tip line in builder report. | No (check) |
 | `firesale/wm-research-review-2026-12-10` | `dba110c7879941a481a70b2c3f9c95e65a4a3f3c` | `docs/journal/firesale-2026-12-10/wm-research-review/REVIEW.md` | WM research vs four goals and Stage 2 cores; parked P1–P4 listed, not decided. | No (check) |
-
-*(After push, this summary branch adds one more `firesale/*` head.)*
+| `firesale/night-summary-2026-12-10` | *(tip on this branch; see `git rev-parse origin/firesale/night-summary-2026-12-10`)* | `docs/journal/firesale-2026-12-10/night-summary/SUMMARY.md` | This morning rollup for Prima and Matthew. | No (summary) |
 
 ---
 
@@ -80,7 +80,7 @@ Matthew’s **four goals** from **2026-12-09** map cleanly to overnight **queue 
 
 **Goal 2 — show the board.**  
 The WM board spike renders step, **claimed by**, lock holder, and **next** from folded logs.  
-`firesale/stage2-plan-check-2026-12-10` ties board pages and work orders to goal 2.  
+`firesale/stage2-plan-check-2026-12-10` and `firesale/stage2-work-orders-check-2026-12-10` tie board pages and work orders to the four goals.  
 `firesale/wf-source-map-2026-12-10` points builders at where `wf board` logic lives.
 
 **Goal 3 — sign-in.**  
@@ -108,7 +108,7 @@ Canonical v17 under `docs/design/` is not the edit target. **Do not merge** doc-
 
 **Firesale index branch count.**  
 `firesale/index-2026-12-10` says **20** branches and that **wm-board-spike** and **storage-crash-tests** were not pushed.  
-Origin now has **35** heads (34 before this summary). Both named branches are on origin at `f1a70ad969c9a7c1f9a684422a7401d1dc723a28` and `307c75fd60f25a8d207b885b1616dc33a36b7edf`.
+Origin now has **37** `firesale/*` heads. Both branches the index called missing are on origin at `f1a70ad969c9a7c1f9a684422a7401d1dc723a28` and `307c75fd60f25a8d207b885b1616dc33a36b7edf`.
 
 **Morning reading order.**  
 `morning-reading/READING.md` calls the Stage 2 overview HTML the **“seated design frame”** in one sentence.  
