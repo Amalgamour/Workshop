@@ -384,6 +384,35 @@
         : `Unreadable page logs: ${pagesByFirstLogDate.unreadablePages} — excluded from first-log-date groups above`;
   }
 
+  function renderPagesByFaceEntryCount(pagesByFaceEntryCount) {
+    const list = document.getElementById("face-entry-count-list");
+    const unreadEl = document.getElementById("face-entry-count-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByFaceEntryCount) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByFaceEntryCount.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "face-entry-count-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="face-entry-count-label">${esc(String(g.faceEntryCount))}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="face-entry-count-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByFaceEntryCount.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from face-entry-count groups above)"
+        : `Unreadable page logs: ${pagesByFaceEntryCount.unreadablePages} — excluded from face-entry-count groups above`;
+  }
+
   function renderPagesByFirstPassHolder(pagesByFirstPassHolder) {
     const list = document.getElementById("first-pass-holder-list");
     const unreadEl = document.getElementById("first-pass-holder-unreadable");
@@ -531,6 +560,7 @@
     renderPagesByLogEntryCount(data.pagesByLogEntryCount);
     renderPagesByFirstPassHolder(data.pagesByFirstPassHolder);
     renderPagesByFirstLogDate(data.pagesByFirstLogDate);
+    renderPagesByFaceEntryCount(data.pagesByFaceEntryCount);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

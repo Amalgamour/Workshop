@@ -251,12 +251,17 @@ export function bookRowFromPage(name, folded) {
   const last = p.events[p.events.length - 1];
   const lastActor =
     last && typeof last.actor === "string" && last.actor.trim() ? last.actor.trim() : null;
+  let faceEntries = 0;
+  for (const e of p.events) {
+    if (e.kind === "face") faceEntries++;
+  }
   return {
     address: name,
     title: p.title,
     person: p.person,
     prime: p.prime,
     entries: p.events.length,
+    faceEntries,
     firstTime: isoTime(first),
     lastTime: isoTime(last),
     lastEventKind: last.kind || "unknown",
@@ -894,6 +899,46 @@ export function pagesByFirstLogDateFromRows(rows) {
     if (b.firstLogDate === "none") return -1;
     return a.firstLogDate.localeCompare(b.firstLogDate);
   });
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Face entry count on a readable row (log events with kind `face`), or 0 when not a finite number. */
+export function faceEntryCountFromRow(row) {
+  const n = row.faceEntries;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many log entries on that page have kind `face`.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not log entry count, pass count, or page step.
+ */
+export function pagesByFaceEntryCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const faceEntryCount = faceEntryCountFromRow(row);
+    let g = byCount.get(faceEntryCount);
+    if (!g) {
+      g = { faceEntryCount, pages: [] };
+      byCount.set(faceEntryCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.faceEntryCount - b.faceEntryCount);
 
   return { groups, readablePages, unreadablePages };
 }
