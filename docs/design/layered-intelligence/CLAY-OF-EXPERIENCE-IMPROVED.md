@@ -1,196 +1,194 @@
-# Clay of experience — improved concept (research synthesis)
+# Clay of experience — improved concept (research synthesis v2)
 
 **Status:** Research synthesis for Matthew. Not seated. Not law.  
-**Date:** 2026-12-10  
-**Director goal:** t858u — layered intelligence is what Workshop needs to become.  
-**Center:** Matthew John Fisher’s original journal (2026-09-21). Models advise; they do not replace his words.
+**Date:** 2026-12-10 (v2 after `research/reference`)  
+**Director goals:** t858u layered intelligence; t859u improve clay; t862u critical reference branch.  
+**Center:** Matthew John Fisher’s words in `research/Librarian/clay-of-the-mind-journal.md`. Advisory models do not replace them.
+
+---
+
+## 0. Critical reference location (t862u)
+
+Matthew’s research files live on branch **`research/reference`** at commit **`719aa9715c575567c33978666451ea27801d41a3`**.
+
+| Path on that branch | Role |
+| --- | --- |
+| `research/README.md` | Start here; clay reading list |
+| `research/Librarian/clay-of-the-mind-journal.md` | **Original clay + recognition + Librarian ideas** |
+| `research/Librarian/the-governed-dance-human-model-workshop-draft-2026-09-20.md` | Governed dance: Director, Librarian, Clerk, Colab |
+| `research/Librarian/the-why-repository-governed-colab-exports-for-human-ai-science-2026-09-21.md` | Why Repository + governed colab exports |
+| `research/Librarian/the-why-catcher-caught-a-why-supplemental-2026-09-21.md` | Live recursion: “why-catcher caught a why” |
+| `research/Librarian/librarian-cumulative-understanding-session-paper-2026-10-08.md` | Why Librarian first; cumulative judgment |
+| `research/Workshop/Clay-of-Experience-and-Layered-Intelligence-01-2026-12-10.theory.paper.md` | Draft 01 (same text as design `sources/` copy) |
+| `research/Workshop/supplemental_operationalizing_layered_intelligence_classical_attention_and_anti_fragile_inheritance.md` | Gemini supplemental (t861u advisory) |
+
+**Do not edit** `research/reference`. Design copies under `docs/design/layered-intelligence/sources/` are snapshots; **`research/` on `research/reference` is authoritative** for research prose.
 
 ---
 
 ## 1. Clear statement (Matthew’s idea, tightened)
 
-**Clay of experience** is the relational residue left after details fade: patterns, tensions, shapes, and “this feels familiar” from life, craft, media, faith, and systems watched—not a tidy internal library.
+**Clay of experience** (journal: *clay of my mind*) is relational residue after details fade: tensions, patterns, shapes, and “this feels familiar” from life, craft, media, faith, and systems—not a tidy internal library.
 
-When something new appears (a design joint, a phrase, a failure), **recognition can arrive before recall**. Recognition is **not proof**. It is a **candidate address**: enough structure to start walking nearby, not enough to act as fact.
+> “Recognition may behave like a **candidate address**: enough structure to begin a walk, but not enough authority to declare the destination true.”  
+> — `research/Librarian/clay-of-the-mind-journal.md`
 
-A model is a **long responsive surface** for the clay: it holds branches, names shapes, and supplies language while the person still supplies **direction, judgment, taste, and stakes**.
+Recognition **routes attention**; it does not authorize belief. Several valid **paths** may reach the same canonical conclusion; provenance of the journey must not be erased.
 
-The **Workshop** does not replace the clay. It **catches** what forms: addresses, paths, whys, rejected routes, and checks—so a **fresh mind** (person or model) can **reconstruct** after the session ends. That is **continuity without memory**.
+A model is a **sustained responsive surface** for the clay. Matthew keeps **direction, recognition, judgment, taste, and stakes**; models supply endurance, articulation, variation, and hostile attack; the **repo** holds continuity, provenance, rejected paths, and **recoverable why**; **governance** blocks fluency from posing as truth.
 
-> Recognition routes attention. Promotion earns dependency.
+The **governed dance** names the institutional loop: Director frames theory and lock; models explore and attack inside packets; **Clerk** enforces procedure; **Librarian** keeps durable memory; **Colab** runs adversarial passes; overflow is allowed, **promotion** is not automatic.  
+— `research/Librarian/the-governed-dance-human-model-workshop-draft-2026-09-20.md`
 
----
+The **Why Repository** extends that to science: preserve not only artifacts but **governed why**—what is current, what was tried and rejected, who authorized change—in **colab exports** as bounded packets.  
+— `research/Librarian/the-why-repository-governed-colab-exports-for-human-ai-science-2026-09-21.md`
 
-## 2. How this connects to layered intelligence (t858u)
+**Librarian** (cumulative understanding paper) is Matthew’s primary software aim: **make the effort of understanding remain available** so he does not re-explain the same internal logic every session—for his work, his children, and later creators.  
+— `research/Librarian/librarian-cumulative-understanding-session-paper-2026-10-08.md`
 
-Layered intelligence means **no single layer pretends to be the whole mind**. Each layer does work at the right **resolution** and hands off with **evidence and limits**.
+**Layered intelligence** (t858u) is how Workshop **implements** the dance: each layer works at one resolution; clay stays with the person; whys and addresses accumulate under protected promotion.
 
-| Layer role (Draft 01 names) | Clay / experience role |
-| --- | --- |
-| **Person (L5)** | Owns the clay; recognition and goal shifts after contact with real work (e.g. Hemi Wars rhythm). |
-| **Larger model (L4)** | Explores, articulates, attacks; must not be mistaken for author of direction. |
-| **Refined compute (L3)** | `ws` / `wf`: templates, intake, folder view, return shape, traces—repeatable procedure. |
-| **Search (L2)** | Finds neighborhoods, siblings, rejections, ambiguity—**recognize → resolve → recall** (journal §Librarian ideas). |
-| **Basic compute (L1)** | Exact checks: hashes, fields, grants, log lines—no grading of meaning. |
-
-**SeqAddr + protected promotion** (Fractal Autonomy companions) answer: *where* a clay-formed idea may live, *what type* it is, and *when* it may become someone else’s dependency.
-
-**Clay** answers: *why investigation starts where it does*, and *why several valid paths* to the same conclusion must stay distinguishable.
-
-Together: **experience proposes neighborhoods; layers verify, record, and promote.**
+> Recognition routes attention. The why-catcher catches whys. Promotion earns dependency.
 
 ---
 
-## 3. Provenance — who said what
+## 2. How clay connects to layered intelligence
 
-### 3.1 Matthew’s original (journal)
+| Draft 01 layer | Matthew research role | Clay / dance connection |
+| --- | --- | --- |
+| **L5 Person** | Director; owns clay and theory | Recognition, goal shifts after real contact (Hemi Wars) |
+| **L4 Larger model** | Workers in Colab | Responsive surface; not author of direction |
+| **L3 Refined compute** | Clerk + `ws`/`wf` procedures | Packets, templates, intake, returns—**governed transitions** |
+| **L2 Search** | Clerk “wake before Enter”; future search twin | **Recognize → resolve → recall** (journal) |
+| **L1 Basic compute** | Literal checks, hashes, grants | Shape/law without grading meaning |
 
-**Source:** `sources/clay-of-the-mind-journal.md` (2026-09-21).
-
-| Idea | In his words (short) |
-| --- | --- |
-| Clay | “I call it **the clay of my mind**” — relational traces, not scene-by-scene memory. |
-| Recognition before recall | “Recognition may behave like a **candidate address**” — routes attention, not authority. |
-| Multiple paths | A→C, B→C, D→E→C — canonicalize **without erasing** journey. |
-| Division of labor | Matthew: direction, judgment; models: endurance, articulation; repo: continuity; governance: fluency ≠ truth. |
-| Colab | Overflow allowed; **promotion** is not. |
-| Implementable probes | Recognize / Resolve / Recall; candidate-address object; ambiguity states; witnesses. |
-
-**Naming note:** Draft 01 uses **clay of experience** as the public theory term; the journal title remains **clay of the mind**. Treat them as one idea with two titles until Matthew rules otherwise.
-
-### 3.2 Draft 01 added (Codex with Matthew)
-
-**Source:** `sources/CLAY-OF-EXPERIENCE-AND-LAYERED-INTELLIGENCE-draft-01.md`.
-
-| Addition | Not in journal alone |
-| --- | --- |
-| Five **intelligence** levels (L1–L5 table) | Formal stack: basic compute → search → refined compute → large model → person. |
-| Workstation as **meeting place** for all five | Tied to collab brief §9–20. |
-| Seven-step **accumulation loop** | Recognize → locate → explore → make/check → record → promote → inherit. |
-| Education / opportunity section | Attention, crafts, stonecutting, opportunity hypothesis. |
-| Early evidence table | Hemi Wars, wf rewrite, practice ws loop. |
-| Test matrix | Fresh worker, views, whys, transfer, attention, repeated improvement. |
-| Search + guardian as **twins** | One paragraph + Fractal Autonomy cite. |
-
-### 3.3 Gemini supplemental (advisory only, t861u)
-
-**Source:** `sources/GEMINI-SUPPLEMENTAL-layered-intelligence-2026-12-10.md`.
-
-| Proposal | Does not override rulings |
-| --- | --- |
-| Classical Study Desk / reading-writing backbone | Educational mechanism; model as sparring-tutor. |
-| Search + Guardian **twin contract** diagram | Read-only search packet → guardian shape/law gate. |
-| Four **failure modes** | Synthetic intuition, context starvation/noise, guardian overreach, attention atrophy. |
-| Draft 02 editorial checklist | Portable citations; singularity wording; non-goals; four-paper map. |
-
-### 3.4 Fractal Autonomy companions (Matthew, 2026-09-23)
-
-**Sources:** theory papers 02 and 03 in `sources/`.
-
-| Carries into clay + layers |
-| --- | --- |
-| Localized divergence, typed doors, **protected promotion** | Institutional learning without contamination. |
-| Director as expert steward, not paper-pusher | Aligns with L5 person role. |
-| Fractal escalation question | “Why does this addressed result differ from the expected fractal?” |
-| Traces of craft / provenance at promotion | Matches journal path preservation. |
-
-Draft 01 already links workstation and promotion to these papers; the journal links to SeqAddr and Colab from the same design period.
+**SeqAddr + protected promotion** (`research/Librarian/Sequence-Addressing-Fractal-Autonomy-and-Protected-Promotion-03-2026-09-23.theory.paper.md`): local freedom; rigor at the lock boundary—matches journal overflow vs promotion.
 
 ---
 
-## 4. Improved concept — integrated picture
+## 3. What v1 research pass missed (corrected in v2)
+
+| First pass (five `sources/` files only) | Wider `research/reference` adds |
+| --- | --- |
+| Clay + L1–L5 + ws meeting place | **Governed dance** vocabulary and role split (Director / Librarian / Clerk) |
+| Generic “repo catches result” | **Why Repository**, colab export, **why-catcher** recursion (Grok line) |
+| Librarian as future idea | **Cumulative understanding**—Matthew’s stated *first purpose* of Librarian |
+| Colab as gate only | **Overflow + unprompted contributions** central; convergence vs divergence lanes |
+| Clerk ≈ wf | Research **Clerk** = coordination; seated Workshop **wf** = compute (map, don’t merge names) |
+| Citations to `sources/` paths | Citations must prefer **`research/...` on `research/reference`** |
+
+---
+
+## 4. Provenance — who said what
+
+### 4.1 Matthew original — clay journal
+
+**`research/Librarian/clay-of-the-mind-journal.md`** (2026-09-21).
+
+| Idea | Matthew (short) |
+| --- | --- |
+| Clay | “**the clay of my mind**” — relational traces |
+| Recognition | **Candidate address**; walk and verify |
+| Paths | Canonical C without erasing A→C vs B→C |
+| Models | Long surface for clay; not author of direction |
+| Colab | Distinguish good idea / provable / pleasant words |
+| R/R/R | Recognize, resolve, recall; ambiguity states |
+| Librarian ideas | Candidate-address object; witnesses; regression from returns |
+
+### 4.2 Matthew — governed dance & why line
+
+| File | Adds |
+| --- | --- |
+| `the-governed-dance-...-2026-09-20.md` | **Governed dance**; institutional architecture; draft/signed/lock; Colab cycle |
+| `the-why-repository-...-2026-09-21.md` | **Governed why** for AI-mediated science; colab export unit |
+| `the-why-catcher-...-2026-09-21.md` | Process proof: system captured unprompted why about itself |
+
+### 4.3 Matthew + session synthesis — cumulative Librarian
+
+**`librarian-cumulative-understanding-session-paper-2026-10-08.md`**
+
+| Adds |
+| --- |
+| Reduce cost of re-explaining internal logic |
+| Exploration before commitment (life-long method, not model-only) |
+| **Fractally complete** (clarified): same work, different tellings—shared substance |
+| Overflow: open noticing, bounded action, durable capture |
+| Matthew still indispensable at this stage (honest) |
+
+### 4.4 Draft 01 + Gemini (unchanged role)
+
+| File on `research/reference` | Role |
+| --- | --- |
+| `research/Workshop/Clay-of-Experience-and-Layered-Intelligence-01-2026-12-10.theory.paper.md` | Five intelligence levels; ws example; education; tests |
+| `research/Workshop/supplemental_operationalizing_...md` | **Advisory only (t861u):** study desk, search/guardian contract, failure modes |
+
+### 4.5 Companions — promotion law
+
+`research/Librarian/Sequence-Addressing-Fractal-Autonomy-and-Protected-Promotion-02` and `-03` (2026-09-23).
+
+---
+
+## 5. Integrated picture (clay → dance → layers → ws)
 
 ```text
-Stimulus (world, repo, conversation)
-        │
-        ▼
-  ┌─────────────────┐
-  │ Clay (person)   │  recognition: "familiar shape" — candidate, not fact
-  └────────┬────────┘
-           │ direction + judgment
-           ▼
-  ┌─────────────────┐     ┌──────────────────┐
-  │ L4 model        │◄───►│ L2 search        │  locate neighborhood + links
-  │ explore / build │     │ (read-only)      │
-  └────────┬────────┘     └────────┬─────────┘
-           │                       │
-           ▼                       ▼
-  ┌─────────────────┐     ┌──────────────────┐
-  │ L3 ws / wf      │     │ L1/L2 guardian   │  shape + law beside fields
-  │ procedure       │     │ (checks, scope)  │
-  └────────┬────────┘     └──────────────────┘
-           │ filed work + why
-           ▼
-  ┌─────────────────┐
-  │ Record + promote│  Fractal Autonomy: local free; lock boundary strict
-  └────────┬────────┘
-           ▼
-     Next cycle inherits address + path + reason
+Stimulus
+   → Clay (person): recognition = candidate address
+   → Governed dance: overflow OK; action bounded
+   → L4 explore / L2 locate neighborhood / L3 Clerk+ws procedure
+   → L1 checks (guardian shape)
+   → Record why + path (Why Repository / log)
+   → Promote only with evidence (Fractal Autonomy)
+   → Next mind inherits (Librarian cumulative aim)
 ```
 
-**Non-goals (hold until Draft 02):** Not a neuroscience claim. Not proof that intuition is correct. Not autonomous self-improvement without person direction. Not classroom outcomes data yet.
-
 ---
 
-## 5. What is still thin
+## 6. What `ws` needs from this concept (layered-intelligence component)
 
-| Thin area | Why it matters |
-| --- | --- |
-| **L2 search model** | Named in Draft 01; not implemented in `ws` demo (only folder scan + hash). |
-| **Recognize / Resolve / Recall** | Journal specifies stages; ws does not log candidate neighborhoods yet. |
-| **Education desk** | Draft 01 + Gemini sketch; no Workshop page or template seated. |
-| **Measurable “clay”** | Subjective by nature; tests proxy via reconstruction and false-association rate (journal experiments). |
-| **Citation portability** | Draft 01 still has local `D:/` paths; Gemini checklist correct. |
-| **Singularity phrase** | Draft 01 uses Matthew’s informal compounding conjecture; needs “institutional compounding” lead (Gemini advisory). |
-
----
-
-## 6. What the layered-intelligence component of `ws` needs from this concept
-
-For **workstation** (guided CLI, not full Librarian):
-
-| Need | From clay / layers | Near-term assumption (OPINION below) |
+| Need | Research basis | Near assumption |
 | --- | --- | --- |
-| **Pre-hand context** | Recognition = show compact frame before first why | Resume block + hand-back field list (demo learnings). |
-| **Bounded packet** | Resolve before pack; ambiguity visible | Folder view + withhold on hash mismatch (WS-O4). |
-| **No fluency-as-truth** | Colab / guardian separation | Face 02 checks; wf signoff path unchanged. |
-| **Person direction** | Clay stays person-side | Job whys and goal changes after play/tests, not model-only. |
-| **Search twin hook** | L2 before L4 | Future: candidate cards from `.ws/` + seqaddr links, read-only. |
-| **Guardian twin hook** | Checks beside fields (t746u) | Template book `00.00.02` face 02 when seated. |
-| **Trace for inheritance** | Path + why on return | Outbox return + PUSH-STUB; log remains wf authority. |
-| **Layer discipline** | L3 does not grade meaning | Refusals name form + next action (collab §18). |
+| Show **frame before first why** | Cumulative paper §7 interface; journal recognition | Compact resume + hand-back list |
+| **R/R/R** before full pack | Journal §Librarian 1–4 | Folder view → resolve page/pass → hand |
+| **Governed why** on return | Why Repository; wf why-first | Short why per job; recorded on log |
+| **Clerk transitions** without grading meaning | Governed dance §3.3; Gemini guardian | Refusal shape: reason + valid form + next |
+| **No fluency promotion** | Journal Colab; why-catcher caution | Checks + independent check + Prime |
+| Search twin read-only → guardian | Draft 01 + Gemini advisory | Template `00.00.02` face 02 when seated |
 
 ---
 
-## 7. OPINION NEEDED (assumptions used tonight)
+## 7. Still thin
 
-| ID | Needs Matthew’s opinion | Assumption used (do not block work) |
+- Search **L2** as separate model vs ws phase (OP-CE-2).  
+- Mapping research **Librarian/Clerk** names to **wf/ws/WM** in seated docs without confusing Matthew’s audience.  
+- Why Repository **colab export** format in Workshop vs research science framing.  
+- Portable cites in Draft 01 (`D:/` paths)—Gemini checklist still applies.  
+- Empirical education desk (Gemini advisory only).
+
+---
+
+## 8. OPINION NEEDED (assumptions used; Matthew not asked)
+
+| ID | Topic | Assumption tonight |
 | --- | --- | --- |
-| **OP-CE-1** | Public name: *clay of experience* vs *clay of the mind* | Use **clay of experience** in new docs; cite journal as origin title. |
-| **OP-CE-2** | Is L2 search a separate model soon, or a compute phase inside wf/ws? | **Phase inside ws** until a model is seated; interface stays Recognize→Resolve→Recall. |
-| **OP-CE-3** | Classical Study Desk in scope for Workshop? | **Park** as education band (N0-style) design only; no desk seated tonight. |
-| **OP-CE-4** | Singularity wording in Draft 02 | Lead with **compounding institutional capability**; keep singularity as his informal shorthand in quotes only. |
-| **OP-CE-5** | Paste-return vs job-by-job (t849u vs WS-O1) | Job-by-job for **ws min demo**; full hand remains default when context allows. |
+| OP-CE-1 | clay of experience vs clay of the mind | Use **experience** in new Workshop prose; journal title unchanged in cites |
+| OP-CE-2 | L2 search placement | **Phase inside ws/wf** until a model is seated |
+| OP-CE-3 | Classical Study Desk | **Parked** (Gemini advisory) |
+| OP-CE-4 | “Singularity” in Draft 01 | Lead **institutional compounding**; singularity quoted only as informal |
+| OP-CE-5 | Hand size vs min ws | Full-hand default; job-by-job for current min demo |
+| OP-CE-6 | Public names Librarian/Clerk/Director vs wf/Prime/Matthew | Research papers keep **Librarian/Clerk/Director**; seated build docs say **wf = compute**, **Prime/Director = person authority**, map in glossary—not rename wf |
 
 ---
 
-## 8. Conflicts with recorded decisions (not overridden)
+## 9. Conflicts (not overridden)
 
-| ID | Tension | Side A | Side B | Record |
-| --- | --- | --- | --- | --- |
-| **C-LI1** | “Five levels” | Draft 01: five **intelligence** tiers (L1–L5) | ROADMAP U1 / t306u: five **SeqAddr** levels (desk→…→05.NN) | **Both kept.** Always qualify: *intelligence levels* vs *address hierarchy*. |
-| **C-LI2** | Three leads vs five layers | Axiom 3: person, model, compute | Draft 01: five layers (splits compute) | **Both kept.** Five layers refine axiom 3; they do not replace it. |
-| **C-LI3** | Clerk vs wf/ws | Journal / Fractal: “Clerk” | Workshop seated: **wf** is compute (CD-D4); **ws** is workstation | **Ruling stands.** Map Clerk ideas to wf/ws; do not rename wf tonight. |
-| **C-LI4** | Punch clock / sign-in | D145–D150, Stage 2 goal 3 | t849u punch gone in **ws**; WS-O2 `.ws/sign-in.log` | **Held** from workstation audit; layered-intelligence does not settle remap. |
-| **C-LI5** | Guardian grades meaning? | Some docs imply checker judgment | WFY / Gemini: guardian checks **shape** only | **Assume shape-only** for ws templates until Matthew rules. |
-
----
-
-## 9. Suggested next artifacts (not written tonight)
-
-- Draft 02 of clay + layered intelligence paper (portable cites, non-goals, failure modes).  
-- One ws design card: **Recognize / Resolve / Recall** in the seven-step loop.  
-- Optional: map four papers in header (Gemini checklist).
+| ID | Tension | Record |
+| --- | --- | --- |
+| C-LI1 | Five **intelligence** levels vs five **SeqAddr** levels (desk…05.NN) | Qualify which “five” |
+| C-LI2 | Axiom 3 three leads vs five layers | Layers refine axiom 3 |
+| C-LI3 | Research **Clerk/Librarian** vs seated **wf** compute | Rulings: wf is compute; research roles = design vocabulary |
+| C-LI4 | Punch / Stage 2 sign-in vs t849u ws | Unchanged; layered doc does not settle |
+| C-LI5 | Guardian shape-only vs any “grades meaning” wording | Shape-only for templates |
+| C-LI6 | Governed dance **Lock** vs Stage 2 “lock the door” later | Different “lock” senses; do not merge without Matthew |
 
 ---
 

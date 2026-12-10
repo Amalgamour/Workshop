@@ -1,81 +1,72 @@
-# Researcher return — clay of experience + layered intelligence
+# Researcher return — clay + layered intelligence (v2)
 
-**Session:** Researcher (same Cursor session)  
 **Date:** 2026-12-10  
-**Base:** `39f620cda8e433b16918ea43aa20ff8a8cb228db`  
 **Branch pushed:** `cursor/clay-experience-research-2026-12-10`  
-**ORDER-RESEARCHER on `layered-intelligence-team`:** not present — followed Matthew brief (t858u–t861u) only.
+**Prior commit:** `2a8032ca` (v1, five `sources/` files only)  
+**Critical reference:** `research/reference` @ `719aa9715c575567c33978666451ea27801d41a3` (t862u) — **do not edit**
 
 ---
 
 ## Deliverables
 
-| File | Purpose |
+| File | Version |
 | --- | --- |
-| `docs/design/layered-intelligence/CLAY-OF-EXPERIENCE-IMPROVED.md` | Improved concept; provenance split; ws needs; opinions; conflicts |
-| This file | Sub-prime handoff |
+| `docs/design/layered-intelligence/CLAY-OF-EXPERIENCE-IMPROVED.md` | **v2** — full research set |
+| This return | **v2** |
 
-**Sources read:** all five files under `docs/design/layered-intelligence/sources/`.
-
----
-
-## One-line findings
-
-Matthew’s **clay** (recognition as **candidate address**, paths preserved, Colab gates promotion) is the **center**. **Layered intelligence** (t858u) is the **stack** that lets clay become **cumulative** via SeqAddr + ws/wf + protected promotion. Draft 01 named the five intelligence levels and ws meeting place. Gemini added operational twins, education backbone, and failure modes (**advisory only**). Fractal Autonomy papers supply promotion law.
+No ORDER on `layered-intelligence-team` branch (still absent).
 
 ---
 
-## Provenance summary
+## What changed from first pass
 
-| Layer | Author |
-| --- | --- |
-| Clay, recognition, candidate address, R/R/R, Colab overflow | **Matthew** (journal) |
-| “Clay of experience,” L1–L5 table, loop §4, education §5, evidence §6 | **Draft 01** (Matthew origin, Codex draft) |
-| Study desk, twin contract diagram, failure modes, Draft 02 checklist | **Gemini** (supplemental, t861u) |
-| Localization, typed doors, promotion fractal | **Matthew** (companions 02/03) |
-
----
-
-## Opinion marks (assumptions — Matthew not asked tonight)
-
-| ID | Topic | Assumption used |
+| Area | v1 | v2 |
 | --- | --- | --- |
-| OP-CE-1 | Naming | “Clay of experience” in new prose; journal title unchanged in cite |
-| OP-CE-2 | L2 search | Implement as **ws/wf phase** first, not separate model product |
-| OP-CE-3 | Classical Study Desk | **Park** — design-only band, not seated tonight |
-| OP-CE-4 | Singularity | Lead **compounding capability**; singularity only as quoted informal |
-| OP-CE-5 | Hand size vs ws | Full-hand default; **job-by-job** for current min ws demo |
+| Source base | `docs/design/layered-intelligence/sources/` (5 files) | **`research/` on `research/reference`** per README |
+| Center | Clay journal only | Clay + **governed dance** + **Why Repository** + **cumulative Librarian** |
+| “Repo” | Generic | **Why-catcher**, colab export, **governed why** |
+| Librarian | Implicit | Matthew’s **first purpose** (cumulative understanding paper) |
+| Roles | L1–L5 only | Mapped to **Director / Clerk / Librarian** from research + wf/ws |
+| Citations | `sources/...` | **`research/Librarian/...`**, `research/Workshop/...` paths |
+| New conflict | — | **C-LI6** (lock in governed dance vs Stage 2 lock-the-door) |
+| New opinion | — | **OP-CE-6** (research role names vs seated wf naming) |
 
 ---
 
-## Conflicts recorded (not overridden)
+## One-line synthesis
 
-| ID | Short |
+Matthew’s **clay** (recognition as **candidate address**) feeds the **governed dance**; the **Why Repository** and **Librarian** catch **whys and judgment** outside the session; **layered intelligence** is how **ws/wf/WM** assign each step to the right layer without confusing fluency with truth.
+
+---
+
+## Opinion marks (assumptions)
+
+| ID | Assumption |
 | --- | --- |
-| C-LI1 | “Five levels” = intelligence tiers (Draft 01) vs desk/shelf/book/page/05.NN (t306u) |
-| C-LI2 | Axiom 3 three leads vs five intelligence layers |
-| C-LI3 | Journal “Clerk” vs seated **wf** compute + **ws** workstation |
-| C-LI4 | Punch / Stage 2 sign-in rulings vs t849u ws without punch (carried from ws audit) |
-| C-LI5 | Guardian: shape-only checks vs any wording that implies grading meaning |
+| OP-CE-1 | “Clay of experience” in new prose; journal title in cites |
+| OP-CE-2 | L2 search as ws/wf phase first |
+| OP-CE-3 | Classical Study Desk parked |
+| OP-CE-4 | Compounding lead; singularity informal only |
+| OP-CE-5 | Full-hand default; job-by-job min ws |
+| OP-CE-6 | Keep Librarian/Clerk/Director in research; glossary-map to wf/Prime for build docs |
 
 ---
 
-## What `ws` needs from the concept (for builders/designers)
+## Conflicts recorded
 
-1. **Candidate routing** before authority (folder view + future link scan).  
-2. **Compact resume / hand-back visibility** after recognition (demo learnings).  
-3. **Search packet → guardian checks** pipeline when templates seat (`00.00.02`).  
-4. **Layer boundaries:** L3 procedure vs L4 exploration vs L5 direction.  
-5. **Returns carry why** for inheritance (promotion stays Fractal Autonomy).
+C-LI1 … C-LI6 — see improved doc §9. Not overridden.
 
 ---
 
-## Thin spots to flag Matthew tomorrow
+## Key Matthew paths (quick index)
 
-- L2 not built; R/R/R not logged.  
-- Education desk is prose only.  
-- Draft 01 drive-path cites.  
-- Whether intelligence L2 ever becomes its own model.
+- Clay / recognition: `research/Librarian/clay-of-the-mind-journal.md`  
+- Governed dance: `research/Librarian/the-governed-dance-human-model-workshop-draft-2026-09-20.md`  
+- Why Repository: `research/Librarian/the-why-repository-governed-colab-exports-for-human-ai-science-2026-09-21.md`  
+- Why-catcher: `research/Librarian/the-why-catcher-caught-a-why-supplemental-2026-09-21.md`  
+- Cumulative Librarian: `research/Librarian/librarian-cumulative-understanding-session-paper-2026-10-08.md`  
+- Layered intelligence Draft 01: `research/Workshop/Clay-of-Experience-and-Layered-Intelligence-01-2026-12-10.theory.paper.md`  
+- Gemini advisory: `research/Workshop/supplemental_operationalizing_layered_intelligence_classical_attention_and_anti_fragile_inheritance.md`
 
 ---
 
