@@ -48,23 +48,21 @@
     tbody.innerHTML = "";
     if (!rows.length) {
       tbody.innerHTML =
-        '<tr><td colspan="5" class="muted">No pages under pages/*/log.jsonl. Set PAGES_DIR or seat logs at repo pages/.</td></tr>';
+        '<tr><td colspan="6" class="muted">No pages under pages/*/log.jsonl. Set PAGES_DIR or seat logs at repo pages/.</td></tr>';
       return;
     }
     for (const row of rows) {
       const tr = document.createElement("tr");
       if (row.unreadable) {
-        tr.innerHTML = `<td>${esc(row.address)}</td><td colspan="4" class="unreadable">${esc(row.unreadable)}</td>`;
+        tr.innerHTML = `<td>${esc(row.address)}</td><td colspan="5" class="unreadable">${esc(row.unreadable)}</td>`;
         tbody.appendChild(tr);
         continue;
       }
-      const lock = row.lockHeldBy
-        ? `<div class="muted">lock: ${esc(row.lockHeldBy)}</div>`
-        : "";
       tr.innerHTML = `
         <td><strong>${esc(row.address)}</strong><div class="muted">${esc(row.title || "")}</div></td>
         <td class="step">${esc(row.step)}</td>
-        <td>${esc(row.claimedBy)}${lock}</td>
+        <td>${esc(row.claimedBy)}</td>
+        <td>${esc(row.lockHeldBy || "")}</td>
         <td>${esc(row.next)}</td>
         <td class="muted">${row.entries} entries<br>${esc(row.lastTime)}</td>`;
       tbody.appendChild(tr);
