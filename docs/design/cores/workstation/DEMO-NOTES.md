@@ -13,8 +13,8 @@ One loop on practice page **10.10.10.9091** pass **05.01**.
 | First screen | Goal, jobs, links, commands before job 1 why |
 | Full pack | Both jobs listed upfront |
 | Why first | Asked on each job |
-| Stop | After job 1; session saved |
-| Resume | Second run continued at job 2 |
+| Stop | `stop` at job 2 command gate; session saved |
+| Resume | Compact frame (goal, answered jobs, next job, hand-back fields) then job 2 |
 | File return | `.ws/outbox/10.10.10.9091.05.01.return.md` |
 | Push | `PUSH-STUB.json` only (WS-O7) |
 
@@ -29,13 +29,19 @@ Transcript: [DEMO-TRANSCRIPT.txt](./DEMO-TRANSCRIPT.txt)
 | No wf touch | wf branch not checked out or changed |
 | Refusal shape | Bad status would get form hint (not exercised in transcript) |
 
+## Fixed in demo (Builder A, 2026-12-10)
+
+| Fix | How |
+| --- | --- |
+| Resume compact context | `print_resume_frame` on resume (page, pass, goal, answered jobs, next job, hand-back fields) |
+| `stop` as command | Job gate before each why prompt; `stop` saves session (no why hack) |
+| Hand-back field list | First screen and resume list RETURN-TEMPLATE field names |
+
 ## What should change in the core design
 
 | Change | Where |
 | --- | --- |
-| Resume must re-show compact context | Core §6 demo learnings; v2.1 changelog |
-| `stop` is a command, not a why | Demo code + next ws build |
-| Hand-back block on first screen | Show field list like RETURN-TEMPLATE, not one line |
+| Above three learnings | Folded into core v2.2 (designer Wave 1); demo matches |
 
 ## OPINION NEEDED marks (assumptions used)
 
@@ -55,7 +61,7 @@ Transcript: [DEMO-TRANSCRIPT.txt](./DEMO-TRANSCRIPT.txt)
 | --- | --- |
 | No `show return` command | Low |
 | No pull from git; fixtures only | Expected for min demo |
-| Commands only via job prompt hack for stop | Medium — fix next build |
-| Sign-in confirm every run | Low — ask Matthew for fast resume |
+| No `show return` command | Low |
+| Sign-in confirm every run | Low — **OPINION NEEDED** (C-WS2): keep confirm every run for min demo; do not block on Matthew |
 
 Matthew is never asked to run shell commands.
