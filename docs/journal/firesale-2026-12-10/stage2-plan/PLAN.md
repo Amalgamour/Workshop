@@ -102,3 +102,141 @@ The cores' first lab themes were a refused `books/` write and a writer list (S2-
 | Named addresses left empty until he seats the pair | 3 (1099, 1499, 1799) |
 
 Face 01 lines above are proposals. Prime writes the real face 01 with `wf face-write` after Matthew says the passes may open. A sub-lead does not write face 01. On the wf that was read for this plan, face 01 is a Prime write.
+
+---
+
+## Phase 2 — Page sets
+
+Each set is one Cursor sub-lead run. Each run is 3 to 8 passes. A pass is one `05.NN` on one page.
+
+wf today keeps one live page-set on a band door. The same sub-lead name on two doors is not safe: the tool returns the first door it finds. So each run sits on one door only. The next run on that door starts after Prime revokes the previous set.
+
+Prime still inits the door, the master, and the blank job pages. Prime writes faces 01, 04, and the 06 note. Then the sub-lead drafts. Close and signoff stay with Prime (D141). A check is by someone other than the builder (axiom 9). The check is never skipped (D159).
+
+Order:
+
+1. Set 1 on door 1000.
+2. Set 2 on door 1400.
+3. Set 3 on door 1400, after set 2 is revoked.
+4. Set 4 on door 1400, after set 3 is revoked.
+5. Set 5 on door 1400, after set 4 is revoked.
+6. Set 6 on door 1700. Another view. It can start once sets 3, 4, and 5 are closed. It does not share a sub-lead name with those runs.
+7. Set 7 on door 1400, only after Matthew says yes, and after set 5 is closed.
+8. Set 8 on door 1700, after set 7 is closed. Another view again.
+
+Sets 2 through 6 are enough for the four goals. Sets 7 and 8 are the band-open frame. They wait.
+
+### Set 1 — Plan band
+
+| | |
+|---|---|
+| Door | `90.50.10.1000` |
+| Passes | 5. One each: `1002.05.01`, `1003.05.01`, `1004.05.01`, `1005.05.01`, `1006.05.01`. |
+| Also in the run, not a pass | Prime inits 1000 and 1001 before the sub-lead starts. |
+| Depends on | Matthew's go that Stage 2 passes may open. No earlier set. |
+| Risks | The park on the design pages may still stand. The desk may change. The template fields on 1005 and 1006 may change if he edits the cores. |
+| Links | 1000 and 1001 link both ways. 1001 links both ways to 1002, 1003, and 1004. 1005 and 1006 link both ways. 1005 and 1006 each name 1408. 1000 names 1400 and 1700. |
+| Done when | All five passes are closed by Prime after a check. Face 01 matches the proposal, or a written change he asked for. Every link above exists on both pages. |
+| Work order | `work-orders/WO-S2-01-plan-band.md` |
+
+### Set 2 — Shell and wf read
+
+| | |
+|---|---|
+| Door | `90.50.10.1400` |
+| Passes | 4. `1402.05.01`, `1402.05.02`, `1405.05.01`, `1405.05.02`. |
+| Also in the run, not a pass | Prime inits 1400, 1401, 1402, and 1405 first. |
+| Depends on | Set 1 closed, so the four goals have page numbers. |
+| Risks | The code folder is not confirmed. The view and `wf board` must read the same log root. Two passes on 1402 must close in order. wf refuses a new draft while the earlier pass is open. |
+| Links | 1401 links both ways to 1402 and to 1405. 1402 and 1405 link both ways. 1402 names 1403 for the next set. 1405 names 1702. |
+| Done when | A local page opens and shows one page title from the log. One field on that page matches `wf board` for the same page. The view has not appended to the log. |
+| Work order | `work-orders/WO-S2-02-shell.md` |
+
+### Set 3 — Board
+
+| | |
+|---|---|
+| Door | `90.50.10.1400` |
+| Passes | 4. `1403.05.01` rows, `1403.05.02` words, `1403.05.03` next step, `1403.05.04` empty log and unreadable log. |
+| Depends on | Set 2 closed and its page-set revoked. |
+| Risks | Shell files and board files must have a split grant, or this run waits until set 2 has released every file. `wf board` may still print "holder". The view uses "claimed by" and "lock held by" (D152). The difference is named in the return. |
+| Links | 1403 links both ways to 1402, to 1405, and to 1702. |
+| Done when | The four passes are closed. A reader sees rows, the D152 words, a next line, a plain empty line, and a plain unreadable line. |
+| Work order | `work-orders/WO-S2-03-board.md` |
+
+### Set 4 — Sign-in
+
+| | |
+|---|---|
+| Door | `90.50.10.1400` |
+| Passes | 3. `1404.05.01` local name, `1404.05.02` claim list, `1404.05.03` clock left as a pointer. |
+| Depends on | Set 3 closed and its page-set revoked. |
+| Risks | A sample clock line can be mistaken for a real claim. The punch-clock design belongs to Codex-2 (D150). A pass can drift into keys. This set stops at an unsecured local name (D139, D145). |
+| Links | 1404 links both ways to 1402 and to 1703. 1404 names `90.50.10.0427` as a pointer. It does not take 0427 into the grant. |
+| Done when | The view shows a local name marked not secured, and a separate list of open claims from the log. No clock server was added. No key was added. |
+| Work order | `work-orders/WO-S2-04-sign-in.md` |
+
+### Set 5 — Walk
+
+| | |
+|---|---|
+| Door | `90.50.10.1400` |
+| Passes | 3. `1406.05.01` write the walk, `1406.05.02` make it something a person can follow, `1406.05.03` record pass or fail for each goal. |
+| Depends on | Sets 2, 3, and 4 closed. |
+| Risks | The walk can hide a failed goal inside a happy path. Pass 3 records each goal on its own line. |
+| Links | 1406 links both ways to 1402, 1403, 1404, 1405, and 1704. |
+| Done when | A person who is not the builder can follow the walk. Each of the four goals has its own pass or fail line. |
+| Work order | `work-orders/WO-S2-05-walk.md` |
+
+### Set 6 — Goal labs
+
+| | |
+|---|---|
+| Door | `90.50.10.1700` |
+| Passes | 3. `1702.05.01`, `1703.05.01`, `1704.05.01`. |
+| Also in the run, not a pass | Prime inits 1700 and 1701 before this run, if they are not already init'd. |
+| Depends on | Sets 3, 4, and 5 closed. The sub-lead is a different name from the dev-band runs. |
+| Risks | A lab that edits the shell is the builder again. The grant is the lab files and a read of the log. The grant does not include the shell source. |
+| Links | 1702 links both ways to 1403. 1703 links both ways to 1404. 1704 links both ways to 1406. 1700 lists all three. |
+| Done when | Three lab notes are filed. Each note is from a view that did not build the page it tries. |
+| Work order | `work-orders/WO-S2-06-goal-labs.md` |
+
+### Set 7 — Band open (waits on a yes)
+
+| | |
+|---|---|
+| Door | `90.50.10.1400` |
+| Passes | 4. `1407.05.01` prompt order, `1407.05.02` the word drafted, `1408.05.01` copy the register template, `1408.05.02` copy the master template. |
+| Depends on | Set 1 closed (1005 and 1006 exist). Set 5 closed, so this run is alone on door 1400. Matthew's yes. A wf that has the Prime session `wf build`. The live pin D161 does not have that command. See phase 4. |
+| Risks | A new command name would break S2-Q7, and S2-Q7 is only a Prima assumption. Editing `src/` while a shell pass is open would clash. This set stays after set 5. The practice root is not the live book. |
+| Links | 1407 and 1408 link both ways. 1408 links both ways to 1005 and to 1006. 1407 names 1705. |
+| Done when | On a practice root, the prompts ask for the band, the result line says drafted, and the two new pages match 1005 and 1006. No extra job page appears. |
+| Work order | `work-orders/WO-S2-07-band-open.md` |
+
+### Set 8 — Band-open lab (waits on the same yes)
+
+| | |
+|---|---|
+| Door | `90.50.10.1700` |
+| Passes | 3. `1705.05.01` the word drafted, `1705.05.02` both links, `1705.05.03` no extra job page. |
+| Depends on | Set 7 closed. A different sub-lead name from set 7. Set 6 revoked if it is still live. |
+| Risks | The trial can "help" by creating the missing page. The done-when is a report of what is there. |
+| Links | 1705 links both ways to 1407 and to 1408. |
+| Done when | The lab note records the three checks. Any miss is a fail line, not a quiet fix. |
+| Work order | `work-orders/WO-S2-08-band-open-lab.md` |
+
+### Pass count
+
+| Set | Passes | In the 3–8 band |
+|---|---|---|
+| 1 Plan band | 5 | yes |
+| 2 Shell and wf read | 4 | yes |
+| 3 Board | 4 | yes |
+| 4 Sign-in | 3 | yes |
+| 5 Walk | 3 | yes |
+| 6 Goal labs | 3 | yes |
+| 7 Band open | 4 | yes |
+| 8 Band-open lab | 3 | yes |
+| All | 29 | |
+
+Sets 1 through 6 are 22 passes. That is the slice that shows the four goals. Sets 7 and 8 add 7 passes after a yes.
