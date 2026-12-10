@@ -240,3 +240,22 @@ Sets 2 through 6 are enough for the four goals. Sets 7 and 8 are the band-open f
 | All | 29 | |
 
 Sets 1 through 6 are 22 passes. That is the slice that shows the four goals. Sets 7 and 8 add 7 passes after a yes.
+
+---
+
+## Phase 3 — Work orders
+
+One draft work order per set. Each one says the goals, the MVP, what to do and how, the acceptance tests, and the decisions it uses.
+
+| Set | File |
+|---|---|
+| 1 Plan band | `work-orders/WO-S2-01-plan-band.md` |
+| 2 Shell and wf read | `work-orders/WO-S2-02-shell.md` |
+| 3 Board | `work-orders/WO-S2-03-board.md` |
+| 4 Sign-in | `work-orders/WO-S2-04-sign-in.md` |
+| 5 Walk | `work-orders/WO-S2-05-walk.md` |
+| 6 Goal labs | `work-orders/WO-S2-06-goal-labs.md` |
+| 7 Band open | `work-orders/WO-S2-07-band-open.md` |
+| 8 Band-open lab | `work-orders/WO-S2-08-band-open-lab.md` |
+
+These are not packs. A sub-lead does not issue them. After Matthew says go, Prime writes face 01 and wf issues the passes.
