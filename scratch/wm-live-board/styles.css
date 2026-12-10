@@ -631,6 +631,34 @@ tr:last-child td {
 .distinct-log-kinds-unreadable {
   margin: 0;
 }
+.elevate-entry-count-groups {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.elevate-entry-count-list {
+  margin: 0 0 8px;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.elevate-entry-count-group {
+  margin-bottom: 10px;
+}
+.elevate-entry-count-label {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.elevate-entry-count-pages {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.elevate-entry-count-unreadable {
+  margin: 0;
+}
 .open-claims {
   margin-top: 20px;
 }
