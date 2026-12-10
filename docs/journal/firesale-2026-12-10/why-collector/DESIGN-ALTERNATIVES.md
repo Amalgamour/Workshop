@@ -210,6 +210,42 @@ A and C are one pipeline. A writes the text file a person can diff. C is that pi
 
 The spike builds A. Suggest runs on the memory map before the file is written, so the typing behavior of C is visible without a second program. B is drawn and not built. Choosing B, or choosing to keep no file at all, is a question for Matthew. This note does not decide it.
 
+## Scored against the axioms
+
+The axioms are the shape (`docs/spec/Axioms.md`). A cell says how that design sits with the axiom. "Fits" means the design as written does not fight it. "Tension" means a real risk remains, and the design does not remove it. None of these cells is a ruling.
+
+| Axiom | What it asks of a why collector | A. Plain file | B. SQLite | C. Memory |
+|---|---|---|---|---|
+| 1 Authority | The live page outranks a copy. The tool does not write a book. | Fits. The text file is labeled derived, and the next run does not read it as a source. | Tension. A row is easy to edit, and an edited row would outrank nothing lawful but could still be trusted. | Fits. There is no second record after exit. |
+| 2 Fractal | One word rule, used at every size. Do not invent a second splitter. | Tension. The list is copied from `crates/ask` until Matthew says otherwise. One module holds it. | Tension. FTS splits words its own way unless we turn that off and insert our words. Then the engine is idle. | Tension. Same copied list as A, still one module. No second engine. |
+| 3 Leads | Compute indexes. The person decides what a link means. The model may read the suggestion. | Fits. `shared-word` is a label, not a write. | Tension. A database invites the compute to "correct" a row. That would be a decision. | Fits. Same split as A. The lists die with the process. |
+| 4 Why | Return the written `why:` line. If it is missing, say so. Never invent one. | Fits. The line is copied once into the page section. | Fits only if the stored line is the full line, not an FTS snippet. | Fits. The line in memory is the line on the page. |
+| 5 Frame | Design and spike a reader. Do not seat a page or close O36. | Fits. The file is a view. | Tension. A new engine is more store than this frame needs. Speed is a later goal (D136). | Fits. Same reader as A, with no file required. |
+| 6 Lineage | The pages are the line. A change that is not on the page did not happen. Travel by written links. | Fits. The file is not a step in the line. Delete it and the line is unchanged. | Tension. The database is a step that the page line does not know. | Fits. No extra step. A past suggestion is not kept, because it was not a decision. |
+| 7 Missing | A missing why, a one-way link, and an unknown word stay missing. | Fits. Each is printed and left. | Fits, if the filler does not insert a back-link to make the graph neat. | Fits. Same reports. Nothing is stored to "complete" later. |
+| 8 Connection | A lawful link is written both ways. A word match is not a link. | Tension. The file holds `shared-word` lines on disk, where a later tool might promote them. | Tension. A `shared_word` table looks like a link store. | Fits. Suggested edges exist only while the process runs, unless a person asks for a printout. |
+| 9 Trial | Another view must be able to break it before it is trusted. | Fits. Standard library only. The trial is a byte compare of the text file. | Tension. The trial needs SQLite, and the file bytes are not the proof. | Fits. The trial compares the printout, or the suggestions, across two runs. |
+
+Job constraints that are not axioms, scored the same way:
+
+| Constraint | A. Plain file | B. SQLite | C. Memory |
+|---|---|---|---|
+| A person can check the store | Fits. Open the text file next to the page. | Tension. The database is not readable as a page. A plain dump is alternative A again. | Tension. After exit, only the pages remain, unless he saved a printout. |
+| Rebuild from the plain pages | Fits. Delete the file. The next file matches byte for byte. | Fits, on query output. The database bytes are not stable. | Fits. Restart is the rebuild. |
+| Lookup as he types | Fits after one read, if the map stays in memory for the session. The file is not reread per keystroke. | Fits. A query per pause. | Fits. This is the shape it was drawn for. |
+| Rust he can read and change | Fits. No extra crate. | Tension. Rust around a C search engine. He can change the modules, not the engine. | Fits. No extra crate. |
+| The store itself cannot rot | Tension. A forgotten rebuild leaves a stale file. Every command rebuilds, which cuts this down. | Tension. A skipped rebuild, or a hand-edited row, rots quietly. | Fits. No store to rot. The word rules can still drift if they are copied. |
+| Stays out of wf | Fits. Own folder, own Cargo project. | Fits, as a spike. A heavier thing to keep unwired. | Fits. |
+
+Reading of the table, not a choice of store:
+
+- A is the one a person can check, and the one another view can trial with a byte compare.
+- C is the one that cannot rot in a file, and the one that matches typing after startup.
+- A and C are the same pipeline. The file is the only difference.
+- B is the one that pays off when the library is too big to reread. It loses on "he can change the matcher" and on "a person can read the store." Index D136 says that speed is later.
+
+The spike builds A. Suggest uses the memory map, so C's lookup is in the same run. B is not built. Which store to keep, if any, is a question in the last section. It is not decided here.
+
 ## Hardening ideas (not built)
 
 t813u: report these. Do not build locks or guards.
