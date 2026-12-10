@@ -30,7 +30,7 @@ Prime:
 1. Init 1400, 1401, 1402, and 1405. Person Matthew. Prime Prima.
 2. Proposed grant: `apps/wm/shell/` for 1402, and `apps/wm/read/` for 1405. The two passes on 1402 share 1402's grant. 1405 does not edit the shell's layout files. It only adds the read.
 3. Write faces 01, 04, and 06 from phase 1 before any draft.
-4. Assign the page-set on door 1400 for 1402 and 1405 only. Sub-lead name is new. It is not the set 1 name, and it is not used on door 1700.
+4. Assign the page-set on door 1400 for 1402 and 1405 only. Omit `--blanks`. Still pass a non-empty `--blank-paths` (`apps/wm/shell/`), and note on face 06 that this set inits no blank. Sub-lead name is new. It is not the set 1 name, and it is not used on door 1700.
 
 Sub-lead, in order:
 

@@ -23,7 +23,7 @@ Prime:
 1. Revoke set 6's page-set if it is still live on door 1700.
 2. Init 1705. Proposed grant: `tests/stage2/` only, same rule as set 6. No grant on `src/` and no grant on `apps/wm/`.
 3. The sub-lead name is not the set 7 name.
-4. Write faces 01, 04, and 06. Assign the page-set for 1705 only.
+4. Write faces 01, 04, and 06. Assign the page-set for 1705 only. Omit `--blanks`. Still pass a non-empty `--blank-paths` (`tests/stage2/`). Note on face 06 that this set inits no blank.
 
 Sub-lead, on the practice root from set 7, not on a new invented root:
 

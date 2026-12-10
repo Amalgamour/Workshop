@@ -22,7 +22,7 @@ Wait until sets 2, 3, and 4 are closed, and the door 1400 page-set is revoked.
 Prime:
 
 1. Init 1406. Proposed grant: `apps/wm/walk/` for the written steps, and read-only use of the view. The pack must not edit board or sign-in behavior. If a step is wrong, the return says which earlier page is wrong. It does not patch that page inside this pass.
-2. Write faces 01, 04, and 06. Assign a page-set whose only job page is 1406.
+2. Write faces 01, 04, and 06. Assign a page-set whose only job page is 1406. Omit `--blanks`. Still pass a non-empty `--blank-paths` (`apps/wm/walk/`). Note on face 06 that this set inits no blank.
 3. On 1401, add a face 06 note that the walk is the band's check against the master done-when. Prime writes that note. The sub-lead does not edit 1401.
 
 Sub-lead:

@@ -27,7 +27,7 @@ Prime:
 
 1. Init 1407 and 1408 after the yes.
 2. Proposed grant: `src/build.rs` and the help line in `src/lib.rs` that lists `build`. No grant on `apps/wm/`.
-3. Write faces 01, 04, and 06. Assign the page-set for 1407 and 1408 only.
+3. Write faces 01, 04, and 06. Assign the page-set for 1407 and 1408 only. Omit `--blanks`. Still pass a non-empty `--blank-paths` (`src/build.rs`). Note on face 06 that this set inits no blank.
 4. The practice root is a throwaway folder. The pass does not init pages on the live desk.
 
 Sub-lead:

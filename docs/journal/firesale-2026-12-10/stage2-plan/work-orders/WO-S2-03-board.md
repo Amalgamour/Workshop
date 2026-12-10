@@ -25,7 +25,7 @@ Prime:
 
 1. Init 1403 if it is not already init'd.
 2. Proposed grant: `apps/wm/board/`. This pass may also touch a thin hook in `apps/wm/shell/` that only mounts the board. Name that file in the pack. Do not rewrite the shell.
-3. Write faces 01, 04, and 06. Assign a new page-set on door 1400 whose only job page is 1403.
+3. Write faces 01, 04, and 06. Assign a new page-set on door 1400 whose only job page is 1403. Omit `--blanks`. Still pass a non-empty `--blank-paths` (`apps/wm/board/`). Note on face 06 that this set inits no blank.
 
 Sub-lead, one pass at a time, each closed before the next draft:
 

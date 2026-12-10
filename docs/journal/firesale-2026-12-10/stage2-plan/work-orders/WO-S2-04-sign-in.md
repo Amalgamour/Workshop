@@ -23,7 +23,7 @@ Prime:
 
 1. Init 1404.
 2. Proposed grant: `apps/wm/signin/`. One small mount file in the shell may be named in the pack. Do not edit board files.
-3. Write faces 01, 04, and 06. Assign a page-set whose only job page is 1404.
+3. Write faces 01, 04, and 06. Assign a page-set whose only job page is 1404. Omit `--blanks`. Still pass a non-empty `--blank-paths` (`apps/wm/signin/`). Note on face 06 that this set inits no blank.
 
 Sub-lead:
 

@@ -28,7 +28,7 @@ Prime does these steps first. The sub-lead does not write face 01, face 04, or f
 3. Write face 01 and face 04 on 1000 and 1001 from the plan's phase 1 lines. Face 04 says why, in Matthew's words from t832u: the stage works toward the Workshop Manager, with the board, the sign-in, and wf starting to connect.
 4. Init 1002, 1003, 1004, 1005, and 1006 the same way.
 5. Write each page's face 01 from phase 1. Write face 04 with the why for that page. Write a face 06 note that names this work order.
-6. On door 1000, assign one page-set. Sub-lead: the Cursor run named for this set. Pages: the five job pages. Blanks: none, because Prime already init'd them. Use `wf assign-set` on the door. One sub-lead name. This name is not also on door 1400 or door 1700.
+6. On door 1000, assign one page-set. Sub-lead: the Cursor run named for this set. Pages: the five job pages. Prime already init'd them, so omit `--blanks`. wf still requires a non-empty `--blank-paths`. Pass `docs/stage2/plan-notes/` and write on face 06 that this set inits no blank. Use `wf assign-set` on the door. One sub-lead name. This name is not also on door 1400 or door 1700.
 7. The sub-lead drafts one pass per page, in this order: 1002, 1003, 1004, 1005, 1006. Each plan file states the goal, the face 01 line, and the done-when. The pass may add a short note under `docs/stage2/plan-notes/`. It does not change wf code. It does not change cores.
 8. Prime packs and issues. The sub-lead claims and returns. A different person checks. Prime signs off and closes (D141).
 9. Write face 08 links both ways, as listed below. Prime writes face 08.

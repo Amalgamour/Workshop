@@ -27,7 +27,7 @@ Prime:
 
 1. Init 1700 and 1701 if they are not init'd. Init 1702, 1703, and 1704.
 2. Proposed grant: `tests/stage2/` only. No grant on `apps/wm/`. The lab reads the view. It does not patch it.
-3. Write faces 01, 04, and 06. Assign a page-set on door 1700 for the three lab pages. The sub-lead name is new. It is not the name used on door 1400.
+3. Write faces 01, 04, and 06. Assign a page-set on door 1700 for the three lab pages. Omit `--blanks`. Still pass a non-empty `--blank-paths` (`tests/stage2/`). Note on face 06 that this set inits no blank. The sub-lead name is new. It is not the name used on door 1400.
 
 Sub-lead:
 

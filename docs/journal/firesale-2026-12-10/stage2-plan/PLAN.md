@@ -97,7 +97,7 @@ The cores' first lab themes were a refused `books/` write and a writer list (S2-
 | Group | Pages |
 |---|---|
 | Doors and masters to init (no builder pass) | 6 (1000, 1001, 1400, 1401, 1700, 1701) |
-| Job and lab pages in the first queue | 14 |
+| Job and lab pages in the first queue | 16 (1002–1006, 1402–1408, 1702–1705) |
 | Of those, waiting on a yes before they start | 3 (1407, 1408, 1705) |
 | Named addresses left empty until he seats the pair | 3 (1099, 1499, 1799) |
 
@@ -345,6 +345,7 @@ Each row is a lean. None of these is a ruling. The four-part questions in phase 
 | Only the compute writes `books/`. Writer list outside `books/`. fsync. | Not in wf. Left for the later stage. Named here so the gap is visible. Not scheduled. |
 | Face 08 links. | `wf face-write` can write face 08. The writer must be Prime. A sub-lead cannot write the link. The work orders give that step to Prime. |
 | Face 01 is the MVP. | `wf face-write` can write face 01. The writer must be Prime. Same split. |
+| A page-set can be only pages Prime already init'd, with no blanks. | `wf assign-set` still requires a non-empty `--blank-paths`, even when `--blanks` is omitted. The command refuses an empty path list. |
 
 ### 4.4 What this means for day one
 
@@ -447,3 +448,14 @@ Why it matters. S2-Q6 proposed page type `workflow` and `role: master`. wf has n
 Options. (a) Leave the words as a proposal mark on 1006. Do not change wf's page types. (b) Seat the type before any NN01 is init'd. (c) Drop the role mark until a later stage.
 
 Suggested default. (a).
+
+---
+
+## Phase 6 — Same-day sheet (extra)
+
+`SAME-DAY.md` in this folder is the morning checklist.
+
+It traces each of the four goals to a page, a proof, a work order, and a lab. It gives the `init-page` and `assign-set` shape, including the non-empty `--blank-paths` wf requires. It lists hardening ideas and does not turn them into passes.
+
+The page count in phase 1 is 16 job and lab pages. An earlier draft of that count said 14 and missed two. The pass count stays 29.
+
