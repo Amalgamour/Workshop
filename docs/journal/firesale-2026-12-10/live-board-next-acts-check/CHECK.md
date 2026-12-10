@@ -4,7 +4,7 @@
 | --- | --- |
 | **Verdict** | **PASS** |
 | **Checker branch** | `firesale/live-board-next-acts-check-2026-12-10` |
-| **Checker tip** | _(set at commit — see git log on checker branch)_ |
+| **Checker tip** | `6e92935eef6f22fbced262aef8126364eb46fa29` |
 | **Trial branch** | `firesale/live-board-next-acts-2026-12-10` |
 | **Trial tip** | `f9f77d60ae89145414f0b4f09605571bb1f22e6a` |
 | **Parent trial** | `firesale/live-board-step-tally-2026-12-10` @ `0ae4cb31af395e121d7633e0c2118fb352e2cc4b` |
