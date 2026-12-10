@@ -435,3 +435,37 @@ export function pagesByClaimedByFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/**
+ * Group readable book rows by each row's `lockHeldBy` (live hold on the pass, or `none`).
+ * Unreadable rows are excluded; their count is reported separately. Does not use claimed by.
+ */
+export function pagesByLockHeldByFromRows(rows) {
+  const byLock = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const label =
+      typeof row.lockHeldBy === "string" && row.lockHeldBy.trim() ? row.lockHeldBy.trim() : "none";
+    let g = byLock.get(label);
+    if (!g) {
+      g = { lockHeldBy: label, pages: [] };
+      byLock.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byLock.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byLock.values()].sort((a, b) => a.lockHeldBy.localeCompare(b.lockHeldBy));
+
+  return { groups, readablePages, unreadablePages };
+}

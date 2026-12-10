@@ -25,6 +25,7 @@ const steps = [
   ["check-next-acts.mjs", () => run(process.execPath, ["check-next-acts.mjs"])],
   ["check-claims-next.mjs", () => run(process.execPath, ["check-claims-next.mjs"])],
   ["check-claimed-by.mjs", () => run(process.execPath, ["check-claimed-by.mjs"])],
+  ["check-lock-held-by.mjs", () => run(process.execPath, ["check-lock-held-by.mjs"])],
 ];
 
 let passed = 0;

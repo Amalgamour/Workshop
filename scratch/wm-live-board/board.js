@@ -123,6 +123,35 @@
         : `Unreadable page logs: ${pagesByClaimedBy.unreadablePages} — excluded from claimed-by groups above`;
   }
 
+  function renderPagesByLockHeldBy(pagesByLockHeldBy) {
+    const list = document.getElementById("lock-held-by-list");
+    const unreadEl = document.getElementById("lock-held-by-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByLockHeldBy) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByLockHeldBy.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "lock-held-by-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="lock-held-by-holder">${esc(g.lockHeldBy)}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="lock-held-by-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByLockHeldBy.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from lock-held-by groups above)"
+        : `Unreadable page logs: ${pagesByLockHeldBy.unreadablePages} — excluded from lock-held-by groups above`;
+  }
+
   function renderNextActs(nextActs) {
     const list = document.getElementById("next-acts-list");
     const unreadEl = document.getElementById("next-acts-unreadable");
@@ -201,6 +230,7 @@
     renderStepTally(data.tally);
     renderNextActs(data.nextActs);
     renderPagesByClaimedBy(data.pagesByClaimedBy);
+    renderPagesByLockHeldBy(data.pagesByLockHeldBy);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);
