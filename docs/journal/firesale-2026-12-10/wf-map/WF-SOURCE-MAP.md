@@ -12,7 +12,7 @@ Line numbers are from this base. A later edit can move a line by a few. Search f
 
 Decisions are named only when the code or a doc on this tree says so. Newer rows in `docs/design/DECISIONS-INDEX.md` on `prima/build` win over older docs when the two disagree. This map does not change code.
 
-Phases still to land in this same file: dead code, one extra section, then a summary at the top.
+Phases still to land in this same file: one extra section, then a summary at the top.
 
 ## How a command starts
 
@@ -1016,3 +1016,43 @@ A test file named `page_04NN` or `lab_04NN` is the page that asked for that beha
 - `refuse_outside_set` in `src/page_set.rs` line 137 is never called, so nothing tests it. `must_may_prime_work` is the function the commands use, and `tests/page_set.rs` covers that one.
 - `draft_reason` in `src/why_first.rs` line 139 is called only by its own unit test. No command reads it. The attribute on the function says so.
 - The Windows folder sync is checked by reading `src/log.rs` (`sync_dir_source_keeps_unix_fsync_and_windows_does_not_use_file_open` and `tests/lab_0415.rs`). This map's run is Linux. It does not execute the Windows branch.
+
+## 5. Dead code and duplication
+
+Report only. Nothing in `src/` was edited for this list.
+
+### Dead, or never called from a command
+
+- `WorkItem.size` (`src/work_item.rs` line 24). The release build warns `field size is never read`. `wf build` still writes `size:` into the pack line. The worker session never reads that field back.
+- `draft_reason` (`src/why_first.rs` line 139). It has `#[allow(dead_code)]` and the comment "read by tests". No command calls it. The unit test `draft_reason_is_optional` is the only caller. The job string still keeps a `reason:` clause. This function is a spare reader.
+- `refuse_outside_set` (`src/page_set.rs` line 137). Nothing in `src/` or `tests/` calls it. `must_may_prime_work` (line 112) is the check draft, pack, issue, and `wf build` actually use. The two functions refuse the same situation in different words.
+
+`reprint_views` (`src/lib.rs` line 143) looks unused inside `src/`. Tests call it. It is the supported way for a test to reprint views. Leave it.
+
+### Comments that no longer match the code
+
+These are not dead functions. They will send you to the wrong line if you trust the comment.
+
+- `pack_templates` (`src/cmd.rs` lines 446–449) says a plain draft records `"4"` and that template 5 stays a candidate until a draft names it. The function returns `"5"` when the field is blank (lines 452–453). The unit test `pack_templates_defaults_to_5_and_refuses_an_unknown_value` expects 5. `tests/page_why_first.rs` `plain_draft_packs_as_5` expects 5. The question in phase 1 is about this mismatch.
+- `override_decline` (`src/cmd.rs` lines 1444–1446) says the kind is not in `src/page.rs` yet, so the append is refused. `KINDS` in `src/page.rs` line 211 includes `override-decline`. `apply` accepts it and changes no pass field (line 603). `tests/page_why_first.rs` `override_decline_seated_in_kinds` writes the entry. The unit test `override_decline_is_refused_until_the_kind_is_seated` fails on a page with no init entry (`not the init`). The name describes an old reason.
+- `AGENTS.md` and `README.md` still say new packs record template version 2. The code records 1 through 5 when the draft names one, and 5 when it does not. Newer code wins over those older sentences. This map does not edit them.
+
+### The same idea in two places
+
+- Two functions are named `book_addr`. `src/cmd.rs` line 662 turns the last part into `0000` (the book identity page, for lockout override). `src/page_set.rs` line 36 turns it into the band door `NN00`. Same name. Different page. Open the file you mean.
+- "Is this pass still live?" is written twice. `status.rs` `live` (line 14) and `render.rs` `live_pass` (line 226). Both mean: not `closed` and not `withdrawn`.
+- The "no other open pass" loop in `cmd::draft` (line 377) is copied in `build.rs` `refuse_open_pass_before_draft` (line 285). A change to one will not change the other. `wf draft` and `wf build` can drift.
+- The "06 must be newer than the last close" check is in `cmd::draft` (line 385) and again in `build.rs` `needs_06_note_since_close` (line 152). `wf build` asks for the note, then `cmd::draft` checks it again. That second check is the one that refuses.
+- `need` (a one-line ok-or-error helper) exists in `src/cmd.rs` line 36 and `src/page_set.rs` line 274.
+
+### A field the session asks for and then drops
+
+On a template 4 pack, the closing note asks five questions, including "What did you learn?" (`note_questions`, `src/work.rs` line 1043). `note_as_job` stores that answer as `why` (line 667). The version 4 return line is `done - {did}` (`format_job_block`, line 794). `did` is doing, stopped, and next. The learned answer is not in the line. The practice return in phase 3 showed that. Template 5 keeps `why`, so a pack from `wf build` (version 5) does not drop it.
+
+### Help text that omits a real command
+
+`HELP` in `src/lib.rs` does not list `assign-set`, `init-blank`, or `override-decline`. All three are in the match in `run` (lines 191, 296, 303). `wf help` will not show them. The tests for those commands call them by name. They do not check the help text.
+
+### Not dead: the double gate
+
+`page::order` and the command functions both check the tail. That is on purpose. `order` runs again when the log is loaded, so a hand-written line cannot skip the command. Do not delete one of them as a duplicate.
