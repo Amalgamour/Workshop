@@ -2,27 +2,30 @@
 
 **Date:** 2026-12-10
 **Branch:** `cursor/stage2-cores-2026-12-09`
-**Review:** REVIEW-20 @ `253ad109` (review branch) confirmed changelog repair @ `9033079f`.
+**Review:** REVIEW-20 @ `253ad109`; **REVIEW-21** narrow quote corrections @ this commit.
 
 Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Excludes `wf Core Design.html`, `Pack Design.html`, `core-template.html`.
 
 **Quotes checked:** 65
-**Quotes corrected:** 2
+**Quotes corrected (REVIEW-20):** 2
+**REVIEW-21 corrections:** S2-D10 (t813u); C1 ×5 Band Open (Matthew C1 answer); S2-D8 → Answered (Follow-up A, unquoted); D156 (t798u); S3-Q6 t310u spacing.
 **Citation fix:** S2-Q1 Answered — removed t829u/t830u (night-plan messages; framing only).
+
+**Branch sources added:** `docs/review/DIRECTOR-WORDS-t813u.md`, `docs/review/DIRECTOR-WORDS-t828u.md`.
 
 ---
 
 ### `stage2/Band Open Core Design.html` · C1
-- **Quote:** "wf is the compute. It holds every template"
-- **Attribution:** wf Core Design v5 lead; user brief recent decisions.
-- **Source:** wf Core Design.html (lead)
-- **Status:** retained (source not on branch)
+- **Quote:** "Yes that is correct."
+- **Attribution:** wf is the compute and holds every template (wf Core Design lead).
+- **Source:** wf Core Design.html Decided C1 (Matthew answer; lead explains)
+- **Status:** corrected REVIEW-21
 
 ### `stage2/Band Open Core Design.html` · S2-D8
-- **Quote:** "They need to be built before a Prime can open a Stage 2 band this way"
-- **Attribution:** STAGE-PAGE-SPACES-NOTES.md Follow-up A (lines 139–141). These cores are that pre-work.
-- **Source:** STAGE-PAGE-SPACES-NOTES.md
-- **Status:** already verbatim
+- **Quote:** They need to be built before a Prime can open a Stage 2 band this way (no quotes — not Matthew's words)
+- **Attribution:** STAGE-PAGE-SPACES-NOTES.md Follow-up A — notes, not Matthew's words.
+- **Source:** STAGE-PAGE-SPACES-NOTES.md Follow-up A
+- **Status:** moved to Answered REVIEW-21 (design note, not quoted ruling)
 
 ### `stage2/Lock the Door Core Design.html` · S2-D4
 - **Quote:** "a separate machine account owns books/; writer list moves out of books/; refuse, not cut; fsync"
@@ -39,8 +42,8 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 ### `stage2/NN00 Register Core Design.html` · S2-D6
 - **Quote:** "Door is a symbol of the band's sentinels that is the NN00 and NN99 on a band.  … NN00 is the door into the location. NN99 points to the continuation.  Which is a NN00<>NN99<>NN00... and so on."
 - **Attribution:** Note 2 verbatim (ellipsis in middle). R13 remains seated — amendment Follow-up C.
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/spec/STAGE-PAGE-SPACES-NOTES.md Note 2
+- **Status:** already verbatim (ellipsis excerpt)
 
 ### `stage2/NN01 Master Core Design.html` · S2-D7
 - **Quote:** "NN01 should be the master authority, lead, frame of the work"
@@ -51,26 +54,26 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 ### `stage2/Sign-in and Writer Core Design.html` · t823u
 - **Quote:** "The notes are part of the return. … The 06 isn't for workers it's for leads."
 - **Attribution:** Worker note in return; face 06 for leads. wf Core Design / Pack Design v5.
-- **Source:** wf Core Design.html (lead)
-- **Status:** retained (source not on branch)
+- **Source:** Pack Design.html t823u · 1 card (ellipsis excerpt)
+- **Status:** already verbatim
 
 ### `stage2/Sign-in and Writer Core Design.html` · t828u
 - **Quote:** "Ready should be the state where it's ready for building. The return is after it's been completed."
 - **Attribution:** Matthew to Prima, 2026-12-09. Adds to t823u pass cycle; does not replace it.
-- **Source:** Matthew→Prima 2026-12-09 (chat; not filed)
-- **Status:** retained (source not on branch)
+- **Source:** docs/review/DIRECTOR-WORDS-t828u.md
+- **Status:** already verbatim
 
 ### `stage2/Sign-in and Writer Core Design.html` · D156
-- **Quote:** A sub-lead holds working authority inside its assigned page set; it does not close passes.
-- **Attribution:** DECISIONS-INDEX D156 (Matthew t798u).
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Quote:** "A sub prime should already have it's authority it needs to do this work. This is what is breaking it. It should be able to complete the work in the pages, check the MPV of the goals. Then it comes back to yoyu. You waste resources when I run everything through grok bots."
+- **Attribution:** DECISIONS-INDEX D156 (Matthew t798u); close stays with Lead/Prime.
+- **Source:** docs/design/DECISIONS-INDEX.md D156
+- **Status:** corrected REVIEW-21
 
 ### `stage2/Stage 2 Labs Core Design.html` · t432
 - **Quote:** "The labs should be a separate page in it's own band.  we might have 10 stage bands but only need 30 labs for all of it.  We want those labs to be reusable.  So a seperate band for storing them makes sense to me."
 - **Attribution:** DIRECTOR-WORDS-t432.md plain words on Q9.
-- **Source:** unresolved
-- **Status:** corrected this pass
+- **Source:** docs/review/DIRECTOR-WORDS-t432.md
+- **Status:** corrected REVIEW-20
 
 ### `stage2/Stage 2 Labs Core Design.html` · S2-D9
 - **Quote:** "It should live at 1700-1799."
@@ -79,10 +82,10 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 - **Status:** already verbatim
 
 ### `stage2/Stage 2 Overview Core Design.html` · S2-D10
-- **Quote:** "framing first, do not overwork"
-- **Attribution:** These cores show shape; enforcement detail is named as later. Source: user brief t813u.
-- **Source:** user brief t813u (not in repo)
-- **Status:** retained (source not on branch)
+- **Quote:** "So be careful about over working.  We are aiming for a complete loop weakness in if only prime can close does need to be done.  But later.  This is like adding locks to the doors before the framing is completed."
+- **Attribution:** These cores show shape; enforcement detail is named as later. DIRECTOR-WORDS-t813u.md (Matthew, t813u).
+- **Source:** docs/review/DIRECTOR-WORDS-t813u.md
+- **Status:** corrected REVIEW-21
 
 ### `stage2/Stage 2 Overview Core Design.html` · S2-D2
 - **Quote:** "N4 is the dev space we start with.  N0 is the location the MPV, specs, design, docs,  N7 is the labs space, everything else is TBD.  We don't have work for them yet."
@@ -97,10 +100,10 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 - **Status:** already verbatim
 
 ### `stage3/Band Open Core Design.html` · C1
-- **Quote:** "wf is the compute. It holds every template"
-- **Attribution:** wf Core Design — templates must exist before Prime opens bands this way (S2-D8).
-- **Source:** wf Core Design.html (lead)
-- **Status:** retained (source not on branch)
+- **Quote:** "Yes that is correct."
+- **Attribution:** wf is the compute and holds every template (wf Core Design lead).
+- **Source:** wf Core Design.html Decided C1
+- **Status:** corrected REVIEW-21
 
 ### `stage3/First Proof Core Design.html` · S3-D5
 - **Quote:** "proof one model acts on another's review, nothing typed by hand"
@@ -117,14 +120,14 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 ### `stage3/Guardianship Rule List Core Design.html` · S3-D4
 - **Quote:** "The guard is separate from the kernel."
 - **Attribution:** §2 principle 2. wf must call on every job and return. Proposal until Director confirms Q1 (S3-Q7).
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/spec/drafts/GUARDIAN-LAYER.md §2 principle 2
+- **Status:** already verbatim
 
 ### `stage3/Guardianship Rule List Core Design.html` · S3-Q6 · YES
-- **Quote:** "What is the why? If the why is bad, it's an automatic flag for the model." (t310u) · "Where is the authority for this action." (t311u)
+- **Quote:** "What is the why?  If the why is bad, it's an automatic flag for the model." (t310u) · "Where is the authority for this action." (t311u)
 - **Attribution:** Instruction guard ≠ guardianship. Cross-link only here. Do not merge (GUARDIAN-LAYER Q9). Prima answer, 2026-12-09.
 - **Source:** DIRECTOR-WORDS-t310u.md · DIRECTOR-WORDS-t311u.md
-- **Status:** not verified in cited source
+- **Status:** corrected REVIEW-21 (t310u double space); already verbatim t311u
 
 ### `stage3/NN01 Master Core Design.html` · S2-D7
 - **Quote:** "NN01 should be the master authority, lead, frame of the work"
@@ -145,10 +148,10 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 - **Status:** already verbatim
 
 ### `stage4/Band Open Core Design.html` · C1
-- **Quote:** "wf is the compute. It holds every template"
-- **Attribution:** wf Core Design — templates must exist before Prime opens bands this way (S2-D8).
-- **Source:** wf Core Design.html (lead)
-- **Status:** retained (source not on branch)
+- **Quote:** "Yes that is correct."
+- **Attribution:** wf is the compute and holds every template (wf Core Design lead).
+- **Source:** wf Core Design.html Decided C1
+- **Status:** corrected REVIEW-21
 
 ### `stage4/Five-Step Write Core Design.html` · S4-D5
 - **Quote:** "a delivery id can't change its content"
@@ -217,10 +220,10 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 - **Status:** already verbatim
 
 ### `stage5/Band Open Core Design.html` · C1
-- **Quote:** "wf is the compute. It holds every template"
-- **Attribution:** wf Core Design — templates must exist before Prime opens bands this way (S2-D8).
-- **Source:** wf Core Design.html (lead)
-- **Status:** retained (source not on branch)
+- **Quote:** "Yes that is correct."
+- **Attribution:** wf is the compute and holds every template (wf Core Design lead).
+- **Source:** wf Core Design.html Decided C1
+- **Status:** corrected REVIEW-21
 
 ### `stage5/Bots Read from Compute Core Design.html` · S5-D2
 - **Quote:** "bots read messages from the compute, never from each other directly."
@@ -265,10 +268,10 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 - **Status:** already verbatim
 
 ### `stage6/Band Open Core Design.html` · C1
-- **Quote:** "wf is the compute. It holds every template"
-- **Attribution:** wf Core Design — templates must exist before Prime opens bands this way (S2-D8).
-- **Source:** wf Core Design.html (lead)
-- **Status:** retained (source not on branch)
+- **Quote:** "Yes that is correct."
+- **Attribution:** wf is the compute and holds every template (wf Core Design lead).
+- **Source:** wf Core Design.html Decided C1
+- **Status:** corrected REVIEW-21
 
 ### `stage6/Copy Check Core Design.html` · R35 · 1
 - **Quote:** "Yes this is where the elevate comes in. If the comp can't solve according to it's code, it gives it to the model, if the model can't solve to a high degree of certainty. then it goes to the person."
@@ -339,38 +342,38 @@ Scope: Matthew quoted sentences on stage 2–9 `*Core Design.html` pages. Exclud
 ### `stage7/Status Strip Core Design.html` · t259u · 2.5
 - **Quote:** "Yes we need this to be part of it.  lead model and person need this part.  It's hard right now to keep in my mind everything that is going on. which is what we are doing."
 - **Attribution:** DIRECTOR-WORDS-t259u.md (Matthew, t259u).
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/review/DIRECTOR-WORDS-t259u.md
+- **Status:** already verbatim
 
 ### `stage7/Workshop on Matthew's Machine Core Design.html` · t212u
 - **Quote:** "So here is what I am thinking.  I want cursor to build a localized version of this in my local  space."
 - **Attribution:** DIRECTOR-WORDS-t212u.md (Matthew, t212u).
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/review/DIRECTOR-WORDS-t212u.md
+- **Status:** already verbatim
 
 ### `stage7/Workshop on Matthew's Machine Core Design.html` · t212u
 - **Quote:** "We are going to setup a workflow system, as a book for you giving work.  I can hand that to cursor or grok builder.  Grok builder is cheap and we need to build it back into our design."
 - **Attribution:** DIRECTOR-WORDS-t212u.md · request, not ruling.
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/review/DIRECTOR-WORDS-t212u.md
+- **Status:** already verbatim
 
 ### `stage8/Compute Runs the Work Core Design.html` · t226u:9
 - **Quote:** "Yes I agree, can we make that work now?  I wasn't sure we could do it at this stage, but yes the workshop design is for this workflow to be fully automated with compute doing status and prompting models to work.  We use prompts between model and compute to run the work.  This is a forunning to that system."
 - **Attribution:** DIRECTOR-WORDS-t226u.md:9 (Matthew, item 2).
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/review/DIRECTOR-WORDS-t226u.md
+- **Status:** already verbatim
 
 ### `stage8/Compute Runs the Work Core Design.html` · t259u · 2.6
 - **Quote:** "That is right, when a model finishes it's work it pings the compute so the compute can file the completed 05."
 - **Attribution:** DIRECTOR-WORDS-t259u.md.
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/review/DIRECTOR-WORDS-t259u.md
+- **Status:** already verbatim
 
 ### `stage8/Several Models on One Page Core Design.html` · t262u
 - **Quote:** "The page is the what the compute sits in.  person, model sit outside, sometimes multiple models can sit at this."
 - **Attribution:** DIRECTOR-WORDS-t262u.md (Matthew, t262u).
-- **Source:** unresolved
-- **Status:** retained (source not on branch)
+- **Source:** docs/review/DIRECTOR-WORDS-t262u.md
+- **Status:** already verbatim
 
 ### `stage8/Stage 8 Overview Core Design.html` · S8-D4
 - **Quote:** "If we build a driving game.  We would break it into pages, each on to achieve a different piece.  With a page for completing the work.  Maybe it's 50 pages of work."
