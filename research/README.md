@@ -18,4 +18,5 @@ Drive had two files with the same name in `Weekend/`. The second copy of each is
 For the clay of experience work, start with:
 - `Librarian/clay-of-the-mind-journal.md` (Matthew's original)
 - `Workshop/Clay-of-Experience-and-Layered-Intelligence-01-2026-12-10.theory.paper.md`
+- `Workshop/Clay-of-Experience-and-Layered-Intelligence-02-2026-12-10.theory.paper.md` (Draft 02, added 2026-12-10; Matthew: this is what Workshop is aiming to make possible, and the researcher's job is to turn it into something we can prove)
 - `Workshop/supplemental_operationalizing_layered_intelligence_classical_attention_and_anti_fragile_inheritance.md` (Gemini, advisory)
