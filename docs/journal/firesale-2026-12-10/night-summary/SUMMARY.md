@@ -5,7 +5,7 @@
 **Read:** every `origin/firesale/*` head on origin (`git ls-remote origin 'refs/heads/firesale/*'`).  
 **Branch count:** **37** on origin after this push (`git ls-remote origin 'refs/heads/firesale/*'`).  
 **Starting ref for this branch:** `firesale/index-2026-12-10` @ `4dd4d3b60c193107f0c90b193f27d2de3c5ffcf3`.  
-**This branch:** `firesale/night-summary-2026-12-10`.
+**This branch:** `firesale/night-summary-2026-12-10` @ `622bba9b0b2f03acbde87b2e01fb23df980eaaa8` (tip advances if this file is edited again).
 
 Report only. Nothing here opens a pass, seats a page, or merges work.
 
@@ -65,7 +65,7 @@ For each branch: tip commit (full SHA from origin), primary report path, short f
 | `firesale/wm-board-spike-2026-12-10` | `f1a70ad969c9a7c1f9a684422a7401d1dc723a28` | `docs/journal/firesale-2026-12-10/wm-board-spike/REPORT.md` | Static WM board + local sign-in label; fixture logs from wf; 16/16 check-board match. | **Yes** (scratch spike) |
 | `firesale/wm-board-review-2026-12-10` | `82142e7393dd7570abe439b979bccc2e179828f7` | `docs/journal/firesale-2026-12-10/wm-board-review/REVIEW.md` | Checker reran check-board OK; flags stale **ddbcd91c** tip line in builder report. | No (check) |
 | `firesale/wm-research-review-2026-12-10` | `dba110c7879941a481a70b2c3f9c95e65a4a3f3c` | `docs/journal/firesale-2026-12-10/wm-research-review/REVIEW.md` | WM research vs four goals and Stage 2 cores; parked P1–P4 listed, not decided. | No (check) |
-| `firesale/night-summary-2026-12-10` | `5af547a9eeeea7ae902f9d514497da77ad564d07`* | `docs/journal/firesale-2026-12-10/night-summary/SUMMARY.md` | This morning rollup for Prima and Matthew. | No (summary) |
+| `firesale/night-summary-2026-12-10` | `622bba9b0b2f03acbde87b2e01fb23df980eaaa8` | `docs/journal/firesale-2026-12-10/night-summary/SUMMARY.md` | This morning rollup for Prima and Matthew. | No (summary) |
 
 ---
 
