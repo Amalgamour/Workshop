@@ -222,7 +222,7 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 
 ## Review hygiene (not on design branch)
 
-REVIEW markdown lives on `cursor/stage2-cores-review-2026-12-09` only. Folded on design branch (not copied): **REVIEW-18** @ `8619e9bb` (Decided = Matthew-only; Stage 5/6 Band Open deepen; index Fits; S8-A4 card); **REVIEW-17** @ `d5bd90b8` (diagram hygiene; thin-page depth; night index); **REVIEW-16** @ `2b568088`; **REVIEW-15** and earlier.
+REVIEW markdown lives on `cursor/stage2-cores-review-2026-12-09` only. Folded on design branch (not copied): **REVIEW-20** @ `253ad109` (confirms `9033079f` changelog/div repair; verbatim quote audit → `QUOTE-AUDIT-2026-12-09.md`); **REVIEW-18** @ `8619e9bb` (Decided = Matthew-only; Stage 5/6 Band Open deepen; index Fits; S8-A4 card); **REVIEW-17** @ `d5bd90b8` (diagram hygiene; thin-page depth; night index); **REVIEW-16** @ `2b568088`; **REVIEW-15** and earlier.
 
 ### Still thin (framing OK; optional later pass)
 
