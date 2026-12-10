@@ -17,7 +17,7 @@
 |--------|------------|----------------|
 | `firesale/stage3-framing-2026-12-10` | `c82f8be6` | `docs/journal/firesale-2026-12-10/stage3-framing/FRAMING.md` |
 | `firesale/stage4-5-framing-2026-12-10` | `af646ef1` | `docs/journal/firesale-2026-12-10/stage4-5-framing/FRAMING.md` |
-| `firesale/stage6-7-framing-2026-12-10` | (see remote) | `docs/journal/firesale-2026-12-10/stage6-7-framing/FRAMING.md` |
+| `firesale/stage6-7-framing-2026-12-10` | `7bf921e9` | `docs/journal/firesale-2026-12-10/stage6-7-framing/FRAMING.md` |
 | `firesale/stage8-9-framing-2026-12-10` | `d26b07e1` | `docs/journal/firesale-2026-12-10/stage8-9-framing/FRAMING.md` |
 
 Those journals **document** stale sources; one line on `stage3-framing` still **states** lock as Stage 2 work (hit **J-1** below). `stage4-5-framing` and `stage6-7-framing` echo roadmap / Stage 5 banner conflicts. `stage8-9-framing` reports no stale wording on Stage 8–9 core pages.
