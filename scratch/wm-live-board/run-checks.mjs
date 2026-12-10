@@ -20,6 +20,7 @@ const steps = [
   ["gen-board-data.mjs", () => run(process.execPath, ["gen-board-data.mjs"])],
   ["check-board.mjs", () => run(process.execPath, ["check-board.mjs"])],
   ["check-signin-log-names.mjs", () => run(process.execPath, ["check-signin-log-names.mjs"])],
+  ["check-last-event.mjs", () => run(process.execPath, ["check-last-event.mjs"])],
 ];
 
 let passed = 0;

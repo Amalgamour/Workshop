@@ -248,6 +248,8 @@ export function bookRowFromPage(name, folded) {
     next: passNext(p, x),
   }));
   const last = p.events[p.events.length - 1];
+  const lastActor =
+    last && typeof last.actor === "string" && last.actor.trim() ? last.actor.trim() : null;
   return {
     address: name,
     title: p.title,
@@ -255,6 +257,8 @@ export function bookRowFromPage(name, folded) {
     prime: p.prime,
     entries: p.events.length,
     lastTime: isoTime(last),
+    lastEventKind: last.kind || "unknown",
+    lastEventActor: lastActor,
     claimedBy: claim,
     lockHeldBy: p.hold ? p.hold.worker : null,
     step,

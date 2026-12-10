@@ -21,6 +21,16 @@
   }
 
   /** Every live pass (not closed/withdrawn) that still has a claim in the log. */
+  function logCell(row) {
+    let html = `${row.entries} entries<br>${esc(row.lastTime)}`;
+    if (row.lastEventKind) {
+      html += row.lastEventActor
+        ? `<br>${esc(row.lastEventKind)} · ${esc(row.lastEventActor)}`
+        : `<br>${esc(row.lastEventKind)}`;
+    }
+    return html;
+  }
+
   function renderClaims(rows) {
     const claims = [];
     for (const row of rows) {
@@ -64,7 +74,7 @@
         <td>${esc(row.claimedBy)}</td>
         <td>${esc(row.lockHeldBy || "")}</td>
         <td>${esc(row.next)}</td>
-        <td class="muted">${row.entries} entries<br>${esc(row.lastTime)}</td>`;
+        <td class="muted">${logCell(row)}</td>`;
       tbody.appendChild(tr);
     }
   }
