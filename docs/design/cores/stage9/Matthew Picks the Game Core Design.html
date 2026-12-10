@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matthew Picks the Game Core Design</title>
+<meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.lane { fill: var(--soft); stroke: var(--line); }
+.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
+.screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
+.screen b { color: var(--fix); font-weight: 500; }
+.vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+.t-sub { font-size: 12.5px; fill: var(--muted); }
+.rulegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.rule { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--guard); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.rule b { font-family: var(--f-mono); color: var(--guard); }
+
+</style>
+
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · matthew picks the game core design · v3</div>
+    <h1>Matthew Picks the Game Core Design</h1>
+    <p class="lead">Seating blocks until Matthew picks the game and writes concept on face 04 — design pages may proceed.</p>
+    <div class="titleblock"><span>ROADMAP Stage 9 needs; S9-A3 · S9-A7</span><span>v3 · 2026-12-09</span><span class="status">Status: proposal, not seated</span></div>
+  </header>
+  <section><div class="eyebrow">1 · Blocker</div><h2>Face 04 concept</h2><p>Stage 9 does not <em>seat</em> until Matthew writes the game concept on face 04. NN00 framing at 8000 is design-only.</p></section>
+  <section><div class="eyebrow">2 · Why</div><p>Celebration must be Matthew's chosen game — not a designer default.</p></section>
+  <section><div class="eyebrow">3 · Plain steps</div><ol class="plain">
+    <li>Matthew chooses theme on face 04 — kept as written.</li>
+    <li>Prime breaks into <a href="Game%20Book%20Core%20Design.html">Game Book</a> pages only after face 04 exists.</li>
+    <li>Ledger idea (t289u) remains <strong>candidate text only</strong> — not default concept.</li></ol></section>
+  <section><div class="eyebrow">4 · Connect</div><p>Example desk <code>90.50.10</code> (S9-A6). Stage 8 driving-game fixture is unrelated example.</p></section>
+  <section><div class="eyebrow">On screen</div><pre class="screen"><span class="w">face 04:</span> <span class="dim">(waiting for Matthew)</span>
+<span class="dim">candidate quote (t289u):</span> "Next week I'll share with you the ledger based game idea I have."
+<span class="dim">not seated as default concept</span>
+
+$ wf build
+<span class="w">wf:</span> Seat celebration passes at 8000?
+<span class="dim">refused — face 04 empty</span> · fixture <b>game-fixture-01</b> stays design-only</pre></section>
+  
+  <section>
+    <div class="eyebrow">Decided</div>
+    <div class="qs">
+      <div class="q done"><div class="qn">t289u</div><h4>Candidate only</h4><p>Next week I'll share with you the ledger based game idea I have.</p><p class="pa">ROADMAP · verbatim · not default (S9-A7).</p></div>
+    </div>
+  </section>
+  <section>
+    <div class="eyebrow">Changes by version</div><div class="qs">
+      <div class="q"><div class="qn">v3</div><p>Night pass: seating-refused screen; no invented concept.</p></div>
+      <div class="q"><div class="qn">v2</div><p>Batch 2 depth + S9-A7.</p></div>
+      <div class="q"><div class="qn">v1</div><p>Batch 1.</p></div>
+    </div></section>
+</main></body>
+</html>
