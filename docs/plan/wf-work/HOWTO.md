@@ -14,12 +14,14 @@ Unzip it. The folder is named `Workshop-wf`. Open PowerShell in that folder.
 
 The branch page is [wf on GitHub](https://github.com/Amalgamour/Workshop/tree/wf).
 
-If you already have the Workshop repo and want to use git instead, run this from the repo folder:
+If you want git instead, use the full GitHub address. Do this from `D:\Git\test`, or from any folder. It does not need a remote named `origin`.
 
 ```powershell
-git fetch origin wf:refs/remotes/origin/wf
-git checkout -B wf origin/wf
+git clone --branch wf --single-branch https://github.com/Amalgamour/Workshop.git Workshop-wf
+cd Workshop-wf
 ```
+
+Do not run `git fetch origin ...` in a folder that has no `origin`. That is what fails with `'origin' does not appear to be a git repository`.
 
 Do not use the old commands that fetch `cursor/wf-work-session-2026-12-09`. Use the branch `wf`.
 
