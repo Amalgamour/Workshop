@@ -1,5 +1,34 @@
 # Stage 2 queued plan (10 Dec 2026)
 
+## Summary
+
+This is the queued plan for Stage 2, the Workshop Manager. It is not a pack. No pass was opened. No lock was built.
+
+What I did. I read the Stage 2 cores on `cursor/stage2-cores-2026-12-09` (`06a75717`), the morning inventory on `cursor/stage2-cores-review-2026-12-09`, the decisions index (same through D161 on `prima/build`), the stage plan, and wf on `cursor/wf-work-session-2026-12-09` (`e801b06f`) against pin `f8ae3863`.
+
+The queue has 6 doors and masters, 16 job and lab pages, and 3 pointer addresses left empty. Eight sub-lead sets cover 29 passes. Each set is 3 to 8 passes and sits on one door. Sets 1 through 6 (22 passes) are the four goals. Sets 7 and 8 wait on a yes. They need `wf build`, which is not on the pin.
+
+Commits on `firesale/stage2-plan-2026-12-10`:
+
+| Commit | What |
+|---|---|
+| `f8ff914c` | Phase 1. Page list and proposed face 01 lines. |
+| `37934317` | Phase 2. Eight sets, links, risks, done-when. |
+| `997f6d3c` | Phase 3. Eight draft work orders. |
+| `cd2140ea` | Phase 4. Assumptions and wf gaps. |
+| `1d8c24b2` | Phase 5. Eleven questions, four parts each. |
+| `ada6e1ab` | Phase 6. Same-day sheet, page-count fix, blank-paths note. |
+| closing commit | This summary. |
+
+Checks. A read of the files, not a wf run. 8 work orders, 8 sets, 29 passes, each set inside 3–8. 11 questions, each with why, options, and a default. Every work order names `--blank-paths`. No secret marker in the folder. Result: pass. Log: the check was local. wf was not asked to init a page.
+
+Findings. The four goals can start on the pin with `init-page`, `face-write`, `assign-set`, the pass loop, and `wf board`. The cores' band-open screen and sign-in screen are ahead of that pin. `assign-set` still wants a non-empty `--blank-paths` when there are no blanks. One sub-lead name on two doors is ambiguous. The book-board line already says "claimed by" and "lock held by". Lock the door stays later. Hardening ideas are in `SAME-DAY.md`. They are not passes.
+
+Questions for Matthew. Q1 may passes open the day Stage 1 is a go. Q2 desk `90.50.10`. Q3 these page numbers. Q4 create NN99 or not. Q5 where the view code lives. Q6 what the first labs try. Q7 band open, and which wf tree. Q8 leave 0700 where it is. Q9 a local browser page. Q10 what "who is working" means. Q11 seat `role: master` or not. Defaults are in phase 5. They are not rulings.
+
+---
+
+
 Status: draft plan. Not a pack. Not seated.
 Branch: `firesale/stage2-plan-2026-12-10`.
 Base: `cursor/stage2-cores-2026-12-09` at `06a75717`.
