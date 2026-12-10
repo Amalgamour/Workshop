@@ -159,7 +159,7 @@ Sets 2 through 6 are enough for the four goals. Sets 7 and 8 are the band-open f
 | Door | `90.50.10.1400` |
 | Passes | 4. `1403.05.01` rows, `1403.05.02` words, `1403.05.03` next step, `1403.05.04` empty log and unreadable log. |
 | Depends on | Set 2 closed and its page-set revoked. |
-| Risks | Shell files and board files must have a split grant, or this run waits until set 2 has released every file. `wf board` may still print "holder". The view uses "claimed by" and "lock held by" (D152). The difference is named in the return. |
+| Risks | Shell files and board files must have a split grant, or this run waits until set 2 has released every file. The book-board line on pin `f8ae3863` already prints "claimed by" and "lock held by". Some help and release lines still say "holder". The view follows the board line. It does not edit those help lines. |
 | Links | 1403 links both ways to 1402, to 1405, and to 1702. |
 | Done when | The four passes are closed. A reader sees rows, the D152 words, a next line, a plain empty line, and a plain unreadable line. |
 | Work order | `work-orders/WO-S2-03-board.md` |
@@ -259,3 +259,97 @@ One draft work order per set. Each one says the goals, the MVP, what to do and h
 | 8 Band-open lab | `work-orders/WO-S2-08-band-open-lab.md` |
 
 These are not packs. A sub-lead does not issue them. After Matthew says go, Prime writes face 01 and wf issues the passes.
+
+---
+
+## Phase 4 — Assumptions and wf gaps
+
+Two lists. The first is what this plan leans on that Matthew has not confirmed. The second is where the Stage 2 drawings ask for something wf does not do.
+
+wf was read on `cursor/wf-work-session-2026-12-09` at `e801b06f` (10 Dec 2026). The seated pin in D161 is `f8ae3863`. That pin is an ancestor of the work-session tip. The tip adds `wf work` and `wf build`. The pin does not have those two commands.
+
+Newer rows in `docs/design/DECISIONS-INDEX.md` on `prima/build` match this base through D161. Nothing later than D161 was in that index on 10 Dec 2026.
+
+### 4.1 Already ruled — the plan follows these
+
+| Ruling | What it means for this queue |
+|---|---|
+| S2-D13, t832u | Four goals. Matthew said yes to them. |
+| S2-D12 | Lock the door is a later stage. This queue does not build it. |
+| S2-D11 | Stage 2 works toward the Workshop Manager. |
+| Note 6, S2-D2 | N0 plan, N4 dev, N7 labs. Other hundreds wait. |
+| Note 5, S2-D1, S2-D9 | The thousand is 1000–1999. Stage 2 labs are 1700–1799. |
+| t434 | Stage 1 labs stay at 0700. A stage dev band sits at 1400. |
+| D141 | Prime closes. A sub-lead never closes. |
+| D153, D156 | A sub-lead works inside an assigned page set, then comes back once. |
+| D139, D143, D145 | Sign-in is local and not secured. Cloud waits. |
+| D142 | Keys stay later. |
+| D146, D150 | The punch clock is Stage 1, and Codex-2 owns that design. |
+| D152 | Board words are "claimed by" and "lock held by". |
+| D157, D159, D160 | Non-blocking typos are noted. A check is never skipped. Unclaim is Prime-only. |
+| t813u, S2-D10 | Frame first. Locks later. |
+| t828u | "Ready" is a pack that is ready for building. |
+| D161 | The seated wf pin is `f8ae3863`. |
+| D111 | Code lives in the repo. |
+| D55 | Links both ways. |
+
+### 4.2 Assumptions Matthew has not confirmed
+
+Each row is a lean. None of these is a ruling. The four-part questions in phase 5 cover the ones that would change the queue.
+
+| Id | Assumption this plan uses | Where it came from |
+|---|---|---|
+| A-desk | The pages live on desk `90.50.10`. | S2-Q2. Prima assumption, 9 Dec 2026. |
+| A-go | The day he gives Stage 1 a go, Stage 2 passes may open. | The design pages still say passes are parked. The night index says that park is framing status. It says not to cite t829u or t830u as a seating ruling. |
+| A-numbers | Job pages are 1002–1006, 1402–1408, and 1702–1705. | RQ8 left the N4 range TBD. N0 and N7 job numbers are this plan's add. |
+| A-empty99 | 1099, 1499, and 1799 are not created in the first queue. | Note 2 names the pair. No ruling says the first open must create NN99. |
+| A-other | Hundreds other than 1000, 1400, and 1700 are not opened. | Note 6 says they are TBD. This plan treats TBD as "do not open". |
+| A-draft | A new band's state word is drafted, and the stamp value is draft. | S2-Q5. Prima assumption. |
+| A-role | NN01 is page type `workflow` with `role: master`. | S2-Q6. Prima assumption. Copied as a mark, not seated. |
+| A-build | Band open is a path inside `wf build`, with no new command name. | S2-Q7. Prima assumption. |
+| A-labs | The first Stage 2 labs try the four goals. They do not try a `books/` refuse or a writer list. | S2-Q9 assumed the opposite. Matthew has not picked. This plan swaps them because S2-D12 moved the lock. |
+| A-order | The build order is plan band, then shell, then board, then sign-in, then walk, then labs. | S2-A13. The overview order is a design reading order, not a kernel order. |
+| A-r13 | R13 stays on the record beside Note 2. This queue does not seat an amendment. | RQ7. Prima assumption. |
+| A-kit | The field lists on 1005 and 1006 stand in for the P4 draft templates until a template file is seated. | S2-A8. Prima assumption. |
+| A-folder | View code lives in `apps/wm/`. Notes live in `docs/stage2/plan-notes/`. Lab files live in `tests/stage2/`. | This plan. Not in the cores. |
+| A-one-door | One sub-lead name is on one door at a time. | This plan, because of a wf gap below. |
+| A-local-view | The first view is a local page in a browser. It only reads a log root. | Goals 1 and 4, plus D145. The browser shape is this plan. |
+| A-name | Sign-in is a browser name plus the claim list. It is not the `wf work` session prompt. | D139. The split into two blocks is this plan. |
+| A-0700 | 0700 stays the Stage 1 lab band. 1700 is added. 0701 is not moved. | t434 plus Note 5. The "added, not moved" reading is this plan. |
+| A-demo | The 8 Dec WM demo is a picture of a small view. This queue does not extend branch `gbtest/wm-demo-01`. | The demo is a proposal. t785u asked for a slice. It is not a Stage 2 ruling. |
+| A-pin | Sets 1–6 can be built with the commands on pin `f8ae3863`. Sets 7–8 need a tree that has `wf build`. | D161, plus the work-session tip. He has not said Stage 2 may change that tip. |
+| A-practice | Band open and the labs run on a practice root. They do not init the live desk. | This plan. |
+| A-face | Prime writes the phase 1 face 01 lines unless he changes them first. | The lines are marked proposal. |
+| A-seq | Sets 2–5 and set 7 run one after another on door 1400, because one live page-set is revoked before the next. | D153 as built. He has not said the sets must be serial. |
+
+### 4.3 Gaps — Stage 2 drawings vs wf today
+
+"Drawing" means the Stage 2 cores on the base branch. "Tip" means work-session `e801b06f`. "Pin" means `f8ae3863`.
+
+| What the drawing asks | What wf does today |
+|---|---|
+| Prime opens a band inside `wf build`. The tool drafts NN00 and NN01 from a template. | On the tip, `wf build` packs one page that already exists. It does not ask for a band. It does not apply an NN00 template. On the pin, `wf build` is absent. |
+| The sign-in screen says the gate will refuse a `books/` write. | `wf work` on the tip asks for a name and a role for that session only. It does not store a sign-in record. It does not refuse `books/`. The pin has no `wf work`. |
+| A band stays `state: draft` and the screen says drafted. | A page can be draft. A pass at pack is counted as "ready" on the board. There is no band-state field. |
+| NN01 carries `role: master`. | No field and no check for that role. |
+| The register is a template the compute applies. | `wf init-page` takes flags. Face 00 is printed by wf, which matches "the compute fills the stamp". There is no NN00 template under `templates/`. The files there are pack, return, prompt, and agents text. |
+| The door is NN00 and NN99. | Nothing creates a continuation page. `assign-set` only checks that the door's page number ends in 00 and is at least 0100. 1000, 1400, and 1700 pass that check. |
+| Labs live on face 07. | Face 07 cannot be written. The drawing's own labs are whole pages in 1700, which matches t432u. Face 07 stays unwired. |
+| Addresses are real seqaddrs. | The check allows letters, digits, dots, hyphens, and underscores. It does not check axis widths. |
+| A sub-lead has one grant and can work the pages in it. | `assign-set` on the door does this on the pin and on the tip. Draft, pack, issue, and publish-pack are allowed inside the set. Close and signoff stay with Prime. |
+| The same sub-lead can hold the dev pages and the lab pages. | The lookup returns the first door whose sub-lead name matches. Two doors with one name are ambiguous. This plan refuses that shape. |
+| A person sees the board without a command. | `wf board` is text in a terminal. There is no local page in wf. |
+| The board shows who, step, and next. | The book-board line on the pin already prints claimed by, lock held by, step, and next. The view still has to be built. The data is already in the log. |
+| Sign-in tells the Workshop Manager who is working. | Open claims are in the log. A name typed at `wf work` is not a log entry. There is no list of people who are present but not holding a pass. |
+| Names are known, not merely typed. | `--as` is trusted. The wf readme says keys come later. That matches D139 and D142. |
+| Only the compute writes `books/`. Writer list outside `books/`. fsync. | Not in wf. Left for the later stage. Named here so the gap is visible. Not scheduled. |
+| Face 08 links. | `wf face-write` can write face 08. The writer must be Prime. A sub-lead cannot write the link. The work orders give that step to Prime. |
+| Face 01 is the MVP. | `wf face-write` can write face 01. The writer must be Prime. Same split. |
+
+### 4.4 What this means for day one
+
+Sets 1 through 6 do not need `wf build` or `wf work`. They need `init-page`, `face-write`, `assign-set`, the pass loop, and `wf board`. Those are on the pin.
+
+Set 7 needs `wf build`. That command is on the work-session tip and not on the pin. The set stays behind a yes, and behind a choice of tree.
+
+The drawings' sign-in screen and band-open screen are ahead of the tool. The work orders use the commands that exist, and they say so.

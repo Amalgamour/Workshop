@@ -15,7 +15,7 @@ Who holds each page. What step it is on. What is next.
 
 Face 01 on 1403: each row shows the page, the step, who claimed it, who holds the lock, and what is next. An empty log and an unreadable log each show a plain line.
 
-Words: "claimed by" and "lock held by" (D152). If `wf board` still prints "holder", the view does not copy that word. The return says so.
+Words: "claimed by" and "lock held by" (D152). The book-board line on pin `f8ae3863` already prints those words. Some help and release lines still say "holder". The view follows the board line. It does not edit those help lines. The return names the commit it was checked against.
 
 ## What must be done, and how
 
