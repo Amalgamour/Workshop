@@ -94,6 +94,35 @@
         : `Unreadable page logs: ${tally.unreadablePages} — not counted in either tally above`;
   }
 
+  function renderPagesByClaimedBy(pagesByClaimedBy) {
+    const list = document.getElementById("claimed-by-list");
+    const unreadEl = document.getElementById("claimed-by-unreadable");
+    if (!list || !unreadEl) return;
+    list.innerHTML = "";
+    if (!pagesByClaimedBy) {
+      unreadEl.textContent = "";
+      return;
+    }
+    const groups = pagesByClaimedBy.groups || [];
+    if (!groups.length) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent = "No readable pages to group.";
+      list.appendChild(li);
+    }
+    for (const g of groups) {
+      const li = document.createElement("li");
+      li.className = "claimed-by-group";
+      const pages = (g.pages || []).map((p) => esc(p)).join(", ");
+      li.innerHTML = `<span class="claimed-by-holder">${esc(g.claimedBy)}</span> <span class="muted">(${g.pages?.length ?? 0})</span><div class="claimed-by-pages">${pages}</div>`;
+      list.appendChild(li);
+    }
+    unreadEl.textContent =
+      pagesByClaimedBy.unreadablePages === 0
+        ? "Unreadable page logs: 0 (excluded from claimed-by groups above)"
+        : `Unreadable page logs: ${pagesByClaimedBy.unreadablePages} — excluded from claimed-by groups above`;
+  }
+
   function renderNextActs(nextActs) {
     const list = document.getElementById("next-acts-list");
     const unreadEl = document.getElementById("next-acts-unreadable");
@@ -171,6 +200,7 @@
     metaEl.textContent = `${data.meta.sourceLabel} · ${data.rows.length} pages · ${mode} · read-only`;
     renderStepTally(data.tally);
     renderNextActs(data.nextActs);
+    renderPagesByClaimedBy(data.pagesByClaimedBy);
     renderBoard(data.rows);
     renderClaims(data.rows);
     renderLogActors(data.logActors);

@@ -401,3 +401,37 @@ export function nextActsFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/**
+ * Group readable book rows by each row's `claimedBy` (current live pass claim, or `none`).
+ * Unreadable rows are excluded; their count is reported separately. Does not use lock held by.
+ */
+export function pagesByClaimedByFromRows(rows) {
+  const byClaimed = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const label =
+      typeof row.claimedBy === "string" && row.claimedBy.trim() ? row.claimedBy.trim() : "none";
+    let g = byClaimed.get(label);
+    if (!g) {
+      g = { claimedBy: label, pages: [] };
+      byClaimed.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byClaimed.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byClaimed.values()].sort((a, b) => a.claimedBy.localeCompare(b.claimedBy));
+
+  return { groups, readablePages, unreadablePages };
+}
