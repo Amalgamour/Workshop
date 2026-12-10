@@ -252,8 +252,10 @@ export function bookRowFromPage(name, folded) {
   const lastActor =
     last && typeof last.actor === "string" && last.actor.trim() ? last.actor.trim() : null;
   let faceEntries = 0;
+  let claimEntries = 0;
   for (const e of p.events) {
     if (e.kind === "face") faceEntries++;
+    if (e.kind === "claim") claimEntries++;
   }
   return {
     address: name,
@@ -262,6 +264,7 @@ export function bookRowFromPage(name, folded) {
     prime: p.prime,
     entries: p.events.length,
     faceEntries,
+    claimEntries,
     firstTime: isoTime(first),
     lastTime: isoTime(last),
     lastEventKind: last.kind || "unknown",
@@ -939,6 +942,46 @@ export function pagesByFaceEntryCountFromRows(rows) {
   }
 
   const groups = [...byCount.values()].sort((a, b) => a.faceEntryCount - b.faceEntryCount);
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Claim entry count on a readable row (log events with kind `claim`), or 0 when not a finite number. */
+export function claimEntryCountFromRow(row) {
+  const n = row.claimEntries;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many log entries on that page have kind `claim`.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not pass count, claimed by, or page step.
+ */
+export function pagesByClaimEntryCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const claimEntryCount = claimEntryCountFromRow(row);
+    let g = byCount.get(claimEntryCount);
+    if (!g) {
+      g = { claimEntryCount, pages: [] };
+      byCount.set(claimEntryCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.claimEntryCount - b.claimEntryCount);
 
   return { groups, readablePages, unreadablePages };
 }

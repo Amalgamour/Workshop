@@ -16,6 +16,7 @@ import {
   pagesByFirstPassHolderFromRows,
   pagesByFirstLogDateFromRows,
   pagesByFaceEntryCountFromRows,
+  pagesByClaimEntryCountFromRows,
   pagesByLockHeldByFromRows,
   stepTallyFromRows,
 } from "./board-core.mjs";
@@ -67,6 +68,7 @@ export function loadBoardPayload() {
   const pagesByFirstPassHolder = pagesByFirstPassHolderFromRows(rows);
   const pagesByFirstLogDate = pagesByFirstLogDateFromRows(rows);
   const pagesByFaceEntryCount = pagesByFaceEntryCountFromRows(rows);
+  const pagesByClaimEntryCount = pagesByClaimEntryCountFromRows(rows);
   return {
     meta,
     rows,
@@ -86,5 +88,6 @@ export function loadBoardPayload() {
     pagesByFirstPassHolder,
     pagesByFirstLogDate,
     pagesByFaceEntryCount,
+    pagesByClaimEntryCount,
   };
 }
