@@ -258,6 +258,7 @@ export function bookRowFromPage(name, folded) {
     if (e.kind === "claim") claimEntries++;
   }
   const distinctLogActorCount = logActorsFromEvents(p.events).length;
+  const distinctLogKindCount = logKindsFromEvents(p.events).length;
   return {
     address: name,
     title: p.title,
@@ -267,6 +268,7 @@ export function bookRowFromPage(name, folded) {
     faceEntries,
     claimEntries,
     distinctLogActorCount,
+    distinctLogKindCount,
     firstTime: isoTime(first),
     lastTime: isoTime(last),
     lastEventKind: last.kind || "unknown",
@@ -308,6 +310,15 @@ export function logActorsFromEvents(events) {
     if (e && typeof e.actor === "string" && e.actor.trim()) names.add(e.actor.trim());
   }
   return [...names].sort((a, b) => a.localeCompare(b));
+}
+
+/** Distinct non-empty kind strings from one page log. */
+export function logKindsFromEvents(events) {
+  const kinds = new Set();
+  for (const e of events) {
+    if (e && typeof e.kind === "string" && e.kind.trim()) kinds.add(e.kind.trim());
+  }
+  return [...kinds].sort((a, b) => a.localeCompare(b));
 }
 
 export function loadPageFromLogText(name, text) {
@@ -1025,6 +1036,48 @@ export function pagesByDistinctLogActorsFromRows(rows) {
 
   const groups = [...byCount.values()].sort(
     (a, b) => a.distinctLogActorCount - b.distinctLogActorCount,
+  );
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Distinct log kind count on a readable row (from page log events), or 0 when not a finite number. */
+export function distinctLogKindCountFromRow(row) {
+  const n = row.distinctLogKindCount;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many different kind values appear in that page's log.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not log entry count, last event kind, or page step.
+ */
+export function pagesByDistinctLogKindsFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const distinctLogKindCount = distinctLogKindCountFromRow(row);
+    let g = byCount.get(distinctLogKindCount);
+    if (!g) {
+      g = { distinctLogKindCount, pages: [] };
+      byCount.set(distinctLogKindCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort(
+    (a, b) => a.distinctLogKindCount - b.distinctLogKindCount,
   );
 
   return { groups, readablePages, unreadablePages };

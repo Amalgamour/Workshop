@@ -5,7 +5,7 @@ window.WM_BOARD_DATA = {
     "sourceLabel": "/agent/repos/Workshop/scratch/wm-board-spike/fixture/pages (fixture fallback — no repo pages/)",
     "fallback": true,
     "readOnly": true,
-    "generated": "2026-12-10T09:41:49.321Z",
+    "generated": "2026-12-10T09:43:21.724Z",
     "wfPin": "cursor/wf-work-session-2026-12-09 @ 180d292a"
   },
   "rows": [
@@ -18,6 +18,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 3,
       "claimEntries": 1,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 7,
       "firstTime": "2026-11-19T17:57:37Z",
       "lastTime": "2026-11-19T18:05:49Z",
       "lastEventKind": "elevate",
@@ -64,6 +65,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 3,
       "claimEntries": 1,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 7,
       "firstTime": "2026-11-19T18:22:49Z",
       "lastTime": "2026-11-19T19:03:49Z",
       "lastEventKind": "elevate",
@@ -110,6 +112,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 5,
       "claimEntries": 2,
       "distinctLogActorCount": 6,
+      "distinctLogKindCount": 11,
       "firstTime": "2026-11-19T20:27:28Z",
       "lastTime": "2026-11-23T18:07:47Z",
       "lastEventKind": "close",
@@ -157,6 +160,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 3,
       "claimEntries": 1,
       "distinctLogActorCount": 5,
+      "distinctLogKindCount": 10,
       "firstTime": "2026-11-23T16:30:14Z",
       "lastTime": "2026-11-25T18:37:04Z",
       "lastEventKind": "close",
@@ -196,6 +200,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 3,
       "claimEntries": 1,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 9,
       "firstTime": "2026-11-23T16:30:20Z",
       "lastTime": "2026-11-23T20:26:05Z",
       "lastEventKind": "close",
@@ -235,6 +240,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 3,
       "claimEntries": 1,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 9,
       "firstTime": "2026-11-19T20:27:24Z",
       "lastTime": "2026-11-23T18:16:38Z",
       "lastEventKind": "close",
@@ -274,6 +280,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 4,
       "claimEntries": 1,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 9,
       "firstTime": "2026-11-23T18:18:24Z",
       "lastTime": "2026-11-23T20:36:40Z",
       "lastEventKind": "close",
@@ -313,6 +320,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 6,
       "claimEntries": 2,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 10,
       "firstTime": "2026-11-23T16:31:12Z",
       "lastTime": "2026-11-25T18:07:21Z",
       "lastEventKind": "close",
@@ -360,6 +368,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 7,
       "claimEntries": 2,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 10,
       "firstTime": "2026-11-23T20:22:16Z",
       "lastTime": "2026-11-25T20:09:50Z",
       "lastEventKind": "grant",
@@ -407,6 +416,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 10,
       "claimEntries": 2,
       "distinctLogActorCount": 5,
+      "distinctLogKindCount": 15,
       "firstTime": "2026-11-23T19:43:44Z",
       "lastTime": "2026-12-08T17:11:36Z",
       "lastEventKind": "return",
@@ -469,6 +479,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 5,
       "claimEntries": 0,
       "distinctLogActorCount": 2,
+      "distinctLogKindCount": 4,
       "firstTime": "2026-11-23T20:22:17Z",
       "lastTime": "2026-11-23T20:39:22Z",
       "lastEventKind": "pack",
@@ -508,6 +519,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 12,
       "claimEntries": 4,
       "distinctLogActorCount": 7,
+      "distinctLogKindCount": 10,
       "firstTime": "2026-11-19T19:22:27Z",
       "lastTime": "2026-11-25T18:05:02Z",
       "lastEventKind": "close",
@@ -571,6 +583,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 7,
       "claimEntries": 3,
       "distinctLogActorCount": 6,
+      "distinctLogKindCount": 9,
       "firstTime": "2026-11-19T20:03:35Z",
       "lastTime": "2026-11-23T18:07:32Z",
       "lastEventKind": "close",
@@ -626,6 +639,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 5,
       "claimEntries": 2,
       "distinctLogActorCount": 5,
+      "distinctLogKindCount": 9,
       "firstTime": "2026-11-19T20:03:35Z",
       "lastTime": "2026-11-23T19:33:45Z",
       "lastEventKind": "close",
@@ -673,6 +687,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 3,
       "claimEntries": 1,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 9,
       "firstTime": "2026-11-23T16:48:59Z",
       "lastTime": "2026-11-23T17:40:53Z",
       "lastEventKind": "close",
@@ -712,6 +727,7 @@ window.WM_BOARD_DATA = {
       "faceEntries": 6,
       "claimEntries": 2,
       "distinctLogActorCount": 4,
+      "distinctLogKindCount": 9,
       "firstTime": "2026-11-23T16:57:09Z",
       "lastTime": "2026-11-23T19:32:05Z",
       "lastEventKind": "close",
@@ -1519,6 +1535,58 @@ window.WM_BOARD_DATA = {
         "distinctLogActorCount": 7,
         "pages": [
           "90.50.10.0701"
+        ]
+      }
+    ],
+    "readablePages": 16,
+    "unreadablePages": 0
+  },
+  "pagesByDistinctLogKinds": {
+    "groups": [
+      {
+        "distinctLogKindCount": 4,
+        "pages": [
+          "90.50.10.0426"
+        ]
+      },
+      {
+        "distinctLogKindCount": 7,
+        "pages": [
+          "90.50.00.0001",
+          "90.50.10.0403"
+        ]
+      },
+      {
+        "distinctLogKindCount": 9,
+        "pages": [
+          "90.50.10.0408",
+          "90.50.10.0415",
+          "90.50.10.0416",
+          "90.50.10.0702",
+          "90.50.10.0703",
+          "90.50.10.0704",
+          "90.50.10.0705"
+        ]
+      },
+      {
+        "distinctLogKindCount": 10,
+        "pages": [
+          "90.50.10.0407",
+          "90.50.10.0419",
+          "90.50.10.0423",
+          "90.50.10.0701"
+        ]
+      },
+      {
+        "distinctLogKindCount": 11,
+        "pages": [
+          "90.50.10.0404"
+        ]
+      },
+      {
+        "distinctLogKindCount": 15,
+        "pages": [
+          "90.50.10.0424"
         ]
       }
     ],

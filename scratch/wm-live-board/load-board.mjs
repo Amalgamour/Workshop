@@ -18,6 +18,7 @@ import {
   pagesByFaceEntryCountFromRows,
   pagesByClaimEntryCountFromRows,
   pagesByDistinctLogActorsFromRows,
+  pagesByDistinctLogKindsFromRows,
   pagesByLockHeldByFromRows,
   stepTallyFromRows,
 } from "./board-core.mjs";
@@ -71,6 +72,7 @@ export function loadBoardPayload() {
   const pagesByFaceEntryCount = pagesByFaceEntryCountFromRows(rows);
   const pagesByClaimEntryCount = pagesByClaimEntryCountFromRows(rows);
   const pagesByDistinctLogActors = pagesByDistinctLogActorsFromRows(rows);
+  const pagesByDistinctLogKinds = pagesByDistinctLogKindsFromRows(rows);
   return {
     meta,
     rows,
@@ -92,5 +94,6 @@ export function loadBoardPayload() {
     pagesByFaceEntryCount,
     pagesByClaimEntryCount,
     pagesByDistinctLogActors,
+    pagesByDistinctLogKinds,
   };
 }
