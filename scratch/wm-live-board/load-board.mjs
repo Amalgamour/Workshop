@@ -5,6 +5,7 @@ import {
   parseLogJsonl,
   nextActsFromRows,
   pagesByClaimedByFromRows,
+  pagesByLastEventActorFromRows,
   pagesByLastEventKindFromRows,
   pagesByLockHeldByFromRows,
   stepTallyFromRows,
@@ -47,6 +48,7 @@ export function loadBoardPayload() {
   const pagesByClaimedBy = pagesByClaimedByFromRows(rows);
   const pagesByLockHeldBy = pagesByLockHeldByFromRows(rows);
   const pagesByLastEventKind = pagesByLastEventKindFromRows(rows);
+  const pagesByLastEventActor = pagesByLastEventActorFromRows(rows);
   return {
     meta,
     rows,
@@ -56,5 +58,6 @@ export function loadBoardPayload() {
     pagesByClaimedBy,
     pagesByLockHeldBy,
     pagesByLastEventKind,
+    pagesByLastEventActor,
   };
 }

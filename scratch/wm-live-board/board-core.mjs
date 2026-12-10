@@ -505,3 +505,40 @@ export function pagesByLastEventKindFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/**
+ * Group readable book rows by each row's `lastEventActor` (final log entry actor on the page).
+ * Missing actor is grouped as `none`. Unreadable rows are excluded; their count is reported separately.
+ * Does not use claimed by or lock held by.
+ */
+export function pagesByLastEventActorFromRows(rows) {
+  const byActor = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const label =
+      typeof row.lastEventActor === "string" && row.lastEventActor.trim()
+        ? row.lastEventActor.trim()
+        : "none";
+    let g = byActor.get(label);
+    if (!g) {
+      g = { lastEventActor: label, pages: [] };
+      byActor.set(label, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byActor.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byActor.values()].sort((a, b) => a.lastEventActor.localeCompare(b.lastEventActor));
+
+  return { groups, readablePages, unreadablePages };
+}
