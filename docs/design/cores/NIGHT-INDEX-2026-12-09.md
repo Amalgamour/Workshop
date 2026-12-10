@@ -18,7 +18,9 @@ This index lists core design pages under `docs/design/cores/stageN/`. GitHub pat
 
 ---
 
-## Stage 2 — Lock the door (`1000–1999`)
+## Stage 2 — Workshop Manager (`1000–1999`)
+
+Matthew, 2026-12-09: Stage 2 works toward the Workshop Manager. Lock the door moved to a later stage.
 
 | Core | Path | Verdict |
 |------|------|---------|
