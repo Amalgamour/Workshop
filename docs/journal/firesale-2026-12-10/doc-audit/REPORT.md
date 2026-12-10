@@ -1,5 +1,26 @@
 # Doc audit, Dec 10 2026
 
+## Summary
+
+What this pass did. It checked every markdown and html file for broken relative links and missing anchors, then checked branch names, pins, and commit ids against origin, then counted the words that drift (pack, ready, sub-lead, face numbers, band, book). One extra pass looked at backtick paths that are not links. Safe link fixes were committed on their own. No file was deleted. No ruling and no quote was rewritten. No lock was added.
+
+Commits on `firesale/doc-audit-2026-12-10`:
+
+- `55172626` link checker and the first scan
+- `b2764ca1` stale branches, pins, and clashing rules
+- `c6668530` this cleanup list, before the fixes
+- `4ea05390` 140 links in the pack's questions file
+- `4ca7373e` two lineage links in the pack's v17 page
+- `bd0abfd8` the kernel workflow face's F.2 link
+- `8995fe80` terminology counts
+- the later commit on this file records this summary, the three fix ids above, and the backtick-path pass
+
+Tests. The link checker has 11 tests. All 11 passed. The first scan was 560 markdown files and 4 html files, 673 relative links, 341 broken, 0 missing anchors. After the three fix commits the same checker reports 198 broken links. The 143 that dropped are the ones those commits changed. The 6 that remain in those files were left because two copies exist.
+
+Findings, shortest form. The live wf pin is `f8ae3863` (D161, and `origin/workflow`). Several standing pages still say `a823ee28`, `3a88c649`, or `1034432b`. Sub-lead pages disagree with D156 about publish-pack and with each other about who closes. The index totals say 144 decisions and 19 rulings. The table has 161 decisions and 36 rulings. Face 07 is reserved in the spec and labs on the work pages. `docs/DESIGN.md` and `docs/AXIOMS.md` exist on `workflow` and not on this branch.
+
+Question for Matthew. Does R5 close D46 / O3 (is a draft found)? Suggested default: do not edit the pages this week. Tell builders the index still says open. The four-part form is at the bottom.
+
 Cleanup list for the morning. Ranked by how badly a builder could be misled.
 Nothing here is a new ruling. The decisions index on `prima/build` is the page that wins when an older page disagrees.
 
@@ -126,11 +147,21 @@ The v16 review still prints "cloud Groks must be able to sign in." D143 keeps cl
 
 ## Fixes in this pass
 
-Only relative links whose target is one real file. No file deleted. No ruling text and no quote rewritten. Each fix is its own commit, named here after it lands.
+Only relative links whose target is one real file. No file deleted. No ruling text and no quote rewritten. Each fix is its own commit.
 
-- Pack questions file, the 140 single-target links.
-- Pack v17 markdown, the two lineage links on line 9.
-- Kernel workflow face 01, the F.2 link to `docs/spec/decisions.md`.
+- `4ea05390`. `docs/review/gemini-pack-2026-12-01/02-design/rulings/QUESTIONS-FOR-DIRECTOR.md`. 140 links. The same URL, read from `docs/design/QUESTIONS-FOR-DIRECTOR.md`, already landed on one real file, and the pack has no second copy of that file.
+- `4ca7373e`. The pack v17 markdown, line 9. `WORKSHOP-CORE-DESIGN-2026-11-30.md` and `WORKSHOP-CORE-DESIGN-v4-2026-11-30.html` exist only under `docs/design/`.
+- `bd0abfd8`. `kernel/00.00.00/00.00.00.0057.workflow-loop.01.draft.md` line 30. The F.2 link now points at `docs/spec/decisions.md#f2-a26-amendment-for-workflow-sets`. The sentence is the same.
+
+After these commits the checker reports 198 broken links, down from 341. The 6 left inside the edited files are the review link and the five `DIRECTOR-RULINGS.md` links that have two copies.
+
+## Extra pass: paths written in backticks
+
+The link checker does not see `` `docs/foo.md` ``. A second pass checked 1,483 of those cites that start with a repo folder. 48 paths are not files on this branch. The list is `scratch/doc-audit/out/phase-extra-paths.md`.
+
+The one that matters: `docs/DESIGN.md` (14 cites) and `docs/AXIOMS.md` (9 cites) are real files on `origin/workflow` and are not files on this branch. The spec copies here are `docs/spec/Design.md` and `docs/spec/Axioms.md`. There is also `docs/design/DESIGN.md`. `docs/review/PENDING-RULES.md` line 24 points at the wf kit path. Opening it on `prima/build` fails. Opening it on `workflow` works. Those cites were not rewritten.
+
+`docs/REPORTS.md` is named 4 times and is on neither branch. `docs/plan/REPORTS.md` exists here. That was not assumed.
 
 ## Left alone
 
