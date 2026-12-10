@@ -210,12 +210,12 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · Workstation core · v1</div>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v2</div>
     <h1>Workstation Core Design</h1>
-    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop: a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. This v1 drawing covers <b>one complete guided loop</b> only—framing first. No locks, guards, or hardening are part of this design pass.</p>
+    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop: a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. This v2 drawing is <b>built for a minimum test tonight</b> (t855u): every former open point carries an explicit assumption below. Framing first—one complete guided loop. No locks, guards, or cross-host hardening.</p>
     <div class="titleblock">
-      <span>From: WORKSTATION-COLLAB-2026-12-10 and three model returns</span>
-      <span>v1 · 2026-12-10</span>
+      <span>From: collab inputs + demo ws in demo/workstation/</span>
+      <span>v2 · 2026-12-10</span>
       <span class="status">Status: proposal, not seated</span>
     </div>
   </header>
@@ -297,10 +297,10 @@ body { margin: 0; font-size: 16px; }
       <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided CLI is the next milestone</h4><p>"The next milestone is a workstation that acts as a guided CLI for the models to do work in the workshop."</p><p class="pa">Interactive command words and a living terminal session stay in force (t828u). t849u.</p></div>
       <div class="q done"><div class="qn">WS-D3 · FRAMING</div><h4>Framing first</h4><p>"So be careful when you design for me. Getting the framing right is key to the whole design."</p><p class="pa">One worker, one assigned pass for the first proof. Locks, guards, and hardening before framing is complete are out of this drawing. t813u; collab §10.</p></div>
       <div class="q done"><div class="qn">WS-D4 · ORDER</div><h4>Framing order</h4><p>"Your framing order is correct."</p><p class="pa">Steps 1–7 in section 1 match the agreed sequence: layout → pull/intake → folder view → sign-in → hand → file → compute push outside the loop. Collab §10.</p></div>
-      <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Default to the whole pack when context allows; split only at meaningful boundaries when budget requires. Adjustable sizing remains a Matthew decision (§20). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Default to the whole pack when context allows; split only at meaningful boundaries when budget requires. Demo and v2 assumptions pin sizing for the min build (WS-O5). t849u.</p></div>
       <div class="q done"><div class="qn">WS-D6 · SAVE</div><h4>Save is the first search</h4><p>"Keep the save scan as the first search. Not the only search."</p><p class="pa">Rebuildable folder view; official pass state stays in the log, not duplicated as another work list. t849u.</p></div>
       <div class="q done"><div class="qn">WS-D7 · SIGN-IN</div><h4>Manual sign-in for dev</h4><p>"I can manually sign in is important too as a dev ability for testing and such."</p><p class="pa">Config-driven sign-in for real runs; explicit manual path for test workspaces. t849u; Lab 0705 cited in collab §13.</p></div>
-      <div class="q done"><div class="qn">WS-D8 · PUNCH</div><h4>Punch clock gone</h4><p>"The punch clock is gone and we will stay that way."</p><p class="pa">Stage 2 text may still mention older sign-in language until Matthew rules what to retire (t849u; open WS-Q2).</p></div>
+      <div class="q done"><div class="qn">WS-D8 · PUNCH</div><h4>Punch clock gone</h4><p>"The punch clock is gone and we will stay that way."</p><p class="pa">ws does not implement a punch clock. Stage 2 page text is untouched; design assumption WS-O2 records how we proceed without editing those pages. t849u.</p></div>
       <div class="q done"><div class="qn">WS-D9 · PUSH</div><h4>Compute pushes</h4><p>"the compute pushes it"</p><p class="pa">Delivery to Git is compute-owned on the routine path; the model files locally inside the loop. t400u; tension with casual "model will push" wording noted in collab §19—ruling stands.</p></div>
       <div class="q done"><div class="qn">WS-D10 · COMMANDS</div><h4>First command set</h4><p>Agreed set: help, show pack, show links, show job, answers, stop.</p><p class="pa">Every refusal names the accepted form and a valid next action. Collab §18 [AGREED]. Extra commands (find, show prompt, show return) are proposals for the first proof.</p></div>
       <div class="q done"><div class="qn">WS-D11 · LOOP</div><h4>Skeleton loop proved</h4><p>Substance recorded at t847u.</p><p class="pa">Guided ws must add finding work, useful hand size, screen context, and resume—without Matthew hand-holding the page URL. Collab §11.</p></div>
@@ -311,7 +311,7 @@ body { margin: 0; font-size: 16px; }
     <div class="eyebrow">4 · Design proposal</div>
     <h2>Collab synthesis for step 2 build (not seated)</h2>
     <div class="qs">
-      <div class="q warn"><div class="qn">WS-P1 · LAYOUT</div><h4>Worker folder</h4><p class="pa">Shared shape across returns: assigned Git root; <b>.ws/config</b> (name, role, remotes); packs checkout; <b>work/&lt;page&gt;/</b> code tree; standing prompts; <b>.ws/folder-view.json</b> rebuildable scan; <b>.ws/sessions/</b> resume per pass; <b>.ws/outbox/</b> filed returns. Claude uses <b>.ws/</b>; unnamed return prefers <b>.workshop/</b> for scan—pick one prefix at build time (WS-Q3).</p></div>
+      <div class="q warn"><div class="qn">WS-P1 · LAYOUT</div><h4>Worker folder</h4><p class="pa">Assigned Git root; <b>.ws/config.json</b> (name, role, packs path); packs tree at configured path; optional <b>work/</b> checkout; <b>.ws/folder-view.json</b> (rebuildable scan); <b>.ws/sessions/</b> resume; <b>.ws/outbox/</b> filed returns and push stub. Prefix <b>.ws/</b> per assumption WS-O3. wf’s existing <b>.workshop/</b> at repo root stays compute-owned on branch wf.</p></div>
       <div class="q warn"><div class="qn">WS-P2 · INTAKE</div><h4>Land pack at printed path</h4><p class="pa">Read published page at issued ref; land under <b>pages/&lt;page&gt;/05.NN/</b> relative to packs checkout; resolve shared AGENTS as printed. Identity comes from pass log + seal kit already in compute—first screen shows expected vs observed on mismatch without inventing new guard rails in this pass.</p></div>
       <div class="q warn"><div class="qn">WS-P3 · FIND</div><h4>Deeper search levels</h4><p class="pa">(1) Refresh scan / pull packs. (2) Read-only scan other roster folders on machine. (3) Plain "cannot find" with what was searched + <b>need</b>. (4) Later: compute internal search. All three returns accept this ladder; <b>find</b> command optional in v1 proof.</p></div>
       <div class="q warn"><div class="qn">WS-P4 · SESSION</div><h4>Runner + records</h4><p class="pa">Keep fixed Cursor session across jobs in the roster (t840u). ws never times out; <b>stop</b> / resume carry answers. Fresh model must recover from resume file + folder view, not from ws memory alone.</p></div>
@@ -321,22 +321,31 @@ body { margin: 0; font-size: 16px; }
   </section>
 
   <section>
-    <div class="eyebrow">5 · Still to decide</div>
-    <h2>Open for Matthew</h2>
+    <div class="eyebrow">5 · Build assumptions</div>
+    <h2>OPINION NEEDED — we built on these until you say otherwise</h2>
+    <p class="para">Reverse of a question card: the assumption is already in the min demo at <b>demo/workstation/</b>. These do not override [RULING] or [AGREED].</p>
     <div class="qs">
-      <div class="q now"><div class="qn">WS-Q1 · PASTE</div><h4>Paste a filled return in-session?</h4><p>t849u contemplates a fully filled return; t828u ruled out non-interactive mode for now.</p><p class="pa">Claude asks: may the model paste all answers at once inside the interactive session? Returns split: keep interactive walk; allow bulk only if Matthew says it is not non-interactive.</p></div>
-      <div class="q now"><div class="qn">WS-Q2 · STAGE 2</div><h4>Stage 2 sign-in vs punch-clock text</h4><p>Goal 3 and D145–D150 still sit in seated Stage 2 pages.</p><p class="pa">Proposal: Manager reads ws sign-in events instead of a separate punch flow—retire which legacy lines only on Matthew’s ruling. All three returns flag this.</p></div>
-      <div class="q"><div class="qn">WS-Q3 · METADATA DIR</div><h4>.ws vs .workshop</h4><p>Claude and Gemini standardize on <b>.ws/</b>; unnamed return uses <b>.workshop/workspace-scan.json</b>.</p><p class="pa">Pick one hidden prefix and scan file name at implementation.</p></div>
-      <div class="q"><div class="qn">WS-Q4 · HASH STOP</div><h4>Seal mismatch in framing?</h4><p>Exact printing needs correct bytes; hash stop can look like a lock.</p><p class="pa">Claude: include report-and-stop in framing. Unnamed: verify identity, withhold bad pack from ready list. If Matthew wants zero stops in v1 proof, screen-only diagnosis—else keep existing seal read as intake fact.</p></div>
-      <div class="q"><div class="qn">WS-Q5 · DEFAULTS</div><h4>Piece sizing defaults</h4><p>Context budget per runner profile not ruled.</p><p class="pa">Returns propose: default full pack; split at card/dependency boundaries; carry pack id and grant text on every piece.</p></div>
-      <div class="q"><div class="qn">WS-Q6 · RENAME</div><h4>When wf becomes ws in the repo</h4><p>Step 3 of t851u—not this commit.</p><p class="pa">All returns: ship ws entry beside wf; docs first; retire wf only after proved path and ruling.</p></div>
+      <div class="q now"><div class="qn">WS-O1 · OPINION NEEDED</div><h4>Paste a filled return inside the session</h4><p><b>Assumed:</b> No. The model answers job-by-job in the interactive CLI. The compute may assemble a filled return file after the walk; the model does not paste one blob to skip questions.</p><p class="pa"><b>Safe for min test:</b> Matches t828u. Honors t849u “fully filled return” as compute output, not a bypass. <b>Your opinion:</b> allow optional <code>paste return</code> that keeps the session open?</p></div>
+      <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. Stage 2 seated pages are not edited. Manager later reads ws + page events; punch clock stays gone in behavior (t849u).</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire.</p></div>
+      <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
+      <div class="q now"><div class="qn">WS-O4 · OPINION NEEDED</div><h4>Hash or seal mismatch at intake</h4><p><b>Assumed:</b> Compare meta hash to disk; on mismatch print expected vs observed and withhold pack from ready list. No remote lock (t813u).</p><p class="pa"><b>Safe for min test:</b> Exact print without cross-host guards. <b>Your opinion:</b> warn but still hand practice packs?</p></div>
+      <div class="q now"><div class="qn">WS-O5 · OPINION NEEDED</div><h4>Default context budget</h4><p><b>Assumed:</b> Full pack for 10.10.10.9091 (two jobs). Split only above <b>40 000</b> estimated tokens later; demo never splits.</p><p class="pa"><b>Safe for min test:</b> Exercises full-hand default. <b>Your opinion:</b> default budget per runner profile?</p></div>
+      <div class="q now"><div class="qn">WS-O6 · OPINION NEEDED</div><h4>When wf becomes ws in the repo</h4><p><b>Assumed:</b> <b>demo/workstation/ws.py</b> only tonight; wf branch and download unchanged until step 3 rebuild.</p><p class="pa"><b>Safe for min test:</b> t851u order. <b>Your opinion:</b> earlier rename after demo passes?</p></div>
+      <div class="q now"><div class="qn">WS-O7 · OPINION NEEDED</div><h4>Demo delivery without live Git push</h4><p><b>Assumed:</b> <b>.ws/outbox/PUSH-STUB.json</b> after local return file; compute or builder pushes later (t400u, t816u).</p><p class="pa"><b>Safe for min test:</b> Loop test without network. <b>Your opinion:</b> call <code>wf return</code> when wf is on PATH?</p></div>
     </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">6 · Minimum demo</div>
+    <h2>What we built to test this drawing</h2>
+    <p class="para">Path: <b>demo/workstation/</b>. Run from <b>demo/workstation/sample-worker/</b>: <code>python3 ../ws.py</code>. Fixture pack 10.10.10.9091 · 05.01. Transcript and notes in this folder.</p>
   </section>
 
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
-      <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First workstation core drawing from collab/workstation-inputs-2026-12-10 and three returns. Design only; no wf rename, no code, no rebuild.</p></div>
+      <div class="q"><div class="qn">v2 · 2026-12-10</div><p>t855u: OPINION NEEDED assumptions; min demo beside wf; no Stage 2/3 core edits.</p></div>
+      <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First drawing from collab inputs and three returns.</p></div>
     </div>
   </section>
 </main>
