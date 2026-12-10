@@ -30,7 +30,7 @@ pub struct WorkItem {
 
 fn parse_kind(s: &str) -> ItemKind {
     match s.trim().to_lowercase().as_str() {
-        "build" => ItemKind::Build,
+        "build" | "write" => ItemKind::Build,
         "prove" => ItemKind::Prove,
         "judge" => ItemKind::Judge,
         "note" => ItemKind::Note,

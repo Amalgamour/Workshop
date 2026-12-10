@@ -15,6 +15,7 @@ pub mod prompt;
 pub mod render;
 mod show;
 mod status;
+pub mod build;
 pub mod work;
 mod work_item;
 
@@ -59,6 +60,7 @@ Every command that writes needs --as <name> (or set WF_AS).
   board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
                                                 no page: one line per page (book board)
   work                                          worker session: sign in, claim, jobs, return
+  build                                         Prime session: design check, pack, seal, issue
   show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
 Root folder: current folder, or WF_ROOT.";
 
@@ -166,6 +168,9 @@ pub fn run(raw: &[String]) -> log::Res<()> {
     }
     if c == "work" {
         return work::run(&root);
+    }
+    if c == "build" {
+        return build::run(&root);
     }
     if c == "show" {
         let full = a.flag("full").is_some();

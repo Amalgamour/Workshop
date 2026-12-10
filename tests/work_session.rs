@@ -1061,6 +1061,56 @@ fn invalid_pack_typo_is_reasked() {
 }
 
 #[test]
+fn deleted_untracked_at_start_not_passed_to_git_add() {
+    let e = Env::new("work-del-untracked");
+    init_ready(&e);
+    draft_old(&e);
+    fs::create_dir_all(e.root.join("game/docs/sub")).unwrap();
+    fs::write(e.root.join("game/docs/sub/p.md"), "p\n").unwrap();
+    fs::write(e.root.join("game/docs/sub/q.md"), "q\n").unwrap();
+    let part = ["bob", "builder", PG, "yes", "why", "one line", "stop"].join("\n") + "\n";
+    let (ok, out) = pipe_work(&e, &part);
+    assert!(ok, "{out}");
+    fs::remove_file(e.root.join("game/docs/sub/q.md")).unwrap();
+    fs::write(e.root.join("game/docs/sub/p.md"), "p edited\n").unwrap();
+    let resume = [
+        "bob", "builder", PG, "yes", "", "done", "did", "none", "d", "n", "l", "s", "n", "none",
+        "none", "none", "none", "design", "done", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &resume);
+    assert!(ok, "{out}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    assert_eq!(page.pass(1).unwrap().tail, "return");
+}
+
+#[test]
+fn deleted_tracked_in_scope_can_still_file_return() {
+    let e = Env::new("work-del-tracked");
+    init_ready(&e);
+    fs::create_dir_all(e.root.join("game/docs/sub")).unwrap();
+    fs::write(e.root.join("game/docs/sub/t.md"), "t\n").unwrap();
+    e.git(&["add", "docs/sub/t.md"]);
+    e.git(&["commit", "-q", "-m", "add t"]);
+    draft_old(&e);
+    let part = ["bob", "builder", PG, "yes", "why", "one line", "stop"].join("\n") + "\n";
+    let (ok, out) = pipe_work(&e, &part);
+    assert!(ok, "{out}");
+    fs::remove_file(e.root.join("game/docs/sub/t.md")).unwrap();
+    let resume = [
+        "bob", "builder", PG, "yes", "", "done", "did", "none", "d", "n", "l", "s", "n", "none",
+        "none", "none", "none", "design", "done", "none", "none", "none", "proof", "yes",
+    ]
+    .join("\n")
+        + "\n";
+    let (ok, out) = pipe_work(&e, &resume);
+    assert!(ok, "{out}");
+    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    assert_eq!(page.pass(1).unwrap().tail, "return");
+}
+
+#[test]
 fn stop_during_pack_questions_saves_cleanly() {
     let e = Env::new("work-pack-stop");
     init_ready(&e);

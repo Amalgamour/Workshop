@@ -168,6 +168,15 @@ pub fn staged_since_start(repo: &Path, start: &str) -> Res<Vec<Change>> {
     )?)
 }
 
+/// True when `git ls-files` knows this path (tracked in the index / HEAD tree).
+pub fn path_is_tracked(repo: &Path, rel: &str) -> bool {
+    git(
+        repo,
+        &["ls-files", "--error-unmatch", "--quiet", "--", rel],
+    )
+    .is_ok()
+}
+
 pub fn branch_exists(repo: &Path, branch: &str) -> bool {
     git(
         repo,

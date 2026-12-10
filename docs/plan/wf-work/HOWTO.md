@@ -65,6 +65,18 @@ $wf = (Get-Content .\practice-wf-work\.wf-path.txt).Trim()
 & $wf verify 10.10.10.9091
 ```
 
+## Try `wf build` (Prime)
+
+Same **Step 1** and **Step 2** as above, then from `D:\Git\Workshop`:
+
+```powershell
+$env:WF_ROOT = Join-Path $PWD "practice-wf-work"
+$wf = (Get-Content .\practice-wf-work\.wf-path.txt).Trim()
+& $wf build
+```
+
+Sign in as **Prime** (`Name` / `Role` per your page). Type the page address when asked. Follow the overview and item prompts; type **`yes`** at **Seal it?** `wf build` does not yet save mid-session the way `wf work` does — finish in one sitting when you can.
+
 ## Tips
 
 - **Return commit:** includes in-scope files that changed **during this session** (tree snapshot is taken once at the start of `wf work`, not again on resume).

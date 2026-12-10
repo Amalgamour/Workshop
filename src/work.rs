@@ -1305,8 +1305,13 @@ fn file_return(
     for w in &warnings {
         pr.say(w);
     }
+    let mut staged_for_commit: Vec<String> = Vec::new();
     for p in &commit_paths {
-        git::git(&r, &["add", "--", p])?;
+        let full = r.join(p);
+        if full.exists() || git::path_is_tracked(&r, p) {
+            git::git(&r, &["add", "--", p])?;
+            staged_for_commit.push(p.clone());
+        }
     }
     let changed = git::staged_since_start(&r, &start)?;
     let sum: String = changed
@@ -1333,8 +1338,8 @@ fn file_return(
     };
     fs::write(r.join(&rfile), &fixed).map_err(|e| e.to_string())?;
     git::git(&r, &["add", "--", &rfile])?;
-    let mut paths = commit_paths;
-    if !paths.contains(&rfile) {
+    let mut paths = staged_for_commit;
+    if !paths.iter().any(|p| p == &rfile) {
         paths.push(rfile.clone());
     }
     parse_return(&fixed, x, &s(&pk, "pack_hash")).map_err(|e| e.to_string())?;
