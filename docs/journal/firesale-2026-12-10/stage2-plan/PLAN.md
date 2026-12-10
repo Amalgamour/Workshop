@@ -18,7 +18,7 @@ Commits on `firesale/stage2-plan-2026-12-10`:
 | `cd2140ea` | Phase 4. Assumptions and wf gaps. |
 | `1d8c24b2` | Phase 5. Eleven questions, four parts each. |
 | `ada6e1ab` | Phase 6. Same-day sheet, page-count fix, blank-paths note. |
-| closing commit | This summary. |
+| `8725ec61` | This summary. |
 
 Checks. A read of the files, not a wf run. 8 work orders, 8 sets, 29 passes, each set inside 3–8. 11 questions, each with why, options, and a default. Every work order names `--blank-paths`. No secret marker in the folder. Result: pass. Log: the check was local. wf was not asked to init a page.
 
