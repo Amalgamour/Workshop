@@ -577,3 +577,37 @@ export function pagesByPrimeFromRows(rows) {
 
   return { groups, readablePages, unreadablePages };
 }
+
+/**
+ * Group readable book rows by how many passes the row lists in its `passes` array.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Does not use step, claimed by, lock held by, or prime.
+ */
+export function pagesByPassCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const count = Array.isArray(row.passes) ? row.passes.length : 0;
+    let g = byCount.get(count);
+    if (!g) {
+      g = { passCount: count, pages: [] };
+      byCount.set(count, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.passCount - b.passCount);
+
+  return { groups, readablePages, unreadablePages };
+}
