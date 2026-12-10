@@ -10,7 +10,7 @@ Trial only. Not seated. Not merged to main. wf source unchanged.
 | Starting ref | `cursor/stage2-cores-2026-12-09` @ `06a75717` |
 | wf logs source | `cursor/wf-work-session-2026-12-09` @ `180d292a` (read-only copy into fixture) |
 | Stage 2 plan read | `firesale/stage2-plan-2026-12-10` (PLAN.md) |
-| Tip commit | `e603c8d1` |
+| Tip commit | `2d4e42e9` |
 
 ## Files (spike)
 
