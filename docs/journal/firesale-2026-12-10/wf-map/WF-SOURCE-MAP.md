@@ -12,7 +12,7 @@ Line numbers are from this base. A later edit can move a line by a few. Search f
 
 Decisions are named only when the code or a doc on this tree says so. Newer rows in `docs/design/DECISIONS-INDEX.md` on `prima/build` win over older docs when the two disagree. This map does not change code.
 
-Phases still to land in this same file: the data map from a practice run, the test map, dead code, one extra section, then a summary at the top.
+Phases still to land in this same file: the test map, dead code, one extra section, then a summary at the top.
 
 ## How a command starts
 
@@ -713,3 +713,209 @@ Yes: the stored signer must have been prime at that entry. The caller must be th
 13. `src/lib.rs:320` reprints views. Face 05 and `05.NN` views now show the close record (`src/render.rs:373`).
 
 Close does not run the check commands again. It re-runs the passed-signoff refusals only.
+
+## 3. Data map
+
+These examples come from a real run on 10 Dec 2026. The binary was `target-builder/release/wf`, built from this branch. The kit script was `docs/plan/wf-work/setup-practice.sh`. It uses `wf` commands only. Nobody edited a page file by hand.
+
+The closed page is `practice-wf-work/pages/10.10.10.9091` (that folder is gitignored). Person `mat`, prime `pri`, builder `bob`, checker `kim`. `wf verify` printed: log chain holds, 26 entries, head `6b8c8f44e2cd`, and the 05.01 hashes hold.
+
+A second run, `wf build` on the no-pack kit, issued 05.01 with template version 5. A third run stopped in the middle of `wf work` so the scratch session file could be copied.
+
+### What sits on the page
+
+After close, `pages/10.10.10.9091/` held these files and no others:
+
+| File | Who writes it | What it is |
+|---|---|---|
+| `log.jsonl` | `src/log.rs` `append` | The only truth. One JSON object per line. |
+| `00.md` | `render::face00` | Stamp. Printed. You cannot face-write it. |
+| `01.md` | `render` from the face 01 log text | Agents card. Prime replaces it. |
+| `02.md` | same | Pseudo code. Prime replaces it. Empty until someone writes it. |
+| `03.md` | `render::face03` | Menu. Printed. |
+| `04.md` | face log text | Dev space. Prime appends goals or decisions. The person appends responses. |
+| `05.md` | `render::face05` | Work index. Printed. One section per pass. |
+| `06.md` | face log text | Prime notes. Append only. |
+| `07.md` | fixed sentence | Labs. The text says they are not built in wf v0. |
+| `08.md` | face log text | Connections. Prime replaces it. Empty until written. |
+| `05.01/PACK.md` | the pack entry's `pack_text` | The sealed pack. |
+| `05.01/PROMPT.md` | `render::prompt` | The job box. Hashed (t373u). |
+| `05.01/AGENTS.md` | `render::agents` | Printed when this pass does not reuse an older copy (t378u). Hashed. |
+| `05.01/BUILDER-PROMPT.md` | template v3 builder text | Present when the pack's templates field is 3, 4, or 5. |
+| `05.01/RETURN-TEMPLATE.md` | `render::return_template` | The blank the builder copies. |
+| `.wf-lock` | `Lock::take` | Empty file. Exists only while a write command is running. Gone when the command ends. |
+
+`05.NN` is the pass folder. The log tail is not a separate file. It is a field folded from the log and printed on face 05 and in `wf status`.
+
+### `log.jsonl`
+
+Every line has the same keys: `seq`, `time`, `time_s`, `actor`, `role`, `kind`, `data`, `prev`. `prev` is the sha256 of the previous line. The first line uses `"0"`.
+
+Init, from the practice page, entry 1:
+
+```json
+{"seq":1,"time":"2026-12-10T05:15:41Z","time_s":1796879741,"actor":"mat","role":"person","kind":"init","data":{"address":"10.10.10.9091","title":"practice","person":"mat","prime":"pri","grant":["src/","docs/"],"grant_ref":"t1"},"prev":"0"}
+```
+
+Claim is small. Entry 17:
+
+```json
+{"seq":17,"actor":"bob","role":"builder","kind":"claim","data":{"pass":1},"prev":"<sha256 of entry 16>"}
+```
+
+A lockout stores the face and the reason. The checker's lockout:
+
+```json
+{"face":"05","reason":"check the practice return (t1)"}
+```
+
+A close stores `pass`, `outcome`, `cards`, `record`, and `record_hash`. The record text starts:
+
+```text
+close record 10.10.10.9091.05.01
+pack:       40f75a3502dc89cff6fa5ff3a24b131fd30caf3e600274ff15be2c44adf6e240
+return:     6e2ca7aeff732622373e852748b97748b6a656bcc82ebe2c475067839a7bdbd6
+commit:     e3fd36eb572b8e277341f059c21a9e203508dab2 on pass/10.10.10.9091.05.01 (not merged by wf v0)
+```
+
+The 26 kinds on this page, in order: init, lockout, face, release, lockout, face, face, release, lockout, draft, release, lockout, pack, issue, release, lockout, claim, return, release, lockout, check, release, lockout, signoff, close, release.
+
+Pack and return lines are long because they store the pack text, the return text, and hashes. Open `log.jsonl` and search for `"kind":"pack"` when you need one.
+
+### Faces, from the closed page
+
+`00.md`:
+
+```text
+# 00 stamp: 10.10.10.9091
+View printed by wf from log.jsonl. Do not edit. Version: built fresh from the log
+
+title:   practice
+person:  mat
+prime:   pri (since entry 1)
+previous primes:
+grant:   src/, docs/ (from t1)
+log:     26 entries, head 6b8c8f44e2cd
+```
+
+`01.md` keeps the text Prime wrote, plus a header. Version `v1 (entry 6, …)` means the first write of that face, at log entry 6.
+
+`04.md` is an append. The practice goals line:
+
+```text
+- [goals] practice wf work (pri, entry 3)
+```
+
+`06.md` is the same shape with `[note]`.
+
+`03.md` is the menu. On this page it listed `05 work  05.01 closed` and `07 labs empty`.
+
+`05.md` is the pass index. After close the section started:
+
+```text
+## 05.01  tail: closed  claim: bob
+pack: 40f75a3502dc… (see 05.01/PACK.md)
+return: .workshop/returns/10.10.10.9091.05.01.md at e3fd36eb572b… (hash 6e2ca7aeff73)
+git: A .workshop/returns/10.10.10.9091.05.01.md, A docs/practice.md
+```
+
+Then the return text, the check report, the signoff line (`signed off: pri at entry 24, outcome passed`), and the close record.
+
+`02.md` and `08.md` were headers only. `07.md` was the header plus `Labs are not built in wf v0.`
+
+### The 05.01 folder
+
+`PACK.md` is the filled `templates/pack.txt`. The practice file starts `WORKSHOP PACK 10.10.10.9091.05.01` and includes `close: Prime only (D141; D156)`. The branch line was `pass/10.10.10.9091.05.01`. The start line was the full git hash of `game`'s `main` at pack time.
+
+`RETURN-TEMPLATE.md` is the blank. For this template 4 pack the job lines still use the old shape:
+
+```text
+w01: <done | need | blocked> - Write docs/practice.md line one
+design review: <… t416u>
+```
+
+`PROMPT.md` is what `wf pack` prints and what `wf show` does not replace. `wf verify` on this page said `PROMPT.md hash 7282a4639ae3 holds` and `AGENTS.md hash ab3ef5bd7abe holds`.
+
+`BUILDER-PROMPT.md` starts `=== BUILDER PROMPT 10.10.10.9091.05.01 ===`. It is the Windows paste (t400u, t401u). It is not one of the two hashed files.
+
+### The return file is not on the page
+
+The pack names `.workshop/returns/10.10.10.9091.05.01.md`. That path is inside the repo field, here `practice-wf-work/game/`, not inside `pages/`. `wf work` wrote it, committed it on `pass/10.10.10.9091.05.01`, and copied the text into the return log entry. The committed file starts:
+
+```text
+# Return 10.10.10.9091.05.01
+pack: 40f75a3502dc89cff6fa5ff3a24b131fd30caf3e600274ff15be2c44adf6e240
+done: finished the practice line
+changed: A .workshop/returns/10.10.10.9091.05.01.md, A docs/practice.md
+noticed: none
+w01: done - typed: practice line one | wrote the line
+w02: done - doing: learning | stopped: stopped at the note | next: next is check
+```
+
+This pack was template 4. The note answers for "what did you learn" are not in that `w02` line. The v4 note line keeps doing, stopped, and next. The learned answer is asked, then dropped. See phase 5.
+
+`wf show 10.10.10.9091 01` after close printed `tail: closed`, those two jobs, the git changed line, and `proof: file-exists:docs/practice.md: ok`.
+
+### `.wf-lock`
+
+During `wf work`, while it waited at `Take it?`, the file `pages/10.10.10.9091/.wf-lock` existed. `stat` said size 0, mode 644. It has no text. After the command exited, the file was gone. Do not commit it. `publish-pack` skips this lock on purpose so it is not staged with the page (`src/lib.rs` comment at `writes`).
+
+The session lockout is different. It is a `lockout` line in `log.jsonl`, not this file.
+
+### Files next to the page
+
+`wf work` scratch, from a run that typed one line and then `stop`:
+
+Path: `<WF_ROOT>/.workshop/work-sessions/10.10.10.9091.05.01.json`
+
+```json
+{
+  "addr": "10.10.10.9091",
+  "name": "bob",
+  "role": "builder",
+  "nn": 1,
+  "job_index": 0,
+  "partial": {
+    "id": "w01",
+    "step": "status",
+    "why": "to stop on purpose",
+    "typed": "one line",
+    "doc_flushed": true,
+    "status": "",
+    "did": "",
+    "issues": ""
+  },
+  "written_files": ["docs/practice.md"],
+  "tree_snapshot": {}
+}
+```
+
+`tree_snapshot` lists paths that were already dirty when the session started (`git status`). A clean repo stores `{}`. A later resume uses that map so a file that was already dirty is not swept into the return commit. Filing the return deletes this JSON.
+
+`wf build` writes `<WF_ROOT>/.workshop/build-draft-05.01.txt` before it calls `wf draft`. The practice build file was:
+
+```text
+repo: game
+start: main
+outcome: Make a doc
+may touch: docs/
+checks: file-exists:docs/new.md
+stop if: none
+done-when: checks pass
+w01: kind: write | title: Write doc | reason: learn | how: type words | file: docs/new.md | size: small | done when: file exists | check: file-exists:docs/new.md
+w02: kind: note | title: Closing note | reason: Close pass on practice | how: Answer the note questions when you finish the other jobs | file: none | size:  | done when: done | check: none
+```
+
+There is no `templates:` line. The pack entry on that run recorded `"templates":"5"`. The printed job then said to fill why, status, did, issues, and pack review.
+
+### What each command reads
+
+| Command | Reads | Writes |
+|---|---|---|
+| `build` | `log.jsonl`, the view files (to refuse a hand edit), the grant, git `HEAD` to see if it is `packs` | lockout and release lines, face lines, draft, pack, issue, all view files, `.wf-lock`, the build-draft text |
+| `work` | `log.jsonl`, views, the pack, git status and the pass branch | lockout, claim, return, release, views, `.wf-lock`, the session JSON, the return file and the commit in the pack's repo |
+| `show` | `log.jsonl` only | nothing |
+| `check` | `log.jsonl`, views, the return commit in a temporary git worktree | one `check` line, maybe an `elevate` line, views, `.wf-lock` only around the append |
+| `signoff` | `log.jsonl`, views | one `signoff` line, views, `.wf-lock` for the whole command |
+| `close` | `log.jsonl`, views, `templates/close.txt` inside the binary | one `close` line, views, `.wf-lock` |
+| `status`, `board`, `verify` without `--fix` | `log.jsonl`, and views for the clean check | nothing. `verify --fix` rewrites view files that differ and are still readable |
