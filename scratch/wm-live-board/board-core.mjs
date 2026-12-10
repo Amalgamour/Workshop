@@ -255,11 +255,13 @@ export function bookRowFromPage(name, folded) {
   let claimEntries = 0;
   let elevateEntries = 0;
   let grantEntries = 0;
+  let personEntries = 0;
   for (const e of p.events) {
     if (e.kind === "face") faceEntries++;
     if (e.kind === "claim") claimEntries++;
     if (e.kind === "elevate") elevateEntries++;
     if (e.kind === "grant") grantEntries++;
+    if (e.role === "person") personEntries++;
   }
   const distinctLogActorCount = logActorsFromEvents(p.events).length;
   const distinctLogKindCount = logKindsFromEvents(p.events).length;
@@ -275,6 +277,7 @@ export function bookRowFromPage(name, folded) {
     claimEntries,
     elevateEntries,
     grantEntries,
+    personEntries,
     distinctLogActorCount,
     distinctLogKindCount,
     distinctLogDateCount,
@@ -1337,6 +1340,46 @@ export function pagesByDistinctLogRolesFromRows(rows) {
   const groups = [...byCount.values()].sort(
     (a, b) => a.distinctLogRoleCount - b.distinctLogRoleCount,
   );
+
+  return { groups, readablePages, unreadablePages };
+}
+
+/** Person entry count on a readable row (log events with role exactly `person`), or 0 when not a finite number. */
+export function personEntryCountFromRow(row) {
+  const n = row.personEntries;
+  return typeof n === "number" && Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * Group readable book rows by how many log entries on that page have role `person`.
+ * Unreadable rows are excluded; their count is reported separately.
+ * Not distinct log roles, grant entry count, or the page's person field.
+ */
+export function pagesByPersonEntryCountFromRows(rows) {
+  const byCount = new Map();
+  let readablePages = 0;
+  let unreadablePages = 0;
+
+  for (const row of rows) {
+    if (row.unreadable) {
+      unreadablePages++;
+      continue;
+    }
+    readablePages++;
+    const personEntryCount = personEntryCountFromRow(row);
+    let g = byCount.get(personEntryCount);
+    if (!g) {
+      g = { personEntryCount, pages: [] };
+      byCount.set(personEntryCount, g);
+    }
+    g.pages.push(row.address);
+  }
+
+  for (const g of byCount.values()) {
+    g.pages.sort((a, b) => a.localeCompare(b));
+  }
+
+  const groups = [...byCount.values()].sort((a, b) => a.personEntryCount - b.personEntryCount);
 
   return { groups, readablePages, unreadablePages };
 }
