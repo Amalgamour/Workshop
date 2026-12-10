@@ -87,6 +87,11 @@
           <ul id="log-entry-count-list" class="log-entry-count-list"></ul>
           <p id="log-entry-count-unreadable" class="muted log-entry-count-unreadable"></p>
         </div>
+        <div class="first-pass-holder-groups" id="first-pass-holder-groups" aria-label="Pages grouped by first pass holder (read-only)">
+          <p class="tally-heading"><strong>Pages by first pass holder</strong> <span class="muted">— readable rows only; grouped by the <code>holder</code> on the first pass in each row's <code>passes</code> list (lowest <code>nn</code>, or the first item when <code>nn</code> is absent; <code>none</code> when empty or missing). Not latest pass holder, step, claimed by, or lock held by.</span></p>
+          <ul id="first-pass-holder-list" class="first-pass-holder-list"></ul>
+          <p id="first-pass-holder-unreadable" class="muted first-pass-holder-unreadable"></p>
+        </div>
       </div>
       <table id="board-table">
         <thead>
