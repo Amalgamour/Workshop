@@ -1,0 +1,11 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "why_summary": "worker must not put why here",
+  "items": {
+    "w01": {
+      "response": "Built paddles",
+      "why": "this why is outside requests"
+    }
+  }
+}

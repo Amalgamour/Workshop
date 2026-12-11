@@ -1,0 +1,62 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "pong test",
+    "goals": [
+      "Build a pong game",
+      "See face 01 at address 90.50.10.1701/01"
+    ],
+    "done_when": "W01–W03 responses filed or valid requests only",
+    "grant": "labs/pong/"
+  },
+  "fields": [
+    {
+      "id": "pack",
+      "name": "Pack",
+      "datatype": "Title",
+      "value": "pong test"
+    },
+    {
+      "id": "goals",
+      "name": "Goals",
+      "datatype": "Checklist",
+      "value": "Build a pong game; read governing face 01"
+    },
+    {
+      "id": "w01",
+      "name": "Design and build the screen (paddles)",
+      "datatype": "Words",
+      "output_requirements": "What was built, how (outcome narrative)",
+      "template_prompt_response": "What was the outcome?",
+      "template_prompt_requests": "If unsuccessful, what do you need?",
+      "lead_why": {
+        "reasoning": "Paddles first because they are the skeleton and we build a first successful loop first.",
+        "axiom": "Axioms.md:5"
+      }
+    },
+    {
+      "id": "w02",
+      "name": "Ball motion and scoring",
+      "datatype": "Words",
+      "output_requirements": "What was built, how",
+      "template_prompt_response": "What was the outcome?",
+      "template_prompt_requests": "If unsuccessful, what do you need?",
+      "lead_why": {
+        "reasoning": "Ball second because paddle bounds define the court the ball must respect.",
+        "axiom": "Axioms.md:5"
+      }
+    },
+    {
+      "id": "w03",
+      "name": "Play-test and notes",
+      "datatype": "Words",
+      "output_requirements": "Play-test observations",
+      "template_prompt_response": "What was the outcome?",
+      "template_prompt_requests": "If unsuccessful, what do you need?",
+      "lead_why": {
+        "reasoning": "Play-test third because feel beats untested collision math.",
+        "axiom": "Axioms.md:4"
+      }
+    }
+  ]
+}

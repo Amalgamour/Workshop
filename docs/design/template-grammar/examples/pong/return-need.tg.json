@@ -1,0 +1,26 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "grammar-demo",
+  "items": {
+    "w01": {
+      "response": "Paddles and court drawn; no ball sprite yet."
+    },
+    "w02": {
+      "response": "Placeholder circle; collision untested without final art.",
+      "requests": [
+        {
+          "kind": "need",
+          "need": "ball sprite asset or procedural spec with radius",
+          "why": {
+            "reasoning": "I need a defined ball bitmap because placeholder scale does not match paddle height for credible bounce tests.",
+            "axiom": "Axioms.md:7"
+          }
+        }
+      ]
+    },
+    "w03": {
+      "response": "Deferred until ball asset arrives."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "grammar-demo",
+  "items": {
+    "w01": {
+      "response": "Paddles only."
+    }
+  }
+}
