@@ -24,7 +24,7 @@
 
 - Branch: `cursor/repo-survey-2026-12-11`
 - Based on: `prima/build` @ `97c6309af4b7995376455df3591ea1a86e78a019`
-- Tip: reported in the job return; on the branch run `git rev-parse HEAD`.
+- Tip: `f5564c268e15fadb0dffd36c9516fa859f27b888` (`f5564c26`).
 - Trailer: `Model: Cursor (sub-lead)`
 
 ## Paths delivered
