@@ -5,6 +5,8 @@ Band head for the `bench` branch. Short status only — history lives in `result
 | Item | Running | Owner | Status | Newest result |
 | --- | --- | --- | --- | --- |
 | [practice-01](../tests/practice-01/) | Director warm-up pack (tic-tac-toe + face 01) | Designer / dry-run | **pass** | [2026-12-12 @ 92ae309f](../results/2026-12-12-practice-01/) |
+| [os-linux](../results/2026-12-12-os-linux/) | ubuntu-latest GHA suite (6 tests) | Sub-prime / Builder A / Checker | **pass** | [2026-12-12 @ 1fed70ee](../results/2026-12-12-os-linux/) |
+| [os-windows](../results/2026-12-12-os-windows/) | windows-latest GHA suite (6 tests) REAL | Sub-prime / Builder A / Checker | **pass** | [2026-12-12 @ 1fed70ee](../results/2026-12-12-os-windows/) |
 | [loop-01](../tests/loop-01/) | grammar-walk loop (tg-0.1) / S1-c1,c3 | Builder A / Checker | **pass** | [2026-12-12 @ cf5b2698](../results/2026-12-12-loop-01/) |
 | [s1-c2-refuse-retry](../tests/s1-c2-refuse-retry/) | Stage1 criterion 2 | Builder A / Checker | **pass** | [2026-12-12](../results/2026-12-12-s1-c2-refuse-retry/) |
 | [s1-c5-two-pass](../tests/s1-c5-two-pass/) | Stage1 criterion 5 | Builder A / Checker | **pass** | [2026-12-12](../results/2026-12-12-s1-c5-two-pass/) |
@@ -20,5 +22,5 @@ Band head for the `bench` branch. Short status only — history lives in `result
 ## Notes
 
 - Tests: pass/fail only. Labs: never proof.
-- Stage 1 framing suite vs workstation `cf5b269887e035a284850ad6f903a112bdf5546e` (see `docs/plan/STAGE1-ON-WORKSTATION.md` on `workstation`).
+- Stage 1 framing suite vs workstation `cf5b269887e035a284850ad6f903a112bdf5546e`. OS suite (Linux+Windows) vs `1fed70ee8b73e0e5cc0b14a25c4cdc7df0a74c9d` (GHA run 49035223871). (see `docs/plan/STAGE1-ON-WORKSTATION.md` on `workstation`).
 - Criterion 9 deferred; 10 after rest; 11 Director-only.

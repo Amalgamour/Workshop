@@ -1,0 +1,18 @@
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8590739Z OS=Linux machine=x86_64
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8591290Z binary=/home/runner/work/Workshop/Workshop/target/release/workstation
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8592700Z PASS loop-01
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8593034Z PASS fail-blocked
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8593499Z PASS s1-c2-refuse-retry
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8593703Z PASS s1-c5-two-pass
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8593898Z PASS s1-report-override
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8594090Z PASS practice-01
+os-bench (ubuntu-latest, target/release/workstation)	UNKNOWN STEP	2026-12-12T22:36:06.8594268Z ALL PASS
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2272652Z OS=Windows machine=AMD64
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2273220Z binary=D:\a\Workshop\Workshop\target\release\workstation.exe
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2273895Z PASS loop-01
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2274082Z PASS fail-blocked
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2274288Z PASS s1-c2-refuse-retry
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2275561Z PASS s1-c5-two-pass
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2275775Z PASS s1-report-override
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2275982Z PASS practice-01
+os-bench (windows-latest, target/release/workstation.exe)	UNKNOWN STEP	2026-12-12T22:36:53.2276163Z ALL PASS
