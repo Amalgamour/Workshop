@@ -18,3 +18,5 @@
 - Additional: `cloud/stage2-spec-kit-2026-11-29` @ `34220503f843`
 
 - Additional: `cloud/stage1-repack-kit-2026-11-29` @ `13ac53e7e9c4`
+
+- Additional: `cloud/check-p4-2026-11-29` @ `480123457552`
