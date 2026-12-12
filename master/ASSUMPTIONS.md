@@ -6,3 +6,4 @@
 | ASSUME-BENCH-README-1 | Root `README.md` on `bench` is the short bench rules page (this branch never merges into `workstation`). |
 | ASSUME-BENCH-DATE-1 | Loop-1 result date is **2026-12-12 ~12:21 PM CST**, from return `filed_at` `2026-12-12T18:21:44Z`. |
 | ASSUME-BENCH-CHECK-1 | `tests/loop-01/check.py` is a copy of `docs/design/template-grammar/check.py` at the cut tip so the test folder is self-contained for repeatable runs. |
+| ASSUME-BENCH-REMOTE-1 | Remote `bench` previously pointed at an unrelated wf-era tip (`5cc2a931`, nested `bench/` harness). Director ordered a cut from `workstation` @ `5856684d`. Without force-push, the stale remote ref was **deleted** and the new tip pushed as a new branch (not `--force`). |
