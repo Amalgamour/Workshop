@@ -38,3 +38,5 @@
 - Additional: `claude-build/template-fields-cites-2026-11-29` @ `5529c4f48038`
 
 - Additional: `checker1/check-and-pack-2026-11-29` @ `00e9c3016e19`
+
+- Additional: `claude-build/template-fields-2026-11-29` @ `9fee543fcc2a`
