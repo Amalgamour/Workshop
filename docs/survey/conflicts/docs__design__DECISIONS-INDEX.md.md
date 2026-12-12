@@ -14,3 +14,5 @@
 - Additional: `grok3/0427-local-clock-2026-12-08` @ `614ed8d25061`
 
 - Additional: `gbtest/wm-demo-01` @ `2335a16b87b1`
+
+- Additional: `claude-build/face06-handoff-2026-12-02` @ `07d0b3988ce7`

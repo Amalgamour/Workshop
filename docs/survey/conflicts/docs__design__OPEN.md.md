@@ -1,0 +1,6 @@
+# Conflict note
+
+- Path: `docs/design/OPEN.md`
+- Kept: `(already on prima/recovery)` @ `d98ebe55013f`
+- Also saw: `claude-build/face06-handoff-2026-12-02` @ `07d0b3988ce7`
+- Left unresolved (D156).
