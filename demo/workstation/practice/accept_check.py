@@ -60,7 +60,7 @@ def main() -> int:
         fail("w03 must include a face request for face 01 (D169 practice step)")
 
     proc = subprocess.run(
-        [sys.executable, str(script), "--smoke"],
+        [sys.executable, "tictactoe.py", "--smoke"],
         cwd=WORKER,
         capture_output=True,
         text=True,
