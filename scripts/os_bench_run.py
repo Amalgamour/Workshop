@@ -89,6 +89,9 @@ def check_return(pack: Path, ret: Path) -> None:
 
 def walk(bin_path: Path, worker: Path, lines: list[str]) -> str:
     # Normalize newlines; workstation reads lines from stdin.
+    # WORKSTATION_ROOT must be absolute: walk cwd is the worker folder, so a
+    # relative root would nest (GHA used --out os-bench-out).
+    worker = worker.resolve()
     payload = "\n".join(lines) + "\n"
     env = {"WORKSTATION_ROOT": str(worker)}
     proc = run([str(bin_path), "walk"], cwd=worker, env=env, input_text=payload)
@@ -237,6 +240,7 @@ def test_s1_report_override(bin_path: Path, out: Path) -> None:
     )
     walk(bin_path, worker, lines)
     check_return(pack, worker / ".ws" / "outbox" / "return.tg.json")
+    worker = worker.resolve()
     env = {"WORKSTATION_ROOT": str(worker)}
     proc = run(
         [
@@ -314,6 +318,7 @@ def main() -> int:
     bin_path = find_binary(args.binary)
     out = args.out or Path(tempfile.mkdtemp(prefix="ws-os-bench-"))
     out.mkdir(parents=True, exist_ok=True)
+    out = out.resolve()
     print(f"OS={platform.system()} machine={platform.machine()}")
     print(f"binary={bin_path}")
     print(f"out={out}")
