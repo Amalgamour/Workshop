@@ -16,3 +16,5 @@
 - Additional: `checker1/merge-pack-2026-11-30` @ `f5d07186e1ce`
 
 - Additional: `claude-build/guardian-layer-review-2026-11-30` @ `1f98f14f84c5`
+
+- Additional: `checker1/check-and-draft-2026-11-29` @ `6636ec724337`
