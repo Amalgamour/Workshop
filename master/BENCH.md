@@ -4,6 +4,7 @@ Band head for the `bench` branch. Short status only — history lives in `result
 
 | Item | Running | Owner | Status | Newest result |
 | --- | --- | --- | --- | --- |
+| [practice-01](../tests/practice-01/) | Director warm-up pack (tic-tac-toe + face 01) | Designer / dry-run | **pass** | [2026-12-12 @ 92ae309f](../results/2026-12-12-practice-01/) |
 | [loop-01](../tests/loop-01/) | grammar-walk loop (tg-0.1) / S1-c1,c3 | Builder A / Checker | **pass** | [2026-12-12 @ cf5b2698](../results/2026-12-12-loop-01/) |
 | [s1-c2-refuse-retry](../tests/s1-c2-refuse-retry/) | Stage1 criterion 2 | Builder A / Checker | **pass** | [2026-12-12](../results/2026-12-12-s1-c2-refuse-retry/) |
 | [s1-c5-two-pass](../tests/s1-c5-two-pass/) | Stage1 criterion 5 | Builder A / Checker | **pass** | [2026-12-12](../results/2026-12-12-s1-c5-two-pass/) |

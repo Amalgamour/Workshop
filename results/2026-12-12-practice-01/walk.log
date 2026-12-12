@@ -1,0 +1,54 @@
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are codex-practice, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Pack: practice-01 tic-tac-toe warm-up · grammar tg-0.1
+workstation: Goals: Run workstation walk start to finish on your machine; Build a tiny Python 3 tic-tac-toe with stdlib only (ASSUME-PRAC-1); File one face 01 request on purpose (D169)
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: Create tictactoe.py with board print
+workstation:     lead why: Do create the file and print_board first because you need a visible board before turns or rules.
+workstation:     axiom cite (optional): 5
+workstation:     prompt: (What was the outcome?)
+workstation:   w02: Add two-player input loop
+workstation:     lead why: Do add the turn loop second because win detection is meaningless without moves on the board.
+workstation:     prompt: (What was the outcome?)
+workstation:   w03: Get face 01 before win detection
+workstation:     lead why: Do request face 01 before coding winner logic because this practice pack hides win rules until you ask (D169 warm-up).
+workstation:     prompt: (What was the outcome?)
+workstation:   w04: Implement winner() from face 01 rules
+workstation:     lead why: Do implement winner() fourth because the rules file is the authority after the face request, not guesses in code.
+workstation:     prompt: (What was the outcome?)
+workstation:   w05: Run the smoke check
+workstation:     lead why: Do run --smoke last because a green checker and a one-command proof close the warm-up without a long manual play session.
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 1 of 5 ---
+workstation: Item w01: Create tictactoe.py with board print
+workstation: What was the outcome?
+> workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w01: Optional insight — empty / reason / issue (or stop)
+> workstation: --- Item 2 of 5 ---
+workstation: Item w02: Add two-player input loop
+workstation: What was the outcome?
+> workstation: w02: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w02: Optional insight — empty / reason / issue (or stop)
+> workstation: --- Item 3 of 5 ---
+workstation: Item w03: Get face 01 before win detection
+workstation: What was the outcome?
+> workstation: w03: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w03: Request kind? need / blocked / gap / face (or stop)
+> workstation: w03: Why (reasoning). Axiom number only if it changes the outcome (optional):
+> workstation: w03: Axiom number if it changes the outcome (empty to skip):
+> workstation: w03: Which face? (default 01)
+> workstation: Noted. Pack comes from the template; results still return via face 05 tails (D169).
+workstation: w03: Optional insight — empty / reason / issue (or stop)
+> workstation: --- Item 4 of 5 ---
+workstation: Item w04: Implement winner() from face 01 rules
+workstation: What was the outcome?
+> workstation: w04: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w04: Optional insight — empty / reason / issue (or stop)
+> workstation: --- Item 5 of 5 ---
+workstation: Item w05: Run the smoke check
+workstation: What was the outcome?
+> workstation: w05: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w05: Optional insight — empty / reason / issue (or stop)
+> workstation: Return filed: /agent/repos/Workshop/demo/workstation/practice/worker/.ws/outbox/return.tg.json
+workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/demo/workstation/practice/worker/../pack.tg.json --return /agent/repos/Workshop/demo/workstation/practice/worker/.ws/outbox/return.tg.json
