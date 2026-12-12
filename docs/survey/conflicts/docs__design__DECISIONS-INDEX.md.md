@@ -52,3 +52,5 @@
 - Additional: `checker1/check-and-pack-2026-11-29` @ `00e9c3016e19`
 
 - Additional: `claude-build/template-fields-2026-11-29` @ `9fee543fcc2a`
+
+- Additional: `claude-build/project-management-design-2026-11-28` @ `2603c19031b2`
