@@ -32,7 +32,7 @@ Commits on recovery since base: **129**.
 - Remotes **before** this cleanup push/delete: **448** (`git ls-remote --heads`).
 - Planned adds: `prima/recovery`, `workstation`, `cursor/work-1`, `cursor/work-2`, `cursor/work-3`, `codex/work`, `claude/design`, `loading`, `return` (**9**).
 - Planned deletes: remote `wf` + **274** firesale branches with no open PR (**275**).
-- Expected remotes **after**: **182** (verify after push/delete).
+- Remotes **after** push/delete: **182** (was 448; Δ -266).
 - HOLD PR heads (#8, #9, #11–#65) **untouched**.
 
 ## Deletes
@@ -49,6 +49,8 @@ Commits on recovery since base: **129**.
 - When/whether to fold `prima/recovery` design into `prima/build` (OP-SV-1: do **not** merge in this job).
 
 ## Assumptions made
+
+0. Draft name  became  because  already exists (ASSUME-BS-5).
 
 1. Granted push targets are `prima/recovery`, `workstation`, and the new empty working branches only — not `research/reference`, not `prima/build`, not `main`.
 2. HOLD set includes #65 (survey PR); left alone.
@@ -69,3 +71,8 @@ See `docs/survey/WF-BRANCH-NAME-INDEX.md`. Old records **not** rewritten.
 - `docs/survey/pass-records/*`
 - `docs/survey/conflicts/*`
 - `docs/survey/mine-receipts/*`
+
+## Tip
+
+-  @ 
+-  @ 
