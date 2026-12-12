@@ -1,0 +1,29 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "grammar-demo",
+  "items": {
+    "w01": {
+      "response": "Paddles render; ball can escape top edge.",
+      "requests": [
+        {
+          "kind": "gap",
+          "gap": "lead why missed court inset / edge padding",
+          "why": {
+            "reasoning": "Your paddles-first why is right for skeleton order but it did not mention boundary insets; without them the ball leaves the playfield and play-test fails.",
+            "axiom": "decisions.md:544"
+          }
+        }
+      ],
+      "insights": [
+        { "kind": "issue", "text": "Top wall collision missing though job otherwise delivered paddles." }
+      ]
+    },
+    "w02": {
+      "response": "Not started; blocked on court bounds."
+    },
+    "w03": {
+      "response": "Not run."
+    }
+  }
+}
