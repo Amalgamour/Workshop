@@ -16,3 +16,5 @@
 - Additional: `checker1/check-and-draft-2026-11-29` @ `6636ec724337`
 
 - Additional: `cloud/stage2-spec-kit-2026-11-29` @ `34220503f843`
+
+- Additional: `cloud/stage1-repack-kit-2026-11-29` @ `13ac53e7e9c4`

@@ -8,3 +8,5 @@
 - Additional: `claude-build/guardian-layer-review-2026-11-30` @ `1f98f14f84c5`
 
 - Additional: `checker1/check-and-draft-2026-11-29` @ `6636ec724337`
+
+- Additional: `cloud/stage1-repack-kit-2026-11-29` @ `13ac53e7e9c4`
