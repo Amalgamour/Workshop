@@ -18,3 +18,5 @@
 - Additional: `cloud/check-p5-2026-11-29` @ `3ccb3cf6b68f`
 
 - Additional: `cloud/wf-why-first` @ `41049da96011`
+
+- Additional: `cloud/stage-page-spaces` @ `a9c351a5d799`
