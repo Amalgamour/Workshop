@@ -19,8 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def find_binary(explicit: Path | None) -> Path:
+    # Always return an absolute path: walk() sets cwd to the worker folder, so a
+    # relative target/release/workstation would miss (GHA failure on both OSes).
     if explicit:
-        p = explicit
+        p = explicit.expanduser()
+        if not p.is_absolute():
+            p = (Path.cwd() / p).resolve()
+        else:
+            p = p.resolve()
         if p.is_file():
             return p
         raise SystemExit(f"binary not found: {p}")
@@ -30,7 +36,7 @@ def find_binary(explicit: Path | None) -> Path:
         ROOT / "target" / "debug" / exe,
     ):
         if cand.is_file():
-            return cand
+            return cand.resolve()
     raise SystemExit(f"build workstation first (missing {exe})")
 
 

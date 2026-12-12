@@ -25,7 +25,11 @@ cargo build --release
 # binary: target\release\workstation.exe
 ```
 
-Or download the **Windows CI artifact** `workstation.exe` from the `workstation-os` workflow on GitHub Actions (run for this branch). Artifact name: `workstation-windows-latest`.
+Or download the **Windows CI artifact** from GitHub Actions:
+
+1. Open https://github.com/Amalgamour/Workshop/actions/workflows/workstation-os.yml  
+2. Open the newest green run on branch `workstation`.  
+3. Download artifact **`workstation-windows-latest`** (file inside: `workstation.exe`).
 
 | OS | Status |
 | --- | --- |

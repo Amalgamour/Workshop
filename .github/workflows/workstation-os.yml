@@ -33,12 +33,18 @@ jobs:
             tests
           sparse-checkout-cone-mode: true
 
-      - name: Overlay bench tests/ into workspace
+      - name: Overlay bench packs into tests/ (keep Rust unit tests)
         shell: bash
         run: |
           mkdir -p tests
-          cp -R _bench/tests/. tests/ || true
-          ls tests | head
+          # Copy only pack folders needed by os_bench_run.py; do not wipe *.rs tests.
+          for d in loop-01 fail-blocked s1-c2-refuse-retry s1-c5-two-pass s1-report-override practice-01; do
+            if [ -d "_bench/tests/$d" ]; then
+              rm -rf "tests/$d"
+              cp -R "_bench/tests/$d" "tests/$d"
+            fi
+          done
+          ls tests
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -49,11 +55,17 @@ jobs:
           python-version: "3.12"
 
       - name: Build workstation
-        run: cargo build --release -q
+        shell: bash
+        run: |
+          cargo build --release -q
+          ls -la target/release/ | head -40
 
       - name: Run OS bench suite
         shell: bash
-        run: python scripts/os_bench_run.py --binary "${{ matrix.bin }}" --out os-bench-out
+        run: |
+          BIN="${{ matrix.bin }}"
+          test -f "$BIN"
+          python scripts/os_bench_run.py --binary "$PWD/$BIN" --out os-bench-out
 
       - name: Upload workstation binary
         uses: actions/upload-artifact@v4
