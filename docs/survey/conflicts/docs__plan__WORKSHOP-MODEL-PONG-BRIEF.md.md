@@ -4,3 +4,5 @@
 - Kept: `(already on prima/recovery)` @ `d98ebe55013f`
 - Also saw: `claude-build/face06-handoff-2026-12-02` @ `07d0b3988ce7`
 - Left unresolved (D156).
+
+- Additional: `claude-build/seqql-proposal-2026-12-02` @ `bfea0cb6b878`
