@@ -1,0 +1,20 @@
+{
+  "filed_at": "2026-12-12T21:13:33Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "requests": [
+        {
+          "face": "01",
+          "kind": "face",
+          "why": {
+            "reasoning": "Need face 01 for bound rules"
+          }
+        }
+      ],
+      "response": "need governing law"
+    }
+  },
+  "pack_ref": "bench-req-face",
+  "worker": "builder-a"
+}

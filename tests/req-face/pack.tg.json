@@ -1,0 +1,18 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "bench-req-face",
+    "goals": ["Exercise request kind / framing for req-face"],
+    "done_when": "Return validates; request shape matches test",
+    "grant": "tests/req-face/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "Ask for face 01",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": { "reasoning": "Do file a face request because this test proves face 01 is only by request (D169)." }
+    }
+  ]
+}

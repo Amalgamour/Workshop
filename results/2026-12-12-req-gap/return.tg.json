@@ -1,0 +1,21 @@
+{
+  "filed_at": "2026-12-12T21:13:33Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "requests": [
+        {
+          "gap": "Stage-3 polish not in grant",
+          "kind": "gap",
+          "stage_note": "stage 3",
+          "why": {
+            "reasoning": "Known gap outside this framing pass"
+          }
+        }
+      ],
+      "response": "left stage-3 polish alone"
+    }
+  },
+  "pack_ref": "bench-req-gap",
+  "worker": "builder-a"
+}

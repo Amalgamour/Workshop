@@ -1,0 +1,24 @@
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are builder-a, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Resume where you stopped? (yes / no) > workstation: Resumed: 1 item(s) done; next is item 2 of 2.
+workstation: Pack: bench-stop-resume
+workstation: Done so far: w01
+workstation: Next: item 2 of 2
+workstation: Pack: bench-stop-resume · grammar tg-0.1
+workstation: Goals: Prove stop mid-walk and resume
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: First item before stop
+workstation:     lead why: Do finish the first item because resume must keep prior answers.
+workstation:     prompt: (What was the outcome?)
+workstation:   w02: Second item after resume
+workstation:     lead why: Do the second item after resume because the walk must pick up where it left off.
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 2 of 2 ---
+workstation: Item w02: Second item after resume
+workstation: What was the outcome?
+> workstation: w02: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w02: Optional insight — empty / reason / issue (or stop)
+> workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-runs/stop-resume/packs/pages/90.50.10.1701/05.01/FF.return
+workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/tests/stop-resume/pack.tg.json --return ./.ws/outbox/return.tg.json

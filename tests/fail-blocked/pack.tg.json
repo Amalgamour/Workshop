@@ -1,0 +1,18 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "bench-fail-blocked",
+    "goals": ["Exercise request kind / framing for fail-blocked"],
+    "done_when": "Return validates; request shape matches test",
+    "grant": "tests/fail-blocked/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "Job the builder cannot complete",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": { "reasoning": "Do return blocked with a report because failure must not force work (framing)." }
+    }
+  ]
+}

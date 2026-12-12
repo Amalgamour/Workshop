@@ -1,0 +1,20 @@
+{
+  "filed_at": "2026-12-12T21:13:33Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "requests": [
+        {
+          "blocked": "Need person grant for src/",
+          "kind": "blocked",
+          "why": {
+            "reasoning": "Blocked without grant widen"
+          }
+        }
+      ],
+      "response": "no authority to touch grant"
+    }
+  },
+  "pack_ref": "bench-req-blocked",
+  "worker": "builder-a"
+}

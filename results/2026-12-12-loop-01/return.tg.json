@@ -1,0 +1,17 @@
+{
+  "filed_at": "2026-12-12T21:13:33Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "response": "built workstation walk"
+    },
+    "w02": {
+      "response": "wrote loop note"
+    },
+    "w03": {
+      "response": "filed FF.return"
+    }
+  },
+  "pack_ref": "workstation loop-1",
+  "worker": "builder-a"
+}

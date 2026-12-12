@@ -1,0 +1,18 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "bench-req-blocked",
+    "goals": ["Exercise request kind / framing for req-blocked"],
+    "done_when": "Return validates; request shape matches test",
+    "grant": "tests/req-blocked/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "Report blocked work",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": { "reasoning": "Do file a blocked request because this test proves kind=blocked when authority is missing." }
+    }
+  ]
+}

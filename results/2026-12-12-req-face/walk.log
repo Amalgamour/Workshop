@@ -1,0 +1,22 @@
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are builder-a, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Pack: bench-req-face · grammar tg-0.1
+workstation: Goals: Exercise request kind / framing for req-face
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: Ask for face 01
+workstation:     lead why: Do file a face request because this test proves face 01 is only by request (D169).
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 1 of 1 ---
+workstation: Item w01: Ask for face 01
+workstation: What was the outcome?
+> workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w01: Request kind? need / blocked / gap / face (or stop)
+> workstation: w01: Why (reasoning). Axiom number only if it changes the outcome (optional):
+> workstation: w01: Axiom number if it changes the outcome (empty to skip):
+> workstation: w01: Which face? (default 01)
+> workstation: Noted. Pack comes from the template; results still return via face 05 tails (D169).
+workstation: w01: Optional insight — empty / reason / issue (or stop)
+> workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-runs/req-face/packs/pages/90.50.10.1701/05.01/FF.return
+workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/tests/req-face/pack.tg.json --return ./.ws/outbox/return.tg.json

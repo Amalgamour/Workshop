@@ -1,0 +1,14 @@
+{
+  "filed_at": "2026-12-12T21:13:33Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "response": "finished first"
+    },
+    "w02": {
+      "response": "finished second after resume"
+    }
+  },
+  "pack_ref": "bench-stop-resume",
+  "worker": "builder-a"
+}

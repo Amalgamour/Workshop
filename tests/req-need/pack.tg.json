@@ -1,0 +1,18 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "bench-req-need",
+    "goals": ["Exercise request kind / framing for req-need"],
+    "done_when": "Return validates; request shape matches test",
+    "grant": "tests/req-need/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "Ask for more material",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": { "reasoning": "Do file a need request because this test proves kind=need on cannot-finish." }
+    }
+  ]
+}

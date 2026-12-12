@@ -1,0 +1,20 @@
+{
+  "filed_at": "2026-12-12T21:13:33Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "requests": [
+        {
+          "blocked": "Missing required secret; stopped",
+          "kind": "blocked",
+          "why": {
+            "reasoning": "Cannot complete; reporting blocked instead of forcing"
+          }
+        }
+      ],
+      "response": "Impossible: required secret not available; will not force work"
+    }
+  },
+  "pack_ref": "bench-fail-blocked",
+  "worker": "builder-a"
+}

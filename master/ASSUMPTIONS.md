@@ -7,3 +7,6 @@
 | ASSUME-BENCH-DATE-1 | Loop-1 result date is **2026-12-12 ~12:21 PM CST**, from return `filed_at` `2026-12-12T18:21:44Z`. |
 | ASSUME-BENCH-CHECK-1 | `tests/loop-01/check.py` is a copy of `docs/design/template-grammar/check.py` at the cut tip so the test folder is self-contained for repeatable runs. |
 | ASSUME-BENCH-REMOTE-1 | Remote `bench` previously pointed at an unrelated wf-era tip (`5cc2a931`, nested `bench/` harness). Director ordered a cut from `workstation` @ `5856684d`. Without force-push, the stale remote ref was **deleted** and the new tip pushed as a new branch (not `--force`). |
+| ASSUME-BENCH-RUN-1 | Bench tip may lag workstation; runs use a build of the named workstation SHA (here `123d6e3a`), not necessarily the bench tree's own binary. |
+| ASSUME-FACE05-2 | Real face 05 tail = `FF.return` under `05.NN/` plus `log.jsonl` kind `return` (replaces ASSUME-FACE05-1 path copy). |
+| ASSUME-FAIL-1 | The failure test is the same walk path as `blocked`, with report text in the response/request; no separate "report" file format yet. |

@@ -1,0 +1,25 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "bench-stop-resume",
+    "goals": ["Prove stop mid-walk and resume"],
+    "done_when": "Session saves then resume completes both items",
+    "grant": "tests/stop-resume/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "First item before stop",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": { "reasoning": "Do finish the first item because resume must keep prior answers." }
+    },
+    {
+      "id": "w02",
+      "name": "Second item after resume",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": { "reasoning": "Do the second item after resume because the walk must pick up where it left off." }
+    }
+  ]
+}

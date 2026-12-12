@@ -1,0 +1,20 @@
+{
+  "filed_at": "2026-12-12T21:13:33Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "requests": [
+        {
+          "kind": "need",
+          "need": "API list for endpoints",
+          "why": {
+            "reasoning": "Need the bound API list before coding"
+          }
+        }
+      ],
+      "response": "cannot finish without material"
+    }
+  },
+  "pack_ref": "bench-req-need",
+  "worker": "builder-a"
+}

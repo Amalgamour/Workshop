@@ -1,0 +1,22 @@
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are builder-a, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Pack: bench-req-gap · grammar tg-0.1
+workstation: Goals: Exercise request kind / framing for req-gap
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: Record a known gap
+workstation:     lead why: Do file a gap request because this test proves kind=gap outside the frame.
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 1 of 1 ---
+workstation: Item w01: Record a known gap
+workstation: What was the outcome?
+> workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w01: Request kind? need / blocked / gap / face (or stop)
+> workstation: w01: Why (reasoning). Axiom number only if it changes the outcome (optional):
+> workstation: w01: Axiom number if it changes the outcome (empty to skip):
+> workstation: w01: Describe the known gap:
+> workstation: w01: Optional stage note (empty to skip):
+> workstation: w01: Optional insight — empty / reason / issue (or stop)
+> workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-runs/req-gap/packs/pages/90.50.10.1701/05.01/FF.return
+workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/tests/req-gap/pack.tg.json --return ./.ws/outbox/return.tg.json

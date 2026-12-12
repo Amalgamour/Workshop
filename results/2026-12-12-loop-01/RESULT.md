@@ -2,24 +2,12 @@
 
 ```text
 test_or_lab: tests/loop-01/
-workstation_sha: 3a7c43e807a08f4b46afb7a040c6d67564618218
-date_cst: 2026-12-12 ~12:21 PM CST
+workstation_sha: 123d6e3afa9a5e241628d26375fd1046ccb9983e
+date_cst: 2026-12-12 03:13 PM CST
 kind: test
 verdict_or_note: pass
 ```
 
-## Sources (seed)
+Re-run of loop-01 on workstation 123d6e3afa9a5e241628d26375fd1046ccb9983e; FF.return tail OK.
 
-| Artifact | Source |
-| --- | --- |
-| Builder note | `cursor/work-1` @ `57b5e6ed` → `LOOP-1-NOTE.md` |
-| Checker verdict | `cursor/work-2` @ `dfab3cec` → `LOOP-1-CHECK.md` |
-| Returns | same work-1 commit (outbox + face 05) |
-
-## Files here
-
-- `LOOP-1-NOTE.md` — builder run log
-- `LOOP-1-CHECK.md` — checker PASS
-- `return-outbox.tg.json` / `return-face05.tg.json` — filed returns (byte-identical framing)
-
-WS-O11 settled: listed on [master/BENCH.md](../../master/BENCH.md).
+Checker: `check.py` outbox + FF.return → see check-*.txt

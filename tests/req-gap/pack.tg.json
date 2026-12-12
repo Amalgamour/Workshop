@@ -1,0 +1,18 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "bench-req-gap",
+    "goals": ["Exercise request kind / framing for req-gap"],
+    "done_when": "Return validates; request shape matches test",
+    "grant": "tests/req-gap/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "Record a known gap",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": { "reasoning": "Do file a gap request because this test proves kind=gap outside the frame." }
+    }
+  ]
+}

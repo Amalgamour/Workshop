@@ -1,0 +1,35 @@
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are builder-a, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Pack: workstation loop-1 · grammar tg-0.1
+workstation: Goals: Prove one complete workstation grammar-walk loop; Return results to face 05 via tails (D169)
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: Build workstation and run the grammar walk once
+workstation:     lead why: Do the build and walk first because a filed return is worthless if the binary walk is not the program that produced it.
+workstation:     axiom cite (optional): 5
+workstation:     prompt: (What was the outcome?)
+workstation:   w02: Write the loop run note under demo/workstation/loop-runs/
+workstation:     lead why: Write the note second because the walk log needs a durable place the checker can read without opening face 01.
+workstation:     prompt: (What was the outcome?)
+workstation:   w03: File the return on the face 05 path (via tails)
+workstation:     lead why: File to face 05 last because results return via tails and must never become a new faced page (D169).
+workstation:     axiom cite (optional): 6
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 1 of 3 ---
+workstation: Item w01: Build workstation and run the grammar walk once
+workstation: What was the outcome?
+> workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w01: Optional insight — empty / reason / issue (or stop)
+> workstation: --- Item 2 of 3 ---
+workstation: Item w02: Write the loop run note under demo/workstation/loop-runs/
+workstation: What was the outcome?
+> workstation: w02: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w02: Optional insight — empty / reason / issue (or stop)
+> workstation: --- Item 3 of 3 ---
+workstation: Item w03: File the return on the face 05 path (via tails)
+workstation: What was the outcome?
+> workstation: w03: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w03: Optional insight — empty / reason / issue (or stop)
+> workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-runs/loop-01/packs/pages/90.50.10.1701/05.01/FF.return
+workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/tests/loop-01/pack.tg.json --return ./.ws/outbox/return.tg.json

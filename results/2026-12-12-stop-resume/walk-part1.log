@@ -1,0 +1,21 @@
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are builder-a, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Pack: bench-stop-resume · grammar tg-0.1
+workstation: Goals: Prove stop mid-walk and resume
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: First item before stop
+workstation:     lead why: Do finish the first item because resume must keep prior answers.
+workstation:     prompt: (What was the outcome?)
+workstation:   w02: Second item after resume
+workstation:     lead why: Do the second item after resume because the walk must pick up where it left off.
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 1 of 2 ---
+workstation: Item w01: First item before stop
+workstation: What was the outcome?
+> workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w01: Optional insight — empty / reason / issue (or stop)
+> workstation: --- Item 2 of 2 ---
+workstation: Item w02: Second item after resume
+workstation: What was the outcome?
+> workstation: Stopped. Session saved: ./.ws/sessions/bench-stop-resume.json. Run again and choose resume.
