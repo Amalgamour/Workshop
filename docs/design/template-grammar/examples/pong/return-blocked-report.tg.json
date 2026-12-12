@@ -1,0 +1,31 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "bench-builder",
+  "items": {
+    "w01": {
+      "response": "Stopped before paddle collision code; grant path not writable in this worker folder.",
+      "requests": [
+        {
+          "kind": "blocked",
+          "blocked": "cannot write under grant",
+          "why": {
+            "reasoning": "The pack grant does not include the directory where paddle code must land; I cannot complete without a grant fix or Prime redirect.",
+            "axiom": "6"
+          }
+        }
+      ],
+      "report": {
+        "attempted": "partial",
+        "verdict": "blocked",
+        "body": "I read the pack and started layout work only. I did not finish w01 because the granted paths are not writable here. I am moving on so Prime can fix grant or reassign; I am not forcing a commit that would violate the grant."
+      }
+    },
+    "w02": {
+      "response": "Not started; blocked on w01 grant."
+    },
+    "w03": {
+      "response": "Not started; blocked on w01 grant."
+    }
+  }
+}

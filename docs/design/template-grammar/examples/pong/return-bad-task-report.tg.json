@@ -1,0 +1,30 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "bench-builder",
+  "items": {
+    "w01": {
+      "response": "Did not implement paddles; the item contradicts the stated court constraint.",
+      "requests": [
+        {
+          "kind": "blocked",
+          "blocked": "task bad as written",
+          "why": {
+            "reasoning": "Lead why asks paddles first but the pack goals require a full-screen menu shell with no court surface; building paddles would be throwaway work."
+          }
+        }
+      ],
+      "report": {
+        "attempted": "no",
+        "verdict": "bad_task",
+        "body": "I did not attempt paddle implementation. The task is bad relative to the pack goals: there is no court surface to attach paddles to. I am moving on instead of forcing work I expect to fail. Prime or the Director may override and reissue a corrected w01."
+      }
+    },
+    "w02": {
+      "response": "Deferred until w01 is reissued with a consistent court-first scope."
+    },
+    "w03": {
+      "response": "Deferred until w01 is reissued."
+    }
+  }
+}

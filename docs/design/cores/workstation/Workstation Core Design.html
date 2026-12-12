@@ -327,9 +327,66 @@ body { margin: 0; font-size: 16px; }
         <tr><td class="mv">Worker (why)</td><td>Only inside <code>requests[].why</code>; axiom by <b>number</b> only if it changes the outcome (D162).</td></tr>
         <tr><td class="mv">Insights (D165)</td><td><code>reason</code> = plain explanation (no axiom); <code>issue</code> = problem found even when the job succeeded.</td></tr>
         <tr><td class="mv">Pack source (D169)</td><td>Pack comes from the template the ws runs—<code>grammar_pack</code> in config—not by mapping field lines to faces. Results return to face <b>05</b> as tail <code>FF.return</code> under the pass folder (plus a <code>return</code> log line).</td></tr>
+        <tr><td class="mv">Report (t894u)</td><td>On a <code>blocked</code> or bad/incomplete refusal: <code>report</code> on the same <code>wNN</code> in the return tail—<code>attempted</code>, <code>verdict</code>, <code>body</code>—not a new page. Worker (why) stays on <code>requests[].why</code>.</td></tr>
       </tbody>
     </table>
     </div>
+  </section>
+
+  <section id="worker-report">
+    <div class="eyebrow">2c · Worker report</div>
+    <h2>Standard report format (t894u · framing only)</h2>
+    <p class="para"><b>Standing rule (Matthew, Nov 29, 2026; updated Dec 11):</b> If a builder judges a task <b>bad</b> or <b>incomplete</b>, it writes a <b>report</b> on that pack item instead of forcing work it expects to fail. The report says whether it attempted the task and why it moves on. The builder continues the walk. Prime or the Director may <b>override</b> on the page log. This replaces bench <b>ASSUME-FAIL-1</b> (failure narrative stuffed only into <code>requests[].blocked</code>).</p>
+    <div class="frame-card">
+      <div class="fc-h">When a report is required</div>
+      <div class="fc-grid">
+        <div><b>Not required</b><span>Successful item (D163): no <code>requests</code>, no <code>report</code>.</span></div>
+        <div><b>Not required</b><span><code>gap</code> (D164) or <code>face</code> (D169): request + why carry the meaning.</span></div>
+        <div><b>Optional</b><span><code>need</code> when the worker only needs permission or an asset (ASSUME-REPORT-1).</span></div>
+        <div><b>Required</b><span>Request kind <code>blocked</code>, or refusal of a bad/incomplete task (verdict <code>bad_task</code> or <code>incomplete</code> with <code>blocked</code> request — ASSUME-REPORT-2).</span></div>
+      </div>
+    </div>
+    <h3>Fields on <code>items[wNN].report</code></h3>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Field</th><th>Values</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">attempted</td><td><code>yes</code> | <code>no</code> | <code>partial</code></td><td>Did the worker try the task before stopping?</td></tr>
+        <tr><td class="mv">verdict</td><td><code>blocked</code> | <code>bad_task</code> | <code>incomplete</code></td><td>Environmental block vs judgment that the task is wrong vs could not finish.</td></tr>
+        <tr><td class="mv">body</td><td>prose</td><td>Plain account: what happened, whether the task was done, why moving on. No axiom (D165-style).</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="para"><b>Link to request:</b> same <code>wNN</code>. When <code>report</code> is required, include exactly one <code>requests[]</code> entry with <code>kind: "blocked"</code>. Put worker <b>(why)</b> on <code>requests[0].why</code> (D162). Keep <code>blocked</code> as a <b>one-line label</b>; put the narrative in <code>report.body</code>.</p>
+    <p class="para"><b>Where filed:</b> inside the tg-0.1 return JSON that becomes <code>.ws/outbox/return.tg.json</code> and the face <b>05</b> tail <code>FF.return</code> (plus <code>log.jsonl</code> <code>return</code> line)—never a new faced page (D169).</p>
+    <h3>Override (Prime or Director)</h3>
+    <p class="para">Overrides are <b>not</b> inside the return file. After intake, append a pass <code>log.jsonl</code> line referencing <code>item</code> (e.g. <code>w01</code>) and the worker report. Framing shape (ASSUME-REPORT-3): kind <code>report-override</code>, fields <code>pass</code>, <code>item</code>, <code>decision</code> (<code>accept_report</code> | <code>reject_and_reopen</code> | <code>redirect</code>), <code>note</code>, <code>override: true</code>, and <code>basis</code> per existing wf override rules. Binary does not implement this yet (t813u).</p>
+    <h3>Examples (tg-0.1)</h3>
+<pre class="screen"><span class="dim">Blocked job (environmental) — excerpt items.w01</span>
+  "response": "Stopped before paddle code; grant not writable.",
+  "requests": [{
+    "kind": "blocked",
+    "blocked": "cannot write under grant",
+    "why": { "reasoning": "Grant omits the path paddle code must use.", "axiom": "6" }
+  }],
+  "report": {
+    "attempted": "partial",
+    "verdict": "blocked",
+    "body": "I started layout only. I did not finish w01 because granted paths are not writable. Moving on for Prime to fix grant—not forcing a bad commit."
+  }
+
+<span class="dim">Bad task judgment — excerpt items.w01</span>
+  "requests": [{
+    "kind": "blocked",
+    "blocked": "task bad as written",
+    "why": { "reasoning": "Pack goals require a menu shell with no court; paddle work would be throwaway." }
+  }],
+  "report": {
+    "attempted": "no",
+    "verdict": "bad_task",
+    "body": "I did not attempt paddles. The item contradicts pack goals. Moving on; Prime or Director may override and reissue w01."
+  }</pre>
+    <p class="para">Full files: <code>docs/design/template-grammar/examples/pong/return-blocked-report.tg.json</code>, <code>return-bad-task-report.tg.json</code>. Grammar detail: <code>TEMPLATE-GRAMMAR.md</code> §10. Next build: prompt for report fields in <code>grammar.rs</code> + checker rules (not in binary yet).</p>
   </section>
 
   <section>
@@ -376,6 +433,10 @@ body { margin: 0; font-size: 16px; }
     <h2>OPINION NEEDED — we built on these until you say otherwise</h2>
     <p class="para">Reverse of a question card: assumptions carry the build forward where D162–D169 are silent. They do not override settled rulings.</p>
     <div class="qs">
+      <div class="q now"><div class="qn">WS-O13 · OPINION NEEDED</div><h4>ASSUME-REPORT-1 — report on <code>need</code></h4><p><b>Assumed:</b> A plain <code>need</code> request (permission or asset) does <b>not</b> require <code>report</code>; only <code>blocked</code> / bad-task / incomplete refusal does.</p><p class="pa"><b>Your opinion:</b> require a short report on every non-success item?</p></div>
+      <div class="q now"><div class="qn">WS-O14 · OPINION NEEDED</div><h4>ASSUME-REPORT-2 — no new request kind</h4><p><b>Assumed:</b> <code>bad_task</code> and <code>incomplete</code> judgments still use request kind <code>blocked</code>; <code>verdict</code> on <code>report</code> carries the distinction.</p><p class="pa"><b>Your opinion:</b> add <code>declined</code> or <code>bad_task</code> as a request kind?</p></div>
+      <div class="q now"><div class="qn">WS-O15 · OPINION NEEDED</div><h4>ASSUME-REPORT-3 — override log shape</h4><p><b>Assumed:</b> New log kind <code>report-override</code> on the pass <code>log.jsonl</code> with <code>item</code>, <code>decision</code>, <code>note</code>, <code>override</code>, <code>basis</code>—not embedded in <code>FF.return</code>.</p><p class="pa"><b>Your opinion:</b> reuse <code>answer</code> / <code>signoff</code> instead?</p></div>
+      <div class="q now"><div class="qn">WS-O16 · OPINION NEEDED</div><h4>ASSUME-REPORT-4 — who may override</h4><p><b>Assumed:</b> Prime and person on the page may override a worker report; Director uses Prime authority unless seated otherwise.</p><p class="pa"><b>Your opinion:</b> separate Director-only override path?</p></div>
       <div class="q now"><div class="qn">WS-O9 · OPINION NEEDED</div><h4>ASSUME-TG-GAP-1 (from decision review)</h4><p><b>Assumed:</b> A “your why missed Y” critique is <b>not</b> a <code>gap</code>; it becomes a <code>need</code> / <code>blocked</code> request or a plain note—not <code>gap</code> (known gap outside frame).</p><p class="pa"><b>Your opinion:</b> confirm or retarget gap semantics for review feedback.</p></div>
       <div class="q now"><div class="qn">WS-O10 · OPINION NEEDED</div><h4>ASSUME-WS-1 — branch tip</h4><p><b>Assumed:</b> Branch <code>workstation</code> kept from wf cut <code>c5be1ad7</code> (D166) and is the integration line for the grammar build @ <code>3a7c43e8</code>.</p><p class="pa"><b>Your opinion:</b> if you meant a fresh branch name or different parent tip, say which ref should be canonical.</p></div>
       <div class="q now"><div class="qn">WS-O11 · OPINION NEEDED</div><h4>Loop run notes in repo</h4><p><b>Assumed:</b> LOOP-1 notes live on builder push branches; <code>demo/workstation/loop-runs/</code> may stay empty on <code>workstation</code> until you want in-tree proof artifacts.</p><p class="pa"><b>Your opinion:</b> merge LOOP-1-NOTE/CHECK into <code>workstation</code>?</p></div>
@@ -405,7 +466,7 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Document history</div>
     <div class="qs">
-      <div class="q"><div class="qn">Current · 2026-12-12 (t892u)</div><p>Framing next seated: stop/resume, full <code>.ws/</code> layout, face 05 <code>FF.return</code> tails. Prior: t889u D162–D169 grammar loop.</p></div>
+      <div class="q"><div class="qn">Current · 2026-12-12 (t894u)</div><p>§<a href="#worker-report">2c</a> worker report format (tg-0.1); replaces ASSUME-FAIL-1 stuffing. Prior: t892u stop/resume + FF.return; t889u D162–D169.</p></div>
       <div class="q"><div class="qn">Earlier · 2026-12-12</div><p>t889u: aligned to D162–D169 and grammar loop on <code>workstation</code>; added §0 test steps.</p></div>
       <div class="q"><div class="qn">Dec 10 lineage</div><p>v2.2 team drawing (resume/stop/hand-back list) remains historical input on branch <code>cursor/workstation-team-2026-12-10</code>.</p></div>
     </div>
