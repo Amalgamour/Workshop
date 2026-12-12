@@ -1,0 +1,6 @@
+# Conflict note
+
+- Path: `docs/plan/WORKER-ROSTER.md`
+- Kept: `(already on prima/recovery)` @ `d98ebe55013f`
+- Also saw: `claude-build/signin-core-2026-11-30` @ `37e2da7dbdc7`
+- Left unresolved (D156).

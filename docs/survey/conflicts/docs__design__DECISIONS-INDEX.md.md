@@ -20,3 +20,5 @@
 - Additional: `claude-build/seqql-proposal-2026-12-02` @ `bfea0cb6b878`
 
 - Additional: `claude-build/core-design-v16-2026-12-01` @ `ad6ea3ee557d`
+
+- Additional: `claude-build/signin-core-2026-11-30` @ `37e2da7dbdc7`
