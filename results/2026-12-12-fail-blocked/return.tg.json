@@ -1,18 +1,23 @@
 {
-  "filed_at": "2026-12-12T21:13:33Z",
+  "filed_at": "2026-12-12T21:44:58Z",
   "grammar_version": "tg-0.1",
   "items": {
     "w01": {
+      "report": {
+        "attempted": "no",
+        "body": "Will not force work; reporting incomplete.",
+        "verdict": "incomplete"
+      },
       "requests": [
         {
-          "blocked": "Missing required secret; stopped",
+          "blocked": "missing secret",
           "kind": "blocked",
           "why": {
-            "reasoning": "Cannot complete; reporting blocked instead of forcing"
+            "reasoning": "secret missing"
           }
         }
       ],
-      "response": "Impossible: required secret not available; will not force work"
+      "response": "Impossible without secret"
     }
   },
   "pack_ref": "bench-fail-blocked",

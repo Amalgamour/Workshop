@@ -14,8 +14,12 @@ workstation: What was the outcome?
 > workstation: w01: Request kind? need / blocked / gap / face (or stop)
 > workstation: w01: Why (reasoning). Axiom number only if it changes the outcome (optional):
 > workstation: w01: Axiom number if it changes the outcome (empty to skip):
-> workstation: w01: Describe the request:
+> workstation: w01: Describe the request (one-line label):
+> workstation: w01: Report required (t894u / §2c). attempted? yes / no / partial
+> workstation: w01: Report verdict? blocked / bad_task / incomplete
+> workstation: w01: Report body (what happened; why you move on; no axiom):
 > workstation: w01: Optional insight — empty / reason / issue (or stop)
-> workstation: Return filed: ./.ws/outbox/return.tg.json
-workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-runs/fail-blocked/packs/pages/90.50.10.1701/05.01/FF.return
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-s1/fail/packs/pages/90.50.10.1701/05.01/FF.return
 workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/tests/fail-blocked/pack.tg.json --return ./.ws/outbox/return.tg.json

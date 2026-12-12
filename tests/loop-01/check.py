@@ -98,7 +98,7 @@ def check_return(data: dict, pack_work_ids: list[str], errors: list[str]) -> Non
                 continue
             kind = req.get("kind")
             if kind not in REQUEST_KINDS:
-                err(errors, f"return {iid}: request kind must be need|gap|blocked")
+                err(errors, f"return {iid}: request kind must be need|gap|blocked|face")
             if kind == "gap":
                 # D164: known gap outside frame; optional stage note
                 if not str(req.get("gap", "")).strip():
@@ -109,6 +109,44 @@ def check_return(data: dict, pack_work_ids: list[str], errors: list[str]) -> Non
                 if not face:
                     err(errors, f"return {iid}: face id required for kind=face (e.g. 01)")
             check_why_object(errors, f"return {iid} request", req.get("why"), required=True)
+        # §2c / t894u report rules
+        report = body.get("report")
+        has_blocked = any(
+            isinstance(r, dict) and r.get("kind") == "blocked" for r in (reqs or [])
+        )
+        if report is not None:
+            if not isinstance(report, dict):
+                err(errors, f"return {iid}: report must be object")
+            else:
+                if not has_blocked:
+                    err(
+                        errors,
+                        f"return {iid}: report requires a blocked request (t894u / §2c)",
+                    )
+                attempted = str(report.get("attempted", "")).strip()
+                verdict = str(report.get("verdict", "")).strip()
+                rbody = str(report.get("body", "")).strip()
+                if attempted not in ("yes", "no", "partial"):
+                    err(
+                        errors,
+                        f"return {iid}: report.attempted must be yes|no|partial",
+                    )
+                if verdict not in ("blocked", "bad_task", "incomplete"):
+                    err(
+                        errors,
+                        f"return {iid}: report.verdict must be blocked|bad_task|incomplete",
+                    )
+                if not rbody:
+                    err(errors, f"return {iid}: report.body required")
+                if report.get("axiom"):
+                    err(errors, f"return {iid}: report must not carry axiom")
+        elif has_blocked:
+            err(
+                errors,
+                f"return {iid}: blocked request requires report (attempted/verdict/body)",
+            )
+        if not reqs and report is not None:
+            err(errors, f"return {iid}: report forbidden on success (D163)")
         for ins in body.get("insights") or []:
             if ins.get("kind") not in ("reason", "issue"):
                 err(errors, f"return {iid}: insight kind must be reason|issue")
@@ -141,6 +179,8 @@ def run_selftest(root: Path) -> int:
         ("return-need.tg.json", True),
         ("return-gap.tg.json", True),
         ("return-face.tg.json", True),
+        ("return-blocked-report.tg.json", True),
+        ("return-bad-task-report.tg.json", True),
         ("return-bad-why-slot.tg.json", False),
         ("return-missing-w02.tg.json", False),
     ]

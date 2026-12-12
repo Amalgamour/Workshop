@@ -1,0 +1,25 @@
+{
+  "filed_at": "2026-12-12T21:44:58Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "report": {
+        "attempted": "partial",
+        "body": "Tried; grant blocks; moving on.",
+        "verdict": "blocked"
+      },
+      "requests": [
+        {
+          "blocked": "grant missing",
+          "kind": "blocked",
+          "why": {
+            "reasoning": "Need grant fix"
+          }
+        }
+      ],
+      "response": "cannot finish"
+    }
+  },
+  "pack_ref": "s1-c2-refuse-retry",
+  "worker": "builder-a"
+}

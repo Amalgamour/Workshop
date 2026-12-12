@@ -1,0 +1,18 @@
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are builder-a, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Pack: s1-c2-refuse-retry · grammar tg-0.1
+workstation: Goals: Refuse then retry
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: Do the job
+workstation:     lead why: Do attempt then refuse once because criterion 2 needs a validated refusal before a fixed retry.
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 1 of 1 ---
+workstation: Item w01: Do the job
+workstation: What was the outcome?
+> workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w01: Optional insight — empty / reason / issue (or stop)
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-s1/c2/packs/pages/90.50.10.1701/05.02/FF.return
+workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/tests/s1-c2-refuse-retry/pack.tg.json --return ./.ws/outbox/return.tg.json

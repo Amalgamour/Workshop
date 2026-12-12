@@ -1,0 +1,6 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "s1-report-override", "goals": ["Blocked report then override"], "done_when": "log.jsonl contains report-override", "grant": "tests/s1-report-override/"},
+  "fields": [{"id": "w01", "name": "Blocked item", "datatype": "Words", "template_prompt_response": "What was the outcome?",
+    "lead_why": {"reasoning": "Do file a blocked report so Prime can override on the pass log (§2c)."}}]
+}

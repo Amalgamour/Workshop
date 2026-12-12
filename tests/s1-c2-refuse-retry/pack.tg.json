@@ -1,0 +1,6 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "s1-c2-refuse-retry", "goals": ["Refuse then retry"], "done_when": "blocked+report then success", "grant": "tests/s1-c2-refuse-retry/"},
+  "fields": [{"id": "w01", "name": "Do the job", "datatype": "Words", "template_prompt_response": "What was the outcome?",
+    "lead_why": {"reasoning": "Do attempt then refuse once because criterion 2 needs a validated refusal before a fixed retry."}}]
+}

@@ -20,16 +20,19 @@ workstation: Item w01: Build workstation and run the grammar walk once
 workstation: What was the outcome?
 > workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
 > workstation: w01: Optional insight — empty / reason / issue (or stop)
-> workstation: --- Item 2 of 3 ---
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: --- Item 2 of 3 ---
 workstation: Item w02: Write the loop run note under demo/workstation/loop-runs/
 workstation: What was the outcome?
 > workstation: w02: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
 > workstation: w02: Optional insight — empty / reason / issue (or stop)
-> workstation: --- Item 3 of 3 ---
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: --- Item 3 of 3 ---
 workstation: Item w03: File the return on the face 05 path (via tails)
 workstation: What was the outcome?
 > workstation: w03: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
 > workstation: w03: Optional insight — empty / reason / issue (or stop)
-> workstation: Return filed: ./.ws/outbox/return.tg.json
-workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-runs/loop-01/packs/pages/90.50.10.1701/05.01/FF.return
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/bench-s1/loop/packs/pages/90.50.10.1701/05.01/FF.return
 workstation: Done. Check with: python3 docs/design/template-grammar/check.py --pack /agent/repos/Workshop/tests/loop-01/pack.tg.json --return ./.ws/outbox/return.tg.json

@@ -2,12 +2,10 @@
 
 ```text
 test_or_lab: tests/loop-01/
-workstation_sha: 123d6e3afa9a5e241628d26375fd1046ccb9983e
-date_cst: 2026-12-12 03:13 PM CST
+workstation_sha: cf5b269887e035a284850ad6f903a112bdf5546e
+date_cst: 2026-12-12 03:44 PM CST
 kind: test
 verdict_or_note: pass
 ```
 
-Re-run of loop-01 on workstation 123d6e3afa9a5e241628d26375fd1046ccb9983e; FF.return tail OK.
-
-Checker: `check.py` outbox + FF.return → see check-*.txt
+Re-run loop-01 on cf5b269887e035a284850ad6f903a112bdf5546e; Next: lines present (criterion 3).

@@ -1,0 +1,6 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "s1-c5-two-pass", "goals": ["Two 05.NN passes"], "done_when": "05.01 and 05.02 both have FF.return", "grant": "tests/s1-c5-two-pass/"},
+  "fields": [{"id": "w01", "name": "One item", "datatype": "Words", "template_prompt_response": "What was the outcome?",
+    "lead_why": {"reasoning": "Do file one return per pass because work-order history must keep both counters."}}]
+}

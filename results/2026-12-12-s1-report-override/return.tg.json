@@ -1,0 +1,25 @@
+{
+  "filed_at": "2026-12-12T21:44:58Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "report": {
+        "attempted": "no",
+        "body": "Did not attempt; pack item contradicts goals; moving on.",
+        "verdict": "bad_task"
+      },
+      "requests": [
+        {
+          "blocked": "task bad",
+          "kind": "blocked",
+          "why": {
+            "reasoning": "bad task as written"
+          }
+        }
+      ],
+      "response": "stopped"
+    }
+  },
+  "pack_ref": "s1-report-override",
+  "worker": "builder-a"
+}
