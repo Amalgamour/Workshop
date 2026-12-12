@@ -60,7 +60,7 @@ Logs: `prompt-count-old.log`, `prompt-count-grammar.log`, `prompt-count.txt`.
 | **OP-TG-1 / D162** | **(why)** = reasoning; **axiom number optional**, only when it changes the outcome (t885u). Cite form D17. |
 | **OP-TG-2 / D165** | **reason** = plain explanation, no axiom; **issue** = problem even on success. Confirmed t885u. |
 | **OP-TG-3 / D164** | `gap` = known gap outside frame, optional stage note. Old “why missed Y” → assume request/note (ASSUME-TG-GAP-1). |
-| **OP-TG-4** | JSON `tg-0.1` is interchange for labs; seated packs may stay face/cards with the **same slot rules**. |
+| **OP-TG-4 / D169** | Pack comes from the template ws runs. Face 01 only by request (`kind: face`). Results to face 05 via tails; no field-line map; no new faced page from 05. |
 | **OP-TG-5** | `template_prompt_*` in pack equals Matthew’s bracketed compute prompts beside **Response** / **Requests**. |
 | **OP-TG-6** | `insights.reason` is optional on success; **issue** allowed when job still delivered partial value. |
 | **OP-TG-7 / D163** | Skip requests line on success; request only for cannot-complete or needs permission/authority. |

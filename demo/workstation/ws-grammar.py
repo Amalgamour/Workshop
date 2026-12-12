@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Workstation guided CLI (tg-0.1 grammar walk). D162–D168 / t885u.
+"""Workstation guided CLI (tg-0.1 grammar walk). D162–D169 / t885u+t886u.
 
 Framing only: one working loop. No locks or hardening (t813u).
 """
@@ -77,17 +77,12 @@ def collect_item(item: dict) -> dict:
     )
     if not completed:
         say(
-            f"{iid}: Request kind? need (more permission/material) / "
-            "blocked (cannot finish) / gap (known gap outside frame)"
+            f"{iid}: Request kind? need / blocked / gap (known gap outside frame) / "
+            "face (ask for face 01 or other — D169)"
         )
         kind = input("> ").strip().lower()
-        if kind not in ("need", "blocked", "gap"):
-            say("Use need, blocked, or gap.")
-            sys.exit(1)
-        say(f"{iid}: Describe the request:")
-        body = input("> ").strip()
-        if not body:
-            say("Request text required.")
+        if kind not in ("need", "blocked", "gap", "face"):
+            say("Use need, blocked, gap, or face.")
             sys.exit(1)
         say(f"{iid}: Why (reasoning). Axiom number only if it changes the outcome (optional):")
         reasoning = input("> ").strip()
@@ -100,16 +95,32 @@ def collect_item(item: dict) -> dict:
         if axiom:
             why["axiom"] = axiom
         req: dict = {"kind": kind, "why": why}
-        if kind == "gap":
+        if kind == "face":
+            say(f"{iid}: Which face? (default 01)")
+            face = input("> ").strip() or "01"
+            req["face"] = face
+            say("Noted. Pack comes from the template; results still return via face 05 tails (D169).")
+        elif kind == "gap":
+            say(f"{iid}: Describe the known gap:")
+            body = input("> ").strip()
+            if not body:
+                say("Gap text required.")
+                sys.exit(1)
             req["gap"] = body
             say(f"{iid}: Optional stage note (empty to skip):")
             stage = input("> ").strip()
             if stage:
                 req["stage_note"] = stage
-        elif kind == "need":
-            req["need"] = body
         else:
-            req["blocked"] = body
+            say(f"{iid}: Describe the request:")
+            body = input("> ").strip()
+            if not body:
+                say("Request text required.")
+                sys.exit(1)
+            if kind == "need":
+                req["need"] = body
+            else:
+                req["blocked"] = body
         entry["requests"] = [req]
 
     say(f"{iid}: Optional insight — reason (plain) or issue (problem even on success)? empty / reason / issue")

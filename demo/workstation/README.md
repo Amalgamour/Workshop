@@ -20,7 +20,7 @@ Config: `.ws/config.json` points at a tg-0.1 pack (see `fixtures-grammar/pong/pa
 2. Shows the pack and each lead why (no “why are you taking this job”).
 3. Collects a response per work item.
 4. On success, skips requests (D163).
-5. On cannot-finish / need-permission / known gap, collects one request (+ optional axiom number if it changes the outcome — D162).
+5. On cannot-finish / need-permission / known gap / need face 01, collects one request (+ optional axiom number if it changes the outcome — D162/D169).
 6. Optional reason or issue insight (D165).
 7. Files `.ws/outbox/return.tg.json`.
 

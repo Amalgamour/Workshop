@@ -16,7 +16,7 @@ AXIOM_NUM = re.compile(
     r"^3[MPC]{1,3}$|^[1-9](?:\.[1-9])*(?:,(?:3[MPC]{1,3}|[1-9](?:\.[1-9])*))*$"
 )
 FORBIDDEN_RETURN_KEYS = {"why_summary", "worker_why"}
-REQUEST_KINDS = {"need", "gap", "blocked"}
+REQUEST_KINDS = {"need", "gap", "blocked", "face"}
 
 
 def load_json(path: Path) -> dict:
@@ -103,6 +103,11 @@ def check_return(data: dict, pack_work_ids: list[str], errors: list[str]) -> Non
                 # D164: known gap outside frame; optional stage note
                 if not str(req.get("gap", "")).strip():
                     err(errors, f"return {iid}: gap text required for kind=gap")
+            if kind == "face":
+                # D169: ask for a face (usually 01); does not create a new faced page
+                face = str(req.get("face", "")).strip()
+                if not face:
+                    err(errors, f"return {iid}: face id required for kind=face (e.g. 01)")
             check_why_object(errors, f"return {iid} request", req.get("why"), required=True)
         for ins in body.get("insights") or []:
             if ins.get("kind") not in ("reason", "issue"):
@@ -135,6 +140,7 @@ def run_selftest(root: Path) -> int:
         ("return-success.tg.json", True),
         ("return-need.tg.json", True),
         ("return-gap.tg.json", True),
+        ("return-face.tg.json", True),
         ("return-bad-why-slot.tg.json", False),
         ("return-missing-w02.tg.json", False),
     ]

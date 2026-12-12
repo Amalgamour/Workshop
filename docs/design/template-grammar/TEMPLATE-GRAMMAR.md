@@ -41,7 +41,7 @@ item_line     ::= work_id response requests? insights?
 response      ::= text
 requests      ::= request+
 request       ::= kind payload worker_why
-kind          ::= "need" | "gap" | "blocked"   # gap = known gap outside frame (D164); need/blocked = cannot finish or needs authority (D163)
+kind          ::= "need" | "gap" | "blocked" | "face"   # gap=D164; need/blocked=D163; face=ask face 01+ (D169)
 worker_why    ::= reasoning axiom_ref
 insights      ::= insight+
 insight       ::= "reason" text | "issue" text

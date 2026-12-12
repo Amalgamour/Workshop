@@ -19,18 +19,18 @@ Rule used here: a newer design never overrides a decision already made.
 | Settled by an existing ruling (all 58 folded) | 58 |
 | Open leftover conflict questions | 0 |
 | Named decisions on this sheet (A1–A8) | 8 |
-| Of those: settled (t885u) | 7 |
-| Of those: open | 1 (A4) |
+| Of those: settled (t885u + t886u) | 8 |
+| Of those: open | 0 |
 
-t885u (Dec 12, 2026, 12:05 PM CST) settled A1–A3 and A5–A8.
-A4 stays open for discussion. Index rows: D162–D168.
+t885u settled A1–A3 and A5–A8 (D162–D168).
+t886u settled A4 (D169).
 
 ---
 
 ## A. Top decisions (ws next)
 
 Director rulings: **t885u**, Dec 12, 2026, 12:05 PM CST.
-Index: **D162–D168** (A4 has no D-number yet).
+Index: **D162–D169**.
 
 ### A1. OP-TG-1 — When / how to cite an axiom — SETTLED (D162)
 
@@ -78,18 +78,20 @@ Status: **SETTLED** → **D164** (assumption flagged).
 
 ---
 
-### A4. OP-TG-4 — Field lines to face 01 / 04 — OPEN
+### A4. OP-TG-4 — Pack from template; face 01 by request — SETTLED (D169)
 
 Matthew (t885u):
 > "No that is wrong, a pack comes from the template the ws runs. If a model needs to know the face 01 it should request it. We don't turn the 05 face into another faced page."
 
-Direction (record only; not built):
-- A pack comes from the template the workstation runs.
-- If a model needs face 01, it **requests** it.
-- Do **not** turn the 05 face into another faced page.
-- Do **not** build a field-line-to-face map.
+Matthew (t886u, Dec 12, 2026, 12:07 PM CST): confirming this reading.
 
-Status: **OPEN** (needs discussion). No D-number yet.
+Ruling:
+- The workstation runs a **template**; the **pack comes out of that template**.
+- A model gets face 01 only by **requesting** it (request kind may ask for face 01).
+- Results go back to face **05** (via tails) and never turn into a new faced page.
+- No field-line-to-face map.
+
+Status: **SETTLED** → **D169**.
 
 ---
 
@@ -347,16 +349,14 @@ Pass close-out (not in the 58 files, listed for clarity):
 | 58 | `docs/review/.../rulings/QUESTIONS-FOR-DIRECTOR.md` | SETTLED | B5 |
 
 Named sheet items A1–A8 are **not** raw conflict-note leftovers.
-t885u settled A1–A3 and A5–A8 (D162–D168).
-A4 stays open for discussion with Matthew.
+t885u + t886u settled all eight (D162–D169).
 
 ---
 
-## D. Suggested review order
+## D. Remaining flags (not open sheet items)
 
-1. A4 (only open item) — pack vs faces; no field-line map.
-2. ASSUME-TG-GAP-1 — where “your why missed Y” goes now.
-3. ASSUME-WS-1 — confirm tip `c5be1ad7` if needed.
+1. ASSUME-TG-GAP-1 — where “your why missed Y” goes now (request or note).
+2. ASSUME-WS-1 — tip `c5be1ad7` reading (already kept).
 
 ---
 
