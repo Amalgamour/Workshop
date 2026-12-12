@@ -4,3 +4,5 @@
 - Kept: `(already on prima/recovery)` @ `d98ebe55013f`
 - Also saw: `gbtest/subprime-plan-2026-12-08` @ `b31fc930ef07`
 - Left unresolved (D156).
+
+- Additional: `codex-2/0427-01` @ `f4b0c6d47dd6`
