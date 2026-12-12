@@ -71,5 +71,5 @@ See `docs/survey/WF-BRANCH-NAME-INDEX.md`. Old records not rewritten.
 
 ## Tip
 
-- `prima/recovery` tip will match the commit that lands this file (see `git rev-parse origin/prima/recovery` after push).
+- `prima/recovery` @ `9147d468b1cb4210c9b41ee752d7892599fef5f0`
 - `workstation` @ `c5be1ad75d6b6878f2028abd28ae4d961748dd6e`
