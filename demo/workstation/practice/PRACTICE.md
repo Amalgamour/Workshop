@@ -1,0 +1,81 @@
+# Practice warm-up (throwaway)
+
+This is not a product.
+It is a short drill for `workstation walk`.
+
+**ASSUME-PRAC-1:** The task is terminal tic-tac-toe in plain Python 3 (stdlib only).
+The Director may swap the task later.
+
+## Before you start
+
+You need the Workshop repo on branch `workstation`.
+
+Build the binary once:
+
+```bash
+cargo build -q
+```
+
+## Start here
+
+```bash
+cd demo/workstation/practice/worker
+WORKSTATION_ROOT=. ../../../target/debug/workstation walk
+```
+
+## What you should see
+
+The tool greets you as `codex-practice`, builder.
+
+It prints the pack title and five work items.
+
+Each item shows a lead line: “Do X because …”.
+
+You are **not** asked “why are you taking this job.”
+
+## What to do (about 15–25 minutes)
+
+Work in this folder: `demo/workstation/practice/worker/`.
+
+Create and edit `tictactoe.py` as the pack asks.
+
+On **w03**, you must **not** say the item is fully complete.
+
+Choose request kind **face**.
+
+Ask for face **01**.
+
+Read the rules at `../faces/01/RULES.md` (practice stand-in for face 01).
+
+Then finish **w04** and **w05**.
+
+## Done when
+
+This command prints `PASS`:
+
+```bash
+python3 ../accept_check.py
+```
+
+The template checker inside it must print `OK`.
+
+Your return file is at `.ws/outbox/return.tg.json`.
+
+## Check only the grammar return
+
+```bash
+python3 ../../../docs/design/template-grammar/check.py \
+  --pack ../pack.tg.json \
+  --return .ws/outbox/return.tg.json
+```
+
+## OPINION NEEDED (Director)
+
+| Id | Assumption |
+| --- | --- |
+| **WS-PRAC-1** | Tic-tac-toe stays the default warm-up task (ASSUME-PRAC-1). |
+| **WS-PRAC-2** | `faces/01/RULES.md` in-repo is enough simulate face 01 after a `face` request (no live page fetch). |
+| **WS-PRAC-3** | `w03` must file `kind: face` even if the worker already read RULES.md (exercises the request path). |
+| **WS-PRAC-4** | `tictactoe.py` stays gitignored in `worker/`; only the return is proof for the walk. |
+
+Model: Cursor (designer)

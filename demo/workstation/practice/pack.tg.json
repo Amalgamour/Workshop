@@ -1,0 +1,78 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "practice-01 tic-tac-toe warm-up",
+    "goals": [
+      "Run workstation walk start to finish on your machine",
+      "Build a tiny Python 3 tic-tac-toe with stdlib only (ASSUME-PRAC-1)",
+      "File one face 01 request on purpose (D169)"
+    ],
+    "done_when": "return.tg.json checks OK and accept_check.py prints PASS",
+    "grant": "demo/workstation/practice/worker/,demo/workstation/practice/faces/"
+  },
+  "fields": [
+    {
+      "id": "pack",
+      "name": "Pack",
+      "datatype": "Title",
+      "value": "practice-01 tic-tac-toe warm-up"
+    },
+    {
+      "id": "goals",
+      "name": "Goals",
+      "datatype": "Checklist",
+      "value": "Complete workstation walk; build tictactoe.py; exercise face request"
+    },
+    {
+      "id": "w01",
+      "name": "Create tictactoe.py with board print",
+      "datatype": "Words",
+      "output_requirements": "File path; print_board shows a 3x3 grid",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Do create the file and print_board first because you need a visible board before turns or rules.",
+        "axiom": "5"
+      }
+    },
+    {
+      "id": "w02",
+      "name": "Add two-player input loop",
+      "datatype": "Words",
+      "output_requirements": "Alternating X and O on empty cells; reject illegal moves",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Do add the turn loop second because win detection is meaningless without moves on the board."
+      }
+    },
+    {
+      "id": "w03",
+      "name": "Get face 01 before win detection",
+      "datatype": "Words",
+      "output_requirements": "A face request for 01 OR confirmation you read faces/01/RULES.md",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Do request face 01 before coding winner logic because this practice pack hides win rules until you ask (D169 warm-up)."
+      }
+    },
+    {
+      "id": "w04",
+      "name": "Implement winner() from face 01 rules",
+      "datatype": "Words",
+      "output_requirements": "winner() matches RULES.md; game ends on win or draw",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Do implement winner() fourth because the rules file is the authority after the face request, not guesses in code."
+      }
+    },
+    {
+      "id": "w05",
+      "name": "Run the smoke check",
+      "datatype": "Words",
+      "output_requirements": "Output of: python3 tictactoe.py --smoke (must contain SMOKE OK)",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Do run --smoke last because a green checker and a one-command proof close the warm-up without a long manual play session."
+      }
+    }
+  ]
+}
