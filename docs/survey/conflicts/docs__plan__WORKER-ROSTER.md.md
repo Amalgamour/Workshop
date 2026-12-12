@@ -6,3 +6,5 @@
 - Left unresolved (D156).
 
 - Additional: `checker1/p3-pack-2026-11-30` @ `f367bf2acfc5`
+
+- Additional: `checker1/merge-pack-2026-11-30` @ `f5d07186e1ce`
