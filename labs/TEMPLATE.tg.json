@@ -1,0 +1,22 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "lab-template",
+    "goals": [
+      "Open experiment — answer not known; not a pass/fail proof"
+    ],
+    "done_when": "Notes filed under results/ naming this lab, SHA, and CST date",
+    "grant": "labs/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "Try the experiment",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Try the experiment because the answer is not known yet and a lab must stay separate from pass/fail tests."
+      }
+    }
+  ]
+}

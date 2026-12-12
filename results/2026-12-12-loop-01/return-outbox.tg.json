@@ -1,0 +1,17 @@
+{
+  "filed_at": "2026-12-12T18:21:44Z",
+  "grammar_version": "tg-0.1",
+  "items": {
+    "w01": {
+      "response": "cargo build -q produced target/debug/workstation; ran WORKSTATION_ROOT=. ../../../target/debug/workstation walk from demo/workstation/loop-worker with pack ../templates/loop-01/pack.tg.json."
+    },
+    "w02": {
+      "response": "demo/workstation/loop-runs/LOOP-1-NOTE.md — loop-1 note with branch, SHA, commands; w01–w03 walk completed."
+    },
+    "w03": {
+      "response": "demo/workstation/loop-face05/90.50.10.1701/05.01/return.tg.json filed via face05_return; check.py OK on outbox and face05 returns."
+    }
+  },
+  "pack_ref": "workstation loop-1",
+  "worker": "builder-a"
+}

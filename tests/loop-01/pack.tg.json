@@ -1,0 +1,58 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "workstation loop-1",
+    "goals": [
+      "Prove one complete workstation grammar-walk loop",
+      "Return results to face 05 via tails (D169)"
+    ],
+    "done_when": "w01–w03 responses filed; return.tg.json on face 05 path validates",
+    "grant": "demo/workstation/loop-runs/,demo/workstation/loop-face05/"
+  },
+  "fields": [
+    {
+      "id": "pack",
+      "name": "Pack",
+      "datatype": "Title",
+      "value": "workstation loop-1"
+    },
+    {
+      "id": "goals",
+      "name": "Goals",
+      "datatype": "Checklist",
+      "value": "Run the workstation binary walk; file a loop note; return to face 05"
+    },
+    {
+      "id": "w01",
+      "name": "Build workstation and run the grammar walk once",
+      "datatype": "Words",
+      "output_requirements": "Confirm cargo build produces workstation; describe the walk you ran",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Do the build and walk first because a filed return is worthless if the binary walk is not the program that produced it.",
+        "axiom": "5"
+      }
+    },
+    {
+      "id": "w02",
+      "name": "Write the loop run note under demo/workstation/loop-runs/",
+      "datatype": "Words",
+      "output_requirements": "Path of the note and one-line summary of what passed",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Write the note second because the walk log needs a durable place the checker can read without opening face 01."
+      }
+    },
+    {
+      "id": "w03",
+      "name": "File the return on the face 05 path (via tails)",
+      "datatype": "Words",
+      "output_requirements": "Confirm face05 return.tg.json path and that check.py says OK",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "File to face 05 last because results return via tails and must never become a new faced page (D169).",
+        "axiom": "6"
+      }
+    }
+  ]
+}

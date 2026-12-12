@@ -1,0 +1,22 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {
+    "title": "test-template",
+    "goals": [
+      "Repeatable pass/fail check against workstation"
+    ],
+    "done_when": "Checker records pass or fail in results/",
+    "grant": "tests/,results/"
+  },
+  "fields": [
+    {
+      "id": "w01",
+      "name": "Do the named check",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {
+        "reasoning": "Do the check first because a test is only useful when the same steps can pass or fail again."
+      }
+    }
+  ]
+}
