@@ -24,3 +24,5 @@
 - Additional: `cloud/wf-why-first` @ `41049da96011`
 
 - Additional: `cloud/stage-page-spaces` @ `a9c351a5d799`
+
+- Additional: `claude-build/template-fields-cites-2026-11-29` @ `5529c4f48038`
