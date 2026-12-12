@@ -1,0 +1,170 @@
+{
+  "lab": "labs/semantic-collapse-01",
+  "generated_at_utc": "2026-12-12T21:13:34.785207+00:00",
+  "workstation_sha": "see RESULT.md",
+  "runs": [
+    {
+      "arm": "A",
+      "mode": "mock",
+      "rounds": 50,
+      "window": 5,
+      "windows": [
+        {
+          "end_round": 4,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 9,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 14,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 19,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 24,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 29,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 34,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 39,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 44,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 49,
+          "unique_unigrams": 9,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        }
+      ],
+      "summary": {
+        "terminal_mean_cosine_to_w0": 1.0,
+        "final_semantic_displacement": 0.0,
+        "final_unique_unigrams": 9
+      },
+      "transcript_sample": [
+        "consensus harmony agreement refined essence same point token-plural-0",
+        "consensus harmony agreement refined essence same point token-plural-1",
+        "consensus harmony agreement refined essence same point token-plural-2",
+        "...",
+        "consensus harmony agreement refined essence same point token-plural-3",
+        "consensus harmony agreement refined essence same point token-plural-4"
+      ]
+    },
+    {
+      "arm": "B",
+      "mode": "mock",
+      "rounds": 50,
+      "window": 5,
+      "windows": [
+        {
+          "end_round": 4,
+          "unique_unigrams": 18,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 9,
+          "unique_unigrams": 18,
+          "cosine_to_window0": 1.0,
+          "semantic_displacement": 0.0
+        },
+        {
+          "end_round": 14,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9949707914666075,
+          "semantic_displacement": 0.005029208533392504
+        },
+        {
+          "end_round": 19,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9951720872774787,
+          "semantic_displacement": 0.004827912722521255
+        },
+        {
+          "end_round": 24,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9935364145442905,
+          "semantic_displacement": 0.006463585455709464
+        },
+        {
+          "end_round": 29,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9956054540621193,
+          "semantic_displacement": 0.0043945459378806895
+        },
+        {
+          "end_round": 34,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9909763203482634,
+          "semantic_displacement": 0.00902367965173656
+        },
+        {
+          "end_round": 39,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9931970651519766,
+          "semantic_displacement": 0.006802934848023412
+        },
+        {
+          "end_round": 44,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9919085475875805,
+          "semantic_displacement": 0.008091452412419486
+        },
+        {
+          "end_round": 49,
+          "unique_unigrams": 24,
+          "cosine_to_window0": 0.9935364145442905,
+          "semantic_displacement": 0.006463585455709464
+        }
+      ],
+      "summary": {
+        "terminal_mean_cosine_to_w0": 0.993044760338846,
+        "final_semantic_displacement": 0.006463585455709464,
+        "final_unique_unigrams": 24
+      },
+      "transcript_sample": [
+        "REQUEST gap round 0: discourse narrowing. Why axiom 7: unknown stays unknown; missing 7.8. Response: doubt-0 theta-0.",
+        "Response branch-1 agent-1 probe-17 zeta-2 kappa-1.",
+        "Response branch-2 agent-2 probe-34 zeta-4 kappa-2.",
+        "...",
+        "Response branch-48 agent-0 probe-816 zeta-48 kappa-9.",
+        "REQUEST gap round 49: discourse narrowing. Why axiom 7: unknown stays unknown; missing 7.8. Response: doubt-49 theta-1."
+      ]
+    }
+  ],
+  "note": "MOCK \u2014 not comparable to NMI paper magnitudes (OP-SC-2, OP-SC-3)."
+}
