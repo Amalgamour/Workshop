@@ -58,3 +58,5 @@
 - Additional: `spec/wf-sublead-pyramid-2026-11-28-b` @ `0eab19d6b5db`
 
 - Additional: `spec/wf-sublead-pyramid-2026-11-28` @ `e8db946614c8`
+
+- Additional: `plan/codex-sublead-2026-11-28` @ `4a27c17916be`

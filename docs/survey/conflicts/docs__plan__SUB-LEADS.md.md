@@ -6,3 +6,5 @@
 - Left unresolved (D156).
 
 - Additional: `spec/wf-sublead-pyramid-2026-11-28` @ `e8db946614c8`
+
+- Additional: `plan/codex-sublead-2026-11-28` @ `4a27c17916be`
