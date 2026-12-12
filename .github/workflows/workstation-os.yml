@@ -1,0 +1,71 @@
+# Build and run Stage-1 bench walks on Linux and Windows (t897u).
+name: workstation-os
+
+on:
+  push:
+    branches: [workstation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  os-bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bin: target/release/workstation
+          - os: windows-latest
+            bin: target/release/workstation.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout workstation
+        uses: actions/checkout@v4
+
+      - name: Checkout bench packs (tests/)
+        uses: actions/checkout@v4
+        with:
+          ref: bench
+          path: _bench
+          sparse-checkout: |
+            tests
+          sparse-checkout-cone-mode: true
+
+      - name: Overlay bench tests/ into workspace
+        shell: bash
+        run: |
+          mkdir -p tests
+          cp -R _bench/tests/. tests/ || true
+          ls tests | head
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build workstation
+        run: cargo build --release -q
+
+      - name: Run OS bench suite
+        shell: bash
+        run: python scripts/os_bench_run.py --binary "${{ matrix.bin }}" --out os-bench-out
+
+      - name: Upload workstation binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: workstation-${{ matrix.os }}
+          path: ${{ matrix.bin }}
+          if-no-files-found: error
+
+      - name: Upload bench run logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: os-bench-out-${{ matrix.os }}
+          path: os-bench-out/
+          if-no-files-found: warn

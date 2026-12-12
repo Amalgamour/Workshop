@@ -10,17 +10,37 @@ The Director may swap the task later.
 
 You need the Workshop repo on branch `workstation`.
 
+**Supported OS:** Windows and Linux. macOS is not supported yet.
+
 Build the binary once:
+
+Linux:
 
 ```bash
 cargo build -q
 ```
 
+Windows (PowerShell):
+
+```powershell
+cargo build -q
+```
+
 ## Start here
+
+Linux:
 
 ```bash
 cd demo/workstation/practice/worker
 WORKSTATION_ROOT=. ../../../target/debug/workstation walk
+```
+
+Windows (PowerShell):
+
+```powershell
+cd demo\workstation\practice\worker
+$env:WORKSTATION_ROOT = "."
+..\..\..\target\debug\workstation.exe walk
 ```
 
 ## What you should see
@@ -53,8 +73,17 @@ Then finish **w04** and **w05**.
 
 This command prints `PASS`:
 
+Linux:
+
 ```bash
 python3 ../accept_check.py
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3 ..\accept_check.py
+# if py is missing: python ..\accept_check.py
 ```
 
 The template checker inside it must print `OK`.
@@ -63,10 +92,20 @@ Your return file is at `.ws/outbox/return.tg.json`.
 
 ## Check only the grammar return
 
+Linux:
+
 ```bash
 python3 ../../../docs/design/template-grammar/check.py \
   --pack ../pack.tg.json \
   --return .ws/outbox/return.tg.json
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3 ..\..\..\docs\design\template-grammar\check.py `
+  --pack ..\pack.tg.json `
+  --return .ws\outbox\return.tg.json
 ```
 
 ## OPINION NEEDED (Director)

@@ -202,7 +202,7 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
     let _ = fs::remove_file(&session_path);
 
     pr.say(&format!(
-        "{PREFIX} Done. Check with: python3 docs/design/template-grammar/check.py --pack {} --return {}",
+        "{PREFIX} Done. Check with: python docs/design/template-grammar/check.py --pack {} --return {}",
         pack_path.display(),
         out_path.display()
     ));
@@ -690,13 +690,33 @@ fn write_json(path: &Path, v: &Value) -> Res<()> {
 }
 
 fn resolve_path(root: &Path, rel: &str) -> PathBuf {
-    let p = PathBuf::from(rel);
+    // Accept `/` or `\` in config JSON (ASSUME-WIN-PATH-1).
+    // Prefer relative pack paths; absolute Unix paths are not absolute on Windows PE.
+    let normalized = rel.replace('\\', "/");
+    let p = PathBuf::from(&normalized);
     if p.is_absolute() {
-        p
-    } else {
-        root.join(p)
+        return p;
     }
+    // Drive-letter absolute written with forward slashes (e.g. C:/Users/...).
+    let bytes = normalized.as_bytes();
+    if bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'/' || bytes[2] == b'\\')
+    {
+        return PathBuf::from(&normalized);
+    }
+    let mut out = root.to_path_buf();
+    for part in normalized.split('/').filter(|s| !s.is_empty() && *s != ".") {
+        if part == ".." {
+            let _ = out.pop();
+        } else {
+            out.push(part);
+        }
+    }
+    out
 }
+
 
 fn cfg_str(cfg: &Value, key: &str, default: &str) -> String {
     cfg.get(key)
