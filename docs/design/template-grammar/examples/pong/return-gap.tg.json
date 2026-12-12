@@ -4,26 +4,26 @@
   "worker": "grammar-demo",
   "items": {
     "w01": {
-      "response": "Paddles render; ball can escape top edge.",
+      "response": "Paddles render; sound effects left alone.",
       "requests": [
         {
           "kind": "gap",
-          "gap": "lead why missed court inset / edge padding",
+          "gap": "Sound effects are outside this pack's frame; leave alone for now.",
+          "stage_note": "Stage 5 messaging / audio band",
           "why": {
-            "reasoning": "Your paddles-first why is right for skeleton order but it did not mention boundary insets; without them the ball leaves the playfield and play-test fails.",
-            "axiom": "decisions.md:544"
+            "reasoning": "Missing audio is outside the paddles-first frame; we keep it as a known gap rather than inventing it."
           }
         }
       ],
       "insights": [
-        { "kind": "issue", "text": "Top wall collision missing though job otherwise delivered paddles." }
+        { "kind": "issue", "text": "No SFX hooks yet; job still delivered paddles." }
       ]
     },
     "w02": {
-      "response": "Not started; blocked on court bounds."
+      "response": "Ball serves and bounces on paddles."
     },
     "w03": {
-      "response": "Not run."
+      "response": "Play-test ok for skeleton loop."
     }
   }
 }

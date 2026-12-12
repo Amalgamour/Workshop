@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Workstation walk using template grammar tg-0.1 (no per-job why prompt)."""
+"""Workstation guided CLI (tg-0.1 grammar walk). D162–D168 / t885u.
+
+Framing only: one working loop. No locks or hardening (t813u).
+"""
 from __future__ import annotations
 
 import json
@@ -8,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 WS_DIR = Path(".ws")
-PREFIX = "ws:"
+PREFIX = "workstation:"
 
 
 def say(msg: str = "") -> None:
@@ -42,12 +45,81 @@ def print_hand(pack: dict) -> None:
     p = pack.get("pack", {})
     say(f"Pack: {p.get('title', '')} · grammar {pack.get('grammar_version', '')}")
     say(f"Goals: {'; '.join(p.get('goals', []))}")
-    say("Lead work items (why is from the lead — not asked here):")
+    say("Lead work items (lead why shown; you are not asked a job why):")
     for item in work_items(pack):
-        lw = item.get("lead_why", {})
+        lw = item.get("lead_why", {}) or {}
         say(f"  {item['id']}: {item['name']}")
         say(f"    lead why: {lw.get('reasoning', '')}")
+        ax = lw.get("axiom")
+        if ax:
+            say(f"    axiom cite (optional): {ax}")
         say(f"    prompt: ({item.get('template_prompt_response', 'What was the outcome?')})")
+
+
+def ask_yes_no(prompt: str) -> bool:
+    say(prompt + " (yes / no)")
+    return input("> ").strip().lower() in ("yes", "y")
+
+
+def collect_item(item: dict) -> dict:
+    """One work item. D163: no requests line on success."""
+    iid = item["id"]
+    say(f"Item {iid}: {item.get('name', '')}")
+    say(item.get("template_prompt_response", "What was the outcome?"))
+    response = input("> ").strip()
+    if not response:
+        say("Response required.")
+        sys.exit(1)
+    entry: dict = {"response": response}
+
+    completed = ask_yes_no(
+        f"{iid}: Did you complete this task successfully (no extra permission needed)?"
+    )
+    if not completed:
+        say(
+            f"{iid}: Request kind? need (more permission/material) / "
+            "blocked (cannot finish) / gap (known gap outside frame)"
+        )
+        kind = input("> ").strip().lower()
+        if kind not in ("need", "blocked", "gap"):
+            say("Use need, blocked, or gap.")
+            sys.exit(1)
+        say(f"{iid}: Describe the request:")
+        body = input("> ").strip()
+        if not body:
+            say("Request text required.")
+            sys.exit(1)
+        say(f"{iid}: Why (reasoning). Axiom number only if it changes the outcome (optional):")
+        reasoning = input("> ").strip()
+        if not reasoning:
+            say("Reasoning required on a request.")
+            sys.exit(1)
+        say(f"{iid}: Axiom number if it changes the outcome (empty to skip):")
+        axiom = input("> ").strip()
+        why: dict = {"reasoning": reasoning}
+        if axiom:
+            why["axiom"] = axiom
+        req: dict = {"kind": kind, "why": why}
+        if kind == "gap":
+            req["gap"] = body
+            say(f"{iid}: Optional stage note (empty to skip):")
+            stage = input("> ").strip()
+            if stage:
+                req["stage_note"] = stage
+        elif kind == "need":
+            req["need"] = body
+        else:
+            req["blocked"] = body
+        entry["requests"] = [req]
+
+    say(f"{iid}: Optional insight — reason (plain) or issue (problem even on success)? empty / reason / issue")
+    kind = input("> ").strip().lower()
+    if kind in ("reason", "issue"):
+        say(f"{iid}: Insight text:")
+        text = input("> ").strip()
+        if text:
+            entry["insights"] = [{"kind": kind, "text": text}]
+    return entry
 
 
 def file_return(pack: dict, identity: dict, answers: dict) -> Path:
@@ -67,31 +139,29 @@ def file_return(pack: dict, identity: dict, answers: dict) -> Path:
 
 
 def main() -> None:
+    say("Workstation guided CLI (grammar walk). Framing loop only.")
     WS_DIR.mkdir(exist_ok=True)
-    cfg = load_json(WS_DIR / "config.json")
+    cfg_path = WS_DIR / "config.json"
+    if not cfg_path.exists():
+        say(f"Missing {cfg_path}. Copy sample-grammar-worker/.ws/config.json first.")
+        sys.exit(1)
+    cfg = load_json(cfg_path)
     pack_path = Path(cfg.get("grammar_pack", "pack.tg.json"))
     if not pack_path.is_absolute():
         pack_path = (Path.cwd() / pack_path).resolve()
+    if not pack_path.exists():
+        say(f"Pack not found: {pack_path}")
+        sys.exit(1)
     pack = load_json(pack_path)
     identity = sign_in(cfg)
     print_hand(pack)
     answers: dict = {}
     items = work_items(pack)
     for i, item in enumerate(items, 1):
-        iid = item["id"]
-        say(f"Item {i} of {len(items)} ({iid}). Response:")
-        response = input("> ").strip()
-        if not response:
-            say("Response required.")
-            sys.exit(1)
-        entry: dict = {"response": response}
-        say(f"Requests for {iid} (empty if none):")
-        req_line = input("> ").strip()
-        if req_line:
-            entry["requests"] = [{"kind": "need", "need": req_line, "why": {"reasoning": req_line, "axiom": "Axioms.md:7"}}]
-        answers[iid] = entry
+        say(f"--- Item {i} of {len(items)} ---")
+        answers[item["id"]] = collect_item(item)
     file_return(pack, identity, answers)
-    say("Run check.py against pack.tg.json and return.tg.json when ready.")
+    say("Done. Run: python3 docs/design/template-grammar/check.py --pack <pack> --return <return>")
 
 
 if __name__ == "__main__":

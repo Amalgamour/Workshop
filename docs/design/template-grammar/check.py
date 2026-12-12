@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Template grammar tg-0.1 checker. Design tool only — not wf."""
+"""Template grammar tg-0.1 checker. Design tool for workstation — not locks/hardening."""
 from __future__ import annotations
 
 import argparse
@@ -11,9 +11,12 @@ from pathlib import Path
 GRAMMAR = "tg-0.1"
 DATATYPES = {"Title", "Words", "Address", "Checklist", "Grant", "Link", "Status"}
 WORK_ID = re.compile(r"^w\d{2}$")
-AXIOM_REF = re.compile(r"^[\w./-]+:\d+$")
-
+# D17 / Axioms.md: cite by number. Dot orders; comma splits; only 3 takes M|P|C.
+AXIOM_NUM = re.compile(
+    r"^3[MPC]{1,3}$|^[1-9](?:\.[1-9])*(?:,(?:3[MPC]{1,3}|[1-9](?:\.[1-9])*))*$"
+)
 FORBIDDEN_RETURN_KEYS = {"why_summary", "worker_why"}
+REQUEST_KINDS = {"need", "gap", "blocked"}
 
 
 def load_json(path: Path) -> dict:
@@ -24,13 +27,15 @@ def err(errors: list[str], msg: str) -> None:
     errors.append(msg)
 
 
-def check_axiom_ref(errors: list[str], where: str, ref: str, required: bool) -> None:
+def check_axiom_ref(errors: list[str], where: str, ref: str) -> None:
+    """Axiom is optional (D162). When present, must be axiom-number form (D17)."""
     if not ref:
-        if required:
-            err(errors, f"{where}: axiom ref missing (OP-TG-1 assumed required on (why))")
         return
-    if not AXIOM_REF.match(ref) and ":" not in ref:
-        err(errors, f"{where}: axiom ref malformed: {ref!r}")
+    if not AXIOM_NUM.match(ref):
+        err(
+            errors,
+            f"{where}: axiom must be axiom-number form (D17/D162), not file:line; got {ref!r}",
+        )
 
 
 def check_pack(data: dict, errors: list[str]) -> list[str]:
@@ -44,7 +49,8 @@ def check_pack(data: dict, errors: list[str]) -> list[str]:
             lw = field.get("lead_why")
             if not lw or not str(lw.get("reasoning", "")).strip():
                 err(errors, f"pack {fid}: lead_why.reasoning required (lead gives the why)")
-            check_axiom_ref(errors, f"pack {fid} lead_why", str(lw.get("axiom", "") if lw else ""), True)
+            if lw:
+                check_axiom_ref(errors, f"pack {fid} lead_why", str(lw.get("axiom", "")))
         dt = field.get("datatype")
         if dt and dt not in DATATYPES:
             err(errors, f"pack {fid}: unknown datatype {dt}")
@@ -53,13 +59,14 @@ def check_pack(data: dict, errors: list[str]) -> list[str]:
     return work_ids
 
 
-def check_why_object(errors: list[str], where: str, why: dict | None) -> None:
+def check_why_object(errors: list[str], where: str, why: dict | None, *, required: bool) -> None:
     if not why:
-        err(errors, f"{where}: (why) object required")
+        if required:
+            err(errors, f"{where}: (why) object required on a request")
         return
     if not str(why.get("reasoning", "")).strip():
         err(errors, f"{where}: reasoning required")
-    check_axiom_ref(errors, where, str(why.get("axiom", "")), True)
+    check_axiom_ref(errors, where, str(why.get("axiom", "")))
 
 
 def check_return(data: dict, pack_work_ids: list[str], errors: list[str]) -> None:
@@ -81,19 +88,29 @@ def check_return(data: dict, pack_work_ids: list[str], errors: list[str]) -> Non
             continue
         if "why" in body:
             err(errors, f"return {iid}: why only allowed inside requests[]")
-        for req in body.get("requests") or []:
+        reqs = body.get("requests") or []
+        if reqs and not isinstance(reqs, list):
+            err(errors, f"return {iid}: requests must be a list")
+            continue
+        for req in reqs:
             if not isinstance(req, dict):
                 err(errors, f"return {iid}: request must be object")
                 continue
             kind = req.get("kind")
-            if kind not in ("need", "gap", "blocked"):
+            if kind not in REQUEST_KINDS:
                 err(errors, f"return {iid}: request kind must be need|gap|blocked")
-            check_why_object(errors, f"return {iid} request", req.get("why"))
+            if kind == "gap":
+                # D164: known gap outside frame; optional stage note
+                if not str(req.get("gap", "")).strip():
+                    err(errors, f"return {iid}: gap text required for kind=gap")
+            check_why_object(errors, f"return {iid} request", req.get("why"), required=True)
         for ins in body.get("insights") or []:
             if ins.get("kind") not in ("reason", "issue"):
                 err(errors, f"return {iid}: insight kind must be reason|issue")
-            if ins.get("kind") == "issue" and ins.get("axiom"):
-                err(errors, f"return {iid}: issue must not carry axiom")
+            if ins.get("kind") in ("reason", "issue") and ins.get("axiom"):
+                err(errors, f"return {iid}: reason/issue must not carry axiom (D165)")
+            if not str(ins.get("text", "")).strip():
+                err(errors, f"return {iid}: insight text required")
     for wid in pack_work_ids:
         if wid not in items:
             err(errors, f"return: missing item {wid} (field-level flag)")
@@ -105,15 +122,6 @@ def run_selftest(root: Path) -> int:
     pong = root / "examples" / "pong"
     pack_path = pong / "pack.tg.json"
     pack_data = load_json(pack_path)
-    ids: list[str] = []
-
-    cases = [
-        ("return-success.tg.json", True),
-        ("return-need.tg.json", True),
-        ("return-gap.tg.json", True),
-        ("return-bad-why-slot.tg.json", False),
-        ("return-missing-w02.tg.json", False),
-    ]
     failed = 0
     pe: list[str] = []
     ids = check_pack(pack_data, pe)
@@ -123,6 +131,13 @@ def run_selftest(root: Path) -> int:
     else:
         print("OK pack", pack_path.name)
 
+    cases = [
+        ("return-success.tg.json", True),
+        ("return-need.tg.json", True),
+        ("return-gap.tg.json", True),
+        ("return-bad-why-slot.tg.json", False),
+        ("return-missing-w02.tg.json", False),
+    ]
     for name, should_pass in cases:
         errors: list[str] = []
         data = load_json(pong / name)
@@ -133,20 +148,6 @@ def run_selftest(root: Path) -> int:
         else:
             print(f"FAIL {name} expected pass={should_pass} errors={errors}")
             failed += 1
-
-    missing_only = load_json(pong / "return-missing-w02.tg.json")
-    errs2: list[str] = []
-    check_return(missing_only, ids, errs2)
-    if errs2 == ["return: missing item w02 (field-level flag)", "return: missing item w03 (field-level flag)"]:
-        print("OK missing flags only w02 w03")
-    elif [e for e in errs2 if "missing item" in e] == [
-        "return: missing item w02 (field-level flag)",
-        "return: missing item w03 (field-level flag)",
-    ]:
-        print("OK missing flags field-level", errs2)
-    else:
-        print("WARN missing-item errors:", errs2)
-
     return failed
 
 

@@ -28,10 +28,9 @@
       "datatype": "Words",
       "output_requirements": "What was built, how (outcome narrative)",
       "template_prompt_response": "What was the outcome?",
-      "template_prompt_requests": "If unsuccessful, what do you need?",
       "lead_why": {
         "reasoning": "Paddles first because they are the skeleton and we build a first successful loop first.",
-        "axiom": "Axioms.md:5"
+        "axiom": "5"
       }
     },
     {
@@ -40,10 +39,8 @@
       "datatype": "Words",
       "output_requirements": "What was built, how",
       "template_prompt_response": "What was the outcome?",
-      "template_prompt_requests": "If unsuccessful, what do you need?",
       "lead_why": {
-        "reasoning": "Ball second because paddle bounds define the court the ball must respect.",
-        "axiom": "Axioms.md:5"
+        "reasoning": "Ball second because paddle bounds define the court the ball must respect."
       }
     },
     {
@@ -52,10 +49,9 @@
       "datatype": "Words",
       "output_requirements": "Play-test observations",
       "template_prompt_response": "What was the outcome?",
-      "template_prompt_requests": "If unsuccessful, what do you need?",
       "lead_why": {
         "reasoning": "Play-test third because feel beats untested collision math.",
-        "axiom": "Axioms.md:4"
+        "axiom": "4"
       }
     }
   ]

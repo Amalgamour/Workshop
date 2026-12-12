@@ -19,228 +19,132 @@ Rule used here: a newer design never overrides a decision already made.
 | Settled by an existing ruling (all 58 folded) | 58 |
 | Open leftover conflict questions | 0 |
 | Named decisions on this sheet (A1–A8) | 8 |
-| Of those: settled from rulings | 0 |
-| Of those: open for Director + Prima | 8 |
+| Of those: settled (t885u) | 7 |
+| Of those: open | 1 (A4) |
 
-All eight named items (A1–A8) are open.
-They are the grammar / ws-build questions Prima asked to place at the top, plus the two build blockers that remain after folding the 58 notes.
+t885u (Dec 12, 2026, 12:05 PM CST) settled A1–A3 and A5–A8.
+A4 stays open for discussion. Index rows: D162–D168.
 
 ---
 
 ## A. Top decisions (ws next)
 
-### A1. OP-TG-1 — How do we cite an axiom in a (why)?
+Director rulings: **t885u**, Dec 12, 2026, 12:05 PM CST.
+Index: **D162–D168** (A4 has no D-number yet).
 
-Question:
-Do we cite an axiom by SeqAddr / axiom number, or by `file:line`?
+### A1. OP-TG-1 — When / how to cite an axiom — SETTLED (D162)
 
-Where sources disagree:
-- Spec says cite by number and the `axioms:` field.
-  See `docs/spec/Axioms.md:5`.
-- Spec also says a one-digit mark is an axiom, never an address part.
-  See `docs/design/DECISIONS-INDEX.md:36` (D17) and `docs/spec/Axioms.md:5`.
-- Template grammar (Prima reading) assumes `file:line` until Matthew confirms.
-  See `docs/design/template-grammar/RETURN.md:60`.
-  See `docs/design/template-grammar/TEMPLATE-GRAMMAR.md:23`.
+Matthew (t885u):
+> "We only point to the axioms when they would effect the outcome. We want to think about the axioms when making choices. Its to help narrow the intelligence to solve a problem."
 
-Options:
-1. Cite by axiom number / `axioms:` field only (matches seated spec). (default)
-2. Cite by `file:line` only (old Prima lab reading — cannot be default).
-3. Allow both forms; checker accepts either.
+Ruling:
+- Cite by **axiom number** (D17 / `docs/spec/Axioms.md:5`), never by `file:line`.
+- An axiom cite is **optional**.
+- Cite only when the axiom **changes the outcome**.
+- Axioms are a thinking aid to narrow the problem, not a required stamp on every why.
 
-Why the default:
-Reasoning: D17 and `docs/spec/Axioms.md:5` are seated. A newer lab must never override a seated decision.
-Axiom: authority (axiom 1) — seated law outranks a later lab habit.
-Follow-up (flagged): the tg-0.1 checker and examples still use `file:line` and must change to match option 1. Do that in a later job; this sheet does not edit them.
-
-Status: **OPEN** (default follows seated law; lab follow-up flagged).
+Status: **SETTLED** → **D162**.
 
 ---
 
-### A2. OP-TG-7 — Skip the requests line when it is empty?
+### A2. OP-TG-7 — Skip requests on success — SETTLED (D163)
 
-Question:
-When a work item has no requests, may seated ws skip that prompt line?
+Matthew (t885u):
+> "a work item that is successfully ... completed ... no request is needed. ... a request exists when it either can't complete the task, or it needs additional permissions with authority."
 
-Where sources disagree:
-- Lab demo always shows the requests prompt.
-  See `docs/design/template-grammar/RETURN.md:52`.
-  See `docs/design/template-grammar/RETURN.md:66`.
-- Design allows omit when the lead marks the column absent.
-  See `docs/design/template-grammar/RETURN.md:66`.
+Ruling:
+- Skip the requests line on success.
+- A request exists only when the worker cannot complete the task, or needs more permission or authority.
 
-Options:
-1. Always show the requests line (lab behavior).
-2. Skip when empty / column omitted. (default)
-3. Skip only when the pack marks `requests: omitted`.
-
-Why the default:
-Reasoning: empty prompts burn tokens and feel like a fake step.
-Axiom: leads (axiom 3) — compute should not force a person-shaped empty question.
-
-Status: **OPEN**.
+Status: **SETTLED** → **D163**.
 
 ---
 
-### A3. OP-TG-3 — Is “gap” the right name?
+### A3. OP-TG-3 — Meaning of “gap” — SETTLED (D164)
 
-Question:
-Is `kind: "gap"` the right word for “your why missed Y”?
+Matthew (t885u):
+> "missing is a valid state if outside of frame of the task. So we keep known gap as a space that we want to leave alone for now. Perhaps with a note on which stage it should be completed in."
 
-Where sources disagree:
-- Grammar uses `need` | `gap` | `blocked`.
-  See `docs/design/template-grammar/TEMPLATE-GRAMMAR.md:44`.
-- Example return uses `gap` for criticize-lead-why.
-  See `docs/design/template-grammar/TEMPLATE-GRAMMAR.md:135-138`.
-- No older D-number seats the word “gap”.
+Ruling:
+- `gap` means a **known gap**.
+- It is something missing that is **outside the task's frame** and is left alone on purpose.
+- Optional note: which stage should complete it.
 
-Options:
-1. Keep `gap`. (default)
-2. Rename to `miss` or `why_gap`.
-3. Fold into `need` and drop `gap`.
+**ASSUME-TG-GAP-1 (opinion needed):** the old “your why missed Y” critique is **not** a `gap`.
+Prima assumes it becomes a **request** (`need` / `blocked`) or a plain **note**.
+Flag for Matthew.
 
-Why the default:
-Reasoning: examples and checker already use `gap`; renaming now breaks the lab board for little gain.
-Axiom: fractal (axiom 2) — keep the same word at lab and seat until a named override.
-
-Status: **OPEN**.
+Status: **SETTLED** → **D164** (assumption flagged).
 
 ---
 
-### A4. OP-TG-4 — How do field lines map to face 01 and face 04?
+### A4. OP-TG-4 — Field lines to face 01 / 04 — OPEN
 
-Question:
-How do pack field lines (name, datatype, response, requests, insights) map to seated face 01 and face 04 cards?
+Matthew (t885u):
+> "No that is wrong, a pack comes from the template the ws runs. If a model needs to know the face 01 it should request it. We don't turn the 05 face into another faced page."
 
-Where sources disagree:
-- Page law: every 01/02 card needs a 04 card with `why:` and a body.
-  See `docs/design/DECISIONS-INDEX.md:63` (D32).
-  See `docs/spec/seqAddr.md:175-185`.
-- Template grammar says face `why:` is page law, not ws return grammar — map separately.
-  See `docs/design/template-grammar/RETURN.md:76` (C-TG-3).
-  See `docs/design/template-grammar/RETURN.md:63` (OP-TG-4).
+Direction (record only; not built):
+- A pack comes from the template the workstation runs.
+- If a model needs face 01, it **requests** it.
+- Do **not** turn the 05 face into another faced page.
+- Do **not** build a field-line-to-face map.
 
-Options:
-1. Field line ↔ one 01 card; lead_why ↔ matching 04 `why:` + body. (default)
-2. Field lines stay only in pack/return JSON; faces stay free-form until a later seat.
-3. Face 04 holds worker insights; face 01 holds lead law only (splits why kinds).
-
-Why the default:
-Reasoning: D32 already ties law (01) to person why (04). Mapping field lines that way reuses seated law.
-Axiom: why (axiom 4) — a law without its why is incomplete; keep the pair.
-Note: D32 is **settled**. This decision only picks the map from tg-0.1 slots onto that pair.
-
-Status: **OPEN** (map only; D32 stays).
+Status: **OPEN** (needs discussion). No D-number yet.
 
 ---
 
-### A5. Reason vs issue (Prima reading — confirm)
+### A5. Reason vs issue — SETTLED (D165)
 
-Question:
-Is this reading right?
-A **reason** is the plain explanation of a choice and needs no axiom.
-An **issue** is a problem found even when the job succeeded.
+Matthew (t885u): confirmed.
 
-Where sources disagree:
-- Template grammar states that reading as OP-TG-2.
-  See `docs/design/template-grammar/TEMPLATE-GRAMMAR.md:24-25`.
-  See `docs/design/template-grammar/RETURN.md:61`.
-- Dec 11 Director rulings seat **(why)** = reasoning + axiom for lead / request why.
-  They do not yet spell reason vs issue in a D-number.
-  See `docs/design/template-grammar/TEMPLATE-GRAMMAR.md:5`.
-  See `docs/design/template-grammar/TEMPLATE-GRAMMAR.md:23`.
+Ruling:
+- A **reason** is a plain explanation and needs no axiom.
+- An **issue** is a problem found even on a successful job.
 
-Options:
-1. Confirm Prima reading as seated. (default)
-2. Require an axiom on `reason` too.
-3. Forbid `issue` on a successful job.
-
-Why the default:
-Reasoning: it matches how people talk — a choice note is not a law-why; a bug note can appear on a done job.
-Axiom: why (axiom 4) — record the why when the choice is made; do not invent a fake axiom so the form looks full.
-Also matches missing (axiom 7) — an issue can mark what is not complete without rewriting success.
-
-Status: **OPEN** (needs Matthew confirm).
+Status: **SETTLED** → **D165**.
 
 ---
 
-### A6. ASSUME-WS-1 — Where does branch `workstation` start?
+### A6. ASSUME-WS-1 — Workstation branch start — SETTLED (D166)
 
-Question:
-Does the `workstation` (ws) product branch start from the old `wf` tip?
+Matthew (t885u):
+> "New branch /workstation"
 
-Where sources disagree:
-- Director t881u: replace branch `wf` with `workstation` (ws).
-  He did **not** order the start tip.
-  See `docs/survey/DELETED-BRANCHES.md:5` (t881u rename only).
-- Prima assumed the cut from wf tip `c5be1ad75d6b6878f2028abd28ae4d961748dd6e`.
-  See `docs/survey/BRANCH-SET.md:27` (ASSUME-WS-1).
-  See `docs/survey/RETURN.md:45`.
-- Newer demo tips (`3587315a`, `e17d55c7`) stay on `prima/recovery` until seated.
+Ruling:
+- `workstation` is the new branch that carries the new version.
+- Keep the existing `workstation` branch (cut from wf tip `c5be1ad7`).
 
-Options:
-1. Start from old wf tip. (default — already done; easy to redo)
-2. Rebuild `workstation` from wstat / grammar demo tips instead.
+**ASSUME-WS-1:** Prima’s reading is right that keeping the cut from `c5be1ad7` matches “new branch /workstation”.
+Opinion needed only if Matthew meant a different tip.
 
-Why the default:
-Reasoning: Prima’s assumption keeps the last live download line continuous, and the cut is already done and easy to redo if Matthew picks another tip.
-Axiom: lineage (axiom 6) — keep the product line continuous from the last live download tip until a different tip is granted.
-Note: t881u settles the **name** only (`wf` → `workstation`). The start tip stays an assumption.
-
-Status: **OPEN** (assumption).
+Status: **SETTLED** → **D166** (assumption marked).
 
 ---
 
-### A7. Which walk does the next ws build use?
+### A7. Guided CLI walk — SETTLED (D167)
 
-Question:
-For the next build of ws, which guided walk is the product path?
+Matthew (t885u):
+> "We are building workstation as the new version from wf that we are turning into a guided CLI for the models to use to follow and complete work."
 
-Where sources disagree:
-- Old demo still asks “why are you taking this job?”
-  See `docs/design/template-grammar/RETURN.md:75` (C-TG-2).
-- Grammar demo `ws-grammar.py` follows Dec 11 pack-why rules.
-  See `docs/design/template-grammar/RETURN.md:75-76`.
-- Dec 11 pack-why wins over Draft 02 “short why at each job.”
-  See `docs/design/template-grammar/RETURN.md:78` (C-TG-5).
+Ruling:
+- Workstation is the new version built from wf.
+- It is a guided CLI that models use to follow and complete work.
+- The next build uses the **grammar walk** (Dec 11 pack-why rules).
+- No “why are you taking this job” prompt.
 
-Options:
-1. Keep `ws.py` walk until a later seat.
-2. Switch next build to `ws-grammar.py` / tg-0.1 walk. (default)
-3. Ship both behind a flag.
-
-Why the default:
-Reasoning: Dec 11 Director pack-why already beat the old per-job why prompt for templates.
-Axiom: authority (axiom 1) — Director ruling on pack/return why outranks an older demo habit.
-
-Status: **OPEN** (blocks next ws build).
-
-Conflict notes folded here: none of the 58 are this file pair; it comes from template-grammar return C-TG-2. Listed because it blocks the build.
+Status: **SETTLED** → **D167**.
 
 ---
 
-### A8. OP-WS-2 — When does the product binary turn to “workstation”?
+### A8. Product name now — SETTLED (D168)
 
-Question:
-When may the download / product binary speak “workstation” instead of “workflow”?
+Matthew (t885u):
+> "Now."
 
-Where sources disagree:
-- Design assumes demo beside the old tip until Matthew seats the turn.
-  See `docs/design/cores/workstation/Workstation Core Design.html:364` (WS-O6).
-  See `docs/design/cores/workstation/Workstation Core Design.html:368` (OP-WS-2).
-- Branch rename `wf` → `workstation` already happened (t881u).
-  Product rebuild timing is still open.
+Ruling:
+- The product binary and its user-facing text say **workstation** now.
 
-Options:
-1. Wait for Matthew’s explicit rebuild seat. (default)
-2. Rebuild as soon as tg-0.1 + grammar walk pass a named trial.
-3. Rebuild now from recovery demos onto `workstation`.
-
-Why the default:
-Reasoning: t881u moved the branch name; it did not seat a binary rewrite.
-Axiom: trial (axiom 9) — do not promote the rename into the download until it faces the trial Matthew names.
-
-Status: **OPEN** (blocks product turn; branch name already settled).
+Status: **SETTLED** → **D168**.
 
 ---
 
@@ -442,22 +346,17 @@ Pass close-out (not in the 58 files, listed for clarity):
 | 57 | `docs/review/.../WORKSHOP-CORE-DESIGN-v17-2026-12-01.md` | SETTLED | B5 |
 | 58 | `docs/review/.../rulings/QUESTIONS-FOR-DIRECTOR.md` | SETTLED | B5 |
 
-Open sheet items A1–A8 are **not** raw conflict-note leftovers.
-They are the real decisions that still block or shape the next ws build after the 58 notes were folded.
-None of A1–A8 is settled from a ruling yet (open = 8).
+Named sheet items A1–A8 are **not** raw conflict-note leftovers.
+t885u settled A1–A3 and A5–A8 (D162–D168).
+A4 stays open for discussion with Matthew.
 
 ---
 
 ## D. Suggested review order
 
-1. A1 axiom cite shape (default already follows D17 / Axioms.md).
-2. A5 reason vs issue (confirm).
-3. A3 gap name.
-4. A2 empty requests line.
-5. A4 field-line → face 01/04 map.
-6. A7 which walk for next build.
-7. A8 when product binary turns.
-8. A6 workstation start tip (Prima assumption; already cut, easy to redo).
+1. A4 (only open item) — pack vs faces; no field-line map.
+2. ASSUME-TG-GAP-1 — where “your why missed Y” goes now.
+3. ASSUME-WS-1 — confirm tip `c5be1ad7` if needed.
 
 ---
 

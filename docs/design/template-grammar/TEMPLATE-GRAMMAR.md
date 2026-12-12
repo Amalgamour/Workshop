@@ -2,7 +2,7 @@
 
 **Status:** Design for Director review (Dec 11, 2026). Not seated law.  
 **Branch:** `cursor/template-grammar-2026-12-11`  
-**Rulings applied:** Matthew Dec 11 morning (1–5). Prima quasi-math reading marked **assumption** (OP-TG-1).
+**Rulings applied:** Matthew Dec 11 morning (1–5); t885u D162–D168 (axiom optional/number; skip requests on success; known gap; reason/issue; workstation CLI).
 
 ---
 
@@ -20,9 +20,9 @@ Matthew’s column sketch is the UI shape: each **field line** has a name, datat
 
 | Term | Who | Meaning |
 | --- | --- | --- |
-| **(why)** | Lead on work item; worker only in `requests[]` | **Intelligent reasoning + axiom** (Matthew ruling 3; axiom cite OP-TG-1). |
-| **reason** | Worker (or lead) in `insights[]` | Plain explanation of a choice; **no axiom required** (Prima reading — assumption until Matthew confirms). |
-| **issue** | Worker in `insights[]` | A problem found, including when the job still “succeeded.” |
+| **(why)** | Lead on work item; worker only in `requests[]` | Reasoning required; **axiom number optional** and only when it changes the outcome (D162 / t885u; cite form D17). |
+| **reason** | Worker (or lead) in `insights[]` | Plain explanation of a choice; **no axiom** (D165). |
+| **issue** | Worker in `insights[]` | A problem found, including when the job still “succeeded.” (D165) |
 
 Forbidden: worker **(why)** as its own step, `why_summary`, or a `why:` line on a completed job outside `requests`.
 
@@ -41,7 +41,7 @@ item_line     ::= work_id response requests? insights?
 response      ::= text
 requests      ::= request+
 request       ::= kind payload worker_why
-kind          ::= "need" | "gap" | "blocked"
+kind          ::= "need" | "gap" | "blocked"   # gap = known gap outside frame (D164); need/blocked = cannot finish or needs authority (D163)
 worker_why    ::= reasoning axiom_ref
 insights      ::= insight+
 insight       ::= "reason" text | "issue" text

@@ -7,14 +7,14 @@
       "response": "Paddles and court drawn; no ball sprite yet."
     },
     "w02": {
-      "response": "Placeholder circle; collision untested without final art.",
+      "response": "Cannot finish bounce tests without a defined ball radius.",
       "requests": [
         {
           "kind": "need",
           "need": "ball sprite asset or procedural spec with radius",
           "why": {
-            "reasoning": "I need a defined ball bitmap because placeholder scale does not match paddle height for credible bounce tests.",
-            "axiom": "Axioms.md:7"
+            "reasoning": "Without a defined ball size I cannot complete credible bounce tests against paddle height.",
+            "axiom": "7"
           }
         }
       ]
