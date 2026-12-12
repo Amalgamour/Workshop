@@ -156,7 +156,7 @@ fn folder_state_skips_withdrawn_and_keeps_closed_live_and_halted() {
     let door = "10.10.10.0400";
     let door_dir = e.root.join("pages").join(door);
     fs::create_dir_all(&door_dir).unwrap();
-    wf::log::append(
+    workstation::log::append(
         &door_dir.join("log.jsonl"),
         "0",
         1,
@@ -173,8 +173,8 @@ fn folder_state_skips_withdrawn_and_keeps_closed_live_and_halted() {
         }),
     )
     .unwrap();
-    let p = wf::page::Page::load(&door_dir).unwrap();
-    wf::reprint_views(&p).unwrap();
+    let p = workstation::page::Page::load(&door_dir).unwrap();
+    workstation::reprint_views(&p).unwrap();
     let text = fs::read_to_string(door_dir.join("00.md")).unwrap();
     let mut missing = Vec::new();
     for line in [

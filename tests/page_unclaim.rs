@@ -19,7 +19,7 @@ fn unclaim_prime_clears_open_claim() {
             "pri",
         ],
     );
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.pass(1).unwrap().claim.is_none());
     assert_eq!(p.pass(1).unwrap().tail, "pack");
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);

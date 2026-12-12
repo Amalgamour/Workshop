@@ -316,7 +316,7 @@ fn failed_build_bin() -> PathBuf {
     #[cfg(windows)]
     let bin = dir.join("target").join("debug").join("wf.exe");
     #[cfg(not(windows))]
-    let bin = dir.join("target").join("debug").join("wf");
+    let bin = dir.join("target").join("debug").join("workstation");
     let stamp = dir.join("built-from.txt");
     if bin.is_file() && fs::read_to_string(&stamp).ok().as_deref() == Some(FAILED_BUILD) {
         return bin;
@@ -342,7 +342,7 @@ fn failed_build_bin() -> PathBuf {
     let built = Command::new("cargo")
         .current_dir(&dir)
         .env_remove("CARGO_TARGET_DIR")
-        .args(["build", "--bin", "wf"])
+        .args(["build", "--bin", "workstation"])
         .output()
         .unwrap();
     assert!(

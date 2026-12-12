@@ -19,7 +19,7 @@ fn withdraw_at_pack_with_no_claim_keeps_the_pass() {
     assert!(log.contains("\"kind\":\"draft\""), "{log}");
     assert!(log.contains("\"kind\":\"pack\""), "{log}");
     assert!(log.contains("\"kind\":\"withdraw\""), "{log}");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     let x = p.pass(1).unwrap();
     assert_eq!(x.tail, "withdrawn");
     assert!(x.claim.is_none());
@@ -58,7 +58,7 @@ fn withdraw_is_refused_at_open_or_later() {
     let before = e.log();
     e.no(&["withdraw", PG, "1", "--why", "too late (t0408)", "--as", "pri"], "is at 'closed'");
     assert_eq!(e.log(), before);
-    assert!(wf::page::Page::load(&e.page()).unwrap().pass(1).is_ok());
+    assert!(workstation::page::Page::load(&e.page()).unwrap().pass(1).is_ok());
 }
 
 /// After withdraw, a builder cannot claim the pass, and the log is unchanged.
@@ -72,7 +72,7 @@ fn a_later_claim_is_refused() {
     let before = e.log();
     e.no(&["claim", PG, "1", "--as", "bob"], "is at 'withdrawn'");
     assert_eq!(e.log(), before);
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     let x = p.pass(1).unwrap();
     assert_eq!(x.tail, "withdrawn");
     assert!(x.claim.is_none());
@@ -130,11 +130,11 @@ fn after_withdraw_draft_and_pack_next_pass_works() {
     e.ok(&["withdraw", PG, "1", "--why", "wrong scope (t0408)", "--as", "pri"]);
     e.held("04", "pri", &["face-write", PG, "06", "--text", "read 04 after withdraw", "--as", "pri"]);
     e.draft("src/a.rs", "cargo --version");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.pass(1).unwrap().tail, "withdrawn");
     assert_eq!(p.pass(2).unwrap().tail, "draft");
     e.held("05", "pri", &["pack", PG, "2", "--as", "pri"]);
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.pass(2).unwrap().tail, "pack");
 }
 
@@ -156,14 +156,14 @@ fn old_withdraw_log_without_why_still_replays() {
     let e = Env::ready("wd-old");
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     p.add("pri", "prime", "withdraw", json!({"pass": 1})).unwrap();
-    wf::reprint_views(&p).unwrap();
+    workstation::reprint_views(&p).unwrap();
     let log = e.log();
     let line = log.lines().find(|l| l.contains("\"kind\":\"withdraw\"")).expect("withdraw line");
     assert!(line.contains("\"pass\":1"), "{line}");
     assert!(!line.contains("\"why\""), "{line}");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.pass(1).unwrap().tail, "withdrawn");
     assert!(!p.pass(1).unwrap().is_open_tail());
 }

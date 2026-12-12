@@ -7,7 +7,7 @@ use common::add_held;
 use serde_json::json;
 use std::fs;
 use std::path::{Path, PathBuf};
-use wf::page::Page;
+use workstation::page::Page;
 
 fn work_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("wf-page-0407-{}-{name}", std::process::id()));
@@ -33,7 +33,7 @@ fn init(pages: &Path, addr: &str, title: &str) -> Page {
 }
 
 fn stamp(p: &Page) -> String {
-    wf::reprint_views(p).unwrap();
+    workstation::reprint_views(p).unwrap();
     fs::read_to_string(p.dir.join("00.md")).unwrap()
 }
 

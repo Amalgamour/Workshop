@@ -313,7 +313,7 @@ fn lock_face_for(kind: &str, data: &serde_json::Value) -> Option<&'static str> {
 /// through the same `Page::add` path the wf commands use. The page ends with no holder.
 /// The 98-pass seed stays in-process: spawning wf once per event would blow the 10s bound
 /// on `draft_refuses_a_99th_pass`, and that assertion stays.
-pub fn add_held(p: &mut wf::page::Page, actor: &str, role: &str, kind: &str, data: serde_json::Value) {
+pub fn add_held(p: &mut workstation::page::Page, actor: &str, role: &str, kind: &str, data: serde_json::Value) {
     if let Some(face) = lock_face_for(kind, &data) {
         p.add(actor, "worker", "lockout", serde_json::json!({"face": face, "reason": "work"})).unwrap();
         let seq = p.events.len() as u64;
@@ -326,13 +326,13 @@ pub fn add_held(p: &mut wf::page::Page, actor: &str, role: &str, kind: &str, dat
 
 /// Closed passes written through the tool's own log append (Page::add), not 98 process runs.
 pub fn seed_closed_passes(e: &Env, count: u32) {
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     for i in 1..=count {
         for (actor, role, kind, data) in closed_chain(i, "passed") {
             add_held(&mut p, actor, role, kind, data);
         }
     }
-    wf::reprint_views(&p).unwrap();
+    workstation::reprint_views(&p).unwrap();
 }
 
 /// Every entry of one pass from draft to close, in the order the log rules need.

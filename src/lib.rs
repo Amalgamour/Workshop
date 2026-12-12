@@ -7,6 +7,7 @@ mod board;
 mod chars;
 mod cmd;
 mod git;
+pub mod grammar;
 pub mod log;
 pub mod pack_delegate;
 pub mod page;
@@ -25,8 +26,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-const HELP: &str = "wf - Workshop workflow tool (see README.md)
-Every command that writes needs --as <name> (or set WF_AS).
+const HELP: &str = "workstation - Workshop guided CLI (D168). Grammar walk is the real program (D167).
+  (no args) | walk | work     guided tg-0.1 grammar walk (framing; D162–D169)
+  work-legacy                 old page claim/return session (kept for comparison)
+Every page-write command needs --as <name> (or set WF_AS).
   init-page <page> --title T --person P --prime L --grant \"src/,tests/x.rs\" --grant-ref t300u [--system --system-ref tNNNu]
   set-prime <page> <name> --ref tNNNu         person or current prime
   set-pack-delegate <page> <name> --ref tNNNu [--revoke]   person or prime; a pack-delegate may pack, and may not close or sign off
@@ -59,10 +62,11 @@ Every command that writes needs --as <name> (or set WF_AS).
   intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
   board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
                                                 no page: one line per page (book board)
-  work                                          worker session: sign in, claim, jobs, return
+  walk | work                                   guided grammar walk (real program)
+  work-legacy                                   old worker session: claim, jobs, return
   build                                         Prime session: design check, pack, seal, issue
   show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
-Root folder: current folder, or WF_ROOT.";
+Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.";
 
 pub struct Args {
     pub pos: Vec<String>,
@@ -145,16 +149,25 @@ pub fn reprint_views(p: &Page) -> log::Res<()> {
 }
 
 pub fn run(raw: &[String]) -> log::Res<()> {
-    let c = raw.first().map(|s| s.as_str()).unwrap_or("help");
+    // No args → grammar walk (real program). `help` still available explicitly.
+    let c = raw.first().map(|s| s.as_str()).unwrap_or("walk");
     let a = Args::parse(&raw[1.min(raw.len())..]);
-    let root = std::env::var("WF_ROOT").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from("."));
-    let who = a.flag("as").map(String::from).or_else(|| std::env::var("WF_AS").ok()).unwrap_or_default();
+    let root = std::env::var("WORKSTATION_ROOT")
+        .or_else(|_| std::env::var("WF_ROOT"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from("."));
+    let who = a
+        .flag("as")
+        .map(String::from)
+        .or_else(|| std::env::var("WORKSTATION_AS").ok())
+        .or_else(|| std::env::var("WF_AS").ok())
+        .unwrap_or_default();
     if c == "help" || c == "--help" {
         println!("{HELP}");
         return Ok(());
     }
     if c == "re-pack" || c == "repack" {
-        return Err("refused: there is no wf re-pack command; use pack-typo notes on the return (D157)".into());
+        return Err("refused: there is no workstation re-pack command; use pack-typo notes on the return (D157)".into());
     }
     if c == "builder-prompt" {
         let addr = a.pos.first().ok_or("give the page address")?;
@@ -166,7 +179,11 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         let p = Page::load(&dir)?;
         return cmd::builder_prompt(&p, &a);
     }
-    if c == "work" {
+    // Real program: guided tg-0.1 grammar walk (D167). Framing only (t813u).
+    if c == "walk" || c == "work" {
+        return grammar::run(&root);
+    }
+    if c == "work-legacy" {
         return work::run(&root);
     }
     if c == "build" {

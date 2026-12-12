@@ -175,7 +175,7 @@ fn withdrawn_pass_is_not_current() {
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     e.ok(&["withdraw", PG, "1", "--why", "packed pass unused (t0424)", "--as", "pri"]);
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.pass(1).unwrap().tail, "withdrawn");
     let line = book_line(&e);
     assert!(line.contains("| claimed by none |"), "{line}");

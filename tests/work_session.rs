@@ -7,8 +7,8 @@ use std::fs;
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use wf::prompt::{AskResult, Prompter};
-use wf::work::run_with;
+use workstation::prompt::{AskResult, Prompter};
+use workstation::work::run_with;
 
 const PG: &str = "10.10.10.9091";
 
@@ -183,7 +183,7 @@ fn work_old_shape_claim_return_and_show() {
     let log = fs::read_to_string(page_dir(&e).join("log.jsonl")).unwrap();
     assert!(log.contains("\"kind\":\"claim\""), "{log}");
     assert!(log.contains("\"kind\":\"return\""), "{log}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
     let face06_after = fs::read_to_string(page_dir(&e).join("06.md")).unwrap_or_default();
     assert_eq!(face06_before, face06_after, "face 06 must not change");
@@ -237,7 +237,7 @@ fn work_new_shape_pack() {
     let (ok2, out2) = pipe_work(&e, &script2);
     assert!(ok2, "{out2}");
     assert!(out2.contains("DONE"), "{out2}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
 }
 
@@ -361,7 +361,7 @@ fn code_item_does_not_append_typed_words() {
     assert!(r.is_ok(), "{:?}", r.err());
     let body = fs::read_to_string(e.root.join("game/src/a.rs")).unwrap();
     assert!(!body.contains("fix constant"), "typed words must not land in code file");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let ret = page.pass(1).unwrap().ret.as_ref().unwrap();
     let commit = ret["commit"].as_str().unwrap();
     let names = e.git(&["show", "--name-only", "--pretty=format:", commit]);
@@ -383,7 +383,7 @@ fn eof_before_filing_records_no_return() {
         + "\n";
     let (ok, _) = pipe_work(&e, &part);
     assert!(ok);
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "open");
     assert!(
         e.root
@@ -519,7 +519,7 @@ fn preexisting_in_scope_dirty_not_in_return_commit() {
         + "\n";
     let (ok, out) = pipe_work(&e, &script);
     assert!(ok, "{out}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -565,7 +565,7 @@ fn return_commit_keeps_global_git_identity() {
         .unwrap();
     let o = child.wait_with_output().unwrap();
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -646,7 +646,7 @@ fn pre_staged_file_not_in_return_commit() {
         i: 0,
     };
     run_with(&e.root, &mut pr).unwrap();
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -714,7 +714,7 @@ fn unnamed_in_scope_file_in_return_commit() {
         done: false,
     };
     run_with(&e.root, &mut pr).unwrap();
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -742,7 +742,7 @@ fn collapsed_untracked_in_scope_file_stays_out_of_return() {
         + "\n";
     let (ok, out) = pipe_work(&e, &script);
     assert!(ok, "{out}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -847,7 +847,7 @@ fn outside_may_touch_warns_and_return_still_files() {
     };
     let out = run_with(&e.root, &mut pr);
     assert!(out.is_ok(), "{:?}", out.err());
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
     let joined = pr.out.join("\n");
     assert!(
@@ -922,7 +922,7 @@ fn stop_resume_clean_start_puts_session_file_in_commit() {
         + "\n";
     let (ok2, out2) = pipe_work(&e, &resume);
     assert!(ok2, "{out2}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -949,7 +949,7 @@ fn stop_resume_doc_mid_typing_files_document() {
         + "\n";
     let (ok2, out2) = pipe_work(&e, &resume);
     assert!(ok2, "{out2}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -1013,7 +1013,7 @@ fn new_file_inside_untracked_subdir_in_commit() {
         done: false,
     };
     run_with(&e.root, &mut pr).unwrap();
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     let commit = page.pass(1).unwrap().ret.as_ref().unwrap()["commit"]
         .as_str()
         .unwrap();
@@ -1038,7 +1038,7 @@ fn invalid_job_status_is_reasked() {
         + "\n";
     let (ok, out) = pipe_work(&e, &script);
     assert!(ok, "{out}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
 }
 
@@ -1056,7 +1056,7 @@ fn invalid_pack_typo_is_reasked() {
         + "\n";
     let (ok, out) = pipe_work(&e, &script);
     assert!(ok, "{out}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
 }
 
@@ -1081,7 +1081,7 @@ fn deleted_untracked_at_start_not_passed_to_git_add() {
         + "\n";
     let (ok, out) = pipe_work(&e, &resume);
     assert!(ok, "{out}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
 }
 
@@ -1106,7 +1106,7 @@ fn deleted_tracked_in_scope_can_still_file_return() {
         + "\n";
     let (ok, out) = pipe_work(&e, &resume);
     assert!(ok, "{out}");
-    let page = wf::page::Page::load(&page_dir(&e)).unwrap();
+    let page = workstation::page::Page::load(&page_dir(&e)).unwrap();
     assert_eq!(page.pass(1).unwrap().tail, "return");
     let ret = page.pass(1).unwrap().ret.as_ref().unwrap();
     let commit = ret["commit"].as_str().unwrap();

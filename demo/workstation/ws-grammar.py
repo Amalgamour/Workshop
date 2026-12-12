@@ -171,7 +171,15 @@ def main() -> None:
     for i, item in enumerate(items, 1):
         say(f"--- Item {i} of {len(items)} ---")
         answers[item["id"]] = collect_item(item)
-    file_return(pack, identity, answers)
+    out = file_return(pack, identity, answers)
+    face05 = cfg.get("face05_return")
+    if face05:
+        face_path = Path(face05)
+        if not face_path.is_absolute():
+            face_path = (Path.cwd() / face_path).resolve()
+        face_path.parent.mkdir(parents=True, exist_ok=True)
+        face_path.write_text(out.read_text(encoding="utf-8"), encoding="utf-8")
+        say(f"Face 05 return filed (via tails, no new faced page — D169): {face_path}")
     say("Done. Run: python3 docs/design/template-grammar/check.py --pack <pack> --return <return>")
 
 

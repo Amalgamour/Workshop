@@ -363,7 +363,7 @@ fn open_one(e: &Env, jobs: &str) {
 fn open_old(e: &Env, ver: &str) {
     let start = e.git(&["rev-parse", "HEAD"]);
     let name = format!("{PG}.05.01");
-    let mut page = wf::page::Page::load(&e.page()).unwrap();
+    let mut page = workstation::page::Page::load(&e.page()).unwrap();
     let mut fields = serde_json::Map::new();
     for (k, v) in [
         ("repo", "game"),
@@ -398,13 +398,13 @@ fn open_old(e: &Env, ver: &str) {
     if ver == "2" || ver == "3" || ver == "4" {
         let mut preview = page.pass(1).unwrap().clone();
         preview.pack = Some(d.clone());
-        d["agents_hash"] = serde_json::json!(wf::log::sha(&wf::render::agents(&page, &preview).unwrap()));
+        d["agents_hash"] = serde_json::json!(workstation::log::sha(&workstation::render::agents(&page, &preview).unwrap()));
         preview.pack = Some(d.clone());
-        d["prompt_hash"] = serde_json::json!(wf::log::sha(&wf::render::prompt(&page, &preview).unwrap()));
+        d["prompt_hash"] = serde_json::json!(workstation::log::sha(&workstation::render::prompt(&page, &preview).unwrap()));
     }
     add_held(&mut page, "pri", "prime", "pack", d);
     add_held(&mut page, "bob", "builder", "claim", serde_json::json!({"pass": 1}));
-    wf::reprint_views(&page).unwrap();
+    workstation::reprint_views(&page).unwrap();
 }
 
 fn pack_hash(e: &Env) -> String {

@@ -1,9 +1,9 @@
 mod common;
 
 use common::Env;
-use wf::page::Page;
-use wf::prompt::{AskResult, Prompter};
-use wf::build::run_with;
+use workstation::page::Page;
+use workstation::prompt::{AskResult, Prompter};
+use workstation::build::run_with;
 
 const PG: &str = "10.10.10.9092";
 
@@ -130,7 +130,7 @@ fn wf_build_seals_and_issues_structured_pack() {
     assert_eq!(pass.tail, "pack");
     assert!(pass.issue.is_some(), "build session must issue the pack");
     assert!(pass.pack.is_some());
-    let jobs = wf::render::jobs(&pass.fields);
+    let jobs = workstation::render::jobs(&pass.fields);
     assert!(jobs.iter().any(|(id, _)| id == "w02"));
     let w01 = jobs.iter().find(|(id, _)| id == "w01").unwrap().1.clone();
     assert!(w01.contains("kind: write"), "{w01}");

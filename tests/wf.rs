@@ -1677,11 +1677,11 @@ fn sha_map(dir: &PathBuf) -> std::collections::BTreeMap<String, String> {
 /// Log entries written through the tool's own append (Page::add), then views reprinted.
 /// Stands in for old log entries and for states the commands cannot reach today.
 fn seed(e: &Env, page: &str, evs: &[(&str, &str, &str, serde_json::Value)]) {
-    let mut p = wf::page::Page::load(&e.root.join("pages").join(page)).unwrap();
+    let mut p = workstation::page::Page::load(&e.root.join("pages").join(page)).unwrap();
     for (actor, role, kind, data) in evs {
         add_held(&mut p, actor, role, kind, data.clone());
     }
-    wf::reprint_views(&p).unwrap();
+    workstation::reprint_views(&p).unwrap();
 }
 
 
@@ -2210,7 +2210,7 @@ fn pass_numbers_outside_01_98_are_refused_not_wrapped() {
     assert!(code == Some(1) && out.contains("a pack for pass 4294967297, outside 01-98 (R9)"), "{out}");
     e.lock("04", "pri");
     let before = e.log();
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     let err = p.add("pri", "prime", "draft", serde_json::json!({"pass": 4_294_967_297u64, "fields": {}, "pins": {}})).unwrap_err();
     assert!(err.contains("outside 01-98 (R9)"), "{err}");
     assert_eq!(e.log(), before);
@@ -2224,7 +2224,7 @@ fn refused_append_says_nothing_was_written_and_why() {
     let e = Env::ready("append-guard");
     e.lock("05", "bob");
     let before = e.log();
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     let err = p.add("bob", "builder", "claim", serde_json::json!({"pass": 5})).unwrap_err();
     assert_eq!(err, "refused, nothing written: a claim for 05.05, which was never drafted");
     let err = p.add("mat", "person", "init", serde_json::json!({"address": PG})).unwrap_err();
@@ -3462,7 +3462,7 @@ fn failed_check_leaves_claim_name() {
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
     assert!(e.ret(1, &sha, "bob").0);
     e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.passes[&1].tail, "review");
     assert_eq!(p.passes[&1].claim.as_deref(), Some("bob"));
     let st = e.ok(&["status", PG]);

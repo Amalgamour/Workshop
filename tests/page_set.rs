@@ -5,7 +5,7 @@ mod common;
 use common::Env;
 use std::fs;
 use std::process::Command;
-use wf::page::Page;
+use workstation::page::Page;
 
 const DOOR: &str = "90.50.10.0400";
 const WORK: &str = "90.50.10.0401";

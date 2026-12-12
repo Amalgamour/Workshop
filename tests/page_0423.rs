@@ -128,13 +128,13 @@ fn lockout_on_01_lasts_across_two_face_writes_until_release() {
     e.no(&["lockout", PG, "04", "--reason", "again", "--as", "pri"], "face 01 is locked by pri");
     e.no(&["lockout", PG, "01", "--reason", "again", "--as", "bob"], "face 01 is locked by pri");
     assert_eq!(e.log().matches("\"kind\":\"lockout\"").count(), 1);
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     let err = p.add("bob", "worker", "lockout", serde_json::json!({"face": "05", "reason": "again"})).unwrap_err();
     assert!(err.contains("face 01 is locked by pri"), "{err}");
     unlock(&e, "pri");
     let gone = e.ok(&["try-out", PG, "--as", "bob"]);
     assert!(gone.contains("no lockout holds"), "{gone}");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.hold.is_none());
     e.ok(&["lockout", PG, "05", "--reason", "after", "--as", "bob"]);
 }
@@ -175,7 +175,7 @@ fn work_refuses_with_no_lock_and_under_another_workers_lock() {
     let before = e.log();
     e.no(&["release", PG, "--as", "bob"], "face 01 is locked by pri");
     assert_eq!(e.log(), before);
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     let seq = p.hold.as_ref().unwrap().seq;
     let err = p.add("bob", "worker", "release", serde_json::json!({"face": "01", "lockout": seq})).unwrap_err();
     assert!(err.contains("face 01 is locked by pri"), "{err}");
@@ -192,7 +192,7 @@ fn session_05_returns_under_the_lock_and_checks_after_release() {
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a is 2");
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(ok, "{out}");
-    let held = wf::page::Page::load(&e.page()).unwrap();
+    let held = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(held.hold.as_ref().unwrap().worker, "bob");
     assert_eq!(held.hold.as_ref().unwrap().face, "05");
     assert_eq!(held.pass(1).unwrap().tail, "return");
@@ -226,7 +226,7 @@ fn second_claim_is_refused_while_one_claim_is_open() {
     lock(&e, "05", "bob", "claim 2");
     e.no(&["claim", PG, "2", "--as", "bob"], "a second claim is refused");
     e.no(&["claim", PG, "1", "--as", "bob"], "first claim wins");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.pass(2).unwrap().claim.is_none());
     assert_eq!(p.pass(1).unwrap().tail, "open");
 }
@@ -236,7 +236,7 @@ fn withdraw_still_runs_without_a_lockout() {
     let e = packed("wd", None);
     let out = e.ok(&["withdraw", PG, "1", "--why", "unclaimed pack (t629u)", "--as", "pri"]);
     assert!(out.contains("withdrew 05.01"), "{out}");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(p.pass(1).unwrap().tail, "withdrawn");
     assert!(p.hold.is_none());
     assert!(!p.pass(1).unwrap().is_open_tail());
@@ -264,7 +264,7 @@ fn override_accepts_the_book_prime_or_the_person() {
     assert!(log.contains("\"prime\":\"lead\""), "{log}");
     assert!(log.contains("\"revision\":2"), "{log}");
     assert!(log.contains("\"person\":\"mat\""), "{log}");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.hold.is_none());
     lock(&e, "04", "bob", "again");
     let out = e.ok(&["release", PG, "--override", "--reason", "person clears it", "--as", "mat"]);
@@ -289,7 +289,7 @@ fn missing_book_lets_only_the_person_override() {
     assert!(release.contains(&format!("\"book\":\"{BOOK}\"")), "{release}");
     assert!(release.contains("\"person\":\"mat\""), "{release}");
     assert!(!release.contains("\"prime\""), "{release}");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.hold.is_none());
 }
 
@@ -330,7 +330,7 @@ fn push_accepts_a_prefix_extension() {
     assert!(local.starts_with(&before), "local log is not an extension of the published prefix");
     assert!(local.len() > before.len());
     assert_eq!(origin_log(&e), local);
-    let held = wf::page::Page::load(&e.page()).unwrap();
+    let held = workstation::page::Page::load(&e.page()).unwrap();
     assert_eq!(held.hold.as_ref().map(|h| h.worker.as_str()), Some("bob"));
 }
 
@@ -342,12 +342,12 @@ const PUBLISHED_0423: &[u8] = include_bytes!("../.workshop/logs/90.50.10.0423/lo
 fn raw(dir: &std::path::Path, actor: &str, role: &str, kind: &str, data: serde_json::Value) {
     let path = dir.join("log.jsonl");
     let (n, head) = if path.is_file() {
-        let (ev, head) = wf::log::read(&path).unwrap();
+        let (ev, head) = workstation::log::read(&path).unwrap();
         (ev.len() as u64 + 1, head)
     } else {
         (1, "0".into())
     };
-    wf::log::append(&path, &head, n, actor, role, kind, data).unwrap();
+    workstation::log::append(&path, &head, n, actor, role, kind, data).unwrap();
 }
 
 /// A finished pass written the way earlier wf wrote it: no lockout entry.
@@ -373,12 +373,12 @@ fn write_legacy_faces(dir: &std::path::Path) {
 }
 
 fn reprint(dir: &std::path::Path) {
-    let p = wf::page::Page::load(dir).unwrap();
-    wf::reprint_views(&p).unwrap();
+    let p = workstation::page::Page::load(dir).unwrap();
+    workstation::reprint_views(&p).unwrap();
 }
 
 fn load_err(dir: &std::path::Path, want: &str) {
-    match wf::page::Page::load(dir) {
+    match workstation::page::Page::load(dir) {
         Err(err) => {
             assert!(err.contains(want), "{err}");
             assert!(err.contains("cannot be read"), "{err}");
@@ -397,9 +397,9 @@ fn status_and_verify(e: &Env, addr: &str, bytes: &[u8]) {
     let status = e.ok(&["status", addr]);
     assert!(status.contains(&format!("page {addr}")), "{status}");
     assert!(status.contains("entries"), "{status}");
-    let page = wf::page::Page::load(&dir).unwrap();
+    let page = workstation::page::Page::load(&dir).unwrap();
     assert!(!page.events.is_empty());
-    let reprinted = wf::reprint_views(&page);
+    let reprinted = workstation::reprint_views(&page);
     let (ok, verify) = e.wf(&["verify", addr]);
     assert_eq!(fs::read(&log).unwrap(), bytes, "status or verify changed the log");
     match reprinted {
@@ -422,7 +422,7 @@ fn pre_lockout_order_loads_and_a_new_write_still_needs_a_lock() {
     fs::create_dir_all(&dir).unwrap();
     write_closed_without_lock(&dir);
     let bytes = fs::read(dir.join("log.jsonl")).unwrap();
-    let p = wf::page::Page::load(&dir).unwrap();
+    let p = workstation::page::Page::load(&dir).unwrap();
     assert_eq!(p.pass(1).unwrap().tail, "closed");
     assert!(p.hold.is_none());
     assert!(!p.seen_lockout);
@@ -437,7 +437,7 @@ fn pre_lockout_order_loads_and_a_new_write_still_needs_a_lock() {
     e.no(&["draft", PG, "--file", file.to_str().unwrap(), "--as", "pri"], "lockout first");
     e.no(&["pack", PG, "1", "--as", "pri"], "lockout first");
     e.no(&["claim", PG, "1", "--as", "bob"], "lockout first");
-    let mut p = wf::page::Page::load(&dir).unwrap();
+    let mut p = workstation::page::Page::load(&dir).unwrap();
     let err = p.add("pri", "prime", "face", serde_json::json!({"face": "01", "mode": "replace", "section": "", "text": "n"})).unwrap_err();
     assert!(err.contains("lockout first"), "{err}");
     assert!(err.contains("nothing written"), "{err}");
@@ -451,7 +451,7 @@ fn legacy_page_takes_its_first_lock_and_release_does_not_restore_the_exemption()
     fs::create_dir_all(&dir).unwrap();
     write_legacy_faces(&dir);
     let prefix = fs::read(dir.join("log.jsonl")).unwrap();
-    let p = wf::page::Page::load(&dir).unwrap();
+    let p = workstation::page::Page::load(&dir).unwrap();
     assert!(!p.seen_lockout);
     assert_eq!(p.faces.get("01").map(|f| f.version), Some(1));
     reprint(&dir);
@@ -462,7 +462,7 @@ fn legacy_page_takes_its_first_lock_and_release_does_not_restore_the_exemption()
     unlock(&e, "pri");
     e.no(&["face-write", PG, "01", "--text", "Goal: a.\nDone when: after.", "--as", "pri"], "lockout first");
     e.no(&["face-write", PG, "06", "--text", "after release", "--as", "pri"], "lockout first");
-    let p = wf::page::Page::load(&dir).unwrap();
+    let p = workstation::page::Page::load(&dir).unwrap();
     assert!(p.seen_lockout);
     assert!(p.hold.is_none());
     let now = fs::read(dir.join("log.jsonl")).unwrap();
@@ -481,7 +481,7 @@ fn post_lockout_replay_checks_lifecycle() {
     raw(&good, "pri", "worker", "release", serde_json::json!({"face": "01", "lockout": 2}));
     raw(&good, "pri", "worker", "lockout", serde_json::json!({"face": "04", "reason": "plan"}));
     raw(&good, "pri", "prime", "face", serde_json::json!({"face": "06", "mode": "append", "section": "note", "text": "while 04 is held"}));
-    let p = wf::page::Page::load(&good).unwrap();
+    let p = workstation::page::Page::load(&good).unwrap();
     assert!(p.seen_lockout);
     assert_eq!(p.hold.as_ref().map(|h| h.face.as_str()), Some("04"));
     assert_eq!(p.hold.as_ref().map(|h| h.worker.as_str()), Some("pri"));
@@ -542,7 +542,7 @@ fn published_0408_and_0423_logs_load_without_changing_bytes() {
 fn override_basis_survives_book_prime_succession() {
     let e = start("succ");
     book(&e);
-    let book = wf::page::Page::load(&e.root.join("pages").join(BOOK)).unwrap();
+    let book = workstation::page::Page::load(&e.root.join("pages").join(BOOK)).unwrap();
     assert_eq!(book.primes.last().map(|(_, from, _)| *from), Some(2));
     lock(&e, "05", "bob", "left");
     let out = e.ok(&["release", PG, "--override", "--reason", "holder left", "--as", "lead"]);
@@ -551,9 +551,9 @@ fn override_basis_survives_book_prime_succession() {
     assert!(recorded.contains("\"prime\":\"lead\""), "{recorded}");
     assert!(recorded.contains("\"revision\":2"), "{recorded}");
     e.ok(&["set-prime", BOOK, "bea", "--ref", "tbea", "--as", "mat"]);
-    let book = wf::page::Page::load(&e.root.join("pages").join(BOOK)).unwrap();
+    let book = workstation::page::Page::load(&e.root.join("pages").join(BOOK)).unwrap();
     assert_eq!(book.prime, "bea");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.hold.is_none());
     assert!(p.seen_lockout);
     assert_eq!(e.log(), recorded, "succession rewrote the work page");
@@ -563,7 +563,7 @@ fn override_basis_survives_book_prime_succession() {
     e.no(&["release", PG, "--override", "--reason", "work prime", "--as", "pri"], "only the book's Prime");
     e.no(&["release", PG, "--override", "--reason", "first prime", "--as", "old"], "only the book's Prime");
     assert_eq!(e.log(), held);
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     let seq = p.hold.as_ref().unwrap().seq;
     let stale = serde_json::json!({
         "face": "05", "lockout": seq, "holder": "bob", "override": true, "reason": "stale",
@@ -589,17 +589,17 @@ fn old_shape_override_reloads_after_succession_and_a_new_one_needs_live_authorit
     book(&e);
     e.ok(&["set-prime", BOOK, "bea", "--ref", "tbea", "--as", "mat"]);
     lock(&e, "05", "bob", "left");
-    let hold = wf::page::Page::load(&e.page()).unwrap().hold.unwrap();
+    let hold = workstation::page::Page::load(&e.page()).unwrap().hold.unwrap();
     raw(&e.page(), "lead", "prime", "release", serde_json::json!({
         "face": hold.face, "lockout": hold.seq, "holder": hold.worker, "override": true, "reason": "recorded while lead was Prime"
     }));
     let legacy = e.log();
     assert!(!legacy.contains("\"basis\""), "{legacy}");
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.hold.is_none(), "old-shape override did not release");
     assert_eq!(p.events.last().unwrap().role, "prime");
     e.ok(&["set-prime", BOOK, "cara", "--ref", "tcara", "--as", "mat"]);
-    let p = wf::page::Page::load(&e.page()).unwrap();
+    let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.hold.is_none());
     assert_eq!(e.log(), legacy, "a later Prime rewrote the old override");
     reprint(&e.page());
@@ -626,7 +626,7 @@ fn old_shape_override_reloads_after_succession_and_a_new_one_needs_live_authorit
 
     lock(&e, "05", "bob", "fresh");
     let held = fs::read(e.page().join("log.jsonl")).unwrap();
-    let mut p = wf::page::Page::load(&e.page()).unwrap();
+    let mut p = workstation::page::Page::load(&e.page()).unwrap();
     let seq = p.hold.as_ref().unwrap().seq;
     let err = p.add("cara", "prime", "release", serde_json::json!({"face": "05", "lockout": seq, "holder": "bob", "override": true, "reason": "old shape"})).unwrap_err();
     assert!(err.contains("live authority basis"), "{err}");
