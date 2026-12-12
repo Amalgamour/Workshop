@@ -62,3 +62,5 @@
 - Additional: `plan/codex-sublead-2026-11-28` @ `4a27c17916be`
 
 - Additional: `plan/stage1-status-2026-11-28` @ `fe85e57e2324`
+
+- Additional: `review/codex-batch1-2026-11-28` @ `a4ef4fb1d03c`
