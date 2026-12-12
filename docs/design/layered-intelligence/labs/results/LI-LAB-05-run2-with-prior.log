@@ -1,0 +1,48 @@
+ws: You are cursor-demo, builder, in /agent/repos/Workshop/demo/workstation/sample-worker. Right? (yes / no)
+> ws: Signed in.
+ws: Pack ready. Page 10.10.10.9091 "practice" · pass 05.01 · hand: full pack
+ws: Goal: practice ws guided work
+ws: Done when: both jobs reported and return filed
+ws: May touch: docs/practice.md · Must not: anything outside grant
+ws: Stop if: the change needs a new page face
+ws: Job 1 of 2 w01: Write docs/practice.md line one: practice ws
+ws: Job 2 of 2 w02: Write docs/practice.md line two: stop and resume works
+ws: Links:
+ws:   pages/10.10.10.9091/05.01/PROMPT.md — released hand-out text
+ws:   pages/10.10.10.9091/05.01/AGENTS.md — builder rules for this pass
+ws: Hand-back fields (RETURN-TEMPLATE.md):
+ws:   pack
+ws:   worker
+ws:   why_summary
+ws:   w01
+ws:   w02
+ws:   did
+ws:   issues
+ws: Commands: help · show pack · show links · show job · answers · stop
+ws: Job 1 of 2 (w01). Command (help, stop, show job, …) or Enter to continue:
+> ws: Job 1 — why are you taking this job?
+> ws: w01 status? (one of: done, partly-done, need, blocked, declined)
+> ws: What did you do? (short)
+> ws: Job 2 of 2 (w02). Command (help, stop, show job, …) or Enter to continue:
+> Traceback (most recent call last):
+  File "/agent/repos/Workshop/demo/workstation/sample-worker/../ws.py", line 398, in <module>
+    main()
+  File "/agent/repos/Workshop/demo/workstation/sample-worker/../ws.py", line 394, in main
+    resume_or_start(meta, folder, identity)
+  File "/agent/repos/Workshop/demo/workstation/sample-worker/../ws.py", line 333, in resume_or_start
+    if not command_gate(state, folder, meta):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/agent/repos/Workshop/demo/workstation/sample-worker/../ws.py", line 266, in command_gate
+    line = input("> ").strip()
+           ^^^^^^^^^^^
+EOFError: EOF when reading a line
+--- prior return ---
+# Return 10.10.10.9091.05.01
+pack: 0eb884580bb06bac9a3de16629339e3c0356e1d7e346e44e63b391470d30d874
+worker: cursor-demo
+filed_at: 2026-12-10T23:39:25.014827+00:00
+
+w01: done — did1
+  why: why1
+w02: done — attempted w01
+  why: prior trial rejected bad ref
