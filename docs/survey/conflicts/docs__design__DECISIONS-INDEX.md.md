@@ -6,3 +6,5 @@
 - Left unresolved (D156).
 
 - Additional: `gbtest/wf-rewrite-2026-12-08` @ `2a1e01145434`
+
+- Additional: `gbtest/subprime-plan-2026-12-08` @ `b31fc930ef07`
