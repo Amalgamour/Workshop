@@ -26,6 +26,74 @@ pub fn run(root: &Path) -> Res<()> {
     run_with(root, &mut p)
 }
 
+/// Framing: append a `report-override` line on the face 05 pass log (core design §2c).
+/// Never a new faced page. Locks/guards not applied (t813u).
+pub fn report_override(
+    root: &Path,
+    page: &str,
+    pass: u32,
+    item: &str,
+    decision: &str,
+    note: &str,
+    who: &str,
+) -> Res<()> {
+    let allowed = ["accept_report", "reject_and_reopen", "redirect"];
+    if !allowed.contains(&decision) {
+        return Err(format!(
+            "decision must be one of {}",
+            allowed.join(", ")
+        ));
+    }
+    let cfg_path = root.join(WS_DIR).join("config.json");
+    let cfg: Value = if cfg_path.exists() {
+        read_json(&cfg_path)?
+    } else {
+        json!({})
+    };
+    let packs = cfg
+        .get("packs_root")
+        .and_then(|v| v.as_str())
+        .unwrap_or("packs");
+    let dir = resolve_path(root, packs)
+        .join("pages")
+        .join(page)
+        .join(format!("05.{pass:02}"));
+    if !dir.exists() {
+        return Err(format!(
+            "pass folder missing: {} (file a walk return first)",
+            dir.display()
+        ));
+    }
+    let log_path = dir.join("log.jsonl");
+    let (head, seq) = if log_path.exists() {
+        match log::read(&log_path) {
+            Ok((events, head)) => {
+                let next = events.last().map(|e| e.seq + 1).unwrap_or(1);
+                (head, next)
+            }
+            Err(_) => ("0".into(), 1u64),
+        }
+    } else {
+        ("0".into(), 1u64)
+    };
+    let data = json!({
+        "face": "05",
+        "pass": format!("05.{pass:02}"),
+        "item": item,
+        "decision": decision,
+        "note": note,
+        "override": true,
+        "basis": { "type": "framing", "note": "ASSUME-REPORT-3: report-override on pass log" }
+    });
+    let role = "prime";
+    let _ = log::append(&log_path, &head, seq, who, role, "report-override", data)?;
+    println!(
+        "{PREFIX} report-override filed on {} (item {item}, decision {decision})",
+        log_path.display()
+    );
+    Ok(())
+}
+
 pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
     pr.say(&format!(
         "{PREFIX} Workstation guided CLI (grammar walk). Framing loop only. Type {STOP} to pause."
@@ -434,7 +502,7 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
             WalkCtrl::Cont(a) => a.to_lowercase(),
         };
         if !matches!(kind.as_str(), "need" | "blocked" | "gap" | "face") {
-            return Err(format!("{iid}: Use need, blocked, gap, or face."));
+            return Err(format!("{iid}: Use need, blocked, gap, or face (D169)."));
         }
         pr.say(&format!(
             "{PREFIX} {iid}: Why (reasoning). Axiom number only if it changes the outcome (optional):"
@@ -500,7 +568,7 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
                 }
             }
             "need" | "blocked" => {
-                pr.say(&format!("{PREFIX} {iid}: Describe the request:"));
+                pr.say(&format!("{PREFIX} {iid}: Describe the request (one-line label):"));
                 let body = match ask_line(pr)? {
                     WalkCtrl::Stop => return Ok(Collect::Stop),
                     WalkCtrl::Eof => return Err(format!("{iid}: eof at request body")),
@@ -514,12 +582,64 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
             _ => {}
         }
         entry["requests"] = json!([req]);
+        // §2c / t894u: blocked requires report (attempted, verdict, body).
+        if kind == "blocked" {
+            match collect_report(pr, iid)? {
+                Collect::Stop => return Ok(Collect::Stop),
+                Collect::Done(report) => {
+                    entry["report"] = report;
+                }
+            }
+        }
     }
 
     if collect_insight(pr, iid, &mut entry)? {
         return Ok(Collect::Stop);
     }
+    pr.say(&format!("{PREFIX} Next: continue the walk (or check the return when the pack is done)."));
     Ok(Collect::Done(entry))
+}
+
+/// Collect report fields required on blocked / bad-task / incomplete (core design §2c).
+fn collect_report(pr: &mut dyn Prompter, iid: &str) -> Res<Collect> {
+    pr.say(&format!(
+        "{PREFIX} {iid}: Report required (t894u / §2c). attempted? yes / no / partial"
+    ));
+    let attempted = match ask_line(pr)? {
+        WalkCtrl::Stop => return Ok(Collect::Stop),
+        WalkCtrl::Eof => return Err(format!("{iid}: eof at report attempted")),
+        WalkCtrl::Cont(a) => a.to_lowercase(),
+    };
+    if !matches!(attempted.as_str(), "yes" | "no" | "partial") {
+        return Err(format!("{iid}: attempted must be yes, no, or partial."));
+    }
+    pr.say(&format!(
+        "{PREFIX} {iid}: Report verdict? blocked / bad_task / incomplete"
+    ));
+    let verdict = match ask_line(pr)? {
+        WalkCtrl::Stop => return Ok(Collect::Stop),
+        WalkCtrl::Eof => return Err(format!("{iid}: eof at report verdict")),
+        WalkCtrl::Cont(a) => a.to_lowercase(),
+    };
+    if !matches!(verdict.as_str(), "blocked" | "bad_task" | "incomplete") {
+        return Err(format!("{iid}: verdict must be blocked, bad_task, or incomplete."));
+    }
+    pr.say(&format!(
+        "{PREFIX} {iid}: Report body (what happened; why you move on; no axiom):"
+    ));
+    let body = match ask_line(pr)? {
+        WalkCtrl::Stop => return Ok(Collect::Stop),
+        WalkCtrl::Eof => return Err(format!("{iid}: eof at report body")),
+        WalkCtrl::Cont(a) => a,
+    };
+    if body.is_empty() {
+        return Err(format!("{iid}: report body required."));
+    }
+    Ok(Collect::Done(json!({
+        "attempted": attempted,
+        "verdict": verdict,
+        "body": body,
+    })))
 }
 
 /// Returns true when the worker typed stop.
@@ -680,6 +800,62 @@ mod tests {
         assert!(ret["items"].get("w01").is_some());
         assert!(ret["items"].get("w02").is_some());
         assert!(!dir.join(".ws/sessions/unit-pack.json").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn blocked_requires_report_fields() {
+        let dir = std::env::temp_dir().join(format!("ws-gram-rep-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let pack = r#"{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "report pack", "goals": ["g"]},
+  "fields": [
+    {"id": "w01", "name": "One", "datatype": "Words",
+     "template_prompt_response": "What was the outcome?",
+     "lead_why": {"reasoning": "Do one because first."}}
+  ]
+}"#;
+        fs::write(dir.join("pack.tg.json"), pack).unwrap();
+        fs::create_dir_all(dir.join(".ws")).unwrap();
+        fs::write(
+            dir.join(".ws/config.json"),
+            r#"{"worker":"unit","role":"builder","grammar_pack":"pack.tg.json","face05":{"page":"10.10.10.9091","pass":1},"packs_root":"packs"}"#,
+        )
+        .unwrap();
+        let mut pr = VecPrompt::new([
+            "yes",
+            "stopped",
+            "no",
+            "blocked",
+            "Grant path not writable; cannot finish without Prime.",
+            "",
+            "cannot write under grant",
+            "partial",
+            "blocked",
+            "Tried layout; grant blocks write; moving on.",
+            "",
+        ]);
+        run_with(&dir, &mut pr).unwrap();
+        let ret: Value =
+            serde_json::from_str(&fs::read_to_string(dir.join(".ws/outbox/return.tg.json")).unwrap())
+                .unwrap();
+        let rep = &ret["items"]["w01"]["report"];
+        assert_eq!(rep["attempted"], "partial");
+        assert_eq!(rep["verdict"], "blocked");
+        report_override(
+            &dir,
+            "10.10.10.9091",
+            1,
+            "w01",
+            "accept_report",
+            "Honor for framing",
+            "prima",
+        )
+        .unwrap();
+        let log = fs::read_to_string(dir.join("packs/pages/10.10.10.9091/05.01/log.jsonl")).unwrap();
+        assert!(log.contains("report-override"));
         let _ = fs::remove_dir_all(&dir);
     }
 

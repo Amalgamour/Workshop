@@ -28,6 +28,8 @@ use std::time::{Duration, Instant};
 
 const HELP: &str = "workstation - Workshop guided CLI (D168). Grammar walk is the real program (D167).
   (no args) | walk | work     guided tg-0.1 grammar walk (framing; D162–D169)
+  report-override --page P --pass N --item wNN --decision D --note T --as NAME
+                              append report-override on face 05 pass log (§2c)
   work-legacy                 old page claim/return session (kept for comparison)
 Every page-write command needs --as <name> (or set WF_AS).
   init-page <page> --title T --person P --prime L --grant \"src/,tests/x.rs\" --grant-ref t300u [--system --system-ref tNNNu]
@@ -182,6 +184,18 @@ pub fn run(raw: &[String]) -> log::Res<()> {
     // Real program: guided tg-0.1 grammar walk (D167). Framing only (t813u).
     if c == "walk" || c == "work" {
         return grammar::run(&root);
+    }
+    if c == "report-override" {
+        need_who(&who)?;
+        let page = a.req("page")?;
+        let pass: u32 = a
+            .req("pass")?
+            .parse()
+            .map_err(|_| "pass must be a number (e.g. 1 for 05.01)".to_string())?;
+        let item = a.req("item")?;
+        let decision = a.req("decision")?;
+        let note = a.req("note")?;
+        return grammar::report_override(&root, page, pass, item, decision, note, &who);
     }
     if c == "work-legacy" {
         return work::run(&root);
