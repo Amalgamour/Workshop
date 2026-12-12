@@ -10,3 +10,5 @@
 - Additional: `claude-build/core-design-v4-2026-11-30` @ `285a17a9aa0d`
 
 - Additional: `subprime/trial-2026-11-30` @ `265d78911436`
+
+- Additional: `checker1/p3-pack-2026-11-30` @ `f367bf2acfc5`
