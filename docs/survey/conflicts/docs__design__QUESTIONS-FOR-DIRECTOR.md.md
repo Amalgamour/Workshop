@@ -8,3 +8,5 @@
 - Additional: `claude-build/signin-core-2026-11-30` @ `37e2da7dbdc7`
 
 - Additional: `claude-build/core-design-v4-2026-11-30` @ `285a17a9aa0d`
+
+- Additional: `subprime/trial-2026-11-30` @ `265d78911436`
