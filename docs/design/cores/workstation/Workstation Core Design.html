@@ -212,7 +212,7 @@ body { margin: 0; font-size: 16px; }
   <header>
     <div class="eyebrow">Amalgamour Workshop · Workstation core · current version</div>
     <h1>Workstation Core Design</h1>
-    <p class="lead"><b>workstation</b> (D168) is the model’s station in the Workshop: a guided CLI built from wf on branch <b>workstation</b> (D166). The <b>real program</b> is the guided <b>tg-0.1 grammar walk</b>—<code>workstation</code>, <code>walk</code>, or <code>work</code> with no args (D167). The pack comes from the <b>template the ws runs</b>; returns file to <code>.ws/outbox/return.tg.json</code> and optionally to face <b>05</b> via tails (D169). Lead items carry “Do X because …”; the worker’s why appears only inside a <b>request</b> or <b>gap</b>. Framing first—loop 1 passed on branch <code>workstation</code> @ <code>3a7c43e8</code>. No locks, guards, or cross-host hardening (t813u).</p>
+    <p class="lead"><b>workstation</b> (D168) is the model’s station in the Workshop: a guided CLI built from wf on branch <b>workstation</b> (D166). The <b>real program</b> is the guided <b>tg-0.1 grammar walk</b>—<code>workstation</code>, <code>walk</code>, or <code>work</code> with no args (D167). The pack comes from the <b>template the ws runs</b>; returns file to <code>.ws/outbox/return.tg.json</code> and to face <b>05</b> as a real tail <code>FF.return</code> (D169). <b>stop</b>/<b>resume</b> via <code>.ws/sessions/</code> (WS-O12). Lead items carry “Do X because …”; the worker’s why appears only inside a <b>request</b> or <b>gap</b>. Framing first—loop 1 passed on branch <code>workstation</code> @ <code>3a7c43e8</code>. No locks, guards, or cross-host hardening (t813u).</p>
     <div class="titleblock">
       <span>From: D162–D169 (<code>docs/design/DECISION-REVIEW-2026-12-12.md</code> @ prima/recovery)</span>
       <span>Current · 2026-12-12</span>
@@ -226,11 +226,11 @@ body { margin: 0; font-size: 16px; }
     <h2>Plain steps (loop 1 proved this way)</h2>
     <ul class="plain">
       <li>Check out branch <code>workstation</code> and build: <code>cargo build -q</code> (binary name <code>workstation</code>).</li>
-      <li>Use a worker folder with <code>.ws/config.json</code>: <code>grammar_pack</code> points at a tg-0.1 JSON pack; optional <code>face05_return</code> is a path under the worker root for the same return body (tails to face 05—no new faced page).</li>
+      <li>Use a worker folder with <code>.ws/config.json</code>: <code>grammar_pack</code> points at a tg-0.1 JSON pack; optional <code>packs_root</code> + <code>face05</code> <code>{page, pass}</code> files a real tail <code>FF.return</code> under <code>pages/&lt;page&gt;/05.NN/</code> (no new faced page).</li>
       <li>Reference layout: <code>demo/workstation/loop-worker/</code> (pack <code>demo/workstation/templates/loop-01/pack.tg.json</code>).</li>
       <li>Run: <code>cd demo/workstation/loop-worker &amp;&amp; WORKSTATION_ROOT=. ../../../target/debug/workstation walk</code> (bare <code>workstation</code> also starts the walk).</li>
       <li>At sign-in, confirm identity. Read the printed pack and each item’s <b>lead why</b>. For each work item, answer the prompt. If you completed the item (D163), answer <b>yes</b>—no <code>requests</code> line is collected. If not, pick request kind <code>need</code>, <code>blocked</code>, <code>gap</code> (known gap outside frame, D164), or <code>face</code> (ask for face 01+, D169); give reasoning; axiom number only if it changes the outcome (D162). Optional <code>reason</code> or <code>issue</code> insight (D165).</li>
-      <li>Confirm outputs: <code>.ws/outbox/return.tg.json</code> and, when configured, the <code>face05_return</code> path.</li>
+      <li>Confirm outputs: <code>.ws/outbox/return.tg.json</code>, <code>.ws/outbox/PUSH-STUB.json</code>, <code>.ws/folder-view.json</code>, <code>.ws/sign-in.log</code>, and when configured <code>…/05.NN/FF.return</code> + pass <code>log.jsonl</code>.</li>
       <li>Validate: <code>python3 docs/design/template-grammar/check.py --pack demo/workstation/templates/loop-01/pack.tg.json --return demo/workstation/loop-worker/.ws/outbox/return.tg.json</code> (repeat for the face 05 path if set). Expect checker OK.</li>
       <li>Builder note pattern: <code>demo/workstation/loop-runs/</code> (recorded on loop branches <code>cursor/work-1</code> / <code>cursor/work-2</code>). Python mirror: <code>demo/workstation/ws-grammar.py</code>. Old page session: <code>work-legacy</code> only—not the proof target.</li>
     </ul>
@@ -270,7 +270,7 @@ body { margin: 0; font-size: 16px; }
           <line class="e e-issue" x1="590" y1="354" x2="590" y2="372" marker-end="url(#t1)"/>
           <rect class="box-clerk" x="360" y="374" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="395" text-anchor="middle">6 · Grammar walk · file return</text>
-          <text class="t-sub" x="590" y="413" text-anchor="middle">requests only on fail · outbox + optional face05_return (D163, D169)</text>
+          <text class="t-sub" x="590" y="413" text-anchor="middle">requests only on fail · outbox + FF.return tail (D163, D169)</text>
           <line class="e e-dashed" x1="590" y1="422" x2="590" y2="448" marker-end="url(#tn)"/>
           <text class="t-sub" x="270" y="404" text-anchor="end">Show before</text>
           <text class="t-sub" x="270" y="421" text-anchor="end">first ask.</text>
@@ -282,7 +282,7 @@ body { margin: 0; font-size: 16px; }
       </div>
       <figcaption>Orange arrows are the loop inside <code>workstation</code> today (grammar walk). Green tint is sign-in. Grey boxes are rebuildable views. Dashed step 7 is compute delivery—not part of the interactive grammar walk in this pass.</figcaption>
     </figure>
-    <p class="para">Loop 1 validated the grammar walk on <code>workstation</code> @ <code>3a7c43e8</code>: build binary, walk <code>w01–w03</code>, file return, checker OK on outbox and face 05 path. Broader framing—full page pull, resume after <b>stop</b>, compute push—stays in this drawing and in <code>work-legacy</code> until seated for the grammar program (see WS-O12).</p>
+    <p class="para">Loop 1 validated the grammar walk on <code>workstation</code> @ <code>3a7c43e8</code>: build binary, walk <code>w01–w03</code>, file return, checker OK on outbox and face 05 path. Grammar walk now includes <b>stop</b>/<b>resume</b>, full <code>.ws/</code> layout, and face 05 <code>FF.return</code> tails. Compute push remains outside the interactive loop (PUSH-STUB).</p>
   </section>
 
   <section>
@@ -308,9 +308,10 @@ body { margin: 0; font-size: 16px; }
 &gt;
 <span class="dim">(on “no”: request kind need | blocked | gap | face; worker why + optional axiom; gap may carry stage_note)</span>
 <span class="w">workstation:</span> Return filed: .ws/outbox/return.tg.json
-<span class="w">workstation:</span> Face 05 return filed (via tails, no new faced page — D169): …/05.01/return.tg.json
-<span class="w">workstation:</span> Done. Check with: python3 …/check.py --pack … --return …</pre>
-    <p class="para">Pack shape and checker rules live in <code>docs/design/template-grammar/TEMPLATE-GRAMMAR.md</code>. There is <b>no</b> “why are you taking this job?” step (D167). Full page hand, link lists, <b>stop</b>/resume session, and RETURN-TEMPLATE field preview remain framing targets for a later pass—not in <code>src/grammar.rs</code> today (WS-O12).</p>
+<span class="w">workstation:</span> Face 05 return logged as tail FF.return (no new faced page — D169): …/05.01/FF.return
+<span class="w">workstation:</span> Done. Check with: python3 …/check.py --pack … --return …
+<span class="dim">(type stop at any &gt; to pause; next run offers resume — WS-O12)</span></pre>
+    <p class="para">Pack shape and checker rules live in <code>docs/design/template-grammar/TEMPLATE-GRAMMAR.md</code>. There is <b>no</b> “why are you taking this job?” step (D167). <b>stop</b>/<b>resume</b>, <code>.ws/</code> layout, and <code>FF.return</code> tails are in <code>src/grammar.rs</code> (WS-O12 seated for the grammar walk). Full page intake and live compute push stay outside this framing pass.</p>
   </section>
 
   <section>
@@ -325,7 +326,7 @@ body { margin: 0; font-size: 16px; }
         <tr><td class="mv">Request kinds</td><td><code>need</code> / <code>blocked</code> when the worker cannot finish or needs authority; <code>gap</code> = known gap outside the task frame (D164); <code>face</code> = ask for face 01 (or other) without turning face 05 into a new faced page (D169).</td></tr>
         <tr><td class="mv">Worker (why)</td><td>Only inside <code>requests[].why</code>; axiom by <b>number</b> only if it changes the outcome (D162).</td></tr>
         <tr><td class="mv">Insights (D165)</td><td><code>reason</code> = plain explanation (no axiom); <code>issue</code> = problem found even when the job succeeded.</td></tr>
-        <tr><td class="mv">Pack source (D169)</td><td>Pack comes from the template the ws runs—<code>grammar_pack</code> in config—not by mapping field lines to faces. Results return to face <b>05</b> through <code>face05_return</code> / tails.</td></tr>
+        <tr><td class="mv">Pack source (D169)</td><td>Pack comes from the template the ws runs—<code>grammar_pack</code> in config—not by mapping field lines to faces. Results return to face <b>05</b> as tail <code>FF.return</code> under the pass folder (plus a <code>return</code> log line).</td></tr>
       </tbody>
     </table>
     </div>
@@ -362,11 +363,11 @@ body { margin: 0; font-size: 16px; }
     <h2>What is in the tree on branch workstation</h2>
     <div class="qs">
       <div class="q done"><div class="qn">WS-B1 · BINARY</div><h4>Grammar walk</h4><p class="pa"><code>src/grammar.rs</code>: sign-in, print pack + lead whys, per-item response, success gate (D163), request path (need/blocked/gap/face), optional insights, write <code>return.tg.json</code>, optional <code>face05_return</code>. Commands: default / <code>walk</code> / <code>work</code>. <code>work-legacy</code> keeps the old page worker session.</p></div>
-      <div class="q done"><div class="qn">WS-B2 · CONFIG</div><h4>.ws/config.json</h4><p class="pa"><code>worker</code>, <code>role</code>, <code>grammar_pack</code> (path to tg-0.1 pack), optional <code>face05_return</code>. Root via <code>WORKSTATION_ROOT</code> or cwd.</p></div>
-      <div class="q done"><div class="qn">WS-B3 · DEMO</div><h4>loop-01</h4><p class="pa"><code>demo/workstation/templates/loop-01/pack.tg.json</code>, <code>loop-worker/</code>, <code>loop-face05/…/05.01/</code>; <code>demo/workstation/README.md</code> and <code>ws-grammar.py</code> reference walk.</p></div>
-      <div class="q warn"><div class="qn">WS-P1 · LAYOUT</div><h4>Full worker folder (framing)</h4><p class="pa">Dec 10 drawing: packs checkout, folder-view scan, sessions, push stub—<b>not</b> required for loop-1 grammar proof. Still target for seated workstation layout (WS-O3).</p></div>
-      <div class="q warn"><div class="qn">WS-P4 · SESSION</div><h4>stop / resume</h4><p class="pa">Implemented in <code>work-legacy</code> page flow, not in grammar walk. WS-O12 asks whether the next grammar milestone ports session save or stays one-shot per run.</p></div>
-      <div class="q warn"><div class="qn">WS-P6 · PROOF</div><h4>Loop 1</h4><p class="pa"><b>Done:</b> grammar walk + <code>check.py</code> OK on outbox and face 05 return (notes on <code>cursor/work-1</code> / <code>cursor/work-2</code>). <b>Next:</b> wire full page intake + compute push without bypassing tg-0.1 returns.</p></div>
+      <div class="q done"><div class="qn">WS-B2 · CONFIG</div><h4>.ws/ layout</h4><p class="pa"><code>config.json</code> (<code>worker</code>, <code>role</code>, <code>grammar_pack</code>, optional <code>packs_root</code> + <code>face05</code>), <code>folder-view.json</code>, <code>sessions/</code>, <code>outbox/</code> (+ <code>PUSH-STUB.json</code>), <code>sign-in.log</code>, <code>prompts/</code>, optional <code>work/</code>. Root via <code>WORKSTATION_ROOT</code> or cwd.</p></div>
+      <div class="q done"><div class="qn">WS-B3 · DEMO</div><h4>loop-01</h4><p class="pa"><code>demo/workstation/templates/loop-01/pack.tg.json</code>, <code>loop-worker/</code>, <code>loop-face05/pages/…/05.01/FF.return</code>; <code>demo/workstation/README.md</code>.</p></div>
+      <div class="q done"><div class="qn">WS-P1 · LAYOUT</div><h4>Full worker folder</h4><p class="pa">Seated for framing: packs path, folder-view scan, sessions, outbox + push stub, sign-in log (WS-O3 keeps <code>.ws/</code> name).</p></div>
+      <div class="q done"><div class="qn">WS-P4 · SESSION</div><h4>stop / resume</h4><p class="pa">Grammar walk: type <b>stop</b> at any <code>&gt;</code>; session under <code>.ws/sessions/</code>; next run offers resume (WS-O12). Sign-in confirm still every start (WS-O8).</p></div>
+      <div class="q done"><div class="qn">WS-P6 · FACE05</div><h4>FF.return tail</h4><p class="pa">Face 05 return is <code>FF.return</code> under the pass folder + <code>log.jsonl</code> kind <code>return</code> — replaces plain path copy (ASSUME-FACE05-1 → ASSUME-FACE05-2). Never a new faced page (D169).</p></div>
     </div>
   </section>
 
@@ -378,7 +379,7 @@ body { margin: 0; font-size: 16px; }
       <div class="q now"><div class="qn">WS-O9 · OPINION NEEDED</div><h4>ASSUME-TG-GAP-1 (from decision review)</h4><p><b>Assumed:</b> A “your why missed Y” critique is <b>not</b> a <code>gap</code>; it becomes a <code>need</code> / <code>blocked</code> request or a plain note—not <code>gap</code> (known gap outside frame).</p><p class="pa"><b>Your opinion:</b> confirm or retarget gap semantics for review feedback.</p></div>
       <div class="q now"><div class="qn">WS-O10 · OPINION NEEDED</div><h4>ASSUME-WS-1 — branch tip</h4><p><b>Assumed:</b> Branch <code>workstation</code> kept from wf cut <code>c5be1ad7</code> (D166) and is the integration line for the grammar build @ <code>3a7c43e8</code>.</p><p class="pa"><b>Your opinion:</b> if you meant a fresh branch name or different parent tip, say which ref should be canonical.</p></div>
       <div class="q now"><div class="qn">WS-O11 · OPINION NEEDED</div><h4>Loop run notes in repo</h4><p><b>Assumed:</b> LOOP-1 notes live on builder push branches; <code>demo/workstation/loop-runs/</code> may stay empty on <code>workstation</code> until you want in-tree proof artifacts.</p><p class="pa"><b>Your opinion:</b> merge LOOP-1-NOTE/CHECK into <code>workstation</code>?</p></div>
-      <div class="q now"><div class="qn">WS-O12 · OPINION NEEDED</div><h4>Grammar walk vs v2.2 session UX</h4><p><b>Assumed:</b> Ship the one-pass grammar walk first; port <b>stop</b>/resume, command menu, and RETURN-TEMPLATE preview from the Dec 10 drawing in a follow-on milestone—not blocking loop 1.</p><p class="pa"><b>Your opinion:</b> priority order for session commands vs page intake.</p></div>
+      <div class="q done"><div class="qn">WS-O12 · SETTLED (framing)</div><h4>stop / resume on grammar walk</h4><p><b>Built:</b> <b>stop</b>/<b>resume</b> on the grammar walk via <code>.ws/sessions/</code> (t892u). Command menu extras and RETURN-TEMPLATE preview remain optional later.</p><p class="pa">Director: finish framing stop/resume on workstation (t892u–t893u).</p></div>
       <div class="q now"><div class="qn">WS-O1 · OPINION NEEDED</div><h4>Paste a filled return inside the session</h4><p><b>Assumed:</b> No. The model answers item-by-item in the grammar walk. Compute may assemble JSON after the walk; no paste bypass.</p><p class="pa"><b>Your opinion:</b> allow optional <code>paste return</code>?</p></div>
       <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. <b>Do not edit</b> Stage 2 core pages or page 0427 punch material. Manager later reads ws + page events; punch clock stays gone in ws behavior (t849u). Tension with D145–D150 remains listed for Prima; design does not pick a side on seated pages.</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock and without reopening seated Stage 2 / 0427 text tonight. <b>Prima C-WS1:</b> keep this assumption. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire when you rule.</p></div>
       <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
@@ -404,7 +405,8 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Document history</div>
     <div class="qs">
-      <div class="q"><div class="qn">Current · 2026-12-12</div><p>t889u: aligned to D162–D169 and grammar loop on <code>workstation</code>; added §0 test steps; superseded Dec 10 screen/mock for built walk. Not labeled v17/v18.</p></div>
+      <div class="q"><div class="qn">Current · 2026-12-12 (t892u)</div><p>Framing next seated: stop/resume, full <code>.ws/</code> layout, face 05 <code>FF.return</code> tails. Prior: t889u D162–D169 grammar loop.</p></div>
+      <div class="q"><div class="qn">Earlier · 2026-12-12</div><p>t889u: aligned to D162–D169 and grammar loop on <code>workstation</code>; added §0 test steps.</p></div>
       <div class="q"><div class="qn">Dec 10 lineage</div><p>v2.2 team drawing (resume/stop/hand-back list) remains historical input on branch <code>cursor/workstation-team-2026-12-10</code>.</p></div>
     </div>
   </section>

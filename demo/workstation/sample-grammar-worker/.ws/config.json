@@ -2,5 +2,9 @@
   "worker": "grammar-demo",
   "role": "builder",
   "grammar_pack": "../fixtures-grammar/pong/pack.tg.json",
-  "face05_return": "../loop-face05/90.50.10.1701/05.01/return.tg.json"
+  "packs_root": "../loop-face05",
+  "face05": {
+    "page": "90.50.10.1701",
+    "pass": 1
+  }
 }

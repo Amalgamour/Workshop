@@ -1,15 +1,25 @@
 //! Guided tg-0.1 grammar walk — the real workstation program (D167 / D168).
 //! Framing only (t813u): no locks, guards, or secured sign-in.
-//! Rulings: D162–D169.
+//! Rulings: D162–D169. Session stop/resume settles WS-O12 for the grammar walk.
+//! Face 05 return is a real tail file `FF.return` (ASSUME-FACE05-2), never a new faced page.
 
 use crate::log::{self, Res};
-use crate::prompt::{need_yes_no, AskResult, Prompter, StdinPrompt};
+use crate::prompt::{need_yes_no, yes_no, AskResult, Prompter, StdinPrompt};
 use serde_json::{json, Map, Value};
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 const PREFIX: &str = "workstation:";
 const WS_DIR: &str = ".ws";
+const STOP: &str = "stop";
+
+#[derive(Debug)]
+enum WalkCtrl {
+    Cont(String),
+    Stop,
+    Eof,
+}
 
 pub fn run(root: &Path) -> Res<()> {
     let mut p = StdinPrompt;
@@ -17,47 +27,40 @@ pub fn run(root: &Path) -> Res<()> {
 }
 
 pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
-    pr.say(&format!("{PREFIX} Workstation guided CLI (grammar walk). Framing loop only."));
-    let ws = root.join(WS_DIR);
-    fs::create_dir_all(&ws).map_err(|e| e.to_string())?;
-
+    pr.say(&format!(
+        "{PREFIX} Workstation guided CLI (grammar walk). Framing loop only. Type {STOP} to pause."
+    ));
+    let ws = ensure_ws_layout(root)?;
     let cfg_path = ws.join("config.json");
     if !cfg_path.exists() {
         return Err(format!(
-            "Missing {}. Copy demo/workstation/sample-grammar-worker/.ws/config.json first.",
+            "Missing {}. Copy demo/workstation/loop-worker/.ws/config.json first.",
             cfg_path.display()
         ));
     }
     let cfg: Value = read_json(&cfg_path)?;
-    let worker = cfg
-        .get("worker")
-        .and_then(|v| v.as_str())
-        .unwrap_or("builder")
-        .to_string();
-    let role = cfg
-        .get("role")
-        .and_then(|v| v.as_str())
-        .unwrap_or("builder")
-        .to_string();
+    let worker = cfg_str(&cfg, "worker", "builder");
+    let role = cfg_str(&cfg, "role", "builder");
 
-    let pack_rel = cfg
-        .get("grammar_pack")
-        .and_then(|v| v.as_str())
-        .unwrap_or("pack.tg.json");
-    let pack_path = resolve_path(root, pack_rel);
+    let pack_rel = cfg_str(&cfg, "grammar_pack", "pack.tg.json");
+    let pack_path = resolve_path(root, &pack_rel);
     if !pack_path.exists() {
         return Err(format!("Pack not found: {}", pack_path.display()));
     }
     let pack: Value = read_json(&pack_path)?;
-
-    // Optional: where to also file the return for face 05 (D169 — via tails, no new faced page).
-    let face05 = cfg
-        .get("face05_return")
+    let title = pack
+        .pointer("/pack/title")
         .and_then(|v| v.as_str())
-        .map(|s| resolve_path(root, s));
+        .unwrap_or("pack")
+        .to_string();
+    let session_id = slug(&title);
+    let session_path = ws.join("sessions").join(format!("{session_id}.json"));
 
+    rebuild_folder_view(root, &ws, &cfg, &pack_path, &title)?;
+
+    // WS-O8: confirm identity every start, including resume.
     identity_confirm(pr, &worker, &role)?;
-    print_hand(pr, &pack)?;
+    append_sign_in(&ws, &worker, &role)?;
 
     let items = work_items(&pack);
     if items.is_empty() {
@@ -65,46 +68,70 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
     }
 
     let mut answers = Map::new();
-    for (i, item) in items.iter().enumerate() {
+    let mut start_at = 0usize;
+    if session_path.exists() {
+        if let Some(true) = need_yes_no(pr, &format!("{PREFIX} Resume where you stopped? (yes / no) > "))? {
+            let state: Value = read_json(&session_path)?;
+            if let Some(obj) = state.get("answers").and_then(|v| v.as_object()) {
+                answers = obj.clone();
+            }
+            start_at = state.get("next_index").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+            pr.say(&format!(
+                "{PREFIX} Resumed: {} item(s) done; next is item {} of {}.",
+                answers.len(),
+                start_at + 1,
+                items.len()
+            ));
+            print_resume_context(pr, &pack, &answers, start_at, items.len());
+        } else {
+            let _ = fs::remove_file(&session_path);
+        }
+    }
+
+    print_hand(pr, &pack)?;
+
+    for i in start_at..items.len() {
+        let item = &items[i];
         let iid = item
             .get("id")
             .and_then(|v| v.as_str())
             .unwrap_or("?")
             .to_string();
         pr.say(&format!("{PREFIX} --- Item {} of {} ---", i + 1, items.len()));
-        let entry = collect_item(pr, item)?;
-        answers.insert(iid, entry);
+        match collect_item(pr, item)? {
+            Collect::Stop => {
+                save_session(&session_path, &title, &worker, &answers, i)?;
+                pr.say(&format!(
+                    "{PREFIX} Stopped. Session saved: {}. Run again and choose resume.",
+                    session_path.display()
+                ));
+                return Ok(());
+            }
+            Collect::Done(entry) => {
+                answers.insert(iid, entry);
+                // Checkpoint after each finished item so a crash still resumes.
+                save_session(&session_path, &title, &worker, &answers, i + 1)?;
+            }
+        }
     }
 
-    let title = pack
-        .pointer("/pack/title")
-        .and_then(|v| v.as_str())
-        .unwrap_or("")
-        .to_string();
     let body = json!({
         "grammar_version": "tg-0.1",
         "pack_ref": title,
         "worker": worker,
         "filed_at": log::iso(log::now()),
-        "items": Value::Object(answers),
+        "items": Value::Object(answers.clone()),
     });
 
     let outbox = ws.join("outbox");
-    fs::create_dir_all(&outbox).map_err(|e| e.to_string())?;
     let out_path = outbox.join("return.tg.json");
     write_json(&out_path, &body)?;
     pr.say(&format!("{PREFIX} Return filed: {}", out_path.display()));
 
-    if let Some(face_path) = face05 {
-        if let Some(parent) = face_path.parent() {
-            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-        }
-        write_json(&face_path, &body)?;
-        pr.say(&format!(
-            "{PREFIX} Face 05 return filed (via tails, no new faced page — D169): {}",
-            face_path.display()
-        ));
-    }
+    let tail_path = file_face05_tail(root, &cfg, &body, &worker, &role, pr)?;
+    write_push_stub(&outbox, &out_path, tail_path.as_deref())?;
+
+    let _ = fs::remove_file(&session_path);
 
     pr.say(&format!(
         "{PREFIX} Done. Check with: python3 docs/design/template-grammar/check.py --pack {} --return {}",
@@ -114,12 +141,187 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
     Ok(())
 }
 
+fn ensure_ws_layout(root: &Path) -> Res<PathBuf> {
+    let ws = root.join(WS_DIR);
+    for sub in ["outbox", "sessions", "prompts"] {
+        fs::create_dir_all(ws.join(sub)).map_err(|e| e.to_string())?;
+    }
+    // Optional work/ checkout dir (WS-P1); create if missing so the layout is visible.
+    let _ = fs::create_dir_all(root.join("work"));
+    Ok(ws)
+}
+
+fn rebuild_folder_view(
+    root: &Path,
+    ws: &Path,
+    cfg: &Value,
+    pack_path: &Path,
+    title: &str,
+) -> Res<()> {
+    let packs_root = cfg
+        .get("packs_root")
+        .and_then(|v| v.as_str())
+        .map(|s| resolve_path(root, s));
+    let view = json!({
+        "rebuilt_at": log::iso(log::now()),
+        "worker": cfg_str(cfg, "worker", "builder"),
+        "role": cfg_str(cfg, "role", "builder"),
+        "ready_pack": {
+            "title": title,
+            "path": pack_path.display().to_string(),
+        },
+        "packs_root": packs_root.as_ref().map(|p| p.display().to_string()),
+        "work_checkout": root.join("work").display().to_string(),
+        "sessions_dir": ws.join("sessions").display().to_string(),
+        "outbox_dir": ws.join("outbox").display().to_string(),
+    });
+    write_json(&ws.join("folder-view.json"), &view)
+}
+
+fn append_sign_in(ws: &Path, worker: &str, role: &str) -> Res<()> {
+    let path = ws.join("sign-in.log");
+    let line = format!(
+        "{} worker={worker} role={role}\n",
+        log::iso(log::now())
+    );
+    let mut f = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .map_err(|e| e.to_string())?;
+    f.write_all(line.as_bytes()).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn write_push_stub(outbox: &Path, return_path: &Path, face05_tail: Option<&Path>) -> Res<()> {
+    let stub = json!({
+        "kind": "PUSH-STUB",
+        "note": "Compute (or builder later) pushes the filed return; framing leaves a stub (WS-O7 / WS-D9).",
+        "return_path": return_path.display().to_string(),
+        "face05_tail": face05_tail.map(|p| p.display().to_string()),
+        "filed_at": log::iso(log::now()),
+    });
+    write_json(&outbox.join("PUSH-STUB.json"), &stub)
+}
+
+/// File face 05 return as a real tail `FF.return` under `05.NN/` (D169). Never creates a new faced page.
+/// ASSUME-FACE05-2: `FF.return` holds the tg return body; a `log.jsonl` line kind `return` records the tail.
+fn file_face05_tail(
+    root: &Path,
+    cfg: &Value,
+    body: &Value,
+    worker: &str,
+    role: &str,
+    pr: &mut dyn Prompter,
+) -> Res<Option<PathBuf>> {
+    let Some(dir) = face05_pass_dir(root, cfg) else {
+        return Ok(None);
+    };
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let tail_path = dir.join("FF.return");
+    write_json(&tail_path, body)?;
+
+    // Append a return event on the pass log (framing chain; prev "0" if new).
+    let log_path = dir.join("log.jsonl");
+    let (head, seq) = if log_path.exists() {
+        match log::read(&log_path) {
+            Ok((events, head)) => {
+                let next = events.last().map(|e| e.seq + 1).unwrap_or(1);
+                (head, next)
+            }
+            Err(_) => ("0".into(), 1u64),
+        }
+    } else {
+        ("0".into(), 1u64)
+    };
+    let data = json!({
+        "face": "05",
+        "tail": "FF.return",
+        "path": "FF.return",
+        "pack_ref": body.get("pack_ref"),
+        "filed_at": body.get("filed_at"),
+    });
+    let _ = log::append(&log_path, &head, seq, worker, role, "return", data)?;
+
+    pr.say(&format!(
+        "{PREFIX} Face 05 return logged as tail FF.return (no new faced page — D169): {}",
+        tail_path.display()
+    ));
+    Ok(Some(tail_path))
+}
+
+fn face05_pass_dir(root: &Path, cfg: &Value) -> Option<PathBuf> {
+    if let Some(f) = cfg.get("face05") {
+        let page = f.get("page")?.as_str()?;
+        let pass = f.get("pass").and_then(|v| v.as_u64()).unwrap_or(1);
+        let packs = cfg
+            .get("packs_root")
+            .and_then(|v| v.as_str())
+            .unwrap_or("packs");
+        return Some(
+            resolve_path(root, packs)
+                .join("pages")
+                .join(page)
+                .join(format!("05.{pass:02}")),
+        );
+    }
+    // Backward-compat: face05_return path → parent dir is the pass folder.
+    if let Some(p) = cfg.get("face05_return").and_then(|v| v.as_str()) {
+        let path = resolve_path(root, p);
+        if path.extension().is_some() {
+            return path.parent().map(|d| d.to_path_buf());
+        }
+        return Some(path);
+    }
+    None
+}
+
+fn save_session(
+    path: &Path,
+    title: &str,
+    worker: &str,
+    answers: &Map<String, Value>,
+    next_index: usize,
+) -> Res<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let state = json!({
+        "pack_ref": title,
+        "worker": worker,
+        "saved_at": log::iso(log::now()),
+        "next_index": next_index,
+        "answers": Value::Object(answers.clone()),
+    });
+    write_json(path, &state)
+}
+
+fn print_resume_context(
+    pr: &mut dyn Prompter,
+    pack: &Value,
+    answers: &Map<String, Value>,
+    next: usize,
+    total: usize,
+) {
+    let title = pack
+        .pointer("/pack/title")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    pr.say(&format!("{PREFIX} Pack: {title}"));
+    let done: Vec<&str> = answers.keys().map(|s| s.as_str()).collect();
+    pr.say(&format!("{PREFIX} Done so far: {}", done.join(", ")));
+    if next < total {
+        pr.say(&format!("{PREFIX} Next: item {} of {total}", next + 1));
+    }
+}
+
 fn identity_confirm(pr: &mut dyn Prompter, worker: &str, role: &str) -> Res<()> {
     pr.say(&format!("{PREFIX} You are {worker}, {role}. Right? (yes / no)"));
-    match pr.ask("> ") {
-        AskResult::Eof => return Err("eof at sign-in".into()),
-        AskResult::Answer(a) => {
-            if a.trim().eq_ignore_ascii_case("yes") || a.trim().eq_ignore_ascii_case("y") {
+    match ask_line(pr)? {
+        WalkCtrl::Eof => Err("eof at sign-in".into()),
+        WalkCtrl::Stop => Err("stop at sign-in".into()),
+        WalkCtrl::Cont(a) => {
+            if yes_no(&a) == Some(true) {
                 pr.say(&format!("{PREFIX} Signed in."));
                 Ok(())
             } else {
@@ -186,7 +388,12 @@ fn work_items(pack: &Value) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Value> {
+enum Collect {
+    Done(Value),
+    Stop,
+}
+
+fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
     let iid = item.get("id").and_then(|v| v.as_str()).unwrap_or("?");
     let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("");
     pr.say(&format!("{PREFIX} Item {iid}: {name}"));
@@ -195,134 +402,161 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Value> {
         .and_then(|v| v.as_str())
         .unwrap_or("What was the outcome?");
     pr.say(&format!("{PREFIX} {prompt}"));
-    let response = match pr.ask("> ") {
-        AskResult::Eof => return Err(format!("{iid}: eof waiting for response")),
-        AskResult::Answer(a) => a.trim().to_string(),
+    let response = match ask_line(pr)? {
+        WalkCtrl::Stop => return Ok(Collect::Stop),
+        WalkCtrl::Eof => return Err(format!("{iid}: eof waiting for response")),
+        WalkCtrl::Cont(a) => a,
     };
     if response.is_empty() {
         return Err(format!("{iid}: Response required."));
     }
     let mut entry = json!({ "response": response });
 
-    // D163: skip requests on success
-    let completed = need_yes_no(
-        pr,
-        &format!(
-            "{PREFIX} {iid}: Did you complete this task successfully (no extra permission needed)? (yes / no) > "
-        ),
-    )?;
-    match completed {
-        None => return Err(format!("{iid}: eof at complete?")),
-        Some(true) => {}
-        Some(false) => {
-            pr.say(&format!(
-                "{PREFIX} {iid}: Request kind? need / blocked / gap (known gap outside frame) / face (ask for face 01 or other — D169)"
-            ));
-            let kind = match pr.ask("> ") {
-                AskResult::Eof => return Err(format!("{iid}: eof at request kind")),
-                AskResult::Answer(a) => a.trim().to_lowercase(),
-            };
-            if !matches!(kind.as_str(), "need" | "blocked" | "gap" | "face") {
-                return Err(format!("{iid}: Use need, blocked, gap, or face."));
-            }
-            pr.say(&format!(
-                "{PREFIX} {iid}: Why (reasoning). Axiom number only if it changes the outcome (optional):"
-            ));
-            let reasoning = match pr.ask("> ") {
-                AskResult::Eof => return Err(format!("{iid}: eof at why")),
-                AskResult::Answer(a) => a.trim().to_string(),
-            };
-            if reasoning.is_empty() {
-                return Err(format!("{iid}: Reasoning required on a request."));
-            }
-            pr.say(&format!(
-                "{PREFIX} {iid}: Axiom number if it changes the outcome (empty to skip):"
-            ));
-            let axiom = match pr.ask("> ") {
-                AskResult::Eof => String::new(),
-                AskResult::Answer(a) => a.trim().to_string(),
-            };
-            let mut why = json!({ "reasoning": reasoning });
-            if !axiom.is_empty() {
-                why["axiom"] = json!(axiom);
-            }
-            let mut req = json!({ "kind": kind, "why": why });
-            match kind.as_str() {
-                "face" => {
-                    pr.say(&format!("{PREFIX} {iid}: Which face? (default 01)"));
-                    let face = match pr.ask("> ") {
-                        AskResult::Eof => "01".into(),
-                        AskResult::Answer(a) => {
-                            let t = a.trim();
-                            if t.is_empty() {
-                                "01".into()
-                            } else {
-                                t.to_string()
-                            }
-                        }
-                    };
-                    req["face"] = json!(face);
-                    pr.say(&format!(
-                        "{PREFIX} Noted. Pack comes from the template; results still return via face 05 tails (D169)."
-                    ));
-                }
-                "gap" => {
-                    pr.say(&format!("{PREFIX} {iid}: Describe the known gap:"));
-                    let body = match pr.ask("> ") {
-                        AskResult::Eof => return Err(format!("{iid}: eof at gap")),
-                        AskResult::Answer(a) => a.trim().to_string(),
-                    };
-                    if body.is_empty() {
-                        return Err(format!("{iid}: Gap text required."));
-                    }
-                    req["gap"] = json!(body);
-                    pr.say(&format!("{PREFIX} {iid}: Optional stage note (empty to skip):"));
-                    if let AskResult::Answer(stage) = pr.ask("> ") {
-                        let stage = stage.trim();
-                        if !stage.is_empty() {
-                            req["stage_note"] = json!(stage);
-                        }
-                    }
-                }
-                "need" | "blocked" => {
-                    pr.say(&format!("{PREFIX} {iid}: Describe the request:"));
-                    let body = match pr.ask("> ") {
-                        AskResult::Eof => return Err(format!("{iid}: eof at request body")),
-                        AskResult::Answer(a) => a.trim().to_string(),
-                    };
-                    if body.is_empty() {
-                        return Err(format!("{iid}: Request text required."));
-                    }
-                    req[&kind] = json!(body);
-                }
-                _ => {}
-            }
-            entry["requests"] = json!([req]);
+    pr.say(&format!(
+        "{PREFIX} {iid}: Did you complete this task successfully (no extra permission needed)? (yes / no / {STOP})"
+    ));
+    let completed = match ask_line(pr)? {
+        WalkCtrl::Stop => return Ok(Collect::Stop),
+        WalkCtrl::Eof => return Err(format!("{iid}: eof at complete?")),
+        WalkCtrl::Cont(a) => match yes_no(&a) {
+            Some(b) => b,
+            None => return Err(format!("{iid}: Please type yes or no (or {STOP}).")),
+        },
+    };
+
+    if !completed {
+        pr.say(&format!(
+            "{PREFIX} {iid}: Request kind? need / blocked / gap / face (or {STOP})"
+        ));
+        let kind = match ask_line(pr)? {
+            WalkCtrl::Stop => return Ok(Collect::Stop),
+            WalkCtrl::Eof => return Err(format!("{iid}: eof at request kind")),
+            WalkCtrl::Cont(a) => a.to_lowercase(),
+        };
+        if !matches!(kind.as_str(), "need" | "blocked" | "gap" | "face") {
+            return Err(format!("{iid}: Use need, blocked, gap, or face."));
         }
+        pr.say(&format!(
+            "{PREFIX} {iid}: Why (reasoning). Axiom number only if it changes the outcome (optional):"
+        ));
+        let reasoning = match ask_line(pr)? {
+            WalkCtrl::Stop => return Ok(Collect::Stop),
+            WalkCtrl::Eof => return Err(format!("{iid}: eof at why")),
+            WalkCtrl::Cont(a) => a,
+        };
+        if reasoning.is_empty() {
+            return Err(format!("{iid}: Reasoning required on a request."));
+        }
+        pr.say(&format!(
+            "{PREFIX} {iid}: Axiom number if it changes the outcome (empty to skip):"
+        ));
+        let axiom = match ask_line(pr)? {
+            WalkCtrl::Stop => return Ok(Collect::Stop),
+            WalkCtrl::Eof => String::new(),
+            WalkCtrl::Cont(a) => a,
+        };
+        let mut why = json!({ "reasoning": reasoning });
+        if !axiom.is_empty() {
+            why["axiom"] = json!(axiom);
+        }
+        let mut req = json!({ "kind": kind, "why": why });
+        match kind.as_str() {
+            "face" => {
+                pr.say(&format!("{PREFIX} {iid}: Which face? (default 01)"));
+                let face = match ask_line(pr)? {
+                    WalkCtrl::Stop => return Ok(Collect::Stop),
+                    WalkCtrl::Eof => "01".into(),
+                    WalkCtrl::Cont(a) => {
+                        if a.is_empty() {
+                            "01".into()
+                        } else {
+                            a
+                        }
+                    }
+                };
+                req["face"] = json!(face);
+                pr.say(&format!(
+                    "{PREFIX} Noted. Pack comes from the template; results still return via face 05 tails (D169)."
+                ));
+            }
+            "gap" => {
+                pr.say(&format!("{PREFIX} {iid}: Describe the known gap:"));
+                let body = match ask_line(pr)? {
+                    WalkCtrl::Stop => return Ok(Collect::Stop),
+                    WalkCtrl::Eof => return Err(format!("{iid}: eof at gap")),
+                    WalkCtrl::Cont(a) => a,
+                };
+                if body.is_empty() {
+                    return Err(format!("{iid}: Gap text required."));
+                }
+                req["gap"] = json!(body);
+                pr.say(&format!("{PREFIX} {iid}: Optional stage note (empty to skip):"));
+                match ask_line(pr)? {
+                    WalkCtrl::Stop => return Ok(Collect::Stop),
+                    WalkCtrl::Cont(stage) if !stage.is_empty() => {
+                        req["stage_note"] = json!(stage);
+                    }
+                    _ => {}
+                }
+            }
+            "need" | "blocked" => {
+                pr.say(&format!("{PREFIX} {iid}: Describe the request:"));
+                let body = match ask_line(pr)? {
+                    WalkCtrl::Stop => return Ok(Collect::Stop),
+                    WalkCtrl::Eof => return Err(format!("{iid}: eof at request body")),
+                    WalkCtrl::Cont(a) => a,
+                };
+                if body.is_empty() {
+                    return Err(format!("{iid}: Request text required."));
+                }
+                req[&kind] = json!(body);
+            }
+            _ => {}
+        }
+        entry["requests"] = json!([req]);
     }
 
-    collect_insight(pr, iid, &mut entry)?;
-    Ok(entry)
+    if collect_insight(pr, iid, &mut entry)? {
+        return Ok(Collect::Stop);
+    }
+    Ok(Collect::Done(entry))
 }
 
-fn collect_insight(pr: &mut dyn Prompter, iid: &str, entry: &mut Value) -> Res<()> {
+/// Returns true when the worker typed stop.
+fn collect_insight(pr: &mut dyn Prompter, iid: &str, entry: &mut Value) -> Res<bool> {
     pr.say(&format!(
-        "{PREFIX} {iid}: Optional insight — reason (plain) or issue (problem even on success)? empty / reason / issue"
+        "{PREFIX} {iid}: Optional insight — empty / reason / issue (or {STOP})"
     ));
-    let kind = match pr.ask("> ") {
-        AskResult::Eof => return Ok(()),
-        AskResult::Answer(a) => a.trim().to_lowercase(),
+    let kind = match ask_line(pr)? {
+        WalkCtrl::Stop => return Ok(true),
+        WalkCtrl::Eof => return Ok(false),
+        WalkCtrl::Cont(a) => a.to_lowercase(),
     };
     if kind == "reason" || kind == "issue" {
         pr.say(&format!("{PREFIX} {iid}: Insight text:"));
-        if let AskResult::Answer(text) = pr.ask("> ") {
-            let text = text.trim();
-            if !text.is_empty() {
+        match ask_line(pr)? {
+            WalkCtrl::Stop => return Ok(true),
+            WalkCtrl::Cont(text) if !text.is_empty() => {
                 entry["insights"] = json!([{ "kind": kind, "text": text }]);
+            }
+            _ => {}
+        }
+    }
+    Ok(false)
+}
+
+fn ask_line(pr: &mut dyn Prompter) -> Res<WalkCtrl> {
+    match pr.ask("> ") {
+        AskResult::Eof => Ok(WalkCtrl::Eof),
+        AskResult::Answer(a) => {
+            let t = a.trim().to_string();
+            if t.eq_ignore_ascii_case(STOP) {
+                Ok(WalkCtrl::Stop)
+            } else {
+                Ok(WalkCtrl::Cont(t))
             }
         }
     }
-    Ok(())
 }
 
 fn read_json(path: &Path) -> Res<Value> {
@@ -344,16 +578,120 @@ fn resolve_path(root: &Path, rel: &str) -> PathBuf {
     }
 }
 
+fn cfg_str(cfg: &Value, key: &str, default: &str) -> String {
+    cfg.get(key)
+        .and_then(|v| v.as_str())
+        .unwrap_or(default)
+        .to_string()
+}
+
+fn slug(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    let t = out.trim_matches('-').to_string();
+    if t.is_empty() {
+        "pack".into()
+    } else {
+        t
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::prompt::VecPrompt;
-    use std::fs;
 
     fn write_pack(dir: &Path) {
         let pack = r#"{
   "grammar_version": "tg-0.1",
   "pack": {"title": "unit pack", "goals": ["g1"]},
+  "fields": [
+    {"id": "w01", "name": "One", "datatype": "Words",
+     "template_prompt_response": "What was the outcome?",
+     "lead_why": {"reasoning": "Do one because first."}},
+    {"id": "w02", "name": "Two", "datatype": "Words",
+     "template_prompt_response": "What was the outcome?",
+     "lead_why": {"reasoning": "Do two because second."}}
+  ]
+}"#;
+        fs::write(dir.join("pack.tg.json"), pack).unwrap();
+        fs::create_dir_all(dir.join(".ws")).unwrap();
+        fs::write(
+            dir.join(".ws/config.json"),
+            r#"{
+  "worker": "unit",
+  "role": "builder",
+  "grammar_pack": "pack.tg.json",
+  "packs_root": "packs",
+  "face05": {"page": "90.50.10.1701", "pass": 1}
+}"#,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn success_files_ff_return_tail_and_ws_layout() {
+        let dir = std::env::temp_dir().join(format!("ws-gram-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        write_pack(&dir);
+        let mut pr = VecPrompt::new(["yes", "built", "yes", "", "built2", "yes", ""]);
+        run_with(&dir, &mut pr).unwrap();
+        assert!(dir.join(".ws/outbox/return.tg.json").exists());
+        assert!(dir.join(".ws/outbox/PUSH-STUB.json").exists());
+        assert!(dir.join(".ws/folder-view.json").exists());
+        assert!(dir.join(".ws/sign-in.log").exists());
+        assert!(dir.join(".ws/sessions").is_dir());
+        let tail = dir.join("packs/pages/90.50.10.1701/05.01/FF.return");
+        assert!(tail.exists(), "missing FF.return");
+        assert!(dir.join("packs/pages/90.50.10.1701/05.01/log.jsonl").exists());
+        let ret: Value =
+            serde_json::from_str(&fs::read_to_string(dir.join(".ws/outbox/return.tg.json")).unwrap())
+                .unwrap();
+        assert!(ret["items"]["w01"].get("requests").is_none());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn stop_saves_session_and_resume_continues() {
+        let dir = std::env::temp_dir().join(format!("ws-gram-stop-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        write_pack(&dir);
+        // Complete w01, then stop at the start of w02.
+        let mut pr = VecPrompt::new(["yes", "done-w01", "yes", "", "stop"]);
+        run_with(&dir, &mut pr).unwrap();
+        let state: Value =
+            serde_json::from_str(&fs::read_to_string(dir.join(".ws/sessions/unit-pack.json")).unwrap())
+                .unwrap();
+        assert_eq!(state["next_index"], 1);
+        assert!(state["answers"].get("w01").is_some());
+        let mut pr2 = VecPrompt::new(["yes", "yes", "done-w02", "yes", ""]);
+        run_with(&dir, &mut pr2).unwrap();
+        let ret: Value =
+            serde_json::from_str(&fs::read_to_string(dir.join(".ws/outbox/return.tg.json")).unwrap())
+                .unwrap();
+        assert!(ret["items"].get("w01").is_some());
+        assert!(ret["items"].get("w02").is_some());
+        assert!(!dir.join(".ws/sessions/unit-pack.json").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn face_request_records_face_01() {
+        let dir = std::env::temp_dir().join(format!("ws-gram-face-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        // one-item pack
+        let pack = r#"{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "face pack", "goals": ["g"]},
   "fields": [
     {"id": "w01", "name": "One", "datatype": "Words",
      "template_prompt_response": "What was the outcome?",
@@ -364,41 +702,9 @@ mod tests {
         fs::create_dir_all(dir.join(".ws")).unwrap();
         fs::write(
             dir.join(".ws/config.json"),
-            r#"{"worker":"unit","role":"builder","grammar_pack":"pack.tg.json","face05_return":"pages/10.10.10.9091/05.01/return.tg.json"}"#,
+            r#"{"worker":"unit","role":"builder","grammar_pack":"pack.tg.json","face05":{"page":"10.10.10.9091","pass":1},"packs_root":"packs"}"#,
         )
         .unwrap();
-    }
-
-    #[test]
-    fn success_skips_requests_and_files_face05() {
-        let dir = std::env::temp_dir().join(format!("ws-gram-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        write_pack(&dir);
-        let mut pr = VecPrompt::new([
-            "yes",
-            "built it",
-            "yes",
-            "",
-        ]);
-        run_with(&dir, &mut pr).unwrap();
-        let ret: Value =
-            serde_json::from_str(&fs::read_to_string(dir.join(".ws/outbox/return.tg.json")).unwrap())
-                .unwrap();
-        assert_eq!(ret["worker"], "unit");
-        assert!(ret["items"]["w01"].get("requests").is_none());
-        assert!(dir
-            .join("pages/10.10.10.9091/05.01/return.tg.json")
-            .exists());
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn face_request_records_face_01() {
-        let dir = std::env::temp_dir().join(format!("ws-gram-face-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir_all(&dir).unwrap();
-        write_pack(&dir);
         let mut pr = VecPrompt::new([
             "yes",
             "need law",
@@ -416,6 +722,7 @@ mod tests {
         let req = &ret["items"]["w01"]["requests"][0];
         assert_eq!(req["kind"], "face");
         assert_eq!(req["face"], "01");
+        assert!(dir.join("packs/pages/10.10.10.9091/05.01/FF.return").exists());
         let _ = fs::remove_dir_all(&dir);
     }
 }
