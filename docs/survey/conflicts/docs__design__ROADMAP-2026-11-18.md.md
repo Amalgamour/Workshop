@@ -36,3 +36,5 @@
 - Additional: `claude-build/project-management-design-2026-11-28` @ `2603c19031b2`
 
 - Additional: `spec/wf-sublead-pyramid-2026-11-28-b` @ `0eab19d6b5db`
+
+- Additional: `spec/wf-sublead-pyramid-2026-11-28` @ `e8db946614c8`
