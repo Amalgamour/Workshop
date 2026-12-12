@@ -4,3 +4,5 @@
 - Kept: `(already on prima/recovery)` @ `d98ebe55013f`
 - Also saw: `checker1/merge-pack-2026-11-30` @ `f5d07186e1ce`
 - Left unresolved (D156).
+
+- Additional: `claude-build/guardian-layer-review-2026-11-30` @ `1f98f14f84c5`
