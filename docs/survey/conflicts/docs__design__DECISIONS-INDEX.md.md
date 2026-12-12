@@ -1,0 +1,6 @@
+# Conflict note
+
+- Path: `docs/design/DECISIONS-INDEX.md`
+- Kept: `(already on prima/recovery)` @ `d98ebe55013f`
+- Also saw: `gbtest/wf-design-test-2026-12-08` @ `ed93bd1753ed`
+- Left unresolved (D156).
