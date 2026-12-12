@@ -24,3 +24,4 @@ Fixed named working branches. No hard count cap; avoid sprawl (300+ is not good)
 - **ASSUME-BS-2:** `workstation` starts from former `wf` tip `c5be1ad75d6b6878f2028abd28ae4d961748dd6e`, not from newer ws demo tips (`3587315a` / `e17d55c7`). Demo/design stay on `prima/recovery` until seated.
 - **ASSUME-BS-3:** Empty working branches are cut from `prima/build` @ `97c6309af4b7995376455df3591ea1a86e78a019` and stay empty until a job lands.
 - **ASSUME-BS-4:** Historical branches (`packs`, `workflow`, `returns`, HOLD PR heads) are outside this fixed set; they are not deleted by the fixed-set rule alone.
+- **ASSUME-WS-1:** `workstation` is cut from former `wf` tip `c5be1ad75d6b6878f2028abd28ae4d961748dd6e`, not from wstat `3587315a` or template-grammar `e17d55c7` demo tips (those stay on `prima/recovery` until seated).
