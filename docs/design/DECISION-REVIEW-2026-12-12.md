@@ -18,11 +18,11 @@ Rule used here: a newer design never overrides a decision already made.
 | Conflict notes (total) | 58 |
 | Settled by an existing ruling (all 58 folded) | 58 |
 | Open leftover conflict questions | 0 |
-| Named decisions on this sheet | 8 |
-| Of those: settled (ASSUME-WS-1) | 1 |
-| Of those: open for Director + Prima | 7 |
+| Named decisions on this sheet (A1–A8) | 8 |
+| Of those: settled from rulings | 0 |
+| Of those: open for Director + Prima | 8 |
 
-The seven open items are A1–A5, A7, and A8.
+All eight named items (A1–A8) are open.
 They are the grammar / ws-build questions Prima asked to place at the top, plus the two build blockers that remain after folding the 58 notes.
 
 ---
@@ -44,16 +44,16 @@ Where sources disagree:
   See `docs/design/template-grammar/TEMPLATE-GRAMMAR.md:23`.
 
 Options:
-1. Cite by axiom number / `axioms:` field only (matches seated spec).
-2. Cite by `file:line` only (Prima lab reading). (default)
+1. Cite by axiom number / `axioms:` field only (matches seated spec). (default)
+2. Cite by `file:line` only (old Prima lab reading — cannot be default).
 3. Allow both forms; checker accepts either.
 
 Why the default:
-Reasoning: labs already encode `file:line` in tg-0.1 examples, so the next ws grammar build can keep moving.
-Axiom: frame the work (axiom 5) — keep one clear frame for the next build; do not invent a third cite shape.
-Note: this default does **not** override D17 / Axioms.md. It is a temporary build assumption until Matthew seats one form.
+Reasoning: D17 and `docs/spec/Axioms.md:5` are seated. A newer lab must never override a seated decision.
+Axiom: authority (axiom 1) — seated law outranks a later lab habit.
+Follow-up (flagged): the tg-0.1 checker and examples still use `file:line` and must change to match option 1. Do that in a later job; this sheet does not edit them.
 
-Status: **OPEN** (assumption, not law).
+Status: **OPEN** (default follows seated law; lab follow-up flagged).
 
 ---
 
@@ -169,24 +169,25 @@ Status: **OPEN** (needs Matthew confirm).
 Question:
 Does the `workstation` (ws) product branch start from the old `wf` tip?
 
-Where sources agree (Director already ruled):
-- Create `workstation` from wf tip `c5be1ad75d6b6878f2028abd28ae4d961748dd6e`.
-  See `docs/survey/BRANCH-SET.md:10`.
+Where sources disagree:
+- Director t881u: replace branch `wf` with `workstation` (ws).
+  He did **not** order the start tip.
+  See `docs/survey/DELETED-BRANCHES.md:5` (t881u rename only).
+- Prima assumed the cut from wf tip `c5be1ad75d6b6878f2028abd28ae4d961748dd6e`.
   See `docs/survey/BRANCH-SET.md:27` (ASSUME-WS-1).
   See `docs/survey/RETURN.md:45`.
-  See `docs/survey/DELETED-BRANCHES.md:5` (t881u).
 - Newer demo tips (`3587315a`, `e17d55c7`) stay on `prima/recovery` until seated.
 
 Options:
-1. Start from old wf tip. (default — already done)
+1. Start from old wf tip. (default — already done; easy to redo)
 2. Rebuild `workstation` from wstat / grammar demo tips instead.
 
 Why the default:
-Reasoning: Director ordered the cut from the wf tip on Dec 12 (t881u).
-Axiom: authority (axiom 1) — Director grants the branch cut; we do not claim a different tip.
-Axiom: lineage (axiom 6) — keep the product line continuous from the last live download tip.
+Reasoning: Prima’s assumption keeps the last live download line continuous, and the cut is already done and easy to redo if Matthew picks another tip.
+Axiom: lineage (axiom 6) — keep the product line continuous from the last live download tip until a different tip is granted.
+Note: t881u settles the **name** only (`wf` → `workstation`). The start tip stays an assumption.
 
-Status: **SETTLED** (Director t881u). Listed here so the pair can see it next to the open grammar items.
+Status: **OPEN** (assumption).
 
 ---
 
@@ -441,21 +442,22 @@ Pass close-out (not in the 58 files, listed for clarity):
 | 57 | `docs/review/.../WORKSHOP-CORE-DESIGN-v17-2026-12-01.md` | SETTLED | B5 |
 | 58 | `docs/review/.../rulings/QUESTIONS-FOR-DIRECTOR.md` | SETTLED | B5 |
 
-Open sheet items A1–A5 and A7–A8 are **not** raw conflict-note leftovers.
+Open sheet items A1–A8 are **not** raw conflict-note leftovers.
 They are the real decisions that still block or shape the next ws build after the 58 notes were folded.
+None of A1–A8 is settled from a ruling yet (open = 8).
 
 ---
 
 ## D. Suggested review order
 
-1. A5 reason vs issue (confirm).
-2. A1 axiom cite shape.
+1. A1 axiom cite shape (default already follows D17 / Axioms.md).
+2. A5 reason vs issue (confirm).
 3. A3 gap name.
 4. A2 empty requests line.
 5. A4 field-line → face 01/04 map.
 6. A7 which walk for next build.
 7. A8 when product binary turns.
-8. A6 (already settled — read only).
+8. A6 workstation start tip (Prima assumption; already cut, easy to redo).
 
 ---
 
