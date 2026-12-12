@@ -1,17 +1,17 @@
-# Workshop workflow kit (v0)
+# Workshop workstation (guided CLI)
 
 ## What it is
-- A small tool called `wf`.
+- A small tool called `workstation` (was wf; renamed t885u / D168).
 - It runs one page per piece of work.
 - It keeps the record. It checks the rules. People and models just ask it.
 
 ## The picture
 - The page is a box. The tool sits inside it.
 - You and the models stay outside the box.
-- Nobody writes on the page by hand. Everyone asks `wf`.
-- `wf` writes every change into one file: `pages/<page>/log.jsonl`.
+- Nobody writes on the page by hand. Everyone asks `workstation`.
+- `workstation` writes every change into one file: `pages/<page>/log.jsonl`.
 - That log is the truth. The page files are copies printed from it.
-- If someone edits a page file by hand, `wf` refuses to go on.
+- If someone edits a page file by hand, `workstation` refuses to go on.
 
 ## Who does what
 - **You (person)**: start the page. Give the grant (which files the work may touch). Answer big questions.
@@ -24,10 +24,10 @@ Checker and observer are working paths (T7, T8), not rulings yet.
 
 ## One pass, step by step
 1. Prime reads faces 04 and 06 and the last pass. Writes a note on 06.
-2. **draft**: Prime writes the plan. `wf` pins what Prime read.
-3. **pack**: `wf` checks the plan, then prints the job for the builder.
+2. **draft**: Prime writes the plan. `workstation` pins what Prime read.
+3. **pack**: `workstation` checks the plan, then prints the job for the builder.
 4. **open**: a builder claims the job.
-5. **return**: the builder pushes the work and pings `wf`. `wf` checks the files.
+5. **return**: the builder pushes the work and pings `workstation`. `workstation` checks the files.
 6. **review**: the checker runs the tests. `wf` writes a short report.
 7. **closed**: Prime signs off. `wf` writes the close record.
 
@@ -36,7 +36,7 @@ If a builder is stuck, it goes up to Prime. If Prime is stuck, it goes up to you
 ## Set it up (once)
 1. Install Rust: https://rustup.rs (one installer, any computer).
 2. Get the kit: `git clone -b workflow https://github.com/Amalgamour/Workshop.git workflow`
-3. Build the tool once, from that last merged commit: `cd workflow` then `cargo build --release`
+3. Build the tool once, from that last merged commit: `cd workflow` then `cargo build --release` (binary: `workstation`)
 4. Copy the binary out, so later builds cannot overwrite the tool you run:
    `mkdir -p ../wf-bin && cp target/release/wf ../wf-bin/wf`
    (on Windows, copy `target\release\wf.exe` to `..\wf-bin\wf.exe`).
@@ -78,7 +78,7 @@ Add `--as <your name>` to every command that writes.
 
 `wf status` is the "where are we" view. It is always built fresh from the log.
 
-When a page loads, `wf` checks the order of every log entry, the same order the commands keep: entry 1 is the only init; every entry has a known kind; a pass number is 01-98 (R9), never wrapped; draft (or a re-draft while still at draft), pack, claim, return (or a refused return) on a claimed pass, check on a returned pass, a return and a check each with a 40- or 64-character lowercase hex commit (SHA-1 or SHA-256 git; a refused return keeps the raw attempt), a check with a verdict of pass or fail, a signoff with an outcome of passed, failed, blocked or needs-authority, a re-check only after a failed check and never after a signoff, signoff on a checked pass, close only after a signoff; a second signoff is allowed: it is how Prime answers a face 01 change before close (there is no un-signoff, and the latest signoff governs); no draft, pack or claim while halted; no second halt, and no resume unless halted. Build stage, no Director ruling yet. A log that breaks the order is unreadable: every command refuses with the entry number and the rule, exits 1, and writes nothing. A write that would break the order is refused before it is appended ("refused, nothing written: ..."). Why: a forged or hand-written log must not steer a command (axiom 1). It does not prove who wrote the log; see the known gaps.
+When a page loads, `workstation` checks the order of every log entry, the same order the commands keep: entry 1 is the only init; every entry has a known kind; a pass number is 01-98 (R9), never wrapped; draft (or a re-draft while still at draft), pack, claim, return (or a refused return) on a claimed pass, check on a returned pass, a return and a check each with a 40- or 64-character lowercase hex commit (SHA-1 or SHA-256 git; a refused return keeps the raw attempt), a check with a verdict of pass or fail, a signoff with an outcome of passed, failed, blocked or needs-authority, a re-check only after a failed check and never after a signoff, signoff on a checked pass, close only after a signoff; a second signoff is allowed: it is how Prime answers a face 01 change before close (there is no un-signoff, and the latest signoff governs); no draft, pack or claim while halted; no second halt, and no resume unless halted. Build stage, no Director ruling yet. A log that breaks the order is unreadable: every command refuses with the entry number and the rule, exits 1, and writes nothing. A write that would break the order is refused before it is appended ("refused, nothing written: ..."). Why: a forged or hand-written log must not steer a command (axiom 1). It does not prove who wrote the log; see the known gaps.
 
 Anyone may run `status`, `observe`, `verify` and `board`.
 

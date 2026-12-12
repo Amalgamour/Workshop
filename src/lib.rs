@@ -1,6 +1,6 @@
-//! wf: the Workshop workflow tool. One page per piece of work.
+//! workstation: Workshop guided CLI (D168 / t885u). One page per piece of work.
 //! The log (pages/<page>/log.jsonl) is the only truth; every other page file is a view
-//! printed from it. People and models never edit page files; they run wf.
+//! printed from it. People and models never edit page files; they run workstation.
 
 mod addr;
 mod board;

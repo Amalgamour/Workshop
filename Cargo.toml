@@ -1,12 +1,12 @@
 [package]
-name = "wf"
+name = "workstation"
 version = "0.1.0"
 edition = "2021"
-description = "Workshop workflow kit: one page per piece of work, every write through the tool"
+description = "Workshop workstation: guided CLI for models to follow and complete work"
 publish = false
 
 [[bin]]
-name = "wf"
+name = "workstation"
 path = "src/main.rs"
 
 [dependencies]

@@ -1,0 +1,26 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "grammar-demo",
+  "items": {
+    "w01": {
+      "response": "Paddles and court drawn; no ball sprite yet."
+    },
+    "w02": {
+      "response": "Cannot finish bounce tests without a defined ball radius.",
+      "requests": [
+        {
+          "kind": "need",
+          "need": "ball sprite asset or procedural spec with radius",
+          "why": {
+            "reasoning": "Without a defined ball size I cannot complete credible bounce tests against paddle height.",
+            "axiom": "7"
+          }
+        }
+      ]
+    },
+    "w03": {
+      "response": "Deferred until ball asset arrives."
+    }
+  }
+}

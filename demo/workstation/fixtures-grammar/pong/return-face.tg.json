@@ -1,0 +1,25 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "grammar-demo",
+  "items": {
+    "w01": {
+      "response": "Need governing law text before finishing paddle layout.",
+      "requests": [
+        {
+          "kind": "face",
+          "face": "01",
+          "why": {
+            "reasoning": "The pack came from the template; I need face 01 content to finish layout that matches the law. Asking for it does not turn the return into a new faced page."
+          }
+        }
+      ]
+    },
+    "w02": {
+      "response": "Waiting on face 01 for bound rules."
+    },
+    "w03": {
+      "response": "Not run."
+    }
+  }
+}
