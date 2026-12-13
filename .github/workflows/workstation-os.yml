@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p tests
           # Copy only pack folders needed by os_bench_run.py; do not wipe *.rs tests.
-          for d in loop-01 fail-blocked s1-c2-refuse-retry s1-c5-two-pass s1-report-override practice-01; do
+          for d in loop-01 fail-blocked s1-c2-refuse-retry s1-c5-two-pass s1-report-override practice-01 root-dot; do
             if [ -d "_bench/tests/$d" ]; then
               rm -rf "tests/$d"
               cp -R "_bench/tests/$d" "tests/$d"

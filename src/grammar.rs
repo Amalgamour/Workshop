@@ -6,9 +6,11 @@
 use crate::log::{self, Res};
 use crate::prompt::{need_yes_no, yes_no, AskResult, Prompter, StdinPrompt};
 use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 const PREFIX: &str = "workstation:";
 const WS_DIR: &str = ".ws";
@@ -158,6 +160,13 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
 
     print_hand(pr, &pack)?;
 
+    let ctx = WalkCtx {
+        root,
+        cfg: &cfg,
+        worker: &worker,
+        role: &role,
+    };
+
     for i in start_at..items.len() {
         let item = &items[i];
         let iid = item
@@ -166,7 +175,7 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
             .unwrap_or("?")
             .to_string();
         pr.say(&format!("{PREFIX} --- Item {} of {} ---", i + 1, items.len()));
-        match collect_item(pr, item)? {
+        match collect_item(pr, item, &ctx)? {
             Collect::Stop => {
                 save_session(&session_path, &title, &worker, &answers, i)?;
                 pr.say(&format!(
@@ -461,7 +470,14 @@ enum Collect {
     Stop,
 }
 
-fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
+struct WalkCtx<'a> {
+    root: &'a Path,
+    cfg: &'a Value,
+    worker: &'a str,
+    role: &'a str,
+}
+
+fn collect_item(pr: &mut dyn Prompter, item: &Value, ctx: &WalkCtx<'_>) -> Res<Collect> {
     let iid = item.get("id").and_then(|v| v.as_str()).unwrap_or("?");
     let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("");
     pr.say(&format!("{PREFIX} Item {iid}: {name}"));
@@ -530,7 +546,9 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
         let mut req = json!({ "kind": kind, "why": why });
         match kind.as_str() {
             "face" => {
-                pr.say(&format!("{PREFIX} {iid}: Which face? (default 01)"));
+                pr.say(&format!(
+                    "{PREFIX} {iid}: Which face to write or request? 01-08 (default 01)"
+                ));
                 let face = match ask_line(pr)? {
                     WalkCtrl::Stop => return Ok(Collect::Stop),
                     WalkCtrl::Eof => "01".into(),
@@ -542,10 +560,29 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
                         }
                     }
                 };
+                if !is_face_01_08(&face) {
+                    return Err(format!("{iid}: face must be 01-08 (got {face})."));
+                }
                 req["face"] = json!(face);
+                // Framing: worker may file the face text now (lab C-WG-FACE03 WORKAROUND).
                 pr.say(&format!(
-                    "{PREFIX} Noted. Pack comes from the template; results still return via face 05 tails (D169)."
+                    "{PREFIX} {iid}: Path to face text to write now (relative to worker root; empty = request only, do not write):"
                 ));
+                match ask_line(pr)? {
+                    WalkCtrl::Stop => return Ok(Collect::Stop),
+                    WalkCtrl::Cont(src) if !src.is_empty() => {
+                        let wrote = write_face_through_walk(ctx, &face, &src, iid)?;
+                        req["wrote"] = wrote;
+                        pr.say(&format!(
+                            "{PREFIX} Face {face} filed under the page (framing write; D169)."
+                        ));
+                    }
+                    _ => {
+                        pr.say(&format!(
+                            "{PREFIX} Noted face {face} request only. Results still return via face 05 tails (D169)."
+                        ));
+                    }
+                }
             }
             "gap" => {
                 pr.say(&format!("{PREFIX} {iid}: Describe the known gap:"));
@@ -593,11 +630,242 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value) -> Res<Collect> {
         }
     }
 
+    // Optional pack verify command (harness proposal 2 / world-game lesson).
+    if let Some(cmd) = item.get("verify").and_then(|v| v.as_str()) {
+        if !cmd.trim().is_empty() {
+            let verify = run_verify_command(ctx.root, cmd.trim());
+            let ok = verify.get("ok").and_then(|v| v.as_bool()).unwrap_or(false);
+            pr.say(&format!(
+                "{PREFIX} {iid}: verify `{}` → {}",
+                cmd.trim(),
+                if ok { "ok" } else { "fail" }
+            ));
+            entry["verify"] = verify.clone();
+            let _ = append_pass_event(
+                ctx,
+                "verify",
+                json!({
+                    "item": iid,
+                    "command": cmd.trim(),
+                    "ok": ok,
+                    "exit_code": verify.get("exit_code"),
+                    "stdout_tail": verify.get("stdout_tail"),
+                    "stderr_tail": verify.get("stderr_tail"),
+                }),
+            );
+        }
+    }
+
+    // Output file hashes on the return (world-game lesson 4).
+    match collect_output_hashes(pr, item, ctx.root, iid, &mut entry)? {
+        Collect::Stop => return Ok(Collect::Stop),
+        Collect::Done(_) => {}
+    }
+
     if collect_insight(pr, iid, &mut entry)? {
         return Ok(Collect::Stop);
     }
     pr.say(&format!("{PREFIX} Next: continue the walk (or check the return when the pack is done)."));
     Ok(Collect::Done(entry))
+}
+
+fn is_face_01_08(face: &str) -> bool {
+    matches!(
+        face,
+        "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08"
+    )
+}
+
+/// Write face text under packs/pages/<page>/<face>/FACE.md and log it (framing; no locks).
+fn write_face_through_walk(
+    ctx: &WalkCtx<'_>,
+    face: &str,
+    src_rel: &str,
+    iid: &str,
+) -> Res<Value> {
+    let page = ctx
+        .cfg
+        .get("face05")
+        .and_then(|f| f.get("page"))
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| {
+            format!("{iid}: face write needs face05.page in .ws/config.json (book page address)")
+        })?;
+    let packs = ctx
+        .cfg
+        .get("packs_root")
+        .and_then(|v| v.as_str())
+        .unwrap_or("packs");
+    let src = resolve_path(ctx.root, src_rel);
+    if !src.is_file() {
+        return Err(format!(
+            "{iid}: face source not found: {} (from {src_rel})",
+            src.display()
+        ));
+    }
+    let text = fs::read_to_string(&src).map_err(|e| format!("{}: {e}", src.display()))?;
+    let dest_dir = resolve_path(ctx.root, packs)
+        .join("pages")
+        .join(page)
+        .join(face);
+    fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
+    let dest = dest_dir.join("FACE.md");
+    fs::write(&dest, &text).map_err(|e| format!("{}: {e}", dest.display()))?;
+    let sha = sha256_hex(text.as_bytes());
+    let rel = format!("pages/{page}/{face}/FACE.md");
+    let _ = append_pass_event(
+        ctx,
+        "face-write",
+        json!({
+            "item": iid,
+            "face": face,
+            "page": page,
+            "path": rel,
+            "source": src_rel.replace('\\', "/"),
+            "sha256": sha,
+        }),
+    );
+    Ok(json!({
+        "page": page,
+        "path": rel,
+        "sha256": sha,
+    }))
+}
+
+fn run_verify_command(root: &Path, cmd: &str) -> Value {
+    let abs_root = absolute_root(root);
+    let mut c = if cfg!(windows) {
+        let mut x = Command::new("cmd");
+        x.args(["/C", cmd]);
+        x
+    } else {
+        let mut x = Command::new("sh");
+        x.args(["-c", cmd]);
+        x
+    };
+    c.current_dir(&abs_root);
+    match c.output() {
+        Ok(out) => {
+            let code = out.status.code().unwrap_or(-1);
+            let stdout = String::from_utf8_lossy(&out.stdout);
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            json!({
+                "command": cmd,
+                "ok": out.status.success(),
+                "exit_code": code,
+                "stdout_tail": tail_chars(&stdout, 2000),
+                "stderr_tail": tail_chars(&stderr, 2000),
+            })
+        }
+        Err(e) => json!({
+            "command": cmd,
+            "ok": false,
+            "exit_code": null,
+            "stdout_tail": "",
+            "stderr_tail": format!("spawn failed: {e}"),
+        }),
+    }
+}
+
+fn collect_output_hashes(
+    pr: &mut dyn Prompter,
+    item: &Value,
+    root: &Path,
+    iid: &str,
+    entry: &mut Value,
+) -> Res<Collect> {
+    let mut paths: Vec<String> = Vec::new();
+    if let Some(arr) = item.get("outputs").and_then(|v| v.as_array()) {
+        for v in arr {
+            if let Some(s) = v.as_str() {
+                let t = s.trim();
+                if !t.is_empty() {
+                    paths.push(t.replace('\\', "/"));
+                }
+            }
+        }
+    }
+    pr.say(&format!(
+        "{PREFIX} {iid}: Output files to hash (comma-separated paths relative to worker root; empty to skip extras):"
+    ));
+    match ask_line(pr)? {
+        WalkCtrl::Stop => return Ok(Collect::Stop),
+        WalkCtrl::Cont(extra) if !extra.trim().is_empty() => {
+            for part in extra.split([',', ';']) {
+                let t = part.trim().replace('\\', "/");
+                if !t.is_empty() && !paths.iter().any(|p| p == &t) {
+                    paths.push(t);
+                }
+            }
+        }
+        _ => {}
+    }
+    if paths.is_empty() {
+        return Ok(Collect::Done(json!(null)));
+    }
+    let mut out = Vec::new();
+    for rel in paths {
+        let p = resolve_path(root, &rel);
+        if !p.is_file() {
+            out.push(json!({
+                "path": rel,
+                "missing": true,
+            }));
+            continue;
+        }
+        match fs::read(&p) {
+            Ok(bytes) => {
+                out.push(json!({
+                    "path": rel,
+                    "sha256": sha256_hex(&bytes),
+                    "bytes": bytes.len(),
+                }));
+            }
+            Err(e) => {
+                out.push(json!({
+                    "path": rel,
+                    "error": e.to_string(),
+                }));
+            }
+        }
+    }
+    entry["outputs"] = json!(out);
+    Ok(Collect::Done(json!(null)))
+}
+
+fn append_pass_event(ctx: &WalkCtx<'_>, kind: &str, data: Value) -> Res<()> {
+    let Some(dir) = face05_pass_dir(ctx.root, ctx.cfg) else {
+        return Ok(());
+    };
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let log_path = dir.join("log.jsonl");
+    let (head, seq) = if log_path.exists() {
+        match log::read(&log_path) {
+            Ok((events, head)) => {
+                let next = events.last().map(|e| e.seq + 1).unwrap_or(1);
+                (head, next)
+            }
+            Err(_) => ("0".into(), 1u64),
+        }
+    } else {
+        ("0".into(), 1u64)
+    };
+    let _ = log::append(&log_path, &head, seq, ctx.worker, ctx.role, kind, data)?;
+    Ok(())
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    let d = Sha256::digest(bytes);
+    d.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn tail_chars(s: &str, max: usize) -> String {
+    if s.chars().count() <= max {
+        s.to_string()
+    } else {
+        let t: String = s.chars().rev().take(max).collect();
+        t.chars().rev().collect()
+    }
 }
 
 /// Collect report fields required on blocked / bad-task / incomplete (core design §2c).
@@ -706,7 +974,10 @@ fn resolve_path(root: &Path, rel: &str) -> PathBuf {
     {
         return PathBuf::from(&normalized);
     }
-    let mut out = root.to_path_buf();
+    // Turn WORKSTATION_ROOT=. (and other relative roots) into a real directory
+    // before applying `..` segments. Otherwise `.` + `../pack` pops the dot and
+    // the pack path collapses to `pack` under cwd's parent — world-game field bug.
+    let mut out = absolute_root(root);
     for part in normalized.split('/').filter(|s| !s.is_empty() && *s != ".") {
         if part == ".." {
             let _ = out.pop();
@@ -715,6 +986,20 @@ fn resolve_path(root: &Path, rel: &str) -> PathBuf {
         }
     }
     out
+}
+
+/// Real directory for `root` before `..` joins (`.` → current_dir).
+fn absolute_root(root: &Path) -> PathBuf {
+    if root.as_os_str().is_empty() || root == Path::new(".") {
+        return std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    }
+    if root.is_absolute() {
+        return root.to_path_buf();
+    }
+    match std::env::current_dir() {
+        Ok(cwd) => cwd.join(root),
+        Err(_) => root.to_path_buf(),
+    }
 }
 
 
@@ -781,7 +1066,8 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         write_pack(&dir);
-        let mut pr = VecPrompt::new(["yes", "built", "yes", "", "built2", "yes", ""]);
+        // identity; w01 response/complete/outputs/insight; w02 same
+        let mut pr = VecPrompt::new(["yes", "built", "yes", "", "", "built2", "yes", "", ""]);
         run_with(&dir, &mut pr).unwrap();
         assert!(dir.join(".ws/outbox/return.tg.json").exists());
         assert!(dir.join(".ws/outbox/PUSH-STUB.json").exists());
@@ -804,15 +1090,15 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         write_pack(&dir);
-        // Complete w01, then stop at the start of w02.
-        let mut pr = VecPrompt::new(["yes", "done-w01", "yes", "", "stop"]);
+        // Complete w01 (outputs+insight), then stop at the start of w02.
+        let mut pr = VecPrompt::new(["yes", "done-w01", "yes", "", "", "stop"]);
         run_with(&dir, &mut pr).unwrap();
         let state: Value =
             serde_json::from_str(&fs::read_to_string(dir.join(".ws/sessions/unit-pack.json")).unwrap())
                 .unwrap();
         assert_eq!(state["next_index"], 1);
         assert!(state["answers"].get("w01").is_some());
-        let mut pr2 = VecPrompt::new(["yes", "yes", "done-w02", "yes", ""]);
+        let mut pr2 = VecPrompt::new(["yes", "yes", "done-w02", "yes", "", ""]);
         run_with(&dir, &mut pr2).unwrap();
         let ret: Value =
             serde_json::from_str(&fs::read_to_string(dir.join(".ws/outbox/return.tg.json")).unwrap())
@@ -855,6 +1141,7 @@ mod tests {
             "partial",
             "blocked",
             "Tried layout; grant blocks write; moving on.",
+            "",
             "",
         ]);
         run_with(&dir, &mut pr).unwrap();
@@ -909,7 +1196,9 @@ mod tests {
             "Need face 01 for bound rules",
             "",
             "01",
-            "",
+            "", // write path empty = request only
+            "", // outputs
+            "", // insight
         ]);
         run_with(&dir, &mut pr).unwrap();
         let ret: Value =
@@ -919,6 +1208,81 @@ mod tests {
         assert_eq!(req["kind"], "face");
         assert_eq!(req["face"], "01");
         assert!(dir.join("packs/pages/10.10.10.9091/05.01/FF.return").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn resolve_path_dot_root_keeps_parent_segments() {
+        let cwd = std::env::current_dir().unwrap();
+        let got = resolve_path(Path::new("."), "../pack.tg.json");
+        let want = cwd.parent().unwrap().join("pack.tg.json");
+        assert_eq!(got, want, "WORKSTATION_ROOT=. must not drop .. parents");
+        let nested = resolve_path(Path::new("."), "packs/pages/x");
+        assert_eq!(nested, cwd.join("packs/pages/x"));
+    }
+
+    #[test]
+    fn verify_command_and_output_hashes_and_face_write() {
+        let dir = std::env::temp_dir().join(format!("ws-gram-vfy-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let pack = r#"{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "verify pack", "goals": ["g"]},
+  "fields": [
+    {"id": "w01", "name": "One", "datatype": "Words",
+     "template_prompt_response": "What was the outcome?",
+     "lead_why": {"reasoning": "Do one because first."},
+     "verify": "python3 -c \"print('VERIFY_OK')\"",
+     "outputs": ["out.txt"]},
+    {"id": "w02", "name": "Write face 01", "datatype": "Words",
+     "template_prompt_response": "What was the outcome?",
+     "lead_why": {"reasoning": "Do face write because law belongs on the page."}}
+  ]
+}"#;
+        fs::write(dir.join("pack.tg.json"), pack).unwrap();
+        fs::write(dir.join("out.txt"), "hello outputs\n").unwrap();
+        fs::write(dir.join("face01.txt"), "# Law\nwet = 25\n").unwrap();
+        fs::create_dir_all(dir.join(".ws")).unwrap();
+        fs::write(
+            dir.join(".ws/config.json"),
+            r#"{"worker":"unit","role":"builder","grammar_pack":"pack.tg.json","face05":{"page":"80.20.10.1001","pass":1},"packs_root":"packs"}"#,
+        )
+        .unwrap();
+        let mut pr = VecPrompt::new([
+            "yes",
+            "ran verify",
+            "yes",
+            "", // outputs extras
+            "", // insight
+            "wrote face",
+            "no",
+            "face",
+            "Need face 01 on the book page",
+            "",
+            "01",
+            "face01.txt", // write path
+            "",           // outputs
+            "",           // insight
+        ]);
+        run_with(&dir, &mut pr).unwrap();
+        let ret: Value =
+            serde_json::from_str(&fs::read_to_string(dir.join(".ws/outbox/return.tg.json")).unwrap())
+                .unwrap();
+        assert_eq!(ret["items"]["w01"]["verify"]["ok"], true);
+        let outs = ret["items"]["w01"]["outputs"].as_array().unwrap();
+        assert_eq!(outs[0]["path"], "out.txt");
+        assert!(outs[0]["sha256"].as_str().unwrap().len() == 64);
+        let face_path = dir.join("packs/pages/80.20.10.1001/01/FACE.md");
+        assert!(face_path.exists(), "missing face write {}", face_path.display());
+        let text = fs::read_to_string(&face_path).unwrap();
+        assert!(text.contains("wet = 25"));
+        let req = &ret["items"]["w02"]["requests"][0];
+        assert_eq!(req["kind"], "face");
+        assert_eq!(req["wrote"]["path"], "pages/80.20.10.1001/01/FACE.md");
+        let log = fs::read_to_string(dir.join("packs/pages/80.20.10.1001/05.01/log.jsonl")).unwrap();
+        assert!(log.contains("\"verify\"") || log.contains("verify"));
+        assert!(log.contains("face-write"));
         let _ = fs::remove_dir_all(&dir);
     }
 }

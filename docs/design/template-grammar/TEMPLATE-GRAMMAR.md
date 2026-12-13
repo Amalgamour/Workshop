@@ -175,7 +175,14 @@ See `RETURN.md` **C-TG-***. Notably: practice `RETURN-TEMPLATE.md` `why_summary`
 | Item completed (D163) | **None** | **Forbidden** |
 | `need` — missing permission or asset | `need` + `why` | **Optional** (short `need` text is enough) |
 | `gap` — known gap outside frame (D164) | `gap` + `why` | **Forbidden** — gap text + optional `stage_note` carry the meaning |
-| `face` — ask for face 01+ (D169) | `face` + `why` | **Forbidden** |
+| `face` — ask for face 01–08 (D169) | `face` + `why` (+ optional write of `FACE.md` through the walk) | **Forbidden** |
+
+### Optional pack fields on work items (framing)
+
+| Field | Meaning |
+| --- | --- |
+| `verify` | Shell command the walk runs after the item; result is stored on the return and on the face 05 pass log (`kind: verify`). Does not replace `check.py` shape checks. |
+| `outputs` | List of relative file paths. The walk records sha256 (and byte length) on `items[wNN].outputs` in the face 05 return. The worker may also name extra paths at the prompt. |
 | `blocked` — cannot finish / must stop | `blocked` + short label + `why` | **Required** |
 | Task judged **bad** or **incomplete** and work must not be forced | `blocked` + `why` (ASSUME-REPORT-2: still `blocked`, not a new kind) | **Required** with `verdict` `bad_task` or `incomplete` |
 

@@ -102,15 +102,18 @@ def walk(bin_path: Path, worker: Path, lines: list[str]) -> str:
 
 
 def success_item(outcome: str) -> list[str]:
-    return [outcome, "yes", ""]
+    # response, complete=yes, outputs (empty), insight (empty)
+    return [outcome, "yes", "", ""]
 
 
 def blocked_report(outcome: str, why: str, label: str, attempted: str, verdict: str, body: str) -> list[str]:
-    return [outcome, "no", "blocked", why, "", label, attempted, verdict, body, ""]
+    # … report fields, then outputs, insight
+    return [outcome, "no", "blocked", why, "", label, attempted, verdict, body, "", ""]
 
 
 def face_item(outcome: str) -> list[str]:
-    return [outcome, "no", "face", "Need face 01 for win rules", "", "01", ""]
+    # response, no, face, why, axiom, face#, write-path empty, outputs, insight
+    return [outcome, "no", "face", "Need face 01 for win rules", "", "01", "", "", ""]
 
 
 def ensure_tictactoe(worker: Path) -> None:
@@ -299,6 +302,63 @@ def test_practice_01(bin_path: Path, out: Path) -> None:
     print("PASS practice-01")
 
 
+def test_root_dot(bin_path: Path, out: Path) -> None:
+    """WORKSTATION_ROOT=. must keep parent segments in grammar_pack (world-game field bug)."""
+    base = out / "root-dot"
+    worker = base / "worker"
+    packs = worker / "packs"
+    worker.mkdir(parents=True, exist_ok=True)
+    pack = base / "pack.tg.json"
+    pack.write_text(
+        json.dumps(
+            {
+                "grammar_version": "tg-0.1",
+                "pack": {"title": "root-dot", "goals": ["g"]},
+                "fields": [
+                    {
+                        "id": "w01",
+                        "name": "One",
+                        "datatype": "Words",
+                        "template_prompt_response": "What was the outcome?",
+                        "lead_why": {"reasoning": "Do one because first."},
+                    }
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    ws = worker / ".ws"
+    ws.mkdir(parents=True, exist_ok=True)
+    cfg = {
+        "worker": "os-bench",
+        "role": "builder",
+        "grammar_pack": "../pack.tg.json",
+        "packs_root": "packs",
+        "face05": {"page": "90.50.10.1701", "pass": 1},
+    }
+    (ws / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    # Dot root on purpose — must not collapse ../pack.tg.json
+    env = {"WORKSTATION_ROOT": "."}
+    lines = ["yes"] + success_item("dot root ok")
+    payload = "\n".join(lines) + "\n"
+    proc = run([str(bin_path), "walk"], cwd=worker, env=env, input_text=payload)
+    log = (proc.stdout or "") + (proc.stderr or "")
+    if proc.returncode != 0:
+        raise SystemExit(f"root-dot walk failed ({proc.returncode}):\n{log}")
+    if "Pack not found" in log:
+        raise SystemExit(f"root-dot still drops parents:\n{log}")
+    ret = worker / ".ws" / "outbox" / "return.tg.json"
+    if not ret.is_file():
+        raise SystemExit("root-dot missing return")
+    check_return(pack, ret)
+    # packs_root was relative under worker
+    if not (packs / "pages" / "90.50.10.1701" / "05.01" / "FF.return").is_file():
+        raise SystemExit("root-dot missing FF.return under worker packs/")
+    print("PASS root-dot")
+
+
 TESTS = {
     "loop-01": test_loop_01,
     "fail-blocked": test_fail_blocked,
@@ -306,6 +366,7 @@ TESTS = {
     "s1-c5-two-pass": test_s1_c5,
     "s1-report-override": test_s1_report_override,
     "practice-01": test_practice_01,
+    "root-dot": test_root_dot,
 }
 
 
@@ -330,8 +391,10 @@ def main() -> int:
     for name in args.only:
         if name not in TESTS:
             raise SystemExit(f"unknown test {name}")
-        # skip if pack missing (except practice / loop fallback)
-        if name not in ("practice-01", "loop-01") and not (ROOT / "tests" / name / "pack.tg.json").is_file():
+        # skip if pack missing (except practice / loop fallback / harness-built root-dot)
+        if name not in ("practice-01", "loop-01", "root-dot") and not (
+            ROOT / "tests" / name / "pack.tg.json"
+        ).is_file():
             print(f"SKIP {name} (pack not in this checkout)")
             continue
         if name == "loop-01" and not (

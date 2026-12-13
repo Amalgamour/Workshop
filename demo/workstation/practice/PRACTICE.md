@@ -65,7 +65,9 @@ Choose request kind **face**.
 
 Ask for face **01**.
 
-Read the rules at `../faces/01/RULES.md` (practice stand-in for face 01).
+When asked for a face text path, leave it empty for this practice (or point at a draft); then read `../faces/01/RULES.md`.
+
+When asked for output files to hash, you may list `tictactoe.py` after it exists, or leave empty.
 
 Then finish **w04** and **w05**.
 

@@ -37,7 +37,8 @@ Or download the **Windows CI artifact** from GitHub Actions:
 | **Windows** | Supported — proven in CI (`windows-latest`) when the workflow runs. |
 | **macOS** | Not supported yet. |
 
-**Paths:** In `.ws/config.json`, prefer forward slashes (`demo/workstation/practice/pack.tg.json`). The binary uses OS paths; JSON is easier with `/`.
+**Paths:** In `.ws/config.json`, prefer forward slashes (`../pack.tg.json` or `demo/workstation/practice/pack.tg.json`).  
+`WORKSTATION_ROOT=.` is supported: the walk turns `.` into the real worker directory before applying `..` segments, so a pack path like `../pack.tg.json` still resolves.
 
 ## Practice pack (recommended first run)
 
@@ -82,9 +83,12 @@ On **w03**, choose request kind **face** and face **01** (see `PRACTICE.md`).
 }
 ```
 
-3. Run walk from that folder with `WORKSTATION_ROOT` / `$env:WORKSTATION_ROOT` set to `.`.
+3. Run walk from that folder with `WORKSTATION_ROOT` / `$env:WORKSTATION_ROOT` set to `.` (dot root is fine with `../` pack paths).
 4. Type **`stop`** to pause; run again and choose resume.
 5. On **blocked**, fill report fields (`attempted`, `verdict`, `body`).
+6. On a **face** request, you may give a path to face text; the walk writes `packs/pages/<page>/<01-08>/FACE.md` (needs `face05.page` in config).
+7. Optional pack field **`verify`**: a shell command the walk runs and logs on the pass log.
+8. Optional pack field **`outputs`**: file paths; the walk stores sha256 on the return. You can also list extra paths when prompted.
 
 ## Where the return lands
 
