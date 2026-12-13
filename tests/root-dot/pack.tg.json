@@ -1,0 +1,13 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "root-dot", "goals": ["Prove WORKSTATION_ROOT=. keeps parent segments"]},
+  "fields": [
+    {
+      "id": "w01",
+      "name": "One",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {"reasoning": "Do one because the pack must load under a dot root."}
+    }
+  ]
+}
