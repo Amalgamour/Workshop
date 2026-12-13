@@ -1,0 +1,14 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "verify-fail", "goals": ["Prove failed verify becomes blocked report"]},
+  "fields": [
+    {
+      "id": "w01",
+      "name": "One",
+      "datatype": "Words",
+      "template_prompt_response": "What was the outcome?",
+      "lead_why": {"reasoning": "Do one because verify must gate done."},
+      "verify": "exit 2"
+    }
+  ]
+}
