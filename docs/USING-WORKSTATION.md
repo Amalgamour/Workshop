@@ -87,8 +87,10 @@ On **w03**, choose request kind **face** and face **01** (see `PRACTICE.md`).
 4. Type **`stop`** to pause; run again and choose resume.
 5. On **blocked**, fill report fields (`attempted`, `verdict`, `body`).
 6. On a **face** request, you may give a path to face text; the walk writes `packs/pages/<page>/<01-08>/FACE.md` (needs `face05.page` in config).
-7. Optional pack field **`verify`**: a shell command the walk runs and logs on the pass log.
+7. Optional pack field **`verify`**: a shell command the walk runs and logs on the pass log. If it exits non-zero, the item is **blocked + report**, not done.
 8. Optional pack field **`outputs`**: file paths; the walk stores sha256 on the return. You can also list extra paths when prompted.
+
+Queued (not built yet): see `docs/plan/WORKSTATION-QUEUED.md`.
 
 ## Where the return lands
 

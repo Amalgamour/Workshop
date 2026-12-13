@@ -631,13 +631,14 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value, ctx: &WalkCtx<'_>) -> Res<C
     }
 
     // Optional pack verify command (harness proposal 2 / world-game lesson).
+    // Non-zero exit → blocked + §2c report (not a false "done").
     if let Some(cmd) = item.get("verify").and_then(|v| v.as_str()) {
         if !cmd.trim().is_empty() {
-            let verify = run_verify_command(ctx.root, cmd.trim());
+            let cmd = cmd.trim();
+            let verify = run_verify_command(ctx.root, cmd);
             let ok = verify.get("ok").and_then(|v| v.as_bool()).unwrap_or(false);
             pr.say(&format!(
-                "{PREFIX} {iid}: verify `{}` → {}",
-                cmd.trim(),
+                "{PREFIX} {iid}: verify `{cmd}` → {}",
                 if ok { "ok" } else { "fail" }
             ));
             entry["verify"] = verify.clone();
@@ -646,13 +647,19 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value, ctx: &WalkCtx<'_>) -> Res<C
                 "verify",
                 json!({
                     "item": iid,
-                    "command": cmd.trim(),
+                    "command": cmd,
                     "ok": ok,
                     "exit_code": verify.get("exit_code"),
                     "stdout_tail": verify.get("stdout_tail"),
                     "stderr_tail": verify.get("stderr_tail"),
                 }),
             );
+            if !ok {
+                apply_verify_failure_blocked(iid, cmd, &verify, &mut entry);
+                pr.say(&format!(
+                    "{PREFIX} {iid}: verify failed — filed as blocked + report (§2c), not done."
+                ));
+            }
         }
     }
 
@@ -667,6 +674,59 @@ fn collect_item(pr: &mut dyn Prompter, item: &Value, ctx: &WalkCtx<'_>) -> Res<C
     }
     pr.say(&format!("{PREFIX} Next: continue the walk (or check the return when the pack is done)."));
     Ok(Collect::Done(entry))
+}
+
+/// Failed pack verify must not look like a successful item (world-game round 2).
+fn apply_verify_failure_blocked(iid: &str, cmd: &str, verify: &Value, entry: &mut Value) {
+    let already_blocked_report = entry.get("report").is_some()
+        && entry
+            .get("requests")
+            .and_then(|v| v.as_array())
+            .is_some_and(|reqs| {
+                reqs.iter()
+                    .any(|r| r.get("kind").and_then(|k| k.as_str()) == Some("blocked"))
+            });
+    if already_blocked_report {
+        return;
+    }
+    let code = verify
+        .get("exit_code")
+        .map(|v| v.to_string())
+        .unwrap_or_else(|| "null".into());
+    let stderr = verify
+        .get("stderr_tail")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim();
+    let stdout = verify
+        .get("stdout_tail")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim();
+    let mut body = format!(
+        "Verify `{cmd}` exited non-zero (exit {code}) for {iid}. Item is not done; filing blocked report instead of a false pass."
+    );
+    if !stderr.is_empty() {
+        body.push_str(" stderr: ");
+        body.push_str(stderr);
+    } else if !stdout.is_empty() {
+        body.push_str(" stdout: ");
+        body.push_str(stdout);
+    }
+    entry["requests"] = json!([{
+        "kind": "blocked",
+        "blocked": "verify failed",
+        "why": {
+            "reasoning": format!(
+                "Pack verify command exited non-zero (`{cmd}`). Work is not accepted as complete."
+            )
+        }
+    }]);
+    entry["report"] = json!({
+        "attempted": "yes",
+        "verdict": "incomplete",
+        "body": body,
+    });
 }
 
 fn is_face_01_08(face: &str) -> bool {
@@ -1283,6 +1343,47 @@ mod tests {
         let log = fs::read_to_string(dir.join("packs/pages/80.20.10.1001/05.01/log.jsonl")).unwrap();
         assert!(log.contains("\"verify\"") || log.contains("verify"));
         assert!(log.contains("face-write"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn verify_nonzero_files_blocked_report_not_done() {
+        let dir = std::env::temp_dir().join(format!("ws-gram-vfy-fail-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let pack = r#"{
+  "grammar_version": "tg-0.1",
+  "pack": {"title": "verify fail pack", "goals": ["g"]},
+  "fields": [
+    {"id": "w01", "name": "One", "datatype": "Words",
+     "template_prompt_response": "What was the outcome?",
+     "lead_why": {"reasoning": "Do one because first."},
+     "verify": "exit 2"}
+  ]
+}"#;
+        fs::write(dir.join("pack.tg.json"), pack).unwrap();
+        fs::create_dir_all(dir.join(".ws")).unwrap();
+        fs::write(
+            dir.join(".ws/config.json"),
+            r#"{"worker":"unit","role":"builder","grammar_pack":"pack.tg.json","face05":{"page":"10.10.10.9091","pass":1},"packs_root":"packs"}"#,
+        )
+        .unwrap();
+        // Claim success; verify must flip to blocked + report.
+        let mut pr = VecPrompt::new(["yes", "thought done", "yes", "", ""]);
+        run_with(&dir, &mut pr).unwrap();
+        let ret: Value =
+            serde_json::from_str(&fs::read_to_string(dir.join(".ws/outbox/return.tg.json")).unwrap())
+                .unwrap();
+        let item = &ret["items"]["w01"];
+        assert_eq!(item["verify"]["ok"], false);
+        assert_eq!(item["requests"][0]["kind"], "blocked");
+        assert_eq!(item["requests"][0]["blocked"], "verify failed");
+        assert_eq!(item["report"]["attempted"], "yes");
+        assert_eq!(item["report"]["verdict"], "incomplete");
+        let body = item["report"]["body"].as_str().unwrap();
+        assert!(body.contains("Verify"), "{body}");
+        let log = fs::read_to_string(dir.join("packs/pages/10.10.10.9091/05.01/log.jsonl")).unwrap();
+        assert!(log.contains("verify"));
         let _ = fs::remove_dir_all(&dir);
     }
 }

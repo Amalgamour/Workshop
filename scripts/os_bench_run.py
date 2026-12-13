@@ -359,6 +359,56 @@ def test_root_dot(bin_path: Path, out: Path) -> None:
     print("PASS root-dot")
 
 
+def test_verify_fail(bin_path: Path, out: Path) -> None:
+    """Non-zero pack verify must file blocked + §2c report, not a bare done item."""
+    base = out / "verify-fail"
+    worker = base / "worker"
+    worker.mkdir(parents=True, exist_ok=True)
+    pack = base / "pack.tg.json"
+    pack.write_text(
+        json.dumps(
+            {
+                "grammar_version": "tg-0.1",
+                "pack": {"title": "verify-fail", "goals": ["g"]},
+                "fields": [
+                    {
+                        "id": "w01",
+                        "name": "One",
+                        "datatype": "Words",
+                        "template_prompt_response": "What was the outcome?",
+                        "lead_why": {"reasoning": "Do one because first."},
+                        "verify": "exit 2",
+                    }
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    write_config(worker, pack, worker / "packs")
+    # Claim success; walk must convert to blocked after verify fails.
+    walk(bin_path, worker, ["yes"] + success_item("claimed done"))
+    ret_path = worker / ".ws" / "outbox" / "return.tg.json"
+    check_return(pack, ret_path)
+    ret = json.loads(ret_path.read_text(encoding="utf-8"))
+    item = ret["items"]["w01"]
+    if item.get("verify", {}).get("ok") is not False:
+        raise SystemExit(f"verify-fail expected verify.ok false: {item.get('verify')}")
+    reqs = item.get("requests") or []
+    if not reqs or reqs[0].get("kind") != "blocked":
+        raise SystemExit(f"verify-fail expected blocked request: {reqs}")
+    rep = item.get("report") or {}
+    if rep.get("verdict") != "incomplete" or not str(rep.get("body", "")).strip():
+        raise SystemExit(f"verify-fail expected §2c incomplete report: {rep}")
+    log = (worker / "packs" / "pages" / "90.50.10.1701" / "05.01" / "log.jsonl").read_text(
+        encoding="utf-8"
+    )
+    if "verify" not in log:
+        raise SystemExit("verify-fail missing verify line on pass log")
+    print("PASS verify-fail")
+
+
 TESTS = {
     "loop-01": test_loop_01,
     "fail-blocked": test_fail_blocked,
@@ -367,6 +417,7 @@ TESTS = {
     "s1-report-override": test_s1_report_override,
     "practice-01": test_practice_01,
     "root-dot": test_root_dot,
+    "verify-fail": test_verify_fail,
 }
 
 
@@ -391,8 +442,8 @@ def main() -> int:
     for name in args.only:
         if name not in TESTS:
             raise SystemExit(f"unknown test {name}")
-        # skip if pack missing (except practice / loop fallback / harness-built root-dot)
-        if name not in ("practice-01", "loop-01", "root-dot") and not (
+        # skip if pack missing (except practice / loop fallback / harness-built tests)
+        if name not in ("practice-01", "loop-01", "root-dot", "verify-fail") and not (
             ROOT / "tests" / name / "pack.tg.json"
         ).is_file():
             print(f"SKIP {name} (pack not in this checkout)")
