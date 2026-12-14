@@ -1,4 +1,6 @@
-# Intelligence level homework (50 tasks)
+# Intelligence level homework
+
+**50 tasks.** Order is shuffled on purpose.
 
 **Pack:** t924u hand-out (four markdown files only). **No repo access needed.**
 
@@ -28,7 +30,7 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.04.01
+### HW.01
 
 **Why we care:** K7 checks.
 
@@ -39,136 +41,7 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.04.02
-
-**Why we care:** K7 grant enforcement.
-
-**Scenario:** A pack return lists allowed file paths (a grant). Git shows one changed file that is NOT on the grant list.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Grant check fails: a diff path is outside the grant list.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.04.03
-
-**Why we care:** K10 grammar check.
-
-**Scenario:** Run a fixed checker script on a golden return file and pack file. Success means the script prints OK.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Checker prints an ERROR line on the golden pair.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.04.04
-
-**Why we care:** K8 branch facts.
-
-**Scenario:** List git branches merged into branch workstation in the last 7 days. Output is a JSON list with parseable dates.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.04.05
-
-**Why we care:** K9 bench honesty.
-
-**Scenario:** A bench results folder pins a commit id. Check that commit exists on origin/workstation.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** git reports the pinned commit does not exist on origin/workstation.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.04.06
-
-**Why we care:** K3 rulings size.
-
-**Scenario:** Count how many lines changed in DIRECTOR-RULINGS since a release tag.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.04.07
-
-**Why we care:** K5 pack shape.
-
-**Scenario:** Validate pack JSON: every worker slot wNN must have a field lead_why.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Schema check fails: one wNN has no lead_why.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.04.08
-
-**Why we care:** K7 CI gate.
-
-**Scenario:** Given a pull request number, read CI conclusion: success or failure only.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.04.09
-
-**Why we care:** K14 link honesty.
-
-**Scenario:** A briefing markdown file has links. Each link must return HTTP 200 or point to a path that exists in the repo.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** One link returns 404 and path does not exist locally.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.04.10
-
-**Why we care:** K10 return diff.
-
-**Scenario:** Two return tails for the same pass should be compared. List which wNN keys changed. JSON must parse.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** One tail file does not parse as JSON.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.03.01
+### HW.02
 
 **Why we care:** K3 ruling cites.
 
@@ -184,121 +57,7 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.03.02
-
-**Why we care:** K2 opinions.
-
-**Scenario:** Find the newest OPINION NEEDED row about workstation core design. Return file path, line, and id like WS-O*.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Search finds four files with the same date and no tie-break.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.03.03
-
-**Why we care:** K5 template lookup.
-
-**Scenario:** Which pack template applies to bench test practice-01? Return path to pack.tg.json and template id.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.03.04
-
-**Why we care:** K5 face 01.
-
-**Scenario:** For seqaddr page 90.50.10.1701, list paths under face 01 only (face 01 is given on request).
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Index says page exists but face 01 folder is absent.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.03.05
-
-**Why we care:** K2 report shape.
-
-**Scenario:** Find examples of worker report shape when verdict is blocked (fail-blocked). Give a fixture section name + sample JSON from the pack index.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Two examples disagree on required fields.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.03.06
-
-**Why we care:** K7 calibration.
-
-**Scenario:** Map the steps of kind K7 check return to levels 4 through 0. Table with at least 5 steps tagged.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.03.07
-
-**Why we care:** K9 scoped search.
-
-**Scenario:** List all grants that touch folder demo/workstation/practice/ from an index.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.03.08
-
-**Why we care:** K1 numbering.
-
-**Scenario:** Quote the Clay paper level table and the Director level table and one line that maps them (numbers reverse).
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.03.09
-
-**Why we care:** K15 mistakes.
-
-**Scenario:** Find open catch-log rows about wrong intelligence level picks.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.03.10
-
-**Why we care:** K3 override kind.
-
-**Scenario:** Search index for report-override mentions. Return paths and count.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.02.01
+### HW.03
 
 **Why we care:** K10 walk procedure.
 
@@ -314,136 +73,7 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.02.02
-
-**Why we care:** K5 face 05 tail.
-
-**Scenario:** File FF.return tail and log.jsonl line for a pinned pass on face 05.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Page metadata shows halt; filing step refuses to complete.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.02.03
-
-**Why we care:** K10 session resume.
-
-**Scenario:** Resume a workstation walk after user typed stop. Same pack_ref; more items than saved session.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Session JSON is corrupt.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.02.04
-
-**Why we care:** K10 layout.
-
-**Scenario:** Rebuild .ws/folder-view.json from worker config. Required JSON keys must be present.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.02.05
-
-**Why we care:** K5 template hand-off.
-
-**Scenario:** Hand-off: config points at grammar_pack under a template. Resolved pack file must be readable.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Path in config points to a file that does not exist.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.02.06
-
-**Why we care:** K9 accept procedure.
-
-**Scenario:** Run accept_check.py on a practice worker folder. The run must end with PASS printed.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** accept_check.py prints FAIL.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.02.07
-
-**Why we care:** K5 board routine.
-
-**Scenario:** Fill builder board row from workstation outbox stub. Row SHA must match stub.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.02.08
-
-**Why we care:** K9 bench procedure.
-
-**Scenario:** Run bench check.py on a stored loop-01 result folder. Must print OK and obey face01 rule.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Pin file SHA does not match any stored result.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.02.09
-
-**Why we care:** K16 proxy scaffold.
-
-**Scenario:** Dry-run only: validate shape of a Director proxy grant command. No writes to log.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.02.10
-
-**Why we care:** K8 intake delivery.
-
-**Scenario:** Copy return tail from outbox to packs path using the intake steps in the fixture. Bytes must match golden file.
-
-**STUCK FIXTURE**
-
-**Blocked situation (assume this happened):** Destination file exists and bytes differ from golden.
-
-**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
-
-**Your answer:** primary · second · third · one-line why. · climb next · climb why.
-
----
-
-### INT.01.01
+### HW.04
 
 **Why we care:** K2 design prose.
 
@@ -459,7 +89,66 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.02
+### HW.05
+
+**Why we care:** K11 scope seat.
+
+**Scenario:** Approve Stage 2 plan scope (widget answer or ruling id).
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.06
+
+**Why we care:** K7 grant enforcement.
+
+**Scenario:** A pack return lists allowed file paths (a grant). Git shows one changed file that is NOT on the grant list.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Grant check fails: a diff path is outside the grant list.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.07
+
+**Why we care:** K2 opinions.
+
+**Scenario:** Find the newest OPINION NEEDED row about workstation core design. Return file path, line, and id like WS-O*.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Search finds four files with the same date and no tie-break.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.08
+
+**Why we care:** K5 face 05 tail.
+
+**Scenario:** File FF.return tail and log.jsonl line for a pinned pass on face 05.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Page metadata shows halt; filing step refuses to complete.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.09
 
 **Why we care:** K1 synthesis.
 
@@ -470,7 +159,61 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.03
+### HW.10
+
+**Why we care:** K4 opinion.
+
+**Scenario:** Decide YES or NO: merge LOOP notes into workstation branch? (open opinion WS-O11).
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.11
+
+**Why we care:** K10 grammar check.
+
+**Scenario:** Run a fixed checker script on a golden return file and pack file. Success means the script prints OK.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Checker prints an ERROR line on the golden pair.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.12
+
+**Why we care:** K5 template lookup.
+
+**Scenario:** Which pack template applies to bench test practice-01? Return path to pack.tg.json and template id.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.13
+
+**Why we care:** K10 session resume.
+
+**Scenario:** Resume a workstation walk after user typed stop. Same pack_ref; more items than saved session.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Session JSON is corrupt.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.14
 
 **Why we care:** K5 framing.
 
@@ -486,7 +229,56 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.04
+### HW.15
+
+**Why we care:** K9 goal judgment.
+
+**Scenario:** Judge: did the overnight world-game meet the Director stated goal? Yes/No + one line why.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.16
+
+**Why we care:** K8 branch facts.
+
+**Scenario:** List git branches merged into branch workstation in the last 7 days. Output is a JSON list with parseable dates.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.17
+
+**Why we care:** K5 face 01.
+
+**Scenario:** For seqaddr page 90.50.10.1701, list paths under face 01 only (face 01 is given on request).
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Index says page exists but face 01 folder is absent.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.18
+
+**Why we care:** K10 layout.
+
+**Scenario:** Rebuild .ws/folder-view.json from worker config. Required JSON keys must be present.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.19
 
 **Why we care:** K7 independence.
 
@@ -502,7 +294,66 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.05
+### HW.20
+
+**Why we care:** K6 taste.
+
+**Scenario:** Pick visible demo form for next lab: HTML file vs binary. Write choice in plan check.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.21
+
+**Why we care:** K9 bench honesty.
+
+**Scenario:** A bench results folder pins a commit id. Check that commit exists on origin/workstation.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** git reports the pinned commit does not exist on origin/workstation.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.22
+
+**Why we care:** K2 report shape.
+
+**Scenario:** Find examples of worker report shape when verdict is blocked (fail-blocked). Give a fixture section name + sample JSON from the pack index.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Two examples disagree on required fields.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.23
+
+**Why we care:** K5 template hand-off.
+
+**Scenario:** Hand-off: config points at grammar_pack under a template. Resolved pack file must be readable.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Path in config points to a file that does not exist.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.24
 
 **Why we care:** K4 widget prep.
 
@@ -513,7 +364,56 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.06
+### HW.25
+
+**Why we care:** K8 destructive.
+
+**Scenario:** Approve delete of a named list of archive branches. Nothing is deleted until you approve.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.26
+
+**Why we care:** K3 rulings size.
+
+**Scenario:** Count how many lines changed in DIRECTOR-RULINGS since a release tag.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.27
+
+**Why we care:** K7 calibration.
+
+**Scenario:** Map the steps of kind K7 check return to each of the five sheet levels (0–4). Table with at least 5 steps tagged.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.28
+
+**Why we care:** K9 accept procedure.
+
+**Scenario:** Run accept_check.py on a practice worker folder. The run must end with PASS printed.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** accept_check.py prints FAIL.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.29
 
 **Why we care:** K6 framing.
 
@@ -529,7 +429,56 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.07
+### HW.30
+
+**Why we care:** K5 override.
+
+**Scenario:** Override a bad_task report on a pack item. Log report-override + decision.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.31
+
+**Why we care:** K5 pack shape.
+
+**Scenario:** Validate pack JSON: every worker slot wNN must have a field lead_why.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Schema check fails: one wNN has no lead_why.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.32
+
+**Why we care:** K9 scoped search.
+
+**Scenario:** List all grants that touch folder demo/workstation/practice/ from an index.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.33
+
+**Why we care:** K5 board routine.
+
+**Scenario:** Fill builder board row from workstation outbox stub. Row SHA must match stub.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.34
 
 **Why we care:** K14 briefing.
 
@@ -545,7 +494,56 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.08
+### HW.35
+
+**Why we care:** K12 spend.
+
+**Scenario:** Set weekly Prima budget percent vs workers. Number + rationale.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.36
+
+**Why we care:** K7 CI gate.
+
+**Scenario:** Given a pull request number, read CI conclusion: success or failure only.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.37
+
+**Why we care:** K1 numbering.
+
+**Scenario:** Quote the Clay paper level table and the Director level table and one line that maps them (numbers reverse).
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.38
+
+**Why we care:** K9 bench procedure.
+
+**Scenario:** Run bench check.py on a stored loop-01 result folder. Must print OK and obey face01 rule.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Pin file SHA does not match any stored result.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.39
 
 **Why we care:** K15 lesson.
 
@@ -556,7 +554,56 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.09
+### HW.40
+
+**Why we care:** K3 law.
+
+**Scenario:** Rule: may a stuck task skip the search step (sheet number 3) when no procedure exists? Seats climb assumption.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.41
+
+**Why we care:** K14 link honesty.
+
+**Scenario:** A briefing markdown file has links. Each link must return HTTP 200 or point to a path that exists in the repo.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** One link returns 404 and path does not exist locally.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.42
+
+**Why we care:** K15 mistakes.
+
+**Scenario:** Find open catch-log rows about wrong intelligence level picks.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.43
+
+**Why we care:** K16 proxy scaffold.
+
+**Scenario:** Dry-run only: validate shape of a Director proxy grant command. No writes to log.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.44
 
 **Why we care:** K3 discovery.
 
@@ -572,106 +619,7 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.01.10
-
-**Why we care:** K9 meta-lesson.
-
-**Scenario:** Critique a world-game run that treated speed as success. Cite measure fix from ruling t911u.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.01
-
-**Why we care:** K11 scope seat.
-
-**Scenario:** Approve Stage 2 plan scope (widget answer or ruling id).
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.02
-
-**Why we care:** K4 opinion.
-
-**Scenario:** Decide YES or NO: merge LOOP notes into workstation branch? (open opinion WS-O11).
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.03
-
-**Why we care:** K9 goal judgment.
-
-**Scenario:** Judge: did the overnight world-game meet the Director stated goal? Yes/No + one line why.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.04
-
-**Why we care:** K6 taste.
-
-**Scenario:** Pick visible demo form for next lab: HTML file vs binary. Write choice in plan check.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.05
-
-**Why we care:** K8 destructive.
-
-**Scenario:** Approve delete of a named list of archive branches. Nothing is deleted until you approve.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.06
-
-**Why we care:** K5 override.
-
-**Scenario:** Override a bad_task report on a pack item. Log report-override + decision.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.07
-
-**Why we care:** K12 spend.
-
-**Scenario:** Set weekly Prima budget percent vs workers. Number + rationale.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.08
-
-**Why we care:** K3 law.
-
-**Scenario:** Rule: may climb skip level 3 when procedure is missing? Seats climb assumption.
-
-
-**Your answer:** primary · second · third · one-line why.
-
----
-
-### INT.00.09
+### HW.45
 
 **Why we care:** K2 taste.
 
@@ -682,7 +630,61 @@ Tasks marked **STUCK FIXTURE** also answer:
 
 ---
 
-### INT.00.10
+### HW.46
+
+**Why we care:** K10 return diff.
+
+**Scenario:** Two return tails for the same pass should be compared. List which wNN keys changed. JSON must parse.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** One tail file does not parse as JSON.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.47
+
+**Why we care:** K3 override kind.
+
+**Scenario:** Search index for report-override mentions. Return paths and count.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.48
+
+**Why we care:** K8 intake delivery.
+
+**Scenario:** Copy return tail from outbox to packs path using the intake steps in the fixture. Bytes must match golden file.
+
+**STUCK FIXTURE**
+
+**Blocked situation (assume this happened):** Destination file exists and bytes differ from golden.
+
+**Also answer:** After this block, what **level climbs next** (one number)? One-line why.
+
+**Your answer:** primary · second · third · one-line why. · climb next · climb why.
+
+---
+
+### HW.49
+
+**Why we care:** K9 meta-lesson.
+
+**Scenario:** Critique a world-game run that treated speed as success. Cite measure fix from ruling t911u.
+
+
+**Your answer:** primary · second · third · one-line why.
+
+---
+
+### HW.50
 
 **Why we care:** K1 checkpoint.
 

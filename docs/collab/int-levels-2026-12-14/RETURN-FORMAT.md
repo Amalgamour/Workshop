@@ -28,8 +28,8 @@ Use digits **0–4** only. Use `—` when the sheet has no second or third level
 ```markdown
 | task_id | primary | second | third | why_one_line |
 | --- | --- | --- | --- | --- |
-| INT.99.01 | 4 | 3 | 1 | (example only — not a real homework id) |
-| INT.99.02 | 0 | — | — | (example only) |
+| HW.99 | 4 | 3 | 1 | (example only — not a real homework id) |
+| HW.98 | 0 | — | — | (example only) |
 ```
 
 - **why_one_line** — one short sentence: why the primary level fits (cheapest that can do the job).
@@ -43,7 +43,7 @@ Tasks marked **STUCK FIXTURE** in HOMEWORK.md must have a row here.
 ```markdown
 | task_id | climb_next | climb_why_one_line |
 | --- | --- | --- |
-| INT.99.03 | 3 | (example only — use real STUCK FIXTURE ids from HOMEWORK) |
+| HW.06 | 3 | (example only — use real STUCK FIXTURE ids from HOMEWORK, e.g. HW.06) |
 ```
 
 ---
