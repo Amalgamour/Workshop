@@ -43,7 +43,7 @@ Tasks marked **STUCK FIXTURE** in HOMEWORK.md must have a row here.
 ```markdown
 | task_id | climb_next | climb_why_one_line |
 | --- | --- | --- |
-| HW.06 | 3 | (example only — use real STUCK FIXTURE ids from HOMEWORK, e.g. HW.06) |
+| HW.97 | 3 | (example only — use real STUCK FIXTURE ids from HOMEWORK) |
 ```
 
 ---
