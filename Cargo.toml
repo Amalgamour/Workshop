@@ -2,7 +2,7 @@
 name = "workstation"
 version = "0.1.0"
 edition = "2021"
-description = "Workshop workstation: guided CLI for models to follow and complete work"
+description = "Workshop workstation: guided TUI board + grammar walk"
 publish = false
 
 [[bin]]
@@ -10,8 +10,11 @@ name = "workstation"
 path = "src/main.rs"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
+ratatui = "0.29"
+crossterm = "0.28"
 
 [profile.release]
 opt-level = "s"
