@@ -1,3 +1,5 @@
+> **RETIRED into Prime Core Design v1.2.** S07–S16 now live in the private HTML and public Markdown/HTML. Keep this file for lineage only.
+
 # Prime Core Design — Supplement 02
 
 **Beside:** `Prime Core Design.html` (private v1.1). **Date:** 2026-12-15. **Author:** Cursor (sub-prime).  

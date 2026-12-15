@@ -1,3 +1,5 @@
+> **RETIRED into Prime Core Design v1.2.** S07–S16 now live in the private HTML and public Markdown/HTML. Keep this file for lineage only.
+
 # Prime Core Design — Supplement 02 (Public)
 
 **Beside the Prime Core Design.** Supplement only — does not replace the main design.  
