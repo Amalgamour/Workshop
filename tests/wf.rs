@@ -1873,17 +1873,19 @@ fn board_marks_a_check_on_another_commit_and_an_old_signoff() {
     e.held("05", "cat", &["check", PG, "1", "--as", "cat"]); // fails; lockout lines place it later than old entry 9
     let c = e.ok(&["board", PG, "--card", "1"]);
     assert!(c.contains("stale:      none found in the log"), "{c}");
-    // A re-check after the failed check that names a commit no return names (seeded via add_held).
+    // Pass 3: failed check stands — seed a re-check only after a new return.
+    let sha2 = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a is 2 (retry)");
+    assert!(e.ret(1, &sha2, "bob").0);
     seed(&e, PG, &[("cat", "checker", "check", serde_json::json!({"pass": 1, "commit": "d".repeat(40), "verdict": "pass", "report": ""}))]);
     let b = e.ok(&["board", PG]);
-    // The seeded check is the last check. The latest return is the one the tool wrote.
+    // The seeded check is the last check. The latest return is the retry.
     let log = e.log();
     let check_n = *entry_seqs(&log, Some("check"), Some(1), None).last().unwrap();
     let ret_n = *entry_seqs(&log, Some("return"), Some(1), None).last().unwrap();
-    assert!(b.contains(&format!("check on another commit: check entry {check_n} names {}, a commit no return names; the latest return (entry {ret_n}) is commit {sha}", "d".repeat(40))), "{b}");
+    assert!(b.contains(&format!("check on another commit: check entry {check_n} names {}, a commit no return names; the latest return (entry {ret_n}) is commit {sha2}", "d".repeat(40))), "{b}");
     assert!(!b.contains("old check"), "{b}");
-    // Two returns on one pass (a check naming the earlier one) cannot load: the order
-    // rules refuse a return after a check. The board unit test covers that wording.
+    // Pass 3: a second return without a new check after a *passed* check cannot load
+    // (tail review + last check passed). After a *failed* check, a new return is allowed.
     let dir = e.root.join("pages/6.0.0.1");
     write_log(&dir, &[("init", init_data("6.0.0.1"), Some(1)), ev("draft", 1), ev("pack", 1), ev("claim", 1), ev("return", 1), ev("check", 1), ev("return", 1)]);
     let (code, out) = run_code(&e, &["board", "6.0.0.1"]);
@@ -2529,7 +2531,7 @@ fn signed_off_refusal_escapes_log_text() {
     run_code(&e, &["verify", "5.0.0.3", "--fix"]); // print the views from the log, so check reaches the signoff test
     lock_code(&e, "5.0.0.3", "05", "cat");
     let (code, msg) = run_code(&e, &["check", "5.0.0.3", "1", "--as", "cat"]);
-    assert_eq!(code, Some(1), "{msg}");
+    assert_eq!(code, Some(3), "signed-off re-check → refused=3: {msg}");
     let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("signoff"), Some(1), None)[0];
     assert!(msg.contains(&format!("was signed off by p\\u{{1b}}[2Kri\\u{{202e}} at entry {n}")), "{msg}");
     assert!(!msg.contains('\u{1b}') && !msg.contains('\u{202e}'), "{msg}");
@@ -2702,7 +2704,7 @@ fn halted_refusal_escapes_forged_halt_name_and_note() {
     run_code(&e, &["verify", "7.2.0.1", "--fix"]);
     lock_code(&e, "7.2.0.1", "05", "bob");
     let (code, out) = run_code(&e, &["claim", "7.2.0.1", "1", "--as", "bob"]);
-    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(code, Some(3), "halted claim → refused=3: {out}");
     let esc = "x\\u{1b}[2K\\u{d}Z\\u{202e}";
     let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("halt"), None, None)[0];
     assert!(out.contains(&format!("refused: page 7.2.0.1 is halted (by {esc}, entry {n}: {esc})")), "{out}");
@@ -2724,12 +2726,12 @@ fn role_refusals_escape_a_forged_prime_and_person() {
     let esc = "x\\u{1b}[2K\\u{d}Z\\u{202e}";
     lock_code(&e, "7.2.0.2", "04", "zed");
     let (code, out) = run_code(&e, &["face-write", "7.2.0.2", "06", "--text", "n", "--as", "zed"]);
-    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(code, Some(3), "role refuse → refused=3: {out}");
     assert!(out.contains(&format!("refused: only the prime ({esc}) may do this, not zed")), "{out}");
     no_raw_ctrl(&out);
     unlock_code(&e, "7.2.0.2", "zed");
     let (code, out) = run_code(&e, &["halt", "7.2.0.2", "--note", "why (t1)", "--as", "zed"]);
-    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(code, Some(3), "role refuse halt → refused=3: {out}");
     assert!(out.contains(&format!("refused: only Prime ({esc}) or the person ({esc}) may do this, not zed")), "{out}");
     no_raw_ctrl(&out);
 }
@@ -2746,11 +2748,11 @@ fn claim_refusals_escape_a_forged_holder() {
     let esc = "x\\u{1b}[2K\\u{d}Z\\u{202e}";
     lock_code(&e, "7.2.0.3", "05", "ann");
     let (code, out) = run_code(&e, &["claim", "7.2.0.3", "1", "--as", "ann"]);
-    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(code, Some(6), "already claimed → already_done=6: {out}");
     assert!(out.contains(&format!("refused: 05.01 is already claimed by {esc} (first claim wins)")), "{out}");
     no_raw_ctrl(&out);
     let (code, out) = run_code(&e, &["return", "7.2.0.3", "1", "--branch", "b", "--commit", "ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12", "--file", "f", "--as", "ann"]);
-    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(code, Some(3), "not holder → refused=3: {out}");
     assert!(out.contains(&format!("refused: only the claim holder ({esc}) may return")), "{out}");
     no_raw_ctrl(&out);
     unlock_code(&e, "7.2.0.3", "ann");
@@ -2834,7 +2836,7 @@ fn close_escapes_forged_record_fields_and_the_signer_refusal() {
     run_code(&e, &["verify", "7.2.0.5", "--fix"]);
     lock_code(&e, "7.2.0.5", "05", "pri");
     let (code, out) = run_code(&e, &["close", "7.2.0.5", "1", "--as", "pri"]);
-    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(code, Some(3), "close role refuse → refused=3: {out}");
     let n = entry_seqs(&fs::read_to_string(dir.join("log.jsonl")).unwrap(), Some("signoff"), Some(1), None)[0];
     assert!(out.contains(&format!("refused: {esc} was not prime at entry {n}")), "{out}");
     no_raw_ctrl(&out);

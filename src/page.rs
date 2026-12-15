@@ -487,34 +487,17 @@ impl Page {
                 _ => {}
             }
             commit_rule(kind, nn, d)?;
+            // Signoff wins the wording: once signed off, say that (not "failed stands").
+            if x.signoff.is_some() {
+                return Err(format!("a check of 05.{nn:02} after its signoff"));
+            }
             // Pass 3: a failed check stands until a new return (same spirit as the gate).
+            // Use pass tail, not event scan: during load(), events are empty until
+            // after apply finishes, so scanning self.events would miss the fail.
+            // Tail stays "review" after a fail; a newer return sets tail to "return".
             if let Some((_, c)) = &x.check {
                 if s(c, "verdict") == "fail" {
-                    let last_fail = self
-                        .events
-                        .iter()
-                        .rev()
-                        .find(|e| {
-                            e.kind == "check"
-                                && e.data.get("pass").and_then(|v| v.as_u64()) == Some(nn as u64)
-                                && s(&e.data, "verdict") == "fail"
-                        })
-                        .map(|e| e.seq);
-                    let last_ret = self
-                        .events
-                        .iter()
-                        .rev()
-                        .find(|e| {
-                            e.kind == "return"
-                                && e.data.get("pass").and_then(|v| v.as_u64()) == Some(nn as u64)
-                        })
-                        .map(|e| e.seq);
-                    let stands = match (last_fail, last_ret) {
-                        (Some(cs), Some(rs)) => rs <= cs,
-                        (Some(_), None) => true,
-                        _ => false,
-                    };
-                    if stands {
+                    if x.tail == "review" {
                         return Err(format!(
                             "a re-check of 05.{nn:02} while a failed check still stands (need a new return)"
                         ));
@@ -522,9 +505,6 @@ impl Page {
                 } else {
                     return Err(format!("a re-check of 05.{nn:02}, whose last check passed"));
                 }
-            }
-            if x.signoff.is_some() {
-                return Err(format!("a check of 05.{nn:02} after its signoff"));
             }
         }
         // A refused return keeps the raw attempt as evidence (axiom 6), so its commit is not checked.

@@ -38,27 +38,15 @@ fn need(ok: bool, msg: impl Into<String>) -> Res<()> {
 }
 
 /// True when the latest check for pass `n` is a fail and no newer return exists yet.
+/// Tail stays `review` after a fail; a newer return moves it to `return`.
 fn failed_check_stands(p: &Page, n: u32) -> bool {
-    let n64 = n as u64;
-    let mut last_check_fail: Option<u64> = None;
-    let mut last_return: Option<u64> = None;
-    for e in &p.events {
-        let pass = e.data.get("pass").and_then(|v| v.as_u64());
-        if pass != Some(n64) {
-            continue;
-        }
-        match e.kind.as_str() {
-            "check" if s(&e.data, "verdict") == "fail" => last_check_fail = Some(e.seq),
-            "check" => last_check_fail = None, // a later pass clears the stand
-            "return" => last_return = Some(e.seq),
-            _ => {}
-        }
-    }
-    match (last_check_fail, last_return) {
-        (Some(cs), Some(rs)) => rs <= cs,
-        (Some(_), None) => true,
-        _ => false,
-    }
+    let Ok(x) = p.pass(n) else {
+        return false;
+    };
+    x.tail == "review"
+        && x.check
+            .as_ref()
+            .is_some_and(|(_, c)| s(c, "verdict") == "fail")
 }
 
 /// Text that is not empty after trimming. Used for --ref and --text, and by why_ref.

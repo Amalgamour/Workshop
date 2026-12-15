@@ -30,10 +30,23 @@ use page::Page;
 /// See `jobs/2026-12-16-worldcraft-mvp/EXIT-CODES.md`. Gate commands use [`gate::ExitCode`] directly.
 pub fn exit_code_for(err: &str) -> i32 {
     let low = err.to_ascii_lowercase();
-    if low.contains("already ") || low.contains("(already done)") {
+    // Corrupt / unreadable page log stays Error (1), even if the reason mentions "already".
+    if low.contains("log entry") && low.contains("out of order") {
+        return gate::ExitCode::Error.as_i32();
+    }
+    // Idempotent retries only — do not match "already halted" style log reasons.
+    if low.contains("already claimed")
+        || low.contains("already issued")
+        || low.contains("already passed")
+        || low.contains("(already done)")
+        || low.contains("already registered")
+        || low.contains("already exists")
+        || low.contains("already answered")
+        || low.contains("already in state")
+    {
         return gate::ExitCode::AlreadyDone.as_i32();
     }
-    if low.starts_with("refused:") {
+    if low.starts_with("refused:") || low.starts_with("refused, nothing written:") {
         return gate::ExitCode::Refused.as_i32();
     }
     if low.contains("not found")
