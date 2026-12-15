@@ -41,7 +41,7 @@ fn temp_root(name: &str) -> PathBuf {
 fn git(dir: &Path, args: &[&str]) -> String {
     let o = Command::new("git")
         .current_dir(dir)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"])
+        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false"])
         .args(args)
         .output()
         .unwrap();
@@ -58,7 +58,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 fn git_out(dir: &Path, args: &[&str]) -> (bool, String) {
     let o = Command::new("git")
         .current_dir(dir)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"])
+        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false"])
         .args(args)
         .output()
         .unwrap();

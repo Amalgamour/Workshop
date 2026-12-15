@@ -72,7 +72,20 @@ impl Env {
         e
     }
     pub fn git(&self, args: &[&str]) -> String {
-        let o = Command::new("git").current_dir(self.root.join("game")).args(["-c", "user.name=t", "-c", "user.email=t@t"]).args(args).output().unwrap();
+        // Pin identity and disable ambient commit.gpgsign (SSH agent flakes in long suites).
+        let o = Command::new("git")
+            .current_dir(self.root.join("game"))
+            .args([
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@t",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .output()
+            .unwrap();
         assert!(o.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&o.stderr));
         String::from_utf8_lossy(&o.stdout).trim().to_string()
     }

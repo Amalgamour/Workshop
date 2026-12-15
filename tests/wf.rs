@@ -3566,7 +3566,7 @@ fn builder_prompt_is_readonly() {
 
 fn packs_checkout(e: &Env) {
     let root = &e.root;
-    let git_cfg = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let git_cfg = ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"];
     let o = Command::new("git").current_dir(root).args(git_cfg).args(["init", "-q", "-b", "packs"]).output().unwrap();
     assert!(o.status.success(), "init: {}", String::from_utf8_lossy(&o.stderr));
     Command::new("git").current_dir(root).args(git_cfg).args(["add", "pages"]).status().unwrap();
