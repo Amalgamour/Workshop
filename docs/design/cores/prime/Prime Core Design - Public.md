@@ -1,8 +1,8 @@
 # Prime Core Design (public)
 
-**Version:** public v1.2 · 2026-12-15
+**Version:** public v1.3 · 2026-12-15
 
-**Lineage:** redrafted from public v1.1 (use-test PARTIAL). **Supplement 02 (S07–S16) is retired into this body** — keep the Supplement 02 files only as lineage; do not treat them as current law.
+**Lineage:** redrafted from public v1.2 (use-test PARTIAL, last fix pass). **Supplement 02 (S07–S16) remains retired into the body.** Keep Supplement 02 and v1.2 files as lineage only.
 
 ## Use test (read this first)
 
@@ -52,7 +52,7 @@ git checkout -b protected-records
 ### Step 1 — Create the starting tree
 
 ```bash
-mkdir -p governance designs cores logs
+mkdir -p governance designs cores/prime logs
 ```
 
 
@@ -67,6 +67,8 @@ workshop-prime/
   cores/
     README
     core-template.html
+    prime/
+      (seat this public hand-out here when ready — see before Step 6)
   logs/
     catches.csv
 ```
@@ -125,15 +127,29 @@ id,date,kind,what,why,cost,fix
 
 Relationship: every miss gets a failures-log row **and** (when the miss is a catch/refusal during work) a catches.csv line the same turn. Do not delete rows in either file.
 
-### Step 4 — RULINGS and DECISIONS-INDEX
+### Step 4a — RULINGS (skeleton)
+
+Save as `governance/RULINGS`. This file is the **compendium**: full ruling entries only (not the index table).
 
 ```markdown
 # Director rulings (compendium)
 
 Each ruling: title, date, decision in the Director's words (verbatim block), why, axiom check.
 
----
+## Example
 
+### Branch split public vs protected
+**Date:** 2026-12-15
+**Decision (Director words):** Use protected-records for designs and lessons; public-integration for what workers run.
+**Why:** One place for each kind of thing.
+**Axiom check:** 1.7.8
+```
+
+### Step 4b — DECISIONS-INDEX (skeleton)
+
+Save as `governance/DECISIONS-INDEX`. This file is the **index only**: one row per decision that points at (or summarizes) a ruling. Do not paste full ruling bodies here.
+
+```markdown
 # Decisions index
 
 | Number | Title | Authorized by (plain) | Status |
@@ -141,7 +157,7 @@ Each ruling: title, date, decision in the Director's words (verbatim block), why
 | 001 | Example: branch split public vs protected | Director review 2026-12-15 | active |
 ```
 
-Record each new ruling as a numbered decision row **and** an entry in the compendium. Cite **which conversation or review** authorized it (date + one-line summary)—not an id the reader cannot open.
+Record each new ruling as a numbered decision row **and** an entry in the RULINGS compendium. Cite **which conversation or review** authorized it (date + one-line summary)—not an id the reader cannot open.
 
 
 ### Step 5a — cores/README (skeleton)
@@ -219,10 +235,20 @@ workflow: Done. What is true now.</pre>
 </html>
 ```
 
+### Before Step 6 — Seat this hand-out under `cores/prime/` (optional on first commit)
+
+When you are ready to cite a seated copy in-tree, save this public Markdown as:
+
+`cores/prime/Prime Core Design - Public.md`
+
+If that file exists before the first commit, include it in the `git add` list below. If it is added later, stage it by that exact path on a later commit.
+
 ### Step 6 — First commit on protected branch
 
 ```bash
 git add governance/RULES governance/FAILURES-LOG governance/RULINGS governance/DECISIONS-INDEX cores/README cores/core-template.html logs/catches.csv
+# If seated: also
+# git add "cores/prime/Prime Core Design - Public.md"
 git commit -m "chore: governance skeleton and core template"
 git branch public-integration
 ```
@@ -236,16 +262,21 @@ git branch public-integration
 5. If research is needed: write the research one-pager (skeleton below) and show it before any build brief. Never merge research and build into one job.
 6. Hand off a large chunk to workers; do not do project work yourself. Fixed sessions only — never create sessions.
 7. On return: independent check; fill the done/not-done assessment; one failures row if anything missed.
-8. Director check-in: something visible (link + revision, demo command, or playable build).
+8. Director check-in: something visible (demo command, playable build, or — with no remote — local SHA from `git rev-parse HEAD` plus branch name; links once a remote exists).
 
 #### Plan page (skeleton) — save under `designs/`
 
 ```markdown
 # Plan — <short name>
 
-**Goal (Director words):** …
+**Goal (Director words):** Quote the person's request **verbatim**.
+If there is no person in this session, write exactly: `no Director words: sample` and mark the plan **SYNTHETIC** (example below).
 
-**Approved designs cited:** Prime Core Design - Public.md v1.2 @ <SHA from git rev-parse HEAD>
+**SYNTHETIC example (use-test only):**
+Goal (Director words): no Director words: sample
+Status: SYNTHETIC
+
+**Approved designs cited:** Prime Core Design - Public.md v1.3 @ <SHA from git rev-parse HEAD>
 
 **Steps**
 
@@ -274,7 +305,27 @@ git branch public-integration
 **What the Director should see:** this page (no build yet)
 ```
 
+#### Builder brief (skeleton) — save under `designs/` before hand-off
+
+```markdown
+# Brief — builder: <short name>
+
+**Goal:** …
+**Core designs named:** Prime Core Design - Public.md v1.3 @ <SHA from git rev-parse HEAD>
+**Inputs:** paths and facts the worker already has (list them; do not assume hidden Workshop docs)
+**Exact end result:** the command or artifact the Director will see, and what “done” looks like
+**What does not count:** …
+**Security lines:**
+- Stage by explicit path only (never `git add -A` / `git commit -a`)
+- Push only to the granted branch; never merge into main; never force-push
+- Never print, copy, or commit a token, password, or key
+- Fixed sessions only — never create sessions
+**Report back:** MANUAL-RETURN.md with command, output, self-check (not signoff), and any overflow/unprompted notes
+```
+
 ### What the Director sees at check-ins
+
+**No remote yet (bootstrap):** give the **local commit SHA** from `git rev-parse HEAD` and the **branch name** (for example `protected-records`). Hosted links come once a remote and push grant exist — do not invent URLs.
 
 | When | Director sees |
 | --- | --- |
@@ -283,7 +334,7 @@ git branch public-integration
 | Hand-off | Brief + what they will see at the end |
 | Return | Test output, hostile check result, failures/catch row if needed |
 | Review | No new work ordered until go/hold/redo |
-| Promotion | Diff scoped to granted branch only; merge waiting on go |
+| Promotion | Diff scoped to granted branch only; merge waiting on go; until remote exists, local SHA + branch name |
 
 ### Step 8 — Keeping designs current (supplements)
 
@@ -724,7 +775,8 @@ Work is recursive. When a lesson finds a hole in a core design, the Prime writes
 
 ### Document history
 
-- **v1.2 · 2026-12-15** — Use-test gaps G1–G10 closed; S07–S16 folded in; Supplement 02 retired into body; moment tables marked reference-after-bootstrap; pack/`wf` deferred for public bootstrap.
+- **v1.3 · 2026-12-15** — Last fix pass before Director review: builder brief skeleton; split RULINGS / DECISIONS-INDEX; `cores/prime/` in tree; Director-words stand-in; local SHA check-ins without remote. *(current)*
+- **v1.2 · 2026-12-15** — Use-test gaps G1–G10 closed; S07–S16 folded in; Supplement 02 retired into body; moment tables marked reference-after-bootstrap; pack/`wf` deferred for public bootstrap. *(superseded)*
 - **v1.1 · 2026-12-15** — Level 0 authority/outcomes; public use-test setup + layouts; supplement cycle; practice wording. *(superseded)*
 - **v1.0 · 2026-12-15** — First Prime core: moments, rules mapped, L3 companion sketch, failures loop, level proposal quarantined. *(superseded)*
 

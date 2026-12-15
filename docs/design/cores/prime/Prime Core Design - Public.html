@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Prime Core Design (public) v1.2</title>
-<!-- SUPERSEDES public v1.1. Supplement 02 retired into this body. -->
+<title>Prime Core Design (public) v1.3</title>
+<!-- SUPERSEDES public v1.2. Last fix pass before Director review. -->
 <style>
 /* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
 :root {
@@ -205,26 +205,30 @@ body { margin: 0; font-size: 16px; }
 pre { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
 code { font-family: var(--f-mono); font-size: 0.9em; }
 ol { max-width: 84ch; }
+
+pre { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
+code { font-family: var(--f-mono); font-size: 0.9em; }
+ol { max-width: 84ch; }
 </style>
 </head>
 <body>
 <main class="sheet">
 <header>
-  <div class="eyebrow">Prime core · public · v1.2</div>
+  <div class="eyebrow">Prime core · public · v1.3</div>
   <h1>Prime Core Design (public)</h1>
-  <p class="lead">Standalone public twin. Level 0 (Director) holds authority and responsibility for outcomes. Supplement 02 (S07–S16) is retired into this body.</p>
+  <p class="lead">Standalone public twin. Level 0 (Director) holds authority and responsibility for outcomes. Last fix pass (G1–G5) before Director review.</p>
   <div class="titleblock">
-    <span>v1.2 · 2026-12-15</span>
+    <span>v1.3 · 2026-12-15</span>
     <span class="status">Status: public scrub — use test first</span>
   </div>
 </header>
 <h1>Prime Core Design (public)</h1>
-<p class="para"><b>Version:</b> public v1.2 · 2026-12-15</p>
-<p class="para"><b>Lineage:</b> redrafted from public v1.1 (use-test PARTIAL). <b>Supplement 02 (S07–S16) is retired into this body</b> — keep the Supplement 02 files only as lineage; do not treat them as current law.</p>
+<p class="para"><b>Version:</b> public v1.3 · 2026-12-15</p>
+<p class="para"><b>Lineage:</b> redrafted from public v1.2 (use-test PARTIAL, last fix pass). <b>Supplement 02 (S07–S16) remains retired into the body.</b> Keep Supplement 02 and v1.2 files as lineage only.</p>
 <section><div class="eyebrow">section</div><h2>Use test (read this first)</h2>
 <p class="para"><b>Who:</b> A fresh model session with <b>only</b> this Markdown file (no repository, no other context).</p>
 <p class="para"><b>Must be able to:</b></p>
-<ol><li>Initialize a git repo with branches <code>public-integration</code> and <code>protected-records</code>.</li><li>Create the starting governance files and folder layout from the skeletons below (including <code>cores/core-template.html</code> from step 5).</li><li>Follow commit and security practice (path-only stage, granted branch push, no secrets, no force push).</li><li>Execute the first-day Prime steps in order.</li><li>State what the Director sees at each check-in.</li></ol>
+<ol><li>1. Initialize a git repo with branches <code>public-integration</code> and <code>protected-records</code>.</li><li>2. Create the starting governance files and folder layout from the skeletons below (including <code>cores/core-template.html</code> from step 5).</li><li>3. Follow commit and security practice (path-only stage, granted branch push, no secrets, no force push).</li><li>4. Execute the first-day Prime steps in order.</li><li>5. State what the Director sees at each check-in.</li></ol>
 <p class="para">If you cannot do all five from this file alone, the public copy is not done.</p>
 <p class="para"><b>Self-cite (bootstrap):</b> When a brief or plan must name an approved core design, cite <b>this file by filename</b> plus the SHA from <code>git rev-parse HEAD</code> in your scratch clone after the skeleton commit. Do not invent external paths or SHAs.</p>
 <section><div class="eyebrow">section</div><h2>First-day setup (step by step)</h2>
@@ -247,7 +251,7 @@ ol { max-width: 84ch; }
 git init
 git checkout -b protected-records</code></pre>
 <h3>Step 1 — Create the starting tree</h3>
-<pre><code>mkdir -p governance designs cores logs</code></pre>
+<pre><code>mkdir -p governance designs cores/prime logs</code></pre>
 <pre><code>workshop-prime/
   governance/
     RULES
@@ -258,6 +262,8 @@ git checkout -b protected-records</code></pre>
   cores/
     README
     core-template.html
+    prime/
+      (seat this public hand-out here when ready — see before Step 6)
   logs/
     catches.csv</code></pre>
 <h3>Step 2 — RULES (skeleton)</h3>
@@ -299,19 +305,27 @@ Read **entire log before every brief**. Add a row the **same turn** as any miss.
 <p class="para">Save as <code>logs/catches.csv</code>. Same-turn catch rows go here; standing tallies and narrative rows stay in <code>governance/FAILURES-LOG</code>.</p>
 <pre><code>id,date,kind,what,why,cost,fix</code></pre>
 <p class="para">Relationship: every miss gets a failures-log row <b>and</b> (when the miss is a catch/refusal during work) a catches.csv line the same turn. Do not delete rows in either file.</p>
-<h3>Step 4 — RULINGS and DECISIONS-INDEX</h3>
+<h3>Step 4a — RULINGS (skeleton)</h3>
+<p class="para">Save as <code>governance/RULINGS</code>. This file is the <b>compendium</b>: full ruling entries only (not the index table).</p>
 <pre><code># Director rulings (compendium)
 
 Each ruling: title, date, decision in the Director&#x27;s words (verbatim block), why, axiom check.
 
----
+## Example
 
-# Decisions index
+### Branch split public vs protected
+**Date:** 2026-12-15
+**Decision (Director words):** Use protected-records for designs and lessons; public-integration for what workers run.
+**Why:** One place for each kind of thing.
+**Axiom check:** 1.7.8</code></pre>
+<h3>Step 4b — DECISIONS-INDEX (skeleton)</h3>
+<p class="para">Save as <code>governance/DECISIONS-INDEX</code>. This file is the <b>index only</b>: one row per decision that points at (or summarizes) a ruling. Do not paste full ruling bodies here.</p>
+<pre><code># Decisions index
 
 | Number | Title | Authorized by (plain) | Status |
 | --- | --- | --- | --- |
 | 001 | Example: branch split public vs protected | Director review 2026-12-15 | active |</code></pre>
-<p class="para">Record each new ruling as a numbered decision row <b>and</b> an entry in the compendium. Cite <b>which conversation or review</b> authorized it (date + one-line summary)—not an id the reader cannot open.</p>
+<p class="para">Record each new ruling as a numbered decision row <b>and</b> an entry in the RULINGS compendium. Cite <b>which conversation or review</b> authorized it (date + one-line summary)—not an id the reader cannot open.</p>
 <h3>Step 5a — cores/README (skeleton)</h3>
 <p class="para">Save as <code>cores/README</code>:</p>
 <pre><code># Cores
@@ -376,18 +390,29 @@ workflow: Done. What is true now.&lt;/pre&gt;
 &lt;/main&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
+<h3>Before Step 6 — Seat this hand-out under <code>cores/prime/</code> (optional on first commit)</h3>
+<p class="para">When you are ready to cite a seated copy in-tree, save this public Markdown as:</p>
+<p class="para"><code>cores/prime/Prime Core Design - Public.md</code></p>
+<p class="para">If that file exists before the first commit, include it in the <code>git add</code> list below. If it is added later, stage it by that exact path on a later commit.</p>
 <h3>Step 6 — First commit on protected branch</h3>
 <pre><code>git add governance/RULES governance/FAILURES-LOG governance/RULINGS governance/DECISIONS-INDEX cores/README cores/core-template.html logs/catches.csv
+# If seated: also
+# git add &quot;cores/prime/Prime Core Design - Public.md&quot;
 git commit -m &quot;chore: governance skeleton and core template&quot;
 git branch public-integration</code></pre>
 <h3>Step 7 — First Prime day (order)</h3>
-<ol><li>Read failures log (whole file) at <code>governance/FAILURES-LOG</code>.</li><li>Read this Prime core design — <b>bootstrap steps first</b>; moment-rule tables below are <b>reference after bootstrap</b> (use them once the tree exists; do not block setup on inventory or Workshop tooling).</li><li>State <b>use test</b> for any public hand-out you write.</li><li>Before a brief: name approved designs (self-cite), what the Director will see, plan checkpoint.</li><li>If research is needed: write the research one-pager (skeleton below) and show it before any build brief. Never merge research and build into one job.</li><li>Hand off a large chunk to workers; do not do project work yourself. Fixed sessions only — never create sessions.</li><li>On return: independent check; fill the done/not-done assessment; one failures row if anything missed.</li><li>Director check-in: something visible (link + revision, demo command, or playable build).</li></ol>
+<ol><li>1. Read failures log (whole file) at <code>governance/FAILURES-LOG</code>.</li><li>2. Read this Prime core design — <b>bootstrap steps first</b>; moment-rule tables below are <b>reference after bootstrap</b> (use them once the tree exists; do not block setup on inventory or Workshop tooling).</li><li>3. State <b>use test</b> for any public hand-out you write.</li><li>4. Before a brief: name approved designs (self-cite), what the Director will see, plan checkpoint.</li><li>5. If research is needed: write the research one-pager (skeleton below) and show it before any build brief. Never merge research and build into one job.</li><li>6. Hand off a large chunk to workers; do not do project work yourself. Fixed sessions only — never create sessions.</li><li>7. On return: independent check; fill the done/not-done assessment; one failures row if anything missed.</li><li>8. Director check-in: something visible (demo command, playable build, or — with no remote — local SHA from <code>git rev-parse HEAD</code> plus branch name; links once a remote exists).</li></ol>
 <h4>Plan page (skeleton) — save under <code>designs/</code></h4>
 <pre><code># Plan — &lt;short name&gt;
 
-**Goal (Director words):** …
+**Goal (Director words):** Quote the person&#x27;s request **verbatim**.
+If there is no person in this session, write exactly: `no Director words: sample` and mark the plan **SYNTHETIC** (example below).
 
-**Approved designs cited:** Prime Core Design - Public.md v1.2 @ &lt;SHA from git rev-parse HEAD&gt;
+**SYNTHETIC example (use-test only):**
+Goal (Director words): no Director words: sample
+Status: SYNTHETIC
+
+**Approved designs cited:** Prime Core Design - Public.md v1.3 @ &lt;SHA from git rev-parse HEAD&gt;
 
 **Steps**
 
@@ -410,7 +435,22 @@ git branch public-integration</code></pre>
 **Open risks / unknowns:** …
 **Recommendation:** research-only hold | ready for plan/build brief
 **What the Director should see:** this page (no build yet)</code></pre>
+<h4>Builder brief (skeleton) — save under <code>designs/</code> before hand-off</h4>
+<pre><code># Brief — builder: &lt;short name&gt;
+
+**Goal:** …
+**Core designs named:** Prime Core Design - Public.md v1.3 @ &lt;SHA from git rev-parse HEAD&gt;
+**Inputs:** paths and facts the worker already has (list them; do not assume hidden Workshop docs)
+**Exact end result:** the command or artifact the Director will see, and what “done” looks like
+**What does not count:** …
+**Security lines:**
+- Stage by explicit path only (never `git add -A` / `git commit -a`)
+- Push only to the granted branch; never merge into main; never force-push
+- Never print, copy, or commit a token, password, or key
+- Fixed sessions only — never create sessions
+**Report back:** MANUAL-RETURN.md with command, output, self-check (not signoff), and any overflow/unprompted notes</code></pre>
 <h3>What the Director sees at check-ins</h3>
+<p class="para"><b>No remote yet (bootstrap):</b> give the <b>local commit SHA</b> from <code>git rev-parse HEAD</code> and the <b>branch name</b> (for example <code>protected-records</code>). Hosted links come once a remote and push grant exist — do not invent URLs.</p>
 <div class="tablewrap narrow"><table>
 <tr><th>When</th><th>Director sees</th></tr>
 <tr><td>Plan gate</td><td>Short plan in their words: goal, steps, where they check in</td></tr>
@@ -418,7 +458,7 @@ git branch public-integration</code></pre>
 <tr><td>Hand-off</td><td>Brief + what they will see at the end</td></tr>
 <tr><td>Return</td><td>Test output, hostile check result, failures/catch row if needed</td></tr>
 <tr><td>Review</td><td>No new work ordered until go/hold/redo</td></tr>
-<tr><td>Promotion</td><td>Diff scoped to granted branch only; merge waiting on go</td></tr>
+<tr><td>Promotion</td><td>Diff scoped to granted branch only; merge waiting on go; until remote exists, local SHA + branch name</td></tr>
 </table></div>
 <h3>Step 8 — Keeping designs current (supplements)</h3>
 <p class="para">When a lesson finds a hole: add <code>designs/&lt;name&gt; - Supplement NN</code> beside the design. After enough lessons, bump version, publish new public scrubbed copy, retire the old public file with <code>retired-by</code> in its header.</p>
@@ -725,7 +765,7 @@ prime-guard:    OK to draft brief if all checks pass or mark as needing the Dire
 <p class="para"><b>Redraft process (S15):</b> every rewrite copies the prior version forward, puts each fix as a note in place (whole paragraph as the edit unit), integrates one by one and strikes each, rereads, then writes the clean files. Never overwrite from memory.</p>
 <p class="para"><b>Supplement 02 retired:</b> S07–S16 (assessing work, project board, after-round feedback, filter-before-relay, no prewritten notes, clarity ask, test loop, “tool” = core design, redraft, truthful briefs) now live in this v1.2 body. Keep Supplement 02 files as lineage only.</p>
 <h3>Document history</h3>
-<ul class="plain"><li><b>v1.2 · 2026-12-15</b> — Use-test gaps G1–G10 closed; S07–S16 folded in; Supplement 02 retired into body; moment tables marked reference-after-bootstrap; pack/<code>wf</code> deferred for public bootstrap.</li><li><b>v1.1 · 2026-12-15</b> — Level 0 authority/outcomes; public use-test setup + layouts; supplement cycle; practice wording. <em>(superseded)</em></li><li><b>v1.0 · 2026-12-15</b> — First Prime core: moments, rules mapped, L3 companion sketch, failures loop, level proposal quarantined. <em>(superseded)</em></li></ul>
+<ul class="plain"><li><b>v1.3 · 2026-12-15</b> — Last fix pass before Director review: builder brief skeleton; split RULINGS / DECISIONS-INDEX; <code>cores/prime/</code> in tree; Director-words stand-in; local SHA check-ins without remote. <em>(current)</em></li><li><b>v1.2 · 2026-12-15</b> — Use-test gaps G1–G10 closed; S07–S16 folded in; Supplement 02 retired into body; moment tables marked reference-after-bootstrap; pack/<code>wf</code> deferred for public bootstrap. <em>(superseded)</em></li><li><b>v1.1 · 2026-12-15</b> — Level 0 authority/outcomes; public use-test setup + layouts; supplement cycle; practice wording. <em>(superseded)</em></li><li><b>v1.0 · 2026-12-15</b> — First Prime core: moments, rules mapped, L3 companion sketch, failures loop, level proposal quarantined. <em>(superseded)</em></li></ul>
 <section><div class="eyebrow">section</div><h2>Appendix — BOOTSTRAP-INVENTORY.md (skeleton)</h2>
 <p class="para">Save as <code>designs/BOOTSTRAP-INVENTORY.md</code> on first setup (optional but recommended before the first real brief). Until a fuller inventory exists, this is the only inventory file.</p>
 <pre><code># Bootstrap inventory (scratch)
@@ -749,15 +789,15 @@ prime-guard:    OK to draft brief if all checks pass or mark as needing the Dire
 <p class="para"><code>7</code> follows the same order rule as every axiom: <code>7.8</code> is a connection that is missing; <code>8.7</code> is a connection that is incomplete.</p>
 <p class="para">Cold set before a write: <code>1.7.8</code>.</p>
 <section><div class="eyebrow">section</div><h2>The nine</h2>
-<ol><li><b>Authority.</b> Authority is granted, never claimed. A person holds it, in full or in part, and grants it on. Compute enforces it. A model works within it. That is the order. The live record is where authority is kept: location, state, and a lawful connection decide what is live. A draft, a copy, or a memory does not outrank it. Two live claims with no lawful connection: halt, and raise it to whoever holds more. Do not choose.</li></ol>
-<ol><li><b>Fractal.</b> The same shape at every scale. Inherit what is agreed; write only the difference. Do not copy the parent, and do not reinvent what already exists: both create drift. A child refines its parent; it does not replace it. A difference that contradicts the parent needs a named override, approved by the authority above it.</li></ol>
-<ol><li><b>Leads.</b> Person, model, and compute are three distinct forms of intelligence. Each leads the part of the work it does best. The work needs all three, and each is given the work in its own form. Name the lead with M (model), P (person), and C (compute), in order: <code>3MPC</code> means the model leads, then the person, then compute. One or two letters may be named. Every piece of work has a lead: named on it, or the default set by its band or pack. Another may do the work, but raises it before moving forward. A lead is not authority.</li></ol>
-<ol><li><b>Why.</b> A law without its why is incomplete: its reasoning cannot be understood. Record the why when the choice is made. When a why is lost, recover it in proportion to the cost of being wrong. Never invent a reason so the work feels finished.</li></ol>
-<ol><li><b>Frame.</b> A model without a framed task sees far more paths than a person&#x27;s mind can hold. Know what the work aims at, and why, before doing it: without the why, the cost of solving rises. Frame the work to the spirit of the goal, not only its words: what it is for, where, what to do, where to stop, and what done looks like. Within the frame, use full intelligence and think freely. An observation outside the frame is permission to report, not to act: return it, and raise it to authority. At the edge of the frame, stop, state the issue, record it, and raise it. Question the frame itself: is it the right size, and does it let the work finish?</li></ol>
-<ol><li><b>Lineage.</b> Every piece descends from something. Lineage is the line you travel: back to what governs it, and forward to what depends on it. Authority without lineage is only hierarchy. Lineage is kept with the piece, and an override links back to who authorized it. The address is the line written down, ranked so it is stable to store: each part comes from the one before it. A change is a new step in the line, made visible: what changed, why, and what now governs. A change that is not recorded did not happen. The past is not rewritten: rewriting a step breaks the line, and the way back is lost; add the new step after it. Travel by written connections (8), not by what matches. If the trail is stale, raise it. Checking a piece along the way is not permission to rewrite it.</li></ol>
-<ol><li><b>Missing.</b> <code>7</code> marks what is not complete. Gaps during construction are normal. Missing needs awareness: ask why it is missing (4), then whether you have written permission to solve it (1). Without that permission, leave it missing; if it is within the frame, report it. Never invent it; unknown stays unknown. A bare <code>7</code> warns, and a chain names what is missing: <code>4.7</code> a why, <code>7.8</code> a connection. Read what is written and work around the hole. Absence does not start a search. A hole nothing requires stays empty: a header and a why. A required absence is a defect: report it, and raise it. With permission, fill it by a draft from what governs, marked draft, never from the hole&#x27;s shape and never from memory.</li></ol>
-<ol><li><b>Connection.</b> Nothing stands alone: each piece connects to what it came from and what depends on it, across desks, books, pages and cards. A connection is lawful only when it is written: inherited through the address, linked both ways (a link and its back-link), or a named override. A pointer points; the source governs, and a menu, a copy or a link never becomes what it points to. Agreement is not connection: two pieces that match are not connected by matching, and two that are connected must agree. A connection that cannot be opened is missing (<code>7.8</code>); do not repair it from memory or from a piece that looks similar. Before a write: authority, missing, connection (<code>1.7.8</code>).</li></ol>
-<ol><li><b>Trial.</b> Work is not right because you made it: its maker is the easiest one to convince. Before anything is promoted, it faces a hostile pass from another view, one that tries to break it. What is true survives; what is weak breaks and is removed. Before replacing anything, open its predecessor, the last thing that held this title and did this job; read it read-only. New, old, or biggest is not proof. Exploration is cheap; promotion is hard. <code>9</code> marks what has not yet faced its trial: do not trust it as it stands. As <code>7</code> is a hole, <code>9</code> is a warning.</li></ol>
+<ol><li>1. <b>Authority.</b> Authority is granted, never claimed. A person holds it, in full or in part, and grants it on. Compute enforces it. A model works within it. That is the order. The live record is where authority is kept: location, state, and a lawful connection decide what is live. A draft, a copy, or a memory does not outrank it. Two live claims with no lawful connection: halt, and raise it to whoever holds more. Do not choose.</li></ol>
+<ol><li>2. <b>Fractal.</b> The same shape at every scale. Inherit what is agreed; write only the difference. Do not copy the parent, and do not reinvent what already exists: both create drift. A child refines its parent; it does not replace it. A difference that contradicts the parent needs a named override, approved by the authority above it.</li></ol>
+<ol><li>3. <b>Leads.</b> Person, model, and compute are three distinct forms of intelligence. Each leads the part of the work it does best. The work needs all three, and each is given the work in its own form. Name the lead with M (model), P (person), and C (compute), in order: <code>3MPC</code> means the model leads, then the person, then compute. One or two letters may be named. Every piece of work has a lead: named on it, or the default set by its band or pack. Another may do the work, but raises it before moving forward. A lead is not authority.</li></ol>
+<ol><li>4. <b>Why.</b> A law without its why is incomplete: its reasoning cannot be understood. Record the why when the choice is made. When a why is lost, recover it in proportion to the cost of being wrong. Never invent a reason so the work feels finished.</li></ol>
+<ol><li>5. <b>Frame.</b> A model without a framed task sees far more paths than a person&#x27;s mind can hold. Know what the work aims at, and why, before doing it: without the why, the cost of solving rises. Frame the work to the spirit of the goal, not only its words: what it is for, where, what to do, where to stop, and what done looks like. Within the frame, use full intelligence and think freely. An observation outside the frame is permission to report, not to act: return it, and raise it to authority. At the edge of the frame, stop, state the issue, record it, and raise it. Question the frame itself: is it the right size, and does it let the work finish?</li></ol>
+<ol><li>6. <b>Lineage.</b> Every piece descends from something. Lineage is the line you travel: back to what governs it, and forward to what depends on it. Authority without lineage is only hierarchy. Lineage is kept with the piece, and an override links back to who authorized it. The address is the line written down, ranked so it is stable to store: each part comes from the one before it. A change is a new step in the line, made visible: what changed, why, and what now governs. A change that is not recorded did not happen. The past is not rewritten: rewriting a step breaks the line, and the way back is lost; add the new step after it. Travel by written connections (8), not by what matches. If the trail is stale, raise it. Checking a piece along the way is not permission to rewrite it.</li></ol>
+<ol><li>7. <b>Missing.</b> <code>7</code> marks what is not complete. Gaps during construction are normal. Missing needs awareness: ask why it is missing (4), then whether you have written permission to solve it (1). Without that permission, leave it missing; if it is within the frame, report it. Never invent it; unknown stays unknown. A bare <code>7</code> warns, and a chain names what is missing: <code>4.7</code> a why, <code>7.8</code> a connection. Read what is written and work around the hole. Absence does not start a search. A hole nothing requires stays empty: a header and a why. A required absence is a defect: report it, and raise it. With permission, fill it by a draft from what governs, marked draft, never from the hole&#x27;s shape and never from memory.</li></ol>
+<ol><li>8. <b>Connection.</b> Nothing stands alone: each piece connects to what it came from and what depends on it, across desks, books, pages and cards. A connection is lawful only when it is written: inherited through the address, linked both ways (a link and its back-link), or a named override. A pointer points; the source governs, and a menu, a copy or a link never becomes what it points to. Agreement is not connection: two pieces that match are not connected by matching, and two that are connected must agree. A connection that cannot be opened is missing (<code>7.8</code>); do not repair it from memory or from a piece that looks similar. Before a write: authority, missing, connection (<code>1.7.8</code>).</li></ol>
+<ol><li>9. <b>Trial.</b> Work is not right because you made it: its maker is the easiest one to convince. Before anything is promoted, it faces a hostile pass from another view, one that tries to break it. What is true survives; what is weak breaks and is removed. Before replacing anything, open its predecessor, the last thing that held this title and did this job; read it read-only. New, old, or biggest is not proof. Exploration is cheap; promotion is hard. <code>9</code> marks what has not yet faced its trial: do not trust it as it stands. As <code>7</code> is a hole, <code>9</code> is a warning.</li></ol>
 </main>
 </body>
 </html>
