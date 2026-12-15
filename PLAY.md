@@ -27,7 +27,8 @@ cargo build --release
 
 Prerelease (tag must equal the shipped tip SHA — verify on the release page):
 
-- Release: https://github.com/Amalgamour/Workshop/releases/tag/ws-tui-core-loop-0.2.0
+- Release: https://github.com/Amalgamour/Workshop/releases/tag/ws-tui-core-loop-0.2.0  
+  (tag target SHA `5b80a886af31b4471d47b37e6c262ca810473469` — verify on the release page)
 - Direct exe: https://github.com/Amalgamour/Workshop/releases/download/ws-tui-core-loop-0.2.0/workstation.exe
 
 ```powershell

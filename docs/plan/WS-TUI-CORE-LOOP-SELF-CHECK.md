@@ -3,7 +3,8 @@
 **Not** the fixed Checker session (`bc-028c5c02…`): Task `resume` remaps away from fixed bcIds (see design-check REQUEST).  
 **Label:** Sub-Prime self-check against core design + MVP. Trailer: `Model: Cursor (sub-prime)`.
 
-**Tip under check:** filled after ship commit below.
+**Tip under check:** `5b80a886af31b4471d47b37e6c262ca810473469`  
+**Release:** `ws-tui-core-loop-0.2.0` targetCommitish verified = tip.
 
 | # | Requirement | Verdict | Evidence |
 | --- | --- | --- | --- |
