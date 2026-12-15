@@ -1,0 +1,321 @@
+//! Worldcraft Stage 0.5 gate: Workstation as record and gate (Director Dec 15).
+//! Matthew relays worker prompts for tomorrow (stopgap). Launch/stop of processes
+//! is a later pass — worker *identities* and assignment state live here now.
+//!
+//! All commands accept `--json` for machine-readable output and use stable exit
+//! codes via [`ExitCode`].
+
+mod store;
+
+use crate::log::Res;
+use crate::Args;
+use serde_json::{json, Value};
+use std::io::{self, Write};
+use std::path::Path;
+use std::process;
+
+pub use store::Store;
+
+/// Stable process exit codes for the gate (section 2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(i32)]
+pub enum ExitCode {
+    Ok = 0,
+    Error = 1,
+    NotFound = 2,
+    Refused = 3,
+    Invalid = 4,
+    /// Check / verification failed (trap 1: pass/fail in exit code).
+    CheckFail = 5,
+}
+
+impl ExitCode {
+    pub fn as_i32(self) -> i32 {
+        self as i32
+    }
+}
+
+pub fn is_gate_command(c: &str) -> bool {
+    matches!(
+        c,
+        "workers" | "packs" | "projects" | "returns" | "checks" | "events" | "handoff" | "gate"
+    )
+}
+
+/// Run a gate command. On JSON mode, prints one JSON object to stdout.
+/// Returns Ok(()) on success; Err strings are mapped by the caller to exit codes
+/// when using [`run_gate_main`].
+pub fn run(root: &Path, c: &str, a: &Args, who: &str) -> Result<(), (ExitCode, String)> {
+    let want_json = a.flag("json").is_some();
+    let result = dispatch(root, c, a, who);
+    match result {
+        Ok(data) => {
+            // Trap 1: a completed check with outcome fail still returns structured
+            // data, but exit code must be non-zero (CheckFail = 5).
+            let check_fail = data
+                .pointer("/check/outcome")
+                .and_then(|v| v.as_str())
+                == Some("fail");
+            if check_fail {
+                emit(
+                    want_json,
+                    false,
+                    c,
+                    data,
+                    Some((&ExitCode::CheckFail, "check failed")),
+                );
+                Err((ExitCode::CheckFail, "check failed".into()))
+            } else {
+                emit(want_json, true, c, data, None);
+                Ok(())
+            }
+        }
+        Err((code, msg)) => {
+            emit(want_json, false, c, json!({}), Some((&code, &msg)));
+            Err((code, msg))
+        }
+    }
+}
+
+fn emit(want_json: bool, ok: bool, command: &str, data: Value, err: Option<(&ExitCode, &str)>) {
+    if want_json {
+        let mut obj = json!({
+            "ok": ok,
+            "command": command,
+            "data": data,
+        });
+        if let Some((code, msg)) = err {
+            obj["error"] = json!(msg);
+            obj["exit_code"] = json!(code.as_i32());
+            obj["code"] = json!(match code {
+                ExitCode::Ok => "ok",
+                ExitCode::Error => "error",
+                ExitCode::NotFound => "not_found",
+                ExitCode::Refused => "refused",
+                ExitCode::Invalid => "invalid",
+                ExitCode::CheckFail => "check_fail",
+            });
+        }
+        println!("{}", serde_json::to_string_pretty(&obj).unwrap_or_else(|_| "{}".into()));
+    } else if let Some((_, msg)) = err {
+        let _ = writeln!(io::stderr(), "workstation: {msg}");
+    } else if !data.is_null() {
+        println!("{}", serde_json::to_string_pretty(&data).unwrap_or_else(|_| data.to_string()));
+    }
+}
+
+fn need_who(who: &str) -> Result<(), (ExitCode, String)> {
+    if who.is_empty() {
+        Err((
+            ExitCode::Invalid,
+            "missing --as <name> (or WORKSTATION_AS)".into(),
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCode, String)> {
+    let mut store = Store::open(root).map_err(|e| (ExitCode::Error, e))?;
+    match c {
+        "gate" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("status");
+            match sub {
+                "status" => Ok(store.project_status()),
+                "verify" => store.verify().map(|v| v).map_err(|e| (ExitCode::Error, e)),
+                _ => Err((ExitCode::Invalid, format!("unknown gate subcommand: {sub}"))),
+            }
+        }
+        "projects" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("status");
+            match sub {
+                "status" | "open" => Ok(store.project_status()),
+                _ => Err((ExitCode::Invalid, format!("unknown projects subcommand: {sub}"))),
+            }
+        }
+        "workers" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("list");
+            match sub {
+                "list" => Ok(store.workers_list()),
+                "status" => {
+                    let id = a.flag("id").or_else(|| a.pos.get(1).map(|s| s.as_str()));
+                    store.workers_status(id).map_err(|e| (ExitCode::NotFound, e))
+                }
+                "register" => {
+                    need_who(who)?;
+                    let id = a
+                        .flag("id")
+                        .or_else(|| a.pos.get(1).map(|s| s.as_str()))
+                        .ok_or((ExitCode::Invalid, "workers register needs --id".into()))?;
+                    let model = a.flag("model").unwrap_or("unspecified");
+                    let provider = a.flag("provider").unwrap_or("unspecified");
+                    let caps = a.flag("capabilities").unwrap_or("builder");
+                    store
+                        .workers_register(who, id, model, provider, caps)
+                        .map_err(map_store_err)
+                }
+                _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
+            }
+        }
+        "packs" => {
+            let sub = a.pos.first().map(|s| s.as_str()).ok_or((
+                ExitCode::Invalid,
+                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|inspect)".into(),
+            ))?;
+            match sub {
+                "create" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let builder = a.req_flag("builder")?;
+                    let checker = a.req_flag("checker")?;
+                    let objective = a.req_flag("objective")?;
+                    let reason = a.flag("reason").unwrap_or("");
+                    let items = a.flag("items").unwrap_or("w01:investigate");
+                    store
+                        .packs_create(who, id, builder, checker, objective, reason, items)
+                        .map_err(map_store_err)
+                }
+                "issue" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.packs_issue(who, id).map_err(map_store_err)
+                }
+                "pull" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.packs_pull(root, who, id).map_err(map_store_err)
+                }
+                "question" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let text = a.req_flag("text")?;
+                    store.packs_question(who, id, text).map_err(map_store_err)
+                }
+                "answer" => {
+                    need_who(who)?;
+                    let qid = a.req_flag("qid")?;
+                    let text = a.req_flag("text")?;
+                    store.packs_answer(who, qid, text).map_err(map_store_err)
+                }
+                "pause" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.packs_pause(who, id).map_err(map_store_err)
+                }
+                "resume" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.packs_resume(who, id).map_err(map_store_err)
+                }
+                "inspect" | "list" => {
+                    let id = a.flag("id");
+                    Ok(store.packs_inspect(id))
+                }
+                "reject" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let why = a.req_flag("why")?;
+                    store.packs_reject(who, id, why).map_err(map_store_err)
+                }
+                _ => Err((ExitCode::Invalid, format!("unknown packs subcommand: {sub}"))),
+            }
+        }
+        "returns" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("list");
+            match sub {
+                "list" => Ok(store.returns_list()),
+                "inspect" => {
+                    let id = a.req_flag("id")?;
+                    store.returns_inspect(id).map_err(|e| (ExitCode::NotFound, e))
+                }
+                "submit" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let disposition = a.req_flag("disposition")?; // Did | Blocked | Need
+                    let file = a.flag("file");
+                    store
+                        .returns_submit(who, id, disposition, file)
+                        .map_err(map_store_err)
+                }
+                _ => Err((ExitCode::Invalid, format!("unknown returns subcommand: {sub}"))),
+            }
+        }
+        "checks" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("list");
+            match sub {
+                "assign" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.checks_assign(who, id).map_err(map_store_err)
+                }
+                "submit" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let outcome = a.req_flag("outcome")?; // pass | fail
+                    let note = a.flag("note").unwrap_or("");
+                    store
+                        .checks_submit(who, id, outcome, note)
+                        .map_err(map_store_err)
+                }
+                "inspect" => {
+                    let id = a.req_flag("id")?;
+                    store.checks_inspect(id).map_err(|e| (ExitCode::NotFound, e))
+                }
+                "list" => Ok(store.checks_list()),
+                _ => Err((ExitCode::Invalid, format!("unknown checks subcommand: {sub}"))),
+            }
+        }
+        "events" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("list");
+            match sub {
+                "list" => {
+                    let since: u64 = a
+                        .flag("since")
+                        .and_then(|s| s.parse().ok())
+                        .unwrap_or(0);
+                    Ok(store.events_list(since))
+                }
+                _ => Err((ExitCode::Invalid, format!("unknown events subcommand: {sub}"))),
+            }
+        }
+        "handoff" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("export");
+            match sub {
+                "export" => Ok(store.handoff_export()),
+                _ => Err((ExitCode::Invalid, format!("unknown handoff subcommand: {sub}"))),
+            }
+        }
+        _ => Err((ExitCode::Invalid, format!("not a gate command: {c}"))),
+    }
+}
+
+fn map_store_err(e: store::StoreErr) -> (ExitCode, String) {
+    match e {
+        store::StoreErr::NotFound(m) => (ExitCode::NotFound, m),
+        store::StoreErr::Refused(m) => (ExitCode::Refused, m),
+        store::StoreErr::Invalid(m) => (ExitCode::Invalid, m),
+        store::StoreErr::Other(m) => (ExitCode::Error, m),
+    }
+}
+
+trait ReqFlag {
+    fn req_flag(&self, k: &str) -> Result<&str, (ExitCode, String)>;
+}
+impl ReqFlag for Args {
+    fn req_flag(&self, k: &str) -> Result<&str, (ExitCode, String)> {
+        self.flag(k)
+            .filter(|v| !v.is_empty())
+            .ok_or((ExitCode::Invalid, format!("missing --{k}")))
+    }
+}
+
+/// Helper for main: map gate errors to process exit.
+pub fn exit_on_err(r: Result<(), (ExitCode, String)>) -> Res<()> {
+    match r {
+        Ok(()) => Ok(()),
+        Err((code, _msg)) => {
+            // JSON/error already emitted inside run().
+            process::exit(code.as_i32());
+        }
+    }
+}

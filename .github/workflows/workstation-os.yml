@@ -78,9 +78,14 @@ jobs:
           ADDR=$(python -c "import json; print(json.load(open('.ws/book.json'))['first_page'])")
           WORKSTATION_ROOT="$PWD" "$WS" verify "$ADDR"
 
-      - name: Run integration tests
+      - name: Run integration tests (includes Stage 0.5 gate acceptance; no grep)
         shell: bash
-        run: cargo test -q
+        run: |
+          set -e
+          # Trap 3: full acceptance must run on windows-latest as well as ubuntu.
+          cargo test -q --test project_init
+          cargo test -q --test stage05_gate_acceptance
+          cargo test -q
 
       - name: Run OS bench suite
         shell: bash

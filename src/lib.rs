@@ -22,6 +22,7 @@ mod status;
 pub mod build;
 pub mod work;
 mod work_item;
+pub mod gate;
 
 use page::Page;
 use std::collections::BTreeMap;
@@ -77,7 +78,14 @@ Every page-write command needs --as <name> (or set WF_AS).
   show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
 Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.
 Session commands (inside workstation>): help, show pack|links|job|board, answers, levels,
-  walk, claim wNN, stop, check/signoff/close (actor always shown; framing).";
+  walk, claim wNN, stop, check/signoff/close (actor always shown; framing).
+Worldcraft Stage 0.5 gate (JSON with --json; stable exit codes 0/1/2/3/4):
+  workers register|list|status --id ID --model M --provider P --capabilities builder,checker --as NAME
+  packs create|issue|pull|question|answer|pause|resume|reject|inspect --id ID ... --as NAME
+  returns submit|list|inspect --id ID --disposition Did|Blocked|Need [--file PATH] --as NAME
+  checks assign|submit|inspect|list --id ID --outcome pass|fail --as NAME
+  projects status | events list [--since N] | handoff export | gate verify
+  (Director: Matthew relays worker prompts for tomorrow; process launch is a later pass.)";
 
 pub struct Args {
     pub pos: Vec<String>,
@@ -234,6 +242,16 @@ pub fn run(raw: &[String]) -> log::Res<()> {
     if c == "init" {
         need_who(&who)?;
         return project::init(&root, &a, &who);
+    }
+    // Worldcraft Stage 0.5 gate — intercept before page-address commands.
+    if gate::is_gate_command(c) {
+        return match gate::run(&root, c, &a, &who) {
+            Ok(()) => Ok(()),
+            Err((code, _msg)) => {
+                // JSON/error already printed; exit with stable code.
+                std::process::exit(code.as_i32());
+            }
+        };
     }
     if c == "init-page" {
         need_who(&who)?;

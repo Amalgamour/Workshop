@@ -1,10 +1,12 @@
-//! Character checks for wf fields and builder text on the screen.
+//! Character checks for workstation fields and builder text on the screen.
 //!
 //! One small table (Unicode 15.1.0): a char is refused on input, and escaped
 //! on output, when its general category is Cc, Cf, Zl, Zp, Co or Cn, or it is a
 //! Hangul filler (U+3164, U+115F, U+1160). A field that is only combining marks
-//! is also refused. CR is never kept. Newline is kept only in face text and pack
+//! is also refused. CR is never kept in stored text (Windows CRLF files are
+//! normalized to LF on read). Newline is kept only in face text and pack
 //! field values, and when reprinting a multi-line builder document.
+//! UTF-8 BOM (U+FEFF) at the start of a file is stripped on read.
 
 use crate::log::Res;
 
@@ -224,12 +226,43 @@ fn only_combining(text: &str, allow_nl: bool) -> bool {
 
 fn check_chars(text: &str, flag: &str, allow_nl: bool) -> Res<()> {
     if text.chars().any(|c| bad_char(c, allow_nl)) {
+        // Name the usual Windows offenders first — BOM/CRLF should already be
+        // stripped by normalize_file_text; leftover CR means a clear message.
+        if text.contains('\r') {
+            return Err(format!(
+                "--{flag} contains carriage return (CR). On Windows, save as UTF-8 without CRLF, or use a path that workstation normalizes via --file."
+            ));
+        }
+        if text.starts_with('\u{FEFF}') || text.contains('\u{FEFF}') {
+            return Err(format!(
+                "--{flag} contains a UTF-8 BOM. Save as UTF-8 without BOM, or pass --file so workstation strips it."
+            ));
+        }
         return Err(format!("--{flag} cannot contain control characters"));
     }
     if only_combining(text.trim(), allow_nl) {
         return Err(format!("--{flag} cannot be only combining marks"));
     }
     Ok(())
+}
+
+/// Strip a leading UTF-8 BOM and normalize CRLF/CR to LF. Use for `--file` reads
+/// on Windows and Linux so editors that write BOM+CRLF do not fail the char check.
+pub fn normalize_file_text(raw: &str) -> String {
+    let s = raw.strip_prefix('\u{FEFF}').unwrap_or(raw);
+    let mut out = String::with_capacity(s.len());
+    let mut chars = s.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\r' {
+            if chars.peek() == Some(&'\n') {
+                chars.next();
+            }
+            out.push('\n');
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 
 /// Shared input check: flags and other one-line fields.
@@ -293,6 +326,9 @@ mod tests {
         assert!(check_text("x\u{0301}", "as").is_ok());
         assert!(check_text_nl("Goal: a.\nDone when: x.", "file").is_ok());
         assert!(check_text_nl("Goal: a.\rDone when: x.", "file").is_err());
+        let norm = normalize_file_text("\u{FEFF}Goal: a.\r\nDone when: x.\r");
+        assert_eq!(norm, "Goal: a.\nDone when: x.\n");
+        assert!(check_text_nl(&norm, "file").is_ok());
     }
 
     #[test]

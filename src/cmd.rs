@@ -161,7 +161,11 @@ fn pass_number_ok(n: u32) -> Res<()> {
 fn text_arg(a: &Args) -> Res<String> {
     match (a.flag("text"), a.flag("file")) {
         (Some(t), _) => Ok(t.to_string()),
-        (_, Some(f)) => fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}")),
+        (_, Some(f)) => {
+            let raw = fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}"))?;
+            // Windows editors often write UTF-8 BOM + CRLF; normalize before checks.
+            Ok(chars::normalize_file_text(&raw))
+        }
         _ => Err("give --text \"...\" or --file path".into()),
     }
 }
@@ -1316,7 +1320,10 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let verdict = if pass { "pass" } else { "fail" };
     if dry {
         let rep = check_report(p, &pk, &r, &results, frame_ok, a.flag("note"), a.flag("fail"));
-        print!("check 05.{n:02}: {verdict} (dry-run: nothing written)\n{}", chars::escape_text(&rep));
+        emit_check_result(a, n, verdict, &rep, true);
+        if verdict == "fail" {
+            std::process::exit(5);
+        }
         return Ok(());
     }
     let _l = crate::Lock::take(&p.dir)?;
@@ -1348,8 +1355,34 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     if fails >= 2 {
         p.add("wf", "tool", "elevate", json!({"pass": n, "to": "prime", "item": format!("second failed check on 05.{n:02}")}))?;
     }
-    print!("check 05.{n:02}: {verdict}\n{}", chars::escape_text(&rep));
-    render::write_after_append(p)
+    render::write_after_append(p)?;
+    emit_check_result(a, n, verdict, &rep, false);
+    if verdict == "fail" {
+        // Trap 1: pass/fail must be in the exit code (0 pass, 5 fail), not only the log.
+        std::process::exit(5);
+    }
+    Ok(())
+}
+
+fn emit_check_result(a: &Args, n: u32, verdict: &str, rep: &str, dry: bool) {
+    if a.flag("json").is_some() {
+        let obj = serde_json::json!({
+            "ok": verdict == "pass",
+            "command": "check",
+            "pass": n,
+            "verdict": verdict,
+            "dry_run": dry,
+            "exit_code": if verdict == "pass" { 0 } else { 5 },
+            "report": rep,
+        });
+        println!("{}", serde_json::to_string_pretty(&obj).unwrap_or_else(|_| "{}".into()));
+    } else {
+        let dry_note = if dry { " (dry-run: nothing written)" } else { "" };
+        print!(
+            "check 05.{n:02}: {verdict}{dry_note}\n{}",
+            chars::escape_text(rep)
+        );
+    }
 }
 
 pub fn signoff(p: &mut Page, a: &Args, who: &str) -> Res<()> {

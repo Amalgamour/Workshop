@@ -1,0 +1,406 @@
+//! Stage 0.5 acceptance: one repeatable trial of the Worldcraft gate loop.
+//!
+//! Drives Prime setup → issue → question → answer → return → check → reject →
+//! redo → pause/resume → restart recovery, all via JSON CLI with stable exit
+//! codes. No grep (Windows cmd-safe). Must pass twice from a clean folder.
+//!
+//! Traps folded in (Prima Dec 15 use test):
+//! 1. check fail → exit 5 + JSON verdict
+//! 2. (BOM/CRLF covered in chars unit tests + face-write --file normalize)
+//! 3. this test runs under cargo test on windows-latest in CI
+//! 6. grants use directory paths when using page engine (documented; gate uses book init)
+//! 8. documented limits remain for page/pass engine (gate packs are separate)
+
+use serde_json::Value;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn bin() -> &'static str {
+    env!("CARGO_BIN_EXE_ws")
+}
+
+fn scratch() -> PathBuf {
+    let p = std::env::temp_dir().join(format!(
+        "ws-stage05-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    let _ = fs::remove_dir_all(&p);
+    fs::create_dir_all(&p).unwrap();
+    p
+}
+
+struct Run {
+    status: i32,
+    json: Value,
+    raw: String,
+}
+
+fn ws(root: &Path, args: &[&str]) -> Run {
+    let o: Output = Command::new(bin())
+        .current_dir(root)
+        .env("WORKSTATION_ROOT", root)
+        .args(args)
+        .output()
+        .expect("spawn ws");
+    let stdout = String::from_utf8_lossy(&o.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&o.stderr).to_string();
+    let raw = format!("{stdout}{stderr}");
+    let status = o.status.code().unwrap_or(1);
+    let json = serde_json::from_str(&stdout).unwrap_or(Value::Null);
+    Run { status, json, raw }
+}
+
+fn expect_ok(r: &Run, ctx: &str) {
+    assert_eq!(r.status, 0, "{ctx}: exit {} raw={}", r.status, r.raw);
+    if !r.json.is_null() {
+        assert_eq!(
+            r.json["ok"], true,
+            "{ctx}: expected ok=true got {}",
+            r.json
+        );
+    }
+}
+
+fn trial_once(root: &Path) {
+    // --- Prime sets up book ---
+    let r = ws(
+        root,
+        &[
+            "init",
+            "--project-name",
+            "seqaddr-stage05",
+            "--person",
+            "codex-prime",
+            "--prime",
+            "codex-prime",
+            "--title",
+            "Stage 0.5 trial",
+            "--grant",
+            "src/",
+            "--as",
+            "codex-prime",
+        ],
+    );
+    expect_ok(&r, "init");
+    assert!(root.join(".ws/book.json").is_file());
+
+    // --- Register workers ---
+    for (id, model, caps) in [
+        ("grok-01", "grok", "builder"),
+        ("claude-01", "claude", "checker"),
+    ] {
+        let r = ws(
+            root,
+            &[
+                "workers",
+                "register",
+                "--id",
+                id,
+                "--model",
+                model,
+                "--provider",
+                "cli",
+                "--capabilities",
+                caps,
+                "--as",
+                "codex-prime",
+                "--json",
+            ],
+        );
+        expect_ok(&r, &format!("register {id}"));
+    }
+
+    let r = ws(root, &["workers", "list", "--json"]);
+    expect_ok(&r, "workers list");
+    assert_eq!(r.json["data"]["workers"].as_array().unwrap().len(), 2);
+
+    // --- Create + issue assignment (SeqAddr lattice point trial content) ---
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "create",
+            "--id",
+            "A001",
+            "--builder",
+            "grok-01",
+            "--checker",
+            "claude-01",
+            "--objective",
+            "Investigate lattice point A=1 B=0 Z=0; name the canonical prism owner.",
+            "--reason",
+            "Stage 0.5 management trial; spatial result already known.",
+            "--items",
+            "w01:find owner prism,w02:note six touching prisms,w03:write tiny test stub notes",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "packs create");
+    let pack_hash = r.json["data"]["pack"]["pack_hash"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let r = ws(
+        root,
+        &["packs", "issue", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "packs issue");
+
+    // --- grok-01 pull (pack + empty RETURN) ---
+    let r = ws(
+        root,
+        &["packs", "pull", "--id", "A001", "--as", "grok-01", "--json"],
+    );
+    expect_ok(&r, "packs pull");
+    let ret_path = r.json["data"]["empty_return"].as_str().unwrap().to_string();
+    assert!(Path::new(&ret_path).is_file(), "empty return missing");
+    let empty: Value = serde_json::from_str(&fs::read_to_string(&ret_path).unwrap()).unwrap();
+    assert_eq!(empty["pack_hash"], pack_hash);
+    assert!(empty["items"]["w01"].is_object());
+    assert!(empty["items"]["w02"].is_object());
+    assert!(empty["items"]["w03"].is_object());
+
+    // --- Question + Prime answer ---
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "question",
+            "--id",
+            "A001",
+            "--text",
+            "Is the canonical owner the prism with the lowest index among the six?",
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "question");
+    let qid = r.json["data"]["question"]["qid"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "answer",
+            "--qid",
+            &qid,
+            "--text",
+            "Use the documented owner from the SeqAddr lattice notes; do not invent an index rule.",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "answer");
+
+    // --- Interrupted assignment: pause then resume ---
+    let r = ws(
+        root,
+        &["packs", "pause", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "pause");
+    let r = ws(
+        root,
+        &["packs", "pull", "--id", "A001", "--as", "grok-01", "--json"],
+    );
+    assert_ne!(r.status, 0, "pull while paused must refuse");
+    let r = ws(
+        root,
+        &["packs", "resume", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "resume");
+
+    // --- First return (will be rejected) ---
+    let mut body = empty;
+    body["disposition"] = Value::String("Did".into());
+    body["explanation"] = Value::String("Owner is prism P-canonical; six neighbors noted.".into());
+    body["items"]["w01"]["done"] = Value::Bool(true);
+    body["items"]["w02"]["done"] = Value::Bool(true);
+    body["items"]["w03"]["done"] = Value::Bool(false);
+    body["items"]["w03"]["notes"] = Value::String("test stub deferred".into());
+    let bad_ret = root.join("workers/grok-01/assignment/A001/RETURN-1.json");
+    fs::write(&bad_ret, serde_json::to_string_pretty(&body).unwrap()).unwrap();
+
+    let r = ws(
+        root,
+        &[
+            "returns",
+            "submit",
+            "--id",
+            "A001",
+            "--disposition",
+            "Did",
+            "--file",
+            bad_ret.to_str().unwrap(),
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "return 1");
+
+    // --- Independent check (claude-01) fails ---
+    let r = ws(
+        root,
+        &["checks", "assign", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "checks assign");
+    let r = ws(
+        root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "A001",
+            "--outcome",
+            "fail",
+            "--note",
+            "w03 not done; incomplete return",
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 5, "trap1: check fail must exit 5, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["ok"], false);
+    assert_eq!(r.json["data"]["check"]["outcome"], "fail");
+
+    // --- Reject and redo ---
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "reject",
+            "--id",
+            "A001",
+            "--why",
+            "Incomplete w03; redo with test stub notes filled",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "reject");
+
+    let r = ws(
+        root,
+        &["packs", "issue", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "re-issue");
+    let new_hash = r.json["data"]["pack"]["pack_hash"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_ne!(new_hash, pack_hash, "re-issue must bump pack hash/revision");
+
+    let r = ws(
+        root,
+        &["packs", "pull", "--id", "A001", "--as", "grok-01", "--json"],
+    );
+    expect_ok(&r, "pull 2");
+    let ret2_path = r.json["data"]["empty_return"].as_str().unwrap().to_string();
+    let mut body2: Value = serde_json::from_str(&fs::read_to_string(&ret2_path).unwrap()).unwrap();
+    body2["disposition"] = Value::String("Did".into());
+    body2["explanation"] = Value::String("Complete: owner + six prisms + stub notes.".into());
+    body2["items"]["w01"]["done"] = Value::Bool(true);
+    body2["items"]["w02"]["done"] = Value::Bool(true);
+    body2["items"]["w03"]["done"] = Value::Bool(true);
+    body2["items"]["w03"]["notes"] = Value::String("assert owner == documented".into());
+    let good_ret = root.join("workers/grok-01/assignment/A001/RETURN-2.json");
+    fs::write(&good_ret, serde_json::to_string_pretty(&body2).unwrap()).unwrap();
+
+    let r = ws(
+        root,
+        &[
+            "returns",
+            "submit",
+            "--id",
+            "A001",
+            "--disposition",
+            "Did",
+            "--file",
+            good_ret.to_str().unwrap(),
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "return 2");
+
+    let r = ws(
+        root,
+        &["checks", "assign", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "checks assign 2");
+    let r = ws(
+        root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "A001",
+            "--outcome",
+            "pass",
+            "--note",
+            "Reproduced; counterexample nearby not required for this trial stub",
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "check pass");
+    assert_eq!(r.json["data"]["check"]["outcome"], "pass");
+
+    // --- Store survives "restart": reopen via projects status + handoff ---
+    let r = ws(root, &["projects", "status", "--json"]);
+    expect_ok(&r, "projects status after work");
+    assert_eq!(r.json["data"]["workers"], 2);
+
+    let r = ws(root, &["gate", "verify", "--json"]);
+    expect_ok(&r, "gate verify");
+
+    let r = ws(root, &["handoff", "export", "--json"]);
+    expect_ok(&r, "handoff export");
+    let packs = r.json["data"]["packs"].as_array().unwrap();
+    assert_eq!(packs.len(), 1);
+    assert_eq!(packs[0]["state"], "Checked");
+    assert!(
+        r.json["data"]["next_actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["pack_id"] == "A001"),
+        "fresh Prime must see next action for A001"
+    );
+
+    let r = ws(root, &["events", "list", "--since", "0", "--json"]);
+    expect_ok(&r, "events list");
+    assert!(r.json["data"]["events"].as_array().unwrap().len() >= 10);
+}
+
+#[test]
+fn stage05_gate_acceptance_twice_clean() {
+    // Pass twice in a row from clean folders (Director stop rule for Pass 2).
+    for i in 1..=2 {
+        let root = scratch();
+        trial_once(&root);
+        // Prove persistence file still readable after process end.
+        assert!(
+            root.join(".ws/gate/events.jsonl").is_file(),
+            "run {i}: events missing"
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+}
