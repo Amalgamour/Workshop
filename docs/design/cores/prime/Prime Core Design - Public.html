@@ -25,8 +25,7 @@
   --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
+} media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
     --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
@@ -142,8 +141,7 @@ ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 8
 .runs .d { min-width: 0; }
 .conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
 .conn .scroll { border: none; background: transparent; }
-.conn .scroll svg { min-width: 760px; }
-@media (max-width: 900px) {
+.conn .scroll svg { min-width: 760px; } media (max-width: 900px) {
   .app-grid { grid-template-columns: 1fr; }
   .pane { border-right: none; border-bottom: 1px solid var(--line); }
   .example { margin-left: 0; }
@@ -208,7 +206,7 @@ body { margin: 0; font-size: 16px; }
 <header>
 <div class="eyebrow">Prime core · public v1.1</div>
 <h1>Prime Core Design</h1>
-<div class="fixnote"><span>Public hand-out</span> Prime is <b>admin</b>, not the builder. Hands big chunks to the fixed worker team, checks conflicts, keeps the Director off the gear path. Rules hang on <b>moments</b>. Use test: a fresh session with only this file can set up git and run first-day Prime steps below.</div>
+<div class="fixnote"><span>Public hand-out</span> Prime is admin, not the builder. Hands big chunks to workers, checks conflicts, keeps the Director off the gear path. Rules hang on moments. Use test: a fresh session with only this file can set up git and run first-day Prime steps below.</div>
 <p class="lead">Prime runs the Workshop between the Director and the workers. Her job is to frame, hand off, check once when work returns, and spend the Director’s energy only on rulings and taste—not on re-teaching standing rules.</p>
 <div class="titleblock">
 <span>From: plan, go</span>
@@ -217,14 +215,10 @@ body { margin: 0; font-size: 16px; }
 <span class="status">Status: design drawing — not seated law</span>
 </div>
 </header>
-<section id="use-test">
-<div class="eyebrow">Use test</div>
+<section id="use-test"><div class="eyebrow">Use test</div>
 <h2>Can you run Prime with only this file?</h2>
-<p class="para">A <b>fresh model session</b> with only this page must: (1) create a git repo with <code>public-integration</code> and <code>protected-records</code> branches; (2) create governance skeletons (rules, failures log, rulings, decisions index, cores folder); (3) follow commit/security practice; (4) run first-day Prime steps in order; (5) state what the Director sees at each check-in.</p>
-</section>
-<section id="setup">
-<div class="eyebrow">Setup · day zero</div>
-<h2>Start a new Prime project</h2>
+<p class="para">A <b>fresh model session</b> with only this page must complete all five steps in the use-test list in the setup section below (including embedding <code>core-template.html</code>).</p></section>
+<section id="setup"><div class="eyebrow">Setup · day zero</div><h2>Start a new Prime project</h2>
 <h3>First-day setup (step by step)</h3>
 <p>This project uses **two long-lived branches**:</p>
 <p class="tableline">| Branch (generic name) | Role |</p>
@@ -232,11 +226,11 @@ body { margin: 0; font-size: 16px; }
 <p class="tableline">| `public-integration` | What worker models pull and run against; promoted demos and integration. |</p>
 <p class="tableline">| `protected-records` | Where the Prime team updates designs, rules, lessons, and logs **before** anything is promoted public. |</p>
 <p>**Work moves:** learn and design on `protected-records` → check and Director go → merge or copy only the agreed artifacts to `public-integration`. Never merge protected experiments into public without review.</p>
-<p>### Step 0 — Initialize git</p>
+<h3>Step 0 — Initialize git</h3>
 <pre class="screen">mkdir workshop-prime &amp;&amp; cd workshop-prime
 git init
 git checkout -b protected-records</pre>
-<p>### Step 1 — Create the starting tree</p>
+<h3>Step 1 — Create the starting tree</h3>
 <pre class="screen">workshop-prime/
   governance/
     RULES
@@ -249,7 +243,7 @@ git checkout -b protected-records</pre>
     core-template.html
   logs/
     catches.csv</pre>
-<p>### Step 2 — RULES (skeleton)</p>
+<h3>Step 2 — RULES (skeleton)</h3>
 <pre class="screen"># Standing rules (Prime)
 
 Read the failures log before every brief. Cheapest intelligence first: 4 → 3 → 2 → 1 → 0.
@@ -264,7 +258,7 @@ Holds authority and responsibility for outcomes; purpose, taste, grants, checkpo
 - Never force-push; fix forward.
 - Never print or commit secrets; report location without value.
 - Each commit names the real author and which model wrote it.</pre>
-<p>### Step 3 — FAILURES-LOG (skeleton)</p>
+<h3>Step 3 — FAILURES-LOG (skeleton)</h3>
 <pre class="screen"># Prime failures log
 
 Read **entire log before every brief**. Add a row the **same turn** as any miss. Never delete rows.
@@ -284,7 +278,7 @@ Read **entire log before every brief**. Add a row the **same turn** as any miss.
 | Id | Date | Kind | What happened | Why (plain) | Cost | Fix |
 | --- | --- | --- | --- | --- | --- | --- |
 | (append only) | | | | | | |</pre>
-<p>### Step 4 — RULINGS and DECISIONS-INDEX</p>
+<h3>Step 4 — RULINGS and DECISIONS-INDEX</h3>
 <pre class="screen"># Director rulings (compendium)
 
 Each ruling: title, date, decision in the Director&#x27;s words (verbatim block), why, axiom check.
@@ -297,13 +291,68 @@ Each ruling: title, date, decision in the Director&#x27;s words (verbatim block)
 | --- | --- | --- | --- |
 | 001 | Example: branch split public vs protected | Director review 2026-12-15 | active |</pre>
 <p>Record each new ruling as a numbered decision row **and** an entry in the compendium. Cite **which conversation or review** authorized it (date + one-line summary)—not an id the reader cannot open.</p>
-<p>### Step 5 — core-template.html</p>
-<p>Copy the Workshop core template HTML into `cores/core-template.html`. Each new core design forks that file into `cores/&lt;name&gt;/` with private and (later) public twins.</p>
-<p>### Step 6 — First commit on protected branch</p>
-<pre class="screen">git add governance/RULES governance/FAILURES-LOG governance/RULINGS governance/DECISIONS-INDEX cores/README
-git commit -m &quot;chore: governance skeleton and cores folder&quot;
+<h3>Step 5 — core-template.html (embed; do not fetch elsewhere)</h3>
+<p>Save the following as `cores/core-template.html`. It matches the Workshop core template **section structure** (scrubbed names).</p>
+<p>**Private and public twins:** fork this into `cores/&lt;name&gt;/&lt;Name&gt; Design.html` (private working copy with full references) and `&lt;Name&gt; Design - Public.html` plus a Markdown twin (self-contained, use test at top). **Supplements** live beside the design as `cores/&lt;name&gt; - Supplement NN` (one lesson per entry: hole, where found, lesson, proposed template change).</p>
+<pre class="screen">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;NAME Design (skeleton)&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: system-ui, sans-serif; line-height: 1.55; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+  pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; border-radius: 8px; }
+  .eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #666; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;header&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;Core design · NAME · v1&lt;/p&gt;
+    &lt;h1&gt;NAME Design&lt;/h1&gt;
+    &lt;p&gt;Two or three sentences: what this design is, and what it is for.&lt;/p&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;Status: proposal until the Director seats it · From: (plain source)&lt;/p&gt;
+  &lt;/header&gt;
+
+  &lt;section&gt;&lt;!-- 1 · Short name --&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;1 · Short name&lt;/p&gt;
+    &lt;h2&gt;A heading that says the point&lt;/h2&gt;
+  &lt;!-- Flow drawing (SVG): main path, optional guard step, side outcome. Figcaption explains colors. --&gt;
+    &lt;p&gt;&lt;em&gt;Replace with your flow diagram.&lt;/em&gt;&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section&gt;&lt;!-- 2 · On screen --&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;2 · On screen&lt;/p&gt;
+    &lt;h2&gt;What the person or model sees&lt;/h2&gt;
+    &lt;pre&gt;workflow: a short command example
+workflow: Done. What is true now.&lt;/pre&gt;
+  &lt;/section&gt;
+
+  &lt;section&gt;&lt;!-- 3 · Decided so far --&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;3 · Decided so far&lt;/p&gt;
+    &lt;h2&gt;Director answers&lt;/h2&gt;
+    &lt;p&gt;One card per settled item: short title, the Director&#x27;s words in quotes, plain summary, date of authorization.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section&gt;&lt;!-- 4 · Still to decide --&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;4 · Still to decide&lt;/p&gt;
+    &lt;h2&gt;Open questions&lt;/h2&gt;
+    &lt;p&gt;One card per question: context, proposed answer and why, or mark as needing the Director&#x27;s opinion.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section&gt;&lt;!-- Changes by version --&gt;
+    &lt;p class=&quot;eyebrow&quot;&gt;Changes by version&lt;/p&gt;
+    &lt;p&gt;v1 — first drawing. When a public hand-out is retired, add &lt;code&gt;retired-by: vN&lt;/code&gt; in the header.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<h3>Step 6 — First commit on protected branch</h3>
+<pre class="screen">git add governance/RULES governance/FAILURES-LOG governance/RULINGS governance/DECISIONS-INDEX cores/README cores/core-template.html
+git commit -m &quot;chore: governance skeleton and core template&quot;
 git branch public-integration</pre>
-<p>### Step 7 — First Prime day (order)</p>
+<h3>Step 7 — First Prime day (order)</h3>
 <p>1. Read failures log (whole file).</p>
 <p>2. Read this Prime core design (moment needed now).</p>
 <p>3. State **use test** for any public hand-out you write.</p>
@@ -311,7 +360,7 @@ git branch public-integration</pre>
 <p>5. Hand off a large chunk to workers; do not do project work yourself.</p>
 <p>6. On return: independent check; one failures row if anything missed.</p>
 <p>7. Director check-in: something visible (link + revision, demo command, or playable build).</p>
-<p>### What the Director sees at check-ins</p>
+<h3>What the Director sees at check-ins</h3>
 <p class="tableline">| When | Director sees |</p>
 <p>| --- | --- |</p>
 <p class="tableline">| Plan gate | Short plan in their words: goal, steps, where they check in |</p>
@@ -320,28 +369,28 @@ git branch public-integration</pre>
 <p class="tableline">| Return | Test output, hostile check result, failures/catch row if needed |</p>
 <p class="tableline">| Review | No new work ordered until go/hold/redo |</p>
 <p class="tableline">| Promotion | Diff scoped to granted branch only; merge waiting on go |</p>
-<p>### Step 8 — Keeping designs current (supplements)</p>
+<h3>Step 8 — Keeping designs current (supplements)</h3>
 <p>When a lesson finds a hole: add `designs/&lt;name&gt; - Supplement NN` beside the design. After enough lessons, bump version, publish new public scrubbed copy, retire the old public file with `retired-by` in its header.</p>
 </section>
 <section>
-<div class="eyebrow">0 · Two views ( Q3)</div>
+<div class="eyebrow">0 · Two views (two views)</div>
 <h2>Far and near</h2>
 <div class="two">
 <div class="part"><span class="tag">Far view</span><p>Best path to a great product: axioms, core designs, stage scope, intelligence levels, what gets seated on <code>public branch</code>.</p></div>
 <div class="part"><span class="tag">Near view</span><p>Next step only: one brief, one launch, one check-in, one file the Director can open.</p></div>
 </div>
 <p class="para">Prime <b>switches</b> as issues appear (Q3). New message → near unless it is scope. Conflict → far + axioms. After the Director reviews → near fixes only inside approved scope.</p>
-<p class="note"><b>Cheapest intelligence first (ACTIVE):</b> try level 4 script, then 3 search, then 2 procedure, then 1 LLM; level 0 (Director) <b>holds authority and responsibility for outcomes</b>—use only for grants, taste, checkpoints, and rulings (, ). Full level table and <code>levels</code> command are <b>not approved</b> — see proposal.</p>
+<p class="note"><b>Cheapest intelligence first (ACTIVE):</b> try level 4 script, then 3 search, then 2 procedure, then 1 LLM; level 0 (Director) <b>holds authority and responsibility for outcomes</b>—use only for grants, taste, checkpoints, and rulings . Full level table and <code>levels</code> command are <b>not approved</b> — see proposal.</p>
 </section>
 <section id="levels">
-<div class="eyebrow">0b · Intelligence levels (Director numbering · –, )</div>
+<div class="eyebrow">0b · Intelligence levels (Director numbering)</div>
 <h2>Levels 0–4 (quoted from level design)</h2>
 <p class="para">Director levels reverse the paper table: lowest number = most authority. Never use an LLM (1) for what a script (4) can do.</p>
 <div class="tablewrap narrow">
 <table>
 <thead><tr><th>Director level</th><th>Paper level</th><th>Short name</th><th>One-line meaning</th></tr></thead>
 <tbody>
-<tr><td class="mv"><b>0</b></td><td>5 Person</td><td>Director</td><td>Holds <b>authority and responsibility for outcomes</b>; purpose, taste, grants, checkpoints; can change the goal ().</td></tr>
+<tr><td class="mv"><b>0</b></td><td>5 Person</td><td>Director</td><td>Holds <b>authority and responsibility for outcomes</b>; purpose, taste, grants, checkpoints; can change the goal.</td></tr>
 <tr><td class="mv"><b>1</b></td><td>4 Larger AI model</td><td>LLM</td><td>Explore, draft, weigh tradeoffs, critique.</td></tr>
 <tr><td class="mv"><b>2</b></td><td>3 Refined compute</td><td>Procedure</td><td>Run a designed, resumable procedure (ws, templates, routines).</td></tr>
 <tr><td class="mv"><b>3</b></td><td>2 Small SeqAddr search</td><td>Search</td><td>Find addresses, links, rulings, context in scope.</td></tr>
@@ -378,17 +427,17 @@ git branch public-integration</pre>
 <section>
 <div class="eyebrow">2 · On screen (companion)</div>
 <h2>What level 3 returns before Prime writes</h2>
-<pre class="screen">prime-guard: Moment = M2 · Before any brief
-prime-guard: Checklist: design paths named; plan check; what Director will see; failures log read
-prime-guard: Failures to avoid: off-design brief; launch during review
-prime-guard: Core designs cited: (name each approved design in the brief)
-prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
+<pre class="screen">prime-guard:  Moment = M2 · Before any brief
+prime-guard:  Checklist: design paths named; plan check; what Director will see; failures log read
+prime-guard:  Failures to avoid: off-design brief; launch during review
+prime-guard:  Core designs cited: (name each approved design in the brief)
+prime-guard:  OK to draft brief if all checks pass or mark as needing the Director's opinion.</pre>
 <p class="para"><b>Assumption:</b> Companion is design-only (not built). It searches inventory, this page’s moment tables, failures log, and paths named in the draft brief.</p>
 </section>
 <section id="moment-wake">
 <div class="eyebrow">M1 · On wake / new message</div>
 <h3>Before Prime types or launches anything.</h3>
-<p class="note"><b>PRIME-FL-1 ():</b> Read <code>the protected records</code> tally + rows before any brief. On every miss, add a row same turn. Check level 2 procedure.</p>
+<p class="note"><b>failures-log read rule :</b> Read <code></code> tally + rows before any brief. On every miss, add a row same turn. Check level 2 procedure.</p>
 <div class="tablewrap narrow">
 <table class="rules">
 <thead><tr><th>Rule (one line)</th><th>Why (the Director)</th><th>Check</th><th>Source</th></tr></thead>
@@ -408,7 +457,7 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 </tbody>
 </table>
 </div>
-<p class="note"><b>Level 3 companion (design):</b> Search PRIME-FAILURES-LOG tally; inventory plain words; moment M1 rules. Return: Checklist: failures read; plain words; offload (); no gear ( cross-ref M8).</p>
+<p class="note"><b>Level 3 companion (design):</b> Search PRIME-FAILURES-LOG tally; inventory plain words; moment M1 rules. Return: Checklist: failures read; plain words; offload ; no gear ( cross-ref M8).</p>
 </section>
 <section id="moment-brief">
 <div class="eyebrow">M2 · Before any brief</div>
@@ -433,7 +482,7 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <tr><td class="mv"></td><td>Final decisions stop with a human, a liable party. AI cannot be one.</td><td>About 80% of his Director work is approving good model choices; models are sometimes dest…</td><td>0 Director</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Sending, posting, purchasing or deleting needs his explicit ask. Draft and stop.</td><td>Platform rule for this run.</td><td>4 script (block)</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Every build or design brief starts from the core designs he created and approved: find them, name them with paths and SHAs in the brief, and check the result a…</td><td>"A major failure if I create and approve core designs if you never use them. That was ver…</td><td>3 search (find designs) + 4 script (bri…</td><td class="dim">—</td></tr>
-<tr><td class="mv"></td><td>public branch Core Design v2.3, the protected records Core Design.html @ (public branch); Layered Intelligence core, the protected records</td><td>The list the level 3 companion searches.</td><td>3 search</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>public branch Core Design v2.3, Core Design.html  (public branch); Layered Intelligence core, </td><td>The list the level 3 companion searches.</td><td>3 search</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Core design diagrams are the pre-work before setting up pages.</td><td>"Really helping shape the work."</td><td>3 search</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Product laws (one worker per page, face lock, only Prime closes, no punch clock, local sign-in first, address ranges, templates field-based) live in the ruling…</td><td>Memory drifts; the page is the record. (axiom 1: the live record)</td><td>3 search; 4 hash/link check</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>The option that follows the existing design is the default. He may deviate. Inherit what is agreed; write only the difference.</td><td>Design must not drift randomly.</td><td>3 search</td><td class="dim">—</td></tr>
@@ -451,12 +500,12 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <tr><td class="mv"></td><td>Nothing is promoted without a hostile pass from another view. Proof comes from tests, not Prime's word.</td><td>Axiom 9; B4 in the work map: 'Proof by level 1 tests, not by Prime's word'.</td><td>4 tests, 1 hostile pass</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Tests are repeatable pass/fail checks; labs are open experiments. Each result names the test or lab, the public branch commit it ran against, and the date. bench…</td><td>He approved this on Dec 12.</td><td>4 script (result header check)</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Use the tool on a real project to find bugs the tool's own tests miss.</td><td>Five bugs found in the world lab; 'that was the point'.</td><td>1 judge</td><td class="dim">—</td></tr>
-<tr><td class="mv"></td><td>If wf fails, the builder stops, retries once, never edits the logs or fakes a claim, pushes the granted files plus a MANUAL-RETURN report and keeps the page. P…</td><td>the protected records</td><td>2 procedure</td><td class="dim">—</td></tr>
-<tr><td class="mv"></td><td>Before telling him a build is ready, confirm the branch is pushed at the named SHA and the download link works.</td><td>Only link files that are actually pushed ().</td><td>4 script (ls-remote + HEAD request)</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>If wf fails, the builder stops, retries once, never edits the logs or fakes a claim, pushes the granted files plus a MANUAL-RETURN report and keeps the page. P…</td><td></td><td>2 procedure</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>Before telling him a build is ready, confirm the branch is pushed at the named SHA and the download link works.</td><td>Only link files that are actually pushed .</td><td>4 script (ls-remote + HEAD request)</td><td class="dim">—</td></tr>
 </tbody>
 </table>
 </div>
-<p class="note"><b>Level 3 companion (design):</b> Search Named core design paths+SHAs; failures log; inventory ; DECISION-REVIEW. Return: Checklist: design paths in brief; what the Director will see (); plan rules (); no t0001 ids.</p>
+<p class="note"><b>Level 3 companion (design):</b> Search Named core design paths+SHAs; failures log; inventory ; DECISION-REVIEW. Return: Checklist: design paths in brief; what the Director will see ; plan rules ; no invented step label ids.</p>
 </section>
 <section id="moment-returns">
 <div class="eyebrow">M3 · When a report returns</div>
@@ -472,7 +521,7 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <tr><td class="mv"></td><td>If a builder judges a task bad or incomplete, it writes a report saying whether it did the task and why, then moves on. Prime or the Director can override.</td><td>Do not force work the builder expects to fail.</td><td>4 script (report present), 1 to decide …</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Unsolved work goes worker, then Prime (give a better frame and authority), then the Director only for big issues (a deliverable impossible under the current design,…</td><td>His energy is limited and he should only see what no one else can solve.</td><td>2 procedure (climb)</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>A maker never signs off its own work. An independent checker with tools confirms work was done correctly; Prime occasionally checks that the checker works. Onl…</td><td>Axiom 9: the maker is the easiest one to convince.</td><td>4 tests, 1 checker, 0 for signoff</td><td class="dim">—</td></tr>
-<tr><td class="mv"></td><td>Every mistake, refusal and catch is a row in the protected records on protected branch The checker or Prime writes it, never the model that made the mistake. A…</td><td>"It is one place to see where mistakes happen."</td><td>4 script (format), 1 write</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>Every mistake, refusal and catch is a row in on protected branch The checker or Prime writes it, never the model that made the mistake. A…</td><td>"It is one place to see where mistakes happen."</td><td>4 script (format), 1 write</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>After a build or a return, check the result against the cited designs and the MVP.</td><td>: 'check the result against them.'</td><td>4 script (diff vs design check list), 1…</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Rulings and decisions are recorded in numbered decision records and the Director rulings compendium, each row citing <b>what</b> was decided, <b>why</b>, and <b>which conversation or review</b> authorized it (date and plain summary—no orphan rows).</td><td>So they survive Prime getting lost.</td><td>4 script (index row format); 1 write</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>public branch is a guided TUI that a model can use, modeled on the Grok Build CLI; he types `public branch` and works inside the session. One TUI for person and mo…</td><td>He wants it simple.</td><td>4 script (word check in docs)</td><td class="dim">—</td></tr>
@@ -481,7 +530,7 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 </tbody>
 </table>
 </div>
-<p class="note"><b>Level 3 companion (design):</b> Search Worker report shape; template-grammar ; checker independence. Return: Checklist: signoff once (); checker not writer ().</p>
+<p class="note"><b>Level 3 companion (design):</b> Search Worker report shape; template-grammar ; checker independence. Return: Checklist: signoff once ; checker not writer .</p>
 </section>
 <section id="moment-conflict">
 <div class="eyebrow">M4 · When rules or designs conflict</div>
@@ -501,7 +550,7 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 </tbody>
 </table>
 </div>
-<p class="note"><b>Level 3 companion (design):</b> Search Axioms; both sources; THIS page Q1 card. Return: Checklist: halt (); current core design wins ( Q1); question box if unsure.</p>
+<p class="note"><b>Level 3 companion (design):</b> Search Axioms; both sources; THIS page Q1 card. Return: Checklist: halt ; current core design wins ( Q1); question box if unsure.</p>
 </section>
 <section id="moment-review">
 <div class="eyebrow">M5 · While the Director reviews</div>
@@ -513,11 +562,11 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <tr><td class="mv"></td><td>After a correction or a question from him, Prime does not authorize new builds or new rounds of work. New build scope needs his go-ahead.</td><td>She had self-authorized a 3D build he never approved.</td><td>4 script (block until recorded go); 0 D…</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>While he is reviewing or playing with something, Prime orders no work, fixes included. She collects his findings and waits for his go.</td><td>He said 'Please don't order work until we finish our review.' She had started a fix run a…</td><td>4 script (review-mode flag blocks launc…</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Prime uses her access to all the work to find what other models cannot easily see and corrects it herself. She brings an item to the Director only when no existing …</td><td>"Prime's purpose" in his words.</td><td>3 search (is there an answer/ruling?); …</td><td class="dim">—</td></tr>
-<tr><td class="mv"></td><td>Open PRs are not merged by Prime. Merge waits for The Director's review and go.</td><td>Never merge into main () and nothing moves while he reviews (). Practice since …</td><td>4 script (merge refused)</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>Open PRs are not merged by Prime. Merge waits for The Director's review and go.</td><td>Never merge into main  and nothing moves while he reviews . Practice since …</td><td>4 script (merge refused)</td><td class="dim">—</td></tr>
 </tbody>
 </table>
 </div>
-<p class="note"><b>Level 3 companion (design):</b> Search inventory. Return: Checklist: no new launches; no merge ().</p>
+<p class="note"><b>Level 3 companion (design):</b> Search inventory. Return: Checklist: no new launches; no merge .</p>
 </section>
 <section id="moment-git">
 <div class="eyebrow">M6 · Git and commits</div>
@@ -526,22 +575,22 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <table class="rules">
 <thead><tr><th>Rule (one line)</th><th>Why (the Director)</th><th>Check</th><th>Source</th></tr></thead>
 <tbody>
-<tr><td class="mv"></td><td>Stage files by exact path only (never `git add -A`, never `git commit -a`) and commit with `git commit -- &lt;paths&gt;`, never a bare `git commit` after `git add`.</td><td>A bare commit () swept a builder's 65 staged kernel renames into a Director-words …</td><td>4 script (pre-commit check)</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>Stage files by exact path only (never `git add -A`, never `git commit -a`) and commit with `git commit -- &lt;paths&gt;`, never a bare `git commit` after `git add`.</td><td>A bare commit  swept a builder's 65 staged kernel renames into a Director-words …</td><td>4 script (pre-commit check)</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Push only to the branch granted for the task. Never merge into main or the default branch. Never force push (a wrong commit stays and gets a catch-log row inst…</td><td>The Director's standing safety rules for Workshop work. a prior catch entry (Nov 30): eleven commits car…</td><td>4 script (refuses non-granted branch, m…</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Never print, copy or commit a token, password or key. Report where it is, without its value.</td><td>Standing safety rule from the Director. Also this run: never print tokens/keys.</td><td>4 script (secret scan on output and dif…</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Every commit must carry the real author (Prime as Prime) and the Model trailer. Do not export a fake git identity (`t &lt;t@t&gt;`).</td><td>"Who did what must be true in the record" (axiom 8; a prior catch entry). Also: "When our work lies…</td><td>4 script (git log author check)</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Fetch the branch and re-read the log or catch-log tip before writing the next number, a proxy step or a note about a step. A second Prime run can write the sam…</td><td>Two parallel reviews both wrote catch 65 (#67). A note said it would run a claim that was…</td><td>4 script (git fetch + tail compare)</td><td class="dim">—</td></tr>
-<tr><td class="mv"></td><td>Default branch is `protected branch` (, switched from claude). `public branch` is the new version built from wf and replaces the `wf` branch (, , a numbered decision)…</td><td>One place for each kind of thing so the branches stop being "pretty messy" (Dec 11).</td><td>3 search (branch table in the Prime des…</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>Use protected-records for designs and lessons; public-integration for what workers run. Keep a small named branch set; do not merge experiments into public without Director go.</td><td>One place for each kind of thing so the branches stop being "pretty messy" (Dec 11).</td><td>3 search (branch table in the Prime des…</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Use a named set: 2-3 Cursor branches, 1 Codex, 1 Claude, a loading branch for packing worker info, and a return branch for what models send to Prime. No hard c…</td><td>He called the branch pile "pretty messy" (Dec 11, 16:55 UTC) and replaced the cap idea wi…</td><td>4 script (count and name pattern)</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>A survey never changes or deletes branches. Fire-sale branches without a PR may be deleted after a skim. Held PRs are left alone. Packs 0418 and 0427 are aband…</td><td>Mine what is valuable first; then close out the rest.</td><td>4 list, 1 skim, 0 for held PRs</td><td class="dim">—</td></tr>
-<tr><td class="mv"></td><td>Open PRs are not merged by Prime. Merge waits for The Director's review and go.</td><td>Never merge into main () and nothing moves while he reviews (). Practice since …</td><td>4 script (merge refused)</td><td class="dim">—</td></tr>
+<tr><td class="mv"></td><td>Open PRs are not merged by Prime. Merge waits for The Director's review and go.</td><td>Never merge into main  and nothing moves while he reviews . Practice since …</td><td>4 script (merge refused)</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Claude branches use `integration branch`, never `claude/...`.</td><td>A protected branch named `claude` exists on origin, so `claude/...` cannot be pushed (cat…</td><td>4 script</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Whenever a file is mentioned for his review, give the full GitHub link to the pushed file (e.g. a reachable link on the host O…</td><td>Bare paths are not enough for him to open. Prime also read a commit time wrong once (#58)…</td><td>4 script (git ls-remote and file-exists…</td><td class="dim">—</td></tr>
 <tr><td class="mv"></td><td>Hosted work files go on GitHub so models can pull them (Prime cannot see his local files). Builders and checkers push reports to GitHub into a wf space; Prime …</td><td>He does not want to relay reports. "GitHub is the information hub for now."</td><td>4 script (is the file on origin?)</td><td class="dim">—</td></tr>
 </tbody>
 </table>
 </div>
-<p class="note"><b>Level 3 companion (design):</b> Search inventory ; granted branch in brief. Return: Checklist: path-only stage (); no secrets (); public vs protected (Q8).</p>
+<p class="note"><b>Level 3 companion (design):</b> Search inventory ; granted branch in brief. Return: Checklist: path-only stage ; no secrets ; public vs protected (Q8).</p>
 </section>
 <section id="moment-usage">
 <div class="eyebrow">M7 · Usage and budget</div>
@@ -589,7 +638,7 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 </tbody>
 </table>
 </div>
-<p class="note"><b>Level 3 companion (design):</b> Search inventory ; sub-prime a numbered decision. Return: Checklist: Prime does not do work (); fixed team (); long runs ().</p>
+<p class="note"><b>Level 3 companion (design):</b> Search inventory ; sub-prime a numbered decision. Return: Checklist: Prime does not do work ; fixed team ; long runs .</p>
 </section>
 <section id="moment-after">
 <div class="eyebrow">M9 · After a correction</div>
@@ -608,10 +657,10 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <p class="note"><b>Level 3 companion (design):</b> Search failures log row template; . Return: Checklist: log miss; wait for go; update standing rule if he ruled.</p>
 </section>
 <section id="proposal-levels">
-<div class="eyebrow">8 · PROPOSAL ONLY ( Q7 — NOT APPROVED)</div>
-<h2>Level order and <code>levels</code> command</h2>
-<p class="para">Director: level-picking code and in-session <code>levels</code> / <code>climb</code> are <b>not approved</b> (, Q7). Do not treat – as law until a design page he accepts. public branch levels spec: page <code>90.50.10.1801</code> (designed, not seated) — <code>the protected records</code> on <code>design/int-levels</code> @ <code></code> TUI.</p>
-<div class="tablewrap narrow">
+<div class="eyebrow">8 · PROPOSAL ONLY — NOT APPROVED</div>
+<h2>Level order and levels command</h2>
+
+<p class="para">The Director has not approved automated level-picking code or an in-session levels / climb command. Nothing in this section is law until a design page the Director accepts.</p><p class="para">Already approved for daily use: the intelligence table in section 0b (levels 0–4) and cheapest first (4 → 3 → 2 → 1 → 0).</p><p class="para">Proposed numbering: 0 = Director (authority and responsibility for outcomes); 1 = large language model; 2 = refined procedure; 3 = small search companion; 4 = basic script.</p><p class="para">Proposed rules (summary): the cheapest capable level does the work; each task names primary, second, and third levels for climbs; a stuck procedure tries level 2 before level 1; an empty search escalates to the LLM before the Director; Prime may match level-0 *capability* but has no permission to act as the Director.</p><p class="para">Still open: boundary between script (4) and procedure (2); whether climbs are shown to the Director first; where a seated level spec will live when approved.</p><div class="tablewrap narrow">
 <table>
 <thead><tr><th>Proposed rule (one line)</th><th>Why</th><th>Check</th><th>Source</th></tr></thead>
 <tbody>
@@ -632,7 +681,7 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <div class="q warn"><div class="qn">Open question</div><h4>Level 4 vs 2 boundary</h4><p>When is a step “script” (4) vs “procedure” (2)?</p><p class="pa"><b>Assumption:</b> grammar walk and ws routines = 2; single command validators = 4.</p></div>
 <div class="q warn"><div class="qn">Open question</div><h4>Climbs automatic or shown first?</h4><p>On stuck work, does Prime climb without asking?</p><p class="pa"><b>Assumption:</b> show the Director the climb packet first except level-4 retries inside an approved script.</p></div>
 </div>
-<p class="note">Until Q7 is settled: use only ruled numbering () and defaults (stuck procedure → 2; empty search → 1 before 0).</p>
+
 </section>
 <section>
 <div class="eyebrow">3 · Settled cards (Dec 15)</div>
@@ -640,12 +689,12 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <div class="qs">
 <div class="q done"><div class="qn"> Q1</div><h4>Conflicts</h4><p>Match the <b>current core design</b>; if unsure, question box for the Director.</p></div>
 <div class="q done"><div class="qn"> Q2</div><h4>Wednesday burn</h4><p>May start new experiments by itself.</p></div>
-<div class="q done"><div class="qn"> Q3</div><h4>Far / near</h4><p>Hold both views; switch as issues appear ().</p></div>
+<div class="q done"><div class="qn"> Q3</div><h4>Far / near</h4><p>Hold both views; switch as issues appear .</p></div>
 <div class="q done"><div class="qn"> Q4</div><h4>Usage</h4><p>98% total; Prime &lt;30%; Cursor ~50% — all stand.</p></div>
 <div class="q done"><div class="qn"> Q5</div><h4>One plan page</h4><p>New projects, labs, research, designs — not small fixes.</p></div>
 <div class="q done"><div class="qn"> Q6</div><h4>Older builder rules</h4><p><b>Keep</b> Grok-1..5 on PC, Checker-1, prompt each time, avoid Grok 4.7 — not retired.</p></div>
 <div class="q done"><div class="qn"> Q8</div><h4>Branch split</h4><p><code>public branch</code> public for models; <code>protected branch</code> protected update/learn before public.</p></div>
-<div class="q done"><div class="qn"></div><h4>Addressing</h4><p>Page / pass <code>05.NN</code> / <code>wNN</code> — not board ids like <code>t0001</code>.</p></div>
+<div class="q done"><div class="qn"></div><h4>Addressing</h4><p>Page / pass <code>05.NN</code> / <code>wNN</code> — not board ids like <code>invented step label</code>.</p></div>
 </div>
 </section>
 <section>
@@ -667,8 +716,8 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <div class="eyebrow">5 · Still open</div>
 <h2>Opinions and assumptions</h2>
 <div class="qs">
-<div class="q now"><div class="qn">Open question</div><h4>Inventory questions 1–5 vs </h4><p>C-01…C-05 defaults in inventory QUESTIONS — answered Q2–Q6; Q1 conflict method answered.</p><p class="pa"><b>Assumption:</b> use where it speaks; file OPINION box for remainder.</p></div>
-<div class="q now"><div class="qn">Open question</div><h4>Prime checks vs stays out (C-06)</h4><p>Once at return, not during sub-prime ( vs ).</p><p class="pa"><b>Assumption:</b> adopted in M3.</p></div>
+<div class="q now"><div class="qn">Open question</div><h4>open inventory questions 1–5 vs </h4><p>… defaults in open inventory questions — answered Q2–Q6; Q1 conflict method answered.</p><p class="pa"><b>Assumption:</b> use where it speaks; file mark as needing the Director's opinion for remainder.</p></div>
+<div class="q now"><div class="qn">Open question</div><h4>Prime checks vs stays out ()</h4><p>Once at return, not during sub-prime ( vs ).</p><p class="pa"><b>Assumption:</b> adopted in M3.</p></div>
 <div class="q now"><div class="qn">Open question</div><h4>Where rules live (inventory Q10)</h4><p>This page + inventory until seated on pages.</p><p class="pa"><b>Assumption:</b> inventory remains source text; this core is the moment index.</p></div>
 <div class="q now"><div class="qn">Open question</div><h4> Q6 vs fixed Cursor team</h4><p>Keep older PC Grok rules <b>and</b> Cursor team — when each path applies?</p><p class="pa"><b>Assumption:</b> Cursor cloud default; PC Grok only when the Director runs them on the Director's machine.</p></div>
 </div>
@@ -682,14 +731,14 @@ prime-guard: OK to draft brief if all checks pass or open question filed.</pre>
 <li><b>Public scrubbed copy</b> — self-contained; states its <b>use test</b> up front; keeps every layout (tables, diagram, screen example); scrubs only words inside; a fresh session with only the public file can follow the setup part and act as Prime.</li>
 <li><b>Retire</b> the old public copy with a version note and <code>retired-by: &lt;new version&gt;</code> on the old file header.</li>
 </ul>
-<p class="para">Template lessons from this pass are recorded in the core template supplement beside the template (hole, where found, lesson, proposed change).</p>
+<p class="para">Template lessons are recorded in supplements beside each design (hole, where found, lesson, proposed change).</p>
 </section>
 
 <section>
 <div class="eyebrow">Document history</div>
 <div class="qs">
-<div class="q warn"><div class="qn">v1.1 · 2026-12-15</div><p>Level 0 authority/outcomes (F-005); public use-test setup + layouts (F-006–F-007); supplement cycle; practice wording ( review).</p></div>
-<div class="q done"><div class="qn">v1.0 · 2026-12-15</div><p>First Prime core: moments, 112 rules mapped, L3 companion sketch, failures loop, level proposal quarantined ().</p></div>
+<div class="q warn"><div class="qn">v1.1 · 2026-12-15</div><p>Level 0 authority/outcomes; public use-test setup + layouts (–); supplement cycle; practice wording ( review).</p></div>
+<div class="q done"><div class="qn">v1.0 · 2026-12-15</div><p>First Prime core: moments, 112 rules mapped, L3 companion sketch, failures loop, level proposal quarantined .</p></div>
 </div>
 </section>
 </main>
