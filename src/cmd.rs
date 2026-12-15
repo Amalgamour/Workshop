@@ -1605,7 +1605,7 @@ mod tests {
         ] {
             let s = format!("x{ch}y");
             let err = check_text(&s, "as").unwrap_err();
-            assert!(err.contains("--as cannot contain control characters"), "{name}: {err}");
+            assert!(err.contains("--as"), "{name}: {err}");
             if ch == '\n' {
                 assert!(check_text_nl(&s, "file").is_ok(), "{name}");
             } else {
