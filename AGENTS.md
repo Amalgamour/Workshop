@@ -1,5 +1,11 @@
 # AGENTS.md: for any model working with this kit
 
+## Branches (Director, Dec 15, 2026)
+- `workstation` (this branch) is the one public place. Everything shared with models lives here, in folders. Pull from here.
+- `prima/recovery` is protected. Prima updates things there before they come here.
+- Work happens on three branches: `work/cursor`, `work/codex`, `work/claude`. Put each job in its own folder, `jobs/<date>-<short-name>/`. Do not create a new branch per job.
+- Fewer branches, with folders inside, is the rule. This replaces the per-pass `pass/...` branch steps further down.
+
 ## Read first
 1. In the kit folder (this folder: the one with this file, `src/`, and `docs/`): `docs/AXIOMS.md`: the nine axioms.
 2. Same folder: `docs/DESIGN.md`: the page, the faces, the pass, the roles.
