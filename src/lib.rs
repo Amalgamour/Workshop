@@ -1,6 +1,7 @@
-//! workstation: Workshop guided CLI (D168 / t885u). One page per piece of work.
+//! workstation: Workshop guided TUI (D168 / t885u / t918u). One page per piece of work.
 //! The log (pages/<page>/log.jsonl) is the only truth; every other page file is a view
 //! printed from it. People and models never edit page files; they run workstation.
+//! Default entry is the plain-text session (t939u / t944u); `walk` keeps the grammar walk.
 
 mod addr;
 mod board;
@@ -14,6 +15,7 @@ pub mod page;
 pub mod page_set;
 pub mod prompt;
 pub mod render;
+pub mod session;
 mod show;
 mod status;
 pub mod build;
@@ -26,8 +28,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-const HELP: &str = "workstation - Workshop guided CLI (D168). Grammar walk is the real program (D167).
-  (no args) | walk | work     guided tg-0.1 grammar walk (framing; D162–D169)
+const HELP: &str = "workstation - Workshop guided TUI (D168 / t918u). Plain-text session is the default (t939u).
+  (no args) | session         guided TUI session (board = page/pass/wNN; t944u)
+  session --screen            same session; reprint board after each command
+  walk | work                 guided tg-0.1 grammar walk (D167; also available inside session)
   report-override --page P --pass N --item wNN --decision D --note T --as NAME
                               append report-override on face 05 pass log (§2c)
   work-legacy                 old page claim/return session (kept for comparison)
@@ -64,11 +68,13 @@ Every page-write command needs --as <name> (or set WF_AS).
   intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
   board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
                                                 no page: one line per page (book board)
-  walk | work                                   guided grammar walk (real program)
+  walk | work                                   guided grammar walk
   work-legacy                                   old worker session: claim, jobs, return
   build                                         Prime session: design check, pack, seal, issue
   show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
-Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.";
+Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.
+Session commands (inside workstation>): help, show pack|links|job|board, answers, levels,
+  walk, claim wNN, stop, check/signoff/close (actor always shown; framing).";
 
 pub struct Args {
     pub pos: Vec<String>,
@@ -151,8 +157,8 @@ pub fn reprint_views(p: &Page) -> log::Res<()> {
 }
 
 pub fn run(raw: &[String]) -> log::Res<()> {
-    // No args → grammar walk (real program). `help` still available explicitly.
-    let c = raw.first().map(|s| s.as_str()).unwrap_or("walk");
+    // No args → plain-text guided TUI session (t918u / t939u). Walk stays explicit.
+    let c = raw.first().map(|s| s.as_str()).unwrap_or("session");
     let a = Args::parse(&raw[1.min(raw.len())..]);
     let root = std::env::var("WORKSTATION_ROOT")
         .or_else(|_| std::env::var("WF_ROOT"))
@@ -181,7 +187,13 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         let p = Page::load(&dir)?;
         return cmd::builder_prompt(&p, &a);
     }
-    // Real program: guided tg-0.1 grammar walk (D167). Framing only (t813u).
+    // Guided TUI session (default). Framing only (t813u).
+    if c == "session" || c == "tui" {
+        let screen = a.flag("screen").is_some()
+            || raw.iter().any(|s| s == "--screen");
+        return session::run(&root, session::SessionOpts { screen });
+    }
+    // Grammar walk (D167). Also reachable from inside the session via `walk`.
     if c == "walk" || c == "work" {
         return grammar::run(&root);
     }
