@@ -254,6 +254,57 @@ fn builder_cannot_check_own_work() {
     e.held_no("05", "bob", &["check", PG, "1", "--as", "bob"], "may not check its own work");
 }
 
+/// Pass 3: page engine exit 6 (already_done) vs 3 (refused), same table as gate.
+#[test]
+fn pass3_page_exit_codes_already_done_vs_refused() {
+    let e = Env::ready("p3exits");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    e.issue_pass(1);
+    // already issued (still at pack) → 6
+    e.lock("05", "pri");
+    let (code, out) = e.wf_code(&["issue", PG, "1", "--as", "pri"]);
+    e.unlock("pri");
+    assert_eq!(code, 6, "already issued must exit 6: {out}");
+    assert!(out.contains("already issued"), "{out}");
+    e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
+    // already claimed → 6
+    e.lock("05", "eve");
+    let (code, out) = e.wf_code(&["claim", PG, "1", "--as", "eve"]);
+    e.unlock("eve");
+    assert_eq!(code, 6, "already claimed must exit 6: {out}");
+    assert!(out.contains("already claimed"), "{out}");
+    // builder self-check → 3
+    let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
+    assert!(e.ret(1, &sha, "bob").0);
+    e.lock("05", "bob");
+    let (code, out) = e.wf_code(&["check", PG, "1", "--as", "bob"]);
+    e.unlock("bob");
+    assert_eq!(code, 3, "self-check must exit refused=3: {out}");
+    assert!(out.contains("may not check its own work"), "{out}");
+    // first check fails → 5; re-check without new return → 3 (stands)
+    let e2 = Env::ready("p3stand");
+    e2.open("src/a.rs", "cargo metadata --no-deps");
+    let sha = e2.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
+    assert!(e2.ret(1, &sha, "bob").0);
+    e2.lock("05", "cat");
+    let (code, out) = e2.wf_code(&["check", PG, "1", "--as", "cat"]);
+    e2.unlock("cat");
+    assert_eq!(code, 5, "check fail must exit 5: {out}");
+    e2.lock("05", "cat");
+    let (code, out) = e2.wf_code(&["check", PG, "1", "--as", "cat"]);
+    e2.unlock("cat");
+    assert_eq!(code, 3, "failed check stands must exit refused=3: {out}");
+    assert!(out.contains("failed check stands"), "{out}");
+    // already passed check → 6
+    let e3 = Env::checked("p3pass");
+    e3.lock("05", "cat");
+    let (code, out) = e3.wf_code(&["check", PG, "1", "--as", "cat"]);
+    e3.unlock("cat");
+    assert_eq!(code, 6, "already passed check must exit 6: {out}");
+    assert!(out.contains("already done") || out.contains("already passed"), "{out}");
+}
+
 #[test]
 fn failed_check_twice_goes_up_and_blocks_passed_signoff() {
     let e = Env::ready("fail");
@@ -261,6 +312,15 @@ fn failed_check_twice_goes_up_and_blocks_passed_signoff() {
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
     assert!(e.ret(1, &sha, "bob").0);
     assert!(e.held("05", "cat", &["check", PG, "1", "--as", "cat"]).contains("check FAIL: cargo metadata --no-deps"));
+    // Pass 3: failed check stands — no overwrite without a new return.
+    e.held_no(
+        "05",
+        "cat",
+        &["check", PG, "1", "--as", "cat"],
+        "failed check stands",
+    );
+    let sha2 = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a (retry)");
+    assert!(e.ret(1, &sha2, "bob").0, "builder may return again after fail");
     e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
     assert!(e.ok(&["status", PG]).contains("second failed check"));
     e.held_no("05", "pri", &["signoff", PG, "1", "--outcome", "passed", "--as", "pri"], "check failed");
@@ -2319,19 +2379,64 @@ fn recheck_only_after_a_failed_check_and_resignoff_still_loads() {
         let want = format!("log entry {n} {tail}");
         assert!(code == Some(1) && out.contains(&want), "{addr}: {out}");
     }
-    // A re-check after a failed check loads; a check after a signoff does not.
-    let mut evs = vec![("init", init_data("6.1.0.3"), Some(1)), ev("draft", 1), ev("pack", 1), ev("claim", 1), ev("return", 1), ev("check", 1), ev("check", 1)];
+    // Pass 3: a re-check right after a failed check (no new return) does not load.
+    let mut evs = vec![
+        ("init", init_data("6.1.0.3"), Some(1)),
+        ev("draft", 1),
+        ev("pack", 1),
+        ev("claim", 1),
+        ev("return", 1),
+        ev("check", 1),
+        ev("check", 1),
+    ];
     evs[5].1["verdict"] = serde_json::json!("fail");
     write_log(&e.root.join("pages/6.1.0.3"), &evs);
     let (code, out) = run_code(&e, &["status", "6.1.0.3"]);
-    assert_eq!(code, Some(0), "{out}");
-    evs[6].1["verdict"] = serde_json::json!("fail");
-    evs.push(ev("signoff", 1));
-    evs.push(ev("check", 1));
-    write_log(&e.root.join("pages/6.1.0.3"), &evs);
-    let (code, out) = run_code(&e, &["status", "6.1.0.3"]);
-    let n = *entry_seqs(&fs::read_to_string(e.root.join("pages/6.1.0.3/log.jsonl")).unwrap(), Some("check"), Some(1), None).last().unwrap();
-    assert!(code == Some(1) && out.contains(&format!("log entry {n} is out of order: a check of 05.01 after its signoff")), "{out}");
+    let n = entry_seqs(
+        &fs::read_to_string(e.root.join("pages/6.1.0.3/log.jsonl")).unwrap(),
+        Some("check"),
+        Some(1),
+        None,
+    )[1];
+    assert!(
+        code == Some(1)
+            && out.contains(&format!(
+                "log entry {n} is out of order: a re-check of 05.01 while a failed check still stands"
+            )),
+        "{out}"
+    );
+    // After a new return, a second fail loads; a check after signoff still does not.
+    let mut evs = vec![
+        ("init", init_data("6.1.0.4"), Some(1)),
+        ev("draft", 1),
+        ev("pack", 1),
+        ev("claim", 1),
+        ev("return", 1),
+        ev("check", 1),
+        ev("return", 1),
+        ev("check", 1),
+        ev("signoff", 1),
+        ev("check", 1),
+    ];
+    evs[5].1["verdict"] = serde_json::json!("fail");
+    evs[7].1["verdict"] = serde_json::json!("fail");
+    write_log(&e.root.join("pages/6.1.0.4"), &evs);
+    let (code, out) = run_code(&e, &["status", "6.1.0.4"]);
+    let n = *entry_seqs(
+        &fs::read_to_string(e.root.join("pages/6.1.0.4/log.jsonl")).unwrap(),
+        Some("check"),
+        Some(1),
+        None,
+    )
+    .last()
+    .unwrap();
+    assert!(
+        code == Some(1)
+            && out.contains(&format!(
+                "log entry {n} is out of order: a check of 05.01 after its signoff"
+            )),
+        "{out}"
+    );
 }
 
 /// R2: a check after a signoff says what state the pass is in and what to do next.
@@ -3484,6 +3589,14 @@ fn second_failed_check_elevates() {
     assert!(e.ret(1, &sha, "bob").0);
     e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
     assert!(!e.log().contains("second failed check"));
+    e.held_no(
+        "05",
+        "cat",
+        &["check", PG, "1", "--as", "cat"],
+        "failed check stands",
+    );
+    let sha2 = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a (retry)");
+    assert!(e.ret(1, &sha2, "bob").0);
     e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
     assert!(e.log().contains("second failed check"));
 }
@@ -3498,10 +3611,20 @@ fn t401u_pack_on_the_shared_branch_prints_one_builder_prompt() {
     let pk = pack_of(&e, 1);
     assert_eq!(pk["branch"], "returns");
     let b = fs::read_to_string(e.page().join("05.01/BUILDER-PROMPT.md")).unwrap();
-    for want in ["Stage by path only", "Never push to main or packs. Never force push.", "wf.exe claim 10.10.10.0401 01",
-        "wf.exe return 10.10.10.0401 01", "git -C work switch -c work/10.10.10.0401.05.01", "--branch returns --commit (git -C work rev-parse HEAD)", "--push"] {
+    for want in [
+        "Stage by path only",
+        "Never push to main or packs. Never force push.",
+        "ws claim 10.10.10.0401 01",
+        "ws return 10.10.10.0401 01",
+        "docs/AXIOMS.md",
+        "docs/DESIGN.md",
+        "git -C work switch -c work/10.10.10.0401.05.01",
+        "--branch returns --commit (git -C work rev-parse HEAD)",
+        "--push",
+    ] {
         assert!(b.contains(want), "'{want}' not in {b}");
     }
+    assert!(!b.contains("wf.exe"), "relay card must say ws, not wf.exe: {b}");
     assert!(e.ok(&["verify", PG]).contains("every view matches the log"));
     // publish-pack needs the run folder to be a packs checkout.
     e.no(&["publish-pack", PG, "1"], "");

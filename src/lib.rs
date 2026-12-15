@@ -25,6 +25,34 @@ mod work_item;
 pub mod gate;
 
 use page::Page;
+
+/// Map a page-engine / shared error string to a stable process exit code (Pass 3).
+/// See `jobs/2026-12-16-worldcraft-mvp/EXIT-CODES.md`. Gate commands use [`gate::ExitCode`] directly.
+pub fn exit_code_for(err: &str) -> i32 {
+    let low = err.to_ascii_lowercase();
+    if low.contains("already ") || low.contains("(already done)") {
+        return gate::ExitCode::AlreadyDone.as_i32();
+    }
+    if low.starts_with("refused:") {
+        return gate::ExitCode::Refused.as_i32();
+    }
+    if low.contains("not found")
+        || low.contains("no page ")
+        || low.contains("which was never drafted")
+        || low.contains("is not in commit")
+    {
+        return gate::ExitCode::NotFound.as_i32();
+    }
+    if low.contains("missing --")
+        || low.starts_with("give ")
+        || low.contains("bad --")
+        || low.contains("cannot contain")
+        || low.contains("needs --")
+    {
+        return gate::ExitCode::Invalid.as_i32();
+    }
+    gate::ExitCode::Error.as_i32()
+}
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -80,12 +108,13 @@ Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.
 Session commands (inside workstation>): help, show pack|links|job|board, answers, levels,
   walk, claim wNN, stop, check/signoff/close (actor always shown; framing).
 Worldcraft Stage 0.5 gate (JSON with --json; stable exit codes 0/1/2/3/4):
-  workers register|list|status --id ID --model M --provider P --capabilities builder,checker --as NAME
+  workers register|list|status|set-state --id ID --model M --provider P --capabilities builder,checker [--state S] --as NAME
   packs create|issue|pull|question|answer|pause|resume|reject|inspect --id ID ... --as NAME
   returns submit|list|inspect --id ID --disposition Did|Blocked|Need [--file PATH] --as NAME
   checks assign|submit|inspect|list --id ID --outcome pass|fail --as NAME
   projects status | events list [--since N] | handoff export | gate verify|rebuild
-  (Director: Matthew relays worker prompts for tomorrow; process launch is a later pass.
+  Exit codes 0–6: see jobs/.../EXIT-CODES.md (already_done=6, refused=3, check_fail=5).
+  (Director: Matthew relays worker prompts; process launch is a later pass.
    Gate SoT is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views.)";
 
 pub struct Args {

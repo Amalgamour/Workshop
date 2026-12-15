@@ -60,7 +60,7 @@ Each pass: extend acceptance test first, then code. Never break earlier greens.
 
 | Pass | Focus |
 | --- | --- |
-| 3 | Page-engine: failed check stands until new return; distinct exit for already-done vs refused; relay card `ws` + project designs; worker registry fields (§3) as data (no process launch) |
+| **3 (this pass)** | Page-engine failed check stands until new return; exit codes 0–6 (see `EXIT-CODES.md`); relay card `ws` + project designs; worker registry/lifecycle states as data + events (Codex §3; no process launch). Acceptance asserts 6 vs 3 on gate + page. |
 | 4 | Ask/answer print result + idempotent; questions/messages + events since checkpoint (§6, §2) |
 | 5 | Return form leads with Did/Blocked/Need; assignment field completeness (§5); supersede; predecessor |
 | 6 | Knowledge records link (§8) |

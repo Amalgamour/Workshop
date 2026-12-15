@@ -118,6 +118,124 @@ fn trial_once(root: &Path) {
     let r = ws(root, &["workers", "list", "--json"]);
     expect_ok(&r, "workers list");
     assert_eq!(r.json["data"]["workers"].as_array().unwrap().len(), 2);
+    for w in r.json["data"]["workers"].as_array().unwrap() {
+        assert_eq!(w["state"], "Available", "new worker starts Available: {w}");
+    }
+
+    // Pass 3: re-register is already_done (6), not refused (3).
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "register",
+            "--id",
+            "grok-01",
+            "--model",
+            "grok",
+            "--provider",
+            "cli",
+            "--capabilities",
+            "builder",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 6, "re-register must exit already_done=6, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["ok"], false);
+    assert_eq!(r.json["code"], "already_done");
+    assert_eq!(r.json["exit_code"], 6);
+
+    // Pass 3: Codex §3 lifecycle states as data + events (no process launch).
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "set-state",
+            "--id",
+            "grok-01",
+            "--state",
+            "Assigned",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "set-state Assigned");
+    assert_eq!(r.json["data"]["state"], "Assigned");
+    assert_eq!(r.json["data"]["from"], "Available");
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "set-state",
+            "--id",
+            "grok-01",
+            "--state",
+            "Assigned",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 6, "same state again is already_done=6, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "already_done");
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "set-state",
+            "--id",
+            "grok-01",
+            "--state",
+            "Running",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "set-state Running");
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "set-state",
+            "--id",
+            "grok-01",
+            "--state",
+            "NotARealState",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 4, "unknown state must exit invalid=4, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "invalid");
+    // Leave builder Available before issue/pull (assignment events still drive pack state).
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "set-state",
+            "--id",
+            "grok-01",
+            "--state",
+            "Available",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "set-state back Available");
+    let worker_view: Value = serde_json::from_str(
+        &fs::read_to_string(root.join(".ws/gate/workers/grok-01.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(worker_view["state"], "Available");
+    assert!(
+        worker_view.get("model").is_some() && worker_view.get("provider").is_some(),
+        "registry fields present: {worker_view}"
+    );
 
     // --- Create + issue assignment (SeqAddr lattice point trial content) ---
     let r = ws(
@@ -148,11 +266,44 @@ fn trial_once(root: &Path) {
         .unwrap()
         .to_string();
 
+    // Pass 3: duplicate create → already_done=6 (not refused=3).
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "create",
+            "--id",
+            "A001",
+            "--builder",
+            "grok-01",
+            "--checker",
+            "claude-01",
+            "--objective",
+            "dup",
+            "--items",
+            "w01:x",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 6, "dup create must exit already_done=6, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "already_done");
+
     let r = ws(
         root,
         &["packs", "issue", "--id", "A001", "--as", "codex-prime", "--json"],
     );
     expect_ok(&r, "packs issue");
+
+    // Pass 3: re-issue while Issued → already_done=6.
+    let r = ws(
+        root,
+        &["packs", "issue", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    assert_eq!(r.status, 6, "re-issue must exit already_done=6, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "already_done");
+    assert_eq!(r.json["exit_code"], 6);
 
     // --- grok-01 pull (pack + empty RETURN) ---
     let r = ws(
@@ -283,7 +434,9 @@ fn trial_once(root: &Path) {
         root,
         &["checks", "assign", "--id", "A001", "--as", "codex-prime", "--json"],
     );
-    assert_ne!(r.status, 0, "assign after failed check must refuse");
+    assert_eq!(r.status, 3, "failed-check-stands must exit refused=3, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "refused");
+    assert_eq!(r.json["exit_code"], 3);
     assert!(
         r.raw.contains("failed check stands") || r.json["error"].as_str().unwrap_or("").contains("failed check"),
         "assign-after-fail message: {}",
@@ -305,8 +458,9 @@ fn trial_once(root: &Path) {
             "--json",
         ],
     );
-    assert_ne!(r.status, 0, "pass over failed check without new return must refuse");
+    assert_eq!(r.status, 3, "overwrite pass must exit refused=3, got {} {}", r.status, r.raw);
     assert_ne!(r.status, 5, "overwrite pass must not look like a fresh check-fail");
+    assert_ne!(r.status, 6, "overwrite pass is refused, not already_done");
 
     // --- Reject and redo ---
     let r = ws(
@@ -393,6 +547,44 @@ fn trial_once(root: &Path) {
     );
     expect_ok(&r, "check pass");
     assert_eq!(r.json["data"]["check"]["outcome"], "pass");
+
+    // Pass 3: already-passed check → already_done=6; builder checking own work → refused=3.
+    let r = ws(
+        root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "A001",
+            "--outcome",
+            "pass",
+            "--note",
+            "again",
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 6, "already passed check must exit already_done=6, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "already_done");
+    let r = ws(
+        root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "A001",
+            "--outcome",
+            "pass",
+            "--note",
+            "builder cheat",
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 3, "builder self-check must exit refused=3, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "refused");
 
     // --- Store survives "restart": reopen via projects status + handoff ---
     let r = ws(root, &["projects", "status", "--json"]);

@@ -27,6 +27,8 @@ pub enum ExitCode {
     Invalid = 4,
     /// Check / verification failed (trap 1: pass/fail in exit code).
     CheckFail = 5,
+    /// Idempotent retry / already in that state (Pass 3; see EXIT-CODES.md).
+    AlreadyDone = 6,
 }
 
 impl ExitCode {
@@ -94,6 +96,7 @@ fn emit(want_json: bool, ok: bool, command: &str, data: Value, err: Option<(&Exi
                 ExitCode::Refused => "refused",
                 ExitCode::Invalid => "invalid",
                 ExitCode::CheckFail => "check_fail",
+                ExitCode::AlreadyDone => "already_done",
             });
         }
         println!("{}", serde_json::to_string_pretty(&obj).unwrap_or_else(|_| "{}".into()));
@@ -152,8 +155,35 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let model = a.flag("model").unwrap_or("unspecified");
                     let provider = a.flag("provider").unwrap_or("unspecified");
                     let caps = a.flag("capabilities").unwrap_or("builder");
+                    let mut extra = json!({});
+                    if let Some(v) = a.flag("executable") {
+                        extra["executable"] = json!(v);
+                    }
+                    if let Some(v) = a.flag("version") {
+                        extra["version"] = json!(v);
+                    }
+                    if let Some(v) = a.flag("cwd") {
+                        extra["cwd"] = json!(v);
+                    }
+                    if let Some(v) = a.flag("branch") {
+                        extra["branch"] = json!(v);
+                    }
+                    if a.flag("can-resume").is_some() {
+                        extra["can_resume"] = json!(true);
+                    }
+                    if a.flag("needs-human").is_some() {
+                        extra["needs_human"] = json!(true);
+                    }
                     store
-                        .workers_register(who, id, model, provider, caps)
+                        .workers_register(who, id, model, provider, caps, &extra)
+                        .map_err(map_store_err)
+                }
+                "set-state" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let state = a.req_flag("state")?;
+                    store
+                        .workers_set_state(who, id, state)
                         .map_err(map_store_err)
                 }
                 _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
@@ -295,6 +325,7 @@ fn map_store_err(e: store::StoreErr) -> (ExitCode, String) {
     match e {
         store::StoreErr::NotFound(m) => (ExitCode::NotFound, m),
         store::StoreErr::Refused(m) => (ExitCode::Refused, m),
+        store::StoreErr::AlreadyDone(m) => (ExitCode::AlreadyDone, m),
         store::StoreErr::Invalid(m) => (ExitCode::Invalid, m),
         store::StoreErr::Other(m) => (ExitCode::Error, m),
     }

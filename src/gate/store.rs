@@ -20,9 +20,26 @@ const META: &str = "meta.json";
 pub enum StoreErr {
     NotFound(String),
     Refused(String),
+    /// Idempotent retry — entity already in the requested state (exit 6).
+    AlreadyDone(String),
     Invalid(String),
     Other(String),
 }
+
+/// Codex §3 suggested worker operational states (data only; no process launch).
+pub const WORKER_STATES: &[&str] = &[
+    "Available",
+    "Assigned",
+    "Starting",
+    "Running",
+    "Waiting for input",
+    "Blocked",
+    "Returned",
+    "Failed",
+    "Paused",
+    "Usage limited",
+    "Unavailable",
+];
 
 type SRes<T> = Result<T, StoreErr>;
 
@@ -248,27 +265,65 @@ impl Store {
         model: &str,
         provider: &str,
         caps: &str,
+        extra: &Value,
     ) -> SRes<Value> {
         if self.workers.contains_key(id) {
-            return Err(StoreErr::Refused(format!("worker already registered: {id}")));
+            return Err(StoreErr::AlreadyDone(format!("worker already registered: {id}")));
         }
         let capabilities: Vec<String> = caps
             .split(',')
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect();
+        let mut body = json!({
+            "id": id,
+            "model": model,
+            "provider": provider,
+            "capabilities": capabilities,
+            "state": "Available",
+        });
+        // Codex §3 registry fields (optional; data only — no process launch).
+        for key in [
+            "executable",
+            "version",
+            "cwd",
+            "branch",
+            "can_resume",
+            "needs_human",
+        ] {
+            if let Some(v) = extra.get(key) {
+                if !v.is_null() {
+                    body[key] = v.clone();
+                }
+            }
+        }
+        let ev = self.append("worker.register", actor, body)?;
+        let w = self.load_worker(id)?;
+        Ok(json!({ "worker": w, "event": ev["n"], "states": WORKER_STATES }))
+    }
+
+    /// Record a lifecycle state change (Codex §3). No process start/stop.
+    pub fn workers_set_state(&mut self, actor: &str, id: &str, state: &str) -> SRes<Value> {
+        if !WORKER_STATES.contains(&state) {
+            return Err(StoreErr::Invalid(format!(
+                "unknown worker state '{state}'; want one of: {}",
+                WORKER_STATES.join(", ")
+            )));
+        }
+        let w = self.load_worker(id)?;
+        let prev = w["state"].as_str().unwrap_or("").to_string();
+        if prev == state {
+            return Err(StoreErr::AlreadyDone(format!(
+                "worker {id} already in state {state}"
+            )));
+        }
         let ev = self.append(
-            "worker.register",
+            "worker.state",
             actor,
-            json!({
-                "id": id,
-                "model": model,
-                "provider": provider,
-                "capabilities": capabilities,
-            }),
+            json!({"id": id, "state": state, "from": prev}),
         )?;
         let w = self.load_worker(id)?;
-        Ok(json!({ "worker": w, "event": ev["n"] }))
+        Ok(json!({ "worker": w, "event": ev["n"], "from": prev, "state": state }))
     }
 
     pub fn packs_create(
@@ -282,7 +337,7 @@ impl Store {
         items_raw: &str,
     ) -> SRes<Value> {
         if self.packs.contains_key(id) {
-            return Err(StoreErr::Refused(format!("pack already exists: {id}")));
+            return Err(StoreErr::AlreadyDone(format!("pack already exists: {id}")));
         }
         let _ = self.load_worker(builder)?;
         let _ = self.load_worker(checker)?;
@@ -333,6 +388,9 @@ impl Store {
     pub fn packs_issue(&mut self, actor: &str, id: &str) -> SRes<Value> {
         let pack = self.load_pack(id)?;
         let state = pack["state"].as_str().unwrap_or("");
+        if state == "Issued" {
+            return Err(StoreErr::AlreadyDone(format!("pack {id} already issued")));
+        }
         if state != "Draft" && state != "Rejected" {
             return Err(StoreErr::Refused(format!(
                 "pack {id} state is {state}; issue only from Draft or Rejected"
@@ -461,7 +519,7 @@ impl Store {
         if let Some(arr) = pack["questions"].as_array() {
             for q in arr {
                 if q["qid"].as_str() == Some(qid) && !q["answer"].is_null() {
-                    return Err(StoreErr::Refused(format!("question {qid} already answered")));
+                    return Err(StoreErr::AlreadyDone(format!("question {qid} already answered")));
                 }
             }
         }
@@ -632,10 +690,15 @@ impl Store {
         if pack["builder"].as_str() == Some(actor) {
             return Err(StoreErr::Refused("builder cannot check their own pack".into()));
         }
-        if pack["state"].as_str() != Some("Checking") {
+        let state = pack["state"].as_str().unwrap_or("");
+        if state == "Checked" {
+            return Err(StoreErr::AlreadyDone(format!(
+                "pack {id} already passed its check"
+            )));
+        }
+        if state != "Checking" {
             return Err(StoreErr::Refused(format!(
-                "pack {id} state is {}; need Checking",
-                pack["state"]
+                "pack {id} state is {state}; need Checking"
             )));
         }
         // A prior failed check on this revision still stands if somehow Checking
@@ -729,19 +792,40 @@ fn apply_event(
                 .as_array()
                 .cloned()
                 .unwrap_or_default();
-            workers.insert(
-                id.clone(),
-                json!({
-                    "id": id,
-                    "model": body["model"],
-                    "provider": body["provider"],
-                    "capabilities": caps,
-                    "state": "Available",
-                    "assigned_pack": Value::Null,
-                    "last_activity_unix": unix,
-                    "outstanding_questions": [],
-                }),
-            );
+            let mut w = json!({
+                "id": id,
+                "model": body["model"],
+                "provider": body["provider"],
+                "capabilities": caps,
+                "state": body["state"].as_str().unwrap_or("Available"),
+                "assigned_pack": Value::Null,
+                "last_activity_unix": unix,
+                "outstanding_questions": [],
+            });
+            for key in [
+                "executable",
+                "version",
+                "cwd",
+                "branch",
+                "can_resume",
+                "needs_human",
+            ] {
+                if let Some(v) = body.get(key) {
+                    if !v.is_null() {
+                        w[key] = v.clone();
+                    }
+                }
+            }
+            workers.insert(id, w);
+        }
+        "worker.state" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let state = body["state"].as_str().unwrap_or("Available");
+            let w = workers
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("worker.state missing worker {id}")))?;
+            w["state"] = json!(state);
+            w["last_activity_unix"] = json!(unix);
         }
         "pack.create" => {
             let id = body["id"].as_str().unwrap_or("").to_string();
@@ -1165,9 +1249,11 @@ fn clear_json_dir(dir: &Path) -> SRes<()> {
 impl std::fmt::Display for StoreErr {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            StoreErr::NotFound(m) | StoreErr::Refused(m) | StoreErr::Invalid(m) | StoreErr::Other(m) => {
-                write!(f, "{m}")
-            }
+            StoreErr::NotFound(m)
+            | StoreErr::Refused(m)
+            | StoreErr::AlreadyDone(m)
+            | StoreErr::Invalid(m)
+            | StoreErr::Other(m) => write!(f, "{m}"),
         }
     }
 }

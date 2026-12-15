@@ -80,6 +80,22 @@ impl Env {
     pub fn wf(&self, args: &[&str]) -> (bool, String) {
         self.wf_at(args, None)
     }
+    /// Run wf; returns (exit_code, stdout + stderr). Pass 3 exit-code assertions.
+    pub fn wf_code(&self, args: &[&str]) -> (i32, String) {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_workstation"));
+        c.env("WF_ROOT", &self.root)
+            .env("WORKSTATION_ROOT", &self.root)
+            .args(args);
+        let o = c.output().unwrap();
+        (
+            o.status.code().unwrap_or(1),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            ),
+        )
+    }
     pub fn wf_at(&self, args: &[&str], now: Option<u64>) -> (bool, String) {
         let mut c = Command::new(env!("CARGO_BIN_EXE_workstation"));
         // Pin both roots so an ambient WORKSTATION_ROOT=. cannot leak into the suite

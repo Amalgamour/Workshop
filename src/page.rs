@@ -450,7 +450,21 @@ impl Page {
             "draft" | "pack" => &["draft"],
             "issue" | "claim" | "withdraw" => &["pack"],
             "unclaim" => &["open"],
-            "return-refused" | "return" => &["open"],
+            "return-refused" => &["open"],
+            // Pass 3: a new return is also allowed after a failed check (tail review).
+            "return" => {
+                if x.tail == "open" {
+                    &["open"][..]
+                } else if x.tail == "review"
+                    && x.check
+                        .as_ref()
+                        .is_some_and(|(_, c)| s(c, "verdict") == "fail")
+                {
+                    &["review"][..]
+                } else {
+                    &["open"][..]
+                }
+            }
             "check" => &["return", "review"],
             "signoff" | "close" => &["review"],
             _ => return Ok(()), // elevate: any drafted pass
@@ -473,9 +487,39 @@ impl Page {
                 _ => {}
             }
             commit_rule(kind, nn, d)?;
-            // Same as wf check: a re-check only after a failed check, and never after a signoff.
+            // Pass 3: a failed check stands until a new return (same spirit as the gate).
             if let Some((_, c)) = &x.check {
-                if s(c, "verdict") != "fail" {
+                if s(c, "verdict") == "fail" {
+                    let last_fail = self
+                        .events
+                        .iter()
+                        .rev()
+                        .find(|e| {
+                            e.kind == "check"
+                                && e.data.get("pass").and_then(|v| v.as_u64()) == Some(nn as u64)
+                                && s(&e.data, "verdict") == "fail"
+                        })
+                        .map(|e| e.seq);
+                    let last_ret = self
+                        .events
+                        .iter()
+                        .rev()
+                        .find(|e| {
+                            e.kind == "return"
+                                && e.data.get("pass").and_then(|v| v.as_u64()) == Some(nn as u64)
+                        })
+                        .map(|e| e.seq);
+                    let stands = match (last_fail, last_ret) {
+                        (Some(cs), Some(rs)) => rs <= cs,
+                        (Some(_), None) => true,
+                        _ => false,
+                    };
+                    if stands {
+                        return Err(format!(
+                            "a re-check of 05.{nn:02} while a failed check still stands (need a new return)"
+                        ));
+                    }
+                } else {
                     return Err(format!("a re-check of 05.{nn:02}, whose last check passed"));
                 }
             }

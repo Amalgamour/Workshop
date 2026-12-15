@@ -37,6 +37,30 @@ fn need(ok: bool, msg: impl Into<String>) -> Res<()> {
     if ok { Ok(()) } else { Err(msg.into()) }
 }
 
+/// True when the latest check for pass `n` is a fail and no newer return exists yet.
+fn failed_check_stands(p: &Page, n: u32) -> bool {
+    let n64 = n as u64;
+    let mut last_check_fail: Option<u64> = None;
+    let mut last_return: Option<u64> = None;
+    for e in &p.events {
+        let pass = e.data.get("pass").and_then(|v| v.as_u64());
+        if pass != Some(n64) {
+            continue;
+        }
+        match e.kind.as_str() {
+            "check" if s(&e.data, "verdict") == "fail" => last_check_fail = Some(e.seq),
+            "check" => last_check_fail = None, // a later pass clears the stand
+            "return" => last_return = Some(e.seq),
+            _ => {}
+        }
+    }
+    match (last_check_fail, last_return) {
+        (Some(cs), Some(rs)) => rs <= cs,
+        (Some(_), None) => true,
+        _ => false,
+    }
+}
+
 /// Text that is not empty after trimming. Used for --ref and --text, and by why_ref.
 fn nonblank<'a>(text: &'a str, flag: &str) -> Res<&'a str> {
     let t = text.trim();
@@ -984,7 +1008,15 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
     let n = nn(a, 1)?;
     let x = p.pass(n)?.clone();
-    tail_is(&x, &["open"])?;
+    // Pass 3: after a failed check (tail review), the builder may file a new return;
+    // a re-check is refused until that new return lands (failed check stands).
+    let redo_after_fail = x.tail == "review"
+        && x.check
+            .as_ref()
+            .is_some_and(|(_, c)| s(c, "verdict") == "fail");
+    if !redo_after_fail {
+        tail_is(&x, &["open"])?;
+    }
     need(x.claim.as_deref() == Some(who), format!("refused: only the claim holder ({}) may return", chars::escape_line(&x.claim.clone().unwrap_or_default())))?;
     let pk = x.pack.clone().ok_or_else(|| no_part(n, "pack"))?;
     let (branch, file, sha_in) = (a.req("branch")?.to_string(), a.req("file")?.to_string(), a.req("commit")?.to_string());
@@ -1303,7 +1335,17 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     }
     if !dry {
         if let Some((_, c)) = &x.check {
-            need(s(c, "verdict") == "fail", "refused: this pass already passed its check")?;
+            if s(c, "verdict") == "fail" {
+                if failed_check_stands(p, n) {
+                    return Err(format!(
+                        "refused: failed check stands on 05.{n:02} until a new return"
+                    ));
+                }
+            } else {
+                return Err(format!(
+                    "refused: this pass already passed its check (already done)"
+                ));
+            }
         }
     }
     let pk = x.pack.clone().ok_or_else(|| no_part(n, "pack"))?;
@@ -1360,7 +1402,17 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     need(still, format!("refused: 05.{n:02} changed while the checks ran (it is now at '{}', last entry {}); nothing was written. Run wf check {} {n} again",
         x2.tail, x2.last_seq, p.addr))?;
     if let Some((_, c)) = &x2.check {
-        need(s(c, "verdict") == "fail", "refused: this pass already passed its check")?;
+        if s(c, "verdict") == "fail" {
+            if failed_check_stands(p, n) {
+                return Err(format!(
+                    "refused: failed check stands on 05.{n:02} until a new return"
+                ));
+            }
+        } else {
+            return Err(format!(
+                "refused: this pass already passed its check (already done)"
+            ));
+        }
     }
     need(x2.claim.as_deref() != Some(who), "refused: the builder may not check its own work")?;
     let pk = x2.pack.as_ref().ok_or_else(|| no_part(n, "pack"))?;
