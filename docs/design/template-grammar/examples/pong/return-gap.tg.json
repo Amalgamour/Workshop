@@ -1,0 +1,29 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "grammar-demo",
+  "items": {
+    "w01": {
+      "response": "Paddles render; sound effects left alone.",
+      "requests": [
+        {
+          "kind": "gap",
+          "gap": "Sound effects are outside this pack's frame; leave alone for now.",
+          "stage_note": "Stage 5 messaging / audio band",
+          "why": {
+            "reasoning": "Missing audio is outside the paddles-first frame; we keep it as a known gap rather than inventing it."
+          }
+        }
+      ],
+      "insights": [
+        { "kind": "issue", "text": "No SFX hooks yet; job still delivered paddles." }
+      ]
+    },
+    "w02": {
+      "response": "Ball serves and bounces on paddles."
+    },
+    "w03": {
+      "response": "Play-test ok for skeleton loop."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "grammar_version": "tg-0.1",
+  "pack_ref": "pong test",
+  "worker": "grammar-demo",
+  "items": {
+    "w01": {
+      "response": "Built left and right paddle rects; court lines; loop runs at 60fps.",
+      "insights": [
+        { "kind": "reason", "text": "Used simple rectangles to ship the skeleton loop first." }
+      ]
+    },
+    "w02": {
+      "response": "Ball serves center; AABB bounce off paddles; score to 11 disabled for skeleton."
+    },
+    "w03": {
+      "response": "Two-minute play-test: pacing feels sluggish until paddle speed constant tuned."
+    }
+  }
+}

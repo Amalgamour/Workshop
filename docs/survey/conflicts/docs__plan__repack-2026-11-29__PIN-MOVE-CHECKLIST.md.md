@@ -1,0 +1,20 @@
+# Conflict note
+
+- Path: `docs/plan/repack-2026-11-29/PIN-MOVE-CHECKLIST.md`
+- Kept: `(already on prima/recovery)` @ `d98ebe55013f`
+- Also saw: `checker1/merge-pack-2026-11-30` @ `f5d07186e1ce`
+- Left unresolved (D156).
+
+- Additional: `claude-build/guardian-layer-review-2026-11-30` @ `1f98f14f84c5`
+
+- Additional: `checker1/check-and-draft-2026-11-29` @ `6636ec724337`
+
+- Additional: `cloud/stage1-repack-kit-2026-11-29` @ `13ac53e7e9c4`
+
+- Additional: `cloud/check-p5-2026-11-29` @ `3ccb3cf6b68f`
+
+- Additional: `claude-build/template-fields-cites-2026-11-29` @ `5529c4f48038`
+
+- Additional: `checker1/check-and-pack-2026-11-29` @ `00e9c3016e19`
+
+- Additional: `claude-build/template-fields-2026-11-29` @ `9fee543fcc2a`
