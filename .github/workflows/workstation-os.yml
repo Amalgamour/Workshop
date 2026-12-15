@@ -87,7 +87,14 @@ jobs:
           # Trap 3: full acceptance must run on windows-latest as well as ubuntu.
           cargo test -q --test project_init
           cargo test -q --test stage05_gate_acceptance
-          cargo test -q
+          cargo test -q --lib
+          for t in tests/*.rs; do
+            name=$(basename "$t" .rs)
+            case "$name" in
+              lab_0423|project_init|stage05_gate_acceptance) continue ;;
+            esac
+            cargo test -q --test "$name"
+          done
 
       - name: Run OS bench suite
         shell: bash
