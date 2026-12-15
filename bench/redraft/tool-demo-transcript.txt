@@ -1,0 +1,52 @@
+$ /agent/repos/Workshop/target-builder/release/redraft init --name clay-draft-02
+redraft: project: clay-draft-02
+redraft: initialized .redraft/project.toml
+
+$ /agent/repos/Workshop/target-builder/release/redraft seed --draft 01 --from /agent/repos/Workshop/docs/design/layered-intelligence/sources/CLAY-OF-EXPERIENCE-AND-LAYERED-INTELLIGENCE-draft-02.md
+redraft: seeded draft-01.md from /agent/repos/Workshop/docs/design/layered-intelligence/sources/CLAY-OF-EXPERIENCE-AND-LAYERED-INTELLIGENCE-draft-02.md (57 passages)
+
+$ /agent/repos/Workshop/target-builder/release/redraft start --from 01 --to 02
+redraft: copied draft-01.md -> draft-02.md (57 passages, 4156 words)
+redraft: copy verify OK (hash match)
+redraft: ready for notes. Next: redraft note …
+
+$ /agent/repos/Workshop/target-builder/release/redraft note --id R001 --passage p003 --kind change --words Mark status line for tool demo.
+redraft: appended NOTE R001 at passage p003 in draft-02.md
+redraft: open_notes=1
+
+$ /agent/repos/Workshop/target-builder/release/redraft note --id R002 --passage p015 --kind change --words Clarify authority sentence.
+redraft: appended NOTE R002 at passage p015 in draft-02.md
+redraft: open_notes=2
+
+# integrate R001 (manual edit, then strike)
+$ /agent/repos/Workshop/target-builder/release/redraft strike R001 --by model:builder
+redraft: R001 STRUCK 2026-12-15T18:10:40Z
+redraft: open_notes=1
+
+$ /agent/repos/Workshop/target-builder/release/redraft check --base 01 --draft 02
+redraft-check: base=draft-01.md draft=draft-02.md
+redraft-check: RESULT FAIL (1 findings)
+FINDING OPEN R002 p015 change
+  "Clarify authority sentence."
+
+SUMMARY: lost=0 open=1 unasked=0 orphan_strike=0
+
+# integrate R002
+$ /agent/repos/Workshop/target-builder/release/redraft strike R002 --by model:builder
+redraft: R002 STRUCK 2026-12-15T18:10:40Z
+redraft: open_notes=0
+
+$ /agent/repos/Workshop/target-builder/release/redraft check --base 01 --draft 02
+redraft-check: base=draft-01.md draft=draft-02.md
+redraft-check: RESULT PASS (0 findings)
+SUMMARY: lost=0 open=0 unasked=0 orphan_strike=0
+
+$ /agent/repos/Workshop/target-builder/release/redraft status
+redraft: project: clay-draft-02
+redraft: drafts: 01 02 | open_notes: 0 | last_check: PASS (0 findings)
+
+$ /agent/repos/Workshop/target-builder/release/redraft reread --draft 02
+redraft: reread pass started for draft-02.md
+redraft: add notes with redraft note … if needed
+redraft: logged to .ws/redraft/session.log
+
