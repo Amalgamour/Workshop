@@ -13,9 +13,9 @@ Counts before Dec 15 were back-filled from memory and the catch log, so they are
 | K1 Did the work herself instead of handing it off | PR-13, PR-107 | 9 | 0 | 9 |
 | K2 Made Matthew a gear, or asked what was already answered | PR-25, PR-52, PR-67, PR-106 | 7 | 0 | 7 |
 | K3 Started or ordered work before his plan check or go | PR-35, PR-36, PR-38, PR-39 | 6 | 1 | 7 |
-| K4 Hand-off gaps and session sprawl | PR-16, PR-27 | 6 | 2 | 8 |
-| K5 Did not read approved designs and rulings first | PR-20, PR-46, PR-77 | 5 | 1 | 6 |
-| **All** | | **33** | **4** | **37** |
+| K4 Hand-off gaps and session sprawl | PR-16, PR-27 | 6 | 3 | 9 |
+| K5 Did not read approved designs and rulings first | PR-20, PR-46, PR-77 | 5 | 2 | 7 |
+| **All** | | **33** | **6** | **39** |
 
 Back-fill sources: t572u, t614u-t615u, t636u, t676u, t771u, t798u, t800u, t867u, t888u (K1); t189u, t384u, t494u, t642u, t802u, t804u, t816u (K2); t706u, t907u, t910u, t911u, t900u-t908u world lab (K3); t653u, t731u, t732u-t733u, t839u, t840u, t856u (K4); t414u-t416u, Dec 1 v17/v18, t649u-t651u (K5). Catch log: 27 of 70 rows (Nov 23-30) were Prima's own.
 
@@ -27,3 +27,5 @@ Back-fill sources: t572u, t614u-t615u, t636u, t676u, t771u, t798u, t800u, t867u,
 | F-002 | Dec 15 | Matthew t938u | K3 | Never order work while he reviews | Sent a fix run for the help screen while he was still playing with the board | I treated a found bug as an obvious next step | Cancelled run; he had to stop me | Collect his findings, wait for his go |
 | F-003 | Dec 15 | Prima, then Matthew t947u-t948u | K4 | Fixed sessions only; long careful runs (t840u, t856u, t910u) | The core-loop brief did not say "never start new sessions" or "take your time"; the sub-prime built in 5 minutes, spawned new builders and threw their work away | I assumed the sub-prime knew the team rules; I did not put them in the brief | Wasted Cursor runs; a redo; he had to teach the rule again | Team, pace and request-more-team rules go in every sub-prime brief |
 | F-004 | Dec 15 | Prima | K4 | Brief must define what he will see (t910u) | My redo brief asked for "a recording" without saying a live model must decide the moves; it returned a scripted terminal and no code change | I did not define the finished result in his words | Another round that did not meet the MVP | State the exact end result he will see, and what does not count |
+| F-005 | Dec 15 | Matthew t956u | K5 | Briefs start from approved core designs; level 0 as he defined it (t943u) | The Prime core design (private and public) lists level 0 as "purpose, taste, grants, checkpoints" and leaves out that level 0 holds authority and responsibility for outcomes | I did not have the designer quote his level-0 definition; it summarized the role in its own words and I did not check that line | A core idea missing from the Prime's own design; his review energy | Level-0 row must state authority and responsibility for outcomes; check level definitions word for word against his rulings |
+| F-006 | Dec 15 | Matthew t956u | K4 | Brief must define what he will see and use (t910u, F-004) | Briefed the public Prime copy as "scrubbed, standalone" but never defined the test it must pass: dropped into a fresh session, it can set up a git project and run it as Prime. It came out as a rulebook, not a working setup | Same gap as F-004: I named the format, not the finished result in his words | A weak public copy that does not do its job; another round | Every design brief states the use test (who picks it up, what they must be able to do with it alone) and the result is tried against it |
