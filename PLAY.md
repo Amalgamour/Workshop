@@ -27,8 +27,8 @@ cargo build --release
 
 Prerelease asset (tag points at the real commit):
 
-- Release page: see GitHub Releases tag `ws-tui-core-loop-0.1.0`
-- Direct exe: `workstation.exe` on that release
+- Release: https://github.com/Amalgamour/Workshop/releases/tag/ws-tui-core-loop-0.1.0 (target commit `046510a65f2a34b1114740bb99b73a9069ad3680`)
+- Direct exe: https://github.com/Amalgamour/Workshop/releases/download/ws-tui-core-loop-0.1.0/workstation.exe
 
 ```powershell
 cd D:\Git\Workshop
