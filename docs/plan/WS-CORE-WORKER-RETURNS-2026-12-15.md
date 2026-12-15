@@ -3,11 +3,11 @@
 Integration tip at write time: `9c50907d` on `cursor/ws-tui-core-loop-2026-12-15`.  
 MVP already verified on that tip (practice walk → DONE, accept_check PASS, Windows exe release).
 
-## Builder A — `cursor/ws-core-a-board-35c6` @ `7cf694f5`
+## Builder A — `cursor/ws-core-a-board-35c6` @ `e55e2c1d` (was `7cf694f5`)
 
-Parallel session rewrite from plan-only base (`cb519b95`): `state`/`cmds`/`repl`/`screen` + ratatui `--screen`. Board from page log; stubs for loop cmds. Tests: `session_repl`.
+Parallel session rewrite from plan-only base (`cb519b95`): `state`/`cmds`/`repl`/`screen` + ratatui `--screen`. Board from page log; stubs for loop cmds; later commit adds `show board` / `show pack` / `show job wNN`. [Builder A session board](bc-a727fcb5-2570-541e-8cb1-1c8c7423e5a3) pushed the tip update.
 
-**Not merged.** Diff is a full `src/session/` replacement against the working tip. Ratatui alternate-screen path is useful later but would reopen the model-drive risk the gap check flagged unless kept strictly secondary. ASSUME-A-BOARD-1 column map differs from tip’s open/claimed/blocked/done.
+**Not merged.** Diff is a full `src/session/` replacement against the working tip (still stubs for claim/return/walk-in-session). Ratatui alternate-screen path is useful later but would reopen the model-drive risk the gap check flagged unless kept strictly secondary. ASSUME-A-BOARD-1 column map differs from tip’s open/claimed/blocked/done.
 
 ## Builder B — `cursor/ws-core-b-loop-35c6` @ `ae3117fe` (also earlier `a12ed207`)
 
