@@ -99,3 +99,46 @@ ws: Job 2 — why are you taking this job?
 - **Pack** @ INDEX “seated on recovery”: pack seal/issue/claim/return chain — aligns §2b and worker loop.
 - **Layered intelligence** @ recovery HEAD per INDEX: pool/levels language — workbook §2d cross-ref.
 - **core-template** @ recovery: guided core-design step 2 in PLAN follows redraft copy-forward rule.
+
+---
+
+## Redraft 02 · v3.1-draft-02 (from draft 01 @ `1c88c94c39d2cdf310d7937448d3b1446addb7c0`)
+
+Copy-forward: `Workstation Core Design - merged draft 02.html` (draft 01 unchanged).
+
+### Redraft notes (integrate → strike)
+
+| ID | Note | Status |
+| --- | --- | --- |
+| MN-101 | Copy draft 01 → draft 02; label v3.1-draft-02. | ~~done~~ |
+| MN-102 | §0a: quote rulings M01–M07 (M08/M09 in body + §0a rulings block). | ~~done~~ |
+| MN-103 | Header lead + changelog: workstation/ws, pack-at-once, empty return. | ~~done~~ |
+| MN-104 | §0 test steps: loop-1 vs seated UX note. | ~~done~~ |
+| MN-105 | §0b: M01/M02 name card; M09 product binary; remove why-first walk. | ~~done~~ |
+| MN-106 | §1 diagram steps 2,3,5,6 + figcaption + M06 note. | ~~done~~ |
+| MN-107 | §1 closing: M08 loop-1 text + seated design sentence. | ~~done~~ |
+| MN-108 | §2: new queue/pack/empty-return screen; B appendix keep/drop. | ~~done~~ |
+| MN-109 | §2b pack table: M04/M07 empty return + pin. | ~~done~~ |
+| MN-110 | §2d workbook: fillable return wording. | ~~done~~ |
+| MN-111 | §3 WS-D1, D167, D168, WS-D5, t918u amendments. | ~~done~~ |
+| MN-112 | §4 WS-B1, WS-P2, WS-P7, WS-P6 proof line. | ~~done~~ |
+| MN-113 | §5 WS-O1, WS-O6, OP-WS-1/2 settled; §6 demo card M09. | ~~done~~ |
+| MN-114 | §6 pointers grammar.rs note. | ~~done~~ |
+| MN-115 | CONFLICTS.md: all 9 rows RESOLVED column. | ~~done~~ |
+| MN-116 | Second pass grep: job-why gate, wstat primary, OP-WS-2 rebuild, open C-WS-M* refs. | ~~done~~ |
+
+### B appendix integration (§2)
+
+| Kept into §2 | Dropped |
+| --- | --- |
+| Full-pack summary (goal, done-when, may-touch, stop-if) | Mandatory “Job N — why are you taking this job?” before each item |
+| Work item list with lead context | Resume block that recenters on “next job why” as primary hand |
+| PROMPT/AGENTS links | — |
+| Hand-back / RETURN-TEMPLATE field names (compute vs worker) | — |
+| Command set (help, show pack, show links, show return, stop) | — |
+| Pack-ready framing after sign-in | — |
+| — | (Replaced by **queue** list + **pull** = pack + empty return per M03/M04) |
+
+### Plan / INDEX check (draft-02)
+
+Re-read **PLAN-ws-local-loop-mvp.md** @ `853339327`: Step 1 `workstation` + `ws` alias + README; step 4 worker guided return (one return, no hand-typed hash); step 5 `workstation book` pool — aligns §2d + fillable return verified by computer. Risk 3 plain-text session — aligns M06. **INDEX.md** @ `853339327`: Workstation still OPEN until Director seats; this job folder only.
