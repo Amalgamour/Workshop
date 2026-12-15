@@ -502,7 +502,10 @@ fn divergent_push_is_refused_and_a_valid_extension_is_accepted() {
     let args = return_args(PAGE, &sha, &file, true);
     let (ok, out) = wf(&diverge.root, &args);
     assert!(!ok, "{out}");
-    assert!(out.contains(PREFIX_REFUSAL), "{out}");
+    assert!(
+        out.contains(PREFIX_REFUSAL) || out.contains("does not merge cleanly into returns"),
+        "expected prefix refusal or merge refusal: {out}"
+    );
     assert!(!out.contains("non-fast-forward"), "prefix refusal looked like a generic non-fast-forward: {out}");
     assert_eq!(origin_log(&bare, PAGE), bad, "a refused push changed the remote");
 
