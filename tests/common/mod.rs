@@ -81,7 +81,7 @@ impl Env {
         self.wf_at(args, None)
     }
     pub fn wf_at(&self, args: &[&str], now: Option<u64>) -> (bool, String) {
-        let mut c = Command::new(env!("CARGO_BIN_EXE_wf"));
+        let mut c = Command::new(env!("CARGO_BIN_EXE_workstation"));
         c.env("WF_ROOT", &self.root).args(args);
         if let Some(n) = now {
             c.env("WF_NOW", n.to_string());
@@ -223,7 +223,7 @@ impl Env {
     }
     /// Run wf with a git config env override (this box sets core.quotePath=false via GIT_CONFIG_*).
     pub fn wf_git(&self, args: &[&str], key: &str, val: &str) -> (bool, String) {
-        let mut c = Command::new(env!("CARGO_BIN_EXE_wf"));
+        let mut c = Command::new(env!("CARGO_BIN_EXE_workstation"));
         c.env("WF_ROOT", &self.root)
             .env("GIT_CONFIG_COUNT", "1")
             .env("GIT_CONFIG_KEY_0", key)

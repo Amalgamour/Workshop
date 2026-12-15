@@ -113,7 +113,10 @@ fn pack_typo_blocking_not_done() {
 #[test]
 fn no_repack_command() {
     let e = Env::ready("yf-norepack");
-    e.no(&["re-pack", PG, "1", "--as", "pri"], "no wf re-pack");
+    e.no(
+        &["re-pack", PG, "1", "--as", "pri"],
+        "no workstation re-pack",
+    );
 }
 
 #[test]

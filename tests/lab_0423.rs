@@ -1,5 +1,5 @@
 //! Independent trial of the released 0423 binary.
-//! The binary is the one cargo builds for this checkout (`CARGO_BIN_EXE_wf`),
+//! The binary is the one cargo builds for this checkout (`CARGO_BIN_EXE_workstation`),
 //! not the workflow install. Every command is a process. Temporary pages and
 //! local bare remotes only.
 
@@ -83,7 +83,7 @@ fn run_bin(bin: &Path, root: &Path, args: &[&str]) -> (bool, String) {
 }
 
 fn wf(root: &Path, args: &[&str]) -> (bool, String) {
-    run_bin(Path::new(env!("CARGO_BIN_EXE_wf")), root, args)
+    run_bin(Path::new(env!("CARGO_BIN_EXE_workstation")), root, args)
 }
 
 fn must(root: &Path, args: &[&str]) -> String {
@@ -316,7 +316,7 @@ fn failed_build_bin() -> PathBuf {
     #[cfg(windows)]
     let bin = dir.join("target").join("debug").join("wf.exe");
     #[cfg(not(windows))]
-    let bin = dir.join("target").join("debug").join("workstation");
+    let bin = dir.join("target").join("debug").join("wf");
     let stamp = dir.join("built-from.txt");
     if bin.is_file() && fs::read_to_string(&stamp).ok().as_deref() == Some(FAILED_BUILD) {
         return bin;
@@ -342,7 +342,7 @@ fn failed_build_bin() -> PathBuf {
     let built = Command::new("cargo")
         .current_dir(&dir)
         .env_remove("CARGO_TARGET_DIR")
-        .args(["build", "--bin", "workstation"])
+        .args(["build", "--bin", "wf"])
         .output()
         .unwrap();
     assert!(
@@ -551,7 +551,7 @@ fn record_override(bin: &Path, root: &Path, addr: &str) -> Vec<u8> {
 
 #[test]
 fn old_override_survives_succession_and_failed_build_does_not() {
-    let bin = Path::new(env!("CARGO_BIN_EXE_wf"));
+    let bin = Path::new(env!("CARGO_BIN_EXE_workstation"));
     let r = new_root("succ");
     must_bin(bin, &r.root, &[
         "init-page", BOOK, "--title", "book", "--person", "mat", "--prime", "old", "--grant", "src/",

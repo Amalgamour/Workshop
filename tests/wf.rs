@@ -484,7 +484,7 @@ fn slow_check(seconds: u32) -> &'static str {
 }
 
 fn spawn_wf(root: &PathBuf, args: &[&str]) -> std::process::Child {
-    Command::new(env!("CARGO_BIN_EXE_wf"))
+    Command::new(env!("CARGO_BIN_EXE_workstation"))
         .env("WF_ROOT", root)
         .args(args)
         .stdout(std::process::Stdio::piped())
@@ -557,7 +557,7 @@ fn eight_claim_runs_leave_one_claim() {
 
 /// Lock face 05, claim, release. Used by the claim race so one holder wins through lockout.
 fn claim_with_lockout(root: &PathBuf, who: &str) -> (bool, String) {
-    let bin = env!("CARGO_BIN_EXE_wf");
+    let bin = env!("CARGO_BIN_EXE_workstation");
     let lock = Command::new(bin)
         .env("WF_ROOT", root)
         .args(["lockout", PG, "05", "--reason", "work", "--as", who])
@@ -796,7 +796,7 @@ fn check_refuses_if_another_check_is_filed_first() {
 }
 
 fn check_with_lockout(root: &PathBuf, who: &str) -> (bool, String) {
-    let bin = env!("CARGO_BIN_EXE_wf");
+    let bin = env!("CARGO_BIN_EXE_workstation");
     let lock = Command::new(bin)
         .env("WF_ROOT", root)
         .args(["lockout", PG, "05", "--reason", "work", "--as", who])
@@ -1500,7 +1500,7 @@ fn past_packed_pages_still_verify() {
     for addr in addrs {
         copy_dir(&src.join(addr), &root.join("pages").join(addr));
     }
-    let bin = env!("CARGO_BIN_EXE_wf");
+    let bin = env!("CARGO_BIN_EXE_workstation");
     for addr in addrs {
         let before = file_bytes(&root.join("pages").join(addr));
         let v = Command::new(bin).env("WF_ROOT", &root).args(["verify", addr]).output().unwrap();
@@ -1958,7 +1958,7 @@ fn entry_for_a_missing_pass_is_unreadable_not_a_panic() {
     let bad = e.root.join("pages/1.2.3.8");
     write_log(&bad, &[("init", init_data("1.2.3.8"), Some(1)), ("claim", serde_json::json!({"pass": 3}), Some(2)),
                       ("close", serde_json::json!({"pass": 3, "outcome": "passed"}), Some(3))]);
-    let bin = env!("CARGO_BIN_EXE_wf");
+    let bin = env!("CARGO_BIN_EXE_workstation");
     for args in [vec!["board", "1.2.3.8"], vec!["board", "1.2.3.8", "--card", "3"], vec!["status", "1.2.3.8"], vec!["observe", "1.2.3.8"], vec!["verify", "1.2.3.8"]] {
         let o = Command::new(bin).env("WF_ROOT", &e.root).args(&args).output().unwrap();
         let err = String::from_utf8_lossy(&o.stderr);
@@ -2048,7 +2048,7 @@ fn board_on_real_pages_is_read_only_and_short() {
         copy_dir(&src.join(addr), &root.join("pages").join(addr));
     }
     let before = sha_map(&root.join("pages"));
-    let bin = env!("CARGO_BIN_EXE_wf");
+    let bin = env!("CARGO_BIN_EXE_workstation");
     let run = |args: &[&str]| {
         let o = Command::new(bin).env("WF_ROOT", &root).args(args).output().unwrap();
         let out = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
@@ -2096,7 +2096,7 @@ fn forged(e: &Env, addr: &str, kinds: &[(&'static str, u64)]) -> PathBuf {
 }
 
 fn run_code(e: &Env, args: &[&str]) -> (Option<i32>, String) {
-    let o = Command::new(env!("CARGO_BIN_EXE_wf")).env("WF_ROOT", &e.root).args(args).output().unwrap();
+    let o = Command::new(env!("CARGO_BIN_EXE_workstation")).env("WF_ROOT", &e.root).args(args).output().unwrap();
     (o.status.code(), format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)))
 }
 

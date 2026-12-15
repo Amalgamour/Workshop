@@ -3,7 +3,7 @@ name: workstation-os
 
 on:
   push:
-    branches: [workstation]
+    branches: [workstation, work/cursor]
   workflow_dispatch:
 
 permissions:
@@ -58,7 +58,29 @@ jobs:
         shell: bash
         run: |
           cargo build --release -q
+          cargo build --release -q --bin ws
           ls -la target/release/ | head -40
+
+      - name: Smoke ws init (plain book)
+        shell: bash
+        run: |
+          set -e
+          REPO="$PWD"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            WS="$REPO/target/release/ws.exe"
+          else
+            WS="$REPO/target/release/ws"
+          fi
+          test -f "$WS"
+          TMP=$(mktemp -d)
+          cd "$TMP"
+          WORKSTATION_ROOT="$PWD" "$WS" init --project-name ci-smoke --person ci --prime ci --title smoke --as ci
+          ADDR=$(python -c "import json; print(json.load(open('.ws/book.json'))['first_page'])")
+          WORKSTATION_ROOT="$PWD" "$WS" verify "$ADDR"
+
+      - name: Run integration tests
+        shell: bash
+        run: cargo test -q
 
       - name: Run OS bench suite
         shell: bash

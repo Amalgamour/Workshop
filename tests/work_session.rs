@@ -28,9 +28,9 @@ fn held(e: &Env, face: &str, who: &str, args: &[&str]) -> String {
 }
 
 fn pipe_work(e: &Env, lines: &str) -> (bool, String) {
-    let mut c = Command::new(env!("CARGO_BIN_EXE_wf"));
+    let mut c = Command::new(env!("CARGO_BIN_EXE_workstation"));
     c.env("WF_ROOT", &e.root)
-        .args(["work"])
+        .args(["work-legacy"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -549,10 +549,10 @@ fn return_commit_keeps_global_git_identity() {
     ]
     .join("\n")
         + "\n";
-    let mut c = Command::new(env!("CARGO_BIN_EXE_wf"));
+    let mut c = Command::new(env!("CARGO_BIN_EXE_workstation"));
     c.env("WF_ROOT", &e.root)
         .env("HOME", &home)
-        .args(["work"])
+        .args(["work-legacy"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
