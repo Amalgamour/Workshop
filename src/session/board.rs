@@ -89,9 +89,7 @@ pub fn page_pass_from_cfg(cfg: &Value) -> (String, String) {
 fn statuses_from_answers(answers: &BTreeMap<String, Value>) -> BTreeMap<String, ItemStatus> {
     let mut m = BTreeMap::new();
     for (id, v) in answers {
-        let st = if v.get("request").is_some() {
-            ItemStatus::Blocked
-        } else if v.get("report").is_some() {
+        let st = if v.get("report").is_some() {
             let verdict = v
                 .pointer("/report/verdict")
                 .and_then(|x| x.as_str())
@@ -102,6 +100,7 @@ fn statuses_from_answers(answers: &BTreeMap<String, Value>) -> BTreeMap<String, 
                 ItemStatus::Done
             }
         } else if v.get("response").is_some() {
+            // Completed walk item (may include a face/need/gap request without §2c report).
             ItemStatus::Done
         } else if v.get("claimed").and_then(|x| x.as_bool()) == Some(true) {
             ItemStatus::Claimed
@@ -149,16 +148,24 @@ fn statuses_from_pass_log(root: &Path, cfg: &Value) -> BTreeMap<String, ItemStat
             _ => {}
         }
     }
-    // FF.return body may list per-item answers
+    // FF.return body may list per-item answers under items/answers (tg-0.1).
     let ret = dir.join("FF.return");
     if let Ok(body) = fs::read_to_string(&ret) {
         if let Ok(v) = serde_json::from_str::<Value>(&body) {
-            if let Some(obj) = v.get("answers").and_then(|a| a.as_object()) {
-                for (id, ans) in obj {
-                    if ans.get("request").is_some() {
-                        m.insert(id.clone(), ItemStatus::Blocked);
-                    } else if ans.get("response").is_some() {
-                        m.insert(id.clone(), ItemStatus::Done);
+            for key in ["items", "answers"] {
+                if let Some(obj) = v.get(key).and_then(|a| a.as_object()) {
+                    for (id, ans) in obj {
+                        if ans.get("requests").is_some() || ans.get("request").is_some() {
+                            // Face/need/gap request without blocked report still "done" for board
+                            // when a response was filed; blocked report → BLOCKED.
+                            if ans.get("report").is_some() {
+                                m.insert(id.clone(), ItemStatus::Blocked);
+                            } else if ans.get("response").is_some() {
+                                m.insert(id.clone(), ItemStatus::Done);
+                            }
+                        } else if ans.get("response").is_some() {
+                            m.insert(id.clone(), ItemStatus::Done);
+                        }
                     }
                 }
             }

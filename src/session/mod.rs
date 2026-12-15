@@ -79,8 +79,9 @@ pub fn run_with(root: &Path, opts: SessionOpts, pr: &mut dyn Prompter) -> Res<()
     append_sign_in(&ws, &worker, &role)?;
     pr.say(&format!("[{worker}/{role}] signed in. Pack: {title}"));
 
+    // Prefix tui- so this file does not collide with grammar walk sessions (same pack slug).
     let session_id = slug(&title);
-    let session_path = ws.join("sessions").join(format!("{session_id}.json"));
+    let session_path = ws.join("sessions").join(format!("tui-{session_id}.json"));
     let mut answers: BTreeMap<String, Value> = BTreeMap::new();
     if session_path.exists() {
         if let Some(true) =
@@ -453,15 +454,13 @@ fn merge_outbox_answers(root: &Path, answers: &mut BTreeMap<String, Value>) {
     let Ok(v) = read_json(&path) else {
         return;
     };
-    if let Some(obj) = v.get("answers").and_then(|a| a.as_object()) {
-        for (k, val) in obj {
-            answers.insert(k.clone(), val.clone());
-        }
-    }
-    if let Some(obj) = v.get("fields").and_then(|a| a.as_object()) {
-        for (k, val) in obj {
-            if k.starts_with('w') {
-                answers.insert(k.clone(), val.clone());
+    // Grammar walk files items under `items` (tg-0.1). Also accept answers/fields.
+    for key in ["items", "answers", "fields"] {
+        if let Some(obj) = v.get(key).and_then(|a| a.as_object()) {
+            for (k, val) in obj {
+                if k.starts_with('w') {
+                    answers.insert(k.clone(), val.clone());
+                }
             }
         }
     }
