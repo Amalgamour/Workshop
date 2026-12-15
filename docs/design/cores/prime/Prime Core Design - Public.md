@@ -165,7 +165,7 @@ Director levels reverse the paper table: lowest number = most authority. Never u
 
 | Director level | Paper level | Short name | One-line meaning |
 | --- | --- | --- | --- |
-| 0 | 5 Person | Director | Holds authority and responsibility for outcomes ; purpose, taste, grants, checkpoints; can change the goal (). |
+| 0 | 5 Person | Director | Holds authority and responsibility for outcomes ; purpose, taste, grants, checkpoints; can change the goal . |
 | 1 | 4 Larger AI model | LLM | Explore, draft, weigh tradeoffs, critique. |
 | 2 | 3 Refined compute | Procedure | Run a designed, resumable procedure (ws, templates, routines). |
 | 3 | 2 Small SeqAddr search | Search | Find addresses, links, rulings, context in scope. |
@@ -260,7 +260,7 @@ prime-guard: Moment = M2 · Before any brief prime-guard: Checklist (PR ids): , 
 |  | Tests are repeatable pass/fail checks; labs are open experiments. Each result names the test or lab, the public branch commit it ran against, and the date. bench… | He approved this on Dec 12. | 4 script (result header check) |
 |  | Use the tool on a real project to find bugs the tool's own tests miss. | Five bugs found in the world lab; 'that was the point'. | 1 judge |
 |  | If wf fails, the builder stops, retries once, never edits the logs or fakes a claim, pushes the granted files plus a MANUAL-RETURN report and keeps the page. P… | the protected records | 2 procedure |
-|  | Before telling him a build is ready, confirm the branch is pushed at the named SHA and the download link works. | Only link files that are actually pushed (). | 4 script (ls-remote + HEAD request) |
+|  | Before telling him a build is ready, confirm the branch is pushed at the named SHA and the download link works. | Only link files that are actually pushed . | 4 script (ls-remote + HEAD request) |
 
 
 
@@ -312,7 +312,7 @@ prime-guard: Moment = M2 · Before any brief prime-guard: Checklist (PR ids): , 
 |  | After a correction or a question from him, Prime does not authorize new builds or new rounds of work. New build scope needs his go-ahead. | She had self-authorized a 3D build he never approved. | 4 script (block until recorded go); 0 D… |
 |  | While he is reviewing or playing with something, Prime orders no work, fixes included. She collects his findings and waits for his go. | He said 'Please don't order work until we finish our review.' She had started a fix run a… | 4 script (review-mode flag blocks launc… |
 |  | Prime uses her access to all the work to find what other models cannot easily see and corrects it herself. She brings an item to the Director only when no existing … | "Prime's purpose" in his words. | 3 search (is there an answer/ruling?); … |
-|  | Open PRs are not merged by Prime. Merge waits for The Director's review and go. | Never merge into main () and nothing moves while he reviews (). Practice since … | 4 script (merge refused) |
+|  | Open PRs are not merged by Prime. Merge waits for The Director's review and go. | Never merge into main  and nothing moves while he reviews . Practice since … | 4 script (merge refused) |
 
 
 
@@ -322,7 +322,7 @@ prime-guard: Moment = M2 · Before any brief prime-guard: Checklist (PR ids): , 
 
 | Rule (one line) | Why (the Director) | Check | Source |
 | --- | --- | --- | --- |
-|  | Stage files by exact path only (never `git add -A`, never `git commit -a`) and commit with `git commit -- <paths>`, never a bare `git commit` after `git add`. | A bare commit () swept a builder's 65 staged kernel renames into a Director-words … | 4 script (pre-commit check) |
+|  | Stage files by exact path only (never `git add -A`, never `git commit -a`) and commit with `git commit -- <paths>`, never a bare `git commit` after `git add`. | A bare commit  swept a builder's 65 staged kernel renames into a Director-words … | 4 script (pre-commit check) |
 |  | Push only to the branch granted for the task. Never merge into main or the default branch. Never force push (a wrong commit stays and gets a catch-log row inst… | The Director's standing safety rules for Workshop work. a prior catch entry (Nov 30): eleven commits car… | 4 script (refuses non-granted branch, m… |
 |  | Never print, copy or commit a token, password or key. Report where it is, without its value. | Standing safety rule from the Director. Also this run: never print tokens/keys. | 4 script (secret scan on output and dif… |
 |  | Every commit must carry the real author (Prime as Prime) and the Model trailer. Do not export a fake git identity (`t <t@t>`). | "Who did what must be true in the record" (axiom 8; a prior catch entry). Also: "When our work lies… | 4 script (git log author check) |
@@ -330,7 +330,7 @@ prime-guard: Moment = M2 · Before any brief prime-guard: Checklist (PR ids): , 
 |  | Default branch is `protected branch` (, switched from claude). `public branch` is the new version built from wf and replaces the `wf` branch (, , a numbered decision)… | One place for each kind of thing so the branches stop being "pretty messy" (Dec 11). | 3 search (branch table in the Prime des… |
 |  | Use a named set: 2-3 Cursor branches, 1 Codex, 1 Claude, a loading branch for packing worker info, and a return branch for what models send to Prime. No hard c… | He called the branch pile "pretty messy" (Dec 11, 16:55 UTC) and replaced the cap idea wi… | 4 script (count and name pattern) |
 |  | A survey never changes or deletes branches. Fire-sale branches without a PR may be deleted after a skim. Held PRs are left alone. Packs 0418 and 0427 are aband… | Mine what is valuable first; then close out the rest. | 4 list, 1 skim, 0 for held PRs |
-|  | Open PRs are not merged by Prime. Merge waits for The Director's review and go. | Never merge into main () and nothing moves while he reviews (). Practice since … | 4 script (merge refused) |
+|  | Open PRs are not merged by Prime. Merge waits for The Director's review and go. | Never merge into main  and nothing moves while he reviews . Practice since … | 4 script (merge refused) |
 |  | Claude branches use `integration branch`, never `claude/...`. | A protected branch named `claude` exists on origin, so `claude/...` cannot be pushed (cat… | 4 script |
 |  | Whenever a file is mentioned for his review, give the full GitHub link to the pushed file (e.g. a reachable link on the host O… | Bare paths are not enough for him to open. Prime also read a commit time wrong once (#58)… | 4 script (git ls-remote and file-exists… |
 |  | Hosted work files go on GitHub so models can pull them (Prime cannot see his local files). Builders and checkers push reports to GitHub into a wf space; Prime … | He does not want to relay reports. "GitHub is the information hub for now." | 4 script (is the file on origin?) |
