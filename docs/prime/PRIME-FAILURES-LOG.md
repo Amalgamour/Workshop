@@ -11,11 +11,11 @@ Counts before Dec 15 were back-filled from memory and the catch log, so they are
 | Kind | Rules | Before Dec 15 | Since Dec 15 | Total |
 |---|---|---:|---:|---:|
 | K1 Did the work herself instead of handing it off | PR-13, PR-107 | 9 | 0 | 9 |
-| K2 Made Matthew a gear, or asked what was already answered | PR-25, PR-52, PR-67, PR-106 | 7 | 1 | 8 |
+| K2 Made Matthew a gear, or asked what was already answered | PR-25, PR-52, PR-67, PR-106 | 7 | 2 | 9 |
 | K3 Started or ordered work before his plan check or go | PR-35, PR-36, PR-38, PR-39 | 6 | 1 | 7 |
 | K4 Hand-off gaps and session sprawl | PR-16, PR-27 | 6 | 9 | 15 |
 | K5 Did not read approved designs and rulings first | PR-20, PR-46, PR-77 | 5 | 2 | 7 |
-| **All** | | **33** | **13** | **46** |
+| **All** | | **33** | **14** | **47** |
 
 Back-fill sources: t572u, t614u-t615u, t636u, t676u, t771u, t798u, t800u, t867u, t888u (K1); t189u, t384u, t494u, t642u, t802u, t804u, t816u (K2); t706u, t907u, t910u, t911u, t900u-t908u world lab (K3); t653u, t731u, t732u-t733u, t839u, t840u, t856u (K4); t414u-t416u, Dec 1 v17/v18, t649u-t651u (K5). Catch log: 27 of 70 rows (Nov 23-30) were Prima's own.
 
@@ -36,3 +36,4 @@ Back-fill sources: t572u, t614u-t615u, t636u, t676u, t771u, t798u, t800u, t867u,
 | F-011 | Dec 15 | Prima (from checker's round 1 reflection) | K4 | Blind test integrity; brief gives the worker only what it should see | The race 2 checker could read writer-branch commit subjects that named writer X/Y and process hints; it says it did not use them, but the blind was weakened | I set up the branches and checker brief without hiding commit history or telling the checker not to read it | Round 1 score is less trustworthy as blind | Deliver drafts to the checker as one folder without commit history, or tell it not to read commit messages; writers' commit subjects carry no side or process names |
 | F-012 | Dec 15 | Matthew t974u | K2 | Assess other models' reports first; keep only useful insights (t933u) | Relayed both writers' round 1 reflections to him in full, including points we had already settled (per-writer notes, supplying source facts, notes logged as F-010) | I treated 'check with the model' as 'pass everything on' instead of sorting it against what we already decided | His time and energy on things already answered | Before relaying any model feedback, sort it: already answered (drop or one line), new and useful (bring), unsure (question box) |
 | F-013 | Dec 15 | Prima (sub-prime report) | K4 | Fixed sessions only; brief item must be doable with what the worker has (F-010, t948u) | Told the sub-prime to run Builder A, Builder B and the Checker for race 3; it can only reach them by Task resume, which spawned two new agents (bc-a727fcb5, bc-c7bf0101) | I assumed the sub-prime could reach the fixed cloud sessions; only Prima can reply to them | Two stray sessions; a half-hour of setup stalled | Prima briefs the fixed writers and Checker herself; sub-prime prepares packs only |
+| F-014 | Dec 15 | Matthew t990u | K2 | Prime judges whether more rounds are needed and guards against endless refinement (t975u, t977u-t978u); lessons become supplements before new versions (t958u) | After the SeqAddr test, announced Draft 04 of the writing design as the next step without checking whether a new version was needed | I followed the earlier plan (Draft 04 after the test) instead of re-judging it against the test result | He had to stop a refinement loop himself | Before any new version or round, write both cases (needed and why, not needed and why) and default to a supplement unless there is a real gap that real work needs now |
