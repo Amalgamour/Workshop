@@ -1,6 +1,8 @@
 # Redraft core design — Supplement 02 (public)
 
-**Beside:** Redraft Core Design Draft 02 (public hand-out). **Version:** public supplement 02 · 2026-12-15.
+**Status:** **Superseded by Draft 03 public hand-out** (2026-12-15) — retained for audit; do not delete.
+
+**Beside:** Redraft Core Design Draft 03 (public hand-out). **Version:** public supplement 02 · 2026-12-15.
 
 Lessons from **race 2 round 1** hand redraft—seated **beside** the design until a new design version is called for.
 

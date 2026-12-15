@@ -1,6 +1,8 @@
 # Redraft core design — Supplement 01 (public)
 
-**Beside:** Redraft Core Design (public hand-out). **Date:** 2026-12-15. **Version:** public supplement 01.
+**Status:** **Superseded by Draft 03 public hand-out** (2026-12-15) — retained for audit; do not delete.
+
+**Beside:** Redraft Core Design Draft 03 (public hand-out). **Date:** 2026-12-15. **Version:** public supplement 01.
 
 Lessons from the **first hand redraft race** (before the next test). The seated design drawing is **unchanged**; this supplement holds holes found until they are seated in a later design version.
 
