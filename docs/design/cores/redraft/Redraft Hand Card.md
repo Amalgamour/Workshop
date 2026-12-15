@@ -1,16 +1,17 @@
 # Redraft Hand Card (private)
 
-**For:** race 2+ writers · **Beside:** Draft 02 + Supplement 01–02. **One page — work alone, no CLI.**
+**For:** writers · **Beside:** Draft 03 + retired supplements. **One page — work alone; integrations by hand.**
 
 ## Mandatory cycle
 
 1. **Copy forward** — Duplicate draft N to N+1 in full (no paste-from-memory v2).
-2. **Notes in place** — Every review comment becomes an inline note **after** the whole paragraph, table row, or section (RS02). Never inside a sentence or cell.
-3. **Integrate one-by-one** — One note → one edit → **strike** that note (RS07: whole paragraph unit when anchor is mid-paragraph).
-4. **Reread** — Whole draft; add notes for misses; integrate and strike.
-5. **Loop** until no OPEN notes (RS09 apply order when numbered).
-6. **Two files** — **Working** (struck notes visible) + **clean** (reader copy) (RS06).
-7. **RS05 on clean only** — Run checklist below on the **clean** file before hand-on.
+2. **Notes in place** — After whole paragraph, **list item block**, table row, or section (RS02/RS07). Never inside sentence, bullet, or cell.
+3. **Integrate one-by-one** — One note → one edit → **strike** (whole paragraph or whole list item when anchor is inside).
+4. **Apply order** — `renumber` → definitions → uses → dependent `change` (RS09).
+5. **Reread** — Whole draft; **search for stale cross-refs** after each change (flag contradictions—lesson c).
+6. **Loop** until no OPEN notes.
+7. **Two files** — **Working** (struck notes) + **clean** (RS06).
+8. **RS05 on clean only** — Pass/fail **every row** in report (RS14). Length metrics count **clean file only**—exclude struck notes (lesson a).
 
 ## Note block template
 
@@ -20,15 +21,17 @@
 <<< END NOTE R###
 ```
 
-**Kinds (RS13):** `change` · `add` · `remove` · `question` · `move` · `renumber` · `replace` · `loose` · `collision` — not `replace-whole`.
+**Kinds (RS13):** `change` · `add` · `remove` · `question` · `move` · `renumber` · `replace` · `loose` · `collision`.
 
-**Tables (RS08):** integrate row edits; struck notes **after** last row, in id order.
+**Tables (RS08):** integrate rows first; struck notes **after** last row, id order.
 
-**Facts (RS10):** notes must supply facts or fact sheet; else mark text **SYNTHETIC**.
+**Spread N over M sections (lesson d):** note must give **item → subsection map** + per-section length.
 
-**Hand (RS15):** no scripts unless brief allows—say so in report.
+**Facts (RS10):** supply facts or label **SYNTHETIC**.
 
-## RS05 final read (on clean draft)
+**Scripts (RS15/f):** integrations by hand; brief may allow strip/check probes on **clean** only—**name scripts in report**.
+
+## RS05 final read (clean draft)
 
 | Check | Pass |
 | --- | --- |
@@ -37,15 +40,12 @@
 | Table rows | One line per row in source |
 | Numbered lists | Runs on |
 | Move marks | No cut/paste leftovers |
+| Stale cross-refs | No older statements contradict integrated changes (or flagged in notes) |
 
-## Writer rules (RS07–RS15 summary)
+## Writer return (§2c)
 
-- Whole paragraph = one strike when anchor is inside it (RS07).
-- Renumber before notes that cite new numbers (RS09).
-- Cross-section duplicate claims: match wording if note says `exact` (RS11).
-- Collision: one note picks winner—do not guess (RS12).
-- Brief must include RS05 table (RS14)—run every row.
+Clean draft · working draft · RS05 table with pass/fail per row · stale-xref list or “none” · scripts used or “none”.
 
 **Level 0:** Director go/hold; authority and responsibility for outcomes.
 
-*Model: Cursor (core designer) · 2026-12-15*
+*Model: Cursor (core designer) · Draft 03 · 2026-12-15*

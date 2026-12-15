@@ -1,5 +1,7 @@
 # Redraft core design — Supplement 01 (private)
 
+**Status:** **Superseded by Draft 03 body** (2026-12-15) — retained for audit; do not delete.
+
 **Beside:** `docs/design/cores/redraft/Redraft Core Design.html` (private v1 · 2026-12-15). **Date:** 2026-12-15. **Branch:** `cursor/redraft-core-2026-12-15`. **Author:** Cursor (core designer). **Seated after:** first redraft race (hand trial); design page **not** edited for these holes—this supplement holds the lessons until the next test.
 
 **Evidence bundle:** Writer W1 followed the seated design by hand on Clay Draft 02 and reported **14 mid-sentence line breaks** and **one broken table row**. Writer W2 independently argued for copy-forward-then-patch and admitted it never verified untouched text for drift.

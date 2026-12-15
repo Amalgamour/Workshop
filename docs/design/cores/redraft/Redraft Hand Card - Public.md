@@ -5,11 +5,12 @@
 ## Cycle
 
 1. Copy draft N forward to N+1 in full.
-2. Place notes **after** whole paragraphs, rows, or sections—never inside sentences or cells.
-3. Integrate **one note at a time**; strike when done (edit whole paragraph as one unit if anchor is mid-paragraph).
-4. Reread entire draft; add and integrate notes until none are OPEN (follow `apply:` order when numbered).
-5. Keep **working** file (struck notes) and **clean** file (readers).
-6. Run the **final read** checklist on the **clean** file only before hand-on.
+2. Place notes **after** whole paragraphs, **list item blocks**, rows, or sections—never inside sentences, bullets, or cells.
+3. Integrate **one note at a time**; strike when done (whole paragraph or whole list item if anchor is inside).
+4. Follow **`apply:` order** when numbered (renumber before cites).
+5. Reread; after each change, **search for stale cross-refs**—flag contradictions instead of silent fixes.
+6. Keep **working** file (struck notes) and **clean** file (readers). Count length on **clean** only.
+7. Run the **final read** on clean; report **pass/fail on every row** before hand-on.
 
 ## Note template
 
@@ -23,9 +24,11 @@
 
 **Tables:** struck note blocks go **after the table**, not between rows.
 
+**Spread N items over M sections:** include **item → subsection map** and per-section length.
+
 **Facts:** reviewer supplies facts or you label **SYNTHETIC**—never invent evidence.
 
-**Hand only:** no batch scripts unless the brief allows; disclose automation in your report.
+**Scripts:** integrate by hand; brief may allow marker-strip or checklist probes on **clean** only—disclose in report.
 
 ## Final read (clean file)
 
@@ -36,11 +39,10 @@
 | Table rows | One source line per row |
 | Numbered lists | Continuous |
 | Move marks | None left |
+| Stale cross-refs | No contradictions left unflagged |
 
 **Duplicate claims in two sections:** use exact wording if the note says so.
 
 **Conflicting notes:** wait for a collision note that names the winner.
-
-**Brief:** must include this checklist table—you report pass/fail on each row.
 
 Level 0 (the Director) holds authority and responsibility for outcomes on go/hold.

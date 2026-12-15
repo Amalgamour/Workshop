@@ -1,6 +1,8 @@
 # Redraft core design — Supplement 02 (private)
 
-**Beside:** `Redraft Core Design - Draft 02.html` (private · 2026-12-15). **Date:** 2026-12-15. **Branch:** `cursor/redraft-core-2026-12-15` @ `8578663b`. **Author:** Cursor (core designer). **After:** race 2 **round 1** (hand redraft); **before** round 2 (final). **Design page not edited**—Director loop: test → compare → fix (here) → run again.
+**Status:** **Superseded by Draft 03 body** (2026-12-15) — retained for audit; do not delete.
+
+**Beside:** `Redraft Core Design - Draft 03.html` (seated). **Date:** 2026-12-15. **Branch:** `cursor/redraft-core-2026-12-15` @ `8578663b`. **Author:** Cursor (core designer). **After:** race 2 **round 1** (hand redraft); **before** round 2 (final). **Design page not edited**—Director loop: test → compare → fix (here) → run again.
 
 **Evidence:** Round 1 note integration stripped mid-paragraph units, split table rows, out-of-order renumbering, unsourced “facts,” duplicate claims with different wording, colliding notes, kind label drift (`replace` vs `replace-whole`), RS05 missing from briefs, and one writer script-applied batch edits without disclosure.
 
