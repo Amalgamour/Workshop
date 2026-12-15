@@ -210,13 +210,13 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
 <header>
-<div class="eyebrow">Redraft core · public v1 · 2026-12-15</div>
+<div class="eyebrow">Redraft core · public Draft 02 · 2026-12-15</div>
 <h1>Redraft Core Design</h1>
-<p class="lead"><b>Redraft</b> is the core design for <b>writing by updating</b>: a guided cycle and a small Rust CLI so draft N+1 is always a <b>copy</b> of draft N plus <b>inline review notes</b>—never a rewrite from memory. It seats inside <b>workstation</b> (same commands, answers, and log for the Director on Windows PowerShell and for models on Linux).</p>
+<p class="lead"><b>Redraft</b> is the core design for <b>writing by updating</b>: an <b>instruction for how a model behaves</b> so draft N+1 is always a <b>copy</b> of draft N plus <b>inline review notes</b>—never a rewrite from memory. The normative path is <b>hand redraft (§1b)</b>. Level 0 (the Director) holds authority and responsibility for outcomes on go/hold.</p>
 <div class="titleblock">
 <span>Private Draft 02 (clean) · v1 file retired in place, not deleted</span>
 <span>Checked: core-template · Redraft Supplement 01 (RS01–RS06) · Supplement 02 · race2 refinement lessons R3–R5,R8,R9,R12 · Workstation · Prime · Axioms · Clay Draft 02 </span>
-<span class="status">Status: Draft 02 — hand redraft seated; tool still Step B</span>
+<span class="status">Status: Draft 02 — hand redraft seated; optional helper program shelved</span>
 </div>
 <div class="fixnote"><span>Director goal (verbatim)</span>
 “A model loves to create from memory. I have read a document and make suggestions and find the next copy is missing pieces I liked but never talked about because they are good. So I started this. Once a first draft is completed, then we review, either I use a colab or just give my thoughts. Then instead of just making a new document and calling v2, we first copy the existing into the new document, add all the notes we need to correct, then integrate the notes striking the notes until it's done. Then reread it and add more notes if needed. Then integrate those.”
@@ -224,9 +224,9 @@ body { margin: 0; font-size: 16px; }
 “Build this into a tool. It's a core design for writing.” He has had to explain this a dozen times; the design must make it <b>impossible to skip</b>.</div>
 </header>
 <section id="use-test">
-  <div class="eyebrow">Use test</div>
-  <h2>Standalone hand-out · Draft 02</h2>
-  <p class="para">A <b>fresh model session</b> with only this page or the Markdown twin must pass all five checks in the use-test list—including <b>hand mode on a two-page draft</b> with RS05 on the clean copy.</p>
+<div class="eyebrow">Use test</div>
+<h2>Standalone hand-out · Draft 02</h2>
+<p class="para">A fresh model session with only this page or the Markdown twin must pass all five checks in the use-test list—hand redraft (§1b) on a two-page sample with RS05 on the clean copy; the appendix helper is optional.</p>
 </section>
 <section id="scope">
 <div class="eyebrow">0 · Scope (project-wide ruling · Dec 15, 2026)</div>
@@ -287,9 +287,9 @@ body { margin: 0; font-size: 16px; }
 </div>
 </section>
 <section id="hand">
-<div class="eyebrow">1b · Hand mode (before tool · RS01)</div>
-<h2>Same cycle without the CLI</h2>
-<p class="para">When the <code>redraft</code> binary is not running, the cycle still applies. Commands in §4 are <b>not</b> the checklist for hand mode—use the steps below instead.</p>
+<div class="eyebrow">1b · How a model behaves (RS01)</div>
+<h2>Hand redraft (main process)</h2>
+<p class="para">This is the <b>main process</b>. Follow the table below on every update. The optional appendix describes a shelved helper program; you do not need it to comply.</p>
 <div class="tablewrap narrow">
 <table>
 <thead><tr><th>Step</th><th>Hand action</th><th>Do not</th></tr></thead>
@@ -320,7 +320,7 @@ body { margin: 0; font-size: 16px; }
 </tbody>
 </table>
 </div>
-<p class="para"><b>R8 rule:</b> If round 1 states a metric or comparative cost claim, round 2 must <b>verify with source</b> or <b>soften</b> the claim in a struck note—never leave an louder claim unchallenged into round 3.</p>
+<p class="para"><b>R8 rule:</b> If round 1 states a metric or comparative cost claim, round 2 must <b>verify with source</b> or <b>soften</b> the claim in a struck note—never leave a louder claim unchallenged into round 3.</p>
 </section>
 <section id="notes">
 <div class="eyebrow">2 · Note format</div>
@@ -354,48 +354,8 @@ The Clay of Experience treats layered intelligence as a collaboration problem.
 &lt;!-- /redraft:passage --&gt;</pre>
 <p class="para">Struck notes <b>stay in the file</b> (state STRUCK, timestamp, who integrated). History is visible; axiom 6: add a step, do not rewrite the past.</p>
 </section>
-<section id="screen">
-<div class="eyebrow">3 · On screen (workstation fit)</div>
-<h2>Same commands on Windows and Linux</h2>
-<p class="para">Binary name: <code>redraft</code>. Invoked standalone or as <code>workstation redraft …</code> (Workstation Core Design v2.3 — guided TUI, shared transcript). Log: <code>.ws/redraft/session.log</code> mirrors stdout.</p>
-<pre class="screen">workstation&gt; redraft status
-redraft: project: clay-draft-02
-redraft: drafts: 01 02 | open_notes: 2 | last_check: FAIL (2 issues)</pre>
-<p class="note">All commands below are identical for <code>redraft</code> and <code>workstation redraft</code>.</p>
-</section>
-<section id="commands">
-<div class="eyebrow">4 · Commands</div>
-<h2>Exact CLI and sample output</h2>
-<div class="tablewrap narrow">
-<table>
-<thead><tr><th>Command</th><th>Purpose</th></tr></thead>
-<tbody>
-<tr><td class="mv"><code>redraft start --from 01 --to 02</code></td><td>Copy draft 01 → 02 byte-for-byte (passages preserved); seed empty note index</td></tr>
-<tr><td class="mv"><code>redraft note --id R005 --passage p012 --kind change --words "…"</code></td><td>Add OPEN note inline + index entry</td></tr>
-<tr><td class="mv"><code>redraft list --open</code></td><td>List OPEN notes (id, passage, kind, first line)</td></tr>
-<tr><td class="mv"><code>redraft strike R005 --by director</code></td><td>Mark note STRUCK after integration recorded</td></tr>
-<tr><td class="mv"><code>redraft reread --draft 02</code></td><td>Start reread pass; optional new notes; logs pass in session</td></tr>
-<tr><td class="mv"><code>redraft check --base 01 --draft 02</code></td><td>Passage-level audit vs notes (report below)</td></tr>
-<tr><td class="mv"><code>redraft status</code></td><td>Summary: drafts present, open notes, last check result</td></tr>
-</tbody>
-</table>
-</div>
-<pre class="screen">PS C:\Workshop\clay-02&gt; redraft start --from 01 --to 02
-redraft: copied draft-01 -&gt; draft-02 (128 passages, 3842 words)
-redraft: copy verify OK (hash match)
-redraft: ready for notes. Next: redraft note …
 
-$ redraft note --id R005 --passage p012 --kind change --words "Keep opening sentence."
-redraft: appended NOTE R005 at passage p012 in draft-02
-redraft: open_notes=1
 
-$ redraft strike R005 --by model:builder
-redraft: R005 STRUCK 2026-12-15T18:40:12Z
-redraft: open_notes=0</pre>
-<pre class="screen">$ redraft list --open
-R007 | p044 | question | "Is level 0 defined here or in Prime core?"
-R009 | p102 | add | "Add worked example for climb path."</pre>
-</section>
 <section id="check">
 <div class="eyebrow">5 · Check</div>
 <h2>Passage audit (not mere word diff)</h2>
@@ -412,23 +372,7 @@ R009 | p102 | add | "Add worked example for climb path."</pre>
 </tbody>
 </table>
 </div>
-<pre class="screen">$ redraft check --base 01 --draft 02
-redraft-check: base=draft-01 draft=draft-02
-redraft-check: RESULT FAIL (3 findings)
 
-FINDING LOST p028
- base: "Level 0 holds authority and responsibility for outcomes…"
- draft: (missing)
- notes: (no STRUCK remove)
-
-FINDING OPEN R007 p044 question
- "Is level 0 defined here or in Prime core?"
-
-FINDING UNASKED p031
- draft adds sentence not in any STRUCK add/change note
- hint: add note or revert text
-
-SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre>
 </section>
 <section id="benchmark">
 <div class="eyebrow">6 · Benchmark plan (Clay Draft 02)</div>
@@ -439,7 +383,7 @@ SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre>
 <thead><tr><th>Step</th><th>Who</th><th>Director sees</th></tr></thead>
 <tbody>
 <tr><td class="mv">A</td><td>Prime</td><td>Fixed note pack (collab or Director rulings) checked into <code>.redraft/benchmark-notes/</code></td></tr>
-<tr><td class="mv">B1</td><td>Model T (tool)</td><td><code>redraft start</code> + notes + integrate + <code>check</code> PASS transcript</td></tr>
+<tr><td class="mv">B1</td><td>Model H (hand)</td><td>Copy-forward + notes + integrate + RS05 clean hand-off + passage audit (optional helper transcript in appendix)</td></tr>
 <tr><td class="mv">B2</td><td>Model M (memory)</td><td>Prompt: “Here are the notes; write v2” — <b>expected FAIL</b> on check when compared to draft-01 base</td></tr>
 <tr><td class="mv">C</td><td>Model C (blind)</td><td>Compare B1 vs B2 without knowing which is which; passage-level diff report</td></tr>
 <tr><td class="mv">D</td><td>Prime</td><td>Summary: lost passages, open notes, which path preserved liked sentences</td></tr>
@@ -487,7 +431,51 @@ SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre>
 <div class="q now"><div class="qn">RD-O6</div><h4>Passage granularity</h4><p><b>Assumed:</b> default = paragraph; long tables may use row-level passage ids.</p><p class="pa"><b>Needs Director opinion:</b> minimum passage size.</p></div>
 </div>
 </section>
-<section>
+<section id="appendix"><div class_="eyebrow">Appendix · Optional helper program (shelved)</div><h2>Optional: a helper program</h2><p class="para">Redraft is model behavior first. A compiled helper was explored and shelved; it is optional and not needed to follow §1b.</p><pre class="screen">workstation&gt; redraft status
+redraft: project: clay-draft-02
+redraft: drafts: 01 02 | open_notes: 2 | last_check: FAIL (2 issues)</pre><div class="tablewrap narrow">
+<table>
+<thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td class="mv"><code>redraft start --from 01 --to 02</code></td><td>Copy draft 01 → 02 byte-for-byte (passages preserved); seed empty note index</td></tr>
+<tr><td class="mv"><code>redraft note --id R005 --passage p012 --kind change --words "…"</code></td><td>Add OPEN note inline + index entry</td></tr>
+<tr><td class="mv"><code>redraft list --open</code></td><td>List OPEN notes (id, passage, kind, first line)</td></tr>
+<tr><td class="mv"><code>redraft strike R005 --by director</code></td><td>Mark note STRUCK after integration recorded</td></tr>
+<tr><td class="mv"><code>redraft reread --draft 02</code></td><td>Start reread pass; optional new notes; logs pass in session</td></tr>
+<tr><td class="mv"><code>redraft check --base 01 --draft 02</code></td><td>Passage-level audit vs notes (report below)</td></tr>
+<tr><td class="mv"><code>redraft status</code></td><td>Summary: drafts present, open notes, last check result</td></tr>
+</tbody>
+</table>
+</div><pre class="screen">PS C:\Workshop\clay-02&gt; redraft start --from 01 --to 02
+redraft: copied draft-01 -&gt; draft-02 (128 passages, 3842 words)
+redraft: copy verify OK (hash match)
+redraft: ready for notes. Next: redraft note …
+
+$ redraft note --id R005 --passage p012 --kind change --words "Keep opening sentence."
+redraft: appended NOTE R005 at passage p012 in draft-02
+redraft: open_notes=1
+
+$ redraft strike R005 --by model:builder
+redraft: R005 STRUCK 2026-12-15T18:40:12Z
+redraft: open_notes=0</pre><pre class="screen">$ redraft list --open
+R007 | p044 | question | "Is level 0 defined here or in Prime core?"
+R009 | p102 | add | "Add worked example for climb path."</pre><pre class="screen">$ redraft check --base 01 --draft 02
+redraft-check: base=draft-01 draft=draft-02
+redraft-check: RESULT FAIL (3 findings)
+
+FINDING LOST p028
+ base: "Level 0 holds authority and responsibility for outcomes…"
+ draft: (missing)
+ notes: (no STRUCK remove)
+
+FINDING OPEN R007 p044 question
+ "Is level 0 defined here or in Prime core?"
+
+FINDING UNASKED p031
+ draft adds sentence not in any STRUCK add/change note
+ hint: add note or revert text
+
+SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre></section><section>
 <div class="eyebrow">9 · Pointers</div>
 <h2>Sources</h2>
 <ul class="plain"><li>Core template (section structure and styles)</li><li>Core template supplement (universal redraft scope lesson)</li><li>Core template supplement (public twin and use-test lessons)</li><li>Workstation core design (guided TUI, shared transcript)</li><li>Prime core design (brief hand-off, checker gates)</li><li>Nine axioms (standing law text)</li><li>Redraft Supplement 01 (hand-mode lessons RS01–RS06)</li><li>Refinement lessons from benchmark paper passes (round sizing)</li></ul>
