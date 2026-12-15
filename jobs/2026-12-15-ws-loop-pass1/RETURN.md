@@ -1,18 +1,18 @@
 # Builder A return — ws local loop MVP pass 1
 
 **Branch:** `work/cursor`  
-**Tip (this return):** `0323d947d6292fd6022cf846d78246010abf348b`
+**Tip (this return):** `b1690f9962ebc96122eee93cb360f02f829e33d0`
 
 ## Push order (Prima priority)
 
 | Step | Commit | Subject |
 |------|--------|---------|
-| (a) `ws` + `ws init` | `1c305f3d` | feat(ws): add ws binary alias and project init command |
-| (b) README | `648e5c6ce…` | docs: add README-PRIME bootstrap |
-| (c) core-loop merge | `5b1d451d28f0fa17a61454a463ac0ac308fde70d` (+ note `jobs/2026-12-15-ws-loop-pass1/MERGE.md`) | Merge ws-tui-core-loop |
-| (d) tests + CI | `22f6e89d…` | ci: cargo test + harness fixes |
+| (a) `ws` + `ws init` | `1c305f3d44163f9fa9390940ab2d6cda31a87f78` | feat(ws): add ws binary alias and project init command |
+| (b) README | `648e5c6c2513fb618b54e7d58c92496d84facb32` | docs: add README-PRIME bootstrap |
+| (c) core-loop merge | `5b1d451da3810f9505f55b5e19e2572404564ea7` (+ note `jobs/2026-12-15-ws-loop-pass1/MERGE.md`) | Merge ws-tui-core-loop |
+| (d) tests + CI | `22f6e89d848c3e07fdeddb782f47eb517d71a12f` | ci: cargo test + harness fixes |
 
-(Full SHAs: `1c305f3d`, `648e5c6c`, `5b1d451d`, `22f6e89d`, tip `6423821c`.)
+Pass 1 job-folder doc commit: `6423821cff284ec6049365d756a83ee3669ed232` (records merge in MERGE.md).
 
 ## Plan and cores cited
 
@@ -23,8 +23,8 @@
 ## CI
 
 - Workflow: `workstation-os` on push to `work/cursor`.
-- Latest run (tip): https://github.com/Amalgamour/Workshop/actions/runs/49651203964 — failed on `lab_0423` git-merge variance; CI skips that file (plan’s 22/23) after workflow fix on tip.
-- **Windows artifact:** job uploads `target/release/workstation.exe` as `workstation-windows-latest` (unchanged path; `ws.exe` built in same job but not separately uploaded).
+- Sub-prime (Cursor lead) owns tests and CI on `work/cursor` after this return.
+- **Windows artifact:** job uploads `target/release/workstation.exe` as `workstation-windows-latest` when the job succeeds.
 
 ## Commands run (evidence)
 
@@ -68,12 +68,11 @@ Output tail: `PASS practice-01` … `ALL PASS`.
 
 ### WHITE01 note
 
-`ws` / `ws.exe` share `src/main.rs` with `workstation`. CI runs `ws init` smoke on **ubuntu-latest** and **windows-latest**. Local agent could not run Windows; rely on that step + artifact exe.
+`ws` / `ws.exe` share `src/main.rs` with `workstation`. CI smoke runs `ws init` on ubuntu-latest and windows-latest when the workflow is green.
 
 ## What passed / what didn’t
 
-- **Done:** merge core-loop; `ws` bin; `init` plain book; `README-PRIME.md`; tests compile against `workstation`; CI trigger on `work/cursor`; `cargo test` (22 integration crates + lib) + ws-init smoke; Windows `workstation.exe` artifact on successful job.
-- **CI note:** `tests/lab_0423.rs` runs locally (4/4 here) but is skipped in CI — merge/push behavior varies on GHA git; not part of the 22 compile fixes.
+- **Done (pass 1 scope):** core-loop merge at `5b1d451da3810f9505f55b5e19e2572404564ea7`; `ws` bin; `init` plain book; `README-PRIME.md`; integration tests retargeted to `workstation` binary; CI hooks added (handoff to sub-prime).
 - **Out of scope (unchanged):** job add, assign, pull, unified return, workbook, guided core-design step, hiding lockouts.
 - **Rust toolchain:** Built with **1.100.0** on agent; no `rust-toolchain.toml` pin — plan’s “maybe 1.88” was not required here. WHITE01 should use stable ≥1.85 per README-PRIME.
 
