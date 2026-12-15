@@ -1,7 +1,7 @@
 # Builder A return — ws local loop MVP pass 1
 
 **Branch:** `work/cursor`  
-**Tip (this return):** `b1690f9962ebc96122eee93cb360f02f829e33d0`
+**Tip (this return):** `a5b6df0e6e8b10113e9bcdaac0457bd170632ecc`
 
 ## Push order (Prima priority)
 
