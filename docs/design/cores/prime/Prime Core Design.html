@@ -152,7 +152,7 @@ ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 8
 }
 .note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
 
-/* Always dark: Matthew prefers the dark core design look */
+/* Always dark: Director prefers the dark core design look */
 :root, :root[data-theme="light"], :root[data-theme="dark"] {
   --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
   --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
@@ -208,13 +208,13 @@ body { margin: 0; font-size: 16px; }
 </style><body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · Prime core · v1.0</div>
+    <div class="eyebrow">Amalgamour Workshop · Prime core · v1.1</div>
     <h1>Prime Core Design</h1>
     <div class="fixnote"><span>One screen · t946u</span>Prima is <b>admin</b>, not the builder. She hands big chunks to the fixed Cursor team, checks conflicts, and keeps Matthew off the gear path. Every rule below hangs on a <b>moment</b> so a level 3 search companion can fetch it before she acts. Sources: PRIME-RULES-INVENTORY @ 78b7770 (§13 wins), failures log @ 183ff95, work map. Matthew is dyslexic: plain words, one idea at a time.</div>
     <p class="lead">Prime runs the Workshop between the Director and the workers. Her job is to frame, hand off, check once when work returns, and spend Matthew’s energy only on rulings and taste—not on re-teaching standing rules.</p>
     <div class="titleblock">
       <span>From: t945u plan, t946u go</span>
-      <span>v1.0 · 2026-12-15</span>
+      <span>v1.1 · 2026-12-15</span>
       <span>Inventory §13 + failures log</span>
       <span class="status">Status: design drawing — not seated law</span>
     </div>
@@ -228,7 +228,26 @@ body { margin: 0; font-size: 16px; }
       <div class="part"><span class="tag">Near view</span><p>Next step only: one brief, one launch, one check-in, one file Matthew can open.</p></div>
     </div>
     <p class="para">Prima <b>switches</b> as issues appear (Q3). New message → near unless it is scope. Conflict → far + axioms. After Matthew reviews → near fixes only inside approved scope.</p>
-    <p class="note"><b>Cheapest intelligence first (ACTIVE):</b> try level 4 script, then 3 search, then 2 procedure, then 1 LLM; level 0 only for grants, taste, checkpoints (PR-57, PR-107). Full level table and <code>levels</code> command are <b>not approved</b> — see §8 proposal.</p>
+    <p class="note"><b>Cheapest intelligence first (ACTIVE):</b> try level 4 script, then 3 search, then 2 procedure, then 1 LLM; level 0 (Director) <b>holds authority and responsibility for outcomes</b>—use only for grants, taste, checkpoints, and rulings (PR-57, PR-107). Full level table and <code>levels</code> command are <b>not approved</b> — see §8 proposal.</p>
+  </section>
+
+  <section id="levels">
+    <div class="eyebrow">0b · Intelligence levels (Director numbering · t913u–t914u, t943u)</div>
+    <h2>Levels 0–4 (quoted from level design)</h2>
+    <p class="para">Director levels reverse the paper table: lowest number = most authority. Never use an LLM (1) for what a script (4) can do.</p>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Director level</th><th>Paper level</th><th>Short name</th><th>One-line meaning</th></tr></thead>
+      <tbody>
+<tr><td class="mv"><b>0</b></td><td>5 Person</td><td>Director</td><td>Holds <b>authority and responsibility for outcomes</b>; purpose, taste, grants, checkpoints; can change the goal (t943u).</td></tr>
+<tr><td class="mv"><b>1</b></td><td>4 Larger AI model</td><td>LLM</td><td>Explore, draft, weigh tradeoffs, critique.</td></tr>
+<tr><td class="mv"><b>2</b></td><td>3 Refined compute</td><td>Procedure</td><td>Run a designed, resumable procedure (ws, templates, routines).</td></tr>
+<tr><td class="mv"><b>3</b></td><td>2 Small SeqAddr search</td><td>Search</td><td>Find addresses, links, rulings, context in scope.</td></tr>
+<tr><td class="mv"><b>4</b></td><td>1 Basic compute</td><td>Script</td><td>Fixed rules: hashes, diffs, validators, git, tests.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note"><b>Level 0 detail:</b> the Director approves plans, picks scope, defines “done,” rules conflicts, spends budget, judges visible demos, and overrides worker reports. Level 0 is terminal for the climb. Prima may <i>capability</i>-match level 0 work but has <b>no permission</b> to act as level 0 (PR-61 proposal).</p>
   </section>
 
   <section>
@@ -357,7 +376,7 @@ body { margin: 0; font-size: 16px; }
 <tr><td class="mv">PR-50</td><td>A maker never signs off its own work. An independent checker with tools confirms work was done correctly; Prima occasionally checks that the checker works. Onl…</td><td>Axiom 9: the maker is the easiest one to convince.</td><td>4 tests, 1 checker, 0 for signoff</td><td class="dim">Nov 17 (memory 2026-11-29); t679s2977 (Nov 29); a…</td></tr>
 <tr><td class="mv">PR-51</td><td>Every mistake, refusal and catch is a row in docs/quality/CATCH-LOG.md on prima/build. The checker or Prime writes it, never the model that made the mistake. A…</td><td>&quot;It is one place to see where mistakes happen.&quot;</td><td>4 script (format), 1 write</td><td class="dim">t586u (Nov 25)</td></tr>
 <tr><td class="mv">PR-82</td><td>After a build or a return, check the result against the cited designs and the MVP.</td><td>t943u: &#x27;check the result against them.&#x27;</td><td>4 script (diff vs design check list), 1…</td><td class="dim">t943u (Dec 15)</td></tr>
-<tr><td class="mv">PR-83</td><td>Rulings and decisions are recorded in D### records and DIRECTOR-RULINGS, with the message id.</td><td>So they survive Prima getting lost.</td><td>4 script (index row format); 1 write</td><td class="dim">K3 in work map; D144 (Dec 8); practice</td></tr>
+<tr><td class="mv">PR-83</td><td>Rulings and decisions are recorded in numbered decision records and the Director rulings compendium, each row citing <b>what</b> was decided, <b>why</b>, and <b>which conversation or review</b> authorized it (date and plain summary—no orphan rows).</td><td>So they survive Prima getting lost.</td><td>4 script (index row format); 1 write</td><td class="dim">K3 in work map; D144 (Dec 8); practice</td></tr>
 <tr><td class="mv">PR-84</td><td>Workstation is a guided TUI that a model can use, modeled on the Grok Build CLI; he types `workstation` and works inside the session. One TUI for person and mo…</td><td>He wants it simple.</td><td>4 script (word check in docs)</td><td class="dim">t917u-t918u (Dec 14); t944u; v2.3 @28f7ec4</td></tr>
 <tr><td class="mv">PR-63</td><td>Matthew is involved only for new rulings, big issues (a deliverable impossible under the design, a conflict found) and go/hold/redo checkpoints.</td><td>Limited energy.</td><td>2 procedure (climb)</td><td class="dim">Nov 17; t816u (Dec 9)</td></tr>
 <tr><td class="mv">PR-64</td><td>A small SeqAddr search companion checks the rules and finds the core design, rulings and decisions before Prima writes a brief, and the brief cannot go out wit…</td><td>&quot;We need to build what a prime can actually do. With likely a prime companion level 3 mod…</td><td>3 search</td><td class="dim">t943u (Dec 15)</td></tr>
@@ -504,7 +523,7 @@ body { margin: 0; font-size: 16px; }
     <table>
       <thead><tr><th>Id</th><th>Proposed rule (one line)</th><th>Why</th><th>Check</th><th>Source</th></tr></thead>
       <tbody>
-<tr><td class="mv">PR-57</td><td>0 person, 1 large model (LLM), 2 refined compute (procedure), 3 small SeqAddr search model, 4 basic compute (script).</td><td>Like zero in math, the person is the source and the start. Levels 0-2 can handle most wor…</td><td>4 script (level table)</td><td class="dim">t913u, t914u (Dec 14); t919u-t922u</td></tr>
+<tr><td class="mv">PR-57</td><td>0 person (Director: <b>authority and responsibility for outcomes</b>, purpose, taste, grants, checkpoints, can change the goal), 1 large model (LLM), 2 refined compute (procedure), 3 small SeqAddr search model, 4 basic compute (script).</td><td>Like zero in math, the person is the source and the start. Levels 0-2 can handle most wor…</td><td>4 script (level table)</td><td class="dim">t913u, t914u (Dec 14); t943u; t919u-t922u</td></tr>
 <tr><td class="mv">PR-58</td><td>The cheapest level that can do the work does it. An LLM never does what level 4 can. Every task gets a primary, second and third level. A stuck job climbs towa…</td><td>Cost and repeatability.</td><td>4 rule table, then 3 search past tasks,…</td><td class="dim">t913u, t914u (Dec 14); t934u (Dec 14)</td></tr>
 <tr><td class="mv">PR-59</td><td>A stuck procedure climbs to level 2 first (1 accepted). A search that finds nothing goes to the LLM before the Director. Pass marks: 90% on levels, 85% on clim…</td><td>The int-level colab pack defaults he accepted.</td><td>4 script</td><td class="dim">t925u (Dec 14); collab/int-levels-handout-2026-12…</td></tr>
 <tr><td class="mv">PR-60</td><td>The level spec is a command and a template a model can open inside workstation (how levels work, how to elevate).</td><td>&quot;An important piece missing from the work.&quot;</td><td>4 script</td><td class="dim">t915u (Dec 14)</td></tr>
@@ -566,8 +585,20 @@ body { margin: 0; font-size: 16px; }
     </div>
   </section>
 
+  <section id="supplements">
+    <div class="eyebrow">6 · Keeping designs current</div>
+    <h2>Supplements and versions</h2>
+    <p class="para">Work is <b>recursive</b>. When a lesson finds a hole in a core design, the Prime writes a <b>supplement</b> beside that design (markdown, one entry per lesson: hole, where found, lesson, proposed template change). When enough supplements accumulate, the core designer drafts a <b>new version</b> of the design, the Director reviews, then:</p>
+    <ul class="plain">
+      <li><b>Private working copy</b> — full references, inventory ids, Director answers, failures rows.</li>
+      <li><b>Public scrubbed copy</b> — self-contained; states its <b>use test</b> up front; keeps every layout (tables, diagram, screen example); scrubs only words inside; a fresh session with only the public file can follow the setup part and act as Prime.</li>
+      <li><b>Retire</b> the old public copy with a version note and <code>retired-by: &lt;new version&gt;</code> on the old file header.</li>
+    </ul>
+    <p class="para">See <code>docs/design/cores/core-template - Supplement 01.md</code> on this branch for template lessons from the Dec 15 public Prime pass (F-005–F-007).</p>
+  </section>
+
   <section>
-    <div class="eyebrow">6 · Pointers</div>
+    <div class="eyebrow">7 · Pointers</div>
     <h2>Source files</h2>
     <ul class="plain">
       <li><code>docs/prime/PRIME-RULES-INVENTORY.md</code> @ <code>78b7770050fbfe56cb14265fc5957ec9341f759b</code></li>
@@ -581,7 +612,8 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Document history</div>
     <div class="qs">
-      <div class="q warn"><div class="qn">v1.0 · 2026-12-15</div><p>First Prime core: moments, 112 rules mapped, L3 companion sketch, failures loop, level proposal quarantined (t946u).</p></div>
+      <div class="q warn"><div class="qn">v1.1 · 2026-12-15</div><p>Level 0 authority/outcomes (F-005); public use-test setup + layouts (F-006–F-007); supplement cycle; PR-83 practice wording (t957u review).</p></div>
+      <div class="q done"><div class="qn">v1.0 · 2026-12-15</div><p>First Prime core: moments, 112 rules mapped, L3 companion sketch, failures loop, level proposal quarantined (t946u).</p></div>
     </div>
   </section>
 </main>
