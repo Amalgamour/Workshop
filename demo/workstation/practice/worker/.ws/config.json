@@ -1,5 +1,10 @@
 {
   "worker": "codex-practice",
   "role": "builder",
-  "grammar_pack": "../pack.tg.json"
+  "grammar_pack": "../pack.tg.json",
+  "packs_root": "../packs",
+  "face05": {
+    "page": "90.50.10.1701",
+    "pass": 1
+  }
 }

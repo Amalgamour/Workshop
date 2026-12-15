@@ -3,6 +3,10 @@
 For a person running **workstation** with a local Codex worker.  
 Supported now: **Windows** and **Linux**. macOS is **not supported yet**.
 
+**Default (t918u / t939u / t944u):** with no args, `workstation` opens the **guided plain-text session** (`workstation>`). Same commands for a person and a model. The grammar walk stays available as `workstation walk`.
+
+For the core-loop board (page / 05.NN / wNN), Windows exe, and “watch a model” steps, use **[PLAY.md](../PLAY.md)** on branch `cursor/ws-tui-core-loop-2026-12-15` (or the tip that carries PLAY.md).
+
 ## Install and build
 
 Need **Rust** ([rustup](https://rustup.rs)) and **Git**.
@@ -25,11 +29,10 @@ cargo build --release
 # binary: target\release\workstation.exe
 ```
 
-Or download the **Windows CI artifact** from GitHub Actions:
+Or download a **Windows binary**:
 
-1. Open https://github.com/Amalgamour/Workshop/actions/workflows/workstation-os.yml  
-2. Open the newest green run on branch `workstation`.  
-3. Download artifact **`workstation-windows-latest`** (file inside: `workstation.exe`).
+- Core-loop prerelease: https://github.com/Amalgamour/Workshop/releases/tag/ws-tui-core-loop-0.1.0 (`workstation.exe`)
+- Or CI artifact from https://github.com/Amalgamour/Workshop/actions/workflows/workstation-os.yml — newest green run, artifact **`workstation-windows-latest`**.
 
 | OS | Status |
 | --- | --- |
@@ -42,12 +45,16 @@ Or download the **Windows CI artifact** from GitHub Actions:
 
 ## Practice pack (recommended first run)
 
+Prefer the **session** (no args). Inside it: `help`, `show board`, `claim w01`, then `walk` for the grammar return path. Details and sample screens: **[PLAY.md](../PLAY.md)**.
+
 ### Linux
 
 ```bash
 cargo build -q
 cd demo/workstation/practice/worker
-WORKSTATION_ROOT=. ../../../target/debug/workstation walk
+WORKSTATION_ROOT=. ../../../target/debug/workstation
+# or explicit grammar walk only:
+# WORKSTATION_ROOT=. ../../../target/debug/workstation walk
 # when done:
 python3 ../accept_check.py
 ```
@@ -58,14 +65,16 @@ python3 ../accept_check.py
 cargo build -q
 cd demo\workstation\practice\worker
 $env:WORKSTATION_ROOT = "."
-..\..\..\target\debug\workstation.exe walk
+..\..\..\target\debug\workstation.exe
+# or explicit grammar walk only:
+# ..\..\..\target\debug\workstation.exe walk
 # when done:
 py -3 ..\accept_check.py
 # if py is missing: python ..\accept_check.py
 ```
 
 Point **local Codex** at `demo\workstation\practice\worker` as the working directory.  
-Tell it to run the `walk` command above and answer every `>` prompt.  
+Tell it to run `workstation` with no args, answer sign-in `yes`, and use only the printed session commands (or run `walk` inside the session).  
 On **w03**, choose request kind **face** and face **01** (see `PRACTICE.md`).
 
 ## Point Codex at any pack
