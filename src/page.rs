@@ -432,6 +432,19 @@ impl Page {
         if kind == "pack-delegate" {
             return crate::pack_delegate::check_entry(self, actor, d);
         }
+        // Pass 4: an elevation is answered once; a second answer does not load (log SoT).
+        if kind == "answer" {
+            let at = d["elevation"].as_u64().ok_or_else(|| "an answer with no elevation".to_string())?;
+            let Some(elev) = self.elevs.iter().find(|e| e.seq == at) else {
+                return Err(format!("an answer for elevation {at}, which was never elevated"));
+            };
+            if elev.answer.is_some() {
+                return Err(format!(
+                    "an answer for elevation {at}, which is already answered"
+                ));
+            }
+            return Ok(());
+        }
         if !PASS_KINDS.contains(&kind) {
             return Ok(());
         }

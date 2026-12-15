@@ -236,13 +236,58 @@ fn need_item_goes_up_to_prime_and_prime_answers() {
     let seq = e.log().lines().position(|l| l.contains("\"kind\":\"elevate\"")).unwrap() + 1;
     e.no(&["answer", PG, &seq.to_string(), "--text", "no", "--as", "bob"], "only the prime");
     e.no(&["elevate", PG, "1", "--to", "person", "--item", "x", "--as", "bob"], "only Prime sends it up");
-    e.ok(&["elevate", PG, "1", "--to", "person", "--item", "may b change?", "--as", "pri"]);
+    let elev_out = e.ok(&["elevate", PG, "1", "--to", "person", "--item", "may b change?", "--as", "pri"]);
+    assert!(
+        elev_out.contains("elevated") || elev_out.contains("elevation"),
+        "elevate must print a result: {elev_out}"
+    );
     let up = e.log().lines().count();
-    e.ok(&["answer", PG, &seq.to_string(), "--text", "sent up", "--as", "pri"]);
+    let ans_out = e.ok(&["answer", PG, &seq.to_string(), "--text", "sent up", "--as", "pri"]);
+    assert!(
+        ans_out.contains("answered") || ans_out.contains("answer"),
+        "answer must print a result: {ans_out}"
+    );
     e.ok(&["grant", PG, "--paths", "lib/", "--ref", "t2", "--answers", &up.to_string(), "--as", "mat"]);
     let st = e.ok(&["status", PG]);
     assert!(st.contains("waiting: nothing"), "{st}");
     assert!(fs::read_to_string(e.page().join("00.md")).unwrap().contains("src/, lib/ (from t1, t2)"));
+}
+
+/// Pass 4: page answer prints a result; retry is already_done=6 and does not duplicate the log.
+#[test]
+fn pass4_page_answer_prints_and_is_idempotent() {
+    let e = Env::ready("p4ans");
+    e.open("src/a.rs", "cargo --version");
+    let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
+    assert!(e.ret(1, &sha, "bob").0);
+    let elev = e.ok(&["elevate", PG, "1", "--to", "person", "--item", "ok to close?", "--as", "pri"]);
+    assert!(elev.to_ascii_lowercase().contains("elevat"), "elevate prints: {elev}");
+    let seq = e
+        .log()
+        .lines()
+        .position(|l| l.contains("\"kind\":\"elevate\"") && l.contains("ok to close?"))
+        .unwrap()
+        + 1;
+    let before = e.log();
+    let n_before = before.lines().filter(|l| !l.is_empty()).count();
+    let out = e.ok(&["answer", PG, &seq.to_string(), "--text", "yes proceed", "--as", "mat"]);
+    assert!(out.to_ascii_lowercase().contains("answer"), "answer prints: {out}");
+    let mid = e.log();
+    let n_mid = mid.lines().filter(|l| !l.is_empty()).count();
+    assert_eq!(n_mid, n_before + 1, "one answer entry written");
+    let (code, retry) = e.wf_code(&["answer", PG, &seq.to_string(), "--text", "yes again", "--as", "mat"]);
+    assert_eq!(code, 6, "re-answer must exit already_done=6: {retry}");
+    assert!(
+        retry.contains("already answered") || retry.contains("already done"),
+        "{retry}"
+    );
+    let after = e.log();
+    assert_eq!(
+        after.lines().filter(|l| !l.is_empty()).count(),
+        n_mid,
+        "re-answer must not append a duplicate log line"
+    );
+    assert_eq!(after, mid, "page log unchanged on idempotent answer");
 }
 
 #[test]

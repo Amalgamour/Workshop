@@ -1558,14 +1558,32 @@ pub fn elevate(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(to == "prime" || (to == "person" && who == p.prime), "refused: --to prime (anyone), or --to person (only Prime sends it up)")?;
     let item = a.req("item")?;
     no_ctrl(item, "item")?;
-    p.add(who, if who == p.prime { "prime" } else { "builder" }, "elevate", json!({"pass": n, "to": to, "item": item}))
+    p.add(who, if who == p.prime { "prime" } else { "builder" }, "elevate", json!({"pass": n, "to": to, "item": item}))?;
+    let seq = p.events.last().map(|e| e.seq).unwrap_or(0);
+    // Pass 4: ask/elevate must print a result (not silence).
+    println!(
+        "elevated 05.{n:02} to {to} at entry {seq}: {}",
+        chars::escape_line(item)
+    );
+    Ok(())
 }
 
 pub fn answer(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     let seq: u64 = a.pos.get(1).and_then(|x| x.parse().ok()).ok_or("give the elevation's entry number")?;
     let e = p.elevs.iter().find(|e| e.seq == seq).ok_or(format!("no elevation at entry {seq}"))?.clone();
     must_be(p, who, &e.to)?;
-    p.add(who, &e.to, "answer", json!({"elevation": seq, "text": nonblank(a.req("text")?, "text")?}))
+    // Pass 4: retry is already_done — never a duplicate log line.
+    if e.answer.is_some() {
+        return Err(format!("elevation {seq} already answered (already done)"));
+    }
+    let text = nonblank(a.req("text")?, "text")?;
+    p.add(who, &e.to, "answer", json!({"elevation": seq, "text": text}))?;
+    let at = p.events.last().map(|e| e.seq).unwrap_or(0);
+    println!(
+        "answered elevation {seq} at entry {at}: {}",
+        chars::escape_line(text)
+    );
+    Ok(())
 }
 
 #[cfg(test)]

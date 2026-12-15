@@ -528,7 +528,34 @@ impl Store {
             actor,
             json!({"qid": qid, "pack_id": pack_id, "text": text}),
         )?;
-        Ok(json!({ "qid": qid, "pack_id": pack_id, "event": ev["n"] }))
+        // Pass 4: answer prints a structured result (not silence).
+        Ok(json!({
+            "qid": qid,
+            "pack_id": pack_id,
+            "text": text,
+            "answer": { "by": actor, "text": text },
+            "event": ev["n"],
+        }))
+    }
+
+    /// Queue a message to a worker (Codex §6 / §2). Data + event only — no process wake.
+    pub fn workers_message(&mut self, actor: &str, to: &str, text: &str) -> SRes<Value> {
+        let _ = self.load_worker(to)?;
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(StoreErr::Invalid("workers message needs non-blank --text".into()));
+        }
+        let ev = self.append(
+            "worker.message",
+            actor,
+            json!({"to": to, "text": text}),
+        )?;
+        Ok(json!({
+            "to": to,
+            "text": text,
+            "from": actor,
+            "event": ev["n"],
+        }))
     }
 
     pub fn packs_pause(&mut self, actor: &str, id: &str) -> SRes<Value> {
@@ -801,6 +828,7 @@ fn apply_event(
                 "assigned_pack": Value::Null,
                 "last_activity_unix": unix,
                 "outstanding_questions": [],
+                "messages": [],
             });
             for key in [
                 "executable",
@@ -825,6 +853,21 @@ fn apply_event(
                 .get_mut(id)
                 .ok_or_else(|| StoreErr::Other(format!("worker.state missing worker {id}")))?;
             w["state"] = json!(state);
+            w["last_activity_unix"] = json!(unix);
+        }
+        "worker.message" => {
+            let to = body["to"].as_str().unwrap_or("");
+            let w = workers
+                .get_mut(to)
+                .ok_or_else(|| StoreErr::Other(format!("worker.message missing worker {to}")))?;
+            let mut msgs = w["messages"].as_array().cloned().unwrap_or_default();
+            msgs.push(json!({
+                "from": actor,
+                "text": body["text"],
+                "unix": unix,
+                "n": ev["n"],
+            }));
+            w["messages"] = json!(msgs);
             w["last_activity_unix"] = json!(unix);
         }
         "pack.create" => {

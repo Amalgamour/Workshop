@@ -355,6 +355,109 @@ fn trial_once(root: &Path) {
         ],
     );
     expect_ok(&r, "answer");
+    assert!(
+        r.json["data"].get("answer").is_some() || r.json["data"].get("text").is_some() || r.json["data"].get("qid").is_some(),
+        "answer must print a structured result: {}",
+        r.json
+    );
+    let answer_event = r.json["data"]["event"].as_u64().unwrap_or(0);
+    assert!(answer_event > 0, "answer must name its event n");
+
+    // Pass 4: answer retry is already_done=6 and does not append a duplicate event.
+    let events_before = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap();
+    let n_before = events_before.lines().filter(|l| !l.is_empty()).count();
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "answer",
+            "--qid",
+            &qid,
+            "--text",
+            "duplicate attempt",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 6, "re-answer must exit already_done=6, got {} {}", r.status, r.raw);
+    assert_eq!(r.json["code"], "already_done");
+    let events_after = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap();
+    let n_after = events_after.lines().filter(|l| !l.is_empty()).count();
+    assert_eq!(n_after, n_before, "re-answer must not append a duplicate event");
+    assert_eq!(events_after, events_before, "events.jsonl unchanged on idempotent answer");
+
+    // Pass 4: events since checkpoint — only n > since.
+    let checkpoint = answer_event;
+    let r = ws(
+        root,
+        &["events", "list", "--since", &checkpoint.to_string(), "--json"],
+    );
+    expect_ok(&r, "events since answer");
+    assert_eq!(r.json["data"]["since"], checkpoint);
+    for ev in r.json["data"]["events"].as_array().unwrap() {
+        assert!(
+            ev["n"].as_u64().unwrap() > checkpoint,
+            "events --since must omit n<=since: {ev}"
+        );
+    }
+
+    // Pass 4: queued worker message (data only; no process wake) appears in the gate log.
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "message",
+            "--id",
+            "grok-01",
+            "--text",
+            "Prime note: lattice owner is documented; continue.",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "workers message");
+    assert_eq!(r.json["data"]["to"], "grok-01");
+    let msg_n = r.json["data"]["event"].as_u64().unwrap();
+    let r = ws(
+        root,
+        &["events", "list", "--since", &(msg_n - 1).to_string(), "--json"],
+    );
+    expect_ok(&r, "events since message-1");
+    let kinds: Vec<&str> = r.json["data"]["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e["kind"].as_str())
+        .collect();
+    assert!(
+        kinds.iter().any(|k| *k == "worker.message"),
+        "message must be in events since checkpoint: {kinds:?}"
+    );
+    let r = ws(root, &["workers", "status", "--id", "grok-01", "--json"]);
+    expect_ok(&r, "worker status after message");
+    let msgs = r.json["data"]["messages"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    assert!(
+        msgs.iter().any(|m| m["text"].as_str() == Some("Prime note: lattice owner is documented; continue.")),
+        "worker view must show queued messages (rebuildable): {}",
+        r.json
+    );
+
+    // Pack inspect still shows the answered question (discoverable; Codex §6).
+    let r = ws(root, &["packs", "inspect", "--id", "A001", "--json"]);
+    expect_ok(&r, "packs inspect after answer");
+    let qs = r.json["data"]["questions"]
+        .as_array()
+        .expect("questions array on pack view");
+    let q = qs.iter().find(|q| q["qid"] == qid).expect("qid present");
+    assert!(
+        !q["answer"].is_null(),
+        "answered question must carry answer in pack view: {q}"
+    );
 
     // --- Interrupted assignment: pause then resume ---
     let r = ws(

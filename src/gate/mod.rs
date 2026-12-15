@@ -186,6 +186,14 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                         .workers_set_state(who, id, state)
                         .map_err(map_store_err)
                 }
+                "message" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let text = a.req_flag("text")?;
+                    store
+                        .workers_message(who, id, text)
+                        .map_err(map_store_err)
+                }
                 _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
             }
         }
