@@ -16,6 +16,7 @@ pub mod page_set;
 pub mod prompt;
 pub mod render;
 pub mod session;
+mod project;
 mod show;
 mod status;
 pub mod build;
@@ -36,6 +37,8 @@ const HELP: &str = "workstation - Workshop guided TUI (D168 / t918u). Plain-text
                               append report-override on face 05 pass log (§2c)
   work-legacy                 old page claim/return session (kept for comparison)
 Every page-write command needs --as <name> (or set WF_AS).
+  init --project-name NAME --person P [--prime L] [--title T] [--grant PATH] [--workshop] [--as P]
+                              bootstrap a book in the current folder (plain page ids p000001…; --workshop uses DD.SS.BB.PPPP)
   init-page <page> --title T --person P --prime L --grant \"src/,tests/x.rs\" --grant-ref t300u [--system --system-ref tNNNu]
   set-prime <page> <name> --ref tNNNu         person or current prime
   set-pack-delegate <page> <name> --ref tNNNu [--revoke]   person or prime; a pack-delegate may pack, and may not close or sign off
@@ -105,6 +108,10 @@ impl Args {
     }
     pub fn req(&self, k: &str) -> log::Res<&str> {
         self.flag(k).filter(|v| !v.is_empty()).ok_or(format!("missing --{k}"))
+    }
+
+    pub(crate) fn from_parts(pos: Vec<String>, flags: BTreeMap<String, String>) -> Args {
+        Args { pos, flags }
     }
 }
 
@@ -223,6 +230,10 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         // Read only: no lock, no view reprint, no log entry, no git (WF-BOARD.md).
         debug_assert!(!writes(c, &a));
         return board::run(&root, &a);
+    }
+    if c == "init" {
+        need_who(&who)?;
+        return project::init(&root, &a, &who);
     }
     if c == "init-page" {
         need_who(&who)?;
