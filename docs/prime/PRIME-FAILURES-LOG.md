@@ -14,7 +14,7 @@ Counts before Dec 15 were back-filled from memory and the catch log, so they are
 | K2 Made Matthew a gear, or asked what was already answered | PR-25, PR-52, PR-67, PR-106 | 7 | 2 | 9 |
 | K3 Started or ordered work before his plan check or go | PR-35, PR-36, PR-38, PR-39 | 6 | 1 | 7 |
 | K4 Hand-off gaps and session sprawl | PR-16, PR-27 | 6 | 10 | 16 |
-| K5 Did not read approved designs and rulings first | PR-20, PR-46, PR-77 | 5 | 2 | 7 |
+| K5 Did not read approved designs and rulings first | PR-20, PR-46, PR-77 | 5 | 3 | 8 |
 | **All** | | **33** | **16** | **49** |
 
 Back-fill sources: t572u, t614u-t615u, t636u, t676u, t771u, t798u, t800u, t867u, t888u (K1); t189u, t384u, t494u, t642u, t802u, t804u, t816u (K2); t706u, t907u, t910u, t911u, t900u-t908u world lab (K3); t653u, t731u, t732u-t733u, t839u, t840u, t856u (K4); t414u-t416u, Dec 1 v17/v18, t649u-t651u (K5). Catch log: 27 of 70 rows (Nov 23-30) were Prima's own.
