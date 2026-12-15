@@ -15,3 +15,5 @@ This supplement records the **project-wide redraft ruling** and the proposed tem
 | **Lesson** | **Every** rewrite or update of **any** Workshop document or file uses the **redraft** cycle and tool (or `workstation redraft` with identical commands). Copy draft N into N+1, place inline notes, integrate one-by-one with strike, reread, `check` PASS. **No model authors a new version from memory.** Applies to prose, core designs, rules pages, code, comments, and config (passage markers or sidecar for binaries). |
 | **Proposed template change** | Add template section **“Scope: redraft on update”** in every core design: one table mapping artifact kind → passage unit → note attachment. Add checklist before status: “Updates use redraft? Public copy cycle named?” List **exceptions only** as “Needs Director opinion” cards—never silent carve-outs in the designer brief. |
 | **Seated in** | `docs/design/cores/redraft/Redraft Core Design.html` (private v1 · 2026-12-15). |
+
+**Also beside redraft:** `docs/design/cores/redraft/Redraft Core Design - Supplement 01.md` (private) and public twin—hand-mode lessons RS01–RS06 from the first redraft race.
