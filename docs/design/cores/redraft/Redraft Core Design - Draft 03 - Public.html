@@ -434,19 +434,46 @@ The Clay of Experience treats layered intelligence as a collaboration problem.
 <li><b>9 Trial:</b> Benchmark path B2 is the hostile pass; B1 must survive blind compare.</li>
 </ul>
 </section>
-<section id="appendix"><div class="eyebrow">Appendix · Optional helper program (shelved)</div><h2>Optional: a helper program</h2><p class="para">Redraft is model behavior first. A compiled helper was explored and shelved; it is optional and not needed to follow §1b. Scripts may only <b>strip markers</b> or <b>run checklist probes</b> on the clean file when the brief allows—integrations stay by hand.</p>
-<></>
-<></>
-<></>
-<></>
-<></>
+<section id="opinions">
+<div class="eyebrow">8 · Assumptions &amp; exceptions (Director opinion)</div>
+<h2>Built on assumptions until ruled</h2>
+<div class="qs">
+<div class="q now"><div class="qn">RD-O1</div><h4>Typo-one-letter fixes</h4><p><b>Assumed:</b> still need a note (kind=change) for seated docs; tool allows “micro” notes.</p><p class="pa"><b>Needs Director opinion:</b> allow typo fix without note when check PASS on single-char?</p></div>
+<div class="q now"><div class="qn">RD-O2</div><h4>Generated / lock files</h4><p><b>Assumed:</b> Cargo.lock, compiled assets regenerate via compute script—not hand-redraft.</p><p class="pa"><b>Needs Director opinion:</b> list exact paths exempt from redraft.</p></div>
+<div class="q now"><div class="qn">RD-O3</div><h4>Brand-new empty files</h4><p><b>Assumed:</b> first version (v01) is authored once; redraft starts at first <b>update</b> from an existing draft.</p><p class="pa"><b>Needs Director opinion:</b> confirm v01 authoring rules.</p></div>
+<div class="q warn"><div class="qn">RD-O4</div><h4>Binary media</h4><p><b>Assumed:</b> passage = sidecar <code>.redraft/passages.json</code> with hash; notes reference hash transitions.</p><p class="pa"><b>Needs Director opinion:</b> accept sidecar pattern?</p></div>
+<div class="q warn"><div class="qn">RD-O5</div><h4>Public scrub pass</h4><p><b>Assumed:</b> public copy is a <b>second deliverable</b> generated from private with its own redraft cycle if content changes (Supplement 01 S01).</p><p class="pa"><b>Needs Director opinion:</b> one cycle or two linked cycles?</p></div>
+<div class="q now"><div class="qn">RD-O6</div><h4>Passage granularity</h4><p><b>Assumed:</b> default = paragraph; long tables may use row-level passage ids.</p><p class="pa"><b>Needs Director opinion:</b> minimum passage size.</p></div>
+</div>
+</section><section id="appendix"><div class="eyebrow">Appendix · Optional helper program (shelved)</div><h2>Optional: a helper program</h2><p class="para">Redraft is <b>model behavior</b> first. A compiled <b>helper</b> was explored and <b>shelved</b>; it is <b>optional</b> and <b>not needed</b> to follow §1b. When a brief allows, scripts may only <b>strip markers</b> or <b>run checklist probes</b> on the <b>clean</b> file—integrations stay by hand.</p><pre class="screen">workstation&gt; redraft status
+redraft: project: clay-draft-02
+redraft: drafts: 01 02 | open_notes: 2 | last_check: FAIL (2 issues)</pre><div class="tablewrap narrow">
+<table>
+<thead><tr><th>Command</th><th>Purpose (optional helper)</th></tr></thead>
+<tbody>
+<tr><td class="mv"><code>redraft start --from 01 --to 02</code></td><td>Copy draft 01 → 02 byte-for-byte (passages preserved); seed empty note index</td></tr>
+<tr><td class="mv"><code>redraft note --id R005 --passage p012 --kind change --words "…"</code></td><td>Add OPEN note inline + index entry</td></tr>
+<tr><td class="mv"><code>redraft list --open</code></td><td>List OPEN notes (id, passage, kind, first line)</td></tr>
+<tr><td class="mv"><code>redraft strike R005 --by director</code></td><td>Mark note STRUCK after integration recorded</td></tr>
+<tr><td class="mv"><code>redraft reread --draft 02</code></td><td>Start reread pass; optional new notes; logs pass in session</td></tr>
+<tr><td class="mv"><code>redraft check --base 01 --draft 02</code></td><td>Passage-level audit vs notes (report below)</td></tr>
+<tr><td class="mv"><code>redraft status</code></td><td>Summary: drafts present, open notes, last check result</td></tr>
+</tbody>
+</table>
+</div><pre class="screen">PS C:\Workshop\clay-02&gt; redraft start --from 01 --to 02
+redraft: copied draft-01 -&gt; draft-02 (128 passages, 3842 words)
+redraft: copy verify OK (hash match)
+redraft: ready for notes. Next: redraft note …
 
-<></>
-<></>
-<></>
-<></>
-<></>
-<pre class="screen">$ redraft check --base 01 --draft 02
+$ redraft note --id R005 --passage p012 --kind change --words "Keep opening sentence."
+redraft: appended NOTE R005 at passage p012 in draft-02
+redraft: open_notes=1
+
+$ redraft strike R005 --by model:builder
+redraft: R005 STRUCK 2026-12-15T18:40:12Z
+redraft: open_notes=0</pre><pre class="screen">$ redraft list --open
+R007 | p044 | question | "Is level 0 defined here or in Prime core?"
+R009 | p102 | add | "Add worked example for climb path."</pre><pre class="screen">$ redraft check --base 01 --draft 02
 redraft-check: base=draft-01 draft=draft-02
 redraft-check: RESULT FAIL (3 findings)
 
@@ -462,18 +489,7 @@ FINDING UNASKED p031
  draft adds sentence not in any STRUCK add/change note
  hint: add note or revert text
 
-SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre></section><section id="opinions">
-<div class="eyebrow">8 · Assumptions &amp; exceptions (Director opinion)</div>
-<h2>Built on assumptions until ruled</h2>
-<div class="qs">
-<div class="q now"><div class="qn">RD-O1</div><h4>Typo-one-letter fixes</h4><p><b>Assumed:</b> still need a note (kind=change) for seated docs; tool allows “micro” notes.</p><p class="pa"><b>Needs Director opinion:</b> allow typo fix without note when check PASS on single-char?</p></div>
-<div class="q now"><div class="qn">RD-O2</div><h4>Generated / lock files</h4><p><b>Assumed:</b> Cargo.lock, compiled assets regenerate via compute script—not hand-redraft.</p><p class="pa"><b>Needs Director opinion:</b> list exact paths exempt from redraft.</p></div>
-<div class="q now"><div class="qn">RD-O3</div><h4>Brand-new empty files</h4><p><b>Assumed:</b> first version (v01) is authored once; redraft starts at first <b>update</b> from an existing draft.</p><p class="pa"><b>Needs Director opinion:</b> confirm v01 authoring rules.</p></div>
-<div class="q warn"><div class="qn">RD-O4</div><h4>Binary media</h4><p><b>Assumed:</b> passage = sidecar <code>.redraft/passages.json</code> with hash; notes reference hash transitions.</p><p class="pa"><b>Needs Director opinion:</b> accept sidecar pattern?</p></div>
-<div class="q warn"><div class="qn">RD-O5</div><h4>Public scrub pass</h4><p><b>Assumed:</b> public copy is a <b>second deliverable</b> generated from private with its own redraft cycle if content changes (Supplement 01 S01).</p><p class="pa"><b>Needs Director opinion:</b> one cycle or two linked cycles?</p></div>
-<div class="q now"><div class="qn">RD-O6</div><h4>Passage granularity</h4><p><b>Assumed:</b> default = paragraph; long tables may use row-level passage ids.</p><p class="pa"><b>Needs Director opinion:</b> minimum passage size.</p></div>
-</div>
-</section>
+SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre></section>
 
 
 <section><div class="eyebrow">Sources (scrubbed)</div><h2>Further reading</h2><ul class="plain"><li>Core template (section structure and styles)</li><li>Workstation core design (guided TUI, shared transcript)</li><li>Prime core design (brief hand-off, checker gates)</li><li>Nine axioms (standing law text)</li><li>Redraft hand card (one-page execution)</li></ul></section></main>

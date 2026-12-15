@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build Draft 03 public HTML + MD from private Draft 03 HTML (hand-first + appendix)."""
 import sys
-from copy import copy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,42 +95,50 @@ def hand_first_html(pub: str) -> str:
     screen = main.find("section", id="screen")
     commands = main.find("section", id="commands")
     check = main.find("section", id="check")
-    appendix_chunks = []
-    for sec in (screen, commands):
-        if sec:
-            appendix_chunks.extend(list(sec.children))
-            sec.decompose()
 
+    app = soup.new_tag("section", id="appendix")
+    eb = soup.new_tag("div", **{"class": "eyebrow"})
+    eb.string = "Appendix · Optional helper program (shelved)"
+    app.append(eb)
+    h2 = soup.new_tag("h2")
+    h2.string = "Optional: a helper program"
+    app.append(h2)
+    intro = soup.new_tag("p", **{"class": "para"})
+    intro.append(
+        BeautifulSoup(
+            "Redraft is <b>model behavior</b> first. A compiled <b>helper</b> was explored and "
+            "<b>shelved</b>; it is <b>optional</b> and <b>not needed</b> to follow §1b. "
+            "When a brief allows, scripts may only <b>strip markers</b> or <b>run checklist probes</b> "
+            "on the <b>clean</b> file—integrations stay by hand.",
+            "html.parser",
+        )
+    )
+    app.append(intro)
+
+    if screen:
+        pre = screen.find("pre", class_="screen")
+        if pre:
+            app.append(pre.extract())
+        screen.decompose()
+    if commands:
+        tw = commands.find("div", class_="tablewrap")
+        if tw:
+            th_purpose = tw.find("th", string=lambda t: t and "Purpose" in t)
+            if th_purpose:
+                th_purpose.string = "Purpose (optional helper)"
+            app.append(tw.extract())
+        for pre in commands.find_all("pre", class_="screen"):
+            app.append(pre.extract())
+        commands.decompose()
     if check:
         for pre in check.find_all("pre", class_="screen"):
-            appendix_chunks.append(copy(pre))
-            pre.decompose()
+            app.append(pre.extract())
 
-    if appendix_chunks:
-        app = soup.new_tag("section", id="appendix")
-        eb = soup.new_tag("div", **{"class": "eyebrow"})
-        eb.string = "Appendix · Optional helper program (shelved)"
-        app.append(eb)
-        h2 = soup.new_tag("h2")
-        h2.string = "Optional: a helper program"
-        app.append(h2)
-        intro = soup.new_tag("p", **{"class": "para"})
-        intro.append(
-            BeautifulSoup(
-                "Redraft is model behavior first. A compiled helper was explored and shelved; "
-                "it is optional and not needed to follow §1b. Scripts may only <b>strip markers</b> "
-                "or <b>run checklist probes</b> on the clean file when the brief allows—integrations stay by hand.",
-                "html.parser",
-            )
-        )
-        app.append(intro)
-        for ch in appendix_chunks:
-            app.append(ch)
-        opinions = main.find("section", id="opinions")
-        if opinions:
-            opinions.insert_before(app)
-        else:
-            main.append(app)
+    opinions = main.find("section", id="opinions")
+    if opinions:
+        opinions.insert_after(app)
+    else:
+        main.append(app)
 
     # Drop private pointer / version sections from public HTML
     for sec in list(main.find_all("section")):
@@ -218,12 +225,6 @@ def polish_public_md(md: str) -> str:
                     if end != -1:
                         tail = tail[:idx] + tail[end + 3 :]
         md = head + "## Passage audit (not mere word diff)" + tail
-    if "## Optional: a helper program" not in md:
-        md += (
-            "\n\n## Optional: a helper program\n\n"
-            "Redraft is model behavior first. A shelved helper is optional. "
-            "When a brief allows, scripts may strip markers or run checklist probes on the **clean** file only.\n"
-        )
     return md
 
 
@@ -233,7 +234,7 @@ def main():
     pub = hand_first_html(pub)
     pub = pub.replace("</header>", f"</header>\n{gen.USE_TEST_HTML}", 1)
     gen.OUT_HTML.write_text(pub, encoding="utf-8")
-    md = gen.build_md(priv)
+    md = gen.build_md(pub)
     md = md.replace("**Version:** public v1 · 2026-12-15", "**Version:** public Draft 03 · 2026-12-15")
     md = polish_public_md(md)
     gen.OUT_MD.write_text(md, encoding="utf-8")

@@ -22,8 +22,6 @@ If you cannot do all five, the public copy is not done.
 Redraft is the core design for **writing by updating**: an **instruction for how a model behaves** so draft N+1 is always a **copy** of draft N plus **inline review notes**—never a rewrite from memory. The normative path is **hand redraft (§1b)**.
 
 
-
-
 *Checked: core-template · Workstation · Prime · Axioms · Redraft hand card*
 
 
@@ -31,6 +29,16 @@ Redraft is the core design for **writing by updating**: an **instruction for how
 
 
 **Director goal (verbatim):** Director goal (verbatim) “A model loves to create from memory. I have read a document and make suggestions and find the next copy is missing pieces I liked but never talked about because they are good. So I started this. Once a first draft is completed, then we review, either I use a colab or just give my thoughts. Then instead of just making a new document and calling v2, we first copy the existing into the new document, add all the notes we need to correct, then integrate the notes striking the notes until it's done. Then reread it and add more notes if needed. Then integrate those.” “Build this into a tool. It's a core design for writing.” He has had to explain this a dozen times; the design must make it impossible to skip .
+
+
+
+## Standalone hand-out · Draft 03
+
+
+*Use test*
+
+
+A fresh model session with only this page, the Markdown twin, and the Hand Card must pass all five checks—including hand mode on a two-page draft with RS05 on the clean copy; the appendix helper is optional.
 
 
 
@@ -83,13 +91,13 @@ flowchart LR
 
 
 
-## How a model behaves
+## Hand redraft (main process)
 
 
 *1b · Hand redraft (main process · RS01)*
 
 
-This is the main process and the seated “tool”: copy forward, notes in place, integrate one-by-one and strike, reread, working + clean files, final read on clean. §4 describes an optional shelved helper only—not required to comply.
+This is the main process . Follow the table below on every update. The optional appendix describes a shelved helper program; you do not need it to comply.
 
 
 | Step | Hand action | Do not |
@@ -201,9 +209,6 @@ Spine stability (R4): Passages never named in any review note must survive uncha
 
 
 
-
-
-
 ## What the Director sees
 
 
@@ -306,7 +311,64 @@ Checker / Prime: Refuse returns missing RS05 row report; treat missing stale-xre
 
 
 
-## Sources (scrubbed)
+## Optional: a helper program
+
+
+*Appendix · Optional helper program (shelved)*
+
+
+Redraft is model behavior first. A compiled helper was explored and shelved ; it is optional and not needed to follow §1b. When a brief allows, scripts may only strip markers or run checklist probes on the clean file—integrations stay by hand.
+
+
+```
+workstation> redraft status
+redraft: project: clay-draft-02
+redraft: drafts: 01 02 | open_notes: 2 | last_check: FAIL (2 issues)
+```
+
+
+| Command | Purpose (optional helper) |
+| --- | --- |
+| redraft start --from 01 --to 02 | Copy draft 01 → 02 byte-for-byte (passages preserved); seed empty note index |
+| redraft note --id R005 --passage p012 --kind change --words "…" | Add OPEN note inline + index entry |
+| redraft list --open | List OPEN notes (id, passage, kind, first line) |
+| redraft strike R005 --by director | Mark note STRUCK after integration recorded |
+| redraft reread --draft 02 | Start reread pass; optional new notes; logs pass in session |
+| redraft check --base 01 --draft 02 | Passage-level audit vs notes (report below) |
+| redraft status | Summary: drafts present, open notes, last check result |
+
+
+```
+PS C:\Workshop\clay-02> redraft start --from 01 --to 02
+redraft: copied draft-01 -> draft-02 (128 passages, 3842 words)
+redraft: copy verify OK (hash match)
+redraft: ready for notes. Next: redraft note …
+
+$ redraft note --id R005 --passage p012 --kind change --words "Keep opening sentence."
+redraft: appended NOTE R005 at passage p012 in draft-02
+redraft: open_notes=1
+
+$ redraft strike R005 --by model:builder
+redraft: R005 STRUCK 2026-12-15T18:40:12Z
+redraft: open_notes=0
+```
+
+
+```
+$ redraft list --open
+R007 | p044 | question | "Is level 0 defined here or in Prime core?"
+R009 | p102 | add | "Add worked example for climb path."
+```
+
+
+
+
+
+
+## Further reading
+
+
+*Sources (scrubbed)*
 
 
 - Core template (section structure and styles)
@@ -321,6 +383,17 @@ Checker / Prime: Refuse returns missing RS05 row report; treat missing stale-xre
 
 
 
-## Optional: a helper program
 
-Redraft is model behavior first. A shelved helper is optional. When a brief allows, scripts may strip markers or run checklist probes on the **clean** file only.
+## Sources (scrubbed)
+
+
+- Core template (section structure and styles)
+
+- Workstation core design (guided TUI, shared transcript)
+
+- Prime core design (brief hand-off, checker gates)
+
+- Nine axioms (standing law text)
+
+- Redraft hand card (one-page execution)
+

@@ -27,8 +27,9 @@
 | D03-017 | change | Version history Draft 02 superseded · Draft 03 done | STRUCK |
 | D03-018 | change | Public: hand-first lead + appendix (D03-018) | STRUCK |
 | D03-019 | change | Hand Card seated Draft 03 | STRUCK |
+| D03-020 | add | Public appendix: restore D02 command table + CLI samples (UNASKED fix) | STRUCK |
 
-**Totals:** 19 notes · 19 struck · 0 OPEN
+**Totals:** 20 notes · 20 struck · 0 OPEN
 
 ---
 
@@ -65,6 +66,10 @@
 >>> NOTE D03-013 | add | STRUCK 2026-12-15T19:45Z | integrator=cursor:core-designer
 "RS14/b: writer report RS05 pass/fail per row; RS15/f: disclose scripts; strip/check probes OK on clean only."
 <<< END NOTE D03-013
+
+>>> NOTE D03-020 | add | STRUCK 2026-12-15T20:05Z | integrator=cursor:core-designer
+"Restore public Draft 03 appendix parity with public Draft 02: Command table (start/note/list/strike/reread/check/status) and sample pre blocks—no note authorized removal."
+<<< END NOTE D03-020
 
 **Integrated body:** see `Redraft Core Design - Draft 03.html` (clean private) and `Redraft Core Design - Draft 03 - Public.html` / `.md` (scrubbed twins). Mapping: `FIXES-DRAFT03.md`.
 
