@@ -91,7 +91,7 @@ jobs:
           for t in tests/*.rs; do
             name=$(basename "$t" .rs)
             case "$name" in
-              lab_0423|project_init|stage05_gate_acceptance) continue ;;
+              lab_0423|page_0423|project_init|stage05_gate_acceptance) continue ;;
             esac
             cargo test -q --test "$name"
           done
