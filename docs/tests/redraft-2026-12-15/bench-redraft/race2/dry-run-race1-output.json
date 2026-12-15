@@ -1,0 +1,38 @@
+{
+  "dry_run": "race1",
+  "tools": [
+    {
+      "label": "X",
+      "keepers": {
+        "KEPT": 14,
+        "CHANGED": 0,
+        "LOST": 0
+      },
+      "readability": {
+        "orphan_table_row": 7,
+        "leftover_mark": 1
+      },
+      "unasked_count": 12
+    },
+    {
+      "label": "Y",
+      "keepers": {
+        "KEPT": 14,
+        "CHANGED": 0,
+        "LOST": 0
+      },
+      "readability": {
+        "mid_sentence_break": 1,
+        "broken_table_gap": 2,
+        "orphan_table_row": 7,
+        "leftover_mark": 2
+      },
+      "unasked_count": 8
+    }
+  ],
+  "cumulative_X": {
+    "KEPT": 14,
+    "CHANGED": 0,
+    "LOST": 0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Redraft touch-map (one round, one writer)",
+  "type": "object",
+  "required": ["touches"],
+  "properties": {
+    "touches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["note_id", "round", "anchor"],
+        "properties": {
+          "note_id": { "type": "string" },
+          "round": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "anchor": { "type": "string", "minLength": 8 },
+          "instruction": { "type": "string" },
+          "pad_chars": { "type": "integer", "default": 200 }
+        }
+      }
+    }
+  }
+}

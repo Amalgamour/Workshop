@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Redraft bench keeper register",
+  "type": "object",
+  "required": ["keepers"],
+  "properties": {
+    "keepers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^K[0-9]{2,}$" },
+          "text": { "type": "string", "minLength": 20 },
+          "section_hint": { "type": "string" }
+        }
+      }
+    }
+  }
+}
