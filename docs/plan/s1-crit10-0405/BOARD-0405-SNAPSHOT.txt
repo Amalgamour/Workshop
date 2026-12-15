@@ -1,0 +1,14 @@
+BOARD  page 90.50.10.0405 (Cursor cloud agent setup SOP)  person: mat  prime: Prima
+  log: 27 entries, last entry 2026-12-09T18:32:20Z, head c6f6c91e0b02; board time 2026-12-09T18:32:20Z; read only, built from the log
+ATTENTION (most urgent first)
+  WAITING CHECK 05.01: returned by Cursor-Builder-1 at entry 26. Next: a checker (not the builder) runs wf check 90.50.10.0405 1
+COLUMNS (tool word [side label]: count; who owes the next move)
+  Draft [estimate]: 0; next move: Prime: wf pack
+  Ready [ready for a bay]: 0; next move: any builder: wf claim
+  Working [in the bay]: 0; next move: the builder who claimed it
+  Waiting check [waiting QC]: 1; next move: a checker who is not the builder
+    05.01  CURSOR-S1-CRIT10-01 pass 05.01 proves MVP section 4 crite...  (return)
+           held by Cursor-Builder-1 | next: a checker (not the builder) runs wf check 90.50.10.0405 1 | age 0m | open questions 0, refused returns 0, failed checks 0
+  Checked [QC done]: 0; next move: Prime: wf signoff, then wf close
+  Closed [delivered]: 0 (passed 0, failed 0, blocked 0, needs-authority 0); next move: nobody
+  footer: nothing cut. Full card: wf board 90.50.10.0405 --card NN

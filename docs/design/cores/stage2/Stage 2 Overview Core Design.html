@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 2 Overview Core Design</title>
+<meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 12.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.flow .t-zone { font-size: 12.5px; }
+.flow .t-edge { font-size: 12.5px; }
+
+.lane { fill: var(--soft); stroke: var(--line); }
+.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
+.screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
+.screen b { color: var(--fix); font-weight: 500; }
+.vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · stage 2 overview core design · v5</div>
+    <h1>Stage 2 Overview Core Design</h1>
+    <p class="lead">Stage 2 works toward the <em>Workshop Manager</em>: the board, sign-in, and the start of seeing wf connected into the Workshop Manager. Lock the door moves to a later stage.</p>
+    <div class="titleblock">
+      <span>Matthew t832u; STAGE-PAGE-SPACES.md; Matthew t813u, t824u</span>
+      <span>v5 · 2026-12-09</span>
+      <span class="status">Status: proposal, not seated</span>
+    </div>
+  </header>
+  <section>
+    <div class="eyebrow">Goals</div>
+    <h2>What Stage 2 works toward</h2>
+    <div class="cards">
+      <div class="card k-build"><h4>1 · Start the Workshop Manager</h4><p>Start the Workshop Manager, so you can see the work without running commands.</p></div>
+      <div class="card k-note"><h4>2 · Show the board</h4><p>Show the board in the Workshop Manager: who holds each page, what step it's on, and what's next.</p></div>
+      <div class="card k-judge"><h4>3 · Add sign-in</h4><p>Add sign-in, so the Workshop Manager knows who is working.</p></div>
+      <div class="card k-prove"><h4>4 · Connect wf</h4><p>Start connecting wf into the Workshop Manager, so the board and sign-in read what wf records.</p></div>
+    </div>
+    <p class="note">These four goals are the ones Matthew approved on 2026-12-09 (t832u). Proposal, not seated. Lock the door is not a Stage 2 goal; it moves to a later stage. Which later stage is not named yet.</p>
+  </section>
+  <section>
+    <div class="eyebrow">1 · The thousand</div>
+    <h2>Three bands we frame first</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 520" role="img" aria-label="Stage 2 thousand 1000 to 1999. N0 plan band 1000 to 1099 with register 1000 and master 1001. N4 dev band 1400 to 1499 we start here. N7 labs 1700 to 1799. Other hundreds TBD. Grey wf holds templates. Purple only Prime opens bands. Red only compute writes after lock.">
+          <defs><marker id="o1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-read" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <text class="t-zone" x="30" y="28">STAGE 2 · 1000–1999 · WORKSHOP MANAGER (FRAMING)</text>
+          <rect class="box-tmpl" x="30" y="48" width="220" height="90" rx="8"/><text class="t-title t-tmpl" x="140" y="82" text-anchor="middle">N0 · 1000–1099</text><text class="t-sub big" x="140" y="108" text-anchor="middle">plan and docs</text><text class="t-chip" x="140" y="128" text-anchor="middle">reg 1000 · master 1001</text>
+          <rect class="box-guard" x="280" y="48" width="220" height="90" rx="8"/><text class="t-title t-guard" x="390" y="82" text-anchor="middle">N4 · 1400–1499</text><text class="t-sub big" x="390" y="108" text-anchor="middle">dev / workflow start</text><text class="t-chip" x="390" y="128" text-anchor="middle">reg 1400 · master 1401</text>
+          <rect class="box" x="530" y="48" width="180" height="90" rx="8"/><text class="t-title" x="620" y="88" text-anchor="middle">1100–1399</text><text class="t-sub" x="620" y="112" text-anchor="middle">TBD</text>
+          <rect class="box" x="730" y="48" width="180" height="90" rx="8"/><text class="t-title" x="820" y="88" text-anchor="middle">1500–1699</text><text class="t-sub" x="820" y="112" text-anchor="middle">TBD</text>
+          <rect class="box-note" x="930" y="48" width="220" height="90" rx="8"/><text class="t-title" x="1040" y="82" text-anchor="middle">N7 · 1700–1799</text><text class="t-sub big" x="1040" y="108" text-anchor="middle">Stage 2 labs</text><text class="t-chip" x="1040" y="128" text-anchor="middle">reg 1700 · master 1701</text>
+          <rect class="box-clerk" x="30" y="180" width="1120" height="64" rx="8"/><text class="t-title big2" x="50" y="212">wf · compute · holds templates (C1)</text><text class="t-sub big" x="50" y="234">Prime opens bands · workers run packs · lock the door is a later stage</text>
+          <rect class="box-store" x="360" y="280" width="460" height="54" rx="6"/><text class="t-title" x="590" y="303" text-anchor="middle">Gate · /propose</text><text class="t-sub" x="590" y="323" text-anchor="middle">only path to books/</text>
+          <line class="e e-write" x1="590" y1="244" x2="590" y2="276" marker-end="url(#o1)"/>
+          <text class="t-edge l-write" x="598" y="262">writes</text>
+          <rect class="host" x="30" y="370" width="1120" height="120" rx="8"/><text class="t-zone" x="50" y="398">LATER (NOT THIS DRAWING)</text><text class="t-sub big" x="50" y="424">fsync · crash tests · writer list file outside books/</text><text class="t-sub big" x="50" y="448">lock the door moved to a later stage (Matthew, 2026-12-09)</text>
+        </svg>
+      </div>
+      <figcaption>Teal = templates and band heads. Purple = Prime steps. Red = compute writes. Dashed = later hardening.</figcaption>
+    </figure>
+  </section>
+  <section>
+    <div class="eyebrow">2 · MVP order</div>
+    <h2>What page setup follows these cores</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 280" role="img" aria-label="Order: plan band N0, then N4 dev band open, then labs N7. Lock the door moved to a later stage. Passes on 05.NN use draft ready return review closed.">
+          <defs><marker id="o2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-guard" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="box-tmpl" x="40" y="60" width="220" height="70" rx="8"/><text class="t-title" x="150" y="92" text-anchor="middle">1 · Plan band</text><text class="t-sub" x="150" y="114" text-anchor="middle">1000–1001</text>
+          <rect class="box-guard" x="310" y="60" width="220" height="70" rx="8"/><text class="t-title t-guard" x="420" y="92" text-anchor="middle">2 · Open N4</text><text class="t-sub" x="420" y="114" text-anchor="middle">1400–1401</text>
+          <rect class="box-note" x="580" y="60" width="220" height="70" rx="8"/><text class="t-title" x="690" y="92" text-anchor="middle">3 · Labs N7</text><text class="t-sub" x="690" y="114" text-anchor="middle">1700–1701</text>
+          <rect class="host" x="850" y="60" width="280" height="70" rx="8"/><text class="t-title" x="990" y="92" text-anchor="middle">Lock the door</text><text class="t-sub" x="990" y="114" text-anchor="middle">moved to a later stage</text>
+          <line class="e" style="stroke:var(--guard)" x1="260" y1="95" x2="306" y2="95" marker-end="url(#o2)"/>
+          <line class="e" style="stroke:var(--guard)" x1="530" y1="95" x2="576" y2="95" marker-end="url(#o2)"/>
+          <text class="t-sub" x="590" y="200" text-anchor="middle">Pack on 05.NN: draft → ready → return → review → closed (t823u). “Ready” = pack ready for building (t828u), not band state.</text>
+        </svg>
+      </div>
+      <figcaption>Page-setup <strong>design</strong> reading order — not kernel K8 pass order. Design proceeds tonight (t829u, t830u); Stage 2 <code>05.NN</code> builder passes stay parked.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Door sense</div>
+    <h2>R13 and Note 2 both stay on the record</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 200" role="img" aria-label="R13 seated all-zero door sense. Note 2 Stage 2 plus NN00 NN99 pair. Amendment pending.">
+          <rect class="box" x="40" y="50" width="500" height="100" rx="8"/>
+          <text class="t-title" x="60" y="82">R13 (seated)</text>
+          <text class="t-sub big" x="60" y="108">Door = all-zero sentinel (narrow read)</text>
+          <rect class="box-tmpl" x="640" y="50" width="500" height="100" rx="8"/>
+          <text class="t-title t-tmpl" x="660" y="82">Note 2 (Stage 2+ map)</text>
+          <text class="t-sub big" x="660" y="108">Door = NN00 + NN99 pair</text>
+          <text class="t-sub big" x="660" y="132">See SEQADDR-AMENDMENT draft Follow-up C</text>
+          <line class="e e-read" x1="540" y1="100" x2="636" y2="100"/>
+        </svg>
+      </div>
+      <figcaption>Do not seat rulings here. Do not delete R13 (axiom 6).</figcaption>
+    </figure>
+  </section>
+  <section>
+    <div class="eyebrow">On screen</div>
+    <h2>What someone types</h2>
+<pre class="screen">$ wf build
+<span class="w">wf:</span> Which desk page? (example 90.50.10)
+&gt; 90.50.10.1000
+<span class="w">wf:</span> This is Stage 2 N0 · plan band. Open register 1000 from template?
+&gt; yes
+<span class="w">wf:</span> <span class="ok">Band drafted (state: draft).</span> Not seated.</pre>
+  </section>
+  <section>
+    <div class="eyebrow">Decided</div>
+    <h2>Matthew's words</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">S2-D10</div><h4>Framing first</h4><p>"So be careful about over working.  We are aiming for a complete loop weakness in if only prime can close does need to be done.  But later.  This is like adding locks to the doors before the framing is completed."</p><p class="pa">These cores show shape; enforcement detail is named as later. DIRECTOR-WORDS-t813u.md (Matthew, t813u).</p></div>
+      
+      <div class="q done"><div class="qn">S2-D2</div><h4>N4 is where we start dev</h4><p>"N4 is the dev space we start with.  N0 is the location the MPV, specs, design, docs,  N7 is the labs space, everything else is TBD.  We don't have work for them yet."</p><p class="pa">Matthew widget answer, Note 6 (STAGE-PAGE-SPACES-NOTES.md). Stage 2 N4 = 1400–1499 per §2 table.</p></div>
+      
+      <div class="q done"><div class="qn">S2-D11</div><h4>Stage 2 works toward the Workshop Manager</h4><p>"isn't stage two our working towards our workshop manager, with the board, the sign in and being able to start to see the wf being interconnected into the workshop manager? I don't see any goals on it yet."</p><p class="pa">Matthew, t832u, 2026-12-09. He then approved these four goals and moved lock the door to a later stage.</p></div>
+      <div class="q done"><div class="qn">S2-D12</div><h4>Lock the door moves later</h4><p>"Move lock the door to a later stage."</p><p class="pa">Matthew, answer to the Stage 2 question, 2026-12-09. The later stage is not named.</p></div>
+      <div class="q done"><div class="qn">S2-D13</div><h4>Four Stage 2 goals</h4><p>"Yes, use those four goals."</p><p class="pa">Matthew, answer to the Stage 2 question, 2026-12-09. The four goals are in the Goals section above.</p></div>
+      <div class="q done"><div class="qn">S2-D1</div><h4>Stage 2 at 1000</h4><p>"It should live at 1700-1799.  1000-1999 is stage 2 N7 is the normal place for labs.  So labs band would be 1700-1799"</p><p class="pa">Stage 2 thousand and N7 labs band. Source: STAGE-PAGE-SPACES-NOTES.md Note 5 (Matthew).</p></div>
+    </div>
+  </section>
+  <section>
+    <div class="eyebrow">Answered</div>
+    <h2>Recorded in PRIMA-ANSWERS.md</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">S2-Q1 · YES</div><h4>Unpark vs design-only</h4><p>Passes stay parked; core designs and page drafts allowed.</p><p class="pa">Prima answer, 2026-12-09.</p></div>
+      <div class="q done"><div class="qn">S2-Q2 · YES</div><h4>Desk address</h4><p>Keep <code>90.50.10</code> in drawings.</p><p class="pa">Prima assumption, 2026-12-09.</p></div>
+    </div>
+    <p class="note">Open questions empty — batch 1 closed. See <code>PRIMA-ANSWERS.md</code>.</p>
+  </section>
+  <section>
+    <div class="eyebrow">Changes by version</div>
+    <div class="qs">
+      <div class="q"><div class="qn">v5</div><p>Matthew t832u: goals added. Stage 2 works toward the Workshop Manager, the board, sign-in, and wf connected into it. Lock the door moved to a later stage.</p></div>
+      <div class="q"><div class="qn">v4</div><p>REVIEW-21: S2-D10 verbatim t813u.</p></div>
+      <div class="q"><div class="qn">v3</div><p>§3 door sense; S2-D10; full Note 5/6 quotes; Q1/Q2 to Answered (REVIEW-2 NR2).</p></div>
+      <div class="q"><div class="qn">v2</div><p>Door R13+Note 2; N7 master 1701; page-setup caption; fonts.</p></div>
+      <div class="q"><div class="qn">v1</div><p>First Stage 2 overview: thousand map, MVP order, links to sibling cores.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

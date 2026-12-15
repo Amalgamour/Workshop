@@ -1,0 +1,22 @@
+ws: You are grammar-demo, builder. Right? (yes / no)
+> ws: Signed in.
+ws: Pack: pong test · grammar tg-0.1
+ws: Goals: Build a pong game; See face 01 at address 90.50.10.1701/01
+ws: Lead work items (why is from the lead — not asked here):
+ws:   w01: Design and build the screen (paddles)
+ws:     lead why: Paddles first because they are the skeleton and we build a first successful loop first.
+ws:     prompt: (What was the outcome?)
+ws:   w02: Ball motion and scoring
+ws:     lead why: Ball second because paddle bounds define the court the ball must respect.
+ws:     prompt: (What was the outcome?)
+ws:   w03: Play-test and notes
+ws:     lead why: Play-test third because feel beats untested collision math.
+ws:     prompt: (What was the outcome?)
+ws: Item 1 of 3 (w01). Response:
+> ws: Requests for w01 (empty if none):
+> ws: Item 2 of 3 (w02). Response:
+> ws: Requests for w02 (empty if none):
+> ws: Item 3 of 3 (w03). Response:
+> ws: Requests for w03 (empty if none):
+> ws: Return filed: .ws/outbox/return.tg.json
+ws: Run check.py against pack.tg.json and return.tg.json when ready.

@@ -217,6 +217,14 @@ why: each decision appears here once, with every place it is written, so repeats
 | D159 | Lighter checks are allowed for small work now. Matthew, Dec 8 2026, answering PAGE-0449 FC6: "allow lighter checks for small work now". Prima's reading: this replaces the "full ceremony until seated" default; what counts as small and what the lighter check is go into the wf change plan for Matthew to see. A check is never skipped entirely (axiom 9). | docs/plan/cursor-wf-rewrite-0445-0449/PAGE-0449.md (branch gbtest/wf-rewrite-2026-12-08, 5f4bbb5b) | ruling |
 | D160 | Add a Prime-only `unclaim` command to free a stuck claim, with a logged why. Matthew, Dec 8 2026, t807u, answering PAGE-0449 Q8 card ("Yes, Prime-only with a logged why"): "Yes". Prima's reading: only Prime may run it (no sub-lead proxy, per Matthew's "Prime-only"; corrected same day after the build check); the why goes in the log; pack 0447-05.09 may now be issued. | docs/plan/cursor-wf-rewrite-0445-0449/PAGE-0449.md (branch gbtest/wf-rewrite-2026-12-08, 2a1e0114) | ruling |
 | D161 | The workflow pin moves from 1034432b to f8ae3863: the D153-D160 wf rewrite (15 packs, PR #10, branch gbtest/wf-build-2026-12-08), landed by fast-forward of `workflow`. Proof: full cargo test green, independent checker build check, 99/99 scratch rollout steps. Note: the old wf at 1034432b cannot read a page after the new wf has written to it (one-way per page). Director yes on Dec 8 2026 (card t807s3739: "Pin: yes, land PR #10 and move the pin"). | docs/plan/cursor-wf-build/REVIEW.md (workflow, f8ae3863) | ruling |
+| D162 | Axiom cites on a (why) use axiom **number** (D17 / Axioms.md). A cite is **optional** and used only when the axiom would change the outcome. Axioms narrow intelligence to solve a problem; they are not a required stamp on every why. Matthew t885u, Dec 12 2026, 12:05 PM CST. | docs/design/DECISION-REVIEW-2026-12-12.md A1; docs/spec/Axioms.md:5 | ruling |
+| D163 | On a successful work item, skip the requests line. A request exists only when the worker cannot complete the task, or needs more permission or authority. Matthew t885u, Dec 12 2026, 12:05 PM CST. | docs/design/DECISION-REVIEW-2026-12-12.md A2 | ruling |
+| D164 | `gap` means a **known gap**: missing that is outside the task frame and left alone on purpose, with an optional note of which stage should complete it. Matthew t885u, Dec 12 2026, 12:05 PM CST. Open assumption: old “your why missed Y” critique is not a gap (Prima assumes request or note). | docs/design/DECISION-REVIEW-2026-12-12.md A3 | ruling |
+| D165 | A **reason** is a plain explanation and needs no axiom. An **issue** is a problem found even on a successful job. Matthew t885u confirmed, Dec 12 2026, 12:05 PM CST. | docs/design/DECISION-REVIEW-2026-12-12.md A5 | ruling |
+| D166 | `workstation` is the new branch that carries the new version (t885u: "New branch /workstation"). Keep the existing `workstation` branch cut from wf tip `c5be1ad7`. Prima assumption that this tip reading is right. | docs/design/DECISION-REVIEW-2026-12-12.md A6 | ruling |
+| D167 | Workstation is the new version built from wf: a guided CLI for models to follow and complete work. Next build uses the grammar walk (Dec 11 pack-why); no “why are you taking this job”. Matthew t885u, Dec 12 2026, 12:05 PM CST. | docs/design/DECISION-REVIEW-2026-12-12.md A7 | ruling |
+| D168 | The product binary and user-facing text say **workstation** now. Matthew t885u ("Now."), Dec 12 2026, 12:05 PM CST. | docs/design/DECISION-REVIEW-2026-12-12.md A8 | ruling |
+| D169 | Workstation runs a template; the pack comes from that template. A model gets face 01 only by requesting it. Results return to face 05 via tails and never become a new faced page. No field-line-to-face map. Matthew t885u direction; t886u confirms reading, Dec 12 2026, 12:07 PM CST. | docs/design/DECISION-REVIEW-2026-12-12.md A4 | ruling |
 
 ## Axioms
 
@@ -258,8 +266,8 @@ why: each decision appears here once, with every place it is written, so repeats
 Counted from the tables above. "spec + ruling" (D48) counts as spec.
 
 - **spec:** 88
-- **ruling:** 19
+- **ruling:** 27
 - **open:** 37
-- **all:** 144
+- **all:** 152
 
 A spec row with an open part in brackets counts as spec. That part is asked in OPEN.md.
