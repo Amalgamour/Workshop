@@ -1,37 +1,43 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Redraft Core Design (public)</title><style>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Redraft Core Design (public)</title>
+<style>
 
 /* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
 :root {
-  --bg: #f3f5f3;
-  --panel: #ffffff;
-  --fg: #1b2220;
-  --muted: #5a6560;
-  --line: #c4ccc8;
-  --soft: #e6ebe8;
-  --submit: #c2410c;
-  --write: #9f1239;
-  --issue: #1d4ed8;
-  --ident: #15803d;
-  --fix: #a16207;
-  --read: #6b7570;
-  --guard: #7c3aed;
-  --tmpl: #0f766e;
-  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
-  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+ --bg: #f3f5f3;
+ --panel: #ffffff;
+ --fg: #1b2220;
+ --muted: #5a6560;
+ --line: #c4ccc8;
+ --soft: #e6ebe8;
+ --submit: #c2410c;
+ --write: #9f1239;
+ --issue: #1d4ed8;
+ --ident: #15803d;
+ --fix: #a16207;
+ --read: #6b7570;
+ --guard: #7c3aed;
+ --tmpl: #0f766e;
+ --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+ --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+ --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
-    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
-    color-scheme: dark;
-  }
+ :root:not([data-theme="light"]) {
+ --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+ --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+ color-scheme: dark;
+ }
 }
 :root[data-theme="dark"] {
-  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
-  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
-  color-scheme: dark;
+ --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+ --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+ color-scheme: dark;
 }
 body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
 .sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
@@ -139,17 +145,17 @@ ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 8
 .conn .scroll { border: none; background: transparent; }
 .conn .scroll svg { min-width: 760px; }
 @media (max-width: 900px) {
-  .app-grid { grid-template-columns: 1fr; }
-  .pane { border-right: none; border-bottom: 1px solid var(--line); }
-  .example { margin-left: 0; }
+ .app-grid { grid-template-columns: 1fr; }
+ .pane { border-right: none; border-bottom: 1px solid var(--line); }
+ .example { margin-left: 0; }
 }
 .note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
 
 /* Always dark: Director prefers the dark core design look */
 :root, :root[data-theme="light"], :root[data-theme="dark"] {
-  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
-  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
-  color-scheme: dark;
+ --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+ --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+ color-scheme: dark;
 }
 body { margin: 0; font-size: 16px; }
 .lead { font-size: 18px; }
@@ -199,8 +205,103 @@ body { margin: 0; font-size: 16px; }
 .vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
 .q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
 
-</style></head><body><main class="sheet"><header><div class="eyebrow">Amalgamour Workshop · Redraft core · private v1 · 2026-12-15</div><h1>Redraft Core Design</h1><p class="lead"><b>Redraft</b>is the core design for<b>writing by updating</b>: a guided cycle and a small Rust CLI so draft N+1 is always a<b>copy</b>of draft N plus<b>inline review notes</b>—never a rewrite from memory. It seats inside<b>workstation</b>(same commands, answers, and log for the Director on Windows PowerShell and for models on Linux).</p><div class="titleblock"><span>Public hand-out · Public hand-out planned (S02)</span><span>Checked: core-template @ · Supplement 01 @ · Supplement 02 (this branch) · Workstation core @ · Prime core @ · Axioms · Clay Draft 02 @</span><span class="status">Status: design drawing — tool not built (Step B)</span></div><div class="fixnote"><span>Director goal (verbatim)</span>“A model loves to create from memory. I have read a document and make suggestions and find the next copy is missing pieces I liked but never talked about because they are good. So I started this. Once a first draft is completed, then we review, either I use a colab or just give my thoughts. Then instead of just making a new document and calling v2, we first copy the existing into the new document, add all the notes we need to correct, then integrate the notes striking the notes until it's done. Then reread it and add more notes if needed. Then integrate those.”<br/><br/>“Build this into a tool. It's a core design for writing.” He has had to explain this a dozen times; the design must make it<b>impossible to skip</b>.</div></header>
-<section id="use-test"><div class="eyebrow">Use test</div><h2>Standalone hand-out</h2><p class="para">A fresh session with only this file must pass the five checks listed in the public Markdown twin (scope, cycle, note, commands, check report).</p></section><section id="scope"><div class="eyebrow">0 · Scope (project-wide ruling · Dec 15, 2026)</div><h2>Every rewrite uses redraft</h2><p class="para"><b>Ruling:</b>This is how we do<b>any</b>rewrite or update of<b>any</b>document or file in the Workshop project. The redraft cycle and tool (or<code>workstation redraft …</code>with identical behavior) is mandatory.<b>No model writes a new version from memory</b>, calls it v2, or “refreshes” prose without a copied predecessor and struck notes.</p><div class="tablewrap narrow"><table><thead><tr><th>Artifact kind</th><th>What counts as a “passage”</th><th>How notes attach</th></tr></thead><tbody><tr><td class="mv">Prose (papers, rules, packs)</td><td>Paragraph or list block between<code>&lt;!-- redraft:passage id="pNNN" --&gt;</code>markers</td><td>Inline note blocks immediately under the passage they target</td></tr><tr><td class="mv">Core design HTML</td><td>Each<code>&lt;section&gt;</code>, table row, or<code>&lt;pre class="screen"&gt;</code>block tagged with a passage id</td><td>Notes beside the row/section; diagram text notes reference passage ids on labels</td></tr><tr><td class="mv">Rules / inventory rows</td><td>One rule = one passage (stable rule slug, not PR number alone)</td><td>change/add/remove/question notes per row; struck note required before row text changes</td></tr><tr><td class="mv">Source code</td><td>Function, module, or hunk region with passage id in a leading comment</td><td>Notes in<code>.redraft/notes.toml</code>point at file+passage; integration = git patch linked to note id on strike</td></tr><tr><td class="mv">Code comments &amp; docstrings</td><td>Same as code; comment blocks are passages</td><td>No silent doc polish—notes required when meaning changes</td></tr><tr><td class="mv">Config / structured data</td><td>Key path or stanza with passage id in preceding comment</td><td>change/remove notes;<code>check</code>compares serialized form per passage</td></tr></tbody></table></div><p class="note"><b>Prime hand-off:</b>Briefs name redraft when updating seated docs; builders run<code>redraft check</code>before return; checker refuses returns with FAIL unless open notes are zero (Prime core M3).</p></section><section id="cycle"><div class="eyebrow">1 · The cycle</div><h2>Copy first; integrate notes; never from memory</h2><figure class="flow"><div class="scroll strip"><svg aria-label="Redraft cycle" role="img" viewbox="0 0 1180 220"><text class="t-zone" text-anchor="middle" x="590" y="20">REDRAFT CYCLE · AXIOM 6 LINEAGE · NO REWRITE FROM MEMORY</text><rect class="box-clerk" height="44" rx="6" width="130" x="30" y="50"></rect><text class="t-title" text-anchor="middle" x="95" y="78">Draft N</text><rect class="box-guard" height="44" rx="6" width="150" x="180" y="50"></rect><text class="t-title" text-anchor="middle" x="255" y="78">Review</text><rect class="box-tmpl" height="44" rx="6" width="150" x="350" y="50"></rect><text class="t-title t-tmpl" text-anchor="middle" x="425" y="78">start to N+1</text><rect class="box-store" height="44" rx="6" width="150" x="520" y="50"></rect><text class="t-title" text-anchor="middle" x="595" y="78">Notes inline</text><rect class="box-store" height="44" rx="6" width="150" x="690" y="50"></rect><text class="t-title" text-anchor="middle" x="765" y="78">Integrate</text><rect class="box-note" height="44" rx="6" width="130" x="860" y="50"></rect><text class="t-title" text-anchor="middle" x="925" y="78">Reread</text><rect class="box-guard" height="44" rx="6" width="140" x="1010" y="50"></rect><text class="t-title" text-anchor="middle" x="1080" y="78">check</text><line class="e e-issue" x1="160" x2="180" y1="72" y2="72"></line><line class="e e-tmpl" x1="330" x2="350" y1="72" y2="72"></line><line class="e e-write" x1="500" x2="520" y1="72" y2="72"></line><line class="e e-write" x1="670" x2="690" y1="72" y2="72"></line><line class="e e-fix" x1="840" x2="860" y1="72" y2="72"></line><line class="e e-ident" x1="990" x2="1010" y1="72" y2="72"></line><text class="t-sub" text-anchor="middle" x="590" y="140">Done only when check PASS and zero OPEN notes. Loop reread → new notes → integrate until clean.</text></svg></div><figcaption>Teal = copy step (mandatory). Purple = human/model review. Orange = edit only via struck notes. Green = reread pass.</figcaption></figure><div class="tablewrap narrow"><table><thead><tr><th>Step</th><th>What happens</th><th>Forbidden</th></tr></thead><tbody><tr><td class="mv">1</td><td>Draft N is reviewed (Director notes or colab review pack).</td><td>—</td></tr><tr><td class="mv">2</td><td><code>redraft start</code>copies draft N<b>word for word</b>into draft N+1 (all passage markers preserved).</td><td>Paste from memory; empty v2 file</td></tr><tr><td class="mv">3</td><td>Every review comment becomes an inline<b>note</b>at the passage it targets.</td><td>Orphan notes; notes in a side chat only</td></tr><tr><td class="mv">4</td><td>Integrate notes<b>one at a time</b>; strike each note when its change is applied.</td><td>Bulk rewrite; strike before change</td></tr><tr><td class="mv">5</td><td><code>redraft reread</code>— read whole draft N+1; add new notes if needed; integrate those.</td><td>Declare done with open notes</td></tr><tr><td class="mv">6</td><td><code>redraft check</code>— PASS required to call draft N+1 done.</td><td>Director “success” without check</td></tr></tbody></table></div></section><section id="notes"><div class="eyebrow">2 · Note format</div><h2>Visible, inline, strikable history</h2><div class="tablewrap narrow"><table><thead><tr><th>Field</th><th>Required</th><th>Values</th></tr></thead><tbody><tr><td class="mv">id</td><td>yes</td><td><code>R001</code>… unique in draft folder</td></tr><tr><td class="mv">kind</td><td>yes</td><td><code>change</code>·<code>add</code>·<code>remove</code>·<code>question</code></td></tr><tr><td class="mv">state</td><td>yes</td><td><code>OPEN</code>·<code>STRUCK</code>(timestamp + actor on strike)</td></tr><tr><td class="mv">reviewer_words</td><td>yes</td><td>Verbatim reviewer text (Director or colab)</td></tr><tr><td class="mv">passage</td><td>yes</td><td><code>pNNN</code>matching markers in draft body</td></tr></tbody></table></div><pre class="screen">&lt;!-- redraft:passage id="p012" --&gt;
+</style>
+</head>
+<body>
+<main class="sheet">
+<header>
+<div class="eyebrow">Redraft core · public v1 · 2026-12-15</div>
+<h1>Redraft Core Design</h1>
+<p class="lead"><b>Redraft</b> is the core design for <b>writing by updating</b>: a guided cycle and a small Rust CLI so draft N+1 is always a <b>copy</b> of draft N plus <b>inline review notes</b>—never a rewrite from memory. It seats inside <b>workstation</b> (same commands, answers, and log for the Director on Windows PowerShell and for models on Linux).</p>
+<div class="titleblock">
+<span>Public hand-out · standalone use test required</span>
+<span>Checked: core-template · Supplement 01 · Supplement 02 (this branch) · Workstation core · Prime core · Axioms · Clay Draft 02 </span>
+<span class="status">Status: design drawing — tool not built (Step B)</span>
+</div>
+<div class="fixnote"><span>Director goal (verbatim)</span>
+“A model loves to create from memory. I have read a document and make suggestions and find the next copy is missing pieces I liked but never talked about because they are good. So I started this. Once a first draft is completed, then we review, either I use a colab or just give my thoughts. Then instead of just making a new document and calling v2, we first copy the existing into the new document, add all the notes we need to correct, then integrate the notes striking the notes until it's done. Then reread it and add more notes if needed. Then integrate those.”
+<br/><br/>
+“Build this into a tool. It's a core design for writing.” He has had to explain this a dozen times; the design must make it <b>impossible to skip</b>.</div>
+</header>
+<section id="use-test">
+  <div class="eyebrow">Use test</div>
+  <h2>Standalone hand-out</h2>
+  <p class="para">A <b>fresh model session</b> with only this page (or the Markdown twin) must pass all five checks in the use-test list at the top of the Markdown twin: scope rule, cycle steps, note block, seven commands, check report codes.</p>
+</section>
+<section id="scope">
+<div class="eyebrow">0 · Scope (project-wide ruling · Dec 15, 2026)</div>
+<h2>Every rewrite uses redraft</h2>
+<p class="para"><b>Ruling:</b> This is how we do <b>any</b> rewrite or update of <b>any</b> document or file in the Workshop project. The redraft cycle and tool (or <code>workstation redraft …</code> with identical behavior) is mandatory. <b>No model writes a new version from memory</b>, calls it v2, or “refreshes” prose without a copied predecessor and struck notes.</p>
+<div class="tablewrap narrow">
+<table>
+<thead><tr><th>Artifact kind</th><th>What counts as a “passage”</th><th>How notes attach</th></tr></thead>
+<tbody>
+<tr><td class="mv">Prose (papers, rules, packs)</td><td>Paragraph or list block between <code>&lt;!-- redraft:passage id="pNNN" --&gt;</code> markers</td><td>Inline note blocks immediately under the passage they target</td></tr>
+<tr><td class="mv">Core design HTML</td><td>Each <code>&lt;section&gt;</code>, table row, or <code>&lt;pre class="screen"&gt;</code> block tagged with a passage id</td><td>Notes beside the row/section; diagram text notes reference passage ids on labels</td></tr>
+<tr><td class="mv">Rules / inventory rows</td><td>One rule = one passage (stable rule slug, not PR number alone)</td><td>change/add/remove/question notes per row; struck note required before row text changes</td></tr>
+<tr><td class="mv">Source code</td><td>Function, module, or hunk region with passage id in a leading comment</td><td>Notes in <code>.redraft/notes.toml</code> point at file+passage; integration = git patch linked to note id on strike</td></tr>
+<tr><td class="mv">Code comments &amp; docstrings</td><td>Same as code; comment blocks are passages</td><td>No silent doc polish—notes required when meaning changes</td></tr>
+<tr><td class="mv">Config / structured data</td><td>Key path or stanza with passage id in preceding comment</td><td>change/remove notes; <code>check</code> compares serialized form per passage</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note"><b>Prime hand-off:</b> Briefs name redraft when updating seated docs; builders run <code>redraft check</code> before return; checker refuses returns with FAIL unless open notes are zero (Prime core M3).</p>
+</section>
+<section id="cycle">
+<div class="eyebrow">1 · The cycle</div>
+<h2>Copy first; integrate notes; never from memory</h2>
+<figure class="flow">
+<div class="scroll strip">
+<svg aria-label="Redraft cycle" role="img" viewbox="0 0 1180 220">
+<text class="t-zone" text-anchor="middle" x="590" y="20">REDRAFT CYCLE · AXIOM 6 LINEAGE · NO REWRITE FROM MEMORY</text>
+<rect class="box-clerk" height="44" rx="6" width="130" x="30" y="50"></rect><text class="t-title" text-anchor="middle" x="95" y="78">Draft N</text>
+<rect class="box-guard" height="44" rx="6" width="150" x="180" y="50"></rect><text class="t-title" text-anchor="middle" x="255" y="78">Review</text>
+<rect class="box-tmpl" height="44" rx="6" width="150" x="350" y="50"></rect><text class="t-title t-tmpl" text-anchor="middle" x="425" y="78">start to N+1</text>
+<rect class="box-store" height="44" rx="6" width="150" x="520" y="50"></rect><text class="t-title" text-anchor="middle" x="595" y="78">Notes inline</text>
+<rect class="box-store" height="44" rx="6" width="150" x="690" y="50"></rect><text class="t-title" text-anchor="middle" x="765" y="78">Integrate</text>
+<rect class="box-note" height="44" rx="6" width="130" x="860" y="50"></rect><text class="t-title" text-anchor="middle" x="925" y="78">Reread</text>
+<rect class="box-guard" height="44" rx="6" width="140" x="1010" y="50"></rect><text class="t-title" text-anchor="middle" x="1080" y="78">check</text>
+<line class="e e-issue" x1="160" x2="180" y1="72" y2="72"></line>
+<line class="e e-tmpl" x1="330" x2="350" y1="72" y2="72"></line>
+<line class="e e-write" x1="500" x2="520" y1="72" y2="72"></line>
+<line class="e e-write" x1="670" x2="690" y1="72" y2="72"></line>
+<line class="e e-fix" x1="840" x2="860" y1="72" y2="72"></line>
+<line class="e e-ident" x1="990" x2="1010" y1="72" y2="72"></line>
+<text class="t-sub" text-anchor="middle" x="590" y="140">Done only when check PASS and zero OPEN notes. Loop reread → new notes → integrate until clean.</text>
+</svg>
+</div>
+<figcaption>Teal = copy step (mandatory). Purple = human/model review. Orange = edit only via struck notes. Green = reread pass.</figcaption>
+</figure>
+<div class="tablewrap narrow">
+<table>
+<thead><tr><th>Step</th><th>What happens</th><th>Forbidden</th></tr></thead>
+<tbody>
+<tr><td class="mv">1</td><td>Draft N is reviewed (Director notes or colab review pack).</td><td>—</td></tr>
+<tr><td class="mv">2</td><td><code>redraft start</code> copies draft N <b>word for word</b> into draft N+1 (all passage markers preserved).</td><td>Paste from memory; empty v2 file</td></tr>
+<tr><td class="mv">3</td><td>Every review comment becomes an inline <b>note</b> at the passage it targets.</td><td>Orphan notes; notes in a side chat only</td></tr>
+<tr><td class="mv">4</td><td>Integrate notes <b>one at a time</b>; strike each note when its change is applied.</td><td>Bulk rewrite; strike before change</td></tr>
+<tr><td class="mv">5</td><td><code>redraft reread</code> — read whole draft N+1; add new notes if needed; integrate those.</td><td>Declare done with open notes</td></tr>
+<tr><td class="mv">6</td><td><code>redraft check</code> — PASS required to call draft N+1 done.</td><td>Director “success” without check</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="notes">
+<div class="eyebrow">2 · Note format</div>
+<h2>Visible, inline, strikable history</h2>
+<div class="tablewrap narrow">
+<table>
+<thead><tr><th>Field</th><th>Required</th><th>Values</th></tr></thead>
+<tbody>
+<tr><td class="mv">id</td><td>yes</td><td><code>R001</code> … unique in draft folder</td></tr>
+<tr><td class="mv">kind</td><td>yes</td><td><code>change</code> · <code>add</code> · <code>remove</code> · <code>question</code></td></tr>
+<tr><td class="mv">state</td><td>yes</td><td><code>OPEN</code> · <code>STRUCK</code> (timestamp + actor on strike)</td></tr>
+<tr><td class="mv">reviewer_words</td><td>yes</td><td>Verbatim reviewer text (Director or colab)</td></tr>
+<tr><td class="mv">passage</td><td>yes</td><td><code>pNNN</code> matching markers in draft body</td></tr>
+</tbody>
+</table>
+</div>
+<pre class="screen">&lt;!-- redraft:passage id="p012" --&gt;
 The Clay of Experience treats layered intelligence as a collaboration problem.
 
 &gt;&gt;&gt; NOTE R003 | change | OPEN | reviewer=Director
@@ -210,7 +311,36 @@ The Clay of Experience treats layered intelligence as a collaboration problem.
 &gt;&gt;&gt; NOTE R004 | change | STRUCK 2026-12-15T18:02Z | integrator=model:cursor
 "Shorten second clause; keep the opening phrase."
 &lt;&lt;&lt; END NOTE R004
-&lt;!-- /redraft:passage --&gt;</pre><p class="para">Struck notes<b>stay in the file</b>(state STRUCK, timestamp, who integrated). History is visible; axiom 6: add a step, do not rewrite the past.</p></section><section id="screen"><div class="eyebrow">3 · On screen (workstation fit)</div><h2>Same commands on Windows and Linux</h2><p class="para">Binary name:<code>redraft</code>. Invoked standalone or as<code>workstation redraft …</code>(Workstation Core Design v2.3 @ — guided TUI, shared transcript). Log:<code>.ws/redraft/session.log</code>mirrors stdout.</p><pre class="screen"><span class="w">workstation&gt;</span>redraft status<span class="w">redraft:</span>project: clay-draft-02<span class="w">redraft:</span>drafts: 01 02 | open_notes: 2 | last_check: FAIL (2 issues)</pre><p class="note">All commands below are identical for<code>redraft</code>and<code>workstation redraft</code>.</p></section><section id="commands"><div class="eyebrow">4 · Commands</div><h2>Exact CLI and sample output</h2><div class="tablewrap narrow"><table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td class="mv"><code>redraft start --from 01 --to 02</code></td><td>Copy draft 01 → 02 byte-for-byte (passages preserved); seed empty note index</td></tr><tr><td class="mv"><code>redraft note --id R005 --passage p012 --kind change --words "…"</code></td><td>Add OPEN note inline + index entry</td></tr><tr><td class="mv"><code>redraft list --open</code></td><td>List OPEN notes (id, passage, kind, first line)</td></tr><tr><td class="mv"><code>redraft strike R005 --by director</code></td><td>Mark note STRUCK after integration recorded</td></tr><tr><td class="mv"><code>redraft reread --draft 02</code></td><td>Start reread pass; optional new notes; logs pass in session</td></tr><tr><td class="mv"><code>redraft check --base 01 --draft 02</code></td><td>Passage-level audit vs notes (report below)</td></tr><tr><td class="mv"><code>redraft status</code></td><td>Summary: drafts present, open notes, last check result</td></tr></tbody></table></div><pre class="screen">PS C:\Workshop\clay-02&gt; redraft start --from 01 --to 02
+&lt;!-- /redraft:passage --&gt;</pre>
+<p class="para">Struck notes <b>stay in the file</b> (state STRUCK, timestamp, who integrated). History is visible; axiom 6: add a step, do not rewrite the past.</p>
+</section>
+<section id="screen">
+<div class="eyebrow">3 · On screen (workstation fit)</div>
+<h2>Same commands on Windows and Linux</h2>
+<p class="para">Binary name: <code>redraft</code>. Invoked standalone or as <code>workstation redraft …</code> (Workstation Core Design v2.3 — guided TUI, shared transcript). Log: <code>.ws/redraft/session.log</code> mirrors stdout.</p>
+<pre class="screen">workstation&gt; redraft status
+redraft: project: clay-draft-02
+redraft: drafts: 01 02 | open_notes: 2 | last_check: FAIL (2 issues)</pre>
+<p class="note">All commands below are identical for <code>redraft</code> and <code>workstation redraft</code>.</p>
+</section>
+<section id="commands">
+<div class="eyebrow">4 · Commands</div>
+<h2>Exact CLI and sample output</h2>
+<div class="tablewrap narrow">
+<table>
+<thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td class="mv"><code>redraft start --from 01 --to 02</code></td><td>Copy draft 01 → 02 byte-for-byte (passages preserved); seed empty note index</td></tr>
+<tr><td class="mv"><code>redraft note --id R005 --passage p012 --kind change --words "…"</code></td><td>Add OPEN note inline + index entry</td></tr>
+<tr><td class="mv"><code>redraft list --open</code></td><td>List OPEN notes (id, passage, kind, first line)</td></tr>
+<tr><td class="mv"><code>redraft strike R005 --by director</code></td><td>Mark note STRUCK after integration recorded</td></tr>
+<tr><td class="mv"><code>redraft reread --draft 02</code></td><td>Start reread pass; optional new notes; logs pass in session</td></tr>
+<tr><td class="mv"><code>redraft check --base 01 --draft 02</code></td><td>Passage-level audit vs notes (report below)</td></tr>
+<tr><td class="mv"><code>redraft status</code></td><td>Summary: drafts present, open notes, last check result</td></tr>
+</tbody>
+</table>
+</div>
+<pre class="screen">PS C:\Workshop\clay-02&gt; redraft start --from 01 --to 02
 redraft: copied draft-01 -&gt; draft-02 (128 passages, 3842 words)
 redraft: copy verify OK (hash match)
 redraft: ready for notes. Next: redraft note …
@@ -221,9 +351,27 @@ redraft: open_notes=1
 
 $ redraft strike R005 --by model:builder
 redraft: R005 STRUCK 2026-12-15T18:40:12Z
-redraft: open_notes=0</pre><pre class="screen">$ redraft list --open
+redraft: open_notes=0</pre>
+<pre class="screen">$ redraft list --open
 R007 | p044 | question | "Is level 0 defined here or in Prime core?"
-R009 | p102 | add | "Add worked example for climb path."</pre></section><section id="check"><div class="eyebrow">5 · Check</div><h2>Passage audit (not mere word diff)</h2><p class="para">Compare draft<b>N</b>(base) to<b>N+1</b>passage by passage. Each passage in N must be:<b>unchanged</b>,<b>changed only by a STRUCK change/add note</b>, or<b>removed only by a STRUCK remove note</b>. Also flags orphan edits and open notes.</p><div class="tablewrap narrow"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td class="mv">LOST</td><td>Passage text changed or removed with no STRUCK note</td></tr><tr><td class="mv">OPEN</td><td>Note still OPEN</td></tr><tr><td class="mv">ORPHAN_STRIKE</td><td>STRUCK note but no matching passage change</td></tr><tr><td class="mv">UNASKED</td><td>Change in N+1 not covered by any STRUCK note</td></tr></tbody></table></div><pre class="screen">$ redraft check --base 01 --draft 02
+R009 | p102 | add | "Add worked example for climb path."</pre>
+</section>
+<section id="check">
+<div class="eyebrow">5 · Check</div>
+<h2>Passage audit (not mere word diff)</h2>
+<p class="para">Compare draft <b>N</b> (base) to <b>N+1</b> passage by passage. Each passage in N must be: <b>unchanged</b>, <b>changed only by a STRUCK change/add note</b>, or <b>removed only by a STRUCK remove note</b>. Also flags orphan edits and open notes.</p>
+<div class="tablewrap narrow">
+<table>
+<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="mv">LOST</td><td>Passage text changed or removed with no STRUCK note</td></tr>
+<tr><td class="mv">OPEN</td><td>Note still OPEN</td></tr>
+<tr><td class="mv">ORPHAN_STRIKE</td><td>STRUCK note but no matching passage change</td></tr>
+<tr><td class="mv">UNASKED</td><td>Change in N+1 not covered by any STRUCK note</td></tr>
+</tbody>
+</table>
+</div>
+<pre class="screen">$ redraft check --base 01 --draft 02
 redraft-check: base=draft-01 draft=draft-02
 redraft-check: RESULT FAIL (3 findings)
 
@@ -239,4 +387,58 @@ FINDING UNASKED p031
  draft adds sentence not in any STRUCK add/change note
  hint: add note or revert text
 
-SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre></section><section id="benchmark"><div class="eyebrow">6 · Benchmark plan (Clay Draft 02)</div><h2>What the Director sees</h2><p class="para">Source:<code></code>@ (~3,750 words). One fixed review pack (notes) applied two ways; blind compare via<code>check</code>.</p><div class="tablewrap narrow"><table><thead><tr><th>Step</th><th>Who</th><th>Director sees</th></tr></thead><tbody><tr><td class="mv">A</td><td>Prima</td><td>Fixed note pack (collab or Director rulings) checked into<code>.redraft/benchmark-notes/</code></td></tr><tr><td class="mv">B1</td><td>Model T (tool)</td><td><code>redraft start</code>+ notes + integrate +<code>check</code>PASS transcript</td></tr><tr><td class="mv">B2</td><td>Model M (memory)</td><td>Prompt: “Here are the notes; write v2” —<b>expected FAIL</b>on check when compared to draft-01 base</td></tr><tr><td class="mv">C</td><td>Model C (blind)</td><td>Compare B1 vs B2 without knowing which is which; passage-level diff report</td></tr><tr><td class="mv">D</td><td>Prima</td><td>Summary: lost passages, open notes, which path preserved liked sentences</td></tr><tr><td class="mv">E</td><td>Director</td><td>Playable: both drafts + check reports + Prima summary; go/hold on seating redraft</td></tr></tbody></table></div></section><section id="axioms"><div class="eyebrow">7 · Axiom anchors</div><h2>Why redraft is not optional</h2><ul class="plain"><li><b>6 Lineage:</b>“The past is not rewritten… add the new step after it.” —<code>start</code>copies; struck notes record steps.</li><li><b>8 Connection:</b>Notes link to passage ids both ways; check refuses lawful-looking text without written links.</li><li><b>9 Trial:</b>Benchmark path B2 is the hostile pass; B1 must survive blind compare.</li></ul></section><section id="opinions"><div class="eyebrow">8 · Assumptions &amp; exceptions (Director opinion)</div><h2>Built on assumptions until ruled</h2><div class="qs"><div class="q now"><div class="qn">RD-O1</div><h4>Typo-one-letter fixes</h4><p><b>Assumed:</b>still need a note (kind=change) for seated docs; tool allows “micro” notes.</p><p class="pa"><b>Needs Director opinion:</b>allow typo fix without note when check PASS on single-char?</p></div><div class="q now"><div class="qn">RD-O2</div><h4>Generated / lock files</h4><p><b>Assumed:</b>Cargo.lock, compiled assets regenerate via compute script—not hand-redraft.</p><p class="pa"><b>Needs Director opinion:</b>list exact paths exempt from redraft.</p></div><div class="q now"><div class="qn">RD-O3</div><h4>Brand-new empty files</h4><p><b>Assumed:</b>first version (v01) is authored once; redraft starts at first<b>update</b>from an existing draft.</p><p class="pa"><b>Needs Director opinion:</b>confirm v01 authoring rules.</p></div><div class="q warn"><div class="qn">RD-O4</div><h4>Binary media</h4><p><b>Assumed:</b>passage = sidecar<code>.redraft/passages.json</code>with hash; notes reference hash transitions.</p><p class="pa"><b>Needs Director opinion:</b>accept sidecar pattern?</p></div><div class="q warn"><div class="qn">RD-O5</div><h4>Public scrub pass</h4><p><b>Assumed:</b>public copy is a<b>second deliverable</b>generated from private with its own redraft cycle if content changes (Supplement 01 S01).</p><p class="pa"><b>Needs Director opinion:</b>one cycle or two linked cycles?</p></div><div class="q now"><div class="qn">RD-O6</div><h4>Passage granularity</h4><p><b>Assumed:</b>default = paragraph; long tables may use row-level passage ids.</p><p class="pa"><b>Needs Director opinion:</b>minimum passage size.</p></div></div></section><section><div class="eyebrow">Changes by version</div><div class="qs"><div class="q"><div class="qn">v1 · 2026-12-15</div><p>Step A design: cycle, notes, CLI, check, benchmark, project-wide scope ruling, Supplement 02.</p></div></div></section></main></body></html>
+SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0</pre>
+</section>
+<section id="benchmark">
+<div class="eyebrow">6 · Benchmark plan (Clay Draft 02)</div>
+<h2>What the Director sees</h2>
+<p class="para">Source: <code></code> (~3,750 words). One fixed review pack (notes) applied two ways; blind compare via <code>check</code>.</p>
+<div class="tablewrap narrow">
+<table>
+<thead><tr><th>Step</th><th>Who</th><th>Director sees</th></tr></thead>
+<tbody>
+<tr><td class="mv">A</td><td>Prime</td><td>Fixed note pack (collab or Director rulings) checked into <code>.redraft/benchmark-notes/</code></td></tr>
+<tr><td class="mv">B1</td><td>Model T (tool)</td><td><code>redraft start</code> + notes + integrate + <code>check</code> PASS transcript</td></tr>
+<tr><td class="mv">B2</td><td>Model M (memory)</td><td>Prompt: “Here are the notes; write v2” — <b>expected FAIL</b> on check when compared to draft-01 base</td></tr>
+<tr><td class="mv">C</td><td>Model C (blind)</td><td>Compare B1 vs B2 without knowing which is which; passage-level diff report</td></tr>
+<tr><td class="mv">D</td><td>Prime</td><td>Summary: lost passages, open notes, which path preserved liked sentences</td></tr>
+<tr><td class="mv">E</td><td>Director</td><td>Playable: both drafts + check reports + Prime summary; go/hold on seating redraft</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="axioms">
+<div class="eyebrow">7 · Axiom anchors</div>
+<h2>Why redraft is not optional</h2>
+<ul class="plain">
+<li><b>6 Lineage:</b> “The past is not rewritten… add the new step after it.” — <code>start</code> copies; struck notes record steps.</li>
+<li><b>8 Connection:</b> Notes link to passage ids both ways; check refuses lawful-looking text without written links.</li>
+<li><b>9 Trial:</b> Benchmark path B2 is the hostile pass; B1 must survive blind compare.</li>
+</ul>
+</section>
+<section id="opinions">
+<div class="eyebrow">8 · Assumptions &amp; exceptions (Director opinion)</div>
+<h2>Built on assumptions until ruled</h2>
+<div class="qs">
+<div class="q now"><div class="qn">RD-O1</div><h4>Typo-one-letter fixes</h4><p><b>Assumed:</b> still need a note (kind=change) for seated docs; tool allows “micro” notes.</p><p class="pa"><b>Needs Director opinion:</b> allow typo fix without note when check PASS on single-char?</p></div>
+<div class="q now"><div class="qn">RD-O2</div><h4>Generated / lock files</h4><p><b>Assumed:</b> Cargo.lock, compiled assets regenerate via compute script—not hand-redraft.</p><p class="pa"><b>Needs Director opinion:</b> list exact paths exempt from redraft.</p></div>
+<div class="q now"><div class="qn">RD-O3</div><h4>Brand-new empty files</h4><p><b>Assumed:</b> first version (v01) is authored once; redraft starts at first <b>update</b> from an existing draft.</p><p class="pa"><b>Needs Director opinion:</b> confirm v01 authoring rules.</p></div>
+<div class="q warn"><div class="qn">RD-O4</div><h4>Binary media</h4><p><b>Assumed:</b> passage = sidecar <code>.redraft/passages.json</code> with hash; notes reference hash transitions.</p><p class="pa"><b>Needs Director opinion:</b> accept sidecar pattern?</p></div>
+<div class="q warn"><div class="qn">RD-O5</div><h4>Public scrub pass</h4><p><b>Assumed:</b> public copy is a <b>second deliverable</b> generated from private with its own redraft cycle if content changes (Supplement 01 S01).</p><p class="pa"><b>Needs Director opinion:</b> one cycle or two linked cycles?</p></div>
+<div class="q now"><div class="qn">RD-O6</div><h4>Passage granularity</h4><p><b>Assumed:</b> default = paragraph; long tables may use row-level passage ids.</p><p class="pa"><b>Needs Director opinion:</b> minimum passage size.</p></div>
+</div>
+</section>
+<section>
+<div class="eyebrow">9 · Pointers</div>
+<h2>Sources</h2>
+<ul class="plain"><li>Core template (section structure and styles)</li><li>Core template supplement (universal redraft scope lesson)</li><li>Core template supplement (public twin and use-test lessons)</li><li>Workstation core design (guided TUI, shared transcript)</li><li>Prime core design (brief hand-off, checker gates)</li><li>Nine axioms (standing law text)</li></ul>
+</section>
+<section>
+<div class="eyebrow">Changes by version</div>
+<div class="qs">
+<div class="q"><div class="qn">v1 · 2026-12-15</div><p>Step A design: cycle, notes, CLI, check, benchmark, project-wide scope ruling, Supplement 02.</p></div>
+</div>
+</section>
+</main>
+</body>
+</html>
