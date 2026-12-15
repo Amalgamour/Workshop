@@ -210,12 +210,13 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · Workstation core · current version</div>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v2.3</div>
     <h1>Workstation Core Design</h1>
-    <p class="lead"><b>workstation</b> (D168) is the model’s station in the Workshop: a guided CLI built from wf on branch <b>workstation</b> (D166). The <b>real program</b> is the guided <b>tg-0.1 grammar walk</b>—<code>workstation</code>, <code>walk</code>, or <code>work</code> with no args (D167). The pack comes from the <b>template the ws runs</b>; returns file to <code>.ws/outbox/return.tg.json</code> and to face <b>05</b> as a real tail <code>FF.return</code> (D169). <b>stop</b>/<b>resume</b> via <code>.ws/sessions/</code> (WS-O12). Lead items carry “Do X because …”; the worker’s why appears only inside a <b>request</b> or <b>gap</b>. Framing first—loop 1 passed on branch <code>workstation</code> @ <code>3a7c43e8</code>. No locks, guards, or cross-host hardening (t813u).</p>
+    <div class="fixnote"><span>Changelog · v2.3 · 2026-12-15 (t944u)</span>Guided <b>TUI</b> (not “guided CLI”) per t917u–t918u—shape like Grok Build CLI: Matthew types <code>workstation</code> in a shell and stays in one session; same for a model on stdin/stdout. Ruling cards t918u, t939u, t944u. Intelligence levels spec page <code>90.50.10.1801</code> (design only). Board-only ids (e.g. t0001) rejected—address work by page / pass <code>05.NN</code> / item <code>wNN</code>. D167 amended on UX wording only; grammar walk and no job-why step unchanged.</div>
+    <p class="lead"><b>workstation</b> (D168) is the model’s station in the Workshop: a <b>guided TUI</b> (text UI) built from wf on branch <b>workstation</b> (D166; t918u). Matthew or a model runs <code>workstation</code> with <b>no args</b> in a worker folder and works inside the session—plain prompts and answers, one transcript (t939u). UX shape: <b>Grok Build CLI</b> (interactive <code>workstation&gt;</code>, not a burst of one-shot flags as the main path). The <b>real program</b> is still the guided <b>tg-0.1 grammar walk</b> (<code>walk</code> / <code>work</code> aliases; D167 amended). Pack from the <b>template the ws runs</b>; returns file to <code>.ws/outbox/return.tg.json</code> and face <b>05</b> tail <code>FF.return</code> (D169). <b>stop</b>/<b>resume</b> via <code>.ws/sessions/</code> (WS-O12). Lead items carry “Do X because …”; worker why only in <b>request</b> or <b>gap</b>. Framing first—loop 1 passed @ <code>3a7c43e8</code>. No locks, guards, or cross-host hardening (t813u).</p>
     <div class="titleblock">
-      <span>From: D162–D169 (<code>docs/design/DECISION-REVIEW-2026-12-12.md</code> @ prima/recovery)</span>
-      <span>Current · 2026-12-12</span>
+      <span>From: D162–D169 + t918u / t939u / t944u (<code>docs/design/DECISION-REVIEW-2026-12-12.md</code> @ prima/recovery)</span>
+      <span>v2.3 · 2026-12-15</span>
       <span>Template grammar: <code>docs/design/template-grammar/</code></span>
       <span class="status">Status: current build drawing, not seated law</span>
     </div>
@@ -228,7 +229,7 @@ body { margin: 0; font-size: 16px; }
       <li>Check out branch <code>workstation</code> and build: <code>cargo build -q</code> (binary name <code>workstation</code>).</li>
       <li>Use a worker folder with <code>.ws/config.json</code>: <code>grammar_pack</code> points at a tg-0.1 JSON pack; optional <code>packs_root</code> + <code>face05</code> <code>{page, pass}</code> files a real tail <code>FF.return</code> under <code>pages/&lt;page&gt;/05.NN/</code> (no new faced page).</li>
       <li>Reference layout: <code>demo/workstation/loop-worker/</code> (pack <code>demo/workstation/templates/loop-01/pack.tg.json</code>).</li>
-      <li>Run: <code>cd demo/workstation/loop-worker &amp;&amp; WORKSTATION_ROOT=. ../../../target/debug/workstation walk</code> (bare <code>workstation</code> also starts the walk).</li>
+      <li>Run (primary): <code>cd demo/workstation/loop-worker &amp;&amp; WORKSTATION_ROOT=. ../../../target/debug/workstation</code> — no args, stay in the TUI (t918u). Alias: <code>workstation walk</code> or <code>work</code>.</li>
       <li>At sign-in, confirm identity. Read the printed pack and each item’s <b>lead why</b>. For each work item, answer the prompt. If you completed the item (D163), answer <b>yes</b>—no <code>requests</code> line is collected. If not, pick request kind <code>need</code>, <code>blocked</code>, <code>gap</code> (known gap outside frame, D164), or <code>face</code> (ask for face 01+, D169); give reasoning; axiom number only if it changes the outcome (D162). Optional <code>reason</code> or <code>issue</code> insight (D165).</li>
       <li>Confirm outputs: <code>.ws/outbox/return.tg.json</code>, <code>.ws/outbox/PUSH-STUB.json</code>, <code>.ws/folder-view.json</code>, <code>.ws/sign-in.log</code>, and when configured <code>…/05.NN/FF.return</code> + pass <code>log.jsonl</code>.</li>
       <li>Validate: <code>python3 docs/design/template-grammar/check.py --pack demo/workstation/templates/loop-01/pack.tg.json --return demo/workstation/loop-worker/.ws/outbox/return.tg.json</code> (repeat for the face 05 path if set). Expect checker OK.</li>
@@ -247,7 +248,7 @@ body { margin: 0; font-size: 16px; }
             <marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="tn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
           </defs>
-          <text class="t-zone" x="590" y="22" text-anchor="middle">WORKER FOLDER · ONE PASS · INTERACTIVE CLI</text>
+          <text class="t-zone" x="590" y="22" text-anchor="middle">WORKER FOLDER · ONE PASS · INTERACTIVE TUI</text>
           <rect class="box-clerk" x="360" y="34" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="55" text-anchor="middle">1 · Folder layout</text>
           <text class="t-sub" x="590" y="73" text-anchor="middle">config, packs clone, work checkout, standing prompts</text>
@@ -288,8 +289,8 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">2 · On screen</div>
     <h2>Grammar walk (built on branch workstation)</h2>
-<pre class="screen">$ workstation walk
-<span class="w">workstation:</span> Workstation guided CLI (grammar walk). Framing loop only.
+<pre class="screen">$ workstation
+<span class="w">workstation:</span> Workstation guided TUI (grammar walk). Framing loop only.
 <span class="w">workstation:</span> You are <b>builder-a</b>, builder. Right? <span class="dim">yes / no</span>
 &gt; yes
 <span class="w">workstation:</span> Signed in.
@@ -399,10 +400,13 @@ body { margin: 0; font-size: 16px; }
       <div class="q done"><div class="qn">D164 · GAP</div><h4>Known gap outside frame</h4><p><code>gap</code> = missing on purpose outside the task frame; optional note for which stage should finish it later.</p></div>
       <div class="q done"><div class="qn">D165 · REASON / ISSUE</div><h4>Insights after the item</h4><p><code>reason</code> needs no axiom. <code>issue</code> can appear on a successful job.</p></div>
       <div class="q done"><div class="qn">D166 · BRANCH</div><h4>workstation branch</h4><p>New version lives on branch <code>workstation</code> (cut from wf). See WS-O10 if the tip was meant differently.</p></div>
-      <div class="q done"><div class="qn">D167 · PROGRAM</div><h4>Guided grammar walk</h4><p>workstation is wf turned into a guided CLI; default entry is the tg-0.1 walk—not a separate “job why” interview.</p></div>
-      <div class="q done"><div class="qn">D168 · PRODUCT NAME</div><h4>workstation now</h4><p>Binary name and CLI prefix: <code>workstation</code>.</p></div>
+      <div class="q done"><div class="qn">D167 · PROGRAM</div><h4>Guided grammar walk (amended t918u)</h4><p>Default program is the tg-0.1 walk—not a separate “job why” interview. <b>Amended:</b> product is a <b>guided TUI</b> a model can drive; supersedes “guided CLI” wording only. Grammar walk and no job-why step stay as ruled.</p></div>
+      <div class="q done"><div class="qn">D168 · PRODUCT NAME</div><h4>workstation now</h4><p>Binary name and TUI prompt prefix: <code>workstation:</code>.</p></div>
+      <div class="q done"><div class="qn">t918u · 2026-12-14</div><h4>Guided TUI (model-usable)</h4><p>Workstation is a <b>guided TUI</b> that a <b>model can use</b>—same session, same plain-text prompts and answers as Matthew typing in the shell. Modeled on <b>Grok Build CLI</b>. Replaces D167’s “guided CLI” label; not a rename of the grammar walk.</p></div>
+      <div class="q done"><div class="qn">t939u · 2026-12-15</div><h4>Dual user, one log</h4><p>The TUI is <b>dually made</b>: a person and a model use the <b>same commands</b>, get the <b>same answers</b>, and both write to the <b>same log</b>. A model must be able to <b>open a pack and do work inside workstation</b>—not a side API only Matthew can see.</p></div>
+      <div class="q done"><div class="qn">t944u · 2026-12-15</div><h4>Work addressing (no board-only ids)</h4><p>Board-only task ids such as <code>t0001</code> were <b>never approved</b> and are <b>removed</b> from design. Address work by existing <b>page</b> / pass <code>05.NN</code> / pack item <code>wNN</code>—not invented step labels on a shop board.</p></div>
       <div class="q done"><div class="qn">D169 · PACK / FACE</div><h4>Template pack; face 01 on request</h4><p>Pack from the template the ws runs; face 01 only via <code>face</code> request; returns to face 05 via tails—never a new faced page; no field-line-to-face map.</p></div>
-      <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided CLI is the next milestone</h4><p>"The next milestone is a workstation that acts as a guided CLI for the models to do work in the workshop."</p><p class="pa">Interactive command words and a living terminal session stay in force (t828u). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided station for models (wording amended t918u)</h4><p>Historical: “guided CLI for the models to do work in the workshop.” (t828u, t849u.)</p><p class="pa"><b>Now:</b> guided <b>TUI</b>—interactive command words and one living terminal session; a model reads stdout and types the same tokens. WS-D2 substance unchanged; label matches t918u.</p></div>
       <div class="q done"><div class="qn">WS-D3 · FRAMING</div><h4>Framing first</h4><p>"So be careful when you design for me. Getting the framing right is key to the whole design."</p><p class="pa">One worker, one assigned pass for the first proof. Locks, guards, and hardening before framing is complete are out of this drawing. t813u; collab §10.</p></div>
       <div class="q done"><div class="qn">WS-D4 · ORDER</div><h4>Framing order</h4><p>"Your framing order is correct."</p><p class="pa">Steps 1–7 in section 1 match the agreed sequence: layout → pull/intake → folder view → sign-in → hand → file → compute push outside the loop. Collab §10.</p></div>
       <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Default to the whole pack when context allows; split only at meaningful boundaries when budget requires. Demo and v2 assumptions pin sizing for the min build (WS-O5). t849u.</p></div>
@@ -458,7 +462,8 @@ body { margin: 0; font-size: 16px; }
     <ul class="plain">
       <li><code>demo/workstation/README.md</code> — run binary or Python reference walk.</li>
       <li><code>docs/design/template-grammar/</code> — tg-0.1 grammar, <code>check.py</code>, examples.</li>
-      <li><code>src/grammar.rs</code> — guided walk implementation (D167).</li>
+      <li><code>src/grammar.rs</code> — guided walk implementation (D167; TUI session t918u).</li>
+      <li><b>Intelligence levels (design, not seated):</b> seqaddr page <code>90.50.10.1801</code> planned for in-session <code>levels</code> / <code>climb</code> copy; spec in <code>docs/design/INT-LEVEL-TEST-DESIGN.md</code> on branch <code>design/int-levels</code> @ <code>369ba33663601f39fd906810668ce64d499a6cef</code> (§6 guided TUI). <b>ASSUME-WS-LEVELS-1:</b> page bytes not on <code>workstation</code> branch until seated.</li>
       <li>Prior Dec 10 workstation drawing: branch <code>cursor/workstation-team-2026-12-10</code> (unchanged); layered workshop copy @ <code>cursor/workshop-core-layered-2026-12-10</code> @ <code>1534052c</code>.</li>
     </ul>
   </section>
@@ -466,7 +471,8 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Document history</div>
     <div class="qs">
-      <div class="q"><div class="qn">Current · 2026-12-12 (t894u)</div><p>§<a href="#worker-report">2c</a> worker report format (tg-0.1); replaces ASSUME-FAIL-1 stuffing. Prior: t892u stop/resume + FF.return; t889u D162–D169.</p></div>
+      <div class="q warn"><div class="qn">v2.3 · 2026-12-15 (t944u)</div><p>Guided <b>TUI</b> rulings t917u–t918u, t939u (dual user / same log), t944u (addressing); WS-D2 and D167 amended labels only; §6 levels spec pointer. See changelog block under title.</p></div>
+      <div class="q"><div class="qn">v2.2-line · 2026-12-12 (t894u)</div><p>§<a href="#worker-report">2c</a> worker report format (tg-0.1); replaces ASSUME-FAIL-1 stuffing. Prior: t892u stop/resume + FF.return; t889u D162–D169.</p></div>
       <div class="q"><div class="qn">Earlier · 2026-12-12</div><p>t889u: aligned to D162–D169 and grammar loop on <code>workstation</code>; added §0 test steps.</p></div>
       <div class="q"><div class="qn">Dec 10 lineage</div><p>v2.2 team drawing (resume/stop/hand-back list) remains historical input on branch <code>cursor/workstation-team-2026-12-10</code>.</p></div>
     </div>
