@@ -26,5 +26,6 @@
 | **Supplement 02 file** | Pointers §9 — superseded, not deleted |
 | **Hand Card** | `Redraft Hand Card.md` + Public — Draft 03 cycle, stale xref, writer return |
 | **Race 2 benchmark** | §6 table B1/B2 rows |
+| **D03-020** | Public appendix — restore optional helper command table + CLI samples (UNASKED fix @ 54df3faa) |
 
 *Model: Cursor (core designer)*
