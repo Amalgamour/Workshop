@@ -1,0 +1,233 @@
+# Redraft Core Design (public)
+
+**Version:** public v1 · 2026-12-15
+
+## Use test (read this first)
+
+**Who:** A fresh model session with **only** this file (no repository, no other context).
+
+**Must be able to:**
+1. State the **project-wide scope rule** (every rewrite/update uses redraft; no new version from memory).
+2. List the **redraft cycle** steps in order and what is forbidden at each step.
+3. Write a valid **inline note block** (id, kind, state, reviewer words, passage).
+4. Run the **seven commands** with correct flags and read sample output (`start`, `note`, `list`, `strike`, `reread`, `check`, `status`).
+5. Read a **check report** and explain each finding code (LOST, OPEN, ORPHAN_STRIKE, UNASKED).
+
+If you cannot do all five, the public copy is not done.
+
+
+
+## Every rewrite uses redraft
+
+*0 · Scope (project-wide ruling · Dec 15, 2026)*
+
+Ruling: This is how we do any rewrite or update of any document or file in the Workshop project. The redraft cycle and tool (or workstation redraft … with identical behavior) is mandatory. No model writes a new version from memory , calls it v2, or “refreshes” prose without a copied predecessor and struck notes.
+
+Prime hand-off: Briefs name redraft when updating seated docs; builders run redraft check before return; checker refuses returns with FAIL unless open notes are zero (Prime core M3).
+
+| Artifact kind | What counts as a “passage” | How notes attach |
+| --- | --- | --- |
+| Prose (papers, rules, packs) | Paragraph or list block between <!-- redraft:passage id="pNNN" --> markers | Inline note blocks immediately under the passage they target |
+| Core design HTML | Each <section> , table row, or <pre class="screen"> block tagged with a passage id | Notes beside the row/section; diagram text notes reference passage ids on labels |
+| Rules / inventory rows | One rule = one passage (stable rule slug, not PR number alone) | change/add/remove/question notes per row; struck note required before row text changes |
+| Source code | Function, module, or hunk region with passage id in a leading comment | Notes in .redraft/notes.toml point at file+passage; integration = git patch linked to note id on strike |
+| Code comments & docstrings | Same as code; comment blocks are passages | No silent doc polish—notes required when meaning changes |
+| Config / structured data | Key path or stanza with passage id in preceding comment | change/remove notes; check compares serialized form per passage |
+
+
+
+## Copy first; integrate notes; never from memory
+
+*1 · The cycle*
+
+```mermaid
+flowchart LR
+  N[Draft N] --> R[Review] --> S[start N+1] --> Nte[Notes] --> I[Integrate] --> Re[Reread] --> C[check]
+```
+
+
+| Step | What happens | Forbidden |
+| --- | --- | --- |
+| 1 | Draft N is reviewed (Director notes or colab review pack). | — |
+| 2 | redraft start copies draft N word for word into draft N+1 (all passage markers preserved). | Paste from memory; empty v2 file |
+| 3 | Every review comment becomes an inline note at the passage it targets. | Orphan notes; notes in a side chat only |
+| 4 | Integrate notes one at a time ; strike each note when its change is applied. | Bulk rewrite; strike before change |
+| 5 | redraft reread — read whole draft N+1; add new notes if needed; integrate those. | Declare done with open notes |
+| 6 | redraft check — PASS required to call draft N+1 done. | Director “success” without check |
+
+
+
+## Visible, inline, strikable history
+
+*2 · Note format*
+
+Struck notes stay in the file (state STRUCK, timestamp, who integrated). History is visible; axiom 6: add a step, do not rewrite the past.
+
+```
+<!-- redraft:passage id="p012" -->
+The Clay of Experience treats layered intelligence as a collaboration problem.
+
+>>> NOTE R003 | change | OPEN | reviewer=Director
+"I liked this sentence from draft 1 — keep it verbatim unless note says otherwise."
+<<< END NOTE R003
+
+>>> NOTE R004 | change | STRUCK 2026-12-15T18:02Z | integrator=model:cursor
+"Shorten second clause; keep the opening phrase."
+<<< END NOTE R004
+<!-- /redraft:passage -->
+```
+
+
+| Field | Required | Values |
+| --- | --- | --- |
+| id | yes | R001 … unique in draft folder |
+| kind | yes | change · add · remove · question |
+| state | yes | OPEN · STRUCK (timestamp + actor on strike) |
+| reviewer_words | yes | Verbatim reviewer text (Director or colab) |
+| passage | yes | pNNN matching markers in draft body |
+
+
+
+## Same commands on Windows and Linux
+
+*3 · On screen (workstation fit)*
+
+Binary name: redraft . Invoked standalone or as workstation redraft … (Workstation Core Design v2.3 @ — guided TUI, shared transcript). Log: .ws/redraft/session.log mirrors stdout.
+
+All commands below are identical for redraft and workstation redraft .
+
+```
+workstation> redraft status
+redraft: project: clay-draft-02
+redraft: drafts: 01 02 | open_notes: 2 | last_check: FAIL (2 issues)
+```
+
+
+
+## Exact CLI and sample output
+
+*4 · Commands*
+
+```
+PS C:\Workshop\clay-02> redraft start --from 01 --to 02
+redraft: copied draft-01.md -> draft-02.md (128 passages, 3842 words)
+redraft: copy verify OK (hash match)
+redraft: ready for notes. Next: redraft note …
+
+$ redraft note --id R005 --passage p012 --kind change --words "Keep opening sentence."
+redraft: appended NOTE R005 at passage p012 in draft-02.md
+redraft: open_notes=1
+
+$ redraft strike R005 --by model:builder
+redraft: R005 STRUCK 2026-12-15T18:40:12Z
+redraft: open_notes=0
+```
+
+
+```
+$ redraft list --open
+R007 | p044 | question | "Is level 0 defined here or in Prime core?"
+R009 | p102 | add      | "Add worked example for climb path."
+```
+
+
+| Command | Purpose |
+| --- | --- |
+| redraft start --from 01 --to 02 | Copy draft 01 → 02 byte-for-byte (passages preserved); seed empty note index |
+| redraft note --id R005 --passage p012 --kind change --words "…" | Add OPEN note inline + index entry |
+| redraft list --open | List OPEN notes (id, passage, kind, first line) |
+| redraft strike R005 --by director | Mark note STRUCK after integration recorded |
+| redraft reread --draft 02 | Start reread pass; optional new notes; logs pass in session |
+| redraft check --base 01 --draft 02 | Passage-level audit vs notes (report below) |
+| redraft status | Summary: drafts present, open notes, last check result |
+
+
+
+## Passage audit (not mere word diff)
+
+*5 · Check*
+
+Compare draft N (base) to N+1 passage by passage. Each passage in N must be: unchanged , changed only by a STRUCK change/add note , or removed only by a STRUCK remove note . Also flags orphan edits and open notes.
+
+```
+$ redraft check --base 01 --draft 02
+redraft-check: base=draft-01.md draft=draft-02.md
+redraft-check: RESULT FAIL (3 findings)
+
+FINDING LOST p028
+  base: "Level 0 holds authority and responsibility for outcomes…"
+  draft: (missing)
+  notes: (no STRUCK remove)
+
+FINDING OPEN R007 p044 question
+  "Is level 0 defined here or in Prime core?"
+
+FINDING UNASKED p031
+  draft adds sentence not in any STRUCK add/change note
+  hint: add note or revert text
+
+SUMMARY: lost=1 open=1 unasked=1 orphan_strike=0
+```
+
+
+| Code | Meaning |
+| --- | --- |
+| LOST | Passage text changed or removed with no STRUCK note |
+| OPEN | Note still OPEN |
+| ORPHAN_STRIKE | STRUCK note but no matching passage change |
+| UNASKED | Change in N+1 not covered by any STRUCK note |
+
+
+
+## What the Director sees
+
+*6 · Benchmark plan (Clay Draft 02)*
+
+Source: @ (~3,750 words). One fixed review pack (notes) applied two ways; blind compare via check .
+
+| Step | Who | Director sees |
+| --- | --- | --- |
+| A | Prima | Fixed note pack (collab or Director rulings) checked into .redraft/benchmark-notes/ |
+| B1 | Model T (tool) | redraft start + notes + integrate + check PASS transcript |
+| B2 | Model M (memory) | Prompt: “Here are the notes; write v2” — expected FAIL on check when compared to draft-01 base |
+| C | Model C (blind) | Compare B1 vs B2 without knowing which is which; passage-level diff report |
+| D | Prima | Summary: lost passages, open notes, which path preserved liked sentences |
+| E | Director | Playable: both drafts + check reports + Prima summary; go/hold on seating redraft |
+
+
+
+## Why redraft is not optional
+
+*7 · Axiom anchors*
+
+- 6 Lineage: “The past is not rewritten… add the new step after it.” — start copies; struck notes record steps.
+
+- 8 Connection: Notes link to passage ids both ways; check refuses lawful-looking text without written links.
+
+- 9 Trial: Benchmark path B2 is the hostile pass; B1 must survive blind compare.
+
+
+## Built on assumptions until ruled
+
+*8 · Assumptions & exceptions (Director opinion)*
+
+
+- **Typo-one-letter fixes:** RD-O1 Typo-one-letter fixes Assumed: still need a note (kind=change) for seated docs; tool allows “micro” notes. Needs Director opinion: allow typo fix without note when check PASS on single-char?
+
+
+- **Generated / lock files:** RD-O2 Generated / lock files Assumed: Cargo.lock, compiled assets regenerate via compute script—not hand-redraft. Needs Director opinion: list exact paths exempt from redraft.
+
+
+- **Brand-new empty files:** RD-O3 Brand-new empty files Assumed: first version (v01) is authored once; redraft starts at first update from an existing draft. Needs Director opinion: confirm v01 authoring rules.
+
+
+- **Binary media:** RD-O4 Binary media Assumed: passage = sidecar .redraft/passages.json with hash; notes reference hash transitions. Needs Director opinion: accept sidecar pattern?
+
+
+- **Public scrub pass:** RD-O5 Public scrub pass Assumed: public copy is a second deliverable generated from private with its own redraft cycle if content changes (Supplement 01 S01). Needs Director opinion: one cycle or two linked cycles?
+
+
+- **Passage granularity:** RD-O6 Passage granularity Assumed: default = paragraph; long tables may use row-level passage ids. Needs Director opinion: minimum passage size.
+
+
+- **Item:** v1 · 2026-12-15 Step A design: cycle, notes, CLI, check, benchmark, project-wide scope ruling, Supplement 02.
