@@ -1,5 +1,7 @@
 # How we design core pieces
 
+**Catalog:** See [`INDEX.md`](INDEX.md) for every core design folder, current version, archive, and OPEN items.
+
 This folder holds finished core designs, the ones Matthew has approved.
 Follow this README every time you make or change one, so they all look and work the same.
 
