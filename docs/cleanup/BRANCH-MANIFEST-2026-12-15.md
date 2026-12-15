@@ -233,3 +233,5 @@ Cleanup of remote branches in Amalgamour/Workshop. Approved by Matthew ("I alrea
 | throwaway/model-pong/grok2 | 8d54e455771365dfb2e52dbad060365299ac9421 | 2026-12-03T11:45:47-06:00 | - | DELETED | 29 commit(s) only on this branch; saved in bundle |
 | throwaway/model-pong/lead | a7d5122ecc2ffaba2c18ff133e8219bb13e678ec | 2026-12-03T11:10:00-06:00 | - | DELETED | 71 commit(s) only on this branch; saved in bundle |
 | wf-functional | 3daaa4861346ebf7829a5f3eace6a99387be4d1c | 2026-11-19T11:42:48-06:00 | - | DELETED | all commits already on kept branches |
+
+RESTORED Dec 15, 2026 ~2:00 PM CST: `bench` at a95cdd18b2b39553dc5c7cdd07eb49f39bf663e7 (the workstation CI checks it out). Now KEEP.
