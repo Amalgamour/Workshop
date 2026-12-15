@@ -21,4 +21,4 @@ Direct resume of `bc-2b6a68a2…` / `bc-46294dc9…` remapped; cloud VMs [Cloud 
 
 ## Checker
 
-Named Checker resume also remapped. Sub-Prime self-checked MVP on tip; no merge of A/B required for ship.
+Named Checker resume remapped to [Checker core-loop MVP](bc-c67a0dfe-6ac1-5610-976f-338d3f65d8b0). **Overall PASS** on tip `9c50907d` (8/8 framing checks). Non-blocking follow-up applied: `docs/USING-WORKSTATION.md` now documents no-arg → session and points at PLAY.md. WHITE01 Director run and seated levels page remain open.
