@@ -326,7 +326,7 @@ fn failed_build_bin() -> PathBuf {
     }
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let cloned = Command::new("git")
-        .args(["clone", "--shared", "-q", "-c", "core.autocrlf=false"])
+        .args(["clone", "-q", "-c", "core.autocrlf=false"])
         .arg(&src)
         .arg(&dir)
         .output()
