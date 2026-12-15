@@ -82,7 +82,11 @@ impl Env {
     }
     pub fn wf_at(&self, args: &[&str], now: Option<u64>) -> (bool, String) {
         let mut c = Command::new(env!("CARGO_BIN_EXE_workstation"));
-        c.env("WF_ROOT", &self.root).args(args);
+        // Pin both roots so an ambient WORKSTATION_ROOT=. cannot leak into the suite
+        // (lib prefers WORKSTATION_ROOT over WF_ROOT).
+        c.env("WF_ROOT", &self.root)
+            .env("WORKSTATION_ROOT", &self.root)
+            .args(args);
         if let Some(n) = now {
             c.env("WF_NOW", n.to_string());
         }
@@ -91,7 +95,11 @@ impl Env {
     }
     pub fn ok(&self, args: &[&str]) -> String {
         let (ok, out) = self.wf(args);
-        assert!(ok, "wf {args:?} failed: {out}");
+        // Trap 1: filed/dry-run check fail exits 5 after printing the report.
+        let filed_check_fail = args.first().copied() == Some("check")
+            && !ok
+            && (out.contains("check FAIL") || out.contains(": fail"));
+        assert!(ok || filed_check_fail, "wf {args:?} failed: {out}");
         out
     }
     pub fn no(&self, args: &[&str], want: &str) {
@@ -112,11 +120,20 @@ impl Env {
         self.wf(&["release", PG, "--as", who])
     }
     /// Lock, run one write, release. The page ends with no holder, as it did before 0423.
+    ///
+    /// Trap 1: a filed *failing* check exits 5 after writing the log. That is still a
+    /// successful hold for tests that plant a fail on purpose (`checks: false`, etc.).
     pub fn held(&self, face: &str, who: &str, args: &[&str]) -> String {
         self.lock(face, who);
         let (ok, out) = self.wf(args);
         let (released, rout) = self.wf(&["release", PG, "--as", who]);
-        assert!(ok, "wf {args:?} failed: {out}");
+        let filed_check_fail = args.first().copied() == Some("check")
+            && !ok
+            && (out.contains("check FAIL") || out.contains(": fail"));
+        assert!(
+            ok || filed_check_fail,
+            "wf {args:?} failed: {out}"
+        );
         assert!(released, "wf release failed: {rout}");
         out
     }

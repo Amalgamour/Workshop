@@ -991,7 +991,7 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let push = a.flag("push").is_some();
     if push {
         need(branch == s(&pk, "branch"), format!("branch must be {}", chars::escape_line(&s(&pk, "branch"))))?;
-        merge_into_shared(&repo(root, &x), &branch, &sha_in)?;
+        merge_into_shared(&repo(root, &x), &branch, &sha_in, who)?;
     }
     let checked = (|| -> Res<(String, String, Vec<git::Change>, Map<String, Value>)> {
         need(branch == s(&pk, "branch"), format!("branch must be {}", chars::escape_line(&s(&pk, "branch"))))?;
@@ -1032,7 +1032,7 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
             );
             if push {
                 crate::render::write(p)?;
-                push_log(p, &repo(root, &x), &branch, n)?;
+                push_log(p, &repo(root, &x), &branch, n, who)?;
             }
             Ok(())
         }
@@ -1042,11 +1042,15 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
 /// `return --push`, step 1: put the builder's commit on the shared branch (t401u).
 /// Fetch, check out the branch at origin's tip, merge the commit (a merge keeps its SHA, which
 /// the return records). Simplest thing that works (t402u); a conflict stops with a plain message.
-fn merge_into_shared(r: &Path, branch: &str, sha_in: &str) -> Res<()> {
+///
+/// Always pass a committer identity (`who`): on GitHub Actions (and other clean images) git has
+/// no user.name/email, so a merge commit fails with "Committer identity unknown". That used to
+/// surface as "does not merge cleanly", which hid the published-log prefix refusal (lab/page 0423).
+fn merge_into_shared(r: &Path, branch: &str, sha_in: &str, who: &str) -> Res<()> {
     let c = git::commit(r, sha_in)?;
     git::git(r, &["fetch", "origin", branch])?;
     git::git(r, &["checkout", "-q", "-B", branch, &format!("origin/{branch}")])?;
-    if git::git(r, &["merge", "-q", "--no-edit", &c]).is_err() {
+    if git::git_as(r, who, &["merge", "-q", "--no-edit", &c]).is_err() {
         let _ = git::git(r, &["merge", "--abort"]);
         return Err(format!("refused: your commit {} does not merge cleanly into {branch}. Nothing was pushed. Tell Prima.", short(&c)));
     }
@@ -1087,7 +1091,7 @@ fn cached_diff(repo: &Path, rel: &str) -> Res<bool> {
 
 /// `return --push`, step 2: the published log must be a byte prefix of the local log.
 /// A lost push fetches and checks again. It does not pull-merge, and it never force-pushes.
-fn push_log(p: &Page, r: &Path, branch: &str, n: u32) -> Res<()> {
+fn push_log(p: &Page, r: &Path, branch: &str, n: u32, who: &str) -> Res<()> {
     let rel = format!(".workshop/logs/{}/log.jsonl", p.addr);
     let dest = r.join(&rel);
     let local = fs::read(p.dir.join("log.jsonl")).map_err(|e| format!("cannot read the log: {e}"))?;
@@ -1104,7 +1108,19 @@ fn push_log(p: &Page, r: &Path, branch: &str, n: u32) -> Res<()> {
             fs::write(&dest, &local).map_err(|e| format!("cannot copy the log: {e}"))?;
             git::git(r, &["add", "--", &rel])?;
             if cached_diff(r, &rel)? {
-                git::git(r, &["commit", "-q", "-m", &format!("wf: return {} (log)", pass_name(p, n)), "--", &rel])?;
+                // Same GHA identity requirement as merge_into_shared.
+                git::git_as(
+                    r,
+                    who,
+                    &[
+                        "commit",
+                        "-q",
+                        "-m",
+                        &format!("wf: return {} (log)", pass_name(p, n)),
+                        "--",
+                        &rel,
+                    ],
+                )?;
             }
         } else {
             return Err(PREFIX_REFUSAL.into());
@@ -1322,11 +1338,12 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         let rep = check_report(p, &pk, &r, &results, frame_ok, a.flag("note"), a.flag("fail"));
         emit_check_result(a, n, verdict, &rep, true);
         if verdict == "fail" {
+            // Trap 1: exit 5. Dry-run holds no page lock.
             std::process::exit(5);
         }
         return Ok(());
     }
-    let _l = crate::Lock::take(&p.dir)?;
+    let lock = crate::Lock::take(&p.dir)?;
     *p = Page::load(&p.dir)?;
     let edited = render::edited(p)?;
     need(edited.is_empty(), format!("refused: {}. Nobody writes page files directly. Run wf verify {} --fix to reprint missing and changed views from the log.", edited.report(), p.addr))?;
@@ -1358,9 +1375,13 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     render::write_after_append(p)?;
     emit_check_result(a, n, verdict, &rep, false);
     if verdict == "fail" {
-        // Trap 1: pass/fail must be in the exit code (0 pass, 5 fail), not only the log.
+        // Trap 1: pass/fail in the exit code (0 pass, 5 fail). Drop the page lock
+        // first — process::exit skips Drop, which left .wf-lock behind and broke
+        // every test that plants a failing check then calls release.
+        drop(lock);
         std::process::exit(5);
     }
+    drop(lock);
     Ok(())
 }
 

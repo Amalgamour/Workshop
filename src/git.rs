@@ -10,6 +10,13 @@ pub fn git(repo: &Path, args: &[&str]) -> Res<String> {
     git_cmd(repo, None, args)
 }
 
+/// Like [`git`], but sets `user.name` / `user.email` for this process only.
+/// Needed on clean CI images (GHA) where merge/commit otherwise fail with
+/// "Committer identity unknown" and get misread as a content merge conflict.
+pub fn git_as(repo: &Path, worker: &str, args: &[&str]) -> Res<String> {
+    git_cmd(repo, Some(worker), args)
+}
+
 fn git_cmd(repo: &Path, worker: Option<&str>, args: &[&str]) -> Res<String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(repo);

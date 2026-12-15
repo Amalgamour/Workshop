@@ -123,6 +123,8 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
             match sub {
                 "status" => Ok(store.project_status()),
                 "verify" => store.verify().map(|v| v).map_err(|e| (ExitCode::Error, e)),
+                // Director t1007u: wipe packs/workers/meta views and rebuild from events.jsonl.
+                "rebuild" => store.rebuild_views().map_err(map_store_err),
                 _ => Err((ExitCode::Invalid, format!("unknown gate subcommand: {sub}"))),
             }
         }

@@ -22,9 +22,10 @@
 
 | Rank | Trap | Pass action |
 | --- | --- | --- |
-| **1 (must)** | `check` always exits 0; pass/fail must be in exit code + JSON | Pass 2: page `check` exits **5** on fail; gate `checks submit --outcome fail` exits **5**; JSON carries `verdict`/`outcome` |
-| **2 (must)** | UTF-8 BOM / CRLF refused as “control characters” | Pass 2: `--file` reads normalize BOM+CRLF→LF (`chars::normalize_file_text`) |
-| **3 (must)** | Windows CI only ran guided walk; `grep` breaks under cmd | Pass 2: Stage 0.5 acceptance is a **Rust** `cargo test` (no grep) on **windows-latest** in `workstation-os.yml` |
+| **1 (must)** | `check` always exits 0; pass/fail must be in exit code + JSON | Pass 2: page `check` exits **5** on fail; gate `checks submit --outcome fail` exits **5**; JSON carries `verdict`/`outcome`; **failed check stands** until new return (gate acceptance) |
+| **2 (must)** | UTF-8 BOM / CRLF refused as “control characters” | Pass 2: `--file` strips **one leading** BOM then CRLF→LF; interior BOM still refused |
+| **3** | Windows CI / cmd `grep` (historical) | **Director t1006u:** Worldcraft target is **Linux + plain sh**; Windows not required. Ubuntu CI must be green; windows-latest optional/non-blocking. |
+| **0423 merge** | GHA showed `does not merge cleanly` instead of prefix refusal | **Root cause:** clean CI images have no `user.name`/`user.email`; `git merge` that needs a merge commit fails with "Committer identity unknown", mapped to merge refusal and **hiding** the published-log prefix check. **Fix:** `git_as(who, …)` for merge/commit on `return --push`. lab_0423 + page_0423 restored to full strength; run in ubuntu CI (no skip). |
 | **4 (soon)** | Locks typed by hand | Pass 3+: wrap lockout/release inside write commands where safe; gate path has no page locks |
 | **5 (doc / later)** | Prime lock override “book Prime is missing”; `set-prime` does not fix | Document: only Director override for now; investigate book prime pin in Pass 3 |
 | **6 (doc)** | Grant `.` ≠ whole repo; need `src/`-style dirs | Document in README-PRIME / handoff; acceptance uses `--grant src/` |
@@ -35,29 +36,43 @@
 
 **Build first:** one acceptance test (`tests/stage05_gate_acceptance.rs`) + gate CLI under `.ws/gate/` (workers, packs, returns, checks, events, handoff) with `--json` and exit codes 0/1/2/3/4/5.
 
-**Trial covered:** Prime init → register grok-01/claude-01 → create/issue pack → pull (+ empty RETURN sized to w01..wNN) → question → answer → pause/resume → return → check fail (exit 5) → reject → re-issue → return → check pass → restart/handoff recovery.
+**Trial covered:** Prime init → register grok-01/claude-01 → create/issue pack → pull (+ empty RETURN sized to w01..wNN) → question → answer → pause/resume → return → check fail (exit 5) → reject → re-issue → return → check pass → restart/handoff recovery → **delete pack/worker/meta views, `gate rebuild`, same state**.
 
-**Done when:** test passes **twice** from clean folders; CI runs `cargo test` on ubuntu + windows.
+**Done when:** test passes **twice** from clean folders; **ubuntu** CI green (Director t1006u: Linux/sh; Windows not required).
+
+**Scripts:** `scripts/stage05_acceptance.py` removed — Rust test `tests/stage05_gate_acceptance.rs` is the sole acceptance driver (Workshop builds in Rust; no Python helper).
+
+## Independent page-engine findings (@ `workstation` `36b6addb`) — ranked into passes
+
+Input for plan only (Prima). Finish Pass 2 first; **do not start Pass 3 until go.**
+
+| Rank | Finding | Where | Pass |
+| --- | --- | --- | --- |
+| **1 (must)** | After FAILED check, same checker can file PASS; close shows pass. Failed check must stand until new return/revision | Page engine + **gate** | **Pass 2 (gate now)**; Pass 3 (page engine) |
+| **2** | `already done` (idempotent retry) and `refused` both exit 1 — need distinct codes | Page engine (gate: keep/extend stable 0–5) | Pass 3 |
+| **3** | Ask/answer print nothing; retry writes a duplicate — must print a result and be idempotent | Page engine questions | Pass 4 |
+| **4** | Generated return form should start with Did / Blocked / Need | Page + gate empty RETURN | Pass 5 |
+| **5** | Relay card (builder-prompt) still says `wf`; should say `ws` and name the project’s own designs | Relay / prompts | Pass 3 (with `wf`→`ws` touch) |
 
 ## Pass 3+ (outline — detail after Pass 2 report)
 
 Each pass: extend acceptance test first, then code. Never break earlier greens.
 
-| Pass | Focus (CODEX §§) |
+| Pass | Focus |
 | --- | --- |
-| 3 | Worker registry fields + lifecycle states (§3) as data; still no process launch |
-| 4 | Assignment field completeness (§5); supersede; predecessor |
-| 5 | Questions/messages + events since checkpoint (§6, §2) |
+| 3 | Page-engine: failed check stands until new return; distinct exit for already-done vs refused; relay card `ws` + project designs; worker registry fields (§3) as data (no process launch) |
+| 4 | Ask/answer print result + idempotent; questions/messages + events since checkpoint (§6, §2) |
+| 5 | Return form leads with Did/Blocked/Need; assignment field completeness (§5); supersede; predecessor |
 | 6 | Knowledge records link (§8) |
 | 7 | Oversight/permissions/cost hooks (§10); Director pause project |
 | 8 | Worktree layout per worker (§4) |
 | 9 | Process launch/stop/resume (§3) when Director opens it |
-| 10 | Page-engine traps 4–5 + `wf` string sweep; Windows page/pass loop in CI if still required |
+| 10 | Page-engine traps 4–5 remainder; Windows only if still required (t1006u: Linux/sh is the target) |
 
 ## Assumptions (marked)
 
 - **ASSUME-GATE-1:** Matthew relays prompts until §3 process control ships.
-- **ASSUME-GATE-2:** Gate store under `.ws/gate/` is the Stage 0.5 record; page/pass engine remains for Workshop books.
+- **ASSUME-GATE-2:** Gate official SoT is `.ws/gate/events.jsonl`; packs/workers/meta are rebuildable views (t1007u). Page/pass engine remains for Workshop books (separate log).
 - **ASSUME-GATE-3:** Checker ≠ builder enforced in gate; issuer may assign checks.
 
 ## Stop rule

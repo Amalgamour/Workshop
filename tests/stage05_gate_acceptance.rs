@@ -277,6 +277,37 @@ fn trial_once(root: &Path) {
     assert_eq!(r.json["ok"], false);
     assert_eq!(r.json["data"]["check"]["outcome"], "fail");
 
+    // --- Failed check must stand: no overwrite pass without a new return ---
+    // (Independent finding @ workstation 36b6addb; gate must not repeat page-engine bug.)
+    let r = ws(
+        root,
+        &["checks", "assign", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    assert_ne!(r.status, 0, "assign after failed check must refuse");
+    assert!(
+        r.raw.contains("failed check stands") || r.json["error"].as_str().unwrap_or("").contains("failed check"),
+        "assign-after-fail message: {}",
+        r.raw
+    );
+    let r = ws(
+        root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "A001",
+            "--outcome",
+            "pass",
+            "--note",
+            "overwrite attempt",
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    assert_ne!(r.status, 0, "pass over failed check without new return must refuse");
+    assert_ne!(r.status, 5, "overwrite pass must not look like a fresh check-fail");
+
     // --- Reject and redo ---
     let r = ws(
         root,
@@ -388,6 +419,66 @@ fn trial_once(root: &Path) {
     let r = ws(root, &["events", "list", "--since", "0", "--json"]);
     expect_ok(&r, "events list");
     assert!(r.json["data"]["events"].as_array().unwrap().len() >= 10);
+
+    // --- Director t1007u: views rebuild from the gate log ---
+    let gate = root.join(".ws/gate");
+    let pack_before = fs::read_to_string(gate.join("packs/A001.json")).unwrap();
+    let mut worker_before = vec![];
+    for id in ["grok-01", "claude-01"] {
+        worker_before.push((
+            id.to_string(),
+            fs::read_to_string(gate.join(format!("workers/{id}.json"))).unwrap(),
+        ));
+    }
+    let meta_before: Value =
+        serde_json::from_str(&fs::read_to_string(gate.join("meta.json")).unwrap()).unwrap();
+    let events_before = fs::read_to_string(gate.join("events.jsonl")).unwrap();
+
+    // Delete rebuildable views only; keep the official log.
+    let _ = fs::remove_dir_all(gate.join("packs"));
+    let _ = fs::remove_dir_all(gate.join("workers"));
+    let _ = fs::remove_file(gate.join("meta.json"));
+    assert!(gate.join("events.jsonl").is_file(), "events.jsonl must survive");
+    assert_eq!(
+        fs::read_to_string(gate.join("events.jsonl")).unwrap(),
+        events_before,
+        "events.jsonl must be unchanged by view delete"
+    );
+
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    expect_ok(&r, "gate rebuild");
+    assert_eq!(r.json["data"]["rebuilt"], true);
+    assert_eq!(r.json["data"]["packs"], 1);
+    assert_eq!(r.json["data"]["workers"], 2);
+
+    let pack_after = fs::read_to_string(gate.join("packs/A001.json")).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&pack_before).unwrap(),
+        serde_json::from_str::<Value>(&pack_after).unwrap(),
+        "pack view must match after rebuild from log"
+    );
+    for (id, before) in &worker_before {
+        let after = fs::read_to_string(gate.join(format!("workers/{id}.json"))).unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(before).unwrap(),
+            serde_json::from_str::<Value>(&after).unwrap(),
+            "worker {id} view must match after rebuild"
+        );
+    }
+    let meta_after: Value =
+        serde_json::from_str(&fs::read_to_string(gate.join("meta.json")).unwrap()).unwrap();
+    assert_eq!(meta_before["next_event"], meta_after["next_event"]);
+    assert_eq!(meta_before["next_qid"], meta_after["next_qid"]);
+    assert_eq!(meta_before["project_name"], meta_after["project_name"]);
+
+    let r = ws(root, &["gate", "verify", "--json"]);
+    expect_ok(&r, "gate verify after rebuild");
+    assert_eq!(r.json["data"]["views_match_log"], true);
+
+    // Handoff still sees Checked after rebuild-only recovery.
+    let r = ws(root, &["handoff", "export", "--json"]);
+    expect_ok(&r, "handoff after rebuild");
+    assert_eq!(r.json["data"]["packs"][0]["state"], "Checked");
 }
 
 #[test]

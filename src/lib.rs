@@ -84,8 +84,9 @@ Worldcraft Stage 0.5 gate (JSON with --json; stable exit codes 0/1/2/3/4):
   packs create|issue|pull|question|answer|pause|resume|reject|inspect --id ID ... --as NAME
   returns submit|list|inspect --id ID --disposition Did|Blocked|Need [--file PATH] --as NAME
   checks assign|submit|inspect|list --id ID --outcome pass|fail --as NAME
-  projects status | events list [--since N] | handoff export | gate verify
-  (Director: Matthew relays worker prompts for tomorrow; process launch is a later pass.)";
+  projects status | events list [--since N] | handoff export | gate verify|rebuild
+  (Director: Matthew relays worker prompts for tomorrow; process launch is a later pass.
+   Gate SoT is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views.)";
 
 pub struct Args {
     pub pos: Vec<String>,

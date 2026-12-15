@@ -1,6 +1,12 @@
-//! Append-only event log + materialized pack/worker views under `.ws/gate/`.
+//! Append-only event log is the sole official gate record (Director t1007u).
+//!
+//! `.ws/gate/events.jsonl` — source of truth.
+//! `.ws/gate/packs/*.json`, `workers/*.json`, `meta.json` — rebuildable views.
+//! Worker assignment folders under `workers/<id>/assignment/` are working copies
+//! for pull (PACK/RETURN files), not a second control-plane record.
 
 use serde_json::{json, Map, Value};
+use std::collections::BTreeMap;
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -23,6 +29,8 @@ type SRes<T> = Result<T, StoreErr>;
 pub struct Store {
     root: PathBuf,
     events: Vec<Value>,
+    packs: BTreeMap<String, Value>,
+    workers: BTreeMap<String, Value>,
     meta: Value,
 }
 
@@ -32,30 +40,98 @@ impl Store {
         fs::create_dir_all(&gate).map_err(|e| e.to_string())?;
         fs::create_dir_all(gate.join("packs")).map_err(|e| e.to_string())?;
         fs::create_dir_all(gate.join("workers")).map_err(|e| e.to_string())?;
-        let meta_path = gate.join(META);
-        let meta = if meta_path.exists() {
-            read_json(&meta_path)?
-        } else {
-            let m = json!({
-                "version": 1,
-                "created_unix": now_unix(),
-                "project_name": book_project_name(root).unwrap_or_else(|| "unnamed".into()),
-                "next_event": 1u64,
-                "next_qid": 1u64,
-            });
-            write_json(&meta_path, &m)?;
-            m
-        };
         let events = read_events(&gate.join(EVENTS))?;
-        Ok(Store {
+        let mut store = Store {
             root: root.to_path_buf(),
             events,
-            meta,
-        })
+            packs: BTreeMap::new(),
+            workers: BTreeMap::new(),
+            meta: json!({}),
+        };
+        store.replay().map_err(|e| e.to_string())?;
+        store.write_views().map_err(|e| e.to_string())?;
+        Ok(store)
     }
 
     fn gate(&self) -> PathBuf {
         self.root.join(GATE_DIR)
+    }
+
+    /// Replay events.jsonl into in-memory packs/workers/meta. Views are not read.
+    fn replay(&mut self) -> SRes<()> {
+        self.packs.clear();
+        self.workers.clear();
+        let project_name = book_project_name(&self.root).unwrap_or_else(|| "unnamed".into());
+        let created = self
+            .events
+            .first()
+            .and_then(|e| e["unix"].as_u64())
+            .unwrap_or_else(now_unix);
+        let mut next_qid = 1u64;
+        for ev in &self.events {
+            apply_event(
+                &mut self.packs,
+                &mut self.workers,
+                &mut next_qid,
+                ev,
+            )?;
+        }
+        let next_event = self
+            .events
+            .last()
+            .and_then(|e| e["n"].as_u64())
+            .unwrap_or(0)
+            + 1;
+        self.meta = json!({
+            "version": 1,
+            "created_unix": created,
+            "project_name": project_name,
+            "next_event": next_event,
+            "next_qid": next_qid,
+        });
+        Ok(())
+    }
+
+    /// Delete pack/worker/meta views and rebuild them from events.jsonl only.
+    pub fn rebuild_views(&mut self) -> SRes<Value> {
+        let gate = self.gate();
+        let _ = fs::remove_dir_all(gate.join("packs"));
+        let _ = fs::remove_dir_all(gate.join("workers"));
+        let _ = fs::remove_file(gate.join(META));
+        fs::create_dir_all(gate.join("packs")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(gate.join("workers")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        // Re-read events from disk (sole SoT) in case memory drifted.
+        self.events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
+        self.replay()?;
+        self.write_views()?;
+        Ok(json!({
+            "ok": true,
+            "rebuilt": true,
+            "events": self.events.len(),
+            "packs": self.packs.len(),
+            "workers": self.workers.len(),
+            "next_event": self.meta["next_event"],
+            "next_qid": self.meta["next_qid"],
+        }))
+    }
+
+    fn write_views(&self) -> SRes<()> {
+        let gate = self.gate();
+        fs::create_dir_all(gate.join("packs")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(gate.join("workers")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        // Clear stale view files so deletes in the log stay honest after rebuild.
+        clear_json_dir(&gate.join("packs"))?;
+        clear_json_dir(&gate.join("workers"))?;
+        for (id, pack) in &self.packs {
+            write_json(&gate.join("packs").join(format!("{id}.json")), pack)
+                .map_err(StoreErr::Other)?;
+        }
+        for (id, w) in &self.workers {
+            write_json(&gate.join("workers").join(format!("{id}.json")), w)
+                .map_err(StoreErr::Other)?;
+        }
+        write_json(&gate.join(META), &self.meta).map_err(StoreErr::Other)?;
+        Ok(())
     }
 
     fn append(&mut self, kind: &str, actor: &str, body: Value) -> SRes<Value> {
@@ -75,44 +151,28 @@ impl Store {
             .map_err(|e| StoreErr::Other(e.to_string()))?;
         let line = serde_json::to_string(&ev).map_err(|e| StoreErr::Other(e.to_string()))?;
         writeln!(f, "{line}").map_err(|e| StoreErr::Other(e.to_string()))?;
+        // Apply this event into memory (same path rebuild uses).
+        let mut next_qid = self.meta["next_qid"].as_u64().unwrap_or(1);
+        apply_event(&mut self.packs, &mut self.workers, &mut next_qid, &ev)?;
         self.events.push(ev.clone());
         self.meta["next_event"] = json!(n + 1);
-        write_json(&self.gate().join(META), &self.meta).map_err(StoreErr::Other)?;
+        self.meta["next_qid"] = json!(next_qid);
+        self.write_views()?;
         Ok(ev)
     }
 
-    fn pack_path(&self, id: &str) -> PathBuf {
-        self.gate().join("packs").join(format!("{id}.json"))
-    }
-
     fn load_pack(&self, id: &str) -> SRes<Value> {
-        let p = self.pack_path(id);
-        if !p.exists() {
-            return Err(StoreErr::NotFound(format!("pack not found: {id}")));
-        }
-        read_json(&p).map_err(StoreErr::Other)
-    }
-
-    fn save_pack(&self, pack: &Value) -> SRes<()> {
-        let id = pack["id"].as_str().ok_or_else(|| StoreErr::Invalid("pack missing id".into()))?;
-        write_json(&self.pack_path(id), pack).map_err(StoreErr::Other)
-    }
-
-    fn worker_path(&self, id: &str) -> PathBuf {
-        self.gate().join("workers").join(format!("{id}.json"))
+        self.packs
+            .get(id)
+            .cloned()
+            .ok_or_else(|| StoreErr::NotFound(format!("pack not found: {id}")))
     }
 
     fn load_worker(&self, id: &str) -> SRes<Value> {
-        let p = self.worker_path(id);
-        if !p.exists() {
-            return Err(StoreErr::NotFound(format!("worker not found: {id}")));
-        }
-        read_json(&p).map_err(StoreErr::Other)
-    }
-
-    fn save_worker(&self, w: &Value) -> SRes<()> {
-        let id = w["id"].as_str().ok_or_else(|| StoreErr::Invalid("worker missing id".into()))?;
-        write_json(&self.worker_path(id), w).map_err(StoreErr::Other)
+        self.workers
+            .get(id)
+            .cloned()
+            .ok_or_else(|| StoreErr::NotFound(format!("worker not found: {id}")))
     }
 
     pub fn verify(&self) -> Result<Value, String> {
@@ -120,39 +180,48 @@ impl Store {
         let mut last = 0u64;
         for ev in &self.events {
             let cur = ev["n"].as_u64().unwrap_or(0);
-            if cur != last + 1 && last != 0 {
-                return Err(format!("event sequence break: after {last} got {cur}"));
-            }
             if last == 0 {
+                if cur != 1 {
+                    return Err("events must start at n=1".into());
+                }
                 last = cur;
             } else {
+                if cur != last + 1 {
+                    return Err(format!("event sequence break: after {last} got {cur}"));
+                }
                 last = cur;
             }
         }
-        if n > 0 && self.events[0]["n"].as_u64() != Some(1) {
-            // allow only if first is 1
-            if self.events[0]["n"].as_u64().unwrap_or(0) != 1 {
-                return Err("events must start at n=1".into());
-            }
+        // Views must match a fresh replay of the log.
+        let mut packs = BTreeMap::new();
+        let mut workers = BTreeMap::new();
+        let mut next_qid = 1u64;
+        for ev in &self.events {
+            apply_event(&mut packs, &mut workers, &mut next_qid, ev).map_err(|e| e.to_string())?;
+        }
+        if packs != self.packs {
+            return Err("pack views diverge from events.jsonl; run gate rebuild".into());
+        }
+        if workers != self.workers {
+            return Err("worker views diverge from events.jsonl; run gate rebuild".into());
         }
         Ok(json!({
             "ok": true,
             "events": n,
             "next_event": self.meta["next_event"],
             "project_name": self.meta["project_name"],
+            "views_match_log": true,
         }))
     }
 
     pub fn project_status(&self) -> Value {
-        let packs = list_json_dir(&self.gate().join("packs"));
-        let workers = list_json_dir(&self.gate().join("workers"));
         json!({
             "project_name": self.meta["project_name"],
-            "workers": workers.len(),
-            "packs": packs.len(),
+            "workers": self.workers.len(),
+            "packs": self.packs.len(),
             "events": self.events.len(),
-            "worker_ids": workers.iter().filter_map(|w| w["id"].as_str().map(|s| s.to_string())).collect::<Vec<_>>(),
-            "pack_summaries": packs.iter().map(|p| json!({
+            "worker_ids": self.workers.keys().cloned().collect::<Vec<_>>(),
+            "pack_summaries": self.packs.values().map(|p| json!({
                 "id": p["id"],
                 "state": p["state"],
                 "builder": p["builder"],
@@ -162,7 +231,7 @@ impl Store {
     }
 
     pub fn workers_list(&self) -> Value {
-        json!({ "workers": list_json_dir(&self.gate().join("workers")) })
+        json!({ "workers": self.workers.values().cloned().collect::<Vec<_>>() })
     }
 
     pub fn workers_status(&self, id: Option<&str>) -> Result<Value, String> {
@@ -180,25 +249,25 @@ impl Store {
         provider: &str,
         caps: &str,
     ) -> SRes<Value> {
-        if self.worker_path(id).exists() {
+        if self.workers.contains_key(id) {
             return Err(StoreErr::Refused(format!("worker already registered: {id}")));
         }
-        let w = json!({
-            "id": id,
-            "model": model,
-            "provider": provider,
-            "capabilities": caps.split(',').map(|s| s.trim()).filter(|s| !s.is_empty()).collect::<Vec<_>>(),
-            "state": "Available",
-            "assigned_pack": Value::Null,
-            "last_activity_unix": now_unix(),
-            "outstanding_questions": [],
-        });
-        self.save_worker(&w)?;
+        let capabilities: Vec<String> = caps
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect();
         let ev = self.append(
             "worker.register",
             actor,
-            json!({"id": id, "model": model, "provider": provider}),
+            json!({
+                "id": id,
+                "model": model,
+                "provider": provider,
+                "capabilities": capabilities,
+            }),
         )?;
+        let w = self.load_worker(id)?;
         Ok(json!({ "worker": w, "event": ev["n"] }))
     }
 
@@ -212,7 +281,7 @@ impl Store {
         reason: &str,
         items_raw: &str,
     ) -> SRes<Value> {
-        if self.pack_path(id).exists() {
+        if self.packs.contains_key(id) {
             return Err(StoreErr::Refused(format!("pack already exists: {id}")));
         }
         let _ = self.load_worker(builder)?;
@@ -223,7 +292,7 @@ impl Store {
             ));
         }
         let items = parse_items(items_raw)?;
-        let pack = json!({
+        let mut pack = json!({
             "id": id,
             "revision": 1,
             "issuer": actor,
@@ -240,52 +309,59 @@ impl Store {
             "superseded": false,
             "pack_hash": "",
         });
-        let mut pack = pack;
         let hash = hash_pack(&pack);
         pack["pack_hash"] = json!(hash);
-        self.save_pack(&pack)?;
         let ev = self.append(
             "pack.create",
             actor,
-            json!({"id": id, "builder": builder, "checker": checker, "revision": 1, "pack_hash": hash}),
+            json!({
+                "id": id,
+                "revision": 1,
+                "issuer": actor,
+                "builder": builder,
+                "checker": checker,
+                "objective": objective,
+                "reason": reason,
+                "items": items,
+                "pack_hash": hash,
+            }),
         )?;
+        let pack = self.load_pack(id)?;
         Ok(json!({ "pack": pack, "event": ev["n"] }))
     }
 
     pub fn packs_issue(&mut self, actor: &str, id: &str) -> SRes<Value> {
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         let state = pack["state"].as_str().unwrap_or("");
         if state != "Draft" && state != "Rejected" {
             return Err(StoreErr::Refused(format!(
                 "pack {id} state is {state}; issue only from Draft or Rejected"
             )));
         }
-        // bump revision when re-issuing after reject
+        let mut revision = pack["revision"].as_u64().unwrap_or(1);
+        let mut pack_hash = pack["pack_hash"].clone();
         if state == "Rejected" {
-            let rev = pack["revision"].as_u64().unwrap_or(1) + 1;
-            pack["revision"] = json!(rev);
-            let hash = hash_pack(&pack);
-            pack["pack_hash"] = json!(hash);
+            revision += 1;
+            let mut for_hash = pack.clone();
+            for_hash["revision"] = json!(revision);
+            pack_hash = json!(hash_pack(&for_hash));
         }
-        pack["state"] = json!("Issued");
-        pack["paused"] = json!(false);
-        self.save_pack(&pack)?;
-        let builder = pack["builder"].as_str().unwrap_or("").to_string();
-        let mut w = self.load_worker(&builder)?;
-        w["state"] = json!("Assigned");
-        w["assigned_pack"] = json!(id);
-        w["last_activity_unix"] = json!(now_unix());
-        self.save_worker(&w)?;
         let ev = self.append(
             "pack.issue",
             actor,
-            json!({"id": id, "revision": pack["revision"], "pack_hash": pack["pack_hash"]}),
+            json!({
+                "id": id,
+                "revision": revision,
+                "pack_hash": pack_hash,
+                "builder": pack["builder"],
+            }),
         )?;
+        let pack = self.load_pack(id)?;
         Ok(json!({ "pack": pack, "event": ev["n"] }))
     }
 
     pub fn packs_pull(&mut self, root: &Path, actor: &str, id: &str) -> SRes<Value> {
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         let builder = pack["builder"].as_str().unwrap_or("");
         if actor != builder {
             return Err(StoreErr::Refused(format!(
@@ -301,24 +377,21 @@ impl Store {
         if pack["paused"].as_bool() == Some(true) {
             return Err(StoreErr::Refused(format!("pack {id} is paused; resume first")));
         }
-        pack["state"] = json!("Claimed");
-        self.save_pack(&pack)?;
 
         let work_dir = root.join("workers").join(actor).join("assignment").join(id);
         fs::create_dir_all(&work_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(work_dir.join("evidence")).map_err(|e| StoreErr::Other(e.to_string()))?;
 
-        let pack_path = work_dir.join("PACK.json");
-        write_json(&pack_path, &pack).map_err(StoreErr::Other)?;
-
-        let empty = empty_return_form(&pack);
-        let ret_path = work_dir.join("RETURN.json");
-        write_json(&ret_path, &empty).map_err(StoreErr::Other)?;
-
-        let mut w = self.load_worker(actor)?;
-        w["state"] = json!("Running");
-        w["last_activity_unix"] = json!(now_unix());
-        self.save_worker(&w)?;
+        let assignment_dir = work_dir
+            .strip_prefix(root)
+            .unwrap_or(&work_dir)
+            .display()
+            .to_string();
+        let ret_rel = work_dir
+            .join("RETURN.json")
+            .strip_prefix(root)
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|_| work_dir.join("RETURN.json").display().to_string());
 
         let ev = self.append(
             "pack.pull",
@@ -327,14 +400,23 @@ impl Store {
                 "id": id,
                 "revision": pack["revision"],
                 "pack_hash": pack["pack_hash"],
-                "assignment_dir": work_dir.strip_prefix(root).unwrap_or(&work_dir).display().to_string(),
-                "return_form": ret_path.strip_prefix(root).unwrap_or(&ret_path).display().to_string(),
+                "assignment_dir": assignment_dir,
+                "return_form": ret_rel,
             }),
         )?;
+
+        // Working copies for the builder (not gate control-plane views).
+        let pack_now = self.load_pack(id)?;
+        let pack_path = work_dir.join("PACK.json");
+        write_json(&pack_path, &pack_now).map_err(StoreErr::Other)?;
+        let empty = empty_return_form(&pack_now);
+        let ret_path = work_dir.join("RETURN.json");
+        write_json(&ret_path, &empty).map_err(StoreErr::Other)?;
+
         Ok(json!({
             "pack_id": id,
-            "revision": pack["revision"],
-            "pack_hash": pack["pack_hash"],
+            "revision": pack_now["revision"],
+            "pack_hash": pack_now["pack_hash"],
             "assignment_dir": work_dir.display().to_string(),
             "pack_file": pack_path.display().to_string(),
             "empty_return": ret_path.display().to_string(),
@@ -343,84 +425,46 @@ impl Store {
     }
 
     pub fn packs_question(&mut self, actor: &str, id: &str, text: &str) -> SRes<Value> {
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         let builder = pack["builder"].as_str().unwrap_or("");
         if actor != builder {
             return Err(StoreErr::Refused("only the builder may ask on this pack".into()));
         }
         let qn = self.meta["next_qid"].as_u64().unwrap_or(1);
-        self.meta["next_qid"] = json!(qn + 1);
-        write_json(&self.gate().join(META), &self.meta).map_err(StoreErr::Other)?;
         let qid = format!("Q{qn:04}");
-        let q = json!({
-            "qid": qid,
-            "pack_id": id,
-            "from": actor,
-            "text": text,
-            "answer": Value::Null,
-            "unix": now_unix(),
-        });
-        let mut qs = pack["questions"].as_array().cloned().unwrap_or_default();
-        qs.push(q.clone());
-        pack["questions"] = json!(qs);
-        pack["state"] = json!("Blocked");
-        self.save_pack(&pack)?;
-        let mut w = self.load_worker(actor)?;
-        w["state"] = json!("Waiting for input");
-        let mut oq = w["outstanding_questions"].as_array().cloned().unwrap_or_default();
-        oq.push(json!(qid));
-        w["outstanding_questions"] = json!(oq);
-        w["last_activity_unix"] = json!(now_unix());
-        self.save_worker(&w)?;
         let ev = self.append(
             "pack.question",
             actor,
             json!({"qid": qid, "pack_id": id, "text": text}),
         )?;
+        let pack = self.load_pack(id)?;
+        let q = pack["questions"]
+            .as_array()
+            .and_then(|a| a.last())
+            .cloned()
+            .unwrap_or(Value::Null);
         Ok(json!({ "question": q, "event": ev["n"] }))
     }
 
     pub fn packs_answer(&mut self, actor: &str, qid: &str, text: &str) -> SRes<Value> {
-        let packs = list_json_dir(&self.gate().join("packs"));
-        let mut found: Option<(String, Value, usize)> = None;
-        for p in packs {
+        let mut found: Option<String> = None;
+        for (pid, p) in &self.packs {
             if let Some(arr) = p["questions"].as_array() {
-                for (i, q) in arr.iter().enumerate() {
-                    if q["qid"].as_str() == Some(qid) {
-                        found = Some((p["id"].as_str().unwrap_or("").to_string(), p, i));
-                        break;
-                    }
+                if arr.iter().any(|q| q["qid"].as_str() == Some(qid)) {
+                    found = Some(pid.clone());
+                    break;
                 }
             }
-            if found.is_some() {
-                break;
+        }
+        let pack_id = found.ok_or_else(|| StoreErr::NotFound(format!("question not found: {qid}")))?;
+        let pack = self.load_pack(&pack_id)?;
+        if let Some(arr) = pack["questions"].as_array() {
+            for q in arr {
+                if q["qid"].as_str() == Some(qid) && !q["answer"].is_null() {
+                    return Err(StoreErr::Refused(format!("question {qid} already answered")));
+                }
             }
         }
-        let (pack_id, mut pack, idx) = found
-            .ok_or_else(|| StoreErr::NotFound(format!("question not found: {qid}")))?;
-        let mut qs = pack["questions"].as_array().cloned().unwrap_or_default();
-        if qs[idx]["answer"].is_object() || qs[idx]["answer"].as_str().is_some() {
-            if !qs[idx]["answer"].is_null() {
-                return Err(StoreErr::Refused(format!("question {qid} already answered")));
-            }
-        }
-        qs[idx]["answer"] = json!({ "by": actor, "text": text, "unix": now_unix() });
-        pack["questions"] = json!(qs);
-        pack["state"] = json!("Running");
-        self.save_pack(&pack)?;
-        let builder = pack["builder"].as_str().unwrap_or("").to_string();
-        let mut w = self.load_worker(&builder)?;
-        w["state"] = json!("Running");
-        let oq: Vec<Value> = w["outstanding_questions"]
-            .as_array()
-            .cloned()
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|x| x.as_str() != Some(qid))
-            .collect();
-        w["outstanding_questions"] = json!(oq);
-        w["last_activity_unix"] = json!(now_unix());
-        self.save_worker(&w)?;
         let ev = self.append(
             "pack.answer",
             actor,
@@ -430,43 +474,18 @@ impl Store {
     }
 
     pub fn packs_pause(&mut self, actor: &str, id: &str) -> SRes<Value> {
-        let mut pack = self.load_pack(id)?;
-        pack["paused"] = json!(true);
-        self.save_pack(&pack)?;
-        let builder = pack["builder"].as_str().unwrap_or("").to_string();
-        if let Ok(mut w) = self.load_worker(&builder) {
-            w["state"] = json!("Paused");
-            self.save_worker(&w)?;
-        }
+        let _ = self.load_pack(id)?;
         let ev = self.append("pack.pause", actor, json!({"id": id}))?;
         Ok(json!({ "id": id, "paused": true, "event": ev["n"] }))
     }
 
     pub fn packs_resume(&mut self, actor: &str, id: &str) -> SRes<Value> {
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         if pack["paused"].as_bool() != Some(true) {
             return Err(StoreErr::Refused(format!("pack {id} is not paused")));
         }
-        pack["paused"] = json!(false);
-        if pack["state"].as_str() == Some("Blocked") {
-            // stay blocked if unanswered questions
-            let unanswered = pack["questions"]
-                .as_array()
-                .map(|a| a.iter().any(|q| q["answer"].is_null()))
-                .unwrap_or(false);
-            if !unanswered {
-                pack["state"] = json!("Running");
-            }
-        } else if matches!(pack["state"].as_str(), Some("Issued") | Some("Claimed") | Some("Paused")) {
-            pack["state"] = json!("Running");
-        }
-        self.save_pack(&pack)?;
-        let builder = pack["builder"].as_str().unwrap_or("").to_string();
-        if let Ok(mut w) = self.load_worker(&builder) {
-            w["state"] = json!("Running");
-            self.save_worker(&w)?;
-        }
         let ev = self.append("pack.resume", actor, json!({"id": id}))?;
+        let pack = self.load_pack(id)?;
         Ok(json!({ "id": id, "paused": false, "state": pack["state"], "event": ev["n"] }))
     }
 
@@ -475,26 +494,17 @@ impl Store {
             Some(id) => self
                 .load_pack(id)
                 .unwrap_or_else(|e| json!({"error": format!("{e:?}")})),
-            None => json!({ "packs": list_json_dir(&self.gate().join("packs")) }),
+            None => json!({ "packs": self.packs.values().cloned().collect::<Vec<_>>() }),
         }
     }
 
     pub fn packs_reject(&mut self, actor: &str, id: &str, why: &str) -> SRes<Value> {
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         let state = pack["state"].as_str().unwrap_or("");
         if state != "Returned" && state != "Checked" && state != "Checking" {
             return Err(StoreErr::Refused(format!(
                 "pack {id} state is {state}; reject after a return/check"
             )));
-        }
-        pack["state"] = json!("Rejected");
-        pack["reject_why"] = json!(why);
-        self.save_pack(&pack)?;
-        let builder = pack["builder"].as_str().unwrap_or("").to_string();
-        if let Ok(mut w) = self.load_worker(&builder) {
-            w["state"] = json!("Available");
-            w["assigned_pack"] = Value::Null;
-            self.save_worker(&w)?;
         }
         let ev = self.append("pack.reject", actor, json!({"id": id, "why": why}))?;
         Ok(json!({ "id": id, "state": "Rejected", "event": ev["n"] }))
@@ -502,7 +512,7 @@ impl Store {
 
     pub fn returns_list(&self) -> Value {
         let mut out = vec![];
-        for p in list_json_dir(&self.gate().join("packs")) {
+        for p in self.packs.values() {
             if let Some(arr) = p["returns"].as_array() {
                 for r in arr {
                     let mut row = r.clone();
@@ -517,7 +527,6 @@ impl Store {
     }
 
     pub fn returns_inspect(&self, id: &str) -> Result<Value, String> {
-        // id is pack id; last return
         let pack = self.load_pack(id).map_err(|e| format!("{e:?}"))?;
         let arr = pack["returns"].as_array().cloned().unwrap_or_default();
         arr.last()
@@ -540,7 +549,7 @@ impl Store {
                 ))
             }
         };
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         let builder = pack["builder"].as_str().unwrap_or("");
         if actor != builder {
             return Err(StoreErr::Refused("only the builder may submit a return".into()));
@@ -554,59 +563,48 @@ impl Store {
         } else {
             empty_return_form(&pack)
         };
-        // Pin pack version on the return
         let pinned = pack["pack_hash"].clone();
-        let ret_body_hash = if let Some(ph) = body.get("pack_hash") {
-            ph.clone()
-        } else {
-            Value::Null
-        };
+        let ret_body_hash = body.get("pack_hash").cloned().unwrap_or(Value::Null);
         if !ret_body_hash.is_null() && ret_body_hash != pinned {
             return Err(StoreErr::Refused(format!(
                 "return pack_hash does not match issued pack (got {ret_body_hash}, want {pinned})"
             )));
         }
-        let ret = json!({
-            "disposition": disp,
-            "by": actor,
-            "unix": now_unix(),
-            "pack_revision": pack["revision"],
-            "pack_hash": pinned,
-            "body": body,
-        });
-        let mut returns = pack["returns"].as_array().cloned().unwrap_or_default();
-        returns.push(ret.clone());
-        pack["returns"] = json!(returns);
-        pack["state"] = json!("Returned");
-        self.save_pack(&pack)?;
-        let mut w = self.load_worker(actor)?;
-        w["state"] = json!("Returned");
-        w["last_activity_unix"] = json!(now_unix());
-        self.save_worker(&w)?;
         let ev = self.append(
             "return.submit",
             actor,
-            json!({"pack_id": id, "disposition": disp, "pack_hash": pinned}),
+            json!({
+                "pack_id": id,
+                "disposition": disp,
+                "pack_revision": pack["revision"],
+                "pack_hash": pinned,
+                "body": body,
+            }),
         )?;
+        let pack = self.load_pack(id)?;
+        let ret = pack["returns"]
+            .as_array()
+            .and_then(|a| a.last())
+            .cloned()
+            .unwrap_or(Value::Null);
         Ok(json!({ "return": ret, "event": ev["n"] }))
     }
 
     pub fn checks_assign(&mut self, actor: &str, id: &str) -> SRes<Value> {
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         if pack["state"].as_str() != Some("Returned") {
             return Err(StoreErr::Refused(format!(
                 "pack {id} state is {}; checks assign needs Returned",
                 pack["state"]
             )));
         }
-        pack["state"] = json!("Checking");
-        self.save_pack(&pack)?;
+        // Independent finding @ workstation 36b6addb: a FAILED check must stand
+        // until a new return/revision — do not let the same checker assign again
+        // and overwrite with pass.
+        if let Some(reason) = failed_check_blocks_assign(&pack) {
+            return Err(StoreErr::Refused(reason));
+        }
         let checker = pack["checker"].as_str().unwrap_or("").to_string();
-        let mut w = self.load_worker(&checker)?;
-        w["state"] = json!("Assigned");
-        w["assigned_pack"] = json!(id);
-        w["last_activity_unix"] = json!(now_unix());
-        self.save_worker(&w)?;
         let ev = self.append(
             "check.assign",
             actor,
@@ -626,7 +624,7 @@ impl Store {
             "pass" | "fail" => outcome,
             _ => return Err(StoreErr::Invalid("outcome must be pass or fail".into())),
         };
-        let mut pack = self.load_pack(id)?;
+        let pack = self.load_pack(id)?;
         let checker = pack["checker"].as_str().unwrap_or("");
         if actor != checker {
             return Err(StoreErr::Refused("only the assigned checker may submit".into()));
@@ -640,31 +638,29 @@ impl Store {
                 pack["state"]
             )));
         }
-        let chk = json!({
-            "by": actor,
-            "outcome": outcome,
-            "note": note,
-            "unix": now_unix(),
-            "pack_hash": pack["pack_hash"],
-        });
-        let mut checks = pack["checks"].as_array().cloned().unwrap_or_default();
-        checks.push(chk.clone());
-        pack["checks"] = json!(checks);
-        pack["state"] = json!(if outcome == "pass" { "Checked" } else { "Returned" });
-        // fail leaves Returned so Prime may reject or ask redo
-        if outcome == "fail" {
-            pack["state"] = json!("Returned");
+        // A prior failed check on this revision still stands if somehow Checking
+        // without a newer return (defense in depth with checks_assign).
+        if let Some(reason) = failed_check_blocks_assign(&pack) {
+            return Err(StoreErr::Refused(reason));
         }
-        self.save_pack(&pack)?;
-        let mut w = self.load_worker(actor)?;
-        w["state"] = json!("Available");
-        w["assigned_pack"] = Value::Null;
-        self.save_worker(&w)?;
+        let return_seq = pack["returns"].as_array().map(|a| a.len()).unwrap_or(0);
         let ev = self.append(
             "check.submit",
             actor,
-            json!({"pack_id": id, "outcome": outcome, "note": note}),
+            json!({
+                "pack_id": id,
+                "outcome": outcome,
+                "note": note,
+                "pack_hash": pack["pack_hash"],
+                "return_seq": return_seq,
+            }),
         )?;
+        let pack = self.load_pack(id)?;
+        let chk = pack["checks"]
+            .as_array()
+            .and_then(|a| a.last())
+            .cloned()
+            .unwrap_or(Value::Null);
         Ok(json!({ "check": chk, "pack_state": pack["state"], "event": ev["n"] }))
     }
 
@@ -675,7 +671,7 @@ impl Store {
 
     pub fn checks_list(&self) -> Value {
         let mut out = vec![];
-        for p in list_json_dir(&self.gate().join("packs")) {
+        for p in self.packs.values() {
             if let Some(arr) = p["checks"].as_array() {
                 for c in arr {
                     let mut row = c.clone();
@@ -702,28 +698,307 @@ impl Store {
     pub fn handoff_export(&self) -> Value {
         json!({
             "project": self.project_status(),
-            "workers": list_json_dir(&self.gate().join("workers")),
-            "packs": list_json_dir(&self.gate().join("packs")),
+            "workers": self.workers.values().cloned().collect::<Vec<_>>(),
+            "packs": self.packs.values().cloned().collect::<Vec<_>>(),
             "events_count": self.events.len(),
             "next_actions": next_actions(self),
             "assumptions": [
                 "ASSUME-GATE-1: For Stage 0.5 tomorrow, Matthew relays prompts; Workstation does not launch worker processes yet (section 3 later pass).",
                 "ASSUME-GATE-2: Worker identities act via CLI --as; process lifecycle is recorded as state only.",
+                "ASSUME-GATE-RECORD: Official gate state is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views (Director t1007u).",
             ],
         })
     }
 }
 
+/// Apply one event into pack/worker maps. Deterministic: uses event.unix for stamps.
+fn apply_event(
+    packs: &mut BTreeMap<String, Value>,
+    workers: &mut BTreeMap<String, Value>,
+    next_qid: &mut u64,
+    ev: &Value,
+) -> SRes<()> {
+    let kind = ev["kind"].as_str().unwrap_or("");
+    let actor = ev["actor"].as_str().unwrap_or("");
+    let unix = ev["unix"].as_u64().unwrap_or(0);
+    let body = &ev["body"];
+    match kind {
+        "worker.register" => {
+            let id = body["id"].as_str().unwrap_or("").to_string();
+            let caps = body["capabilities"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            workers.insert(
+                id.clone(),
+                json!({
+                    "id": id,
+                    "model": body["model"],
+                    "provider": body["provider"],
+                    "capabilities": caps,
+                    "state": "Available",
+                    "assigned_pack": Value::Null,
+                    "last_activity_unix": unix,
+                    "outstanding_questions": [],
+                }),
+            );
+        }
+        "pack.create" => {
+            let id = body["id"].as_str().unwrap_or("").to_string();
+            packs.insert(
+                id.clone(),
+                json!({
+                    "id": id,
+                    "revision": body["revision"],
+                    "issuer": body["issuer"],
+                    "builder": body["builder"],
+                    "checker": body["checker"],
+                    "objective": body["objective"],
+                    "reason": body["reason"],
+                    "items": body["items"],
+                    "state": "Draft",
+                    "questions": [],
+                    "returns": [],
+                    "checks": [],
+                    "paused": false,
+                    "superseded": false,
+                    "pack_hash": body["pack_hash"],
+                }),
+            );
+        }
+        "pack.issue" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.issue missing pack {id}")))?;
+            pack["revision"] = body["revision"].clone();
+            pack["pack_hash"] = body["pack_hash"].clone();
+            pack["state"] = json!("Issued");
+            pack["paused"] = json!(false);
+            let builder = pack["builder"].as_str().unwrap_or("").to_string();
+            if let Some(w) = workers.get_mut(&builder) {
+                w["state"] = json!("Assigned");
+                w["assigned_pack"] = json!(id);
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "pack.pull" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.pull missing pack {id}")))?;
+            pack["state"] = json!("Claimed");
+            if let Some(w) = workers.get_mut(actor) {
+                w["state"] = json!("Running");
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "pack.question" => {
+            let id = body["pack_id"].as_str().unwrap_or("");
+            let qid = body["qid"].as_str().unwrap_or("").to_string();
+            // Keep next_qid ahead of any QNNNN seen in the log.
+            if let Some(rest) = qid.strip_prefix('Q') {
+                if let Ok(n) = rest.parse::<u64>() {
+                    if n >= *next_qid {
+                        *next_qid = n + 1;
+                    }
+                }
+            }
+            let q = json!({
+                "qid": qid,
+                "pack_id": id,
+                "from": actor,
+                "text": body["text"],
+                "answer": Value::Null,
+                "unix": unix,
+            });
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.question missing pack {id}")))?;
+            let mut qs = pack["questions"].as_array().cloned().unwrap_or_default();
+            qs.push(q);
+            pack["questions"] = json!(qs);
+            pack["state"] = json!("Blocked");
+            if let Some(w) = workers.get_mut(actor) {
+                w["state"] = json!("Waiting for input");
+                let mut oq = w["outstanding_questions"].as_array().cloned().unwrap_or_default();
+                oq.push(json!(qid));
+                w["outstanding_questions"] = json!(oq);
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "pack.answer" => {
+            let id = body["pack_id"].as_str().unwrap_or("");
+            let qid = body["qid"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.answer missing pack {id}")))?;
+            let mut qs = pack["questions"].as_array().cloned().unwrap_or_default();
+            for q in &mut qs {
+                if q["qid"].as_str() == Some(qid) {
+                    q["answer"] = json!({ "by": actor, "text": body["text"], "unix": unix });
+                }
+            }
+            pack["questions"] = json!(qs);
+            pack["state"] = json!("Running");
+            let builder = pack["builder"].as_str().unwrap_or("").to_string();
+            if let Some(w) = workers.get_mut(&builder) {
+                w["state"] = json!("Running");
+                let oq: Vec<Value> = w["outstanding_questions"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|x| x.as_str() != Some(qid))
+                    .collect();
+                w["outstanding_questions"] = json!(oq);
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "pack.pause" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.pause missing pack {id}")))?;
+            pack["paused"] = json!(true);
+            let builder = pack["builder"].as_str().unwrap_or("").to_string();
+            if let Some(w) = workers.get_mut(&builder) {
+                w["state"] = json!("Paused");
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "pack.resume" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.resume missing pack {id}")))?;
+            pack["paused"] = json!(false);
+            if pack["state"].as_str() == Some("Blocked") {
+                let unanswered = pack["questions"]
+                    .as_array()
+                    .map(|a| a.iter().any(|q| q["answer"].is_null()))
+                    .unwrap_or(false);
+                if !unanswered {
+                    pack["state"] = json!("Running");
+                }
+            } else if matches!(
+                pack["state"].as_str(),
+                Some("Issued") | Some("Claimed") | Some("Paused")
+            ) {
+                pack["state"] = json!("Running");
+            }
+            let builder = pack["builder"].as_str().unwrap_or("").to_string();
+            if let Some(w) = workers.get_mut(&builder) {
+                w["state"] = json!("Running");
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "pack.reject" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.reject missing pack {id}")))?;
+            pack["state"] = json!("Rejected");
+            pack["reject_why"] = body["why"].clone();
+            let builder = pack["builder"].as_str().unwrap_or("").to_string();
+            if let Some(w) = workers.get_mut(&builder) {
+                w["state"] = json!("Available");
+                w["assigned_pack"] = Value::Null;
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "return.submit" => {
+            let id = body["pack_id"].as_str().unwrap_or("");
+            let ret = json!({
+                "disposition": body["disposition"],
+                "by": actor,
+                "unix": unix,
+                "pack_revision": body["pack_revision"],
+                "pack_hash": body["pack_hash"],
+                "body": body["body"],
+            });
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("return.submit missing pack {id}")))?;
+            let mut returns = pack["returns"].as_array().cloned().unwrap_or_default();
+            returns.push(ret);
+            pack["returns"] = json!(returns);
+            pack["state"] = json!("Returned");
+            if let Some(w) = workers.get_mut(actor) {
+                w["state"] = json!("Returned");
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "check.assign" => {
+            let id = body["pack_id"].as_str().unwrap_or("");
+            let checker = body["checker"].as_str().unwrap_or("").to_string();
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("check.assign missing pack {id}")))?;
+            pack["state"] = json!("Checking");
+            if let Some(w) = workers.get_mut(&checker) {
+                w["state"] = json!("Assigned");
+                w["assigned_pack"] = json!(id);
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "check.submit" => {
+            let id = body["pack_id"].as_str().unwrap_or("");
+            let outcome = body["outcome"].as_str().unwrap_or("");
+            let return_seq = body["return_seq"]
+                .as_u64()
+                .or_else(|| {
+                    // Older events without return_seq: fall back to current return count.
+                    packs
+                        .get(id)
+                        .and_then(|p| p["returns"].as_array())
+                        .map(|a| a.len() as u64)
+                })
+                .unwrap_or(0);
+            let chk = json!({
+                "by": actor,
+                "outcome": outcome,
+                "note": body["note"],
+                "unix": unix,
+                "pack_hash": body["pack_hash"],
+                "return_seq": return_seq,
+            });
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("check.submit missing pack {id}")))?;
+            let mut checks = pack["checks"].as_array().cloned().unwrap_or_default();
+            checks.push(chk);
+            pack["checks"] = json!(checks);
+            pack["state"] = json!(if outcome == "pass" { "Checked" } else { "Returned" });
+            if let Some(w) = workers.get_mut(actor) {
+                w["state"] = json!("Available");
+                w["assigned_pack"] = Value::Null;
+                w["last_activity_unix"] = json!(unix);
+            }
+        }
+        other => {
+            return Err(StoreErr::Other(format!("unknown event kind in log: {other}")));
+        }
+    }
+    Ok(())
+}
+
 fn next_actions(store: &Store) -> Vec<Value> {
     let mut out = vec![];
-    for p in list_json_dir(&store.gate().join("packs")) {
+    for p in store.packs.values() {
         let id = p["id"].as_str().unwrap_or("");
         let state = p["state"].as_str().unwrap_or("");
         let msg = match state {
             "Draft" => format!("issue pack {id}"),
             "Issued" => format!("builder {} should pull pack {id}", p["builder"]),
             "Blocked" => format!("Prime should answer open questions on {id}"),
-            "Returned" => format!("assign check on {id} or reject"),
+            "Returned" => {
+                if failed_check_blocks_assign(p).is_some() {
+                    format!("failed check stands on {id}; new return or reject before re-check")
+                } else {
+                    format!("assign check on {id} or reject")
+                }
+            }
             "Checking" => format!("checker {} should submit", p["checker"]),
             "Checked" => format!("Prime may accept/integrate {id}"),
             "Rejected" => format!("re-issue pack {id} after fixes"),
@@ -732,6 +1007,26 @@ fn next_actions(store: &Store) -> Vec<Value> {
         out.push(json!({"pack_id": id, "state": state, "next": msg}));
     }
     out
+}
+
+/// True when the latest check is a fail and no newer return exists yet.
+/// Uses return_seq (count of returns at check time), not wall-clock seconds —
+/// same-second return+check must not look like a new return.
+fn failed_check_blocks_assign(pack: &Value) -> Option<String> {
+    let checks = pack["checks"].as_array()?;
+    let last = checks.last()?;
+    if last["outcome"].as_str() != Some("fail") {
+        return None;
+    }
+    let at_fail = last["return_seq"].as_u64().unwrap_or(0) as usize;
+    let n_returns = pack["returns"].as_array().map(|a| a.len()).unwrap_or(0);
+    if n_returns > at_fail {
+        return None;
+    }
+    let id = pack["id"].as_str().unwrap_or("?");
+    Some(format!(
+        "failed check stands on pack {id} until a new return (or reject/re-issue)"
+    ))
 }
 
 fn empty_return_form(pack: &Value) -> Value {
@@ -797,7 +1092,6 @@ fn parse_items(raw: &str) -> SRes<Vec<Value>> {
 
 fn hash_pack(pack: &Value) -> String {
     use sha2::{Digest, Sha256};
-    // Hash stable fields only (exclude returns/checks/questions runtime).
     let slice = json!({
         "id": pack["id"],
         "revision": pack["revision"],
@@ -855,21 +1149,17 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     Ok(out)
 }
 
-fn list_json_dir(dir: &Path) -> Vec<Value> {
-    let mut out = vec![];
+fn clear_json_dir(dir: &Path) -> SRes<()> {
     let Ok(rd) = fs::read_dir(dir) else {
-        return out;
+        return Ok(());
     };
-    let mut paths: Vec<_> = rd.filter_map(|e| e.ok()).map(|e| e.path()).collect();
-    paths.sort();
-    for p in paths {
+    for e in rd.flatten() {
+        let p = e.path();
         if p.extension().and_then(|s| s.to_str()) == Some("json") {
-            if let Ok(v) = read_json(&p) {
-                out.push(v);
-            }
+            let _ = fs::remove_file(&p);
         }
     }
-    out
+    Ok(())
 }
 
 impl std::fmt::Display for StoreErr {

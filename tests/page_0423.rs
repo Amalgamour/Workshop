@@ -306,11 +306,8 @@ fn push_refuses_when_the_published_log_is_not_a_prefix() {
     let name = format!(".workshop/returns/{PG}.05.01.md");
     let (ok, out) = e.wf(&["return", PG, "1", "--branch", "returns", "--commit", &sha, "--file", &name, "--push", "--as", "bob"]);
     assert!(!ok, "{out}");
-    assert!(
-        out.contains("the published log is not a prefix")
-            || out.contains("does not merge cleanly into returns"),
-        "{out}"
-    );
+    assert!(out.contains("the published log is not a prefix"), "{out}");
+    assert!(out.contains("Intake the published log"), "{out}");
     assert_eq!(origin_log(&e), published);
 }
 

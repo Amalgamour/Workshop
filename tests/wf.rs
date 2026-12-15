@@ -1577,8 +1577,12 @@ fn printed_fields_refuse_every_unsafe_char_class() {
     e.held("01", "pri", &["face-write", PG, "01", "--file", f.to_str().unwrap(), "--as", "pri"]);
     fs::write(&f, "Goal: a.\u{001B}hidden\nDone when: checks pass.\n").unwrap();
     e.no(&["face-write", PG, "01", "--file", f.to_str().unwrap(), "--as", "pri"], "--file cannot contain control characters");
-    fs::write(&f, "Goal: a.\r\nDone when: checks pass.\n").unwrap();
+    // Mid-text BOM still refused (Pass 2: only one *leading* BOM is stripped).
+    fs::write(&f, "Goal: a.\u{FEFF}hidden\nDone when: checks pass.\n").unwrap();
     e.no(&["face-write", PG, "01", "--file", f.to_str().unwrap(), "--as", "pri"], "--file cannot contain control characters");
+    // Leading BOM + CRLF are normalized on --file (trap 2); with a lock they write.
+    fs::write(&f, "\u{FEFF}Goal: a.\r\nDone when: checks pass.\r\n").unwrap();
+    e.held("01", "pri", &["face-write", PG, "01", "--file", f.to_str().unwrap(), "--as", "pri"]);
     e.no(&["halt", PG, "--note", "\u{0301}\u{0301} (t1)", "--as", "pri"], "--note cannot be only combining marks");
     e.no(&["halt", PG, "--note", "wait (t1)", "--as", "\u{0301}\u{0301}"], "--as cannot be only combining marks");
 }
@@ -1659,10 +1663,11 @@ fn draft_field_keys_are_checked() {
     let f = e.root.join("pack.txt");
     fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: none\nw0\u{1b}1: hidden\n").unwrap();
     e.held_no("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"], "--field cannot contain control characters");
-    // CR in a pack field value is refused; newline is kept.
-    fs::write(&f, "repo: game\nstart: main\noutcome: a =\r2\nw01: set a\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: none\n").unwrap();
+    // Mid-text BOM in a field value is refused (leading BOM on --file is stripped).
+    fs::write(&f, "repo: game\nstart: main\noutcome: a =\u{FEFF}2\nw01: set a\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: none\n").unwrap();
     e.held_no("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"], "--outcome cannot contain control characters");
-    fs::write(&f, "repo: game\nstart: main\noutcome: a = 2\nw01: set a\n  still one job\nmay touch: src/a.rs\nchecks: cargo --version\nstop if: none\n").unwrap();
+    // CRLF in --file packs is normalized to LF (trap 2); draft accepts.
+    fs::write(&f, "repo: game\r\nstart: main\r\noutcome: a = 2\r\nw01: set a\r\nmay touch: src/a.rs\r\nchecks: cargo --version\r\nstop if: none\r\n").unwrap();
     e.held("04", "pri", &["draft", PG, "--file", f.to_str().unwrap(), "--as", "pri"]);
 }
 

@@ -17,13 +17,16 @@ jobs:
         include:
           - os: ubuntu-latest
             bin: target/release/workstation
+          # Director t1006u: Worldcraft target is Linux/sh; Windows optional/non-blocking.
           - os: windows-latest
             bin: target/release/workstation.exe
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
       - name: Checkout workstation
         uses: actions/checkout@v4
         with:
+          # lab_0423 fixtures need full history (Builder A 8c1d8ac); keep it.
           fetch-depth: 0
 
       - name: Checkout bench packs (tests/)
@@ -84,17 +87,13 @@ jobs:
         shell: bash
         run: |
           set -e
-          # Trap 3: full acceptance must run on windows-latest as well as ubuntu.
+          # Director t1006u: ubuntu must be green; windows-latest is continue-on-error.
+          # Prima: do NOT skip lab_0423 / page_0423 — prefix refusal must run in CI.
           cargo test -q --test project_init
           cargo test -q --test stage05_gate_acceptance
-          cargo test -q --lib
-          for t in tests/*.rs; do
-            name=$(basename "$t" .rs)
-            case "$name" in
-              lab_0423|page_0423|project_init|stage05_gate_acceptance) continue ;;
-            esac
-            cargo test -q --test "$name"
-          done
+          cargo test -q --test lab_0423
+          cargo test -q --test page_0423
+          cargo test -q
 
       - name: Run OS bench suite
         shell: bash
