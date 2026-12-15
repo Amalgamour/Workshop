@@ -181,10 +181,10 @@ Format per note: **kind** · **section** · **anchor quote** · **instruction** 
 - **Kind:** add  
 - **Section:** §17 Failure Modes (after renumber)  
 - **Anchor:** `**Safeguard:** Maintain a legitimate, evidence-heavy path for challenging the kernel while preventing silent bypass.`  
-- **Instruction:** Append **### 17.9 Clerk becoming a persuadable pseudo-model** and **### 17.10 Schema authority becoming ordinary desk authority**, each with failure paragraph and safeguard paragraph matching Draft 02 intent (rhetoric cannot override signed logic; restrict schema mutation to qualified directors).  
+- **Instruction:** Append **### 17.9 Clerk becoming a persuadable pseudo-model** (failure: exciting language overrides exact signed procedure; safeguard: bounded deterministic work stays explicit, signed, and testable—models may request a different operation but cannot rhetorically change the one running) and **### 17.10 Schema authority becoming ordinary desk authority** (failure: casual `02` Schema edits reshape downstream `03/04` validation; safeguard: only specifically authorized, qualified directors may change schema, with impact review and explicit promotion).  
 - **Scope:** section (two new subsections)  
 - **Length:** 120–160 words total  
-- **Done when:** 17.9 and 17.10 exist after 17.8 with safeguards under each.
+- **Done when:** 17.9 and 17.10 follow 17.8, each with a **Failure** line and a **Safeguard** line covering the claims above.
 
 ---
 
@@ -193,10 +193,10 @@ Format per note: **kind** · **section** · **anchor quote** · **instruction** 
 - **Kind:** add  
 - **Section:** §18 Proposed Tests (after renumber)  
 - **Anchor:** `Give multiple directors the same context defect. Confirm whether Prime can distinguish a shared Clerk or Librarian failure from a single director’s repeated misuse of authority.`  
-- **Instruction:** Add **### Test I — Deterministic Clerk resistance** and **### Test J — Containment economy** after Test H with Draft 02 scope (rhetoric vs signed inputs; isolated versus entangled fork token/review comparison).  
+- **Instruction:** Add **### Test I — Deterministic Clerk resistance**: submit the same signed Clerk inputs wrapped in plain, flattering, urgent, and emotionally exciting language; confirm outputs and bounded computation are identical and rhetoric cannot override the procedure. Add **### Test J — Containment economy**: run equivalent isolated and entangled forks; record tokens, retrievals, elapsed review time, and objects inspected; confirm whether resolving the local candidate, parent, and explicit references keeps audit cost comparatively flat as unrelated project history grows.  
 - **Scope:** section (two test subsections)  
 - **Length:** 80–120 words each  
-- **Done when:** Tests I and J headings exist after H with measurable look-fors stated.
+- **Done when:** Tests I and J follow Test H and each states a **Look for** paragraph with those measurable checks.
 
 ---
 
