@@ -172,6 +172,7 @@ fn override_decline_does_not_rewrite_job() {
     assert!(e.log().contains("declined why:"), "{}", e.log());
 }
 
+#[test]
 fn draft_naming_bad_template_is_refused() {
     let bad = Env::ready("yf-t9");
     bad.draft_jobs("src/a.rs", "cargo --version", "templates: 9\nw01: set a to 2");
