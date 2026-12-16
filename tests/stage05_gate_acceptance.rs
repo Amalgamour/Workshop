@@ -1537,6 +1537,12 @@ fn trial_once(root: &Path) {
     );
     expect_ok(&r, "workers ensure-layout after cleanup");
     assert!(root.join("workers/grok-01/START.md").is_file());
+    for dir in ["assignment", "build", "tests", "evidence", "return"] {
+        assert!(
+            root.join("workers/grok-01").join(dir).is_dir(),
+            "ensure-layout missing {dir}"
+        );
+    }
     let start_txt = fs::read_to_string(root.join("workers/grok-01/START.md")).unwrap();
     assert!(
         start_txt.contains("software-enforced")
@@ -1595,6 +1601,13 @@ fn trial_once(root: &Path) {
         r.status, 3,
         "return --file outside worker tree must refuse=3, got {} {}",
         r.status, r.raw
+    );
+    assert!(
+        r.raw.to_ascii_lowercase().contains("worker")
+            || r.raw.to_ascii_lowercase().contains("layout")
+            || r.raw.to_ascii_lowercase().contains("path"),
+        "refuse should name worker/layout/path: {}",
+        r.raw
     );
 
     // --- Protected paths: never silent (t1003u / §4) ---
@@ -1800,6 +1813,337 @@ fn trial_once(root: &Path) {
         serde_json::from_str::<Value>(&proj_after).unwrap()["protected_paths"],
         "protected_paths must rebuild from log"
     );
+
+    // --- Pass 9: process launch / stop / resume (Codex §3) ---
+    // Raise the Pass 7 max_workers=2 ceiling so shell-01 can register.
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "set-limits",
+            "--max-workers",
+            "3",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "raise max_workers for shell-01");
+
+    fs::create_dir_all(root.join("bin")).unwrap();
+    let script = root.join("bin/shell-worker.sh");
+    fs::write(
+        &script,
+        "#!/bin/sh\n\
+# Pass 9 acceptance worker: heartbeat until stopped.\n\
+HB=\"${WS_WORKER_ROOT}/evidence/heartbeat\"\n\
+mkdir -p \"$(dirname \"$HB\")\"\n\
+while true; do\n\
+  echo alive >> \"$HB\"\n\
+  sleep 1\n\
+done\n",
+    )
+    .unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut perms = fs::metadata(&script).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&script, perms).unwrap();
+    }
+    let script_s = script.to_str().unwrap();
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "register",
+            "--id",
+            "shell-01",
+            "--model",
+            "sh",
+            "--provider",
+            "cli",
+            "--capabilities",
+            "builder",
+            "--executable",
+            script_s,
+            "--can-resume",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "register shell-01 with executable");
+    assert_eq!(r.json["data"]["worker"]["executable"], script_s);
+    assert_eq!(r.json["data"]["worker"]["can_resume"], true);
+
+    // Director pause refuses launch (exit 3).
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "pause",
+            "--why",
+            "Pass 9: block launches while paused",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "pause before launch");
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "launch",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 3,
+        "launch while paused must refuse=3, got {} {}",
+        r.status, r.raw
+    );
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "resume",
+            "--why",
+            "Pass 9: continue process control",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "resume for launch");
+
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "launch",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "workers launch");
+    let pid1 = r.json["data"]["pid"].as_u64().expect("pid on launch") as u32;
+    assert!(pid1 > 1, "pid {pid1}");
+    assert_eq!(r.json["data"]["worker"]["state"], "Running");
+    assert_eq!(r.json["data"]["worker"]["pid"], pid1);
+
+    // Idempotent launch while alive → already_done=6.
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "launch",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 6,
+        "re-launch while running must already_done=6, got {} {}",
+        r.status, r.raw
+    );
+
+    // Heartbeat proves a real process (not state-only).
+    let hb = root.join("workers/shell-01/evidence/heartbeat");
+    let mut saw = false;
+    for _ in 0..30 {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        if hb.is_file() && fs::metadata(&hb).map(|m| m.len() > 0).unwrap_or(false) {
+            saw = true;
+            break;
+        }
+    }
+    assert!(saw, "launched worker must write heartbeat under evidence/");
+
+    // Survive ws restart: wipe views, rebuild from log; same pid, still Running, stop works.
+    let _ = fs::remove_dir_all(root.join(".ws/gate/packs"));
+    let _ = fs::remove_dir_all(root.join(".ws/gate/workers"));
+    let _ = fs::remove_file(root.join(".ws/gate/project.json"));
+    let _ = fs::remove_file(root.join(".ws/gate/meta.json"));
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    expect_ok(&r, "rebuild while process running");
+    let r = ws(
+        root,
+        &["workers", "status", "--id", "shell-01", "--json"],
+    );
+    expect_ok(&r, "status after rebuild");
+    assert_eq!(r.json["data"]["state"], "Running");
+    assert_eq!(r.json["data"]["pid"], pid1);
+    assert_eq!(
+        r.json["data"]["process_alive"], true,
+        "process must still be alive after ws restart: {}",
+        r.json
+    );
+
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "stop",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "workers stop after restart");
+    assert_eq!(r.json["data"]["worker"]["state"], "Paused");
+    assert_eq!(
+        r.json["data"]["process_alive"], false,
+        "stop must end the OS process: {}",
+        r.json
+    );
+
+    // Idempotent stop → already_done=6.
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "stop",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 6,
+        "re-stop must already_done=6, got {} {}",
+        r.status, r.raw
+    );
+
+    // Resume relaunches (can_resume); idempotent while alive.
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "resume",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "workers resume");
+    let pid2 = r.json["data"]["pid"].as_u64().expect("pid on resume") as u32;
+    assert!(pid2 > 1 && pid2 != pid1, "resume must spawn a new pid ({pid2} vs {pid1})");
+    assert_eq!(r.json["data"]["worker"]["state"], "Running");
+
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "resume",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 6,
+        "re-resume while running must already_done=6, got {} {}",
+        r.status, r.raw
+    );
+
+    // Resume refused while Director-paused.
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "stop",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "stop before pause-resume check");
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "pause",
+            "--why",
+            "Pass 9: block resume while paused",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "pause before resume");
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "resume",
+            "--id",
+            "shell-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 3,
+        "resume while paused must refuse=3, got {} {}",
+        r.status, r.raw
+    );
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "resume",
+            "--why",
+            "Pass 9: done",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "final project resume");
+
+    // Process events are in the log (WS-D6).
+    let events = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap();
+    assert!(
+        events.contains("\"kind\":\"worker.launch\"")
+            && events.contains("\"kind\":\"worker.stop\"")
+            && events.contains("\"kind\":\"worker.resume\""),
+        "process lifecycle must be logged: {events}"
+    );
+
+    // Rebuild restores pid/state from log after stop (Paused, last pid).
+    let w_before = fs::read_to_string(root.join(".ws/gate/workers/shell-01.json")).unwrap();
+    let _ = fs::remove_file(root.join(".ws/gate/workers/shell-01.json"));
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    expect_ok(&r, "rebuild process view");
+    let w_after = fs::read_to_string(root.join(".ws/gate/workers/shell-01.json")).unwrap();
+    let wb: Value = serde_json::from_str(&w_before).unwrap();
+    let wa: Value = serde_json::from_str(&w_after).unwrap();
+    assert_eq!(wb["state"], wa["state"], "state rebuilds from log");
+    assert_eq!(wb["pid"], wa["pid"], "pid rebuilds from log");
+    assert_eq!(wb["executable"], wa["executable"]);
 }
 
 #[test]

@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const GATE_DIR: &str = ".ws/gate";
@@ -29,7 +30,7 @@ pub enum StoreErr {
     Other(String),
 }
 
-/// Codex §3 suggested worker operational states (data only; no process launch).
+/// Codex §3 suggested worker operational states (process control: launch/stop/resume).
 pub const WORKER_STATES: &[&str] = &[
     "Available",
     "Assigned",
@@ -470,7 +471,14 @@ impl Store {
 
     pub fn workers_status(&self, id: Option<&str>) -> Result<Value, String> {
         match id {
-            Some(id) => self.load_worker(id).map_err(|e| format!("{e:?}")),
+            Some(id) => {
+                let mut w = self.load_worker(id).map_err(|e| format!("{e:?}"))?;
+                let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+                if let Some(obj) = w.as_object_mut() {
+                    obj.insert("process_alive".into(), json!(process_alive(pid)));
+                }
+                Ok(w)
+            }
             None => Ok(self.workers_list()),
         }
     }
@@ -591,7 +599,7 @@ impl Store {
         }))
     }
 
-    /// Record a lifecycle state change (Codex §3). No process start/stop.
+    /// Record a lifecycle state change (Codex §3). Data-only; prefer launch/stop/resume for processes.
     pub fn workers_set_state(&mut self, actor: &str, id: &str, state: &str) -> SRes<Value> {
         if !WORKER_STATES.contains(&state) {
             return Err(StoreErr::Invalid(format!(
@@ -613,6 +621,132 @@ impl Store {
         )?;
         let w = self.load_worker(id)?;
         Ok(json!({ "worker": w, "event": ev["n"], "from": prev, "state": state }))
+    }
+
+    /// Launch the worker's OS process (Codex §3). Refuses while Director-paused.
+    pub fn workers_launch(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        self.ensure_project_active()?;
+        validate_worker_id(id)?;
+        let w = self.load_worker(id)?;
+        let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+        if w["state"].as_str() == Some("Running") && process_alive(pid) {
+            return Err(StoreErr::AlreadyDone(format!(
+                "worker {id} already running (pid {pid})"
+            )));
+        }
+        let exe = w["executable"].as_str().unwrap_or("").to_string();
+        if exe.trim().is_empty() {
+            return Err(StoreErr::Refused(format!(
+                "worker {id} has no executable; register with --executable"
+            )));
+        }
+        let _ = ensure_worker_layout(&self.root, id)?;
+        let cwd = worker_cwd(&self.root, id, &w);
+        let new_pid = spawn_worker_process(&exe, &cwd, id, &self.root)?;
+        let prev = w["state"].as_str().unwrap_or("").to_string();
+        let ev = self.append(
+            "worker.launch",
+            actor,
+            json!({
+                "id": id,
+                "pid": new_pid,
+                "executable": exe,
+                "cwd": cwd.strip_prefix(&self.root).unwrap_or(&cwd).display().to_string(),
+                "from": prev,
+                "state": "Running",
+            }),
+        )?;
+        let w = self.load_worker(id)?;
+        Ok(json!({
+            "worker": w,
+            "pid": new_pid,
+            "process_alive": process_alive(new_pid),
+            "event": ev["n"],
+        }))
+    }
+
+    /// Stop the worker's OS process. Idempotent when already stopped (exit 6).
+    /// Allowed while Director-paused so processes can be halted under a pause.
+    pub fn workers_stop(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        validate_worker_id(id)?;
+        let w = self.load_worker(id)?;
+        let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+        let state = w["state"].as_str().unwrap_or("");
+        let alive = process_alive(pid);
+        if !alive && state != "Running" && state != "Starting" {
+            return Err(StoreErr::AlreadyDone(format!(
+                "worker {id} already stopped (state {state})"
+            )));
+        }
+        if alive {
+            stop_worker_process(pid)?;
+        }
+        let prev = state.to_string();
+        let ev = self.append(
+            "worker.stop",
+            actor,
+            json!({
+                "id": id,
+                "pid": pid,
+                "from": prev,
+                "state": "Paused",
+                "was_alive": alive,
+            }),
+        )?;
+        let w = self.load_worker(id)?;
+        Ok(json!({
+            "worker": w,
+            "pid": pid,
+            "process_alive": process_alive(pid),
+            "event": ev["n"],
+        }))
+    }
+
+    /// Resume a stopped worker process (requires can_resume). Refuses while paused.
+    pub fn workers_resume(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        self.ensure_project_active()?;
+        validate_worker_id(id)?;
+        let w = self.load_worker(id)?;
+        let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+        if w["state"].as_str() == Some("Running") && process_alive(pid) {
+            return Err(StoreErr::AlreadyDone(format!(
+                "worker {id} already running (pid {pid})"
+            )));
+        }
+        if w["can_resume"].as_bool() != Some(true) {
+            return Err(StoreErr::Refused(format!(
+                "worker {id} cannot resume (register with --can-resume)"
+            )));
+        }
+        let exe = w["executable"].as_str().unwrap_or("").to_string();
+        if exe.trim().is_empty() {
+            return Err(StoreErr::Refused(format!(
+                "worker {id} has no executable; cannot resume"
+            )));
+        }
+        let _ = ensure_worker_layout(&self.root, id)?;
+        let cwd = worker_cwd(&self.root, id, &w);
+        let new_pid = spawn_worker_process(&exe, &cwd, id, &self.root)?;
+        let prev = w["state"].as_str().unwrap_or("").to_string();
+        let ev = self.append(
+            "worker.resume",
+            actor,
+            json!({
+                "id": id,
+                "pid": new_pid,
+                "executable": exe,
+                "cwd": cwd.strip_prefix(&self.root).unwrap_or(&cwd).display().to_string(),
+                "from": prev,
+                "state": "Running",
+            }),
+        )?;
+        let w = self.load_worker(id)?;
+        Ok(json!({
+            "worker": w,
+            "pid": new_pid,
+            "process_alive": process_alive(new_pid),
+            "event": ev["n"],
+        }))
     }
 
     pub fn packs_create(
@@ -1365,8 +1499,8 @@ impl Store {
             "events_count": self.events.len(),
             "next_actions": next_actions(self),
             "assumptions": [
-                "ASSUME-GATE-1: For Stage 0.5 tomorrow, Matthew relays prompts; Workstation does not launch worker processes yet (section 3 later pass).",
-                "ASSUME-GATE-2: Worker identities act via CLI --as; process lifecycle is recorded as state only.",
+                "ASSUME-GATE-1 (closed Pass 9): Workstation launches/stops/resumes worker processes (§3); Matthew relay is no longer required for process control.",
+                "ASSUME-GATE-2: Worker identities act via CLI --as; process pid/state are recorded in the gate log and rebuildable.",
                 "ASSUME-GATE-RECORD: Official gate state is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views (Director t1007u).",
                 "ASSUME-GATE-WORKTREE-1: Stage 0.5 isolates workers under workers/<id>/ directories; does not run git worktree add (protects sparse primary checkout).",
             ],
@@ -1401,6 +1535,7 @@ fn apply_event(
                 "capabilities": caps,
                 "state": body["state"].as_str().unwrap_or("Available"),
                 "assigned_pack": Value::Null,
+                "pid": Value::Null,
                 "last_activity_unix": unix,
                 "outstanding_questions": [],
                 "messages": [],
@@ -1430,6 +1565,37 @@ fn apply_event(
                 .ok_or_else(|| StoreErr::Other(format!("worker.state missing worker {id}")))?;
             w["state"] = json!(state);
             w["last_activity_unix"] = json!(unix);
+        }
+        "worker.launch" | "worker.resume" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let w = workers
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("{} missing worker {id}", kind)))?;
+            w["state"] = json!(body["state"].as_str().unwrap_or("Running"));
+            w["pid"] = body["pid"].clone();
+            if let Some(exe) = body["executable"].as_str() {
+                w["executable"] = json!(exe);
+            }
+            if let Some(cwd) = body["cwd"].as_str() {
+                w["cwd"] = json!(cwd);
+            }
+            w["last_launch_unix"] = json!(unix);
+            w["last_activity_unix"] = json!(unix);
+            w["process_kind"] = json!(kind);
+        }
+        "worker.stop" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let w = workers
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("worker.stop missing worker {id}")))?;
+            w["state"] = json!(body["state"].as_str().unwrap_or("Paused"));
+            // Keep last pid for provenance; process is not alive after stop.
+            if let Some(pid) = body.get("pid") {
+                w["pid"] = pid.clone();
+            }
+            w["last_stop_unix"] = json!(unix);
+            w["last_activity_unix"] = json!(unix);
+            w["process_kind"] = json!("worker.stop");
         }
         "worker.message" => {
             let to = body["to"].as_str().unwrap_or("");
@@ -2117,6 +2283,104 @@ fn validate_worker_id(id: &str) -> SRes<()> {
     {
         return Err(StoreErr::Refused(format!(
             "worker id '{id}' is not allowed under workers/ (path escape refused)"
+        )));
+    }
+    Ok(())
+}
+
+fn worker_cwd(root: &Path, id: &str, w: &Value) -> PathBuf {
+    if let Some(cwd) = w["cwd"].as_str() {
+        if !cwd.is_empty() {
+            let p = if Path::new(cwd).is_absolute() {
+                PathBuf::from(cwd)
+            } else {
+                root.join(cwd)
+            };
+            if p.is_dir() {
+                return p;
+            }
+        }
+    }
+    worker_tree_root(root, id)
+}
+
+fn process_alive(pid: u32) -> bool {
+    if pid == 0 {
+        return false;
+    }
+    // POSIX probe: kill -0. Linux/sh target (t1006u).
+    Command::new("kill")
+        .args(["-0", &pid.to_string()])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u32> {
+    fs::create_dir_all(cwd).map_err(|e| StoreErr::Other(e.to_string()))?;
+    let stdout_path = cwd.join("process.stdout");
+    let stderr_path = cwd.join("process.stderr");
+    let stdout = fs::File::create(&stdout_path).map_err(|e| StoreErr::Other(e.to_string()))?;
+    let stderr = fs::File::create(&stderr_path).map_err(|e| StoreErr::Other(e.to_string()))?;
+
+    // Linux/sh: always run through `sh` so scripts need no +x bit quirks.
+    let mut cmd = if cfg!(windows) {
+        let mut c = Command::new("cmd");
+        c.args(["/C", exe]);
+        c
+    } else {
+        let mut c = Command::new("sh");
+        c.arg(exe);
+        c
+    };
+    cmd.current_dir(cwd)
+        .env("WORKSTATION_ROOT", root)
+        .env("WS_WORKER_ID", id)
+        .env("WS_WORKER_ROOT", cwd)
+        .stdin(Stdio::null())
+        .stdout(Stdio::from(stdout))
+        .stderr(Stdio::from(stderr));
+
+    let child = cmd.spawn().map_err(|e| {
+        StoreErr::Other(format!(
+            "failed to launch worker {id} executable '{exe}': {e}"
+        ))
+    })?;
+    let pid = child.id();
+    // Detach: keep the OS process; gate tracks it by pid in the log.
+    std::mem::forget(child);
+    Ok(pid)
+}
+
+fn stop_worker_process(pid: u32) -> SRes<()> {
+    if pid == 0 || !process_alive(pid) {
+        return Ok(());
+    }
+    let _ = Command::new("kill")
+        .args(["-TERM", &pid.to_string()])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+    // Brief wait then escalate if needed.
+    for _ in 0..20 {
+        if !process_alive(pid) {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    let _ = Command::new("kill")
+        .args(["-KILL", &pid.to_string()])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+    if process_alive(pid) {
+        return Err(StoreErr::Other(format!(
+            "failed to stop process pid {pid}"
         )));
     }
     Ok(())

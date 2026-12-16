@@ -239,6 +239,22 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let id = a.req_flag("id")?;
                     store.workers_cleanup(who, id).map_err(map_store_err)
                 }
+                // Codex §3 process control (Pass 9). `dispatch` aliases `launch`.
+                "launch" | "dispatch" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.workers_launch(who, id).map_err(map_store_err)
+                }
+                "stop" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.workers_stop(who, id).map_err(map_store_err)
+                }
+                "resume" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.workers_resume(who, id).map_err(map_store_err)
+                }
                 _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
             }
         }
