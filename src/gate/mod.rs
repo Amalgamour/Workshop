@@ -14,7 +14,9 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process;
 
-pub use store::Store;
+pub use store::{
+    provider_usage_hook, Store, PAID_LIMIT_DEFERRED, USAGE_NOT_WIRED,
+};
 
 /// Stable process exit codes for the gate (section 2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -147,6 +149,18 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
             match sub {
                 "status" | "open" => Ok(store.project_status()),
                 "cost" => Ok(store.project_cost()),
+                // Pass 17b / 10.9: hand-record a cost into the gate log ledger.
+                "cost-record" => {
+                    need_who(who)?;
+                    let amount = a.req_flag("amount")?;
+                    let unit = a.req_flag("unit")?;
+                    let why = a.req_flag("why")?;
+                    let source = a.flag("source").unwrap_or("manual");
+                    let worker = a.flag("worker");
+                    store
+                        .cost_record(who, amount, unit, why, source, worker)
+                        .map_err(map_store_err)
+                }
                 "pause" => {
                     need_who(who)?;
                     let why = a.req_flag("why")?;
@@ -297,6 +311,16 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                 "capabilities" => {
                     let id = a.flag("id").or_else(|| a.pos.get(1).map(|s| s.as_str()));
                     store.workers_capabilities(id).map_err(map_store_err)
+                }
+                // Pass 17b / 10.9: worker reports a cost into the gate ledger.
+                "cost-report" => {
+                    need_who(who)?;
+                    let amount = a.req_flag("amount")?;
+                    let unit = a.req_flag("unit")?;
+                    let why = a.req_flag("why")?;
+                    store
+                        .cost_record(who, amount, unit, why, "worker_report", Some(who))
+                        .map_err(map_store_err)
                 }
                 _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
             }

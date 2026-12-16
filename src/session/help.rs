@@ -35,7 +35,7 @@ Director views + actions (Codex 10.1–10.7, 10.12; gate log / JSON CLI SoT)
   pause project <why> pause the entire project (Director; 10.6)
   resume project <why> resume the entire project (Director; 10.6)
   priority <id> <level> change pack priority (Director; 10.7)
-  (usage + paid cost show count-only data + "not yet ruled" until Pass 17b)
+  (usage: "not wired (Director ruling Dec 16)"; paid limit deferred; cost ledger totals)
 
 Do the work (core loop)
 -----------------------

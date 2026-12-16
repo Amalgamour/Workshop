@@ -112,9 +112,9 @@ Open count **is 11** (= 58 − 47 closed by Passes 12–18). Prima’s Pass 11 h
 
 | # | ID | Exists | Missing |
 | --- | --- | --- | --- |
-| 1 | **3.13** | Manual/recorded usage hook deferred | Provider usage info — **Pass 17b** (Q-USAGE) |
-| 2 | **10.9** | Cost counts + TUI `not yet ruled` | Cost beyond counts — **Pass 17b** (Q-PAID) |
-| 3 | **10.16** | Limit slot deferred | Paid API usage limit — **Pass 17b** (Q-PAID) |
+| 1 | **3.13** | ~~Manual/recorded usage hook deferred~~ → empty wired hook | ~~Provider usage — Pass 17b~~ → **hook built**; provider usage **deferred by Director ruling Dec 16** |
+| 2 | **10.9** | ~~Cost counts + TUI `not yet ruled`~~ → cost ledger in gate log | ~~Cost beyond counts~~ → **built** (hand + worker_report; status/TUI totals) |
+| 3 | **10.16** | ~~Limit slot deferred~~ | **deferred by Director ruling Dec 16** (no paid limit; never refuse on cost; not closed) |
 | 4 | **10.6** | CLI `projects pause/resume --why` | Guided TUI pause/resume entire project |
 | 5 | **10.7** | CLI `packs set-priority` | Guided TUI change pack priority |
 | 6 | **10.12** | `set-limits --max-failed-attempts` + refuse in `checks assign` | Pass-suite proof + Director surface of the limit |
@@ -126,7 +126,7 @@ Open count **is 11** (= 58 − 47 closed by Passes 12–18). Prima’s Pass 11 h
 
 **Closed by Pass 19 (8 → built):** 10.6 TUI `pause/resume project`; 10.7 TUI `priority`; 10.12 `max_failed_attempts` refuse proof + Director limits line; 10.18 launch `env_clear` credential scrub; 3.18 `needs_human` on Waiting / clear on answer + TUI; 5.12 validate requires reason; 7.6/7.7 Did requires explanation + why_approach.
 
-**Remaining after Pass 19 (3):** 3.13, 10.9, 10.16 — **Pass 17b** only (do not build until Director rulings).
+~~**Remaining after Pass 19 (3):** 3.13, 10.9, 10.16 — Pass 17b only.~~ → Pass 17b (Director Dec 16): 3.13 hook built (provider deferred); 10.9 cost ledger built; 10.16 deferred (no paid limit; never refuse on cost). **0 of 58 open as unbuilt**; 10.16 stays named as ruled-deferred.
 
 Exact wording: `CODEX-REQUIREMENTS.md` @ `c5a64569a976d1d7b6b221e0d5c88cb3001d774f`.
 
@@ -143,16 +143,19 @@ Each pass: acceptance/tests first, then code; never break earlier greens; report
 | **15 (done)** | Accept / integrate / baseline: Prime `accept`/`integrate` command (1.3); Accepted/Integrated states reached (7.21); accepted baseline visible to a replacement Prime (9.2). | 1.3, 7.21, 9.2 | tip `181460b…` |
 | **16 (done)** | Isolation enforcement: stop cross-worker folder writes in software (4.2–4.5, 4.10, 10.17); sparse-checkout acceptance; broaden `file-permissions` beyond protected-path grants only (5.10); roles more than labels where Codex requires (1.4). | 1.4, 4.2–4.5, 4.10, 5.10, 10.17 | tip `76634a5…` |
 | **17 (done)** | Oversight hooks (CLI): escalate (6.7); objective + decisions (9.3, 9.8); approval (10.10); max-workers=running (10.11); revoke (10.8); auto-retries / recursive register / resource events (10.13–10.15). | 6.7, 9.3, 9.8, 10.8, 10.10, 10.11, 10.13, 10.14, 10.15 | tip `f395c96…` |
-| **17b** | Usage + paid cost (after Director rulings): provider usage (3.13); cost beyond counts (10.9); paid API limit (10.16). | 3.13, 10.9, 10.16 | Wait for Q-USAGE and Q-PAID answers. Do **not** start until go. |
-| **18 (done)** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on guided session; gate JSON/log remain SoT. | 10.1, 10.2, 10.3, 10.4 | Usage/cost: counts + `not yet ruled` until 17b. tip `95439b1…` |
-| **19 (done)** | Eight unnamed partly rows bound by recount: TUI project pause/resume (10.6); TUI set-priority (10.7); max_failed_attempts proof + surface (10.12); launch env credential scrub (10.18); needs_human live (3.18); validate reason (5.12); Did explanation + why_approach (7.6, 7.7). | 10.6, 10.7, 10.12, 10.18, 3.18, 5.12, 7.6, 7.7 | Leaves **3** for 17b. |
+| **17b (done)** | Director rulings Dec 16 2026 8:46 AM CST: Q-USAGE empty wired hook (3.13); Q-PAID cost ledger in gate log, no paid limit (10.9 built; 10.16 deferred). Replace Pass 18 `not yet ruled` markers. | 3.13 (hook), 10.9 (ledger); 10.16 ruled-deferred | 10.16 not closed — deferred by ruling; no refuse-on-cost. |
+| **18 (done)** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on guided session; gate JSON/log remain SoT. | 10.1, 10.2, 10.3, 10.4 | tip `95439b1…`. ~~Usage/cost: counts + `not yet ruled` until 17b.~~ → Pass 17b markers. |
+| **19 (done)** | Eight unnamed partly rows bound by recount: TUI project pause/resume (10.6); TUI set-priority (10.7); max_failed_attempts proof + surface (10.12); launch env credential scrub (10.18); needs_human live (3.18); validate reason (5.12); Did explanation + why_approach (7.6, 7.7). | 10.6, 10.7, 10.12, 10.18, 3.18, 5.12, 7.6, 7.7 | tip `bc12d42…` |
 
-### Open Director questions (do not skip — hook + recorded source)
+### Director rulings (Matthew, Dec 16 2026, 8:46 AM CST) — redraft
 
-| ID | Question | Until ruled |
+~~**Open questions (hooks first):** Q-USAGE / Q-PAID waited on Director.~~
+
+| ID | Ruling | Matrix status |
 | --- | --- | --- |
-| **Q-USAGE (3.13)** | How to read real provider usage when no provider API is wired? | Persist manual/recorded usage events; `workers status` surfaces them; limit hooks read the same source. |
-| **Q-PAID (10.9, 10.16)** | How to meter paid API cost without a live billing API? | Cost ledger in the gate log (manual or recorded entries); paid-API limit refuses when ledger exceeds configured max. |
+| **Q-USAGE (3.13)** | Leave an empty hook for now. Defined usage hook/interface records nothing yet; wired where usage would flow (worker status, limits, TUI). Status/TUI show **`not wired (Director ruling Dec 16)`** (not `not yet ruled`). Test proves hook exists and is called. | **hook built**; provider usage **deferred by Director ruling Dec 16** |
+| **Q-PAID (10.9)** | Record costs only in the gate log (append-only, WS-D6). Hand or worker-report entries; status/TUI show totals. Test it. | **built** (cost ledger) |
+| **Q-PAID (10.16)** | No limit enforcement. No code path refuses work on cost. | **deferred by Director ruling Dec 16**; no paid limit yet (not closed) |
 
 ## Assumptions (marked)
 

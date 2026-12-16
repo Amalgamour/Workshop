@@ -1,14 +1,12 @@
 //! Pass 18 / Codex §10.1–10.4: Director views inside the guided TUI.
 //! Read-only renderings of the gate Store (events.jsonl is SoT; views rebuildable).
-//! Usage and paid cost show count-only data plus a clear "not yet ruled" marker
-//! until Pass 17b fills them in.
+//! Pass 17b (Director Dec 16): usage shows `not wired (Director ruling Dec 16)`;
+//! paid limit shows `deferred (Director ruling Dec 16)`; cost ledger totals when recorded.
 
-use crate::gate::Store;
+use crate::gate::{Store, PAID_LIMIT_DEFERRED, USAGE_NOT_WIRED};
 use crate::log::Res;
 use serde_json::Value;
 use std::path::Path;
-
-const NOT_YET_RULED: &str = "not yet ruled (Pass 17b)";
 
 /// Overview: active project + workers + open decisions + cost counts (10.1 + peek 10.4).
 pub fn render_overview(root: &Path, actor: &str, role: &str) -> Res<String> {
@@ -252,7 +250,8 @@ fn render_workers_body(store: &Store) -> String {
             .unwrap_or_default();
         let pack = w["assigned_pack"].as_str().unwrap_or("");
         let needs_human = w["needs_human"].as_bool().unwrap_or(false);
-        let usage = format!("usage={NOT_YET_RULED}");
+        // Pass 17b / 3.13: usage hook marker (empty; Director ruling Dec 16).
+        let usage = format!("usage={USAGE_NOT_WIRED}");
         // Pass 19 / 3.18: surface needs_human on Director worker list.
         out.push_str(&format!(
             "  {id}  state={state}  model={model}  caps=[{caps}]  pack={pack}  needs_human={needs_human}  {usage}\n"
@@ -365,10 +364,23 @@ fn format_decision_line(d: &Value) -> String {
 
 fn render_cost_marker(st: &Value) -> String {
     let cost = &st["cost"];
+    let ledger = &cost["ledger"];
+    let entry_count = ledger["entry_count"].as_u64().unwrap_or(0);
+    let totals = ledger["totals"]
+        .as_object()
+        .map(|m| {
+            m.iter()
+                .map(|(u, v)| format!("{u}={}", v))
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "(none)".into());
     format!(
-        "Cost (counts only): workers={} packs={} events={} failed_checks={}\n\
-         Paid API cost: {NOT_YET_RULED}\n\
-         Provider usage: {NOT_YET_RULED}\n",
+        "Cost counts: workers={} packs={} events={} failed_checks={}\n\
+         Cost ledger: entries={entry_count} totals=[{totals}]\n\
+         Paid API limit: {PAID_LIMIT_DEFERRED}\n\
+         Provider usage: {USAGE_NOT_WIRED}\n",
         cost["workers"].as_u64().unwrap_or(0),
         cost["packs"].as_u64().unwrap_or(0),
         cost["events"].as_u64().unwrap_or(0),

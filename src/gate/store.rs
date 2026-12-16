@@ -20,6 +20,23 @@ const GATE_DIR: &str = ".ws/gate";
 const EVENTS: &str = "events.jsonl";
 const META: &str = "meta.json";
 
+/// Pass 17b / Q-USAGE (3.13): Director ruling Dec 16 — empty hook, not a live provider meter.
+pub const USAGE_NOT_WIRED: &str = "not wired (Director ruling Dec 16)";
+/// Pass 17b / Q-PAID (10.16): Director ruling Dec 16 — no paid limit enforcement.
+pub const PAID_LIMIT_DEFERRED: &str = "deferred (Director ruling Dec 16)";
+
+/// Pass 17b / 3.13: defined provider-usage hook. Wired into status/limits/TUI; records nothing yet.
+pub fn provider_usage_hook(worker_id: Option<&str>) -> Value {
+    json!({
+        "hook": "provider_usage",
+        "wired": true,
+        "recording": false,
+        "status": USAGE_NOT_WIRED,
+        "worker_id": worker_id,
+        "entries": [],
+    })
+}
+
 #[derive(Debug)]
 pub enum StoreErr {
     NotFound(String),
@@ -338,6 +355,8 @@ impl Store {
                 "priority": p["priority"],
             })).collect::<Vec<_>>(),
             "cost": self.cost_summary(),
+            // Pass 17b / 3.13: usage hook on project status (limits surface).
+            "provider_usage": provider_usage_hook(None),
         })
     }
 
@@ -364,6 +383,11 @@ impl Store {
                     .count() as u64;
             }
         }
+        let ledger = self.project.get("cost_ledger").cloned().unwrap_or_else(|| {
+            json!({ "entries": [], "totals": {}, "entry_count": 0 })
+        });
+        // Pass 17b / 3.13: usage hook is consulted wherever cost/limits surface.
+        let usage = provider_usage_hook(None);
         json!({
             "workers": self.workers.len() as u64,
             "packs": self.packs.len() as u64,
@@ -371,12 +395,71 @@ impl Store {
             "events": self.events.len() as u64,
             "failed_checks": failed_checks,
             "limits": self.project["limits"].clone(),
-            "note": "ASSUME-GATE-COST-1: Stage 0.5 cost is a gate-local proxy (counts); paid API usage is not metered here.",
+            // Pass 17b / 10.9: append-only cost ledger totals (gate log SoT).
+            "ledger": ledger,
+            "provider_usage": usage,
+            // Pass 17b / 10.16: no paid limit — never refuse on cost.
+            "paid_limit": PAID_LIMIT_DEFERRED,
+            "note": "ASSUME-GATE-COST-1 + Director Dec 16: counts + recorded ledger; paid API limit deferred; provider usage hook empty.",
         })
     }
 
     pub fn project_cost(&self) -> Value {
         json!({ "cost": self.cost_summary(), "project": self.project.clone() })
+    }
+
+    /// Pass 17b / 10.9: append a cost record to the gate log (hand or worker report).
+    /// Never refuses work for exceeding a paid budget (10.16 deferred).
+    pub fn cost_record(
+        &mut self,
+        actor: &str,
+        amount: &str,
+        unit: &str,
+        why: &str,
+        source: &str,
+        worker_id: Option<&str>,
+    ) -> SRes<Value> {
+        let amount = amount.trim();
+        let unit = unit.trim();
+        let why = why.trim();
+        let source = source.trim();
+        if amount.is_empty() {
+            return Err(StoreErr::Invalid(
+                "cost-record needs non-empty --amount".into(),
+            ));
+        }
+        if unit.is_empty() {
+            return Err(StoreErr::Invalid("cost-record needs non-empty --unit".into()));
+        }
+        if why.is_empty() {
+            return Err(StoreErr::Invalid("cost-record needs non-empty --why".into()));
+        }
+        if source != "manual" && source != "worker_report" {
+            return Err(StoreErr::Invalid(
+                "cost-record --source must be manual or worker_report".into(),
+            ));
+        }
+        if let Some(id) = worker_id {
+            let _ = self.load_worker(id)?;
+        }
+        // Amount stored as string + parsed f64 when possible (display/totals).
+        let amount_num = amount.parse::<f64>().ok();
+        let mut body = json!({
+            "amount": amount,
+            "amount_num": amount_num,
+            "unit": unit,
+            "why": why,
+            "source": source,
+        });
+        if let Some(id) = worker_id {
+            body["worker_id"] = json!(id);
+        }
+        let ev = self.append("cost.record", actor, body)?;
+        Ok(json!({
+            "event": ev["n"],
+            "cost": self.cost_summary(),
+            "paid_limit": PAID_LIMIT_DEFERRED,
+        }))
     }
 
     fn ensure_project_active(&self) -> SRes<()> {
@@ -478,7 +561,12 @@ impl Store {
             body["require_approval"] = json!(s);
         }
         let ev = self.append("project.set_limits", actor, body)?;
-        Ok(json!({ "project": self.project.clone(), "event": ev["n"] }))
+        // Pass 17b / 3.13: usage hook consulted on the limits path.
+        Ok(json!({
+            "project": self.project.clone(),
+            "event": ev["n"],
+            "provider_usage": provider_usage_hook(None),
+        }))
     }
 
     /// Pass 17 / 9.3: set the current project objective (Prime or Director).
@@ -637,10 +725,27 @@ impl Store {
                 let pid = w["pid"].as_u64().unwrap_or(0) as u32;
                 if let Some(obj) = w.as_object_mut() {
                     obj.insert("process_alive".into(), json!(process_alive(pid)));
+                    // Pass 17b / 3.13: usage hook called on every worker status.
+                    obj.insert("usage".into(), provider_usage_hook(Some(id)));
                 }
                 Ok(w)
             }
-            None => Ok(self.workers_list()),
+            None => {
+                let mut list = self.workers_list();
+                if let Some(arr) = list["workers"].as_array_mut() {
+                    for w in arr.iter_mut() {
+                        let wid = w["id"].as_str().unwrap_or("").to_string();
+                        if let Some(obj) = w.as_object_mut() {
+                            obj.insert("usage".into(), provider_usage_hook(Some(&wid)));
+                        }
+                    }
+                }
+                // Also expose the hook at the list root so callers see it was invoked.
+                if let Some(obj) = list.as_object_mut() {
+                    obj.insert("provider_usage".into(), provider_usage_hook(None));
+                }
+                Ok(list)
+            }
         }
     }
 
@@ -846,6 +951,9 @@ impl Store {
                 "worker {id} already running (pid {pid})"
             )));
         }
+        // Pass 17b / 3.13: usage hook is consulted on the limits path (records nothing).
+        let _usage_on_limits = provider_usage_hook(Some(id));
+        let _ = _usage_on_limits;
         // Pass 17 / 10.11: concurrent = running processes.
         let max_w = self.project["limits"]["max_workers"].as_u64().unwrap_or(0);
         if max_w > 0 {
@@ -1973,6 +2081,30 @@ impl Store {
                 "collected_evidence": collected_evidence,
             }),
         )?;
+        // Pass 17b / 10.9: optional cost on a return becomes a worker_report ledger entry.
+        // Never refuses the return or later work (10.16 deferred — no paid limit).
+        if let Some(cost) = body.get("cost") {
+            let amount = cost["amount"]
+                .as_str()
+                .map(|s| s.to_string())
+                .or_else(|| cost["amount"].as_f64().map(|n| n.to_string()))
+                .unwrap_or_default();
+            let unit = cost["unit"].as_str().unwrap_or("").to_string();
+            let why = cost["why"]
+                .as_str()
+                .unwrap_or("cost reported on return")
+                .to_string();
+            if !amount.is_empty() && !unit.is_empty() {
+                let _ = self.cost_record(
+                    actor,
+                    &amount,
+                    &unit,
+                    &why,
+                    "worker_report",
+                    Some(actor),
+                )?;
+            }
+        }
         let pack = self.load_pack(id)?;
         let ret = pack["returns"]
             .as_array()
@@ -3179,6 +3311,48 @@ fn apply_event(
         "project.set_protected_paths" => {
             let paths = body["paths"].as_array().cloned().unwrap_or_default();
             project["protected_paths"] = json!(paths);
+        }
+        // Pass 17b / 10.9: append-only cost ledger (WS-D6). Never gates work (10.16 deferred).
+        "cost.record" => {
+            if project.get("cost_ledger").is_none() {
+                project["cost_ledger"] = json!({
+                    "entries": [],
+                    "totals": {},
+                    "entry_count": 0
+                });
+            }
+            let mut entries = project["cost_ledger"]["entries"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            let entry = json!({
+                "n": ev["n"],
+                "unix": unix,
+                "actor": actor,
+                "amount": body["amount"],
+                "amount_num": body["amount_num"],
+                "unit": body["unit"],
+                "why": body["why"],
+                "source": body["source"],
+                "worker_id": body.get("worker_id").cloned().unwrap_or(Value::Null),
+            });
+            entries.push(entry);
+            let mut totals = serde_json::Map::new();
+            for e in &entries {
+                let unit = e["unit"].as_str().unwrap_or("").to_string();
+                if unit.is_empty() {
+                    continue;
+                }
+                let add = e["amount_num"].as_f64().unwrap_or(0.0);
+                let cur = totals.get(&unit).and_then(|v| v.as_f64()).unwrap_or(0.0);
+                totals.insert(unit, json!(cur + add));
+            }
+            let count = entries.len() as u64;
+            project["cost_ledger"] = json!({
+                "entries": entries,
+                "totals": totals,
+                "entry_count": count,
+            });
         }
         "pack.escalate" => {
             let did = body["decision_id"].as_str().unwrap_or("").to_string();
@@ -4389,6 +4563,12 @@ fn default_project() -> Value {
         },
         // Pass 15 / 9.2: null until Prime accepts; rebuildable from pack.accept/integrate.
         "accepted_baseline": Value::Null,
+        // Pass 17b / 10.9: append-only cost ledger (rebuilds from cost.record events).
+        "cost_ledger": {
+            "entries": [],
+            "totals": {},
+            "entry_count": 0
+        },
     })
 }
 

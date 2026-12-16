@@ -1,6 +1,6 @@
 //! Pass 18: Director TUI views (Codex 10.1–10.4) on the guided session.
 //! Views read the gate Store / event log (WS-D6); JSON CLI stays official.
-//! Usage/paid cost show count-only + "not yet ruled" until Pass 17b.
+//! Pass 17b: usage/paid markers follow Director Dec 16 rulings (not "not yet ruled").
 //! Real tests — remove the feature and these fail.
 
 use std::fs;
@@ -197,8 +197,9 @@ fn show_projects_lists_active_project_and_workers() {
         "must list workers: {out}"
     );
     assert!(
-        out.contains("not yet ruled") || out.contains("NOT YET RULED"),
-        "usage/cost must mark not yet ruled: {out}"
+        out.contains("not wired (Director ruling Dec 16)")
+            || out.contains("deferred (Director ruling Dec 16)"),
+        "usage/paid markers must follow Director Dec 16 ruling: {out}"
     );
 }
 
@@ -269,8 +270,9 @@ fn director_overview_command() {
         "director overview: {out}"
     );
     assert!(
-        out.contains("not yet ruled") || out.contains("NOT YET RULED"),
-        "{out}"
+        out.contains("not wired (Director ruling Dec 16)")
+            || out.contains("deferred (Director ruling Dec 16)"),
+        "usage/paid markers must follow Director Dec 16 ruling: {out}"
     );
 }
 
