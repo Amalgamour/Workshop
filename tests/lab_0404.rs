@@ -88,7 +88,7 @@ fn commit_return(e: &Env, nn: u32, body: &str) -> String {
     sha
 }
 
-/// A pack recorded on an older template. wf pack now writes template 4 only,
+/// A pack recorded on an older template. ws pack now writes template 4 only,
 /// so the old entry is appended the way a page packed before t416u still sits in a log.
 fn open_old_pack(e: &Env, ver: &str) {
     let start = e.git(&["rev-parse", "HEAD"]);

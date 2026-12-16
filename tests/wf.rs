@@ -420,8 +420,8 @@ fn face_writes_follow_roles() {
     let e = Env::ready("faces");
     e.held_no("04", "pri", &["face-write", PG, "04", "--section", "responses", "--text", "x", "--as", "pri"], "only the person");
     e.held_no("01", "mat", &["face-write", PG, "01", "--text", "x", "--as", "mat"], "only the prime");
-    e.no(&["face-write", PG, "03", "--text", "x", "--as", "pri"], "printed by wf");
-    e.no(&["face-write", PG, "05", "--text", "x", "--as", "pri"], "printed by wf");
+    e.no(&["face-write", PG, "03", "--text", "x", "--as", "pri"], "printed by ws");
+    e.no(&["face-write", PG, "05", "--text", "x", "--as", "pri"], "printed by ws");
     e.held("04", "mat", &["face-write", PG, "04", "--section", "responses", "--text", "ok", "--as", "mat"]);
 }
 
@@ -635,7 +635,7 @@ fn eight_init_page_runs_leave_one_init() {
     assert_eq!(wins, 1, "{results:?}");
     for (ok, out) in &results {
         if !*ok {
-            assert!(out.contains("already exists") || out.contains("another wf command is writing"), "{out}");
+            assert!(out.contains("already exists") || out.contains("another workstation command is writing"), "{out}");
         }
     }
     let log = e.log();
@@ -668,7 +668,7 @@ fn eight_claim_runs_leave_one_claim() {
         if !*ok {
             assert!(
                 out.contains("already claimed")
-                    || out.contains("another wf command is writing")
+                    || out.contains("another workstation command is writing")
                     || out.contains("is locked by")
                     || out.contains("lockout first")
                     || out.contains("has not issued"),
@@ -1267,7 +1267,7 @@ fn reprint_failure_after_append_says_logged_as() {
     assert!(
         out.contains(&format!("logged as entry {n}; views not reprinted ("))
             && out.contains("linked folder: 05.01")
-            && out.contains(&format!("run wf verify {PG} --fix")),
+            && out.contains(&format!("run ws verify {PG} --fix")),
         "{out}"
     );
     assert_eq!(e.log().lines().count(), n, "the pack must have been logged");
@@ -1290,7 +1290,7 @@ fn reprint_failure_when_temp_path_is_a_directory_says_logged_as() {
     assert!(
         out.contains(&format!("logged as entry {n}; views not reprinted ("))
             && out.contains("cannot write")
-            && out.contains(&format!("run wf verify {PG} --fix")),
+            && out.contains(&format!("run ws verify {PG} --fix")),
         "{out}"
     );
     assert!(!out.contains("nothing was changed"), "{out}");
@@ -1350,7 +1350,7 @@ fn halted_page_shows_in_status_and_stops_draft_pack_claim() {
     e.ok(&["halt", PG, "--note", "wait for Matthew (t301u)", "--as", "pri"]);
     let st = e.ok(&["status", PG]);
     assert!(st.contains("halted:  by pri at ") && st.contains("wait for Matthew (t301u)"), "{st}");
-    assert!(st.contains("next:    halted. Prime (pri) or the person (mat) resumes it: wf resume 10.10.10.0401 --note"), "{st}");
+    assert!(st.contains("next:    halted. Prime (pri) or the person (mat) resumes it: ws resume 10.10.10.0401 --note"), "{st}");
     let f = e.root.join("pack.txt");
     let file = f.to_str().unwrap();
     // Draft, pack and claim need different holds, so each refusal keeps its own snapshot.
@@ -1358,21 +1358,21 @@ fn halted_page_shows_in_status_and_stops_draft_pack_claim() {
     let before = e.log();
     let draft = ["draft", PG, "--pass", "1", "--file", file, "--as", "pri"];
     e.no(&draft, "refused: page 10.10.10.0401 is halted (by pri, entry ");
-    e.no(&draft, "Prime (pri) or the person (mat) resumes it: wf resume 10.10.10.0401");
+    e.no(&draft, "Prime (pri) or the person (mat) resumes it: ws resume 10.10.10.0401");
     assert_eq!(e.log(), before, "refusals on a halted page must not append");
     e.unlock("pri");
     e.lock("05", "pri");
     let before = e.log();
     let pack = ["pack", PG, "1", "--as", "pri"];
     e.no(&pack, "refused: page 10.10.10.0401 is halted (by pri, entry ");
-    e.no(&pack, "Prime (pri) or the person (mat) resumes it: wf resume 10.10.10.0401");
+    e.no(&pack, "Prime (pri) or the person (mat) resumes it: ws resume 10.10.10.0401");
     assert_eq!(e.log(), before, "refusals on a halted page must not append");
     e.unlock("pri");
     e.lock("05", "bob");
     let before = e.log();
     let claim = ["claim", PG, "1", "--as", "bob"];
     e.no(&claim, "refused: page 10.10.10.0401 is halted (by pri, entry ");
-    e.no(&claim, "Prime (pri) or the person (mat) resumes it: wf resume 10.10.10.0401");
+    e.no(&claim, "Prime (pri) or the person (mat) resumes it: ws resume 10.10.10.0401");
     assert_eq!(e.log(), before, "refusals on a halted page must not append");
     e.unlock("bob");
     let later = e.wf_at(&["observe", PG], Some(4_000_000_000)).1;
@@ -1399,20 +1399,20 @@ fn draft_is_refused_while_an_earlier_pass_is_not_closed() {
         e.unlock("pri");
     };
     e.draft("src/a.rs", "cargo --version");
-    refused("draft", "Next for 05.01: Prime releases it: wf pack 10.10.10.0401 1, or redraft it: wf draft 10.10.10.0401 --pass 1");
+    refused("draft", "Next for 05.01: Prime releases it: ws pack 10.10.10.0401 1, or redraft it: ws draft 10.10.10.0401 --pass 1");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
-    refused("pack", "Next for 05.01: Prime issues it: wf issue 10.10.10.0401 1 --as pri");
+    refused("pack", "Next for 05.01: Prime issues it: ws issue 10.10.10.0401 1 --as pri");
     e.issue_pass(1);
-    refused("pack", "Next for 05.01: a builder claims it: wf claim 10.10.10.0401 1");
+    refused("pack", "Next for 05.01: a builder claims it: ws claim 10.10.10.0401 1");
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
-    refused("open", "Next for 05.01: bob pushes the work, then wf return 10.10.10.0401 1");
+    refused("open", "Next for 05.01: bob pushes the work, then ws return 10.10.10.0401 1");
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a is 2");
     assert!(e.ret(1, &sha, "bob").0);
-    refused("return", "Next for 05.01: a checker (not the builder) runs wf check 10.10.10.0401 1");
+    refused("return", "Next for 05.01: a checker (not the builder) runs ws check 10.10.10.0401 1");
     e.held("05", "cat", &["check", PG, "1", "--as", "cat"]);
-    refused("review", "Next for 05.01: Prime (pri) reads the check report, then wf signoff 10.10.10.0401 1");
+    refused("review", "Next for 05.01: Prime (pri) reads the check report, then ws signoff 10.10.10.0401 1");
     e.held("05", "pri", &["signoff", PG, "1", "--outcome", "passed", "--as", "pri"]);
-    refused("review", "Next for 05.01: wf close 10.10.10.0401 1");
+    refused("review", "Next for 05.01: ws close 10.10.10.0401 1");
     e.held("05", "pri", &["close", PG, "1", "--as", "pri"]);
     e.held("04", "pri", &["face-write", PG, "06", "--text", "read 04 and closed 05.01", "--as", "pri"]);
     assert!(e.held("04", "pri", &["draft", PG, "--file", &file, "--as", "pri"]).contains("drafted 05.02"));
@@ -1879,7 +1879,7 @@ fn board_attention_puts_person_questions_first_and_the_halt_second() {
     e.ok(&["halt", PG, "--note", "wait for Matthew (t301u)", "--as", "pri"]);
     let a = attention_lines(&e.ok(&["board", PG]));
     assert!(a[0].starts_with("  QUESTION for the person (mat): entry") && a[0].contains("may we widen"), "{a:?}");
-    assert!(a[1].starts_with("  HALTED by pri") && a[1].contains("wf resume"), "{a:?}");
+    assert!(a[1].starts_with("  HALTED by pri") && a[1].contains("ws resume"), "{a:?}");
     assert!(a[2].starts_with("  QUESTION for Prime (pri)") && a[2].contains("which path"), "{a:?}");
 }
 
@@ -1979,7 +1979,7 @@ fn board_prints_from_the_log_over_a_hand_edit() {
     fs::write(&face, &t).unwrap();
     let before = sha_map(&e.page());
     let b = e.ok(&["board", PG]);
-    assert!(b.contains("VIEWS DIFFER from the log") && b.contains("05.md") && b.contains("the log wins; run wf verify 10.10.10.0401 --fix"), "{b}");
+    assert!(b.contains("VIEWS DIFFER from the log") && b.contains("05.md") && b.contains("the log wins; run ws verify 10.10.10.0401 --fix"), "{b}");
     assert!(b.contains("Checked [QC done]: 1"), "{b}");
     assert_eq!(sha_map(&e.page()), before);
     assert_eq!(fs::read_to_string(&face).unwrap(), t);
@@ -2049,7 +2049,8 @@ fn board_card_names_evidence_paths_that_exist() {
 /// A card line names a path (pages/...), a command (git -C, wf ...) or a log entry number.
 fn names_source(l: &str) -> bool {
     let entry = ["entry ", "entries "].iter().any(|w| l.match_indices(w).any(|(i, _)| l[i + w.len()..].starts_with(|c: char| c.is_ascii_digit())));
-    entry || l.contains("pages/") || l.contains("git -C ") || l.contains("wf ")
+    // "wf " remains: real-page fixture cards still name historical wf text (M07).
+    entry || l.contains("pages/") || l.contains("git -C ") || l.contains("ws ") || l.contains("wf ")
 }
 
 impl Env {
@@ -2140,7 +2141,7 @@ fn board_handles_a_log_without_times_and_an_empty_log() {
 fn board_refuses_unknown_flags_and_extra_arguments() {
     let e = Env::ready("board-flags");
     let before = sha_map(&e.page());
-    e.no(&["board", PG, "--as", "pri"], "wf board takes only --all, --card NN and --stall-hours H, not --as");
+    e.no(&["board", PG, "--as", "pri"], "ws board takes only --all, --card NN and --stall-hours H, not --as");
     e.no(&["board", PG, "--cards", "1"], "not --cards");
     e.no(&["board", PG, "1"], "at most one page, got 2 arguments");
     e.no(&["board", "--card", "1"], "the book board has no cards");
@@ -2426,7 +2427,7 @@ fn check_with_no_verdict_makes_the_page_unreadable() {
     }
 }
 
-/// G4: load matches wf check (a re-check only after a failed check, never after a signoff).
+/// G4: load matches ws check (a re-check only after a failed check, never after a signoff).
 /// A second signoff still loads: re-signing is how Prime answers a face 01 change before close.
 #[test]
 fn recheck_only_after_a_failed_check_and_resignoff_still_loads() {
@@ -2517,7 +2518,7 @@ fn check_after_a_signoff_says_signed_off_and_next_close() {
     e.lock("05", "cat");
     let before = e.log();
     let so = entry_seqs(&before, Some("signoff"), Some(1), None)[0];
-    e.no(&["check", PG, "1", "--as", "cat"], &format!("refused: 05.01 was signed off by pri at entry {so} (outcome failed), so it cannot be checked again; nothing was written. Next: wf close 10.10.10.0401 1"));
+    e.no(&["check", PG, "1", "--as", "cat"], &format!("refused: 05.01 was signed off by pri at entry {so} (outcome failed), so it cannot be checked again; nothing was written. Next: ws close 10.10.10.0401 1"));
     assert_eq!(e.log(), before);
     e.unlock("cat");
     assert!(!e.page().join(".wf-lock").exists());
@@ -2547,7 +2548,7 @@ fn return_and_check_commits_must_be_40_or_64_hex() {
     }
 }
 
-/// R2a: a signoff outcome must be one wf signoff accepts.
+/// R2a: a signoff outcome must be one ws signoff accepts.
 #[test]
 fn signoff_outcome_must_be_one_wf_accepts() {
     let e = Env::ready("outcome-rule");
@@ -2669,7 +2670,7 @@ fn status_escapes_a_forged_signer_name() {
     assert!(!out.contains('\u{1b}') && !out.contains('\r') && !out.contains('\u{202e}'), "{out}");
 }
 
-/// wf return --commit with hostile input: the 'not found' error shows it escaped.
+/// ws return --commit with hostile input: the 'not found' error shows it escaped.
 #[test]
 fn return_escapes_a_hostile_commit_in_its_error() {
     let e = Env::ready("ret-esc");
@@ -3454,14 +3455,14 @@ fn prompt_omits_prime_recipe() {
     e.draft_jobs(
         "src/a.rs",
         "cargo --version",
-        "overview: Prime runs wf draft and wf pack before wf issue.\nw01: set a to 2",
+        "overview: Prime runs ws draft and ws pack before ws issue.\nw01: set a to 2",
     );
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let prompt = fs::read_to_string(e.page().join("05.01/PROMPT.md")).unwrap();
-    assert!(!prompt.contains("wf pack"), "{prompt}");
-    assert!(!prompt.contains("wf issue"), "{prompt}");
+    assert!(!prompt.contains("ws pack"), "{prompt}");
+    assert!(!prompt.contains("ws issue"), "{prompt}");
     let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
-    assert!(pack.contains("wf pack"), "{pack}");
+    assert!(pack.contains("ws pack"), "{pack}");
 }
 
 #[test]
@@ -3533,7 +3534,7 @@ fn status_next_pack_not_issued() {
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let st = e.ok(&["status", PG]);
-    assert!(st.contains("wf issue"), "{st}");
+    assert!(st.contains("ws issue"), "{st}");
 }
 
 #[test]
@@ -3543,7 +3544,7 @@ fn status_next_issued() {
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
     let st = e.ok(&["status", PG]);
-    assert!(st.contains("wf claim"), "{st}");
+    assert!(st.contains("ws claim"), "{st}");
 }
 
 #[test]

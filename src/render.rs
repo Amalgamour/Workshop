@@ -339,6 +339,7 @@ fn face_head(p: &Page, f: &str, name: &str) -> String {
         None if ["00", "03", "05"].contains(&f) => "built fresh from the log".into(),
         None => "empty".into(),
     };
+    // M07 / fixtures: the header phrase "printed by wf" is part of released view bytes.
     format!("# {f} {name}: {}\nView printed by wf from log.jsonl. Do not edit. Version: {v}\n\n", p.addr)
 }
 
@@ -488,6 +489,7 @@ fn face03(p: &Page) -> String {
     for (i, f) in FACES.iter().enumerate() {
         let st = match *f {
             "05" => p.passes.values().map(|x| format!("05.{:02} {}", x.nn, x.tail)).collect::<Vec<_>>().join(", "),
+            // M07 / fixtures: face 03 status text is part of released view bytes.
             "00" | "03" => "printed by wf".into(),
             _ => p.faces.get(*f).map(|x| format!("v{}", x.version)).unwrap_or("empty".into()),
         };
@@ -577,7 +579,7 @@ pub fn stray_agents(p: &Page) -> Vec<String> {
 
 /// Released files this wf would print differently from the hash recorded at pack
 /// (a template changed after release). Built from the log only. Every view reprint is
-/// refused while one is listed: wf never rewrites what a worker was given.
+/// refused while one is listed: ws never rewrites what a worker was given.
 pub fn hash_faults(p: &Page) -> Res<Vec<String>> {
     let mut out = Vec::new();
     for x in p.passes.values() {
@@ -813,7 +815,7 @@ pub fn write(p: &Page) -> Res<()> {
 pub fn write_after_append(p: &Page) -> Res<()> {
     write(p).map_err(|e| {
         let n = p.events.last().map(|ev| ev.seq).unwrap_or(0);
-        format!("logged as entry {n}; views not reprinted ({e}); run wf verify {} --fix", p.addr)
+        format!("logged as entry {n}; views not reprinted ({e}); run ws verify {} --fix", p.addr)
     })
 }
 

@@ -43,6 +43,8 @@ pub fn exit_code_for(err: &str) -> i32 {
         || low.contains("already exists")
         || low.contains("already answered")
         || low.contains("already in state")
+        || low.contains("already locked")
+        || low.contains("already released")
     {
         return gate::ExitCode::AlreadyDone.as_i32();
     }
@@ -187,7 +189,7 @@ impl Lock {
                 Err(_) if start.elapsed() < wait => std::thread::sleep(Duration::from_millis(20)),
                 Err(_) => {
                     return Err(format!(
-                        "another wf command is writing this page ({} exists). If none is running, remove that file.",
+                        "another workstation command is writing this page ({} exists). If none is running, remove that file.",
                         p.display()
                     ))
                 }
@@ -347,12 +349,12 @@ pub fn run(raw: &[String]) -> log::Res<()> {
                 }
                 if !edited.unreadable.is_empty() {
                     return Err(format!(
-                        "unreadable view files: {}. Make them readable, then run wf verify {addr} --fix if they still differ.",
+                        "unreadable view files: {}. Make them readable, then run ws verify {addr} --fix if they still differ.",
                         edited.unreadable.join(", ")
                     ));
                 }
             } else {
-                return Err(format!("{}. The log is the truth; run wf verify {addr} --fix to reprint missing and changed views.", edited.report()));
+                return Err(format!("{}. The log is the truth; run ws verify {addr} --fix to reprint missing and changed views.", edited.report()));
             }
             return Ok(());
         }
@@ -374,7 +376,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
     }
     if !edited.is_empty() {
         return Err(format!(
-            "refused: {}. Nobody writes page files directly. Run wf verify {addr} --fix to reprint missing and changed views from the log.",
+            "refused: {}. Nobody writes page files directly. Run ws verify {addr} --fix to reprint missing and changed views from the log.",
             edited.report()
         ));
     }
@@ -429,7 +431,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         "answer" => cmd::answer(&mut p, &a, &who),
         "halt" => cmd::halt(&mut p, &a, &who),
         "resume" => cmd::resume(&mut p, &a, &who),
-        _ => Err(format!("unknown command '{c}'. Run wf help")),
+        _ => Err(format!("unknown command '{c}'. Run ws help")),
     }
     .and(Ok(()))
     .map_err(|e| {
@@ -502,7 +504,7 @@ mod lock_tests {
         let start = Instant::now();
         let err = Lock::acquire(&d, Duration::from_millis(60)).unwrap_err();
         assert!(start.elapsed() >= Duration::from_millis(60));
-        assert!(err.contains("another wf command is writing"));
+        assert!(err.contains("another workstation command is writing"));
         let _ = fs::remove_dir_all(&d);
     }
 }

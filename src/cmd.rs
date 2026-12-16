@@ -18,7 +18,7 @@ const CARD_WORDS: [&str; 4] = ["accepted", "carried", "discarded", "candidate"];
 pub(crate) const OUTCOMES: [&str; 4] = ["passed", "failed", "blocked", "needs-authority"];
 const RETURN_KEYS: [&str; 7] = ["done", "changed", "noticed", "proof", "not done", "unprompted", "overflow"];
 const REQUIRED: [&str; 7] = ["outcome", "repo", "start", "may touch", "checks", "stop if", "done-when"];
-const PACK_MISTAKES: &str = "If a sealed pack field is wrong: ask 'Does this stop work item N?' No → pack-typo note (blocking=no) and continue. Yes → mark that item not done; request a new pass. No wf re-pack (D157).";
+const PACK_MISTAKES: &str = "If a sealed pack field is wrong: ask 'Does this stop work item N?' No → pack-typo note (blocking=no) and continue. Yes → mark that item not done; request a new pass. No ws re-pack (D157).";
 
 fn wf_pin_used() -> String {
     std::env::var("WF_PIN").unwrap_or_else(|_| "unknown".to_string())
@@ -119,7 +119,7 @@ pub fn halt(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         return Err(format!("refused: 05.{:02} is at '{}'; halt only when no pass is open. Next for it: {}", x.nn, x.tail, crate::status::pass_next(p, x)));
     }
     p.add(who, role, "halt", json!({"note": note}))?;
-    println!("page {} halted. To go on: wf resume {} --note \"why (ref)\"", p.addr, p.addr);
+    println!("page {} halted. To go on: ws resume {} --note \"why (ref)\"", p.addr, p.addr);
     Ok(())
 }
 
@@ -134,7 +134,7 @@ pub fn resume(p: &mut Page, a: &Args, who: &str) -> Res<()> {
 
 /// A pass part the command needs is not in the log (a forged or wrong-order log).
 fn no_part(n: u32, what: &str) -> String {
-    format!("refused: 05.{n:02} has no {what} in the log; nothing was written. Run wf verify to check the log")
+    format!("refused: 05.{n:02} has no {what} in the log; nothing was written. Run ws verify to check the log")
 }
 
 fn tail_is(x: &Pass, want: &[&str]) -> Res<()> {
@@ -314,7 +314,26 @@ pub fn set_prime(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(who == p.person || who == p.prime, "refused: only the person or the current prime may set prime")?;
     let name = a.pos.get(1).ok_or("give the new prime's name")?;
     check_text(name, "name")?;
-    p.add(who, "person", "prime", json!({"name": name, "ref": nonblank(a.req("ref")?, "ref")?}))
+    let prime_ref = nonblank(a.req("ref")?, "ref")?;
+    // Trap 5 / Pass 10: when this page sits under a book with no prime, pin the book too
+    // so lock override can see a Ready book Prime (set-prime must actually fix it).
+    if let Ok(Some(mut book)) = book_page(p) {
+        if book.addr != p.addr && book.prime.is_empty() {
+            book.add(
+                who,
+                "person",
+                "prime",
+                json!({"name": name, "ref": prime_ref, "why": "set-prime from work page; book had no prime"}),
+            )?;
+            render::write_after_append(&book)?;
+        }
+    }
+    p.add(
+        who,
+        "person",
+        "prime",
+        json!({"name": name, "ref": prime_ref}),
+    )
 }
 
 pub fn grant(p: &mut Page, a: &Args, who: &str) -> Res<()> {
@@ -344,8 +363,8 @@ pub fn face_write(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         ("04", sec @ ("goals" | "decisions")) => ("append", sec, "prime"),
         ("04", _) => return Err("face 04 needs --section goals, decisions (prime) or responses (person)".into()),
         ("06", _) => ("append", "note", "prime"),
-        ("00" | "03" | "05", _) => return Err(format!("refused: face {face} is printed by wf; nobody writes it")),
-        _ => return Err(format!("refused: face '{face}' cannot be written in wf v0")),
+        ("00" | "03" | "05", _) => return Err(format!("refused: face {face} is printed by ws; nobody writes it")),
+        _ => return Err(format!("refused: face '{face}' cannot be written in ws v0")),
     };
     if let Some(need) = lock_face(face) {
         p.lock_block(who, need)?;
@@ -394,13 +413,13 @@ pub fn draft(p: &mut Page, a: &Args, root: &Path, who: &str) -> Res<()> {
         if allow.as_ref().map(|(okn, _)| *okn) == Some(x.nn) {
             continue;
         }
-        let redo = if x.tail == "draft" { format!(", or redraft it: wf draft {} --pass {}", p.addr, x.nn) } else { String::new() };
+        let redo = if x.tail == "draft" { format!(", or redraft it: ws draft {} --pass {}", p.addr, x.nn) } else { String::new() };
         return Err(format!("refused: 05.{:02} is at '{}' and not closed. Draft the next pass after it closes. Next for 05.{:02}: {}{redo}",
             x.nn, x.tail, x.nn, crate::status::pass_next(p, x)));
     }
     let since = p.last_closed().map(|x| x.last_seq).unwrap_or(0);
     need(p.faces.get("06").map(|x| x.seq > since).unwrap_or(false),
-        "refused: before a draft, read 04, 06 and the last closed 05, then write a 06 note (wf face-write <page> 06)")?;
+        "refused: before a draft, read 04, 06 and the last closed 05, then write a 06 note (ws face-write <page> 06)")?;
     if !f.contains_key("predecessor") {
         let pre = if n > 1 { format!("05.{:02}", n - 1) } else { "none".into() };
         f.insert("predecessor".into(), pre.into());
@@ -412,7 +431,7 @@ pub fn draft(p: &mut Page, a: &Args, root: &Path, who: &str) -> Res<()> {
         d["overlap_why"] = json!(why);
     }
     p.add(who, role, "draft", d)?;
-    println!("drafted 05.{n:02}. Next: wf pack {} {n} --as {who}", p.addr);
+    println!("drafted 05.{n:02}. Next: ws pack {} {n} --as {who}", p.addr);
     Ok(())
 }
 
@@ -511,7 +530,7 @@ pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let allow = overlap_ok_flag(p, a)?;
     refuse_overlap(p, n, &mine, allow.as_ref().map(|(n, _)| *n))?;
     for (k, now) in [("04", pin(p, "04")), ("06", pin(p, "06")), ("05", pin05(p))] {
-        need(x.pins[k] == now, format!("refused: stale pin {k}: drafted against {}, now {}. Write a new 06 note and redraft (wf face-write {} 06, then wf draft {} --pass {n} --file ...)",
+        need(x.pins[k] == now, format!("refused: stale pin {k}: drafted against {}, now {}. Write a new 06 note and redraft (ws face-write {} 06, then ws draft {} --pass {n} --file ...)",
             pin_text(&x.pins[k]), pin_text(&now), p.addr, p.addr))?;
     }
     let f01 = p.faces.get("01").ok_or("refused: face 01 (the agents card) is empty")?.clone();
@@ -591,7 +610,7 @@ pub fn claim(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     }
     tail_is(x, &["pack"])?;
     let pk = x.pack.as_ref().ok_or_else(|| no_part(n, "pack"))?;
-    let iss = x.issue.as_ref().ok_or("refused: Prime has not issued this pass yet; run wf issue <page> <NN> --as Prime")?;
+    let iss = x.issue.as_ref().ok_or("refused: Prime has not issued this pass yet; run ws issue <page> <NN> --as Prime")?;
     need(s(iss, "pack_hash") == s(pk, "pack_hash"), "refused: the issue entry does not match this pack")?;
     if let Some(why) = p.open_claim_block(n) {
         return Err(why);
@@ -625,7 +644,7 @@ pub fn issue(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         }),
     )?;
   println!(
-        "issued 05.{n:02}. Next: a builder runs wf claim {} {n} --as <name>",
+        "issued 05.{n:02}. Next: a builder runs ws claim {} {n} --as <name>",
         p.addr
     );
     Ok(())
@@ -635,7 +654,7 @@ pub fn issue(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
 pub fn builder_prompt(p: &Page, a: &Args) -> Res<()> {
     let n = nn(a, 1)?;
     let x = p.pass(n)?;
-    let pk = x.pack.as_ref().ok_or_else(|| format!("refused: 05.{n:02} is not packed yet; run wf pack first"))?;
+    let pk = x.pack.as_ref().ok_or_else(|| format!("refused: 05.{n:02} is not packed yet; run ws pack first"))?;
     need(!s(pk, "branch").is_empty(), "refused: the packed pass has no branch on record")?;
     need(!s(pk, "start").is_empty(), "refused: the packed pass has no start commit on record")?;
     if s(pk, "branch") == "returns" {
@@ -768,19 +787,42 @@ fn basis_value(state: &BookState) -> Value {
     }
 }
 
-/// Who may override an abandoned lockout. A missing book Prime does not fall back to the work Prime.
+/// Who may override an abandoned lockout.
+/// Missing book: only the person.
+/// Missing book Prime: the person, or this page's prime after `set-prime` (Pass 10 / trap 5).
 pub(crate) fn live_authority(p: &Page, who: &str) -> Res<LiveAuthority> {
     let state = book_state(p)?;
-    let role = match &state {
-        BookState::MissingBook { person, .. } | BookState::MissingPrime { person, .. } => {
-            need(who == person, "refused: the book Prime is missing")?;
-            "person"
+    let (role, basis) = match &state {
+        BookState::MissingBook { person, .. } => {
+            need(
+                who == person,
+                "refused: the book Prime is missing; only the person may override",
+            )?;
+            ("person", basis_value(&state))
+        }
+        BookState::MissingPrime { person, .. } => {
+            if who == person {
+                ("person", basis_value(&state))
+            } else if !p.prime.is_empty() && who == p.prime {
+                // Work-page prime may override when the book has no prime yet (set-prime fixes this).
+                let mut m = basis_value(&state)
+                    .as_object()
+                    .cloned()
+                    .unwrap_or_default();
+                m.insert("page_prime".into(), json!(p.prime.clone()));
+                ("prime", Value::Object(m))
+            } else {
+                return Err(format!(
+                    "refused: the book Prime is missing; set-prime on the book (or this page), or override as the person ({})",
+                    chars::escape_line(person)
+                ));
+            }
         }
         BookState::Ready { prime, person, .. } => {
             if who == prime {
-                "prime"
+                ("prime", basis_value(&state))
             } else if who == person {
-                "person"
+                ("person", basis_value(&state))
             } else {
                 return Err(format!(
                     "refused: only the book's Prime ({}) or the person ({}) may override",
@@ -790,7 +832,7 @@ pub(crate) fn live_authority(p: &Page, who: &str) -> Res<LiveAuthority> {
             }
         }
     };
-    Ok(LiveAuthority { role, basis: basis_value(&state) })
+    Ok(LiveAuthority { role, basis })
 }
 
 pub fn lockout(p: &mut Page, a: &Args, who: &str) -> Res<()> {
@@ -798,7 +840,17 @@ pub fn lockout(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(matches!(face, "01" | "04" | "05"), format!("refused: face '{face}' cannot be locked; lockout is 01, 04 or 05"))?;
     let reason = nonblank(a.req("reason")?, "reason")?;
     if let Some(h) = &p.hold {
-        return Err(format!("refused: face {} is locked by {}", h.face, chars::escape_line(&h.worker)));
+        if h.worker == who && h.face == face {
+            return Err(format!(
+                "(already done): face {face} already locked by {}",
+                chars::escape_line(who)
+            ));
+        }
+        return Err(format!(
+            "refused: face {} is locked by {}",
+            h.face,
+            chars::escape_line(&h.worker)
+        ));
     }
     let mut data = json!({"face": face, "reason": reason});
     if let Some(sess) = a.flag("session") {
@@ -808,9 +860,9 @@ pub fn lockout(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     }
     p.add(who, "worker", "lockout", data)?;
     if a.flag("session").is_some() {
-        println!("locked issue session on face {face}. Next: wf try-out {} before work.", p.addr);
+        println!("locked issue session on face {face}. Next: ws try-out {} before work.", p.addr);
     } else {
-        println!("locked face {face}. Next: wf try-out {} before work.", p.addr);
+        println!("locked face {face}. Next: ws try-out {} before work.", p.addr);
     }
     Ok(())
 }
@@ -837,7 +889,9 @@ pub fn try_out(p: &Page, who: &str) -> Res<()> {
 }
 
 pub fn release(p: &mut Page, a: &Args, who: &str) -> Res<()> {
-    let h = p.hold.clone().ok_or("refused: no lockout holds")?;
+    let Some(h) = p.hold.clone() else {
+        return Err("(already done): already released; no lockout holds".into());
+    };
     if a.flag("session").is_some_and(|s| s == "issue") {
         need(h.session.as_deref() == Some("issue"), "refused: no issue session is active")?;
         need(who == h.worker, format!("refused: face {} is locked by {}", h.face, chars::escape_line(&h.worker)))?;
@@ -1047,7 +1101,7 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
                 }
             }
             println!(
-                "return filed on 05.{n:02}. Next: wf lockout {} 05 --reason check --as <checker>; wf check {} {n} --note <text> --as <checker>; wf release {} --as <checker> (checker must not be the builder who claimed)",
+                "return filed on 05.{n:02}. Next: ws lockout {} 05 --reason check --as <checker>; ws check {} {n} --note <text> --as <checker>; ws release {} --as <checker> (checker must not be the builder who claimed)",
                 p.addr, p.addr, p.addr
             );
             if push {
@@ -1136,7 +1190,7 @@ fn push_log(p: &Page, r: &Path, branch: &str, n: u32, who: &str) -> Res<()> {
                         "commit",
                         "-q",
                         "-m",
-                        &format!("wf: return {} (log)", pass_name(p, n)),
+                        &format!("ws: return {} (log)", pass_name(p, n)),
                         "--",
                         &rel,
                     ],
@@ -1147,7 +1201,7 @@ fn push_log(p: &Page, r: &Path, branch: &str, n: u32, who: &str) -> Res<()> {
         }
         match git::git(r, &["push", "-q", "origin", &format!("HEAD:refs/heads/{branch}")]) {
             Ok(_) => {
-                println!("pushed {branch}: your commit, the return file and the page log. Prima picks it up with wf intake.");
+                println!("pushed {branch}: your commit, the return file and the page log. Prima picks it up with ws intake.");
                 return Ok(());
             }
             Err(e) => last = e,
@@ -1171,14 +1225,14 @@ pub fn publish_pack(p: &Page, root: &Path, addr: &str, a: &Args, who: &str) -> R
     if git::git(root, &["diff", "--cached", "--quiet", "--", &rel]).is_ok() {
         println!("nothing new to publish under {rel}");
     } else {
-        git::git(root, &["commit", "-q", "-m", &format!("wf: publish {what}"), "--", &rel])?;
+        git::git(root, &["commit", "-q", "-m", &format!("ws: publish {what}"), "--", &rel])?;
     }
     git::git(root, &["push", "-q", "origin", "HEAD:refs/heads/packs"]).map_err(|e| format!("push to packs failed (nothing was forced): {e}"))?;
     println!("published {what} to packs ({})", git::git(root, &["rev-parse", "--short", "HEAD"])?);
     Ok(())
 }
 
-/// `wf intake [--repo work] [--branch returns]` (Prima): fetch the shared returns branch and bring
+/// `ws intake [--repo work] [--branch returns]` (Prima): fetch the shared returns branch and bring
 /// each page's new log entries into the run folder. A returned log is taken only when the local log
 /// is an exact prefix of it. TODO (t402u, later): check against the packs head as an outside record.
 pub fn intake(root: &Path, a: &Args) -> Res<()> {
@@ -1223,7 +1277,7 @@ pub fn intake(root: &Path, a: &Args) -> Res<()> {
                 let n = remote.lines().count() - local.lines().count();
                 println!("{addr}: took {n} new log entries");
                 for x in p.passes.values().filter(|x| x.tail == "return") {
-                    ready.push(format!("{addr} 05.{:02}: wf check {addr} {} --as <checker>", x.nn, x.nn));
+                    ready.push(format!("{addr} 05.{:02}: ws check {addr} {} --as <checker>", x.nn, x.nn));
                 }
             }
             Err(e) => {
@@ -1318,7 +1372,7 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     }
     let dry = a.flag("dry-run").is_some();
     if let (false, Some((who, at, d))) = (dry, &x.signoff) {
-        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: wf close {} {n}",
+        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: ws close {} {n}",
             chars::escape_line(who), chars::escape_line(&s(d, "outcome")), p.addr));
     }
     if !dry {
@@ -1376,7 +1430,7 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let lock = crate::Lock::take(&p.dir)?;
     *p = Page::load(&p.dir)?;
     let edited = render::edited(p)?;
-    need(edited.is_empty(), format!("refused: {}. Nobody writes page files directly. Run wf verify {} --fix to reprint missing and changed views from the log.", edited.report(), p.addr))?;
+    need(edited.is_empty(), format!("refused: {}. Nobody writes page files directly. Run ws verify {} --fix to reprint missing and changed views from the log.", edited.report(), p.addr))?;
     let x2 = p.pass(n)?.clone();
     let still = x2.tail == tail0
         && x2.signoff.is_none()
@@ -1384,10 +1438,10 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         && s(x2.ret.as_ref().unwrap_or(&Value::Null), "hash") == return_hash
         && x2.check == check0;
     if let Some((who, at, d)) = &x2.signoff {
-        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: wf close {} {n}",
+        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: ws close {} {n}",
             chars::escape_line(who), chars::escape_line(&s(d, "outcome")), p.addr));
     }
-    need(still, format!("refused: 05.{n:02} changed while the checks ran (it is now at '{}', last entry {}); nothing was written. Run wf check {} {n} again",
+    need(still, format!("refused: 05.{n:02} changed while the checks ran (it is now at '{}', last entry {}); nothing was written. Run ws check {} {n} again",
         x2.tail, x2.last_seq, p.addr))?;
     if let Some((_, c)) = &x2.check {
         if s(c, "verdict") == "fail" {
@@ -1500,7 +1554,7 @@ pub fn signoff(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         n
     };
     p.add(who, "prime", "signoff", json!({"pass": n, "outcome": outcome, "cards": cards, "note": note}))?;
-    println!("signed off 05.{n:02} {outcome}. Next: wf close {} {n}", p.addr);
+    println!("signed off 05.{n:02} {outcome}. Next: ws close {} {n}", p.addr);
     Ok(())
 }
 

@@ -1,4 +1,4 @@
-//! wf work: interactive worker session (claim through return).
+//! ws work: interactive worker session (claim through return).
 
 use crate::cmd::{self, parse_return, why_first};
 use crate::cmd::why_first::Job as WhyJob;
@@ -59,7 +59,7 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
     let edited = render::edited(&page)?;
     if !edited.is_empty() {
         return Err(format!(
-            "refused: {}. Run wf verify {addr} --fix first.",
+            "refused: {}. Run ws verify {addr} --fix first.",
             edited.report()
         ));
     }
@@ -217,7 +217,7 @@ fn run_session_inner(
                 name,
                 "worker",
                 "lockout",
-                json!({"face": "05", "reason": "wf work session"}),
+                json!({"face": "05", "reason": "ws work session", "wrap": true}),
             )?;
             render::write_after_append(page)?;
             *page = Page::load(dir)?;
@@ -242,7 +242,7 @@ fn run_session_inner(
                 name,
                 "worker",
                 "lockout",
-                json!({"face": "05", "reason": "wf work session resume"}),
+                json!({"face": "05", "reason": "ws work session resume", "wrap": true}),
             )?;
             render::write_after_append(page)?;
             *page = Page::load(dir)?;
@@ -573,7 +573,7 @@ fn run_session_inner(
             pr.say(line);
         }
         if ret_text.lines().count() > 40 {
-            pr.say("... (truncated; use wf show --full after filing)");
+            pr.say("... (truncated; use ws show --full after filing)");
         }
         match ask_file_it(pr)? {
             FileItAnswer::Yes => match file_return(
@@ -591,7 +591,7 @@ fn run_session_inner(
                     clear_session(root, &page.addr, nn);
                     release_session(page, name)?;
                     pr.say(&format!("DONE. 05.{nn:02} is now \"return\"."));
-                    pr.say(&format!("To see it: wf show {} 05.{nn:02}", page.addr));
+                    pr.say(&format!("To see it: ws show {} 05.{nn:02}", page.addr));
                     return Ok(());
                 }
                 Err(why) => {
@@ -720,7 +720,7 @@ fn save_exit(
     if let Ok(mut p) = Page::load(&dir) {
         let _ = release_if_holder(&mut p, name);
     }
-    println!("Stopped. Your answers are saved. Run wf work again on this page to resume.");
+    println!("Stopped. Your answers are saved. Run ws work again on this page to resume.");
     Ok(())
 }
 
@@ -1216,7 +1216,7 @@ fn build_return_text(
         format!(
             "changed: {}",
             if g("changed") == "none" {
-                "wf will fill from git".to_string()
+                "ws will fill from git".to_string()
             } else {
                 g("changed")
             }
@@ -1343,7 +1343,7 @@ fn file_return(
         paths.push(rfile.clone());
     }
     parse_return(&fixed, x, &s(&pk, "pack_hash")).map_err(|e| e.to_string())?;
-    if let Err(why) = git::commit_paths(&r, name, "wf work return", &paths) {
+    if let Err(why) = git::commit_paths(&r, name, "ws work return", &paths) {
         return Err(format!("return commit failed: {why}"));
     }
     let sha_commit = git::git(&r, &["rev-parse", "HEAD"])?;

@@ -23,12 +23,12 @@ const WIDTH: usize = 90;
 /// Build stage, pending Director answer (WF-BOARD.md Q1): tool words are the columns,
 /// the body-shop words are side labels only.
 pub const COLUMNS: [(&str, &str, &str, &str); 7] = [
-    ("draft", "Draft", "estimate", "Prime: wf pack"),
-    ("packed", "Packed", "sealed, not issued", "Prime: wf issue"),
-    ("ready", "Ready", "ready for a bay", "any builder: wf claim"),
+    ("draft", "Draft", "estimate", "Prime: ws pack"),
+    ("packed", "Packed", "sealed, not issued", "Prime: ws issue"),
+    ("ready", "Ready", "ready for a bay", "any builder: ws claim"),
     ("open", "Working", "in the bay", "the builder who claimed it"),
     ("return", "Waiting check", "waiting QC", "a checker who is not the builder"),
-    ("review", "Checked", "QC done", "Prime: wf signoff, then wf close"),
+    ("review", "Checked", "QC done", "Prime: ws signoff, then ws close"),
     ("closed", "Closed", "delivered", "nobody"),
 ];
 
@@ -50,16 +50,16 @@ pub struct Opts {
 /// `wf board [<page>] [--all] [--card NN] [--stall-hours H]`. Reads only.
 pub fn run(root: &Path, a: &Args) -> Res<()> {
     if let Some(bad) = a.flag_names().find(|f| !["all", "card", "stall-hours"].contains(f)) {
-        return Err(format!("refused: wf board takes only --all, --card NN and --stall-hours H, not --{}", escape_line(bad)));
+        return Err(format!("refused: ws board takes only --all, --card NN and --stall-hours H, not --{}", escape_line(bad)));
     }
     if a.flag("all").is_some_and(|v| !v.is_empty()) {
-        return Err(format!("refused: --all takes no value (got '{}'); put the page first: wf board <page> --all", escape_line(a.flag("all").unwrap())));
+        return Err(format!("refused: --all takes no value (got '{}'); put the page first: ws board <page> --all", escape_line(a.flag("all").unwrap())));
     }
     if a.flag("card").is_some() && a.flag("all").is_some() {
         return Err("refused: --card shows one whole card and --all the whole board; give one of them".into());
     }
     if a.pos.len() > 1 {
-        return Err(format!("refused: wf board takes at most one page, got {} arguments", a.pos.len()));
+        return Err(format!("refused: ws board takes at most one page, got {} arguments", a.pos.len()));
     }
     let stall_hours = match a.flag("stall-hours") {
         None => STALL_HOURS,
@@ -67,7 +67,7 @@ pub fn run(root: &Path, a: &Args) -> Res<()> {
     };
     let Some(addr) = a.pos.first() else {
         if a.flag("card").is_some() || a.flag("all").is_some() {
-            return Err("refused: the book board has no cards and no cap; --card and --all need a page: wf board <page> --card NN".into());
+            return Err("refused: the book board has no cards and no cap; --card and --all need a page: ws board <page> --card NN".into());
         }
         print!("{}", book(root, stall_hours, now()));
         return Ok(());
@@ -226,7 +226,7 @@ pub fn stale(p: &Page, x: &Pass, stall_hours: u64, t: u64) -> Vec<String> {
 pub fn attention(p: &Page, edited: &Res<ViewDiff>, stall_hours: u64, t: u64) -> Vec<(u8, String)> {
     let mut out = vec![];
     let ask = |to: &str, who: &str, q: &crate::page::Elev| {
-        format!("QUESTION for {to} ({}): entry {} on 05.{:02} from {}: {}. Answer: wf answer {} {} --text \"...\"",
+        format!("QUESTION for {to} ({}): entry {} on 05.{:02} from {}: {}. Answer: ws answer {} {} --text \"...\"",
             e(who), q.seq, q.pass, e(&q.by), clip(&q.item, WIDTH), e(&p.addr), q.seq)
     };
     for q in p.elevs.iter().filter(|q| q.answer.is_none() && q.to == "person") {
@@ -236,8 +236,8 @@ pub fn attention(p: &Page, edited: &Res<ViewDiff>, stall_hours: u64, t: u64) -> 
         out.push((2, format!("HALTED by {} at {} (entry {seq}): {}. {}", e(who), when(*at), clip(note, WIDTH), e(&how_to_resume(p)))));
     }
     match edited {
-        Ok(d) if !d.is_empty() => out.push((3, format!("VIEWS DIFFER from the log: {}. The board prints from the log; the log wins; run wf verify {} --fix", e(&d.report()), e(&p.addr)))),
-        Err(why) => out.push((3, format!("VIEWS NOT COMPARED: {}. The board prints from the log; run wf verify {}", clip(why, WIDTH), e(&p.addr)))),
+        Ok(d) if !d.is_empty() => out.push((3, format!("VIEWS DIFFER from the log: {}. The board prints from the log; the log wins; run ws verify {} --fix", e(&d.report()), e(&p.addr)))),
+        Err(why) => out.push((3, format!("VIEWS NOT COMPARED: {}. The board prints from the log; run ws verify {}", clip(why, WIDTH), e(&p.addr)))),
         _ => {}
     }
     for x in p.passes.values().filter(|x| x.tail == "return") {
@@ -341,9 +341,9 @@ pub fn page_board(p: &Page, edited: &Res<ViewDiff>, o: &Opts, t: u64) -> String 
     }
     let addr = e(&p.addr);
     out += &if cut_attn + cut_cards + older_closed == 0 {
-        format!("  footer: nothing cut. Full card: wf board {addr} --card NN\n")
+        format!("  footer: nothing cut. Full card: ws board {addr} --card NN\n")
     } else {
-        format!("  footer: not shown: {cut_attn} attention lines, {cut_cards} cards, {older_closed} older closed cards. See all: wf board {addr} --all; full card: wf board {addr} --card NN\n")
+        format!("  footer: not shown: {cut_attn} attention lines, {cut_cards} cards, {older_closed} older closed cards. See all: ws board {addr} --all; full card: ws board {addr} --card NN\n")
     };
     out
 }
@@ -506,7 +506,7 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
                             if p.halt.is_some() {
                                 format!("halted. {}", how_to_resume(&p))
                             } else {
-                                format!("Prime writes a 06 note, then wf draft {}", p.addr)
+                                format!("Prime writes a 06 note, then ws draft {}", p.addr)
                             },
                         ),
                         Some(x) => {
@@ -535,7 +535,7 @@ pub fn book(root: &Path, stall_hours: u64, t: u64) -> String {
         o += &escape_line(&line);
         o.push('\n');
     }
-    o += "  page board: wf board <page>\n";
+    o += "  page board: ws board <page>\n";
     o
 }
 

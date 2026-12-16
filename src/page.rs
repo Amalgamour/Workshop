@@ -156,6 +156,13 @@ fn replay_override(actor: &str, role: &str, d: &Value) -> Res<()> {
             let person = b.get("person").and_then(|v| v.as_str()).unwrap_or("");
             if role == "person" && !person.is_empty() && actor == person {
                 Ok(())
+            } else if role == "prime" {
+                let page_prime = b.get("page_prime").and_then(|v| v.as_str()).unwrap_or("");
+                if !page_prime.is_empty() && actor == page_prime {
+                    Ok(())
+                } else {
+                    Err("refused: an override actor does not match the recorded page prime".into())
+                }
             } else {
                 Err("refused: an override actor does not match the recorded person".into())
             }

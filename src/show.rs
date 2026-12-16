@@ -1,4 +1,4 @@
-//! wf show: read-only summary of one pass.
+//! ws show: read-only summary of one pass.
 
 use crate::chars::escape_line;
 use crate::log::Res;

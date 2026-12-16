@@ -362,7 +362,7 @@ fn held_page_stays_readable_and_excludes_a_second_writer() {
     init_page(&r.root, OTHER, "ada");
     let out = must(&r.root, &["lockout", PAGE, "05", "--reason", "named face", "--as", "ada"]);
     assert!(out.contains("locked face 05"), "{out}");
-    assert!(out.contains(&format!("Next: wf try-out {PAGE} before work.")), "{out}");
+    assert!(out.contains(&format!("Next: ws try-out {PAGE} before work.")), "{out}");
 
     let see = must(&r.root, &["try-out", PAGE, "--as", "ada"]);
     assert!(see.contains("lock holds on face 05"), "{see}");
