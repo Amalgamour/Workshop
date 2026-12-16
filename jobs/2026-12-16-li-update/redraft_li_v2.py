@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Director redraft integrator: v1 copy -> v2 with trail log."""
+"""ARCHIVAL ONLY — first-pass integrator (e070bf264). Director rule: redraft is by-hand; do not run this again."""
 from pathlib import Path
 import re
 

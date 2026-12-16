@@ -205,6 +205,7 @@ body { margin: 0; font-size: 16px; }
 .screen b { color: var(--fix); font-weight: 500; }
 .vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
 .q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+.reread-mark { font-family: var(--f-mono); font-size: 11px; background: var(--fix); color: #1b2220; padding: 1px 6px; border-radius: 3px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -239,7 +240,7 @@ body { margin: 0; font-size: 16px; }
           <rect class="box" x="530" y="72" width="80" height="24" rx="4"/><text class="t-sub" x="570" y="88" text-anchor="middle">confirm</text>
           <rect class="box" x="770" y="72" width="200" height="24" rx="4"/><text class="t-sub" x="870" y="88" text-anchor="middle">grant · override · need</text>
           <rect class="box-clerk" x="20" y="168" width="130" height="96" rx="6"/><text class="t-title" x="85" y="194" text-anchor="middle">L1 LLM</text><text class="t-sub" x="85" y="214" text-anchor="middle">builder model</text>
-          <rect class="box-clerk" x="650" y="184" width="320" height="24" rx="4"/><text class="t-sub" x="810" y="200" text-anchor="middle">read links · why · status · did · explore</text>
+          <rect class="box-clerk" x="650" y="184" width="320" height="24" rx="4"/><text class="t-sub" x="810" y="200" text-anchor="middle">read links · status · did · explore</text>
           <rect class="box-clerk" x="20" y="280" width="130" height="96" rx="6"/><text class="t-title" x="85" y="306" text-anchor="middle">L2 Refined compute</text><text class="t-sub" x="85" y="326" text-anchor="middle">ws procedures</text>
           <rect class="box-clerk" x="290" y="296" width="80" height="24" rx="4"/><text class="t-sub" x="330" y="312" text-anchor="middle">intake</text>
           <rect class="box-clerk" x="410" y="296" width="80" height="24" rx="4"/><text class="t-sub" x="450" y="312" text-anchor="middle">scan</text>
@@ -258,12 +259,11 @@ body { margin: 0; font-size: 16px; }
           <text class="t-sub" x="1050" y="240" text-anchor="start">bold row.</text>
           <text class="t-sub" x="1050" y="280" text-anchor="start">Twin loop:</text>
           <text class="t-sub" x="1050" y="300" text-anchor="start">L3 search</text>
-          <text class="t-sub" x="1050" y="320" text-anchor="start">then L3</text>
-          <text class="t-sub" x="1050" y="340" text-anchor="start">guardian</text>
-          <text class="t-sub" x="1050" y="360" text-anchor="start">shape (§2)</text>
+          <text class="t-sub" x="1050" y="320" text-anchor="start">then L3 guardian</text>
+          <text class="t-sub" x="1050" y="340" text-anchor="start">shape (§2)</text>
         </svg>
       </div>
-      <figcaption>Rows are intelligence levels L0–L4 (Draft 01, renumbered 2026-12-16). Orange blocks are ws (L2). Purple is SLM search/guardian (L3). Grey is basic compute (L4). Step 7 stays outside the interactive conversation (ws core). Levels may reorder for a given pass; the drawing shows the default builder desk.</figcaption>
+      <figcaption>Rows are intelligence levels L0–L4 (Draft 01, renumbered 2026-12-16). Orange blocks are ws (L2). Purple is SLM search/guardian (L3). Grey is basic compute (L4). Step 7 stays outside the interactive conversation (ws core). Reorder is allowed when routing needs it (see LI-P3); the drawing shows the default builder desk.</figcaption>
     </figure>
     <div class="qs">
       <div class="q warn"><div class="qn">CLAY · Center</div><h4>Clay of experience (researcher v2 folded)</h4><p class="pa"><b>Matthew’s center</b> (journal 2026-09-21): the clay of the mind is relational residue—tensions, patterns, “this feels familiar”—not a tidy library. <b>Recognition routes attention as a candidate address</b>; walk and verify. Models are a sustained responsive surface; the person keeps direction, judgment, and stakes. Full concept: <a href="../../layered-intelligence/CLAY-OF-EXPERIENCE-IMPROVED.md">CLAY-OF-EXPERIENCE-IMPROVED.md</a> (OP-CE-1…OP-CE-6). Layered intelligence (t858u) implements the dance: each layer at one resolution; clay stays with the person. <b>Level 0 (the Director) holds authority and responsibility (accountability) for outcomes.</b></p></div>
@@ -277,6 +277,13 @@ body { margin: 0; font-size: 16px; }
     <tr><td>L4 Basic compute</td><td>L1 Basic compute</td></tr></tbody></table></div>
     <div class="q warn"><div class="qn">LI-P0 · AUTHORITY</div><h4>Grants and accountability</h4><p class="pa">The Director grants authority downward. Prime, sub-primes, builders, checkers, and researchers act inside their grants. <b>Capability is not permission</b> (PR-61). Intelligence level names the kind of operation; <b>role</b> names responsibility; <b>grant</b> names authority — accountability for outcomes stays at L0.</p></div>
     <div class="q warn"><div class="qn">LI-P3 · ROUTING</div><h4>Cheapest level first · climb to 0</h4><p class="pa">Default: try <b>L4 → L3 → L2 → L1 → L0</b> for the work at hand; primary, secondary, and third tiers when a task spans layers. When stuck, work <b>climbs toward L0</b> for judgment — analogy: keyboard before phone before face-to-face.</p></div>
+    <div class="q warn"><div class="qn">LI-P6 · ROLES</div><h4>Level ≠ role</h4>
+    <div class="tablewrap narrow"><table><thead><tr><th>Role (examples)</th><th>Typical level</th><th>Notes</th></tr></thead><tbody>
+    <tr><td>Director (person)</td><td>L0</td><td>Accountability for outcomes</td></tr>
+    <tr><td>Prime / sub-prime / builder / checker / researcher</td><td>L1 LLM</td><td>Many L1 agents in different roles share L2–L4</td></tr>
+    <tr><td>Workstation host</td><td>L2</td><td>Procedures, not the sole “intelligence”</td></tr>
+    <tr><td>Search or guardian twin</td><td>L3 SLM</td><td>Guardian twin seated at L3 (Director ruling R6)</td></tr>
+    <tr><td>Deterministic scripts</td><td>L4</td><td>Exact ops, hashes, validation</td></tr></tbody></table></div></div>
     </div>
   </section>
 
@@ -300,7 +307,7 @@ body { margin: 0; font-size: 16px; }
 
 <span class="w">ws:</span> Pack ready. …  <span class="dim">(L2 first screen — then L1 questions)</span></pre>
     <p class="para">Search answers <em>where and what links</em>. Guardian answers <em>what shape and law apply</em>. Neither grades creative quality (Gemini supplemental §3). Guardian pass ≠ good work. Conflicts with over-broad HALT naming are listed under LI-O6 / C-LI7; ws framing still defers distributed enforcement (t813u, WS-O4).</p>
-    <p class="para"><b>Clay → packet (folded from researcher v2):</b> <b>L0 recognition</b> is a <b>candidate address</b>, not a verified SeqAddr. <b>L3</b> may list neighborhoods and set <b>AMBIGUOUS</b> / <b>MISSING</b>; <b>L3 guardian</b> checks shape and law only. <b>L1</b> may interpret; model-proposed relationships stay distinct from human recognition (Codex advisory). Journal R/R/R (recognize → resolve → recall) maps to folder-view → resolve page/pass → hand. ws does not invent the person’s clay.</p>
+    <p class="para"><b>Clay → packet (folded from researcher v2):</b> <b>L0 recognition</b> is a <b>candidate address</b>, not a verified SeqAddr. <b>L3</b> may list neighborhoods and set <b>AMBIGUOUS</b> / <b>MISSING</b>; <b>L3 guardian</b> checks shape and law only; <b>L4</b> runs hashes and deterministic checks on the packet. <b>L1</b> may interpret; model-proposed relationships stay distinct from human recognition (Codex advisory). Journal R/R/R (recognize → resolve → recall) maps to folder-view → resolve page/pass → hand. ws does not invent the person’s clay.</p>
   </section>
 
   <section>
@@ -404,7 +411,7 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">Changes by version</div>
     <div class="qs">
-            <div class="q"><div class="qn">v2 private · 2026-12-16</div><p>Director redraft on work/cursor: Supplement 01 integrated (LI-S01–S14); Supplement 02 advisory backlog (LI-S15–S20); L0–L4 throughout; authority sentence; roles/routing; guardian at L3 SLM; Workshop-wide scope. Job folder copy — prima/recovery HTML untouched until Prime merge.</p></div>
+            <div class="q"><div class="qn">v2 private · 2026-12-16</div><p>Director redraft on work/cursor: Supplement 01 integrated (LI-S01–S14); Supplement 02 advisory backlog (LI-S15–S20); L0–L4 throughout; authority sentence; roles/routing; guardian at L3 SLM; Workshop-wide scope. Hand reread (R2-01…R2-04): LI-P6 roles table, twin-loop wording, SVG walk band, clay L4 verify. Job folder copy — prima/recovery HTML untouched until Prime merge.</p></div>
       <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First layered-intelligence core for ws: five levels on guided loop, search/guardian twins, LI-O1…LI-O7, researcher fold placeholder. Designer tip 4cdac81c.</p></div>
       <div class="q"><div class="qn">v1.1 · 2026-12-10</div><p>Combine: clay v2 folded into §1/§2/LI-O7; researcher C-LI1…C-LI6 kept; designer conflicts → C-LI7/C-LI8; OP-CE marks cited. Branch <code>cursor/layered-intelligence-combined-2026-12-10</code>.</p></div>
       <div class="q"><div class="qn">v1.2 · 2026-12-10</div><p>D156 sub-prime: Draft 02 proof §7, lab board + results, README hooks. Branch <code>cursor/layered-intelligence-labs-2026-12-10</code>.</p></div>
