@@ -469,6 +469,81 @@ impl Store {
         json!({ "workers": self.workers.values().cloned().collect::<Vec<_>>() })
     }
 
+    /// Pass 12 / 2.4: list capabilities for one worker or all.
+    pub fn workers_capabilities(&self, id: Option<&str>) -> SRes<Value> {
+        match id {
+            Some(id) => {
+                let w = self.load_worker(id)?;
+                Ok(json!({
+                    "id": id,
+                    "capabilities": w["capabilities"].clone(),
+                    "model": w["model"].clone(),
+                    "provider": w["provider"].clone(),
+                }))
+            }
+            None => {
+                let rows: Vec<Value> = self
+                    .workers
+                    .values()
+                    .map(|w| {
+                        json!({
+                            "id": w["id"],
+                            "capabilities": w["capabilities"],
+                            "model": w["model"],
+                            "provider": w["provider"],
+                        })
+                    })
+                    .collect();
+                Ok(json!({ "workers": rows }))
+            }
+        }
+    }
+
+    /// Pass 12 / 2.14+10.5: pause one worker with why. Stops a live process; already Paused → 6.
+    /// Allowed while the project is Director-paused (same as stop).
+    pub fn workers_pause(&mut self, actor: &str, id: &str, why: &str) -> SRes<Value> {
+        validate_worker_id(id)?;
+        if why.trim().is_empty() {
+            return Err(StoreErr::Invalid(
+                "workers pause needs non-empty --why".into(),
+            ));
+        }
+        let _ = self.reconcile_worker_exits(actor)?;
+        let w = self.load_worker(id)?;
+        let state = w["state"].as_str().unwrap_or("");
+        let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+        let alive = process_alive(pid);
+        if state == "Paused" && !alive {
+            return Err(StoreErr::AlreadyDone(format!(
+                "worker {id} already paused"
+            )));
+        }
+        if alive {
+            stop_worker_process(pid)?;
+        }
+        let prev = state.to_string();
+        let ev = self.append(
+            "worker.pause",
+            actor,
+            json!({
+                "id": id,
+                "pid": pid,
+                "from": prev,
+                "state": "Paused",
+                "why": why,
+                "was_alive": alive,
+            }),
+        )?;
+        let w = self.load_worker(id)?;
+        Ok(json!({
+            "worker": w,
+            "pid": pid,
+            "process_alive": process_alive(pid),
+            "why": why,
+            "event": ev["n"],
+        }))
+    }
+
     pub fn workers_status(&mut self, id: Option<&str>) -> Result<Value, String> {
         // Pass 11: dead process while "Running" → worker.exit + state follows.
         self.reconcile_worker_exits("system")
@@ -1124,6 +1199,124 @@ impl Store {
         }
     }
 
+    /// Pass 12 / 2.8: validate pack has the Codex §5 fields needed to issue.
+    pub fn packs_validate(&self, id: &str) -> SRes<Value> {
+        let pack = self.load_pack(id)?;
+        let mut issues: Vec<String> = Vec::new();
+        let need_str = |key: &str, label: &str| {
+            let v = pack[key].as_str().unwrap_or("").trim();
+            if v.is_empty() {
+                Some(format!("missing {label}"))
+            } else {
+                None
+            }
+        };
+        for (key, label) in [
+            ("objective", "objective"),
+            ("builder", "builder"),
+            ("checker", "checker"),
+            ("issuer", "issuer"),
+        ] {
+            if let Some(msg) = need_str(key, label) {
+                issues.push(msg);
+            }
+        }
+        let items = pack["items"].as_array().cloned().unwrap_or_default();
+        if items.is_empty() {
+            issues.push("missing items (at least one work item)".into());
+        }
+        if pack["builder"] == pack["checker"]
+            && pack["builder"].as_str().unwrap_or("").is_empty() == false
+        {
+            issues.push("builder and checker must differ".into());
+        }
+        let valid = issues.is_empty();
+        if !valid {
+            return Err(StoreErr::Invalid(format!(
+                "pack {id} invalid: {}",
+                issues.join("; ")
+            )));
+        }
+        Ok(json!({
+            "id": id,
+            "valid": true,
+            "issues": issues,
+            "state": pack["state"],
+            "revision": pack["revision"],
+            "pack_hash": pack["pack_hash"],
+        }))
+    }
+
+    /// Pass 12 / 5.22: list pack revision history (create + each issue).
+    pub fn packs_versions(&self, id: &str) -> SRes<Value> {
+        let pack = self.load_pack(id)?;
+        let versions = pack["versions"].as_array().cloned().unwrap_or_default();
+        Ok(json!({
+            "id": id,
+            "current_revision": pack["revision"],
+            "pack_hash": pack["pack_hash"],
+            "versions": versions,
+        }))
+    }
+
+    /// Pass 12 / 2.21: open blockers across packs, workers, questions, returns.
+    pub fn blockers_list(&self) -> Value {
+        let mut blockers: Vec<Value> = Vec::new();
+        for p in self.packs.values() {
+            let id = p["id"].as_str().unwrap_or("");
+            let state = p["state"].as_str().unwrap_or("");
+            if state == "Blocked" || p["paused"].as_bool() == Some(true) {
+                blockers.push(json!({
+                    "kind": "pack",
+                    "id": id,
+                    "state": state,
+                    "paused": p["paused"],
+                    "why": if p["paused"].as_bool() == Some(true) { "pack paused" } else { "pack Blocked" },
+                }));
+            }
+            if let Some(qs) = p["questions"].as_array() {
+                for q in qs {
+                    let unanswered = q.get("answer").map(|a| a.is_null()).unwrap_or(true)
+                        || q["answer"].as_str().map(|s| s.is_empty()).unwrap_or(false);
+                    if unanswered {
+                        blockers.push(json!({
+                            "kind": "question",
+                            "pack_id": id,
+                            "qid": q["qid"],
+                            "text": q["text"],
+                            "why": "unanswered question",
+                        }));
+                    }
+                }
+            }
+            if let Some(rets) = p["returns"].as_array() {
+                if let Some(last) = rets.last() {
+                    let disp = last["disposition"].as_str().unwrap_or("");
+                    if disp == "Blocked" || disp == "Need" {
+                        blockers.push(json!({
+                            "kind": "return",
+                            "pack_id": id,
+                            "disposition": disp,
+                            "why": format!("latest return disposition {disp}"),
+                        }));
+                    }
+                }
+            }
+        }
+        for w in self.workers.values() {
+            let state = w["state"].as_str().unwrap_or("");
+            if matches!(state, "Blocked" | "Waiting for input" | "Usage limited") {
+                blockers.push(json!({
+                    "kind": "worker",
+                    "id": w["id"],
+                    "state": state,
+                    "why": format!("worker state {state}"),
+                }));
+            }
+        }
+        json!({ "blockers": blockers, "count": blockers.len() })
+    }
+
     pub fn packs_reject(&mut self, actor: &str, id: &str, why: &str) -> SRes<Value> {
         let pack = self.load_pack(id)?;
         let state = pack["state"].as_str().unwrap_or("");
@@ -1663,6 +1856,20 @@ fn apply_event(
             w["process_kind"] = json!("worker.exit");
             w["process_alive"] = json!(false);
         }
+        "worker.pause" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let w = workers
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("worker.pause missing worker {id}")))?;
+            w["state"] = json!(body["state"].as_str().unwrap_or("Paused"));
+            if let Some(pid) = body.get("pid") {
+                w["pid"] = pid.clone();
+            }
+            w["pause_why"] = body["why"].clone();
+            w["last_pause_unix"] = json!(unix);
+            w["last_activity_unix"] = json!(unix);
+            w["process_kind"] = json!("worker.pause");
+        }
         "worker.message" => {
             let to = body["to"].as_str().unwrap_or("");
             let w = workers
@@ -1680,12 +1887,14 @@ fn apply_event(
         }
         "pack.create" => {
             let id = body["id"].as_str().unwrap_or("").to_string();
+            let rev = body["revision"].clone();
+            let hash = body["pack_hash"].clone();
             packs.insert(
                 id.clone(),
                 json!({
                     "id": id,
                     "project": body["project"].as_str().unwrap_or(""),
-                    "revision": body["revision"],
+                    "revision": rev.clone(),
                     "issuer": body["issuer"],
                     "builder": body["builder"],
                     "checker": body["checker"],
@@ -1713,8 +1922,16 @@ fn apply_event(
                     "superseded": false,
                     "superseded_by": Value::Null,
                     "knowledge_ids": [],
-                    "pack_hash": body["pack_hash"],
+                    "pack_hash": hash.clone(),
                     "protected_baseline": {},
+                    // Pass 12 / 5.22: revision history rebuilds from the log (WS-D6).
+                    "versions": [{
+                        "revision": rev,
+                        "pack_hash": hash,
+                        "kind": "create",
+                        "event": ev["n"],
+                        "unix": unix,
+                    }],
                 }),
             );
         }
@@ -1749,6 +1966,15 @@ fn apply_event(
             } else if pack.get("protected_baseline").is_none() {
                 pack["protected_baseline"] = json!({});
             }
+            let mut versions = pack["versions"].as_array().cloned().unwrap_or_default();
+            versions.push(json!({
+                "revision": body["revision"],
+                "pack_hash": body["pack_hash"],
+                "kind": "issue",
+                "event": ev["n"],
+                "unix": unix,
+            }));
+            pack["versions"] = json!(versions);
             let builder = pack["builder"].as_str().unwrap_or("").to_string();
             if let Some(w) = workers.get_mut(&builder) {
                 w["state"] = json!("Assigned");

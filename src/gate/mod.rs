@@ -49,6 +49,7 @@ pub fn is_gate_command(c: &str) -> bool {
             | "events"
             | "handoff"
             | "gate"
+            | "blockers"
     )
 }
 
@@ -250,10 +251,22 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let id = a.req_flag("id")?;
                     store.workers_stop(who, id).map_err(map_store_err)
                 }
+                // Pass 12 / Codex §2+§10: pause one worker with why (distinct from project pause).
+                "pause" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let why = a.req_flag("why")?;
+                    store.workers_pause(who, id, why).map_err(map_store_err)
+                }
                 "resume" => {
                     need_who(who)?;
                     let id = a.req_flag("id")?;
                     store.workers_resume(who, id).map_err(map_store_err)
+                }
+                // Pass 12 / 2.4: surface registered capabilities.
+                "capabilities" => {
+                    let id = a.flag("id").or_else(|| a.pos.get(1).map(|s| s.as_str()));
+                    store.workers_capabilities(id).map_err(map_store_err)
                 }
                 _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
             }
@@ -261,7 +274,7 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
         "packs" => {
             let sub = a.pos.first().map(|s| s.as_str()).ok_or((
                 ExitCode::Invalid,
-                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|supersede|set-priority|inspect)".into(),
+                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|supersede|set-priority|inspect|validate|versions)".into(),
             ))?;
             match sub {
                 "create" => {
@@ -340,6 +353,16 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let id = a.flag("id");
                     // Pass 11: missing pack → exit 2 + ok:false (never ok:true with error body).
                     store.packs_inspect(id).map_err(map_store_err)
+                }
+                // Pass 12 / 2.8: validate pack shape before issue.
+                "validate" => {
+                    let id = a.req_flag("id")?;
+                    store.packs_validate(id).map_err(map_store_err)
+                }
+                // Pass 12 / 5.22: list old pack versions (revision history).
+                "versions" | "history" => {
+                    let id = a.req_flag("id")?;
+                    store.packs_versions(id).map_err(map_store_err)
                 }
                 "reject" => {
                     need_who(who)?;
@@ -480,6 +503,14 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
             match sub {
                 "export" => Ok(store.handoff_export()),
                 _ => Err((ExitCode::Invalid, format!("unknown handoff subcommand: {sub}"))),
+            }
+        }
+        // Pass 12 / 2.21: list open blockers (blocked packs/workers, unanswered questions, Need/Blocked returns).
+        "blockers" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("list");
+            match sub {
+                "list" => Ok(store.blockers_list()),
+                _ => Err((ExitCode::Invalid, format!("unknown blockers subcommand: {sub}"))),
             }
         }
         _ => Err((ExitCode::Invalid, format!("not a gate command: {c}"))),
