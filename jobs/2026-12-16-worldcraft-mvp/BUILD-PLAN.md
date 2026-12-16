@@ -69,12 +69,60 @@ Each pass: extend acceptance test first, then code. Never break earlier greens.
 | **9 (done)** | Process launch/stop/resume (§3): real OS processes; state in the gate log; views rebuildable (WS-D6); idempotent exit 3/6; survive `ws` restart; refuse launch/resume while Director-paused. Linux/sh target (t1006u). |
 | **10 (done)** | Page-engine traps 4–5: lock wrap (logged why; refuse 3 / already_done 6); Prime lock override (set-prime fixes book MissingPrime; override logged with why); user-facing `wf`→`ws` sweep without touching real-page fixtures or M07 past-pack reprints. Windows remains non-target (t1006u). |
 
+## After Pass 10 — Codex re-test continues (t1003u)
+
+Pass 10 closed the **planned Stage 0.5 pass outline**. It did **not** close the job. Prima re-tested tip `70c050676baabe084e327363dda8605400f5f0ee` against every Codex requirement in sections 1–10 (**174** rows @ `CODEX-REQUIREMENTS.md` pin `c5a64569a976d1d7b6b221e0d5c88cb3001d774f`): **116 built / 43 partly / 15 not**. Under **t1003u** none may be dropped. Open inventory = **58** (43 + 15). Bugs below are defects in already-touched surfaces and may also close some partly-built rows; each pass report counts how many of the 58 remain.
+
+**Rules (standing):** core designs checked; WS-D6 log is official state, views rebuildable; Linux + plain sh (t1006u); real tests that fail if the feature is removed; no skips / `#[ignore]` / `continue-on-error` / loosened assertions; stage by path; push only `work/cursor`; no force push; never merge PR #72; never print a token. Report after each pass and **wait for go**.
+
+### Open inventory (Prima handoff re-test)
+
+**Bugs → Pass 11 (fix first):**
+
+| Bug | Codex touch | Required behavior |
+| --- | --- | --- |
+| `packs inspect --id NOPE --json` | gate exit/JSON | exit **2**, `ok:false` (not ok:true + error body / exit 0). Sweep **every** gate command for the same pattern. |
+| `returns submit` twice | idempotency | first 0; retry **6**, no duplicate return. |
+| Script exits at once → still Running | 2.33, 3.9, 3.16, 9.12 | record `worker.exit` with exit code; state follows (not Running when `process_alive` is false). |
+| `WS_WORKER_ROOT` relative | layout | make **absolute** (process cwd is already the worker folder). |
+| Guided `ws` / `ws session` after `ws init` | session | must work in a fresh book (today: Pack not found `pack.tg.json`, exit 2). |
+| Page engine leftovers | page + M07 | sealed pack prompt still `wf claim`/`wf return` → `ws`; `elevate` retry must not duplicate question; second claim by other worker → **3** (not 6); refused returns → **3** (not 1); plain `ws init` book: Prime can override stale lock (book Prime missing path); **keep M07 past-pack reprints + fixtures byte-exact**. |
+
+**Not built (15):** 1.3 Prime accept/integrate command; 9.2 accepted baseline (follows 1.3); 2.21 `blockers list` (exits 2 today); 3.13 usage information per worker/provider; 6.7 escalate to Director command; 7.14 performance measurements field in returns; 10.1–10.4 TUI views for the Director; 10.8 revoke permissions; 10.13–10.16 limits on automatic retries, recursive worker creation, resource use, and paid API usage.
+
+**Partly built (43), grouped:** launch passes no prompt/pack (1.5, 2.12, 6.2) and resume restarts the script rather than continuing (3.14); state items only hand-set (3.4, 3.10, 3.15); empty returns with every item `done:false` accepted (9.15); commits/changed files only what the worker typed, not checked against git (7.3–7.5, 9.9); return must be JSON and `.txt` form gives exit 4 (7.26); isolation checked only at return — nothing stops writes into another worker’s folder; untested on sparse checkout (4.2–4.5, 4.10, 10.17; git worktrees optional per §4); `workers capabilities` exits 4 (2.4); no validate command (2.8); no `workers pause` (2.14, 10.5); no command lists old pack versions (5.22); nothing tells a running worker its pack was superseded (5.25); nothing wakes a worker when its answer arrives (6.9); Accepted/Integrated states never reached (7.21); no project objective or decision record (9.3, 9.8); cost is counts only (10.9); no approval step (10.10); max-workers counts registered workers rather than running ones (10.11); roles are labels only (1.4); evidence and process output only partly collected (2.32); `file-permissions` only governs protected-path grants (5.10).
+
+Exact wording: `CODEX-REQUIREMENTS.md` @ `c5a64569a976d1d7b6b221e0d5c88cb3001d774f`.
+
+### Pass 11+ (staged: bugs → small/solid → grow)
+
+Each pass: acceptance/tests first, then code; never break earlier greens; report remaining count of the 58.
+
+| Pass | Focus | Closes (target) | Notes |
+| --- | --- | --- | --- |
+| **11 (next — bugs)** | Gate JSON/exit honesty; return submit idempotent 6; `worker.exit` + state follow process death; absolute `WS_WORKER_ROOT`; guided session in fresh `ws init` book; page-engine exit/prompt/override leftovers (M07/fixtures untouched). | Bug cluster; may also move 2.33 / 3.9 / 3.16 / 9.12 toward built. | Do not start until Prima go. |
+| **12** | Small gate CLI holes: `blockers list` (2.21); `workers capabilities` (2.4); `packs validate` (2.8); `workers pause` (2.14, 10.5); pack version history list (5.22). | 2.4, 2.8, 2.14, 2.21, 5.22, 10.5 | Commands + JSON + exit codes 0/2/3/4/6; log SoT. |
+| **13** | Launch/resume content: pass prompt/pack into the process (1.5, 2.12, 6.2); resume continues rather than restarting the script (3.14); state fields driven by events not only hand-set (3.4, 3.10, 3.15); supersede notifies running worker (5.25); answer arrival can wake/queue the worker (6.9). | 1.5, 2.12, 3.4, 3.10, 3.14, 3.15, 5.25, 6.2, 6.9 | Linux/sh; real pids; WS-D6. |
+| **14** | Returns integrity: refuse empty all-`done:false` (9.15); git-check commits + changed files (7.3–7.5, 9.9); JSON return required, `.txt` → exit 4 (7.26); performance measurements field (7.14); fuller evidence/process output (2.32). | 2.32, 7.3, 7.4, 7.5, 7.14, 7.26, 9.9, 9.15 | Never silent; refuse 3 / invalid 4 as appropriate. |
+| **15** | Accept / integrate / baseline: Prime `accept`/`integrate` command (1.3); Accepted/Integrated states reached (7.21); accepted baseline visible to a replacement Prime (9.2). | 1.3, 7.21, 9.2 | Does not auto-accept on return (Codex §7). |
+| **16** | Isolation enforcement: stop cross-worker folder writes in software (4.2–4.5, 4.10, 10.17); sparse-checkout acceptance; broaden `file-permissions` beyond protected-path grants only (5.10); roles more than labels where Codex requires (1.4). | 1.4, 4.2–4.5, 4.10, 5.10, 10.17 | Git worktrees remain optional (ASSUME-GATE-WORKTREE-1). |
+| **17** | Oversight hooks (CLI first): escalate to Director (6.7); project objective + decision record (9.3, 9.8); approval step (10.10); max-workers counts **running** (10.11); revoke permissions (10.8); usage info (3.13); cost beyond counts (10.9); limits on automatic retries, recursive worker creation, resource use, paid API (10.13–10.16). | 3.13, 6.7, 9.3, 9.8, 10.8–10.11, 10.13–10.16 | **Open Director questions** (build hooks + recorded/manual source if no provider API): how to read real provider usage (3.13); how to meter paid API cost (10.9, 10.16). Mark answers in BUILD-PLAN when ruled. |
+| **18** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on top of Pass 17 data. | 10.1, 10.2, 10.3, 10.4 | Grow last; JSON CLI remains SoT. |
+
+### Open Director questions (do not skip — hook + recorded source)
+
+| ID | Question | Until ruled |
+| --- | --- | --- |
+| **Q-USAGE (3.13)** | How to read real provider usage when no provider API is wired? | Persist manual/recorded usage events; `workers status` surfaces them; limit hooks read the same source. |
+| **Q-PAID (10.9, 10.16)** | How to meter paid API cost without a live billing API? | Cost ledger in the gate log (manual or recorded entries); paid-API limit refuses when ledger exceeds configured max. |
+
 ## Assumptions (marked)
 
-- **ASSUME-GATE-1 (closed by Pass 9):** Matthew relay was the stopgap; Workstation now launches/stops/resumes worker processes (§3).
+- **ASSUME-GATE-1 (closed by Pass 9):** Matthew relay was the stopgap; Workstation now launches/stops/resumes worker processes (§3). Pass 11 still must make guided `ws session` work in a plain `ws init` book.
 - **ASSUME-GATE-2:** Gate official SoT is `.ws/gate/events.jsonl`; packs/workers/meta are rebuildable views (t1007u). Page/pass engine remains for Workshop books (separate log).
 - **ASSUME-GATE-3:** Checker ≠ builder enforced in gate; issuer may assign checks.
+- **ASSUME-GATE-WORKTREE-1 (standing):** no required `git worktree add`; directory isolation + optional worktrees (Pass 16).
 
 ## Stop rule
 
-End of each pass: report to Prima (built / test commands + real output / done why / not-done why / full SHAs from `git rev-parse` / next). Wait for go.
+End of each pass: report to Prima (built / test commands + real output / done why / not-done why / full SHAs from `git rev-parse` / ubuntu CI URL + conclusion / **how many of the 58 open items remain** / next). Wait for go. Do **not** start Pass 11 until Prima says go.
