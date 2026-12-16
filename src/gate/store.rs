@@ -290,11 +290,14 @@ impl Store {
         json!({
             "project_name": self.meta["project_name"],
             "director": book_director(&self.root).unwrap_or_default(),
+            "prime": book_prime(&self.root).unwrap_or_default(),
             "paused": self.project["paused"],
             "pause_why": self.project["pause_why"],
             "paused_by": self.project["paused_by"],
             "protected_paths": self.project["protected_paths"].clone(),
             "limits": self.project["limits"].clone(),
+            // Pass 15 / 9.2: accepted baseline for a replacement Prime.
+            "accepted_baseline": self.project.get("accepted_baseline").cloned().unwrap_or(Value::Null),
             "workers": self.workers.len(),
             "packs": self.packs.len(),
             "knowledge": self.knowledge.len(),
@@ -1515,6 +1518,90 @@ impl Store {
         Ok(json!({ "id": id, "state": "Rejected", "event": ev["n"] }))
     }
 
+    /// Pass 15 / Codex 1.3 + 7.21: Prime accepts a Checked pack (never auto on return).
+    pub fn packs_accept(&mut self, actor: &str, id: &str, note: &str) -> SRes<Value> {
+        self.ensure_project_active()?;
+        let pack = self.load_pack(id)?;
+        self.require_prime_or_issuer(actor, &pack)?;
+        let state = pack["state"].as_str().unwrap_or("");
+        if state == "Accepted" || state == "Integrated" {
+            return Err(StoreErr::AlreadyDone(format!(
+                "pack {id} already {state}"
+            )));
+        }
+        if state != "Checked" {
+            return Err(StoreErr::Refused(format!(
+                "pack {id} state is {state}; accept only after Checked (independent check pass)"
+            )));
+        }
+        let baseline = accepted_baseline_from_pack(&pack, "Accepted", actor, note);
+        let ev = self.append(
+            "pack.accept",
+            actor,
+            json!({
+                "id": id,
+                "note": note,
+                "baseline": baseline,
+            }),
+        )?;
+        Ok(json!({
+            "id": id,
+            "state": "Accepted",
+            "accepted_baseline": self.project["accepted_baseline"].clone(),
+            "event": ev["n"],
+        }))
+    }
+
+    /// Pass 15 / Codex 1.3 + 7.21: Prime integrates an Accepted pack into engineering.
+    pub fn packs_integrate(&mut self, actor: &str, id: &str, note: &str) -> SRes<Value> {
+        self.ensure_project_active()?;
+        let pack = self.load_pack(id)?;
+        self.require_prime_or_issuer(actor, &pack)?;
+        let state = pack["state"].as_str().unwrap_or("");
+        if state == "Integrated" {
+            return Err(StoreErr::AlreadyDone(format!(
+                "pack {id} already Integrated"
+            )));
+        }
+        if state != "Accepted" {
+            return Err(StoreErr::Refused(format!(
+                "pack {id} state is {state}; integrate only after Accepted"
+            )));
+        }
+        let baseline = accepted_baseline_from_pack(&pack, "Integrated", actor, note);
+        let ev = self.append(
+            "pack.integrate",
+            actor,
+            json!({
+                "id": id,
+                "note": note,
+                "baseline": baseline,
+            }),
+        )?;
+        Ok(json!({
+            "id": id,
+            "state": "Integrated",
+            "accepted_baseline": self.project["accepted_baseline"].clone(),
+            "event": ev["n"],
+        }))
+    }
+
+    fn require_prime_or_issuer(&self, actor: &str, pack: &Value) -> SRes<()> {
+        let issuer = pack["issuer"].as_str().unwrap_or("");
+        if actor == issuer {
+            return Ok(());
+        }
+        if let Some(prime) = book_prime(&self.root) {
+            if actor == prime {
+                return Ok(());
+            }
+        }
+        Err(StoreErr::Refused(format!(
+            "only Prime ({}) or pack issuer ({issuer}) may accept/integrate, not {actor}",
+            book_prime(&self.root).unwrap_or_else(|| "unset".into())
+        )))
+    }
+
     pub fn returns_list(&self) -> Value {
         let mut out = vec![];
         for p in self.packs.values() {
@@ -1965,7 +2052,9 @@ impl Store {
     pub fn handoff_export(&self) -> Value {
         json!({
             "project": self.project_status(),
-            "project": self.project.clone(),
+            "project_view": self.project.clone(),
+            // Pass 15 / 9.2: replacement Prime can establish the accepted baseline.
+            "accepted_baseline": self.project.get("accepted_baseline").cloned().unwrap_or(Value::Null),
             "workers": self.workers.values().cloned().collect::<Vec<_>>(),
             "packs": self.packs.values().cloned().collect::<Vec<_>>(),
             "knowledge": self.knowledge.values().cloned().collect::<Vec<_>>(),
@@ -2365,6 +2454,56 @@ fn apply_event(
                 w["last_activity_unix"] = json!(unix);
             }
         }
+        // Pass 15: Checked → Accepted; project.accepted_baseline is the rebuildable view (WS-D6).
+        "pack.accept" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.accept missing pack {id}")))?;
+            pack["state"] = json!("Accepted");
+            pack["accept_note"] = body.get("note").cloned().unwrap_or(json!(""));
+            pack["accepted_by"] = json!(actor);
+            pack["accepted_unix"] = json!(unix);
+            let builder = pack["builder"].as_str().unwrap_or("").to_string();
+            if let Some(w) = workers.get_mut(&builder) {
+                if w["assigned_pack"].as_str() == Some(id) {
+                    w["state"] = json!("Available");
+                    w["assigned_pack"] = Value::Null;
+                    w["last_activity_unix"] = json!(unix);
+                }
+            }
+            let mut baseline = body
+                .get("baseline")
+                .cloned()
+                .unwrap_or_else(|| json!({ "pack_id": id, "state": "Accepted" }));
+            if let Some(obj) = baseline.as_object_mut() {
+                obj.insert("state".into(), json!("Accepted"));
+                obj.insert("accepted_by".into(), json!(actor));
+                obj.insert("accepted_unix".into(), json!(unix));
+            }
+            project["accepted_baseline"] = baseline;
+        }
+        // Pass 15: Accepted → Integrated.
+        "pack.integrate" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.integrate missing pack {id}")))?;
+            pack["state"] = json!("Integrated");
+            pack["integrate_note"] = body.get("note").cloned().unwrap_or(json!(""));
+            pack["integrated_by"] = json!(actor);
+            pack["integrated_unix"] = json!(unix);
+            let mut baseline = body
+                .get("baseline")
+                .cloned()
+                .unwrap_or_else(|| json!({ "pack_id": id, "state": "Integrated" }));
+            if let Some(obj) = baseline.as_object_mut() {
+                obj.insert("state".into(), json!("Integrated"));
+                obj.insert("integrated_by".into(), json!(actor));
+                obj.insert("integrated_unix".into(), json!(unix));
+            }
+            project["accepted_baseline"] = baseline;
+        }
         "return.submit" => {
             let id = body["pack_id"].as_str().unwrap_or("");
             let worker = body["worker"]
@@ -2585,7 +2724,8 @@ fn next_actions(store: &Store) -> Vec<Value> {
                 }
             }
             "Checking" => format!("checker {} should submit", p["checker"]),
-            "Checked" => format!("Prime may accept/integrate {id}"),
+            "Checked" => format!("Prime may accept pack {id}"),
+            "Accepted" => format!("Prime may integrate pack {id}"),
             "Rejected" => format!("re-issue pack {id} after fixes"),
             "Superseded" => format!(
                 "pack {id} superseded by {}; use the successor",
@@ -3453,8 +3593,52 @@ fn default_project() -> Value {
         "limits": {
             "max_workers": 0,
             "max_failed_attempts": 0
-        }
+        },
+        // Pass 15 / 9.2: null until Prime accepts; rebuildable from pack.accept/integrate.
+        "accepted_baseline": Value::Null,
     })
+}
+
+/// Snapshot an accepted/integrated baseline from the pack's latest return (WS-D6 body).
+fn accepted_baseline_from_pack(pack: &Value, state: &str, actor: &str, note: &str) -> Value {
+    let id = pack["id"].as_str().unwrap_or("");
+    let last = pack["returns"]
+        .as_array()
+        .and_then(|a| a.last())
+        .cloned()
+        .unwrap_or(Value::Null);
+    let body = last.get("body").cloned().unwrap_or(Value::Null);
+    json!({
+        "pack_id": id,
+        "state": state,
+        "pack_hash": pack.get("pack_hash").cloned().unwrap_or(Value::Null),
+        "pack_revision": pack.get("revision").cloned().unwrap_or(Value::Null),
+        "issuer": pack.get("issuer").cloned().unwrap_or(Value::Null),
+        "builder": pack.get("builder").cloned().unwrap_or(Value::Null),
+        "checker": pack.get("checker").cloned().unwrap_or(Value::Null),
+        "objective": pack.get("objective").cloned().unwrap_or(Value::Null),
+        "starting_commit": body.get("starting_commit").cloned().unwrap_or(json!("")),
+        "returning_commit": body.get("returning_commit").cloned().unwrap_or(json!("")),
+        "files_changed": body.get("files_changed").cloned().unwrap_or(json!([])),
+        "return_content_hash": last.get("content_hash").cloned().unwrap_or(Value::Null),
+        "git_check": last.get("git_check").cloned().unwrap_or(Value::Null),
+        "by": actor,
+        "note": note,
+    })
+}
+
+fn book_prime(root: &Path) -> Option<String> {
+    let cfg = read_json(&root.join(".ws/config.json")).ok();
+    if let Some(v) = cfg.as_ref() {
+        if let Some(p) = v["prime"].as_str().filter(|s| !s.is_empty()) {
+            return Some(p.to_string());
+        }
+    }
+    let book = read_json(&root.join(".ws/book.json")).ok()?;
+    book["prime"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string())
 }
 
 fn now_stamp() -> String {

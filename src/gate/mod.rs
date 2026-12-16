@@ -278,7 +278,7 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
         "packs" => {
             let sub = a.pos.first().map(|s| s.as_str()).ok_or((
                 ExitCode::Invalid,
-                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|supersede|set-priority|inspect|validate|versions)".into(),
+                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|accept|integrate|supersede|set-priority|inspect|validate|versions)".into(),
             ))?;
             match sub {
                 "create" => {
@@ -373,6 +373,20 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let id = a.req_flag("id")?;
                     let why = a.req_flag("why")?;
                     store.packs_reject(who, id, why).map_err(map_store_err)
+                }
+                // Pass 15 / 1.3: Prime accept (Checked → Accepted); never auto on return.
+                "accept" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let note = a.flag("note").or_else(|| a.flag("why")).unwrap_or("");
+                    store.packs_accept(who, id, note).map_err(map_store_err)
+                }
+                // Pass 15 / 1.3: Prime integrate (Accepted → Integrated).
+                "integrate" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let note = a.flag("note").or_else(|| a.flag("why")).unwrap_or("");
+                    store.packs_integrate(who, id, note).map_err(map_store_err)
                 }
                 "set-priority" => {
                     need_who(who)?;
