@@ -1557,22 +1557,25 @@ fn job_box_names_axioms_in_the_kit_folder() {
 }
 
 
-fn real_pages_dir() -> Option<PathBuf> {
+/// Copies of the three real pages live in-repo under tests/fixtures/real-pages.
+/// A missing fixture is a hard failure (never a silent skip).
+fn real_pages_dir() -> PathBuf {
     if let Ok(p) = std::env::var("WF_TEST_PAGES") {
         let p = PathBuf::from(p);
-        if p.join("90.10.00.0001/log.jsonl").is_file() {
-            return Some(p);
-        }
+        assert!(
+            p.join("90.10.00.0001/log.jsonl").is_file(),
+            "WF_TEST_PAGES={}: missing 90.10.00.0001/log.jsonl",
+            p.display()
+        );
+        return p;
     }
-    for c in [
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../pages"),
-        PathBuf::from("/workspace/workshop-build/wf-run/pages"),
-    ] {
-        if c.join("90.10.00.0001/log.jsonl").is_file() {
-            return Some(c);
-        }
-    }
-    None
+    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/real-pages");
+    assert!(
+        fixture.join("90.10.00.0001/log.jsonl").is_file(),
+        "missing real-pages fixture at {} (expected tests/fixtures/real-pages)",
+        fixture.display()
+    );
+    fixture
 }
 
 fn copy_dir(src: &PathBuf, dst: &PathBuf) {
@@ -1616,10 +1619,7 @@ fn file_bytes(dir: &PathBuf) -> std::collections::BTreeMap<String, Vec<u8>> {
 /// Past packs have no template version, so they must reprint from the v1 (8eb1fdb) text.
 #[test]
 fn past_packed_pages_still_verify() {
-    let Some(src) = real_pages_dir() else {
-        eprintln!("skipping past_packed_pages_still_verify: real pages not found at ../pages or /workspace/workshop-build/wf-run/pages");
-        return;
-    };
+    let src = real_pages_dir();
     let root = std::env::temp_dir().join(format!("wf-test-{}-realpages", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("pages")).unwrap();
@@ -2171,10 +2171,7 @@ fn book_board_lists_pages_and_shows_an_unreadable_one() {
 /// and the default 90.10 board is 40 lines or fewer.
 #[test]
 fn board_on_real_pages_is_read_only_and_short() {
-    let Some(src) = real_pages_dir() else {
-        eprintln!("skipping board_on_real_pages_is_read_only_and_short: real pages not found at ../pages or /workspace/workshop-build/wf-run/pages");
-        return;
-    };
+    let src = real_pages_dir();
     let root = std::env::temp_dir().join(format!("wf-test-{}-board-real", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     let addrs = ["90.10.00.0001", "90.20.00.0001", "90.30.00.0001"];

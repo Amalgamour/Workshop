@@ -1014,6 +1014,42 @@ mod tests {
         assert!(v2.contains("w01: <done | need | blocked> - set a to 2"), "{v2}");
     }
 
+    /// M07 / Pass 5: disposition is on new packs (v5) only; missing/v1 keep the old return text.
+    #[test]
+    fn disposition_is_only_on_new_return_template_version() {
+        assert!(
+            !T_RETURN_V1.contains("disposition:"),
+            "v1 return must stay without disposition for past packs"
+        );
+        assert!(
+            !T_RETURN.contains("disposition:") && !T_RETURN_V4.contains("disposition:"),
+            "v2–v4 return must stay without disposition"
+        );
+        assert!(
+            T_RETURN_V5.lines().nth(1) == Some("disposition: <Did | Blocked | Need>"),
+            "v5 return must lead with Did/Blocked/Need after the title: {T_RETURN_V5}"
+        );
+        let (page, pass) = pass_for("5");
+        let text = return_template(&page, &pass).unwrap();
+        let body = text
+            .lines()
+            .skip_while(|l| l.starts_with('#') || l.trim().is_empty())
+            .next()
+            .unwrap_or("");
+        assert!(
+            body.starts_with("disposition:") && body.contains("Did") && body.contains("Blocked") && body.contains("Need"),
+            "{text}"
+        );
+        for ver in ["1", "2", "3", "4"] {
+            let (page, pass) = pass_for(ver);
+            let old = return_template(&page, &pass).unwrap();
+            assert!(
+                !old.contains("disposition:"),
+                "templates {ver} must reprint without disposition: {old}"
+            );
+        }
+    }
+
     #[test]
     fn connections_table_cells_cannot_add_a_column() {
         let pk = json!({"links": [{"n": 1, "source": "a | b", "path": "x\u{1b}y", "sha": "c|d"}]});
