@@ -88,9 +88,9 @@ Pass 10 closed the **planned Stage 0.5 pass outline**. It did **not** close the 
 | Guided `ws` / `ws session` after `ws init` | session | must work in a fresh book (today: Pack not found `pack.tg.json`, exit 2). |
 | Page engine leftovers | page + M07 | sealed pack prompt still `wf claim`/`wf return` → `ws`; `elevate` retry must not duplicate question; second claim by other worker → **3** (not 6); refused returns → **3** (not 1); plain `ws init` book: Prime can override stale lock (book Prime missing path); **keep M07 past-pack reprints + fixtures byte-exact**. |
 
-**Not built after Pass 18 (2):** 3.13 usage information per worker/provider; 10.16 paid API usage limit. (**Pass 17b** will close 3.13 + 10.9 + 10.16 after Director rulings.)
+~~**Not built after Pass 18 (2):** 3.13 usage information per worker/provider; 10.16 paid API usage limit. (**Pass 17b** will close 3.13 + 10.9 + 10.16 after Director rulings.)~~ → Pass 17b: 3.13 usage **hook built** (provider deferred); 10.16 **deferred by Director ruling Dec 16**.
 
-**Partly built after Pass 18 (1), grouped:** cost is counts only (10.9) — waits for Pass 17b paid-cost ruling. Director TUI already shows count-only + `not yet ruled` for usage/paid cost.
+~~**Partly built after Pass 18 (1), grouped:** cost is counts only (10.9) — waits for Pass 17b paid-cost ruling. Director TUI already shows count-only + `not yet ruled` for usage/paid cost.~~ → Pass 17b: 10.9 **cost ledger built**; TUI markers = Director Dec 16 wording.
 
 **Closed by Pass 12 (6 → built):** 2.4 `workers capabilities`; 2.8 `packs validate`; 2.14 + 10.5 `workers pause --why`; 2.21 `blockers list`; 5.22 pack `versions`/`history`.
 
@@ -104,7 +104,9 @@ Pass 10 closed the **planned Stage 0.5 pass outline**. It did **not** close the 
 
 **Closed by Pass 17 (9 → built):** 6.7 escalate; 9.3 objective; 9.8 decision record; 10.8 revoke; 10.10 approval step; 10.11 max-workers counts running; 10.13 auto-retries; 10.14 recursive worker creation; 10.15 resource (`max_events`).
 
-**Closed by Pass 18 (4 → built):** 10.1–10.4 Director guided-TUI views (`director` / `show projects|workers|assignment|questions|returns|decisions`) reading the gate Store; usage/paid cost show counts + `not yet ruled`.
+**Closed by Pass 18 (4 → built):** 10.1–10.4 Director guided-TUI views (`director` / `show projects|workers|assignment|questions|returns|decisions`) reading the gate Store. ~~usage/paid cost show counts + `not yet ruled`.~~ → Pass 17b markers.
+
+**Closed by Pass 17b (2 built + 1 ruled-deferred):** 3.13 usage hook; 10.9 cost ledger; 10.16 deferred by Director ruling Dec 16 (no paid limit; never refuse on cost).
 
 ### Pass 19 recount (tip `95439b13` × `CODEX-REQUIREMENTS.md` @ `c5a64569`)
 
