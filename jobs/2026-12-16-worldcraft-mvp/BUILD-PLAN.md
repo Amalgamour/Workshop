@@ -65,7 +65,7 @@ Each pass: extend acceptance test first, then code. Never break earlier greens.
 | **5 (done)** | Return form leads with Did/Blocked/Need (page + gate empty RETURN); assignment field completeness (Codex §5); supersede; predecessor. M07: pack_hash pins the exact pack version; past packs keep pinned return template. |
 | **6 (done)** | Knowledge records link (§8): compact nine-field records; link packs ↔ core designs; log SoT + rebuildable views (WS-D6). |
 | **7 (done)** | Oversight/permissions/cost hooks (§10); Director (level 0) pause/resume project with why — refuse new assigns/claims/passes (exit 3) while paused; log SoT + rebuildable views (WS-D6). |
-| **8 (this pass)** | Worktree layout per worker (§4): isolated `workers/<id>/` dirs (START, assignment, build, tests, evidence, return); software path guards; layout recorded in the log and rebuildable (WS-D6). No git worktree expansion of the primary sparse checkout (ASSUME-GATE-WORKTREE-1). |
+| **8 (this pass)** | Worktree layout per worker (§4): isolated `workers/<id>/` dirs; protected-paths (hash at assign, refuse silent change on return unless grant covers — never silent); cleanup archives under `.ws/gate/archive/` (never delete); return provenance in the log; START.md matches software vs instruction. ASSUME-GATE-WORKTREE-1: no git worktree add. |
 | 9 | Process launch/stop/resume (§3) when Director opens it |
 | 10 | Page-engine traps 4–5 remainder; Windows only if still required (t1006u: Linux/sh is the target) |
 

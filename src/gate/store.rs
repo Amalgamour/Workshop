@@ -292,6 +292,7 @@ impl Store {
             "paused": self.project["paused"],
             "pause_why": self.project["pause_why"],
             "paused_by": self.project["paused_by"],
+            "protected_paths": self.project["protected_paths"].clone(),
             "limits": self.project["limits"].clone(),
             "workers": self.workers.len(),
             "packs": self.packs.len(),
@@ -419,6 +420,35 @@ impl Store {
         Ok(json!({ "project": self.project.clone(), "event": ev["n"] }))
     }
 
+    /// Declare project protected paths (world rules, acceptance fixtures). Director only.
+    /// Recorded in the log; hashed at pack issue; rechecked on return (never silent).
+    pub fn project_set_protected_paths(&mut self, actor: &str, paths_csv: &str) -> SRes<Value> {
+        self.require_director(actor)?;
+        let mut paths: Vec<String> = Vec::new();
+        for raw in paths_csv.split(',') {
+            let p = raw.trim();
+            if p.is_empty() {
+                continue;
+            }
+            if p.contains('\0') || p.contains("..") || Path::new(p).is_absolute() {
+                return Err(StoreErr::Refused(format!(
+                    "protected path '{p}' refused (no absolute, .., or null)"
+                )));
+            }
+            let norm = p.trim_start_matches("./").to_string();
+            if !paths.iter().any(|x| x == &norm) {
+                paths.push(norm);
+            }
+        }
+        paths.sort();
+        let ev = self.append(
+            "project.set_protected_paths",
+            actor,
+            json!({ "director": actor, "paths": paths }),
+        )?;
+        Ok(json!({ "project": self.project.clone(), "event": ev["n"] }))
+    }
+
     pub fn packs_set_priority(&mut self, actor: &str, id: &str, priority: &str) -> SRes<Value> {
         self.require_director(actor)?;
         if priority.trim().is_empty() {
@@ -515,6 +545,52 @@ impl Store {
         Ok(json!({ "worker_id": id, "layout": layout, "ensured": true }))
     }
 
+    /// Move `workers/<id>/` to `.ws/gate/archive/<id>/<timestamp>/` (never delete).
+    /// Failed experiments stay recoverable; accepted work remains in the gate log.
+    pub fn workers_cleanup(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        validate_worker_id(id)?;
+        let _ = self.load_worker(id)?;
+        let director = book_director(&self.root);
+        if actor != id && director.as_deref() != Some(actor) {
+            return Err(StoreErr::Refused(format!(
+                "only Director or worker {id} may cleanup workers/{id}/"
+            )));
+        }
+        let src = worker_tree_root(&self.root, id);
+        if !src.exists() {
+            return Err(StoreErr::AlreadyDone(format!(
+                "workers/{id}/ already absent (nothing to archive)"
+            )));
+        }
+        let stamp = now_stamp();
+        let dest_rel = format!("{GATE_DIR}/archive/{id}/{stamp}");
+        let dest = self.root.join(&dest_rel);
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent).map_err(|e| StoreErr::Other(e.to_string()))?;
+        }
+        fs::rename(&src, &dest).map_err(|e| {
+            StoreErr::Other(format!(
+                "cleanup archive rename workers/{id}/ → {dest_rel} failed: {e}"
+            ))
+        })?;
+        let ev = self.append(
+            "worker.cleanup",
+            actor,
+            json!({
+                "id": id,
+                "from": format!("workers/{id}"),
+                "archive_dir": dest_rel,
+            }),
+        )?;
+        let archive_abs = dest.display().to_string();
+        Ok(json!({
+            "worker_id": id,
+            "archive_dir": archive_abs,
+            "archive_rel": dest_rel,
+            "event": ev["n"],
+        }))
+    }
+
     /// Record a lifecycle state change (Codex §3). No process start/stop.
     pub fn workers_set_state(&mut self, actor: &str, id: &str, state: &str) -> SRes<Value> {
         if !WORKER_STATES.contains(&state) {
@@ -596,6 +672,7 @@ impl Store {
             "superseded_by": Value::Null,
             "knowledge_ids": [],
             "pack_hash": "",
+            "protected_baseline": {},
         });
         let hash = hash_pack(&pack);
         pack["pack_hash"] = json!(hash);
@@ -655,6 +732,8 @@ impl Store {
             for_hash["revision"] = json!(revision);
             pack_hash = json!(hash_pack(&for_hash));
         }
+        // Snapshot protected-path content hashes at assign (never silent later).
+        let protected_baseline = snapshot_protected_baseline(&self.root, &self.project);
         let ev = self.append(
             "pack.issue",
             actor,
@@ -663,6 +742,7 @@ impl Store {
                 "revision": revision,
                 "pack_hash": pack_hash,
                 "builder": pack["builder"],
+                "protected_baseline": protected_baseline,
             }),
         )?;
         let pack = self.load_pack(id)?;
@@ -947,6 +1027,41 @@ impl Store {
                 "return pack_hash does not match issued pack (got {ret_body_hash}, want {pinned})"
             )));
         }
+
+        // Protected paths: recheck hashes vs assign baseline. Never silent.
+        let grants = pack["file_permissions"].as_str().unwrap_or("");
+        let (protected_changes, ungranted) =
+            diff_protected_baseline(&self.root, &pack, grants);
+        if !ungranted.is_empty() {
+            let paths_msg = ungranted.join(", ");
+            let _ = self.append(
+                "return.protected_refuse",
+                actor,
+                json!({
+                    "pack_id": id,
+                    "worker": actor,
+                    "paths": ungranted,
+                    "changes": protected_changes,
+                }),
+            );
+            return Err(StoreErr::Refused(format!(
+                "protected path(s) changed without grant: {paths_msg}"
+            )));
+        }
+        if !protected_changes.is_empty() {
+            let _ = self.append(
+                "return.protected_change",
+                actor,
+                json!({
+                    "pack_id": id,
+                    "worker": actor,
+                    "changes": protected_changes.clone(),
+                }),
+            );
+        }
+
+        let content_hash = hash_json(&body);
+        let predecessor = pack["predecessor"].clone();
         let ev = self.append(
             "return.submit",
             actor,
@@ -956,6 +1071,10 @@ impl Store {
                 "pack_revision": pack["revision"],
                 "pack_hash": pinned,
                 "body": body,
+                "worker": actor,
+                "content_hash": content_hash,
+                "predecessor": predecessor,
+                "protected_changes": protected_changes,
             }),
         )?;
         let pack = self.load_pack(id)?;
@@ -1363,6 +1482,7 @@ fn apply_event(
                     "superseded_by": Value::Null,
                     "knowledge_ids": [],
                     "pack_hash": body["pack_hash"],
+                    "protected_baseline": {},
                 }),
             );
         }
@@ -1392,6 +1512,11 @@ fn apply_event(
             pack["pack_hash"] = body["pack_hash"].clone();
             pack["state"] = json!("Issued");
             pack["paused"] = json!(false);
+            if let Some(baseline) = body.get("protected_baseline") {
+                pack["protected_baseline"] = baseline.clone();
+            } else if pack.get("protected_baseline").is_none() {
+                pack["protected_baseline"] = json!({});
+            }
             let builder = pack["builder"].as_str().unwrap_or("").to_string();
             if let Some(w) = workers.get_mut(&builder) {
                 w["state"] = json!("Assigned");
@@ -1526,12 +1651,22 @@ fn apply_event(
         }
         "return.submit" => {
             let id = body["pack_id"].as_str().unwrap_or("");
+            let worker = body["worker"]
+                .as_str()
+                .unwrap_or(actor)
+                .to_string();
             let ret = json!({
+                "pack_id": id,
                 "disposition": body["disposition"],
                 "by": actor,
+                "worker": worker,
                 "unix": unix,
+                "event_seq": ev["n"],
                 "pack_revision": body["pack_revision"],
                 "pack_hash": body["pack_hash"],
+                "content_hash": body.get("content_hash").cloned().unwrap_or(Value::Null),
+                "predecessor": body.get("predecessor").cloned().unwrap_or(json!("none")),
+                "protected_changes": body.get("protected_changes").cloned().unwrap_or(json!([])),
                 "body": body["body"],
             });
             let pack = packs
@@ -1545,6 +1680,12 @@ fn apply_event(
                 w["state"] = json!("Returned");
                 w["last_activity_unix"] = json!(unix);
             }
+        }
+        "return.protected_refuse" => {
+            // Audit only — pack state unchanged; change was refused.
+        }
+        "return.protected_change" => {
+            // Audit only — accepted protected change is also on return.submit.
         }
         "check.assign" => {
             let id = body["pack_id"].as_str().unwrap_or("");
@@ -1613,6 +1754,18 @@ fn apply_event(
             }
             if let Some(n) = body["max_failed_attempts"].as_u64() {
                 project["limits"]["max_failed_attempts"] = json!(n);
+            }
+        }
+        "project.set_protected_paths" => {
+            let paths = body["paths"].as_array().cloned().unwrap_or_default();
+            project["protected_paths"] = json!(paths);
+        }
+        "worker.cleanup" => {
+            let id = body["id"].as_str().unwrap_or("");
+            if let Some(w) = workers.get_mut(id) {
+                w["last_archive_dir"] = body["archive_dir"].clone();
+                w["last_cleanup_unix"] = json!(unix);
+                w["last_activity_unix"] = json!(unix);
             }
         }
         "pack.set_priority" => {
@@ -1852,7 +2005,6 @@ fn parse_items(raw: &str) -> SRes<Vec<Value>> {
 }
 
 fn hash_pack(pack: &Value) -> String {
-    use sha2::{Digest, Sha256};
     // M07: pin the exact pack version — include Codex §5 identity fields.
     let slice = json!({
         "id": pack["id"],
@@ -1871,10 +2023,86 @@ fn hash_pack(pack: &Value) -> String {
         "file_permissions": pack["file_permissions"],
         "return_route": pack["return_route"],
     });
-    let bytes = serde_json::to_vec(&slice).unwrap_or_default();
+    hash_json(&slice)
+}
+
+fn hash_json(v: &Value) -> String {
+    use sha2::{Digest, Sha256};
+    let bytes = serde_json::to_vec(v).unwrap_or_default();
     let mut h = Sha256::new();
     h.update(&bytes);
     format!("{:x}", h.finalize())
+}
+
+fn hash_file_rel(root: &Path, rel: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let p = root.join(rel);
+    if !p.is_file() {
+        return "missing".into();
+    }
+    let bytes = fs::read(&p).unwrap_or_default();
+    let mut h = Sha256::new();
+    h.update(&bytes);
+    format!("{:x}", h.finalize())
+}
+
+fn snapshot_protected_baseline(root: &Path, project: &Value) -> Map<String, Value> {
+    let mut out = Map::new();
+    let Some(arr) = project["protected_paths"].as_array() else {
+        return out;
+    };
+    for p in arr {
+        let Some(rel) = p.as_str() else { continue };
+        if rel.is_empty() {
+            continue;
+        }
+        out.insert(rel.to_string(), json!(hash_file_rel(root, rel)));
+    }
+    out
+}
+
+/// Compare current protected-path hashes to the pack's assign baseline.
+/// Returns (all changes, paths changed without grant coverage).
+fn diff_protected_baseline(
+    root: &Path,
+    pack: &Value,
+    grants: &str,
+) -> (Vec<Value>, Vec<String>) {
+    let mut changes = Vec::new();
+    let mut ungranted = Vec::new();
+    let Some(baseline) = pack["protected_baseline"].as_object() else {
+        return (changes, ungranted);
+    };
+    for (path, old_v) in baseline {
+        let old = old_v.as_str().unwrap_or("missing");
+        let new = hash_file_rel(root, path);
+        if new == old {
+            continue;
+        }
+        changes.push(json!({
+            "path": path,
+            "from": old,
+            "to": new,
+        }));
+        if !grant_covers(grants, path) {
+            ungranted.push(path.clone());
+        }
+    }
+    (changes, ungranted)
+}
+
+fn grant_covers(file_permissions: &str, path: &str) -> bool {
+    for entry in file_permissions
+        .split(',')
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+    {
+        let entry = entry.trim_end_matches('/');
+        if path == entry || path.starts_with(&format!("{entry}/")) {
+            return true;
+        }
+    }
+    false
 }
 
 
@@ -1922,11 +2150,13 @@ fn ensure_worker_layout(root: &Path, id: &str) -> SRes<Value> {
         "software_enforced": [
             "worker id cannot contain path separators or ..",
             "return --file must be under workers/<id>/",
-            "gate log (.ws/gate/events.jsonl) is official; deleting workers/ does not erase accepted work",
+            "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
+            "workers cleanup archives under .ws/gate/archive/<id>/<ts>/ (never deletes)",
+            "gate log (.ws/gate/events.jsonl) is official; worker tree is not a second SoT",
         ],
         "instruction_only": [
-            "do not edit shared world rules or acceptance fixtures outside grant",
             "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime",
+            "do not overwrite another worker's tree",
         ],
         "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
     }))
@@ -1945,11 +2175,15 @@ Codex §4 workspace. This folder is your isolated place to experiment, build, te
 ## software-enforced (Workstation refuses)\n\n\
 - Your worker id cannot escape `workers/` (no `/`, `\\`, or `..`).\n\
 - `returns submit --file` must point inside `workers/{id}/`.\n\
-- Official state is `.ws/gate/events.jsonl`. Deleting this tree cannot destroy accepted work in the log.\n\n\
+- Project protected paths (world rules, acceptance fixtures) are hashed when a pack is assigned.\n\
+  On return, any change is never silent: without grant coverage the return is refused (exit 3) and logged;\n\
+  with grant coverage the return is accepted and a protected-change event names files and hashes.\n\
+- `workers cleanup` moves this tree to `.ws/gate/archive/{id}/<timestamp>/` and logs it — never deletes.\n\
+  Failed experiments remain recoverable in the archive; accepted work stays in the gate log.\n\
+- Official state is `.ws/gate/events.jsonl`. Returns record pack id, worker, predecessor/event seq, and content hash.\n\n\
 ## instruction (you must follow; not machine-enforced here)\n\n\
-- Do not silently change shared world rules or independent acceptance fixtures.\n\
-- Do not overwrite another worker's tree.\n\
-- Keep failed experiments recoverable under `build/` / `evidence/`.\n\n\
+- Keep experiments under `build/` / `tests/` / `evidence/`; do not merge into integrated engineering without Prime.\n\
+- Do not overwrite another worker's tree.\n\n\
 ASSUME-GATE-WORKTREE-1: Stage 0.5 does not create git worktrees (avoids expanding a sparse primary checkout).\n"
     )
 }
@@ -1985,11 +2219,19 @@ fn default_project() -> Value {
         "paused_unix": Value::Null,
         "last_resume_why": "",
         "last_resume_by": Value::Null,
+        "protected_paths": [],
         "limits": {
             "max_workers": 0,
             "max_failed_attempts": 0
         }
     })
+}
+
+fn now_stamp() -> String {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| format!("{}_{:09}", d.as_secs(), d.subsec_nanos()))
+        .unwrap_or_else(|_| "0_000000000".into())
 }
 
 fn book_director(root: &Path) -> Option<String> {

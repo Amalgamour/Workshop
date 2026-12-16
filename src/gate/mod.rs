@@ -164,6 +164,13 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                         .project_set_limits(who, max_workers, max_failed)
                         .map_err(map_store_err)
                 }
+                "set-protected-paths" => {
+                    need_who(who)?;
+                    let paths = a.req_flag("paths")?;
+                    store
+                        .project_set_protected_paths(who, paths)
+                        .map_err(map_store_err)
+                }
                 _ => Err((ExitCode::Invalid, format!("unknown projects subcommand: {sub}"))),
             }
         }
@@ -226,6 +233,11 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                 "ensure-layout" => {
                     let id = a.req_flag("id")?;
                     store.workers_ensure_layout(id).map_err(map_store_err)
+                }
+                "cleanup" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.workers_cleanup(who, id).map_err(map_store_err)
                 }
                 _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
             }

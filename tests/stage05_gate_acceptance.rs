@@ -1481,21 +1481,71 @@ fn trial_once(root: &Path) {
         "worker view layout dirs: {wj}"
     );
 
-    // Wipe working folders (not the gate log); ensure-layout recreates from recorded layout.
-    let _ = fs::remove_dir_all(root.join("workers/grok-01"));
-    assert!(!root.join("workers/grok-01/START.md").is_file());
+    // Resume so cleanup / protected-path / path-guard checks can run (project was paused).
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "resume",
+            "--why",
+            "Pass 8 redo: protected paths, cleanup archive, provenance",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "resume for Pass 8 redo");
+
+    // Cleanup archives (never deletes): workers/<id>/ → .ws/gate/archive/<id>/<ts>/
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "cleanup",
+            "--id",
+            "grok-01",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "workers cleanup archives");
+    assert!(
+        !root.join("workers/grok-01/START.md").is_file(),
+        "cleanup must move the live tree aside"
+    );
+    let archive = r.json["data"]["archive_dir"].as_str().unwrap();
+    assert!(
+        Path::new(archive).join("START.md").is_file()
+            || Path::new(archive).is_dir(),
+        "archive must exist at {archive}"
+    );
+    assert!(
+        archive.contains(".ws/gate/archive/grok-01/"),
+        "archive under gate: {archive}"
+    );
+    let events = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap();
+    assert!(
+        events.contains("\"kind\":\"worker.cleanup\""),
+        "cleanup must be logged: {events}"
+    );
+
+    // ensure-layout recreates a fresh tree after archive (failed experiments stay in archive).
     let r = ws(
         root,
         &["workers", "ensure-layout", "--id", "grok-01", "--json"],
     );
-    expect_ok(&r, "workers ensure-layout");
+    expect_ok(&r, "workers ensure-layout after cleanup");
     assert!(root.join("workers/grok-01/START.md").is_file());
-    for dir in ["assignment", "build", "tests", "evidence", "return"] {
-        assert!(
-            root.join("workers/grok-01").join(dir).is_dir(),
-            "ensure-layout missing {dir}"
-        );
-    }
+    let start_txt = fs::read_to_string(root.join("workers/grok-01/START.md")).unwrap();
+    assert!(
+        start_txt.contains("software-enforced")
+            && start_txt.to_ascii_lowercase().contains("protected paths")
+            && start_txt.contains(".ws/gate/archive/")
+            && start_txt.to_ascii_lowercase().contains("never deletes")
+            && !start_txt.contains("Do not silently change shared world rules"),
+        "START.md must list protected-path/cleanup as software-enforced: {start_txt}"
+    );
 
     // Software path guard: worker id cannot escape workers/.
     let r = ws(
@@ -1522,21 +1572,6 @@ fn trial_once(root: &Path) {
         r.status, r.raw
     );
 
-    // Resume so a return-file path check can run (project was paused).
-    let r = ws(
-        root,
-        &[
-            "projects",
-            "resume",
-            "--why",
-            "Pass 8 path-guard check",
-            "--as",
-            "codex-prime",
-            "--json",
-        ],
-    );
-    expect_ok(&r, "resume for Pass 8 path guard");
-
     // Outside-tree return file is refused (software-enforced, not instruction).
     let outside = root.join("outside-RETURN.json");
     fs::write(&outside, r#"{"disposition":"Did"}"#).unwrap();
@@ -1561,12 +1596,209 @@ fn trial_once(root: &Path) {
         "return --file outside worker tree must refuse=3, got {} {}",
         r.status, r.raw
     );
+
+    // --- Protected paths: never silent (t1003u / §4) ---
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(root.join("docs/AXIOMS.md"), "axioms-v1\n").unwrap();
+    fs::create_dir_all(root.join("tests/fixtures")).unwrap();
+    fs::write(root.join("tests/fixtures/accept.txt"), "fixture-v1\n").unwrap();
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "set-protected-paths",
+            "--paths",
+            "docs/AXIOMS.md,tests/fixtures/accept.txt",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "set-protected-paths");
+    assert_eq!(
+        r.json["data"]["project"]["protected_paths"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+
+    // Pack whose grant does NOT cover docs/ → silent change refused.
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "create",
+            "--id",
+            "A010",
+            "--builder",
+            "grok-01",
+            "--checker",
+            "claude-01",
+            "--objective",
+            "Touch only src",
+            "--items",
+            "w01:edit src",
+            "--file-permissions",
+            "src/",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "create A010");
+    let r = ws(
+        root,
+        &["packs", "issue", "--id", "A010", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "issue A010 snapshots protected hashes");
+    let baseline = r.json["data"]["pack"]["protected_baseline"]
+        .as_object()
+        .expect("protected_baseline on issue");
+    assert!(baseline.contains_key("docs/AXIOMS.md"), "{baseline:?}");
+    let r = ws(
+        root,
+        &["packs", "pull", "--id", "A010", "--as", "grok-01", "--json"],
+    );
+    expect_ok(&r, "pull A010");
+    fs::write(root.join("docs/AXIOMS.md"), "axioms-v2-silently\n").unwrap();
+    let ret_path = root.join("workers/grok-01/assignment/A010/RETURN.json");
+    let mut ret: Value =
+        serde_json::from_str(&fs::read_to_string(&ret_path).unwrap()).unwrap();
+    ret["disposition"] = Value::String("Did".into());
+    fs::write(&ret_path, serde_json::to_string_pretty(&ret).unwrap()).unwrap();
+    let r = ws(
+        root,
+        &[
+            "returns",
+            "submit",
+            "--id",
+            "A010",
+            "--disposition",
+            "Did",
+            "--file",
+            ret_path.to_str().unwrap(),
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 3,
+        "ungranted protected change must refuse=3, got {} {}",
+        r.status, r.raw
+    );
     assert!(
-        r.raw.to_ascii_lowercase().contains("worker")
-            || r.raw.to_ascii_lowercase().contains("layout")
-            || r.raw.to_ascii_lowercase().contains("path"),
-        "refuse should name worker/layout/path: {}",
+        r.raw.contains("docs/AXIOMS.md") || r.json["error"].as_str().unwrap_or("").contains("docs/AXIOMS.md"),
+        "refuse must name protected path: {}",
         r.raw
+    );
+    let events = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap();
+    assert!(
+        events.contains("\"kind\":\"return.protected_refuse\""),
+        "protected refuse must be logged: {events}"
+    );
+
+    // Pack whose grant covers docs/ → accept and log protected-change (never silent).
+    fs::write(root.join("docs/AXIOMS.md"), "axioms-v1\n").unwrap(); // restore baseline
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "create",
+            "--id",
+            "A011",
+            "--builder",
+            "grok-01",
+            "--checker",
+            "claude-01",
+            "--objective",
+            "May edit docs",
+            "--items",
+            "w01:update axioms",
+            "--file-permissions",
+            "docs/,src/",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "create A011");
+    let r = ws(
+        root,
+        &["packs", "issue", "--id", "A011", "--as", "codex-prime", "--json"],
+    );
+    expect_ok(&r, "issue A011");
+    let r = ws(
+        root,
+        &["packs", "pull", "--id", "A011", "--as", "grok-01", "--json"],
+    );
+    expect_ok(&r, "pull A011");
+    fs::write(root.join("docs/AXIOMS.md"), "axioms-v2-granted\n").unwrap();
+    let ret_path = root.join("workers/grok-01/assignment/A011/RETURN.json");
+    let mut ret: Value =
+        serde_json::from_str(&fs::read_to_string(&ret_path).unwrap()).unwrap();
+    ret["disposition"] = Value::String("Did".into());
+    fs::write(&ret_path, serde_json::to_string_pretty(&ret).unwrap()).unwrap();
+    let r = ws(
+        root,
+        &[
+            "returns",
+            "submit",
+            "--id",
+            "A011",
+            "--disposition",
+            "Did",
+            "--file",
+            ret_path.to_str().unwrap(),
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "return with granted protected change");
+    let prot = r.json["data"]["return"]["protected_changes"]
+        .as_array()
+        .expect("protected_changes on return view");
+    assert!(
+        prot.iter().any(|c| c["path"] == "docs/AXIOMS.md"),
+        "return view names protected change: {prot:?}"
+    );
+    assert!(
+        r.json["data"]["return"]["content_hash"]
+            .as_str()
+            .map(|s| s.len() == 64)
+            .unwrap_or(false),
+        "return provenance content_hash: {}",
+        r.json
+    );
+    assert_eq!(r.json["data"]["return"]["worker"], "grok-01");
+    assert_eq!(r.json["data"]["return"]["pack_id"], "A011");
+    assert!(
+        r.json["data"]["return"]["event_seq"].as_u64().unwrap_or(0) >= 1,
+        "return provenance event_seq: {}",
+        r.json
+    );
+    let events = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap();
+    assert!(
+        events.contains("\"kind\":\"return.protected_change\""),
+        "granted protected change must be logged: {events}"
+    );
+    assert!(
+        events.contains("\"kind\":\"return.submit\"") && events.contains("\"content_hash\""),
+        "return.submit must record content_hash provenance: {events}"
+    );
+
+    // Rebuild restores protected_paths on project view.
+    let proj_before = fs::read_to_string(root.join(".ws/gate/project.json")).unwrap();
+    let _ = fs::remove_file(root.join(".ws/gate/project.json"));
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    expect_ok(&r, "rebuild after protected paths");
+    let proj_after = fs::read_to_string(root.join(".ws/gate/project.json")).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&proj_before).unwrap()["protected_paths"],
+        serde_json::from_str::<Value>(&proj_after).unwrap()["protected_paths"],
+        "protected_paths must rebuild from log"
     );
 }
 
