@@ -223,6 +223,10 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                         .workers_message(who, id, text)
                         .map_err(map_store_err)
                 }
+                "ensure-layout" => {
+                    let id = a.req_flag("id")?;
+                    store.workers_ensure_layout(id).map_err(map_store_err)
+                }
                 _ => Err((ExitCode::Invalid, format!("unknown workers subcommand: {sub}"))),
             }
         }

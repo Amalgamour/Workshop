@@ -2,8 +2,11 @@
 //!
 //! `.ws/gate/events.jsonl` — source of truth.
 //! `.ws/gate/packs/*.json`, `workers/*.json`, `knowledge/*.json`, `project.json`, `meta.json` — rebuildable views.
-//! Worker assignment folders under `workers/<id>/assignment/` are working copies
-//! for pull (PACK/RETURN files), not a second control-plane record.
+//! Worker trees under `workers/<id>/` (Codex §4) are working copies for pull
+//! (PACK/RETURN/evidence), not a second control-plane record. Layout paths are
+//! recorded on the worker view and rebuildable from the log (WS-D6).
+//! ASSUME-GATE-WORKTREE-1: Stage 0.5 uses directory isolation under workers/, not
+//! `git worktree add`, so the primary sparse checkout is not expanded.
 
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
@@ -40,6 +43,9 @@ pub const WORKER_STATES: &[&str] = &[
     "Usage limited",
     "Unavailable",
 ];
+
+/// Codex §4 worker directory layout (under `workers/<id>/`).
+pub const WORKER_LAYOUT_DIRS: &[&str] = &["assignment", "build", "tests", "evidence", "return"];
 
 type SRes<T> = Result<T, StoreErr>;
 
@@ -448,6 +454,7 @@ impl Store {
         caps: &str,
         extra: &Value,
     ) -> SRes<Value> {
+        validate_worker_id(id)?;
         let max_w = self.project["limits"]["max_workers"].as_u64().unwrap_or(0);
         if max_w > 0 && self.workers.len() as u64 >= max_w && !self.workers.contains_key(id) {
             return Err(StoreErr::Refused(format!(
@@ -484,9 +491,28 @@ impl Store {
                 }
             }
         }
+        let layout = ensure_worker_layout(&self.root, id)?;
+        body["layout"] = layout.clone();
         let ev = self.append("worker.register", actor, body)?;
         let w = self.load_worker(id)?;
-        Ok(json!({ "worker": w, "event": ev["n"], "states": WORKER_STATES }))
+        Ok(json!({
+            "worker": w,
+            "layout": layout,
+            "event": ev["n"],
+            "states": WORKER_STATES
+        }))
+    }
+
+    /// Recreate the on-disk Codex §4 layout from the recorded worker view (WS-D6).
+    pub fn workers_ensure_layout(&mut self, id: &str) -> SRes<Value> {
+        validate_worker_id(id)?;
+        let _ = self.load_worker(id)?;
+        let layout = ensure_worker_layout(&self.root, id)?;
+        if let Some(w) = self.workers.get_mut(id) {
+            w["layout"] = layout.clone();
+        }
+        self.write_views()?;
+        Ok(json!({ "worker_id": id, "layout": layout, "ensured": true }))
     }
 
     /// Record a lifecycle state change (Codex §3). No process start/stop.
@@ -668,9 +694,16 @@ impl Store {
             )));
         }
 
+        validate_worker_id(actor)?;
+        let layout = ensure_worker_layout(root, actor)?;
         let work_dir = root.join("workers").join(actor).join("assignment").join(id);
         fs::create_dir_all(&work_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(work_dir.join("evidence")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        // Codex §4 sibling folders for provenance and experiment isolation.
+        let return_dir = root.join("workers").join(actor).join("return").join(id);
+        let evidence_dir = root.join("workers").join(actor).join("evidence").join(id);
+        fs::create_dir_all(&return_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(&evidence_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
 
         let assignment_dir = work_dir
             .strip_prefix(root)
@@ -682,6 +715,16 @@ impl Store {
             .strip_prefix(root)
             .map(|p| p.display().to_string())
             .unwrap_or_else(|_| work_dir.join("RETURN.json").display().to_string());
+        let return_dir_rel = return_dir
+            .strip_prefix(root)
+            .unwrap_or(&return_dir)
+            .display()
+            .to_string();
+        let evidence_dir_rel = evidence_dir
+            .strip_prefix(root)
+            .unwrap_or(&evidence_dir)
+            .display()
+            .to_string();
 
         let ev = self.append(
             "pack.pull",
@@ -692,6 +735,9 @@ impl Store {
                 "pack_hash": pack["pack_hash"],
                 "assignment_dir": assignment_dir,
                 "return_form": ret_rel,
+                "return_dir": return_dir_rel,
+                "evidence_dir": evidence_dir_rel,
+                "layout": layout,
             }),
         )?;
 
@@ -705,6 +751,10 @@ impl Store {
         // Pass 5: human fillable form that literally leads with Did/Blocked/Need.
         let ret_txt = work_dir.join("RETURN.txt");
         fs::write(&ret_txt, empty_return_text(&pack_now)).map_err(|e| StoreErr::Other(e.to_string()))?;
+        // Mirror empty return under return/<pack>/ for Codex §4 provenance folder.
+        write_json(&return_dir.join("RETURN.json"), &empty).map_err(StoreErr::Other)?;
+        fs::write(return_dir.join("RETURN.txt"), empty_return_text(&pack_now))
+            .map_err(|e| StoreErr::Other(e.to_string()))?;
 
         Ok(json!({
             "pack_id": id,
@@ -714,6 +764,9 @@ impl Store {
             "pack_file": pack_path.display().to_string(),
             "empty_return": ret_path.display().to_string(),
             "empty_return_text": ret_txt.display().to_string(),
+            "return_dir": return_dir.display().to_string(),
+            "evidence_dir": evidence_dir.display().to_string(),
+            "layout": layout,
             "event": ev["n"],
         }))
     }
@@ -880,6 +933,8 @@ impl Store {
             return Err(StoreErr::Refused("pack is paused".into()));
         }
         let body = if let Some(path) = file {
+            // Codex §4 software guard: return files must live under this worker's tree.
+            require_path_under_worker(&self.root, builder, Path::new(path))?;
             let t = fs::read_to_string(path).map_err(|e| StoreErr::Other(e.to_string()))?;
             serde_json::from_str(&t).map_err(|e| StoreErr::Invalid(format!("return file JSON: {e}")))?
         } else {
@@ -909,6 +964,11 @@ impl Store {
             .and_then(|a| a.last())
             .cloned()
             .unwrap_or(Value::Null);
+        // Provenance copy under workers/<builder>/return/<pack>/ (working tree; log is SoT).
+        let _ = ensure_worker_layout(&self.root, builder);
+        let prov_dir = self.root.join("workers").join(builder).join("return").join(id);
+        let _ = fs::create_dir_all(&prov_dir);
+        let _ = write_json(&prov_dir.join("RETURN.submitted.json"), &ret);
         Ok(json!({ "return": ret, "event": ev["n"] }))
     }
 
@@ -1189,6 +1249,7 @@ impl Store {
                 "ASSUME-GATE-1: For Stage 0.5 tomorrow, Matthew relays prompts; Workstation does not launch worker processes yet (section 3 later pass).",
                 "ASSUME-GATE-2: Worker identities act via CLI --as; process lifecycle is recorded as state only.",
                 "ASSUME-GATE-RECORD: Official gate state is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views (Director t1007u).",
+                "ASSUME-GATE-WORKTREE-1: Stage 0.5 isolates workers under workers/<id>/ directories; does not run git worktree add (protects sparse primary checkout).",
             ],
         })
     }
@@ -1232,6 +1293,7 @@ fn apply_event(
                 "branch",
                 "can_resume",
                 "needs_human",
+                "layout",
             ] {
                 if let Some(v) = body.get(key) {
                     if !v.is_null() {
@@ -1815,6 +1877,105 @@ fn hash_pack(pack: &Value) -> String {
     format!("{:x}", h.finalize())
 }
 
+
+fn validate_worker_id(id: &str) -> SRes<()> {
+    if id.is_empty()
+        || id.contains('/')
+        || id.contains('\\')
+        || id.contains("..")
+        || id.contains('\0')
+        || id == "."
+        || id == ".."
+    {
+        return Err(StoreErr::Refused(format!(
+            "worker id '{id}' is not allowed under workers/ (path escape refused)"
+        )));
+    }
+    Ok(())
+}
+
+fn worker_tree_root(root: &Path, id: &str) -> PathBuf {
+    root.join("workers").join(id)
+}
+
+fn ensure_worker_layout(root: &Path, id: &str) -> SRes<Value> {
+    validate_worker_id(id)?;
+    let base = worker_tree_root(root, id);
+    fs::create_dir_all(&base).map_err(|e| StoreErr::Other(e.to_string()))?;
+    for d in WORKER_LAYOUT_DIRS {
+        fs::create_dir_all(base.join(d)).map_err(|e| StoreErr::Other(e.to_string()))?;
+    }
+    let start = base.join("START.md");
+    if !start.is_file() {
+        fs::write(&start, worker_start_md(id)).map_err(|e| StoreErr::Other(e.to_string()))?;
+    }
+    let rel = base
+        .strip_prefix(root)
+        .unwrap_or(&base)
+        .display()
+        .to_string();
+    Ok(json!({
+        "worker_id": id,
+        "root": rel,
+        "dirs": WORKER_LAYOUT_DIRS,
+        "start": format!("{rel}/START.md"),
+        "software_enforced": [
+            "worker id cannot contain path separators or ..",
+            "return --file must be under workers/<id>/",
+            "gate log (.ws/gate/events.jsonl) is official; deleting workers/ does not erase accepted work",
+        ],
+        "instruction_only": [
+            "do not edit shared world rules or acceptance fixtures outside grant",
+            "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime",
+        ],
+        "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
+    }))
+}
+
+fn worker_start_md(id: &str) -> String {
+    format!(
+        "# Worker {id}\n\n\
+Codex §4 workspace. This folder is your isolated place to experiment, build, test and document.\n\n\
+## Layout\n\n\
+- `assignment/` — pulled packs (PACK + empty RETURN forms)\n\
+- `build/` — experimental code (not integrated engineering)\n\
+- `tests/` — worker-local checks\n\
+- `evidence/` — per-pack evidence sandboxes\n\
+- `return/` — return provenance copies\n\n\
+## software-enforced (Workstation refuses)\n\n\
+- Your worker id cannot escape `workers/` (no `/`, `\\`, or `..`).\n\
+- `returns submit --file` must point inside `workers/{id}/`.\n\
+- Official state is `.ws/gate/events.jsonl`. Deleting this tree cannot destroy accepted work in the log.\n\n\
+## instruction (you must follow; not machine-enforced here)\n\n\
+- Do not silently change shared world rules or independent acceptance fixtures.\n\
+- Do not overwrite another worker's tree.\n\
+- Keep failed experiments recoverable under `build/` / `evidence/`.\n\n\
+ASSUME-GATE-WORKTREE-1: Stage 0.5 does not create git worktrees (avoids expanding a sparse primary checkout).\n"
+    )
+}
+
+fn require_path_under_worker(root: &Path, worker_id: &str, path: &Path) -> SRes<()> {
+    validate_worker_id(worker_id)?;
+    let base = worker_tree_root(root, worker_id)
+        .canonicalize()
+        .map_err(|e| StoreErr::Refused(format!("worker layout missing for {worker_id}: {e}")))?;
+    let cand = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        root.join(path)
+    };
+    let cand = cand.canonicalize().map_err(|e| {
+        StoreErr::Refused(format!(
+            "return file path not usable under worker layout: {e}"
+        ))
+    })?;
+    if !cand.starts_with(&base) {
+        return Err(StoreErr::Refused(format!(
+            "return --file must be under workers/{worker_id}/ (path outside worker layout refused)"
+        )));
+    }
+    Ok(())
+}
 
 fn default_project() -> Value {
     json!({

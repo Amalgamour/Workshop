@@ -113,6 +113,23 @@ fn trial_once(root: &Path) {
             ],
         );
         expect_ok(&r, &format!("register {id}"));
+        // Pass 8 / Codex §4: register creates isolated worker layout.
+        let layout = &r.json["data"]["layout"];
+        assert_eq!(layout["worker_id"], id, "layout names worker: {layout}");
+        let worker_root = root.join("workers").join(id);
+        for dir in ["assignment", "build", "tests", "evidence", "return"] {
+            assert!(
+                worker_root.join(dir).is_dir(),
+                "register {id}: missing workers/{id}/{dir}"
+            );
+        }
+        let start = worker_root.join("START.md");
+        assert!(start.is_file(), "register {id}: missing START.md");
+        let start_txt = fs::read_to_string(&start).unwrap();
+        assert!(
+            start_txt.contains("software-enforced") && start_txt.contains("instruction"),
+            "START.md must distinguish software vs instruction: {start_txt}"
+        );
     }
 
     let r = ws(root, &["workers", "list", "--json"]);
@@ -120,6 +137,10 @@ fn trial_once(root: &Path) {
     assert_eq!(r.json["data"]["workers"].as_array().unwrap().len(), 2);
     for w in r.json["data"]["workers"].as_array().unwrap() {
         assert_eq!(w["state"], "Available", "new worker starts Available: {w}");
+        assert!(
+            w.get("layout").is_some(),
+            "worker view records layout (WS-D6): {w}"
+        );
     }
 
     // Pass 3: re-register is already_done (6), not refused (3).
@@ -383,6 +404,30 @@ fn trial_once(root: &Path) {
         );
     }
     assert_eq!(pulled["pack_hash"], pack_hash, "M07: pull must pin exact pack_hash");
+
+    // Pass 8 / Codex §4: pull uses the worker layout; workers stay isolated.
+    let grok_root = root.join("workers/grok-01");
+    let assign_a001 = grok_root.join("assignment/A001");
+    assert!(assign_a001.is_dir(), "pull must use workers/grok-01/assignment/A001");
+    assert!(assign_a001.join("PACK.json").is_file());
+    assert!(grok_root.join("return/A001").is_dir(), "return/A001 for provenance");
+    assert!(grok_root.join("evidence/A001").is_dir(), "evidence/A001 sandbox");
+    assert!(grok_root.join("build").is_dir());
+    assert!(grok_root.join("tests").is_dir());
+    // Isolation: Claude must not share grok's assignment write path.
+    assert!(
+        !root.join("workers/claude-01/assignment/A001/PACK.json").is_file(),
+        "checker must not receive builder assignment files on pull"
+    );
+    let layout = r.json["data"]["layout"]
+        .as_object()
+        .expect("pull returns layout");
+    assert_eq!(layout.get("worker_id").and_then(|v| v.as_str()), Some("grok-01"));
+    let assign_dir = r.json["data"]["assignment_dir"].as_str().unwrap_or("");
+    assert!(
+        assign_dir.contains("workers/grok-01/assignment/A001"),
+        "assignment_dir under worker root: {assign_dir}"
+    );
 
     // --- Question + Prime answer ---
     let r = ws(
@@ -1427,6 +1472,102 @@ fn trial_once(root: &Path) {
     let r = ws(root, &["handoff", "export", "--json"]);
     expect_ok(&r, "handoff includes project pause");
     assert_eq!(r.json["data"]["project"]["paused"], true);
+
+    // --- Pass 8 close-out: layout survives rebuild; path guards; ensure-layout ---
+    let w_before = fs::read_to_string(root.join(".ws/gate/workers/grok-01.json")).unwrap();
+    let wj: Value = serde_json::from_str(&w_before).unwrap();
+    assert!(
+        wj["layout"]["dirs"].as_array().map(|a| a.len()).unwrap_or(0) >= 5,
+        "worker view layout dirs: {wj}"
+    );
+
+    // Wipe working folders (not the gate log); ensure-layout recreates from recorded layout.
+    let _ = fs::remove_dir_all(root.join("workers/grok-01"));
+    assert!(!root.join("workers/grok-01/START.md").is_file());
+    let r = ws(
+        root,
+        &["workers", "ensure-layout", "--id", "grok-01", "--json"],
+    );
+    expect_ok(&r, "workers ensure-layout");
+    assert!(root.join("workers/grok-01/START.md").is_file());
+    for dir in ["assignment", "build", "tests", "evidence", "return"] {
+        assert!(
+            root.join("workers/grok-01").join(dir).is_dir(),
+            "ensure-layout missing {dir}"
+        );
+    }
+
+    // Software path guard: worker id cannot escape workers/.
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "register",
+            "--id",
+            "../evil",
+            "--model",
+            "x",
+            "--provider",
+            "cli",
+            "--capabilities",
+            "builder",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 3,
+        "path-escape worker id must refuse=3, got {} {}",
+        r.status, r.raw
+    );
+
+    // Resume so a return-file path check can run (project was paused).
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "resume",
+            "--why",
+            "Pass 8 path-guard check",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "resume for Pass 8 path guard");
+
+    // Outside-tree return file is refused (software-enforced, not instruction).
+    let outside = root.join("outside-RETURN.json");
+    fs::write(&outside, r#"{"disposition":"Did"}"#).unwrap();
+    let r = ws(
+        root,
+        &[
+            "returns",
+            "submit",
+            "--id",
+            "A003",
+            "--disposition",
+            "Did",
+            "--file",
+            outside.to_str().unwrap(),
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 3,
+        "return --file outside worker tree must refuse=3, got {} {}",
+        r.status, r.raw
+    );
+    assert!(
+        r.raw.to_ascii_lowercase().contains("worker")
+            || r.raw.to_ascii_lowercase().contains("layout")
+            || r.raw.to_ascii_lowercase().contains("path"),
+        "refuse should name worker/layout/path: {}",
+        r.raw
+    );
 }
 
 #[test]
