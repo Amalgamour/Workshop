@@ -255,12 +255,25 @@ fn trial_once(root: &Path) {
             "Stage 0.5 management trial; spatial result already known.",
             "--items",
             "w01:find owner prism,w02:note six touching prisms,w03:write tiny test stub notes",
+            "--predecessor",
+            "none",
+            "--acceptance",
+            "Owner named; six neighbors listed; stub notes filled.",
+            "--core-designs",
+            "docs/design/cores/INDEX.md",
+            "--return-route",
+            "returns submit --id A001",
             "--as",
             "codex-prime",
             "--json",
         ],
     );
     expect_ok(&r, "packs create");
+    assert_eq!(r.json["data"]["pack"]["predecessor"], "none");
+    assert_eq!(
+        r.json["data"]["pack"]["acceptance"],
+        "Owner named; six neighbors listed; stub notes filled."
+    );
     let pack_hash = r.json["data"]["pack"]["pack_hash"]
         .as_str()
         .unwrap()
@@ -318,6 +331,58 @@ fn trial_once(root: &Path) {
     assert!(empty["items"]["w01"].is_object());
     assert!(empty["items"]["w02"].is_object());
     assert!(empty["items"]["w03"].is_object());
+    // Pass 5: empty RETURN leads with Did/Blocked/Need (choices array + text form).
+    assert!(empty.get("disposition").is_some(), "disposition field required: {empty}");
+    let choices = empty["disposition_choices"]
+        .as_array()
+        .expect("disposition_choices on empty RETURN");
+    assert_eq!(
+        choices
+            .iter()
+            .filter_map(|v| v.as_str())
+            .collect::<Vec<_>>(),
+        vec!["Did", "Blocked", "Need"],
+        "disposition_choices must lead Did, Blocked, Need: {choices:?}"
+    );
+    let ret_txt = Path::new(&ret_path).with_extension("txt");
+    assert!(ret_txt.is_file(), "RETURN.txt missing next to JSON form");
+    let txt = fs::read_to_string(&ret_txt).unwrap();
+    let first = txt
+        .lines()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("");
+    assert!(
+        first.starts_with("disposition:")
+            && first.contains("Did")
+            && first.contains("Blocked")
+            && first.contains("Need"),
+        "RETURN.txt must lead with disposition Did|Blocked|Need: {txt}"
+    );
+    // Assignment pack view carries Codex §5 completeness fields (M07 pin via pack_hash).
+    let pack_file = r.json["data"]["pack_file"].as_str().unwrap();
+    let pulled: Value = serde_json::from_str(&fs::read_to_string(pack_file).unwrap()).unwrap();
+    for field in [
+        "id",
+        "issuer",
+        "builder",
+        "checker",
+        "objective",
+        "reason",
+        "items",
+        "pack_hash",
+        "revision",
+        "state",
+        "predecessor",
+        "acceptance",
+        "core_designs",
+        "return_route",
+    ] {
+        assert!(
+            pulled.get(field).is_some(),
+            "pulled PACK missing §5 field {field}: {pulled}"
+        );
+    }
+    assert_eq!(pulled["pack_hash"], pack_hash, "M07: pull must pin exact pack_hash");
 
     // --- Question + Prime answer ---
     let r = ws(
@@ -774,6 +839,88 @@ fn trial_once(root: &Path) {
     let r = ws(root, &["handoff", "export", "--json"]);
     expect_ok(&r, "handoff after rebuild");
     assert_eq!(r.json["data"]["packs"][0]["state"], "Checked");
+
+    // --- Pass 5: predecessor + supersede ---
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "create",
+            "--id",
+            "A002",
+            "--builder",
+            "grok-01",
+            "--checker",
+            "claude-01",
+            "--objective",
+            "Follow-on: document prism adjacency rule.",
+            "--reason",
+            "Successor to A001 after check.",
+            "--items",
+            "w01:write adjacency note",
+            "--predecessor",
+            "A001",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "create successor with predecessor");
+    assert_eq!(r.json["data"]["pack"]["predecessor"], "A001");
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "supersede",
+            "--id",
+            "A001",
+            "--successor",
+            "A002",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "supersede A001");
+    assert_eq!(r.json["data"]["pack"]["state"], "Superseded");
+    assert_eq!(r.json["data"]["pack"]["superseded_by"], "A002");
+    assert_eq!(r.json["data"]["pack"]["superseded"], true);
+    // Pull of superseded pack is refused.
+    let r = ws(
+        root,
+        &["packs", "pull", "--id", "A001", "--as", "grok-01", "--json"],
+    );
+    assert_eq!(r.status, 3, "pull superseded must refuse, got {} {}", r.status, r.raw);
+    // Idempotent supersede → already_done=6.
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "supersede",
+            "--id",
+            "A001",
+            "--successor",
+            "A002",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 6, "re-supersede must be already_done=6, got {} {}", r.status, r.raw);
+    // Rebuild still restores superseded + successor predecessor.
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    expect_ok(&r, "rebuild after supersede");
+    let a1: Value = serde_json::from_str(
+        &fs::read_to_string(root.join(".ws/gate/packs/A001.json")).unwrap(),
+    )
+    .unwrap();
+    let a2: Value = serde_json::from_str(
+        &fs::read_to_string(root.join(".ws/gate/packs/A002.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(a1["state"], "Superseded");
+    assert_eq!(a1["superseded_by"], "A002");
+    assert_eq!(a2["predecessor"], "A001");
 }
 
 #[test]

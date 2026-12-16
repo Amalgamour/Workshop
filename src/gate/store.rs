@@ -335,6 +335,7 @@ impl Store {
         objective: &str,
         reason: &str,
         items_raw: &str,
+        extra: &Value,
     ) -> SRes<Value> {
         if self.packs.contains_key(id) {
             return Err(StoreErr::AlreadyDone(format!("pack already exists: {id}")));
@@ -347,14 +348,30 @@ impl Store {
             ));
         }
         let items = parse_items(items_raw)?;
+        let project = book_project_name(&self.root).unwrap_or_else(|| "unnamed".into());
+        // Codex §5 assignment fields (defaults empty; present so PACK is complete).
         let mut pack = json!({
             "id": id,
+            "project": project,
             "revision": 1,
             "issuer": actor,
             "builder": builder,
             "checker": checker,
+            "priority": extra["priority"].as_str().unwrap_or(""),
+            "starting_revision": extra["starting_revision"].as_str().unwrap_or(""),
+            "predecessor": extra["predecessor"].as_str().unwrap_or("none"),
+            "branch": extra["branch"].as_str().unwrap_or(""),
+            "file_permissions": extra["file_permissions"].as_str().unwrap_or(""),
             "objective": objective,
             "reason": reason,
+            "core_designs": extra["core_designs"].as_str().unwrap_or(""),
+            "governing_rules": extra["governing_rules"].as_str().unwrap_or(""),
+            "fixtures": extra["fixtures"].as_str().unwrap_or(""),
+            "required_outputs": extra["required_outputs"].as_str().unwrap_or(""),
+            "acceptance": extra["acceptance"].as_str().unwrap_or(""),
+            "failure_cases": extra["failure_cases"].as_str().unwrap_or(""),
+            "stop_conditions": extra["stop_conditions"].as_str().unwrap_or(""),
+            "return_route": extra["return_route"].as_str().unwrap_or(""),
             "items": items,
             "state": "Draft",
             "questions": [],
@@ -362,27 +379,44 @@ impl Store {
             "checks": [],
             "paused": false,
             "superseded": false,
+            "superseded_by": Value::Null,
             "pack_hash": "",
         });
         let hash = hash_pack(&pack);
         pack["pack_hash"] = json!(hash);
-        let ev = self.append(
-            "pack.create",
-            actor,
-            json!({
-                "id": id,
-                "revision": 1,
-                "issuer": actor,
-                "builder": builder,
-                "checker": checker,
-                "objective": objective,
-                "reason": reason,
-                "items": items,
-                "pack_hash": hash,
-            }),
-        )?;
+        let mut body = pack.clone();
+        body.as_object_mut().map(|m| {
+            m.remove("questions");
+            m.remove("returns");
+            m.remove("checks");
+            m.remove("paused");
+            m.remove("state");
+        });
+        let ev = self.append("pack.create", actor, body)?;
         let pack = self.load_pack(id)?;
         Ok(json!({ "pack": pack, "event": ev["n"] }))
+    }
+
+    /// Mark a pack superseded by a successor (Codex §5 / §7). Log is SoT.
+    pub fn packs_supersede(&mut self, actor: &str, id: &str, successor: &str) -> SRes<Value> {
+        let pack = self.load_pack(id)?;
+        if pack["state"].as_str() == Some("Superseded") || pack["superseded"].as_bool() == Some(true)
+        {
+            return Err(StoreErr::AlreadyDone(format!("pack {id} already superseded")));
+        }
+        let _ = self.load_pack(successor)?;
+        if id == successor {
+            return Err(StoreErr::Invalid(
+                "packs supersede: --id and --successor must differ".into(),
+            ));
+        }
+        let ev = self.append(
+            "pack.supersede",
+            actor,
+            json!({ "id": id, "successor": successor }),
+        )?;
+        let pack = self.load_pack(id)?;
+        Ok(json!({ "pack": pack, "successor": successor, "event": ev["n"] }))
     }
 
     pub fn packs_issue(&mut self, actor: &str, id: &str) -> SRes<Value> {
@@ -435,6 +469,12 @@ impl Store {
         if pack["paused"].as_bool() == Some(true) {
             return Err(StoreErr::Refused(format!("pack {id} is paused; resume first")));
         }
+        if pack["state"].as_str() == Some("Superseded") || pack["superseded"].as_bool() == Some(true)
+        {
+            return Err(StoreErr::Refused(format!(
+                "pack {id} is superseded; pull the successor instead"
+            )));
+        }
 
         let work_dir = root.join("workers").join(actor).join("assignment").join(id);
         fs::create_dir_all(&work_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
@@ -470,6 +510,9 @@ impl Store {
         let empty = empty_return_form(&pack_now);
         let ret_path = work_dir.join("RETURN.json");
         write_json(&ret_path, &empty).map_err(StoreErr::Other)?;
+        // Pass 5: human fillable form that literally leads with Did/Blocked/Need.
+        let ret_txt = work_dir.join("RETURN.txt");
+        fs::write(&ret_txt, empty_return_text(&pack_now)).map_err(|e| StoreErr::Other(e.to_string()))?;
 
         Ok(json!({
             "pack_id": id,
@@ -478,6 +521,7 @@ impl Store {
             "assignment_dir": work_dir.display().to_string(),
             "pack_file": pack_path.display().to_string(),
             "empty_return": ret_path.display().to_string(),
+            "empty_return_text": ret_txt.display().to_string(),
             "event": ev["n"],
         }))
     }
@@ -876,12 +920,26 @@ fn apply_event(
                 id.clone(),
                 json!({
                     "id": id,
+                    "project": body["project"].as_str().unwrap_or(""),
                     "revision": body["revision"],
                     "issuer": body["issuer"],
                     "builder": body["builder"],
                     "checker": body["checker"],
+                    "priority": body["priority"].as_str().unwrap_or(""),
+                    "starting_revision": body["starting_revision"].as_str().unwrap_or(""),
+                    "predecessor": body["predecessor"].as_str().unwrap_or("none"),
+                    "branch": body["branch"].as_str().unwrap_or(""),
+                    "file_permissions": body["file_permissions"].as_str().unwrap_or(""),
                     "objective": body["objective"],
                     "reason": body["reason"],
+                    "core_designs": body["core_designs"].as_str().unwrap_or(""),
+                    "governing_rules": body["governing_rules"].as_str().unwrap_or(""),
+                    "fixtures": body["fixtures"].as_str().unwrap_or(""),
+                    "required_outputs": body["required_outputs"].as_str().unwrap_or(""),
+                    "acceptance": body["acceptance"].as_str().unwrap_or(""),
+                    "failure_cases": body["failure_cases"].as_str().unwrap_or(""),
+                    "stop_conditions": body["stop_conditions"].as_str().unwrap_or(""),
+                    "return_route": body["return_route"].as_str().unwrap_or(""),
                     "items": body["items"],
                     "state": "Draft",
                     "questions": [],
@@ -889,9 +947,27 @@ fn apply_event(
                     "checks": [],
                     "paused": false,
                     "superseded": false,
+                    "superseded_by": Value::Null,
                     "pack_hash": body["pack_hash"],
                 }),
             );
+        }
+        "pack.supersede" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let successor = body["successor"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.supersede missing pack {id}")))?;
+            pack["state"] = json!("Superseded");
+            pack["superseded"] = json!(true);
+            pack["superseded_by"] = json!(successor);
+            if let Some(succ) = packs.get_mut(successor) {
+                if succ["predecessor"].as_str().unwrap_or("none") == "none"
+                    || succ["predecessor"].as_str().unwrap_or("").is_empty()
+                {
+                    succ["predecessor"] = json!(id);
+                }
+            }
         }
         "pack.issue" => {
             let id = body["id"].as_str().unwrap_or("");
@@ -1116,7 +1192,14 @@ fn next_actions(store: &Store) -> Vec<Value> {
         let id = p["id"].as_str().unwrap_or("");
         let state = p["state"].as_str().unwrap_or("");
         let msg = match state {
-            "Draft" => format!("issue pack {id}"),
+            "Draft" => {
+                let pred = p["predecessor"].as_str().unwrap_or("none");
+                if pred != "none" && !pred.is_empty() {
+                    format!("issue pack {id} (predecessor {pred})")
+                } else {
+                    format!("issue pack {id}")
+                }
+            }
             "Issued" => format!("builder {} should pull pack {id}", p["builder"]),
             "Blocked" => format!("Prime should answer open questions on {id}"),
             "Returned" => {
@@ -1129,6 +1212,10 @@ fn next_actions(store: &Store) -> Vec<Value> {
             "Checking" => format!("checker {} should submit", p["checker"]),
             "Checked" => format!("Prime may accept/integrate {id}"),
             "Rejected" => format!("re-issue pack {id} after fixes"),
+            "Superseded" => format!(
+                "pack {id} superseded by {}; use the successor",
+                p["superseded_by"].as_str().unwrap_or("?")
+            ),
             _ => continue,
         };
         out.push(json!({"pack_id": id, "state": state, "next": msg}));
@@ -1156,6 +1243,42 @@ fn failed_check_blocks_assign(pack: &Value) -> Option<String> {
     ))
 }
 
+fn empty_return_text(pack: &Value) -> String {
+    let mut o = String::new();
+    o.push_str("disposition: <Did | Blocked | Need>\n");
+    o.push_str(&format!("pack_id: {}\n", pack["id"].as_str().unwrap_or("")));
+    o.push_str(&format!(
+        "pack_revision: {}\n",
+        pack["revision"].as_u64().unwrap_or(0)
+    ));
+    o.push_str(&format!(
+        "pack_hash: {}\n",
+        pack["pack_hash"].as_str().unwrap_or("")
+    ));
+    o.push_str("starting_commit: \n");
+    o.push_str("returning_commit: \n");
+    o.push_str("files_changed: \n");
+    o.push_str("explanation: \n");
+    o.push_str("why_approach: \n");
+    o.push_str("tests: \n");
+    o.push_str("commands: \n");
+    o.push_str("expected: \n");
+    o.push_str("observed: \n");
+    o.push_str("failed_tests: \n");
+    o.push_str("evidence: \n");
+    o.push_str("limitations: \n");
+    o.push_str("discoveries: \n");
+    o.push_str("recommendations: \n");
+    if let Some(items) = pack["items"].as_array() {
+        for it in items {
+            let wid = it["id"].as_str().unwrap_or("w??");
+            o.push_str(&format!("{wid}.done: false\n"));
+            o.push_str(&format!("{wid}.notes: \n"));
+        }
+    }
+    o
+}
+
 fn empty_return_form(pack: &Value) -> Value {
     let mut item_results = Map::new();
     if let Some(items) = pack["items"].as_array() {
@@ -1171,26 +1294,33 @@ fn empty_return_form(pack: &Value) -> Value {
             );
         }
     }
-    json!({
-        "disposition": "",
-        "pack_id": pack["id"],
-        "pack_revision": pack["revision"],
-        "pack_hash": pack["pack_hash"],
-        "starting_commit": "",
-        "returning_commit": "",
-        "files_changed": [],
-        "explanation": "",
-        "why_approach": "",
-        "tests": [],
-        "commands": [],
-        "expected": "",
-        "observed": "",
-        "failed_tests": [],
-        "limitations": "",
-        "discoveries": "",
-        "recommendations": "",
-        "items": item_results,
-    })
+    // Pass 5: form leads with Did/Blocked/Need (Codex §7); pack_hash pins M07 version.
+    let mut form = Map::new();
+    form.insert("disposition".into(), json!(""));
+    form.insert(
+        "disposition_choices".into(),
+        json!(["Did", "Blocked", "Need"]),
+    );
+    form.insert("pack_id".into(), pack["id"].clone());
+    form.insert("pack_revision".into(), pack["revision"].clone());
+    form.insert("pack_hash".into(), pack["pack_hash"].clone());
+    form.insert("starting_commit".into(), json!(""));
+    form.insert("returning_commit".into(), json!(""));
+    form.insert("files_changed".into(), json!([]));
+    form.insert("explanation".into(), json!(""));
+    form.insert("why_approach".into(), json!(""));
+    form.insert("tests".into(), json!([]));
+    form.insert("commands".into(), json!([]));
+    form.insert("expected".into(), json!(""));
+    form.insert("observed".into(), json!(""));
+    form.insert("failed_tests".into(), json!([]));
+    form.insert("negative_controls".into(), json!(""));
+    form.insert("evidence".into(), json!([]));
+    form.insert("limitations".into(), json!(""));
+    form.insert("discoveries".into(), json!(""));
+    form.insert("recommendations".into(), json!(""));
+    form.insert("items".into(), json!(item_results));
+    Value::Object(form)
 }
 
 fn parse_items(raw: &str) -> SRes<Vec<Value>> {
@@ -1219,14 +1349,23 @@ fn parse_items(raw: &str) -> SRes<Vec<Value>> {
 
 fn hash_pack(pack: &Value) -> String {
     use sha2::{Digest, Sha256};
+    // M07: pin the exact pack version — include Codex §5 identity fields.
     let slice = json!({
         "id": pack["id"],
         "revision": pack["revision"],
+        "issuer": pack["issuer"],
         "builder": pack["builder"],
         "checker": pack["checker"],
         "objective": pack["objective"],
         "reason": pack["reason"],
         "items": pack["items"],
+        "predecessor": pack["predecessor"],
+        "acceptance": pack["acceptance"],
+        "core_designs": pack["core_designs"],
+        "starting_revision": pack["starting_revision"],
+        "branch": pack["branch"],
+        "file_permissions": pack["file_permissions"],
+        "return_route": pack["return_route"],
     });
     let bytes = serde_json::to_vec(&slice).unwrap_or_default();
     let mut h = Sha256::new();

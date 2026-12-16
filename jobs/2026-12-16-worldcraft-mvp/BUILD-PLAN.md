@@ -61,8 +61,8 @@ Each pass: extend acceptance test first, then code. Never break earlier greens.
 | Pass | Focus |
 | --- | --- |
 | **3 (done)** | Page-engine failed check stands until new return; exit codes 0–6 (see `EXIT-CODES.md`); relay card `ws` + project designs; worker registry/lifecycle states as data + events (Codex §3; no process launch). Acceptance asserts 6 vs 3 on gate + page. |
-| **4 (this pass)** | Ask/answer print result + idempotent (retry → already_done=6, no duplicate); questions/messages + events since checkpoint (§6, §2). Log is SoT; views rebuildable (WS-D6). |
-| 5 | Return form leads with Did/Blocked/Need; assignment field completeness (§5); supersede; predecessor |
+| **4 (done)** | Ask/answer print result + idempotent (retry → already_done=6, no duplicate); questions/messages + events since checkpoint (§6, §2). Log is SoT; views rebuildable (WS-D6). |
+| **5 (this pass)** | Return form leads with Did/Blocked/Need (page + gate empty RETURN); assignment field completeness (Codex §5); supersede; predecessor. M07: pack_hash pins the exact pack version. |
 | 6 | Knowledge records link (§8) |
 | 7 | Oversight/permissions/cost hooks (§10); Director pause project |
 | 8 | Worktree layout per worker (§4) |

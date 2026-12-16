@@ -200,7 +200,7 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
         "packs" => {
             let sub = a.pos.first().map(|s| s.as_str()).ok_or((
                 ExitCode::Invalid,
-                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|inspect)".into(),
+                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|supersede|inspect)".into(),
             ))?;
             match sub {
                 "create" => {
@@ -211,8 +211,36 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let objective = a.req_flag("objective")?;
                     let reason = a.flag("reason").unwrap_or("");
                     let items = a.flag("items").unwrap_or("w01:investigate");
+                    let mut extra = json!({});
+                    for (flag, key) in [
+                        ("predecessor", "predecessor"),
+                        ("priority", "priority"),
+                        ("acceptance", "acceptance"),
+                        ("core-designs", "core_designs"),
+                        ("governing-rules", "governing_rules"),
+                        ("fixtures", "fixtures"),
+                        ("required-outputs", "required_outputs"),
+                        ("failure-cases", "failure_cases"),
+                        ("stop-conditions", "stop_conditions"),
+                        ("return-route", "return_route"),
+                        ("branch", "branch"),
+                        ("start", "starting_revision"),
+                        ("file-permissions", "file_permissions"),
+                    ] {
+                        if let Some(v) = a.flag(flag) {
+                            extra[key] = json!(v);
+                        }
+                    }
                     store
-                        .packs_create(who, id, builder, checker, objective, reason, items)
+                        .packs_create(who, id, builder, checker, objective, reason, items, &extra)
+                        .map_err(map_store_err)
+                }
+                "supersede" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let successor = a.req_flag("successor")?;
+                    store
+                        .packs_supersede(who, id, successor)
                         .map_err(map_store_err)
                 }
                 "issue" => {

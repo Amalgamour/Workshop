@@ -253,6 +253,28 @@ fn need_item_goes_up_to_prime_and_prime_answers() {
     assert!(fs::read_to_string(e.page().join("00.md")).unwrap().contains("src/, lib/ (from t1, t2)"));
 }
 
+/// Pass 5: generated RETURN-TEMPLATE leads with Did/Blocked/Need.
+#[test]
+fn pass5_return_template_leads_with_disposition() {
+    let e = Env::ready("p5ret");
+    e.draft("src/a.rs", "cargo --version");
+    e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
+    let t = fs::read_to_string(e.page().join("05.01/RETURN-TEMPLATE.md")).unwrap();
+    let body = t
+        .lines()
+        .skip_while(|l| l.starts_with('#') || l.trim().is_empty())
+        .collect::<Vec<_>>();
+    assert!(
+        !body.is_empty() && body[0].starts_with("disposition:"),
+        "RETURN-TEMPLATE must lead with disposition: {t}"
+    );
+    assert!(
+        body[0].contains("Did") && body[0].contains("Blocked") && body[0].contains("Need"),
+        "disposition line must name Did/Blocked/Need: {}",
+        body[0]
+    );
+}
+
 /// Pass 4: page answer prints a result; retry is already_done=6 and does not duplicate the log.
 #[test]
 fn pass4_page_answer_prints_and_is_idempotent() {

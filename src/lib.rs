@@ -122,7 +122,7 @@ Session commands (inside workstation>): help, show pack|links|job|board, answers
   walk, claim wNN, stop, check/signoff/close (actor always shown; framing).
 Worldcraft Stage 0.5 gate (JSON with --json; stable exit codes 0/1/2/3/4):
   workers register|list|status|set-state|message --id ID [--state S] [--text T] --model M --provider P --capabilities builder,checker --as NAME
-  packs create|issue|pull|question|answer|pause|resume|reject|inspect --id ID ... --as NAME
+  packs create|issue|pull|question|answer|pause|resume|reject|supersede|inspect --id ID [--successor ID] [--predecessor ID] ... --as NAME
   returns submit|list|inspect --id ID --disposition Did|Blocked|Need [--file PATH] --as NAME
   checks assign|submit|inspect|list --id ID --outcome pass|fail --as NAME
   projects status | events list [--since N] | handoff export | gate verify|rebuild
