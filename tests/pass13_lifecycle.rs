@@ -155,11 +155,14 @@ fn launch_passes_prompt_and_pack_env() {
     let root = scratch();
     book(&root);
     make_issued_pack(&root, "A001");
+    // Pass 20: write via temp + rename so the waiter never observes a partial env.txt
+    // (Prima: flake where the file existed before PROMPT_OK=1 was flushed).
     let script = write_script(
         &root,
         "echo-env.sh",
         "#!/bin/sh\n\
 OUT=\"${WS_WORKER_ROOT}/evidence/env.txt\"\n\
+TMP=\"${OUT}.tmp\"\n\
 mkdir -p \"$(dirname \"$OUT\")\"\n\
 {\n\
   echo \"MODE=$WS_MODE\"\n\
@@ -171,7 +174,8 @@ mkdir -p \"$(dirname \"$OUT\")\"\n\
   test -f \"$WS_PROMPT_FILE\" && echo PROMPT_OK=1\n\
   test -f \"$WS_PACK_FILE\" && echo PACK_OK=1\n\
   test -f \"$WS_SESSION_FILE\" && echo SESSION_OK=1\n\
-} > \"$OUT\"\n\
+} > \"$TMP\"\n\
+mv \"$TMP\" \"$OUT\"\n\
 # stay alive briefly so status can see Running\n\
 sleep 2\n",
     );

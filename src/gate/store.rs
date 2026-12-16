@@ -1425,7 +1425,9 @@ impl Store {
             .display()
             .to_string();
 
-        // Pass 16: snapshot peer worker trees so a live cross-worker write is caught at return.
+        // Pass 16 + Pass 20: snapshot peer worker trees at pull. Attribution at return
+        // uses the gate log (WS-D6): peer-authored events after this fence are activity,
+        // not an unauthorized write by the submitting worker.
         let isolation_fence = snapshot_peer_worker_trees(root, actor);
         let ev = self.append(
             "pack.pull",
@@ -1449,14 +1451,26 @@ impl Store {
         write_json(&pack_path, &pack_now).map_err(StoreErr::Other)?;
         let empty = empty_return_form(&pack_now);
         let ret_path = work_dir.join("RETURN.json");
-        write_json(&ret_path, &empty).map_err(StoreErr::Other)?;
-        // Pass 5: human fillable form that literally leads with Did/Blocked/Need.
+        // Pass 20 / DEFECT 2: keep a filled RETURN on repeat pull (preserve bytes)
+        // when it still pins the current pack_hash. Re-issue bumps pack_hash → fresh
+        // template (M07). Choice: preserve over confirm — safer on a non-interactive CLI.
+        let cur_hash = pack_now["pack_hash"].as_str();
+        let ret_preserved = preserve_existing_return_form(&ret_path, &empty, cur_hash)?;
         let ret_txt = work_dir.join("RETURN.txt");
-        fs::write(&ret_txt, empty_return_text(&pack_now)).map_err(|e| StoreErr::Other(e.to_string()))?;
-        // Mirror empty return under return/<pack>/ for Codex §4 provenance folder.
-        write_json(&return_dir.join("RETURN.json"), &empty).map_err(StoreErr::Other)?;
-        fs::write(return_dir.join("RETURN.txt"), empty_return_text(&pack_now))
-            .map_err(|e| StoreErr::Other(e.to_string()))?;
+        if ret_preserved {
+            // leave RETURN.txt as-is when JSON was preserved
+        } else {
+            fs::write(&ret_txt, empty_return_text(&pack_now))
+                .map_err(|e| StoreErr::Other(e.to_string()))?;
+        }
+        // Mirror under return/<pack>/ — same preserve rule.
+        let mirror_json = return_dir.join("RETURN.json");
+        let mirror_preserved = preserve_existing_return_form(&mirror_json, &empty, cur_hash)?;
+        let mirror_txt = return_dir.join("RETURN.txt");
+        if !mirror_preserved {
+            fs::write(&mirror_txt, empty_return_text(&pack_now))
+                .map_err(|e| StoreErr::Other(e.to_string()))?;
+        }
 
         Ok(json!({
             "pack_id": id,
@@ -1469,7 +1483,9 @@ impl Store {
             "return_dir": return_dir.display().to_string(),
             "evidence_dir": evidence_dir.display().to_string(),
             "layout": layout,
+            "return_preserved": ret_preserved,
             "event": ev["n"],
+            "isolation_fence_n": ev["n"],
         }))
     }
 
@@ -2012,8 +2028,8 @@ impl Store {
             }
         }
 
-        // Pass 16: live isolation — peer worker trees must match the pull fence.
-        verify_isolation_fence(&self.root, builder, &pack)?;
+        // Pass 16 + Pass 20: live isolation with actor attribution from the gate log.
+        verify_isolation_fence(&self.root, builder, &pack, &self.events, &self.packs)?;
 
         // Protected paths: recheck hashes vs assign baseline. Never silent.
         let (protected_changes, ungranted) =
@@ -3014,6 +3030,8 @@ fn apply_event(
             if let Some(fence) = body.get("isolation_fence") {
                 pack["isolation_fence"] = fence.clone();
             }
+            // Pass 20: fence event n — peer activity after this is attributed via the log.
+            pack["isolation_fence_n"] = json!(ev["n"]);
             if let Some(w) = workers.get_mut(actor) {
                 w["state"] = json!("Running");
                 w["last_activity_unix"] = json!(unix);
@@ -4374,7 +4392,7 @@ fn ensure_worker_layout(root: &Path, id: &str) -> SRes<Value> {
         "software_enforced": [
             "worker id cannot contain path separators or ..",
             "return --file must be under workers/<id>/",
-            "cross-worker: live writes into another worker's tree refuse return (exit 3); files_changed under workers/<other>/ refused",
+            "cross-worker: unattributed live writes into an idle peer tree refuse return (exit 3); peer activity in the gate log is not your write; files_changed under workers/<other>/ refused",
             "file-permissions (when set) is may-touch for Did files_changed",
             "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
             "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
@@ -4402,8 +4420,8 @@ Codex §4 workspace. This folder is your isolated place to experiment, build, te
 ## software-enforced (Workstation refuses)\n\n\
 - Your worker id cannot escape `workers/` (no `/`, `\\`, or `..`).\n\
 - `returns submit --file` must point inside `workers/{id}/`.\n\
-- Cross-worker isolation: a live write into another worker's folder (detected against the pull fence) refuses the return (exit 3).\n\
-  `files_changed` paths under `workers/<other>/` are refused.\n\
+- Cross-worker isolation: a live write into another worker's folder (unattributed change to an idle peer tree since pull, per the gate log) refuses the return (exit 3).\n\
+  Peer activity recorded in `.ws/gate/events.jsonl` is not treated as your write. `files_changed` paths under `workers/<other>/` are refused.\n\
 - Pack `file-permissions` (when set) is may-touch: Did `files_changed` outside the grant refuses (exit 3).\n\
 - Roles: pull/return need builder capability; check submit needs checker capability; Prime creates/issues/accepts.\n\
 - Project protected paths (world rules, acceptance fixtures) are hashed when a pack is assigned.\n\
@@ -4489,34 +4507,90 @@ fn fingerprint_tree(dir: &Path) -> String {
     format!("{count}:{max_m}")
 }
 
-fn verify_isolation_fence(root: &Path, actor: &str, pack: &Value) -> SRes<()> {
+/// Pass 20 / DEFECT 2: preserve an existing RETURN when its pack_hash still matches.
+/// Missing file or stale hash (re-issue) → write a fresh empty template.
+fn preserve_existing_return_form(
+    path: &Path,
+    empty: &Value,
+    current_pack_hash: Option<&str>,
+) -> SRes<bool> {
+    if path.is_file() {
+        if let Ok(raw) = fs::read_to_string(path) {
+            if let Ok(existing) = serde_json::from_str::<Value>(&raw) {
+                let existing_hash = existing["pack_hash"].as_str();
+                if existing_hash.is_some() && existing_hash == current_pack_hash {
+                    return Ok(true);
+                }
+            }
+        }
+    }
+    write_json(path, empty).map_err(StoreErr::Other)?;
+    Ok(false)
+}
+
+/// Pass 16 + Pass 20: refuse unattributed changes to *idle* peer trees.
+///
+/// Activity vs write attribution (Director Pass 20):
+/// - Peer tree fingerprint changed **and** the gate log shows that peer as `actor`
+///   on an event after `isolation_fence_n` → **peer activity** (allowed).
+/// - Peer tree fingerprint changed **and** that peer has an open pulled assignment
+///   (Claimed/Running/Blocked) → **peer mid-work** (allowed; evidence under their
+///   own tree is not a gate event, so open assignment attributes the activity).
+/// - Peer tree fingerprint changed **and** neither of the above →
+///   **unauthorized write** into an idle peer tree (refuse exit 3).
+/// - Claimed `files_changed` under `workers/<other>/` still refused separately.
+fn verify_isolation_fence(
+    root: &Path,
+    actor: &str,
+    pack: &Value,
+    events: &[Value],
+    packs: &BTreeMap<String, Value>,
+) -> SRes<()> {
     let Some(fence) = pack["isolation_fence"].as_object() else {
         return Ok(());
     };
     if fence.is_empty() {
         return Ok(());
     }
+    let fence_n = pack["isolation_fence_n"].as_u64().unwrap_or(0);
     let now = snapshot_peer_worker_trees(root, actor);
     let Some(now_map) = now.as_object() else {
         return Ok(());
     };
-    let mut dirty = Vec::new();
+    let mut dirty_unattributed = Vec::new();
     for (peer, old_v) in fence {
         let old = old_v.as_str().unwrap_or("");
         let new = now_map
             .get(peer)
             .and_then(|v| v.as_str())
             .unwrap_or("");
-        if old != new {
-            dirty.push(peer.clone());
+        if old == new {
+            continue;
         }
+        // Peer-authored events after the fence count as that peer's own activity.
+        let peer_logged = events.iter().any(|ev| {
+            let n = ev["n"].as_u64().unwrap_or(0);
+            n > fence_n && ev["actor"].as_str() == Some(peer.as_str())
+        });
+        // Open pulled assignment: peer may write evidence/build without a gate event.
+        let peer_mid_work = packs.values().any(|p| {
+            p["builder"].as_str() == Some(peer.as_str())
+                && matches!(
+                    p["state"].as_str(),
+                    Some("Claimed") | Some("Running") | Some("Blocked")
+                )
+        });
+        if peer_logged || peer_mid_work {
+            continue;
+        }
+        dirty_unattributed.push(peer.clone());
     }
-    if dirty.is_empty() {
+    if dirty_unattributed.is_empty() {
         return Ok(());
     }
     Err(StoreErr::Refused(format!(
         "cross-worker write refused: peer tree(s) changed since pull: {}",
-        dirty
+        dirty_unattributed
             .iter()
             .map(|p| format!("workers/{p}/"))
             .collect::<Vec<_>>()

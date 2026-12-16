@@ -148,6 +148,15 @@ Each pass: acceptance/tests first, then code; never break earlier greens; report
 | **17b (done)** | Director rulings Dec 16 2026 8:46 AM CST: Q-USAGE empty wired hook (3.13); Q-PAID cost ledger in gate log, no paid limit (10.9 built; 10.16 deferred). Replace Pass 18 `not yet ruled` markers. | 3.13 (hook), 10.9 (ledger); 10.16 ruled-deferred | 10.16 not closed — deferred by ruling; no refuse-on-cost. |
 | **18 (done)** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on guided session; gate JSON/log remain SoT. | 10.1, 10.2, 10.3, 10.4 | tip `95439b1…`. ~~Usage/cost: counts + `not yet ruled` until 17b.~~ → Pass 17b markers. |
 | **19 (done)** | Eight unnamed partly rows bound by recount: TUI project pause/resume (10.6); TUI set-priority (10.7); max_failed_attempts proof + surface (10.12); launch env credential scrub (10.18); needs_human live (3.18); validate reason (5.12); Did explanation + why_approach (7.6, 7.7). | 10.6, 10.7, 10.12, 10.18, 3.18, 5.12, 7.6, 7.7 | tip `bc12d42…` |
+| **20 (done)** | Director-authorized defect fix (11:00 AM CST Dec 16): (1) false cross-worker refusals under concurrent peer activity — attribute via gate log + open assignment; (2) repeat `packs pull` preserves filled `RETURN.json` when pack_hash matches; (3) Pass 13 `launch_passes_prompt_and_pack_env` env.txt race — atomic temp+rename. Feature pause holds; no new Codex rows. | defect fix (4.2–4.4/4.10/5.10/10.17 stay built, stronger concurrent proof) | tip on `work/cursor` |
+
+### Pass 20 — Director defect fix (Matthew, 11:00 AM CST Dec 16) — redraft
+
+~~Pass 16 peer fence treated any peer-tree fingerprint change as a cross-worker write.~~ → **Pass 20:** attribute via the gate log + open assignment: peer-authored events after `isolation_fence_n`, or a peer with Claimed/Running/Blocked as builder, count as **peer activity** (allowed); unattributed changes to an **idle** peer tree still refuse exit 3. Refusal text unchanged.
+
+~~Repeat `packs pull` always rewrote empty RETURN.~~ → **Pass 20 choice: preserve** existing `RETURN.json` byte-identical when its `pack_hash` still matches the current pack (first pull still writes the template; re-issue bumps hash → fresh template). Why: safer than interactive confirm on a non-interactive gate CLI; filled work must not be wiped; M07 pin still holds after re-issue.
+
+~~`launch_passes_prompt_and_pack_env` waited only until `env.txt` existed.~~ → **Pass 20:** worker script writes `env.txt.tmp` then `mv` into place so the waiter never reads a partial file. Assertions unchanged.
 
 ### Director rulings (Matthew, Dec 16 2026, 8:46 AM CST) — redraft
 
