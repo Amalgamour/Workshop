@@ -34,6 +34,13 @@ pub fn exit_code_for(err: &str) -> i32 {
     if low.contains("log entry") && low.contains("out of order") {
         return gate::ExitCode::Error.as_i32();
     }
+    // Pass 11: other-worker claim is refused 3 ("first claim wins"), even though the
+    // message also says "already claimed". Same-worker / already-issued stay 6.
+    if (low.starts_with("refused:") || low.starts_with("refused, nothing written:"))
+        && low.contains("first claim wins")
+    {
+        return gate::ExitCode::Refused.as_i32();
+    }
     // Idempotent retries only — do not match "already halted" style log reasons.
     if low.contains("already claimed")
         || low.contains("already issued")
@@ -45,6 +52,7 @@ pub fn exit_code_for(err: &str) -> i32 {
         || low.contains("already in state")
         || low.contains("already locked")
         || low.contains("already released")
+        || low.contains("already open for")
     {
         return gate::ExitCode::AlreadyDone.as_i32();
     }

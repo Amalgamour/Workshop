@@ -248,7 +248,7 @@ fn work_commit(r: &Root, addr: &str, hash: &str) -> String {
     let rel = format!(".workshop/returns/{addr}.05.01.md");
     fs::create_dir_all(work.join(".workshop/returns")).unwrap();
     let pack_md = fs::read_to_string(r.root.join("pages").join(addr).join("05.01/PACK.md")).unwrap();
-    let text = if pack_md.contains("templates:   5") {
+    let text = if pack_md.contains("templates:   5") || pack_md.contains("templates:   6") {
         format!(
             "pack: {hash}\ndone: set a to 2\nchanged: modify src/a.rs\nnoticed: none\nw01:\n  why: lab fixture\n  status: done\n  did: a is 2\n  issues: none\npack review: none\nproof: cargo --version\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
         )

@@ -469,7 +469,10 @@ impl Store {
         json!({ "workers": self.workers.values().cloned().collect::<Vec<_>>() })
     }
 
-    pub fn workers_status(&self, id: Option<&str>) -> Result<Value, String> {
+    pub fn workers_status(&mut self, id: Option<&str>) -> Result<Value, String> {
+        // Pass 11: dead process while "Running" → worker.exit + state follows.
+        self.reconcile_worker_exits("system")
+            .map_err(|e| format!("{e:?}"))?;
         match id {
             Some(id) => {
                 let mut w = self.load_worker(id).map_err(|e| format!("{e:?}"))?;
@@ -481,6 +484,41 @@ impl Store {
             }
             None => Ok(self.workers_list()),
         }
+    }
+
+    /// When a launched process has exited, append `worker.exit` and move state off Running.
+    pub fn reconcile_worker_exits(&mut self, actor: &str) -> SRes<Vec<String>> {
+        let mut exited = Vec::new();
+        let ids: Vec<String> = self.workers.keys().cloned().collect();
+        for id in ids {
+            let w = match self.workers.get(&id) {
+                Some(w) => w.clone(),
+                None => continue,
+            };
+            let state = w["state"].as_str().unwrap_or("");
+            if state != "Running" && state != "Starting" {
+                continue;
+            }
+            let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+            if process_alive(pid) {
+                continue;
+            }
+            let cwd = worker_cwd(&self.root, &id, &w);
+            let exit_code = read_worker_exit_code(&cwd);
+            let _ = self.append(
+                "worker.exit",
+                actor,
+                json!({
+                    "id": id,
+                    "pid": pid,
+                    "exit_code": exit_code,
+                    "from": state,
+                    "state": "Failed",
+                }),
+            )?;
+            exited.push(id);
+        }
+        Ok(exited)
     }
 
     pub fn workers_register(
@@ -627,6 +665,7 @@ impl Store {
     pub fn workers_launch(&mut self, actor: &str, id: &str) -> SRes<Value> {
         self.ensure_project_active()?;
         validate_worker_id(id)?;
+        let _ = self.reconcile_worker_exits(actor)?;
         let w = self.load_worker(id)?;
         let pid = w["pid"].as_u64().unwrap_or(0) as u32;
         if w["state"].as_str() == Some("Running") && process_alive(pid) {
@@ -706,6 +745,7 @@ impl Store {
     pub fn workers_resume(&mut self, actor: &str, id: &str) -> SRes<Value> {
         self.ensure_project_active()?;
         validate_worker_id(id)?;
+        let _ = self.reconcile_worker_exits(actor)?;
         let w = self.load_worker(id)?;
         let pid = w["pid"].as_u64().unwrap_or(0) as u32;
         if w["state"].as_str() == Some("Running") && process_alive(pid) {
@@ -1077,12 +1117,10 @@ impl Store {
         Ok(json!({ "id": id, "paused": false, "state": pack["state"], "event": ev["n"] }))
     }
 
-    pub fn packs_inspect(&self, id: Option<&str>) -> Value {
+    pub fn packs_inspect(&self, id: Option<&str>) -> SRes<Value> {
         match id {
-            Some(id) => self
-                .load_pack(id)
-                .unwrap_or_else(|e| json!({"error": format!("{e:?}")})),
-            None => json!({ "packs": self.packs.values().cloned().collect::<Vec<_>>() }),
+            Some(id) => Ok(self.load_pack(id)?),
+            None => Ok(json!({ "packs": self.packs.values().cloned().collect::<Vec<_>>() })),
         }
     }
 
@@ -1196,6 +1234,19 @@ impl Store {
 
         let content_hash = hash_json(&body);
         let predecessor = pack["predecessor"].clone();
+        // Pass 11: identical retry is already_done=6 (no duplicate return.submit).
+        if let Some(arr) = pack["returns"].as_array() {
+            if let Some(prev) = arr.last() {
+                let same_hash = prev["content_hash"].as_str() == Some(content_hash.as_str());
+                let same_disp = prev["disposition"].as_str() == Some(disp);
+                let same_rev = prev["pack_revision"] == pack["revision"];
+                if same_hash && same_disp && same_rev {
+                    return Err(StoreErr::AlreadyDone(format!(
+                        "return already submitted for pack {id} (content_hash {content_hash})"
+                    )));
+                }
+            }
+        }
         let ev = self.append(
             "return.submit",
             actor,
@@ -1596,6 +1647,21 @@ fn apply_event(
             w["last_stop_unix"] = json!(unix);
             w["last_activity_unix"] = json!(unix);
             w["process_kind"] = json!("worker.stop");
+        }
+        "worker.exit" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let w = workers
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("worker.exit missing worker {id}")))?;
+            w["state"] = json!(body["state"].as_str().unwrap_or("Failed"));
+            if let Some(pid) = body.get("pid") {
+                w["pid"] = pid.clone();
+            }
+            w["exit_code"] = body["exit_code"].clone();
+            w["last_exit_unix"] = json!(unix);
+            w["last_activity_unix"] = json!(unix);
+            w["process_kind"] = json!("worker.exit");
+            w["process_alive"] = json!(false);
         }
         "worker.message" => {
             let to = body["to"].as_str().unwrap_or("");
@@ -2321,10 +2387,25 @@ fn process_alive(pid: u32) -> bool {
 
 fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u32> {
     fs::create_dir_all(cwd).map_err(|e| StoreErr::Other(e.to_string()))?;
-    let stdout_path = cwd.join("process.stdout");
-    let stderr_path = cwd.join("process.stderr");
+    // Pass 11: WS_WORKER_ROOT must be absolute — process cwd is already the worker folder.
+    let abs_cwd = cwd
+        .canonicalize()
+        .unwrap_or_else(|_| cwd.to_path_buf());
+    let abs_root = root
+        .canonicalize()
+        .unwrap_or_else(|_| root.to_path_buf());
+    let stdout_path = abs_cwd.join("process.stdout");
+    let stderr_path = abs_cwd.join("process.stderr");
     let stdout = fs::File::create(&stdout_path).map_err(|e| StoreErr::Other(e.to_string()))?;
     let stderr = fs::File::create(&stderr_path).map_err(|e| StoreErr::Other(e.to_string()))?;
+
+    // Wrap so the child's exit code is recorded under the worker tree (Pass 11 worker.exit).
+    let exit_path = abs_cwd.join(".ws-exit-code");
+    let _ = fs::remove_file(&exit_path);
+    let wrap = format!(
+        "\"$0\" \"$@\"; ec=$?; echo \"$ec\" > \"{exit}\"; exit \"$ec\"",
+        exit = exit_path.display()
+    );
 
     // Linux/sh: always run through `sh` so scripts need no +x bit quirks.
     let mut cmd = if cfg!(windows) {
@@ -2333,13 +2414,13 @@ fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u3
         c
     } else {
         let mut c = Command::new("sh");
-        c.arg(exe);
+        c.args(["-c", &wrap, exe]);
         c
     };
-    cmd.current_dir(cwd)
-        .env("WORKSTATION_ROOT", root)
+    cmd.current_dir(&abs_cwd)
+        .env("WORKSTATION_ROOT", &abs_root)
         .env("WS_WORKER_ID", id)
-        .env("WS_WORKER_ROOT", cwd)
+        .env("WS_WORKER_ROOT", &abs_cwd)
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
@@ -2353,6 +2434,14 @@ fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u3
     // Detach: keep the OS process; gate tracks it by pid in the log.
     std::mem::forget(child);
     Ok(pid)
+}
+
+fn read_worker_exit_code(cwd: &Path) -> i32 {
+    let path = cwd.join(".ws-exit-code");
+    fs::read_to_string(&path)
+        .ok()
+        .and_then(|s| s.trim().parse().ok())
+        .unwrap_or(-1)
 }
 
 fn stop_worker_process(pid: u32) -> SRes<()> {

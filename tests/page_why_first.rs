@@ -44,17 +44,20 @@ fn v5_return_missing_why_is_refused_and_logged() {
     assert!(!ok, "{out}");
     assert!(out.contains("has no 'why:'"), "{out}");
     assert!(!out.contains("must start with done, need or blocked"), "{out}");
-    assert!(out.contains("return refused (recorded)"), "{out}");
+    assert!(
+        out.contains("refused: return recorded") || out.contains("return refused (recorded)"),
+        "{out}"
+    );
     assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
 }
 
-/// A plain draft records template 4. A draft that names 5 records 5. Any other value is refused.
+/// A plain draft records template 6 (Pass 11). Naming 5 still packs as 5.
 #[test]
-fn plain_draft_packs_as_5() {
-    let plain = Env::ready("yf-t5d");
+fn plain_draft_packs_as_6() {
+    let plain = Env::ready("yf-t6d");
     plain.draft("src/a.rs", "cargo --version");
     plain.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
-    assert!(plain.log().contains("\"templates\":\"5\""), "{}", plain.log());
+    assert!(plain.log().contains("\"templates\":\"6\""), "{}", plain.log());
 }
 
 #[test]
@@ -176,7 +179,7 @@ fn override_decline_does_not_rewrite_job() {
 fn draft_naming_bad_template_is_refused() {
     let bad = Env::ready("yf-t9");
     bad.draft_jobs("src/a.rs", "cargo --version", "templates: 9\nw01: set a to 2");
-    bad.held_no("05", "pri", &["pack", PG, "1", "--as", "pri"], "not 1, 2, 3, 4, or 5");
+    bad.held_no("05", "pri", &["pack", PG, "1", "--as", "pri"], "not 1, 2, 3, 4, 5, or 6");
 }
 
 /// A version 5 return with one old job line is refused, and the log records return-refused.
@@ -192,7 +195,7 @@ fn v5_return_with_one_legacy_line_is_refused_and_logged() {
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(!ok, "{out}");
     assert!(out.contains("has no 'why:'"), "{out}");
-    assert!(out.contains("return refused (recorded)"), "{out}");
+    assert!(out.contains("refused: return recorded") || out.contains("return refused (recorded)"), "{out}");
     assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
 }
 
@@ -332,7 +335,7 @@ fn pack_review_missing_refuses_the_return() {
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(!ok, "{out}");
     assert!(out.contains("pack review"), "{out}");
-    assert!(out.contains("return refused (recorded)"), "{out}");
+    assert!(out.contains("refused: return recorded") || out.contains("return refused (recorded)"), "{out}");
     assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
 }
 

@@ -338,7 +338,8 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                 }
                 "inspect" | "list" => {
                     let id = a.flag("id");
-                    Ok(store.packs_inspect(id))
+                    // Pass 11: missing pack → exit 2 + ok:false (never ok:true with error body).
+                    store.packs_inspect(id).map_err(map_store_err)
                 }
                 "reject" => {
                     need_who(who)?;

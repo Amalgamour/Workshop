@@ -335,12 +335,18 @@ fn pass3_page_exit_codes_already_done_vs_refused() {
     assert_eq!(code, 6, "already issued must exit 6: {out}");
     assert!(out.contains("already issued"), "{out}");
     e.held("05", "bob", &["claim", PG, "1", "--as", "bob"]);
-    // already claimed → 6
+    // Pass 11: other worker claim → refused 3 (not already_done 6)
     e.lock("05", "eve");
     let (code, out) = e.wf_code(&["claim", PG, "1", "--as", "eve"]);
     e.unlock("eve");
-    assert_eq!(code, 6, "already claimed must exit 6: {out}");
+    assert_eq!(code, 3, "other worker claim must exit refused=3: {out}");
     assert!(out.contains("already claimed"), "{out}");
+    assert!(out.starts_with("refused:") || out.contains("refused:"), "{out}");
+    // same worker retry → already_done 6
+    e.lock("05", "bob");
+    let (code, out) = e.wf_code(&["claim", PG, "1", "--as", "bob"]);
+    e.unlock("bob");
+    assert_eq!(code, 6, "same worker re-claim must exit already_done=6: {out}");
     // builder self-check → 3
     let sha = e.work(1, &[("src/a.rs", "a = 2\n")], "w01: done - a");
     assert!(e.ret(1, &sha, "bob").0);
@@ -2813,7 +2819,8 @@ fn claim_refusals_escape_a_forged_holder() {
     let esc = "x\\u{1b}[2K\\u{d}Z\\u{202e}";
     lock_code(&e, "7.2.0.3", "05", "ann");
     let (code, out) = run_code(&e, &["claim", "7.2.0.3", "1", "--as", "ann"]);
-    assert_eq!(code, Some(6), "already claimed → already_done=6: {out}");
+    // Pass 11: other worker → refused 3 (same-worker retry stays already_done 6).
+    assert_eq!(code, Some(3), "other worker claim → refused=3: {out}");
     assert!(out.contains(&format!("refused: 05.01 is already claimed by {esc} (first claim wins)")), "{out}");
     no_raw_ctrl(&out);
     let (code, out) = run_code(&e, &["return", "7.2.0.3", "1", "--branch", "b", "--commit", "ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12", "--file", "f", "--as", "ann"]);
@@ -2838,11 +2845,12 @@ fn return_refusals_escape_forged_pack_branch_and_file() {
     let sha = "ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12";
     lock_code(&e, "7.2.0.4", "05", "pri");
     let (code, out) = run_code(&e, &["return", "7.2.0.4", "1", "--branch", "other", "--commit", sha, "--file", "f", "--as", "pri"]);
-    assert_eq!(code, Some(1), "{out}");
+    // Pass 11: refused returns exit 3 (policy), not generic error 1.
+    assert_eq!(code, Some(3), "{out}");
     assert!(out.contains(&format!("branch must be {esc}")), "{out}");
     no_raw_ctrl(&out);
     let (code, out) = run_code(&e, &["return", "7.2.0.4", "1", "--branch", bad, "--commit", sha, "--file", "other", "--as", "pri"]);
-    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(code, Some(3), "{out}");
     assert!(out.contains(&format!("return file must be {esc}")), "{out}");
     no_raw_ctrl(&out);
     unlock_code(&e, "7.2.0.4", "pri");
@@ -3316,7 +3324,7 @@ fn stripped_hashes_with_a_rechained_log_stay_invalid_after_fix() {
     let (code, out) = run_code(&e, &["verify", PG, "--fix"]);
     assert_eq!(code, Some(1), "{out}");
     let pack_n = entry_seqs(&e.log(), Some("pack"), Some(1), None)[0];
-    let want_links = format!("05.01: pack entry {pack_n} (templates 5) has no links recorded: invalid");
+    let want_links = format!("05.01: pack entry {pack_n} (templates 6) has no links recorded: invalid");
     assert!(
         out.contains(&want_links)
             || (out.contains("refused to reprint") && out.contains("hash mismatch")),
@@ -3435,7 +3443,7 @@ fn pack_print_includes_new_fields() {
     e.draft_jobs("src/a.rs", "cargo --version", "checker: cat\nclose: Prime only (D141)\nw01: set a to 2");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
     let pack = fs::read_to_string(e.page().join("05.01/PACK.md")).unwrap();
-    for want in ["checker:     cat", "close:       Prime only", "wf pin used: 1034432b", "check-tier:  full", "pack-mistakes:", "smoke:       none", "templates:   5"] {
+    for want in ["checker:     cat", "close:       Prime only", "wf pin used: 1034432b", "check-tier:  full", "pack-mistakes:", "smoke:       none", "templates:   6"] {
         assert!(pack.contains(want), "missing '{want}' in:\n{pack}");
     }
 }

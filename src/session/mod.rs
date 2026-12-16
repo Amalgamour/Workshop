@@ -59,25 +59,79 @@ pub fn run_with(root: &Path, opts: SessionOpts, pr: &mut dyn Prompter) -> Res<()
 
     let pack_rel = cfg_str(&cfg, "grammar_pack", "pack.tg.json");
     let pack_path = resolve_path(root, &pack_rel);
-    if !pack_path.exists() {
+    // Pass 11: plain `ws init` books have no grammar pack — run in book mode.
+    let (pack, title, book_mode) = if pack_path.exists() {
+        let pack: Value = read_json(&pack_path)?;
+        let title = pack
+            .pointer("/pack/title")
+            .and_then(|v| v.as_str())
+            .unwrap_or("pack")
+            .to_string();
+        (pack, title, false)
+    } else if root.join(".ws/book.json").is_file() {
+        let book: Value = read_json(&root.join(".ws/book.json"))?;
+        let project = book
+            .get("project_name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("book");
+        let first = book
+            .get("first_page")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let title = format!("{project} ({first})");
+        let pack = json!({
+            "grammar_version": "book",
+            "pack": {
+                "title": title,
+                "goals": [],
+                "done_when": "book session",
+                "grant": "."
+            },
+            "fields": [],
+            "book_mode": true,
+            "first_page": first,
+            "project_name": project,
+        });
+        (pack, title, true)
+    } else {
         return Err(format!(
-            "Pack not found: {}. Accepted form: put grammar_pack in .ws/config.json — next: show links",
+            "Pack not found: {}. Accepted form: put grammar_pack in .ws/config.json, or run ws init first — next: show links",
             pack_path.display()
         ));
-    }
-    let pack: Value = read_json(&pack_path)?;
-    let title = pack
-        .pointer("/pack/title")
-        .and_then(|v| v.as_str())
-        .unwrap_or("pack")
-        .to_string();
+    };
 
     let _ = levels::ensure_rules_file(&ws);
-    rebuild_folder_view(root, &ws, &cfg, &pack_path, &title)?;
+    if !book_mode {
+        rebuild_folder_view(root, &ws, &cfg, &pack_path, &title)?;
+    }
+
+    // Book mode: prefer names from ws init config when present.
+    if book_mode {
+        if let Some(p) = cfg.get("prime").and_then(|v| v.as_str()) {
+            if !p.is_empty() {
+                worker = p.to_string();
+            }
+        }
+        if worker.is_empty() || worker == "builder" {
+            if let Some(d) = cfg.get("director").or_else(|| cfg.get("person")).and_then(|v| v.as_str()) {
+                worker = d.to_string();
+            }
+        }
+        role = "prime".into();
+        if let Some(obj) = cfg.as_object_mut() {
+            obj.insert("worker".into(), json!(worker.clone()));
+            obj.insert("role".into(), json!(role.clone()));
+        }
+        let _ = write_json(&cfg_path, &cfg);
+    }
 
     identity_confirm(pr, &worker, &role)?;
     append_sign_in(&ws, &worker, &role)?;
-    pr.say(&format!("[{worker}/{role}] signed in. Pack: {title}"));
+    if book_mode {
+        pr.say(&format!("[{worker}/{role}] signed in. Book session: {title}"));
+    } else {
+        pr.say(&format!("[{worker}/{role}] signed in. Pack: {title}"));
+    }
 
     // Prefix tui- so this file does not collide with grammar walk sessions (same pack slug).
     let session_id = slug(&title);

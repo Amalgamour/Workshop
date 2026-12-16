@@ -305,7 +305,10 @@ fn run_session_inner(
         .unwrap_or(0) as usize;
 
     let total = items.len();
-    let ver5 = x.pack.as_ref().and_then(|p| p.get("templates")).and_then(|v| v.as_str()) == Some("5");
+    let ver5 = matches!(
+        x.pack.as_ref().and_then(|p| p.get("templates")).and_then(|v| v.as_str()),
+        Some("5") | Some("6")
+    );
     for (i, item) in items.iter().enumerate().skip(start_job) {
         for line in item.show_step(i + 1, total) {
             pr.say(&line);
@@ -330,8 +333,10 @@ fn run_session_inner(
                 NoteOutcome::Done => {
                     let job = note_as_job(&note_answers);
                     let pk = x.pack.as_ref();
-                    let ver5 =
-                        pk.and_then(|p| p.get("templates")).and_then(|v| v.as_str()) == Some("5");
+                    let ver5 = matches!(
+                        pk.and_then(|p| p.get("templates")).and_then(|v| v.as_str()),
+                        Some("5") | Some("6")
+                    );
                     let line = if ver5 {
                         format!(
                             "why: {}\nstatus: done\ndid: {}\nissues: {}\n",
@@ -1200,8 +1205,8 @@ fn build_return_text(
 ) -> Res<String> {
     let pk = x.pack.as_ref().ok_or("no pack")?;
     let hash = s(pk, "pack_hash");
-    let ver5 = pk.get("templates").and_then(|v| v.as_str()) == Some("5");
-    let ver4 = pk.get("templates").and_then(|v| v.as_str()) == Some("4") || ver5;
+    let ver5 = matches!(pk.get("templates").and_then(|v| v.as_str()), Some("5") | Some("6"));
+    let ver4 = matches!(pk.get("templates").and_then(|v| v.as_str()), Some("4")) || ver5;
     let g = |k: &str| {
         pack_answers
             .get(k)

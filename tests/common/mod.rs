@@ -231,7 +231,8 @@ impl Env {
         }
         fs::create_dir_all(self.root.join("game/.workshop/returns")).unwrap();
         let pack_md = fs::read_to_string(self.page().join(format!("05.{nn:02}/PACK.md"))).unwrap();
-        let ver5 = pack_md.contains("templates:   5");
+        // Why-first return shape for templates 5 and 6 (Pass 11 default).
+        let ver5 = pack_md.contains("templates:   5") || pack_md.contains("templates:   6");
         let job_lines = if ver5 && !jobs.contains("why:") {
             legacy_jobs_to_v5(jobs)
         } else {

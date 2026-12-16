@@ -207,7 +207,15 @@ pub fn build(
     answers: &BTreeMap<String, Value>,
     holder: &str,
 ) -> Res<Board> {
-    let (page, pass) = page_pass_from_cfg(cfg);
+    let (mut page, pass) = page_pass_from_cfg(cfg);
+    // Pass 11 book mode: first page from ws init when face05 is unset.
+    if page == "practice" {
+        if let Some(fp) = pack.get("first_page").and_then(|v| v.as_str()) {
+            if !fp.is_empty() {
+                page = fp.to_string();
+            }
+        }
+    }
     let pack_title = pack
         .pointer("/pack/title")
         .and_then(|v| v.as_str())

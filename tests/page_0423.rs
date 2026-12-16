@@ -225,7 +225,8 @@ fn second_claim_is_refused_while_one_claim_is_open() {
     e.issue_pass(2);
     lock(&e, "05", "bob", "claim 2");
     e.no(&["claim", PG, "2", "--as", "bob"], "a second claim is refused");
-    e.no(&["claim", PG, "1", "--as", "bob"], "first claim wins");
+    // Pass 11: same-worker re-claim is already_done (still names the holder).
+    e.no(&["claim", PG, "1", "--as", "bob"], "already claimed by bob");
     let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.pass(2).unwrap().claim.is_none());
     assert_eq!(p.pass(1).unwrap().tail, "open");

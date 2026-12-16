@@ -479,19 +479,18 @@ fn refuse_overlap(p: &Page, n: u32, mine: &[String], allow: Option<u32>) -> Res<
 }
 
 /// What a new pack records as its template version.
-/// A plain draft records "4". The draft may name 1, 2, 3, 4, or 5.
-/// Template 5 stays a candidate until a draft names it. render::TEMPLATE_VER
-/// stays the newest known version and is not the live default.
+/// Default is "6" (Pass 11: sealed prompt says `ws claim` / `ws return`).
+/// Versions 1–5 stay frozen for M07 past-pack reprints.
 fn pack_templates(fields: &Map<String, Value>) -> Res<String> {
     let raw = fields.get("templates").and_then(|v| v.as_str()).unwrap_or("").trim();
     if raw.is_empty() {
-        return Ok("5".to_string());
+        return Ok("6".to_string());
     }
-    if matches!(raw, "1" | "2" | "3" | "4" | "5") {
+    if matches!(raw, "1" | "2" | "3" | "4" | "5" | "6") {
         Ok(raw.to_string())
     } else {
         Err(format!(
-            "refused: template version '{}' is not 1, 2, 3, 4, or 5",
+            "refused: template version '{}' is not 1, 2, 3, 4, 5, or 6",
             chars::escape_line(raw)
         ))
     }
@@ -606,7 +605,17 @@ pub fn claim(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let n = nn(a, 1)?;
     let x = p.pass(n)?;
     if let Some(c) = &x.claim {
-        return Err(format!("refused: 05.{n:02} is already claimed by {} (first claim wins)", chars::escape_line(c)));
+        // Pass 11: same worker retry → already_done 6; other worker → refused 3.
+        if c == who {
+            return Err(format!(
+                "(already done): 05.{n:02} already claimed by {}",
+                chars::escape_line(c)
+            ));
+        }
+        return Err(format!(
+            "refused: 05.{n:02} is already claimed by {} (first claim wins)",
+            chars::escape_line(c)
+        ));
     }
     tail_is(x, &["pack"])?;
     let pk = x.pack.as_ref().ok_or_else(|| no_part(n, "pack"))?;
@@ -751,15 +760,68 @@ enum BookState {
 
 fn book_state(p: &Page) -> Res<BookState> {
     let looked = book_addr(&p.addr).filter(|id| id != &p.addr);
-    let Some(book) = book_page(p)? else {
-        return Ok(BookState::MissingBook { book: looked, person: p.person.clone() });
-    };
-    let person = if book.person.is_empty() { p.person.clone() } else { book.person.clone() };
-    if book.prime.is_empty() {
-        return Ok(BookState::MissingPrime { book: book.addr, person });
+    match book_page(p)? {
+        Some(book) => {
+            let person = if book.person.is_empty() {
+                p.person.clone()
+            } else {
+                book.person.clone()
+            };
+            if book.prime.is_empty() {
+                return Ok(BookState::MissingPrime {
+                    book: book.addr,
+                    person,
+                });
+            }
+            let revision = book.primes.last().map(|(_, from, _)| *from).unwrap_or(0);
+            Ok(BookState::Ready {
+                book: book.addr,
+                revision,
+                prime: book.prime,
+                person,
+            })
+        }
+        None => {
+            // Pass 11: this page *is* the book when there is no separate .0000 parent:
+            // plain `pNNNNNN` addresses, the .0000 identity page itself, or the first
+            // page recorded by `ws init` in `.ws/book.json`. Workshop work pages that
+            // merely lack a created .0000 stay MissingBook (lab_0423).
+            let self_book = book_addr(&p.addr).is_none()
+                || book_addr(&p.addr).as_deref() == Some(p.addr.as_str())
+                || is_ws_init_first_page(p);
+            if self_book && !p.prime.is_empty() {
+                let revision = p.primes.last().map(|(_, from, _)| *from).unwrap_or(0);
+                Ok(BookState::Ready {
+                    book: p.addr.clone(),
+                    revision,
+                    prime: p.prime.clone(),
+                    person: p.person.clone(),
+                })
+            } else {
+                Ok(BookState::MissingBook {
+                    book: looked,
+                    person: p.person.clone(),
+                })
+            }
+        }
     }
-    let revision = book.primes.last().map(|(_, from, _)| *from).unwrap_or(0);
-    Ok(BookState::Ready { book: book.addr, revision, prime: book.prime, person })
+}
+
+/// True when `.ws/book.json` names this page as `first_page` (plain / workshop `ws init`).
+fn is_ws_init_first_page(p: &Page) -> bool {
+    let Some(pages) = p.dir.parent() else {
+        return false;
+    };
+    let Some(root) = pages.parent() else {
+        return false;
+    };
+    let Ok(text) = std::fs::read_to_string(root.join(".ws/book.json")) else {
+        return false;
+    };
+    let Ok(v) = serde_json::from_str::<Value>(&text) else {
+        return false;
+    };
+    v.get("first_page").and_then(|x| x.as_str()) == Some(p.addr.as_str())
 }
 
 fn basis_value(state: &BookState) -> Value {
@@ -951,7 +1013,7 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
         need(!v.is_empty() && !v.starts_with('<'), format!("the return has no '{k}:' line filled in"))?;
     }
     let ver = x.pack.as_ref().and_then(|pk| pk.get("templates")).and_then(|v| v.as_str()).unwrap_or("1");
-    if ver == "4" || ver == "5" {
+    if matches!(ver, "4" | "5" | "6") {
         let v = f.get("design review").and_then(|v| v.as_str()).unwrap_or("");
         need(!v.is_empty() && !v.starts_with('<'), "the return has no 'design review:' line filled in. t416u: novel work is reviewed against the design documents before the return is complete")?;
     }
@@ -959,9 +1021,9 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
         .iter()
         .map(|(k, _)| (k.clone(), f.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string()))
         .collect();
-    // Version 5 always uses the why-block. A one-line job has no why, so it is refused.
-    // Versions 1 to 4 keep the first-word rule. A plain draft packs as 4, so the harness stays on that rule.
-    let why_first = ver == "5";
+    // Versions 5+ use the why-block. A one-line job has no why, so it is refused.
+    // Versions 1 to 4 keep the first-word rule.
+    let why_first = matches!(ver, "5" | "6");
     if why_first {
         why_first::require_pack_review(f.get("pack review").and_then(|v| v.as_str()))?;
     }
@@ -1087,7 +1149,8 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     match checked {
         Err(why) => {
             p.add("wf", "tool", "return-refused", json!({"pass": n, "by": who, "commit": sha_in, "why": why}))?;
-            Err(format!("return refused (recorded): {why}"))
+            // Pass 11: refused return is exit 3 (policy), not generic error 1.
+            Err(format!("refused: return recorded: {why}"))
         }
         Ok((c, text, changed, jobs)) => {
             let git_changed: Vec<Value> = changed.iter().map(|ch| json!({"letter": ch.letter.to_string(), "path": ch.path})).collect();
@@ -1612,6 +1675,16 @@ pub fn elevate(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(to == "prime" || (to == "person" && who == p.prime), "refused: --to prime (anyone), or --to person (only Prime sends it up)")?;
     let item = a.req("item")?;
     no_ctrl(item, "item")?;
+    // Pass 11: identical unanswered elevate is already_done — no duplicate question.
+    if let Some(prev) = p.elevs.iter().find(|e| {
+        e.pass == n && e.to == to && e.item == item && e.answer.is_none()
+    }) {
+        return Err(format!(
+            "(already done): elevation {} already open for 05.{n:02} to {to}: {}",
+            prev.seq,
+            chars::escape_line(item)
+        ));
+    }
     p.add(who, if who == p.prime { "prime" } else { "builder" }, "elevate", json!({"pass": n, "to": to, "item": item}))?;
     let seq = p.events.last().map(|e| e.seq).unwrap_or(0);
     // Pass 4: ask/elevate must print a result (not silence).
@@ -1829,18 +1902,20 @@ not done: none\nunprompted: none\noverflow: none\n";
     }
 
     #[test]
-    fn pack_templates_defaults_to_5_and_refuses_an_unknown_value() {
+    fn pack_templates_defaults_to_6_and_refuses_an_unknown_value() {
         let mut plain = serde_json::Map::new();
-        assert_eq!(super::pack_templates(&plain).unwrap(), "5");
+        assert_eq!(super::pack_templates(&plain).unwrap(), "6");
         plain.insert("templates".into(), serde_json::json!(""));
-        assert_eq!(super::pack_templates(&plain).unwrap(), "5");
+        assert_eq!(super::pack_templates(&plain).unwrap(), "6");
         plain.insert("templates".into(), serde_json::json!("5"));
         assert_eq!(super::pack_templates(&plain).unwrap(), "5");
+        plain.insert("templates".into(), serde_json::json!("6"));
+        assert_eq!(super::pack_templates(&plain).unwrap(), "6");
         plain.insert("templates".into(), serde_json::json!("4"));
         assert_eq!(super::pack_templates(&plain).unwrap(), "4");
         plain.insert("templates".into(), serde_json::json!("9"));
         let err = super::pack_templates(&plain).unwrap_err();
-        assert!(err.contains("not 1, 2, 3, 4, or 5"), "{err}");
+        assert!(err.contains("not 1, 2, 3, 4, 5, or 6"), "{err}");
     }
 
     #[test]
