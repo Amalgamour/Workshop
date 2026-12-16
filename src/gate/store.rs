@@ -182,6 +182,16 @@ impl Store {
     }
 
     fn append(&mut self, kind: &str, actor: &str, body: Value) -> SRes<Value> {
+        // Pass 17 / 10.15: resource use proxy — refuse mutations at max_events
+        // (set-limits / resume always allowed so the Director can raise the ceiling).
+        if kind != "project.set_limits" && kind != "project.resume" {
+            let max_ev = self.project["limits"]["max_events"].as_u64().unwrap_or(0);
+            if max_ev > 0 && self.events.len() as u64 >= max_ev {
+                return Err(StoreErr::Refused(format!(
+                    "max_events resource limit {max_ev} reached; Director must raise the limit"
+                )));
+            }
+        }
         let n = self.meta["next_event"].as_u64().unwrap_or(1);
         let ev = json!({
             "n": n,
@@ -287,10 +297,24 @@ impl Store {
     }
 
     pub fn project_status(&self) -> Value {
+        let open_decisions: Vec<Value> = self
+            .project
+            .get("decisions")
+            .and_then(|d| d.as_array())
+            .map(|a| {
+                a.iter()
+                    .filter(|d| d["status"].as_str() == Some("open"))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default();
+        let running = self.count_running_workers();
         json!({
             "project_name": self.meta["project_name"],
             "director": book_director(&self.root).unwrap_or_default(),
             "prime": book_prime(&self.root).unwrap_or_default(),
+            // Pass 17 / 9.3: current project objective for a replacement Prime.
+            "objective": self.project.get("objective").cloned().unwrap_or(json!("")),
             "paused": self.project["paused"],
             "pause_why": self.project["pause_why"],
             "paused_by": self.project["paused_by"],
@@ -298,7 +322,10 @@ impl Store {
             "limits": self.project["limits"].clone(),
             // Pass 15 / 9.2: accepted baseline for a replacement Prime.
             "accepted_baseline": self.project.get("accepted_baseline").cloned().unwrap_or(Value::Null),
+            // Pass 17 / 9.8: open decisions (escalations awaiting Director).
+            "open_decisions": open_decisions,
             "workers": self.workers.len(),
+            "running_workers": running,
             "packs": self.packs.len(),
             "knowledge": self.knowledge.len(),
             "events": self.events.len(),
@@ -312,6 +339,19 @@ impl Store {
             })).collect::<Vec<_>>(),
             "cost": self.cost_summary(),
         })
+    }
+
+    fn count_running_workers(&self) -> u64 {
+        self.workers
+            .values()
+            .filter(|w| {
+                if w["state"].as_str() != Some("Running") {
+                    return false;
+                }
+                let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+                pid > 0 && process_alive(pid)
+            })
+            .count() as u64
     }
 
     fn cost_summary(&self) -> Value {
@@ -406,11 +446,19 @@ impl Store {
         actor: &str,
         max_workers: Option<u64>,
         max_failed_attempts: Option<u64>,
+        max_auto_retries: Option<u64>,
+        max_events: Option<u64>,
+        require_approval: Option<&str>,
     ) -> SRes<Value> {
         self.require_director(actor)?;
-        if max_workers.is_none() && max_failed_attempts.is_none() {
+        if max_workers.is_none()
+            && max_failed_attempts.is_none()
+            && max_auto_retries.is_none()
+            && max_events.is_none()
+            && require_approval.is_none()
+        {
             return Err(StoreErr::Invalid(
-                "projects set-limits needs --max-workers and/or --max-failed-attempts".into(),
+                "projects set-limits needs --max-workers, --max-failed-attempts, --max-auto-retries, --max-events, and/or --require-approval".into(),
             ));
         }
         let mut body = json!({ "director": actor });
@@ -420,8 +468,40 @@ impl Store {
         if let Some(n) = max_failed_attempts {
             body["max_failed_attempts"] = json!(n);
         }
+        if let Some(n) = max_auto_retries {
+            body["max_auto_retries"] = json!(n);
+        }
+        if let Some(n) = max_events {
+            body["max_events"] = json!(n);
+        }
+        if let Some(s) = require_approval {
+            body["require_approval"] = json!(s);
+        }
         let ev = self.append("project.set_limits", actor, body)?;
         Ok(json!({ "project": self.project.clone(), "event": ev["n"] }))
+    }
+
+    /// Pass 17 / 9.3: set the current project objective (Prime or Director).
+    pub fn project_set_objective(&mut self, actor: &str, text: &str) -> SRes<Value> {
+        if text.trim().is_empty() {
+            return Err(StoreErr::Invalid(
+                "projects set-objective needs non-empty --text".into(),
+            ));
+        }
+        // Director or Prime may set it.
+        if self.require_director(actor).is_err() {
+            self.require_prime_actor(actor)?;
+        }
+        let ev = self.append(
+            "project.set_objective",
+            actor,
+            json!({ "text": text, "by": actor }),
+        )?;
+        Ok(json!({
+            "objective": text,
+            "project": self.project.clone(),
+            "event": ev["n"],
+        }))
     }
 
     /// Declare project protected paths (world rules, acceptance fixtures). Director only.
@@ -614,15 +694,18 @@ impl Store {
         extra: &Value,
     ) -> SRes<Value> {
         validate_worker_id(id)?;
-        let max_w = self.project["limits"]["max_workers"].as_u64().unwrap_or(0);
-        if max_w > 0 && self.workers.len() as u64 >= max_w && !self.workers.contains_key(id) {
+        // Pass 17 / 10.14: registered workers may not create workers (recursive).
+        if self.workers.contains_key(actor) {
             return Err(StoreErr::Refused(format!(
-                "max_workers limit {max_w} reached; Director must raise the limit"
+                "recursive worker creation refused: worker {actor} may not register workers"
             )));
         }
+        // Pass 17 / 10.11: max_workers counts *running* workers (enforced at launch),
+        // not registered count.
         if self.workers.contains_key(id) {
             return Err(StoreErr::AlreadyDone(format!("worker already registered: {id}")));
         }
+        self.consume_approval_if_required("register", id)?;
         let capabilities: Vec<String> = caps
             .split(',')
             .map(|s| s.trim().to_string())
@@ -763,6 +846,28 @@ impl Store {
                 "worker {id} already running (pid {pid})"
             )));
         }
+        // Pass 17 / 10.11: concurrent = running processes.
+        let max_w = self.project["limits"]["max_workers"].as_u64().unwrap_or(0);
+        if max_w > 0 {
+            let running = self.count_running_workers();
+            if running >= max_w {
+                return Err(StoreErr::Refused(format!(
+                    "max_workers limit {max_w} reached ({running} running); Director must raise the limit or stop a worker"
+                )));
+            }
+        }
+        // Pass 17 / 10.13: automatic retry budget after Failed exits.
+        let max_retries = self.project["limits"]["max_auto_retries"]
+            .as_u64()
+            .unwrap_or(0);
+        let retries = w["auto_retry_count"].as_u64().unwrap_or(0);
+        let prev_failed = w["state"].as_str() == Some("Failed");
+        if max_retries > 0 && prev_failed && retries >= max_retries {
+            return Err(StoreErr::Refused(format!(
+                "worker {id} hit max_auto_retries ({max_retries}); Director must raise the limit"
+            )));
+        }
+        self.consume_approval_if_required("launch", id)?;
         let exe = w["executable"].as_str().unwrap_or("").to_string();
         if exe.trim().is_empty() {
             return Err(StoreErr::Refused(format!(
@@ -802,6 +907,7 @@ impl Store {
                 append_logs: false,
             },
         )?;
+        let next_retries = if prev_failed { retries.saturating_add(1) } else { retries };
         let ev = self.append(
             "worker.launch",
             actor,
@@ -818,6 +924,7 @@ impl Store {
                 "pack_file": handoff.pack_rel,
                 "session_id": session.session_id,
                 "session_file": session.rel,
+                "auto_retry_count": next_retries,
             }),
         )?;
         let w = self.load_worker(id)?;
@@ -2133,6 +2240,19 @@ impl Store {
             "project_view": self.project.clone(),
             // Pass 15 / 9.2: replacement Prime can establish the accepted baseline.
             "accepted_baseline": self.project.get("accepted_baseline").cloned().unwrap_or(Value::Null),
+            // Pass 17 / 9.3 + 9.8.
+            "objective": self.project.get("objective").cloned().unwrap_or(json!("")),
+            "open_decisions": self
+                .project
+                .get("decisions")
+                .and_then(|d| d.as_array())
+                .map(|a| {
+                    a.iter()
+                        .filter(|d| d["status"].as_str() == Some("open"))
+                        .cloned()
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default(),
             "workers": self.workers.values().cloned().collect::<Vec<_>>(),
             "packs": self.packs.values().cloned().collect::<Vec<_>>(),
             "knowledge": self.knowledge.values().cloned().collect::<Vec<_>>(),
@@ -2146,6 +2266,330 @@ impl Store {
                 "ASSUME-GATE-WORKTREE-1: Stage 0.5 isolates workers under workers/<id>/ directories; does not run git worktree add (protects sparse primary checkout).",
             ],
         })
+    }
+
+    /// Pass 17 / 6.7: Prime escalates an unanswered question to the Director.
+    pub fn packs_escalate(&mut self, actor: &str, qid: &str, why: &str) -> SRes<Value> {
+        if why.trim().is_empty() {
+            return Err(StoreErr::Invalid(
+                "packs escalate needs non-empty --why".into(),
+            ));
+        }
+        // Prime or Director may escalate; builders may not.
+        if self.require_director(actor).is_err() {
+            self.require_prime_actor(actor)?;
+        }
+        let mut found: Option<(String, Value)> = None;
+        for (pid, p) in &self.packs {
+            if let Some(arr) = p["questions"].as_array() {
+                if let Some(q) = arr.iter().find(|q| q["qid"].as_str() == Some(qid)) {
+                    found = Some((pid.clone(), q.clone()));
+                    break;
+                }
+            }
+        }
+        let (pack_id, q) =
+            found.ok_or_else(|| StoreErr::NotFound(format!("question not found: {qid}")))?;
+        if !q["answer"].is_null() {
+            return Err(StoreErr::AlreadyDone(format!(
+                "question {qid} already answered"
+            )));
+        }
+        if q["escalated"].as_bool() == Some(true) {
+            return Err(StoreErr::AlreadyDone(format!(
+                "question {qid} already escalated"
+            )));
+        }
+        let n = self
+            .project
+            .get("decisions")
+            .and_then(|d| d.as_array())
+            .map(|a| a.len() as u64)
+            .unwrap_or(0)
+            + 1;
+        let decision_id = format!("D{n:04}");
+        let ev = self.append(
+            "pack.escalate",
+            actor,
+            json!({
+                "qid": qid,
+                "pack_id": pack_id,
+                "why": why,
+                "decision_id": decision_id,
+            }),
+        )?;
+        let decision = self
+            .project
+            .get("decisions")
+            .and_then(|d| d.as_array())
+            .and_then(|a| a.iter().find(|d| d["id"].as_str() == Some(decision_id.as_str())))
+            .cloned()
+            .unwrap_or(json!({
+                "id": decision_id,
+                "status": "open",
+                "qid": qid,
+                "pack_id": pack_id,
+                "why": why,
+            }));
+        Ok(json!({
+            "decision": decision,
+            "qid": qid,
+            "pack_id": pack_id,
+            "event": ev["n"],
+        }))
+    }
+
+    /// Pass 17 / 9.8: list decisions (open + resolved).
+    pub fn decisions_list(&self) -> Value {
+        let all = self
+            .project
+            .get("decisions")
+            .and_then(|d| d.as_array())
+            .cloned()
+            .unwrap_or_default();
+        let open: Vec<Value> = all
+            .iter()
+            .filter(|d| d["status"].as_str() == Some("open"))
+            .cloned()
+            .collect();
+        let resolved: Vec<Value> = all
+            .iter()
+            .filter(|d| d["status"].as_str() == Some("resolved"))
+            .cloned()
+            .collect();
+        json!({ "open": open, "resolved": resolved, "all": all })
+    }
+
+    /// Pass 17 / 9.8: Director resolves an open decision (and answers linked question).
+    pub fn decisions_resolve(&mut self, actor: &str, id: &str, text: &str) -> SRes<Value> {
+        self.require_director(actor)?;
+        if text.trim().is_empty() {
+            return Err(StoreErr::Invalid(
+                "decisions resolve needs non-empty --text".into(),
+            ));
+        }
+        let decision = self
+            .project
+            .get("decisions")
+            .and_then(|d| d.as_array())
+            .and_then(|a| a.iter().find(|d| d["id"].as_str() == Some(id)))
+            .cloned()
+            .ok_or_else(|| StoreErr::NotFound(format!("decision not found: {id}")))?;
+        if decision["status"].as_str() == Some("resolved") {
+            return Err(StoreErr::AlreadyDone(format!(
+                "decision {id} already resolved"
+            )));
+        }
+        let ev = self.append(
+            "decision.resolve",
+            actor,
+            json!({ "id": id, "text": text }),
+        )?;
+        // If linked to a question, answer it so the builder can continue.
+        let mut answer = Value::Null;
+        if let Some(qid) = decision["qid"].as_str() {
+            if !qid.is_empty() {
+                match self.packs_answer(actor, qid, text) {
+                    Ok(a) => answer = a,
+                    Err(StoreErr::AlreadyDone(_)) => {}
+                    Err(e) => return Err(e),
+                }
+            }
+        }
+        Ok(json!({
+            "decision_id": id,
+            "text": text,
+            "answer": answer,
+            "event": ev["n"],
+        }))
+    }
+
+    /// Pass 17 / 10.10: request Director approval for an operation.
+    pub fn approvals_request(
+        &mut self,
+        actor: &str,
+        op: &str,
+        target: &str,
+        why: &str,
+    ) -> SRes<Value> {
+        if op.trim().is_empty() || target.trim().is_empty() {
+            return Err(StoreErr::Invalid(
+                "approvals request needs --op and --target".into(),
+            ));
+        }
+        if why.trim().is_empty() {
+            return Err(StoreErr::Invalid(
+                "approvals request needs non-empty --why".into(),
+            ));
+        }
+        let n = self
+            .project
+            .get("approvals")
+            .and_then(|a| a.as_array())
+            .map(|a| a.len() as u64)
+            .unwrap_or(0)
+            + 1;
+        let id = format!("APR{n:04}");
+        let ev = self.append(
+            "approval.request",
+            actor,
+            json!({ "id": id, "op": op, "target": target, "why": why }),
+        )?;
+        let approval = self
+            .project
+            .get("approvals")
+            .and_then(|a| a.as_array())
+            .and_then(|a| a.iter().find(|x| x["id"].as_str() == Some(id.as_str())))
+            .cloned()
+            .unwrap_or(json!({
+                "id": id,
+                "op": op,
+                "target": target,
+                "status": "pending",
+            }));
+        Ok(json!({ "approval": approval, "event": ev["n"] }))
+    }
+
+    pub fn approvals_grant(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        self.require_director(actor)?;
+        let a = self
+            .project
+            .get("approvals")
+            .and_then(|a| a.as_array())
+            .and_then(|a| a.iter().find(|x| x["id"].as_str() == Some(id)))
+            .cloned()
+            .ok_or_else(|| StoreErr::NotFound(format!("approval not found: {id}")))?;
+        match a["status"].as_str() {
+            Some("granted") | Some("consumed") => {
+                return Err(StoreErr::AlreadyDone(format!(
+                    "approval {id} already {}",
+                    a["status"]
+                )));
+            }
+            Some("denied") => {
+                return Err(StoreErr::Refused(format!(
+                    "approval {id} was denied; request a new one"
+                )));
+            }
+            _ => {}
+        }
+        let ev = self.append("approval.grant", actor, json!({ "id": id }))?;
+        Ok(json!({ "approval_id": id, "status": "granted", "event": ev["n"] }))
+    }
+
+    pub fn approvals_deny(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        self.require_director(actor)?;
+        let a = self
+            .project
+            .get("approvals")
+            .and_then(|a| a.as_array())
+            .and_then(|a| a.iter().find(|x| x["id"].as_str() == Some(id)))
+            .cloned()
+            .ok_or_else(|| StoreErr::NotFound(format!("approval not found: {id}")))?;
+        if a["status"].as_str() == Some("denied") {
+            return Err(StoreErr::AlreadyDone(format!(
+                "approval {id} already denied"
+            )));
+        }
+        if a["status"].as_str() == Some("consumed") {
+            return Err(StoreErr::Refused(format!(
+                "approval {id} already consumed"
+            )));
+        }
+        let ev = self.append("approval.deny", actor, json!({ "id": id }))?;
+        Ok(json!({ "approval_id": id, "status": "denied", "event": ev["n"] }))
+    }
+
+    pub fn approvals_list(&self) -> Value {
+        let all = self
+            .project
+            .get("approvals")
+            .and_then(|a| a.as_array())
+            .cloned()
+            .unwrap_or_default();
+        json!({ "approvals": all })
+    }
+
+    /// Pass 17 / 10.8: Director revokes capabilities from a worker.
+    pub fn workers_revoke(
+        &mut self,
+        actor: &str,
+        id: &str,
+        caps_csv: &str,
+    ) -> SRes<Value> {
+        self.require_director(actor)?;
+        validate_worker_id(id)?;
+        let w = self.load_worker(id)?;
+        let mut caps: Vec<String> = w["capabilities"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|c| c.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let revoke: Vec<String> = if caps_csv.trim().is_empty() || caps_csv.trim() == "*" {
+            caps.clone()
+        } else {
+            caps_csv
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect()
+        };
+        caps.retain(|c| !revoke.iter().any(|r| r == c));
+        let ev = self.append(
+            "worker.revoke",
+            actor,
+            json!({
+                "id": id,
+                "revoked": revoke,
+                "capabilities": caps,
+            }),
+        )?;
+        let w = self.load_worker(id)?;
+        Ok(json!({ "worker": w, "event": ev["n"] }))
+    }
+
+    /// If `op` is in require_approval, consume one granted approval for op+target.
+    fn consume_approval_if_required(&mut self, op: &str, target: &str) -> SRes<()> {
+        let req = self.project["limits"]["require_approval"]
+            .as_str()
+            .unwrap_or("");
+        let needed = req
+            .split(',')
+            .map(|s| s.trim())
+            .any(|s| !s.is_empty() && s == op);
+        if !needed {
+            return Ok(());
+        }
+        let aid = self
+            .project
+            .get("approvals")
+            .and_then(|a| a.as_array())
+            .and_then(|arr| {
+                arr.iter().find_map(|a| {
+                    if a["status"].as_str() == Some("granted")
+                        && a["op"].as_str() == Some(op)
+                        && a["target"].as_str() == Some(target)
+                    {
+                        a["id"].as_str().map(|s| s.to_string())
+                    } else {
+                        None
+                    }
+                })
+            });
+        let Some(aid) = aid else {
+            return Err(StoreErr::Refused(format!(
+                "approval required for {op} on {target}; request and grant first"
+            )));
+        };
+        let _ = self.append(
+            "approval.consume",
+            "gate",
+            json!({ "id": aid, "op": op, "target": target }),
+        )?;
+        Ok(())
     }
 }
 
@@ -2233,6 +2677,9 @@ fn apply_event(
             }
             if let Some(n) = body.get("resume_count") {
                 w["resume_count"] = n.clone();
+            }
+            if let Some(n) = body.get("auto_retry_count") {
+                w["auto_retry_count"] = n.clone();
             }
             w["last_launch_unix"] = json!(unix);
             w["last_activity_unix"] = json!(unix);
@@ -2694,10 +3141,122 @@ fn apply_event(
             if let Some(n) = body["max_failed_attempts"].as_u64() {
                 project["limits"]["max_failed_attempts"] = json!(n);
             }
+            if let Some(n) = body["max_auto_retries"].as_u64() {
+                project["limits"]["max_auto_retries"] = json!(n);
+            }
+            if let Some(n) = body["max_events"].as_u64() {
+                project["limits"]["max_events"] = json!(n);
+            }
+            if let Some(s) = body["require_approval"].as_str() {
+                project["limits"]["require_approval"] = json!(s);
+            }
+        }
+        "project.set_objective" => {
+            project["objective"] = json!(body["text"].as_str().unwrap_or(""));
         }
         "project.set_protected_paths" => {
             let paths = body["paths"].as_array().cloned().unwrap_or_default();
             project["protected_paths"] = json!(paths);
+        }
+        "pack.escalate" => {
+            let did = body["decision_id"].as_str().unwrap_or("").to_string();
+            let mut decisions = project["decisions"].as_array().cloned().unwrap_or_default();
+            decisions.push(json!({
+                "id": did,
+                "kind": "escalation",
+                "status": "open",
+                "qid": body["qid"],
+                "pack_id": body["pack_id"],
+                "why": body["why"],
+                "by": actor,
+                "unix": unix,
+            }));
+            project["decisions"] = json!(decisions);
+            // Mark the question as escalated on the pack view.
+            let pack_id = body["pack_id"].as_str().unwrap_or("");
+            let qid = body["qid"].as_str().unwrap_or("");
+            if let Some(pack) = packs.get_mut(pack_id) {
+                if let Some(arr) = pack["questions"].as_array_mut() {
+                    for q in arr.iter_mut() {
+                        if q["qid"].as_str() == Some(qid) {
+                            q["escalated"] = json!(true);
+                            q["escalation_decision"] = json!(did);
+                        }
+                    }
+                }
+            }
+        }
+        "decision.resolve" => {
+            let did = body["id"].as_str().unwrap_or("");
+            if let Some(arr) = project["decisions"].as_array_mut() {
+                for d in arr.iter_mut() {
+                    if d["id"].as_str() == Some(did) {
+                        d["status"] = json!("resolved");
+                        d["resolution"] = json!({
+                            "by": actor,
+                            "text": body["text"],
+                            "unix": unix,
+                        });
+                    }
+                }
+            }
+        }
+        "approval.request" => {
+            let mut approvals = project["approvals"].as_array().cloned().unwrap_or_default();
+            approvals.push(json!({
+                "id": body["id"],
+                "op": body["op"],
+                "target": body["target"],
+                "why": body["why"],
+                "status": "pending",
+                "by": actor,
+                "unix": unix,
+            }));
+            project["approvals"] = json!(approvals);
+        }
+        "approval.grant" => {
+            let aid = body["id"].as_str().unwrap_or("");
+            if let Some(arr) = project["approvals"].as_array_mut() {
+                for a in arr.iter_mut() {
+                    if a["id"].as_str() == Some(aid) {
+                        a["status"] = json!("granted");
+                        a["granted_by"] = json!(actor);
+                        a["granted_unix"] = json!(unix);
+                    }
+                }
+            }
+        }
+        "approval.deny" => {
+            let aid = body["id"].as_str().unwrap_or("");
+            if let Some(arr) = project["approvals"].as_array_mut() {
+                for a in arr.iter_mut() {
+                    if a["id"].as_str() == Some(aid) {
+                        a["status"] = json!("denied");
+                        a["denied_by"] = json!(actor);
+                        a["denied_unix"] = json!(unix);
+                    }
+                }
+            }
+        }
+        "approval.consume" => {
+            let aid = body["id"].as_str().unwrap_or("");
+            if let Some(arr) = project["approvals"].as_array_mut() {
+                for a in arr.iter_mut() {
+                    if a["id"].as_str() == Some(aid) {
+                        a["status"] = json!("consumed");
+                        a["consumed_unix"] = json!(unix);
+                    }
+                }
+            }
+        }
+        "worker.revoke" => {
+            let id = body["id"].as_str().unwrap_or("");
+            if let Some(w) = workers.get_mut(id) {
+                if let Some(caps) = body.get("capabilities") {
+                    w["capabilities"] = caps.clone();
+                }
+                w["last_activity_unix"] = json!(unix);
+            }
         }
         "worker.cleanup" => {
             let id = body["id"].as_str().unwrap_or("");
@@ -3777,9 +4336,17 @@ fn default_project() -> Value {
         "last_resume_why": "",
         "last_resume_by": Value::Null,
         "protected_paths": [],
+        // Pass 17 / 9.3 + 9.8.
+        "objective": "",
+        "decisions": [],
+        "approvals": [],
         "limits": {
             "max_workers": 0,
-            "max_failed_attempts": 0
+            "max_failed_attempts": 0,
+            // Pass 17 / 10.13–10.15 + 10.10.
+            "max_auto_retries": 0,
+            "max_events": 0,
+            "require_approval": ""
         },
         // Pass 15 / 9.2: null until Prime accepts; rebuildable from pack.accept/integrate.
         "accepted_baseline": Value::Null,

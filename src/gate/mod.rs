@@ -50,6 +50,8 @@ pub fn is_gate_command(c: &str) -> bool {
             | "handoff"
             | "gate"
             | "blockers"
+            | "decisions"
+            | "approvals"
     )
 }
 
@@ -161,8 +163,25 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let max_failed = a
                         .flag("max-failed-attempts")
                         .and_then(|s| s.parse().ok());
+                    let max_auto_retries = a.flag("max-auto-retries").and_then(|s| s.parse().ok());
+                    let max_events = a.flag("max-events").and_then(|s| s.parse().ok());
+                    let require_approval = a.flag("require-approval");
                     store
-                        .project_set_limits(who, max_workers, max_failed)
+                        .project_set_limits(
+                            who,
+                            max_workers,
+                            max_failed,
+                            max_auto_retries,
+                            max_events,
+                            require_approval,
+                        )
+                        .map_err(map_store_err)
+                }
+                "set-objective" => {
+                    need_who(who)?;
+                    let text = a.req_flag("text")?;
+                    store
+                        .project_set_objective(who, text)
                         .map_err(map_store_err)
                 }
                 "set-protected-paths" => {
@@ -240,6 +259,13 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let id = a.req_flag("id")?;
                     store.workers_cleanup(who, id).map_err(map_store_err)
                 }
+                // Pass 17 / 10.8: Director revokes capabilities.
+                "revoke" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let caps = a.flag("capabilities").unwrap_or("*");
+                    store.workers_revoke(who, id, caps).map_err(map_store_err)
+                }
                 // Codex §3 process control (Pass 9). `dispatch` aliases `launch`.
                 // Pass 13: optional --pack pins which assignment is handed to the process.
                 "launch" | "dispatch" => {
@@ -278,7 +304,7 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
         "packs" => {
             let sub = a.pos.first().map(|s| s.as_str()).ok_or((
                 ExitCode::Invalid,
-                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|accept|integrate|supersede|set-priority|inspect|validate|versions)".into(),
+                "packs needs a subcommand (create|issue|pull|question|answer|escalate|pause|resume|reject|accept|integrate|supersede|set-priority|inspect|validate|versions)".into(),
             ))?;
             match sub {
                 "create" => {
@@ -342,6 +368,13 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let qid = a.req_flag("qid")?;
                     let text = a.req_flag("text")?;
                     store.packs_answer(who, qid, text).map_err(map_store_err)
+                }
+                // Pass 17 / 6.7: escalate unanswered question to Director (open decision).
+                "escalate" => {
+                    need_who(who)?;
+                    let qid = a.req_flag("qid")?;
+                    let why = a.req_flag("why")?;
+                    store.packs_escalate(who, qid, why).map_err(map_store_err)
                 }
                 "pause" => {
                     need_who(who)?;
@@ -529,6 +562,47 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
             match sub {
                 "list" => Ok(store.blockers_list()),
                 _ => Err((ExitCode::Invalid, format!("unknown blockers subcommand: {sub}"))),
+            }
+        }
+        // Pass 17 / 9.8: decision record (escalations).
+        "decisions" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("list");
+            match sub {
+                "list" => Ok(store.decisions_list()),
+                "resolve" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let text = a.req_flag("text")?;
+                    store.decisions_resolve(who, id, text).map_err(map_store_err)
+                }
+                _ => Err((ExitCode::Invalid, format!("unknown decisions subcommand: {sub}"))),
+            }
+        }
+        // Pass 17 / 10.10: Director approval step.
+        "approvals" => {
+            let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("list");
+            match sub {
+                "list" => Ok(store.approvals_list()),
+                "request" => {
+                    need_who(who)?;
+                    let op = a.req_flag("op")?;
+                    let target = a.req_flag("target")?;
+                    let why = a.req_flag("why")?;
+                    store
+                        .approvals_request(who, op, target, why)
+                        .map_err(map_store_err)
+                }
+                "grant" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.approvals_grant(who, id).map_err(map_store_err)
+                }
+                "deny" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store.approvals_deny(who, id).map_err(map_store_err)
+                }
+                _ => Err((ExitCode::Invalid, format!("unknown approvals subcommand: {sub}"))),
             }
         }
         _ => Err((ExitCode::Invalid, format!("not a gate command: {c}"))),

@@ -1426,7 +1426,8 @@ fn trial_once(root: &Path) {
     );
     expect_ok(&r, "create after resume");
 
-    // §10: set limits (Director); concurrent workers capped.
+    // §10 / Pass 17: set limits (Director); max_workers caps *running* workers
+    // (registration itself is allowed; launch enforces the concurrent ceiling).
     let r = ws(
         root,
         &[
@@ -1464,8 +1465,8 @@ fn trial_once(root: &Path) {
         ],
     );
     assert_eq!(
-        r.status, 3,
-        "register over max_workers must refuse=3, got {} {}",
+        r.status, 0,
+        "register over prior registered-count ceiling must be allowed (10.11=running), got {} {}",
         r.status, r.raw
     );
 
