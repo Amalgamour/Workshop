@@ -44,10 +44,7 @@ fn v5_return_missing_why_is_refused_and_logged() {
     assert!(!ok, "{out}");
     assert!(out.contains("has no 'why:'"), "{out}");
     assert!(!out.contains("must start with done, need or blocked"), "{out}");
-    assert!(
-        out.contains("refused: return recorded") || out.contains("return refused (recorded)"),
-        "{out}"
-    );
+    assert!(out.contains("refused: return recorded"), "{out}");
     assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
 }
 
@@ -195,7 +192,7 @@ fn v5_return_with_one_legacy_line_is_refused_and_logged() {
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(!ok, "{out}");
     assert!(out.contains("has no 'why:'"), "{out}");
-    assert!(out.contains("refused: return recorded") || out.contains("return refused (recorded)"), "{out}");
+    assert!(out.contains("refused: return recorded"), "{out}");
     assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
 }
 
@@ -335,7 +332,7 @@ fn pack_review_missing_refuses_the_return() {
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(!ok, "{out}");
     assert!(out.contains("pack review"), "{out}");
-    assert!(out.contains("refused: return recorded") || out.contains("return refused (recorded)"), "{out}");
+    assert!(out.contains("refused: return recorded"), "{out}");
     assert!(e.log().contains("\"kind\":\"return-refused\""), "{}", e.log());
 }
 

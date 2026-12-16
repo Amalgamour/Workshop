@@ -26,7 +26,7 @@ fn template_4_return_without_a_design_review_is_refused_and_a_filled_line_is_acc
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(!ok, "{out}");
     assert!(out.contains("t416u"), "{out}");
-    assert!(out.contains("refused: return recorded") || out.contains("return refused (recorded)"), "{out}");
+    assert!(out.contains("refused: return recorded"), "{out}");
     let log = e.log();
     assert!(log.contains("\"kind\":\"return-refused\""), "{log}");
     assert!(log.contains("t416u"), "{log}");
