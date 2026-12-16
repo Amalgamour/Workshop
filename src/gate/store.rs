@@ -1564,8 +1564,20 @@ impl Store {
             return Err(StoreErr::Refused("pack is paused".into()));
         }
         let body = if let Some(path) = file {
+            // Pass 14 / 7.26: return file must be JSON (.txt → invalid 4).
+            let p = Path::new(path);
+            let ext = p
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            if ext == "txt" || (ext != "json" && ext != "jsonl") {
+                return Err(StoreErr::Invalid(format!(
+                    "return --file must be JSON (.json); got .{ext} (path {path})"
+                )));
+            }
             // Codex §4 software guard: return files must live under this worker's tree.
-            require_path_under_worker(&self.root, builder, Path::new(path))?;
+            require_path_under_worker(&self.root, builder, p)?;
             let t = fs::read_to_string(path).map_err(|e| StoreErr::Other(e.to_string()))?;
             serde_json::from_str(&t).map_err(|e| StoreErr::Invalid(format!("return file JSON: {e}")))?
         } else {
@@ -1577,6 +1589,33 @@ impl Store {
             return Err(StoreErr::Refused(format!(
                 "return pack_hash does not match issued pack (got {ret_body_hash}, want {pinned})"
             )));
+        }
+
+        // Pass 14 / 9.15: Did with every item done:false is refused (empty return).
+        if disp == "Did" {
+            if let Some(items) = body["items"].as_object() {
+                if !items.is_empty()
+                    && items.values().all(|it| it["done"].as_bool() != Some(true))
+                {
+                    return Err(StoreErr::Refused(
+                        "Did return refused: every item is done:false (empty return)".into(),
+                    ));
+                }
+            }
+        }
+
+        // Pass 14 / 7.3–7.5 + 9.9: Did returns must carry git-checked commits + files.
+        let git_check = if disp == "Did" {
+            Some(verify_return_git(&self.root, &body)?)
+        } else {
+            None
+        };
+
+        // Pass 14 / 7.14: performance field required on Did (may be empty object).
+        if disp == "Did" && body.get("performance").is_none() {
+            return Err(StoreErr::Invalid(
+                "Did return needs a performance field (object; measurements may be empty)".into(),
+            ));
         }
 
         // Protected paths: recheck hashes vs assign baseline. Never silent.
@@ -1611,6 +1650,9 @@ impl Store {
             );
         }
 
+        // Pass 14 / 2.32: collect evidence + process output paths (beside body hash).
+        let collected_evidence = collect_return_evidence(&self.root, builder, id);
+
         let content_hash = hash_json(&body);
         let predecessor = pack["predecessor"].clone();
         // Pass 11: identical retry is already_done=6 (no duplicate return.submit).
@@ -1639,6 +1681,8 @@ impl Store {
                 "content_hash": content_hash,
                 "predecessor": predecessor,
                 "protected_changes": protected_changes,
+                "git_check": git_check,
+                "collected_evidence": collected_evidence,
             }),
         )?;
         let pack = self.load_pack(id)?;
@@ -2339,6 +2383,8 @@ fn apply_event(
                 "content_hash": body.get("content_hash").cloned().unwrap_or(Value::Null),
                 "predecessor": body.get("predecessor").cloned().unwrap_or(json!("none")),
                 "protected_changes": body.get("protected_changes").cloned().unwrap_or(json!([])),
+                "git_check": body.get("git_check").cloned().unwrap_or(Value::Null),
+                "collected_evidence": body.get("collected_evidence").cloned().unwrap_or(json!({})),
                 "body": body["body"],
             });
             let pack = packs
@@ -2594,6 +2640,9 @@ fn empty_return_text(pack: &Value) -> String {
     o.push_str("expected: \n");
     o.push_str("observed: \n");
     o.push_str("failed_tests: \n");
+    o.push_str("negative_controls: \n");
+    o.push_str("performance.measurements: \n");
+    o.push_str("performance.notes: \n");
     o.push_str("evidence: \n");
     o.push_str("limitations: \n");
     o.push_str("discoveries: \n");
@@ -2644,12 +2693,162 @@ fn empty_return_form(pack: &Value) -> Value {
     form.insert("observed".into(), json!(""));
     form.insert("failed_tests".into(), json!([]));
     form.insert("negative_controls".into(), json!(""));
+    // Pass 14 / 7.14: performance measurements field (Codex §7).
+    form.insert(
+        "performance".into(),
+        json!({ "measurements": [], "notes": "" }),
+    );
     form.insert("evidence".into(), json!([]));
     form.insert("limitations".into(), json!(""));
     form.insert("discoveries".into(), json!(""));
     form.insert("recommendations".into(), json!(""));
     form.insert("items".into(), json!(item_results));
     Value::Object(form)
+}
+
+/// Pass 14: verify starting/returning commits and files_changed against git.
+fn verify_return_git(root: &Path, body: &Value) -> SRes<Value> {
+    let start = body["starting_commit"].as_str().unwrap_or("").trim();
+    let end = body["returning_commit"].as_str().unwrap_or("").trim();
+    if start.is_empty() || end.is_empty() {
+        return Err(StoreErr::Refused(
+            "Did return needs starting_commit and returning_commit (git-checked)".into(),
+        ));
+    }
+    if !root.join(".git").exists() {
+        return Err(StoreErr::Refused(
+            "Did return git-check failed: book is not a git repository".into(),
+        ));
+    }
+    let start_full = git_rev_parse(root, start)?;
+    let end_full = git_rev_parse(root, end)?;
+    let claimed: Vec<String> = body["files_changed"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str().map(|s| s.replace('\\', "/")))
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    let actual = git_diff_names(root, &start_full, &end_full)?;
+    let mut claimed_sorted = claimed.clone();
+    claimed_sorted.sort();
+    let mut actual_sorted = actual.clone();
+    actual_sorted.sort();
+    if claimed_sorted != actual_sorted {
+        return Err(StoreErr::Refused(format!(
+            "files_changed does not match git diff {start}..{end}: claimed={claimed_sorted:?} git={actual_sorted:?}"
+        )));
+    }
+    Ok(json!({
+        "starting_commit": start_full,
+        "returning_commit": end_full,
+        "files_changed": actual_sorted,
+        "ok": true,
+    }))
+}
+
+fn git_rev_parse(root: &Path, rev: &str) -> SRes<String> {
+    let out = Command::new("git")
+        .args(["-C", &root.display().to_string(), "rev-parse", "--verify", &format!("{rev}^{{commit}}")])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| StoreErr::Other(format!("git rev-parse failed: {e}")))?;
+    if !out.status.success() {
+        return Err(StoreErr::Refused(format!(
+            "git commit not found: {rev} ({})",
+            String::from_utf8_lossy(&out.stderr).trim()
+        )));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+fn git_diff_names(root: &Path, a: &str, b: &str) -> SRes<Vec<String>> {
+    let root_s = root.display().to_string();
+    let out = if a == b {
+        Command::new("git")
+            .args([
+                "-C",
+                &root_s,
+                "diff-tree",
+                "--no-commit-id",
+                "--name-only",
+                "-r",
+                b,
+            ])
+            .stdin(Stdio::null())
+            .output()
+    } else {
+        Command::new("git")
+            .args(["-C", &root_s, "diff", "--name-only", a, b])
+            .stdin(Stdio::null())
+            .output()
+    }
+    .map_err(|e| StoreErr::Other(format!("git diff failed: {e}")))?;
+    if !out.status.success() {
+        return Err(StoreErr::Refused(format!(
+            "git diff failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        )));
+    }
+    let mut names: Vec<String> = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(|l| l.trim().replace('\\', "/"))
+        .filter(|l| !l.is_empty())
+        .collect();
+    names.sort();
+    names.dedup();
+    Ok(names)
+}
+
+/// Pass 14 / 2.32: gather evidence dir listing + process stdout/stderr for the return view.
+fn collect_return_evidence(root: &Path, worker: &str, pack_id: &str) -> Value {
+    let worker_root = root.join("workers").join(worker);
+    let evidence_dir = worker_root.join("evidence").join(pack_id);
+    let mut files = Vec::new();
+    if evidence_dir.is_dir() {
+        if let Ok(rd) = fs::read_dir(&evidence_dir) {
+            for ent in rd.flatten() {
+                let p = ent.path();
+                if p.is_file() {
+                    let rel = p
+                        .strip_prefix(root)
+                        .unwrap_or(&p)
+                        .display()
+                        .to_string()
+                        .replace('\\', "/");
+                    files.push(rel);
+                }
+            }
+        }
+    }
+    files.sort();
+    let stdout = worker_root.join("process.stdout");
+    let stderr = worker_root.join("process.stderr");
+    let stdout_bytes = fs::metadata(&stdout).map(|m| m.len()).unwrap_or(0);
+    let stderr_bytes = fs::metadata(&stderr).map(|m| m.len()).unwrap_or(0);
+    json!({
+        "evidence_dir": evidence_dir
+            .strip_prefix(root)
+            .unwrap_or(&evidence_dir)
+            .display()
+            .to_string()
+            .replace('\\', "/"),
+        "evidence_files": files,
+        "process_stdout": if stdout.is_file() {
+            stdout.strip_prefix(root).unwrap_or(&stdout).display().to_string().replace('\\', "/")
+        } else {
+            String::new()
+        },
+        "process_stderr": if stderr.is_file() {
+            stderr.strip_prefix(root).unwrap_or(&stderr).display().to_string().replace('\\', "/")
+        } else {
+            String::new()
+        },
+        "process_stdout_bytes": stdout_bytes,
+        "process_stderr_bytes": stderr_bytes,
+    })
 }
 
 fn parse_items(raw: &str) -> SRes<Vec<Value>> {

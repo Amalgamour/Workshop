@@ -163,6 +163,8 @@ fn returns_submit_retry_is_already_done_6_no_duplicate() {
         ],
     );
     assert_eq!(r.status, 0, "{}", r.raw);
+    // Blocked (not Did): Pass 14 Did needs git-checked commits + a non-empty done set.
+    // Idempotency is disposition+content_hash — Blocked exercises the same path.
     let r = ws(
         &root,
         &[
@@ -171,7 +173,7 @@ fn returns_submit_retry_is_already_done_6_no_duplicate() {
             "--id",
             "A001",
             "--disposition",
-            "Did",
+            "Blocked",
             "--as",
             "grok-01",
             "--json",
@@ -190,7 +192,7 @@ fn returns_submit_retry_is_already_done_6_no_duplicate() {
             "--id",
             "A001",
             "--disposition",
-            "Did",
+            "Blocked",
             "--as",
             "grok-01",
             "--json",

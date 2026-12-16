@@ -66,6 +66,61 @@ fn expect_ok(r: &Run, ctx: &str) {
     }
 }
 
+fn git_cmd(root: &Path, args: &[&str]) -> String {
+    let o = Command::new("git")
+        .current_dir(root)
+        .args(args)
+        .output()
+        .expect("git");
+    assert!(
+        o.status.success(),
+        "git {:?} failed: {}",
+        args,
+        String::from_utf8_lossy(&o.stderr)
+    );
+    String::from_utf8_lossy(&o.stdout).trim().to_string()
+}
+
+/// Pass 14: Did returns git-check commits + files_changed against the book repo.
+fn seed_git_commits(root: &Path) -> (String, String, Vec<String>) {
+    if !root.join(".git").exists() {
+        git_cmd(root, &["init"]);
+        git_cmd(root, &["config", "user.email", "stage05@test"]);
+        git_cmd(root, &["config", "user.name", "stage05"]);
+    }
+    let o = Command::new("git")
+        .current_dir(root)
+        .args(["commit", "--allow-empty", "-m", "start"])
+        .output()
+        .expect("git empty commit");
+    assert!(
+        o.status.success(),
+        "empty start commit: {}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    let start = git_cmd(root, &["rev-parse", "HEAD"]);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/p14_marker.rs"), "// pass14 marker\n").unwrap();
+    git_cmd(root, &["add", "src/p14_marker.rs"]);
+    git_cmd(root, &["commit", "-m", "p14 marker"]);
+    let end = git_cmd(root, &["rev-parse", "HEAD"]);
+    (start, end, vec!["src/p14_marker.rs".into()])
+}
+
+fn fill_did_git(body: &mut Value, start: &str, end: &str, files: &[String]) {
+    body["starting_commit"] = Value::String(start.into());
+    body["returning_commit"] = Value::String(end.into());
+    body["files_changed"] = Value::Array(
+        files
+            .iter()
+            .map(|f| Value::String(f.clone()))
+            .collect(),
+    );
+    if body.get("performance").is_none() {
+        body["performance"] = serde_json::json!({ "measurements": [], "notes": "" });
+    }
+}
+
 fn trial_once(root: &Path) {
     // --- Prime sets up book ---
     let r = ws(
@@ -88,6 +143,8 @@ fn trial_once(root: &Path) {
     );
     expect_ok(&r, "init");
     assert!(root.join(".ws/book.json").is_file());
+    // Pass 14: seed git history so Did returns can pass commit/file checks.
+    let (git_start, git_end, git_files) = seed_git_commits(root);
 
     // --- Register workers ---
     for (id, model, caps) in [
@@ -352,6 +409,11 @@ fn trial_once(root: &Path) {
     assert!(empty["items"]["w01"].is_object());
     assert!(empty["items"]["w02"].is_object());
     assert!(empty["items"]["w03"].is_object());
+    // Pass 14 / 7.14: empty RETURN carries performance measurements field.
+    assert!(
+        empty.get("performance").is_some(),
+        "performance field required on empty RETURN: {empty}"
+    );
     // Pass 5: empty RETURN leads with Did/Blocked/Need (choices array + text form).
     assert!(empty.get("disposition").is_some(), "disposition field required: {empty}");
     let choices = empty["disposition_choices"]
@@ -594,6 +656,7 @@ fn trial_once(root: &Path) {
     body["items"]["w02"]["done"] = Value::Bool(true);
     body["items"]["w03"]["done"] = Value::Bool(false);
     body["items"]["w03"]["notes"] = Value::String("test stub deferred".into());
+    fill_did_git(&mut body, &git_start, &git_end, &git_files);
     let bad_ret = root.join("workers/grok-01/assignment/A001/RETURN-1.json");
     fs::write(&bad_ret, serde_json::to_string_pretty(&body).unwrap()).unwrap();
 
@@ -716,6 +779,7 @@ fn trial_once(root: &Path) {
     body2["items"]["w02"]["done"] = Value::Bool(true);
     body2["items"]["w03"]["done"] = Value::Bool(true);
     body2["items"]["w03"]["notes"] = Value::String("assert owner == documented".into());
+    fill_did_git(&mut body2, &git_start, &git_end, &git_files);
     let good_ret = root.join("workers/grok-01/assignment/A001/RETURN-2.json");
     fs::write(&good_ret, serde_json::to_string_pretty(&body2).unwrap()).unwrap();
 
@@ -1679,6 +1743,8 @@ fn trial_once(root: &Path) {
     let mut ret: Value =
         serde_json::from_str(&fs::read_to_string(&ret_path).unwrap()).unwrap();
     ret["disposition"] = Value::String("Did".into());
+    ret["items"]["w01"]["done"] = Value::Bool(true);
+    fill_did_git(&mut ret, &git_start, &git_end, &git_files);
     fs::write(&ret_path, serde_json::to_string_pretty(&ret).unwrap()).unwrap();
     let r = ws(
         root,
@@ -1752,6 +1818,8 @@ fn trial_once(root: &Path) {
     let mut ret: Value =
         serde_json::from_str(&fs::read_to_string(&ret_path).unwrap()).unwrap();
     ret["disposition"] = Value::String("Did".into());
+    ret["items"]["w01"]["done"] = Value::Bool(true);
+    fill_did_git(&mut ret, &git_start, &git_end, &git_files);
     fs::write(&ret_path, serde_json::to_string_pretty(&ret).unwrap()).unwrap();
     let r = ws(
         root,
