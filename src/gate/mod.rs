@@ -241,10 +241,14 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     store.workers_cleanup(who, id).map_err(map_store_err)
                 }
                 // Codex §3 process control (Pass 9). `dispatch` aliases `launch`.
+                // Pass 13: optional --pack pins which assignment is handed to the process.
                 "launch" | "dispatch" => {
                     need_who(who)?;
                     let id = a.req_flag("id")?;
-                    store.workers_launch(who, id).map_err(map_store_err)
+                    let pack = a.flag("pack");
+                    store
+                        .workers_launch(who, id, pack)
+                        .map_err(map_store_err)
                 }
                 "stop" => {
                     need_who(who)?;

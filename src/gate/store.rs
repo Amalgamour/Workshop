@@ -575,6 +575,11 @@ impl Store {
                 continue;
             }
             let pid = w["pid"].as_u64().unwrap_or(0) as u32;
+            // Pass 13: pull/answer may set Running as assignment state with no OS
+            // process (pid 0). Only reconcile real launches (pid > 0).
+            if pid == 0 {
+                continue;
+            }
             if process_alive(pid) {
                 continue;
             }
@@ -737,7 +742,14 @@ impl Store {
     }
 
     /// Launch the worker's OS process (Codex §3). Refuses while Director-paused.
-    pub fn workers_launch(&mut self, actor: &str, id: &str) -> SRes<Value> {
+    /// Pass 13: hands the assigned (or `--pack`) prompt/pack into the process via
+    /// env + PROMPT.md; records Starting→Running from lifecycle events (not set-state).
+    pub fn workers_launch(
+        &mut self,
+        actor: &str,
+        id: &str,
+        pack_override: Option<&str>,
+    ) -> SRes<Value> {
         self.ensure_project_active()?;
         validate_worker_id(id)?;
         let _ = self.reconcile_worker_exits(actor)?;
@@ -756,8 +768,37 @@ impl Store {
         }
         let _ = ensure_worker_layout(&self.root, id)?;
         let cwd = worker_cwd(&self.root, id, &w);
-        let new_pid = spawn_worker_process(&exe, &cwd, id, &self.root)?;
+        let pack_id = resolve_launch_pack(&w, pack_override)?;
+        if let Some(p) = pack_override {
+            if !self.packs.contains_key(p) {
+                return Err(StoreErr::NotFound(format!("pack not found: {p}")));
+            }
+        }
+        let handoff = prepare_worker_handoff(&self.root, id, &pack_id, self.packs.get(&pack_id))?;
+        let session = write_worker_session(&self.root, id, &pack_id, "launch", false)?;
         let prev = w["state"].as_str().unwrap_or("").to_string();
+        // Event-driven Starting (3.4/3.10/3.15) before the OS process is up.
+        if prev != "Starting" {
+            let _ = self.append(
+                "worker.state",
+                actor,
+                json!({ "id": id, "state": "Starting", "from": prev, "why": "launch" }),
+            )?;
+        }
+        let new_pid = spawn_worker_process(
+            &exe,
+            &cwd,
+            id,
+            &self.root,
+            SpawnOpts {
+                mode: "launch",
+                pack_id: &pack_id,
+                pack_file: handoff.pack_file.as_deref(),
+                prompt_file: Some(handoff.prompt_file.as_str()),
+                session_file: Some(session.path.as_str()),
+                append_logs: false,
+            },
+        )?;
         let ev = self.append(
             "worker.launch",
             actor,
@@ -766,8 +807,14 @@ impl Store {
                 "pid": new_pid,
                 "executable": exe,
                 "cwd": cwd.strip_prefix(&self.root).unwrap_or(&cwd).display().to_string(),
-                "from": prev,
+                "from": "Starting",
                 "state": "Running",
+                "mode": "launch",
+                "pack_id": pack_id,
+                "prompt_file": handoff.prompt_rel,
+                "pack_file": handoff.pack_rel,
+                "session_id": session.session_id,
+                "session_file": session.rel,
             }),
         )?;
         let w = self.load_worker(id)?;
@@ -775,6 +822,11 @@ impl Store {
             "worker": w,
             "pid": new_pid,
             "process_alive": process_alive(new_pid),
+            "pack_id": pack_id,
+            "prompt_file": handoff.prompt_file,
+            "pack_file": handoff.pack_file,
+            "session_id": session.session_id,
+            "mode": "launch",
             "event": ev["n"],
         }))
     }
@@ -817,6 +869,8 @@ impl Store {
     }
 
     /// Resume a stopped worker process (requires can_resume). Refuses while paused.
+    /// Pass 13 / 3.14: continues the same session (WS_MODE=resume, same session_id)
+    /// rather than starting a fresh script identity.
     pub fn workers_resume(&mut self, actor: &str, id: &str) -> SRes<Value> {
         self.ensure_project_active()?;
         validate_worker_id(id)?;
@@ -841,8 +895,31 @@ impl Store {
         }
         let _ = ensure_worker_layout(&self.root, id)?;
         let cwd = worker_cwd(&self.root, id, &w);
-        let new_pid = spawn_worker_process(&exe, &cwd, id, &self.root)?;
+        let pack_id = resolve_launch_pack(&w, None).unwrap_or_default();
+        let handoff = prepare_worker_handoff(&self.root, id, &pack_id, self.packs.get(&pack_id))?;
+        let session = write_worker_session(&self.root, id, &pack_id, "resume", true)?;
         let prev = w["state"].as_str().unwrap_or("").to_string();
+        if prev != "Starting" {
+            let _ = self.append(
+                "worker.state",
+                actor,
+                json!({ "id": id, "state": "Starting", "from": prev, "why": "resume" }),
+            )?;
+        }
+        let new_pid = spawn_worker_process(
+            &exe,
+            &cwd,
+            id,
+            &self.root,
+            SpawnOpts {
+                mode: "resume",
+                pack_id: &pack_id,
+                pack_file: handoff.pack_file.as_deref(),
+                prompt_file: Some(handoff.prompt_file.as_str()),
+                session_file: Some(session.path.as_str()),
+                append_logs: true,
+            },
+        )?;
         let ev = self.append(
             "worker.resume",
             actor,
@@ -851,8 +928,15 @@ impl Store {
                 "pid": new_pid,
                 "executable": exe,
                 "cwd": cwd.strip_prefix(&self.root).unwrap_or(&cwd).display().to_string(),
-                "from": prev,
+                "from": "Starting",
                 "state": "Running",
+                "mode": "resume",
+                "pack_id": pack_id,
+                "prompt_file": handoff.prompt_rel,
+                "pack_file": handoff.pack_rel,
+                "session_id": session.session_id,
+                "session_file": session.rel,
+                "resume_count": session.resume_count,
             }),
         )?;
         let w = self.load_worker(id)?;
@@ -860,6 +944,11 @@ impl Store {
             "worker": w,
             "pid": new_pid,
             "process_alive": process_alive(new_pid),
+            "pack_id": pack_id,
+            "prompt_file": handoff.prompt_file,
+            "session_id": session.session_id,
+            "resume_count": session.resume_count,
+            "mode": "resume",
             "event": ev["n"],
         }))
     }
@@ -940,6 +1029,8 @@ impl Store {
     }
 
     /// Mark a pack superseded by a successor (Codex §5 / §7). Log is SoT.
+    /// Pass 13 / 5.25: notify the builder via inbox drop + worker.notice event
+    /// so a running (or later resumed) worker can see the pack was superseded.
     pub fn packs_supersede(&mut self, actor: &str, id: &str, successor: &str) -> SRes<Value> {
         let pack = self.load_pack(id)?;
         if pack["state"].as_str() == Some("Superseded") || pack["superseded"].as_bool() == Some(true)
@@ -952,13 +1043,65 @@ impl Store {
                 "packs supersede: --id and --successor must differ".into(),
             ));
         }
+        let builder = pack["builder"].as_str().unwrap_or("").to_string();
         let ev = self.append(
             "pack.supersede",
             actor,
-            json!({ "id": id, "successor": successor }),
+            json!({ "id": id, "successor": successor, "notify": builder }),
         )?;
+        let notice = if !builder.is_empty() && self.workers.contains_key(&builder) {
+            let path = write_worker_inbox(
+                &self.root,
+                &builder,
+                &format!("supersede-{id}.json"),
+                &json!({
+                    "kind": "superseded",
+                    "pack_id": id,
+                    "successor": successor,
+                    "event": ev["n"],
+                }),
+            )?;
+            // Assignment working copy marker (when the pack was pulled).
+            let assign = self
+                .root
+                .join("workers")
+                .join(&builder)
+                .join("assignment")
+                .join(id);
+            if assign.is_dir() {
+                let _ = fs::write(
+                    assign.join("SUPERSEDED.md"),
+                    format!(
+                        "# Pack {id} superseded\n\nSuccessor: {successor}\nDo not continue this pack; pull the successor.\n"
+                    ),
+                );
+            }
+            let notice_ev = self.append(
+                "worker.notice",
+                actor,
+                json!({
+                    "to": builder,
+                    "kind": "superseded",
+                    "pack_id": id,
+                    "successor": successor,
+                    "inbox": path.rel,
+                }),
+            )?;
+            Some(json!({
+                "to": builder,
+                "inbox": path.path,
+                "event": notice_ev["n"],
+            }))
+        } else {
+            None
+        };
         let pack = self.load_pack(id)?;
-        Ok(json!({ "pack": pack, "successor": successor, "event": ev["n"] }))
+        Ok(json!({
+            "pack": pack,
+            "successor": successor,
+            "event": ev["n"],
+            "notice": notice,
+        }))
     }
 
     pub fn packs_issue(&mut self, actor: &str, id: &str) -> SRes<Value> {
@@ -1146,12 +1289,55 @@ impl Store {
             actor,
             json!({"qid": qid, "pack_id": pack_id, "text": text}),
         )?;
+        // Pass 13 / 6.9: queue a wake so the builder receives the answer
+        // (file inbox + worker.wake event; Codex allows queued messages when
+        // auto process wake is unavailable).
+        let builder = self
+            .load_pack(&pack_id)?
+            .get("builder")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        let mut wake = Value::Null;
+        if !builder.is_empty() && self.workers.contains_key(&builder) {
+            let inbox = write_worker_inbox(
+                &self.root,
+                &builder,
+                &format!("answer-{qid}.json"),
+                &json!({
+                    "kind": "answer",
+                    "qid": qid,
+                    "pack_id": pack_id,
+                    "text": text,
+                    "by": actor,
+                    "event": ev["n"],
+                }),
+            )?;
+            let wake_ev = self.append(
+                "worker.wake",
+                actor,
+                json!({
+                    "to": builder,
+                    "reason": "answer",
+                    "qid": qid,
+                    "pack_id": pack_id,
+                    "inbox": inbox.rel,
+                }),
+            )?;
+            wake = json!({
+                "to": builder,
+                "inbox": inbox.path,
+                "event": wake_ev["n"],
+                "queued": true,
+            });
+        }
         // Pass 4: answer prints a structured result (not silence).
         Ok(json!({
             "qid": qid,
             "pack_id": pack_id,
             "text": text,
             "answer": { "by": actor, "text": text },
+            "wake": wake,
             "event": ev["n"],
         }))
     }
@@ -1823,9 +2009,37 @@ fn apply_event(
             if let Some(cwd) = body["cwd"].as_str() {
                 w["cwd"] = json!(cwd);
             }
+            if let Some(pack_id) = body.get("pack_id") {
+                if !pack_id.as_str().unwrap_or("").is_empty() {
+                    w["assigned_pack"] = pack_id.clone();
+                }
+            }
+            if let Some(sid) = body.get("session_id") {
+                w["session_id"] = sid.clone();
+            }
+            if let Some(mode) = body.get("mode") {
+                w["last_mode"] = mode.clone();
+            }
+            if let Some(n) = body.get("resume_count") {
+                w["resume_count"] = n.clone();
+            }
             w["last_launch_unix"] = json!(unix);
             w["last_activity_unix"] = json!(unix);
             w["process_kind"] = json!(kind);
+        }
+        "worker.notice" | "worker.wake" => {
+            let to = body["to"].as_str().unwrap_or("");
+            if let Some(w) = workers.get_mut(to) {
+                let mut inbox = w["inbox"].as_array().cloned().unwrap_or_default();
+                inbox.push(json!({
+                    "kind": body["kind"].as_str().or_else(|| body["reason"].as_str()).unwrap_or(kind),
+                    "body": body,
+                    "unix": unix,
+                    "n": ev["n"],
+                }));
+                w["inbox"] = json!(inbox);
+                w["last_activity_unix"] = json!(unix);
+            }
         }
         "worker.stop" => {
             let id = body["id"].as_str().unwrap_or("");
@@ -2611,7 +2825,22 @@ fn process_alive(pid: u32) -> bool {
         .unwrap_or(false)
 }
 
-fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u32> {
+struct SpawnOpts<'a> {
+    mode: &'a str,
+    pack_id: &'a str,
+    pack_file: Option<&'a str>,
+    prompt_file: Option<&'a str>,
+    session_file: Option<&'a str>,
+    append_logs: bool,
+}
+
+fn spawn_worker_process(
+    exe: &str,
+    cwd: &Path,
+    id: &str,
+    root: &Path,
+    opts: SpawnOpts<'_>,
+) -> SRes<u32> {
     fs::create_dir_all(cwd).map_err(|e| StoreErr::Other(e.to_string()))?;
     // Pass 11: WS_WORKER_ROOT must be absolute — process cwd is already the worker folder.
     let abs_cwd = cwd
@@ -2622,8 +2851,24 @@ fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u3
         .unwrap_or_else(|_| root.to_path_buf());
     let stdout_path = abs_cwd.join("process.stdout");
     let stderr_path = abs_cwd.join("process.stderr");
-    let stdout = fs::File::create(&stdout_path).map_err(|e| StoreErr::Other(e.to_string()))?;
-    let stderr = fs::File::create(&stderr_path).map_err(|e| StoreErr::Other(e.to_string()))?;
+    let stdout = if opts.append_logs {
+        OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&stdout_path)
+            .map_err(|e| StoreErr::Other(e.to_string()))?
+    } else {
+        fs::File::create(&stdout_path).map_err(|e| StoreErr::Other(e.to_string()))?
+    };
+    let stderr = if opts.append_logs {
+        OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&stderr_path)
+            .map_err(|e| StoreErr::Other(e.to_string()))?
+    } else {
+        fs::File::create(&stderr_path).map_err(|e| StoreErr::Other(e.to_string()))?
+    };
 
     // Wrap so the child's exit code is recorded under the worker tree (Pass 11 worker.exit).
     let exit_path = abs_cwd.join(".ws-exit-code");
@@ -2634,22 +2879,40 @@ fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u3
     );
 
     // Linux/sh: always run through `sh` so scripts need no +x bit quirks.
+    // Pass 13: pack id is passed as $1 so scripts that read argv see the assignment.
     let mut cmd = if cfg!(windows) {
         let mut c = Command::new("cmd");
         c.args(["/C", exe]);
+        if !opts.pack_id.is_empty() {
+            c.arg(opts.pack_id);
+        }
         c
     } else {
         let mut c = Command::new("sh");
-        c.args(["-c", &wrap, exe]);
+        c.arg("-c").arg(&wrap).arg(exe);
+        if !opts.pack_id.is_empty() {
+            c.arg(opts.pack_id);
+        }
         c
     };
     cmd.current_dir(&abs_cwd)
         .env("WORKSTATION_ROOT", &abs_root)
         .env("WS_WORKER_ID", id)
         .env("WS_WORKER_ROOT", &abs_cwd)
+        .env("WS_MODE", opts.mode)
+        .env("WS_PACK_ID", opts.pack_id)
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
+    if let Some(p) = opts.pack_file {
+        cmd.env("WS_PACK_FILE", p);
+    }
+    if let Some(p) = opts.prompt_file {
+        cmd.env("WS_PROMPT_FILE", p);
+    }
+    if let Some(p) = opts.session_file {
+        cmd.env("WS_SESSION_FILE", p);
+    }
 
     let child = cmd.spawn().map_err(|e| {
         StoreErr::Other(format!(
@@ -2660,6 +2923,195 @@ fn spawn_worker_process(exe: &str, cwd: &Path, id: &str, root: &Path) -> SRes<u3
     // Detach: keep the OS process; gate tracks it by pid in the log.
     std::mem::forget(child);
     Ok(pid)
+}
+
+struct HandoffPaths {
+    prompt_file: String,
+    prompt_rel: String,
+    pack_file: Option<String>,
+    pack_rel: Option<String>,
+}
+
+struct SessionInfo {
+    session_id: String,
+    path: String,
+    rel: String,
+    resume_count: u64,
+}
+
+struct InboxPath {
+    path: String,
+    rel: String,
+}
+
+fn resolve_launch_pack(w: &Value, pack_override: Option<&str>) -> SRes<String> {
+    if let Some(p) = pack_override {
+        let p = p.trim();
+        if p.is_empty() {
+            return Err(StoreErr::Invalid("workers launch --pack must be non-empty".into()));
+        }
+        return Ok(p.to_string());
+    }
+    Ok(w["assigned_pack"].as_str().unwrap_or("").to_string())
+}
+
+/// Pass 13: write PROMPT.md (and ensure PACK.json path) so launch/resume hand the assignment in.
+fn prepare_worker_handoff(
+    root: &Path,
+    worker_id: &str,
+    pack_id: &str,
+    pack: Option<&Value>,
+) -> SRes<HandoffPaths> {
+    let base = worker_tree_root(root, worker_id);
+    fs::create_dir_all(&base).map_err(|e| StoreErr::Other(e.to_string()))?;
+    let prompt_path = base.join("PROMPT.md");
+    let (objective, reason, revision, hash) = if let Some(p) = pack {
+        (
+            p["objective"].as_str().unwrap_or("").to_string(),
+            p["reason"].as_str().unwrap_or("").to_string(),
+            p["revision"].clone(),
+            p["pack_hash"].as_str().unwrap_or("").to_string(),
+        )
+    } else if !pack_id.is_empty() {
+        (
+            format!("(pack {pack_id} not in gate views yet)"),
+            String::new(),
+            json!(null),
+            String::new(),
+        )
+    } else {
+        (
+            "(no pack assigned — register/issue/pull a pack, or pass --pack)".into(),
+            String::new(),
+            json!(null),
+            String::new(),
+        )
+    };
+    let body = format!(
+        "# Worker prompt\n\n\
+Worker: {worker_id}\n\
+Pack: {pack_id}\n\
+Revision: {revision}\n\
+Pack hash: {hash}\n\n\
+## Objective\n\n{objective}\n\n\
+## Reason\n\n{reason}\n\n\
+Read `assignment/{pack_id}/PACK.json` when present. File returns under `return/`.\n\
+Check `inbox/` for supersede notices and answer wakes (Pass 13).\n"
+    );
+    fs::write(&prompt_path, body).map_err(|e| StoreErr::Other(e.to_string()))?;
+
+    let mut pack_file = None;
+    let mut pack_rel = None;
+    if !pack_id.is_empty() {
+        let assign = base.join("assignment").join(pack_id);
+        let pack_json = assign.join("PACK.json");
+        if let Some(p) = pack {
+            fs::create_dir_all(&assign).map_err(|e| StoreErr::Other(e.to_string()))?;
+            if !pack_json.is_file() {
+                write_json(&pack_json, p).map_err(StoreErr::Other)?;
+            }
+        }
+        if pack_json.is_file() {
+            let abs = pack_json
+                .canonicalize()
+                .unwrap_or_else(|_| pack_json.clone());
+            pack_rel = Some(
+                pack_json
+                    .strip_prefix(root)
+                    .unwrap_or(&pack_json)
+                    .display()
+                    .to_string(),
+            );
+            pack_file = Some(abs.display().to_string());
+        }
+    }
+    let prompt_abs = prompt_path
+        .canonicalize()
+        .unwrap_or_else(|_| prompt_path.clone());
+    let prompt_rel = prompt_path
+        .strip_prefix(root)
+        .unwrap_or(&prompt_path)
+        .display()
+        .to_string();
+    Ok(HandoffPaths {
+        prompt_file: prompt_abs.display().to_string(),
+        prompt_rel,
+        pack_file,
+        pack_rel,
+    })
+}
+
+fn write_worker_session(
+    root: &Path,
+    worker_id: &str,
+    pack_id: &str,
+    mode: &str,
+    resume: bool,
+) -> SRes<SessionInfo> {
+    let base = worker_tree_root(root, worker_id);
+    fs::create_dir_all(&base).map_err(|e| StoreErr::Other(e.to_string()))?;
+    let path = base.join("session.json");
+    let mut session = if path.is_file() {
+        serde_json::from_str(&fs::read_to_string(&path).unwrap_or_default()).unwrap_or(json!({}))
+    } else {
+        json!({})
+    };
+    let session_id = if resume {
+        session["session_id"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| format!("sess-{}-{}", worker_id, now_unix()))
+    } else {
+        format!("sess-{}-{}", worker_id, now_unix())
+    };
+    let resume_count = if resume {
+        session["resume_count"].as_u64().unwrap_or(0) + 1
+    } else {
+        0
+    };
+    session["session_id"] = json!(session_id);
+    session["worker_id"] = json!(worker_id);
+    session["pack_id"] = json!(pack_id);
+    session["mode"] = json!(mode);
+    session["resume_count"] = json!(resume_count);
+    session["updated_unix"] = json!(now_unix());
+    write_json(&path, &session).map_err(StoreErr::Other)?;
+    let abs = path.canonicalize().unwrap_or_else(|_| path.clone());
+    let rel = path
+        .strip_prefix(root)
+        .unwrap_or(&path)
+        .display()
+        .to_string();
+    Ok(SessionInfo {
+        session_id: session["session_id"].as_str().unwrap_or("").to_string(),
+        path: abs.display().to_string(),
+        rel,
+        resume_count,
+    })
+}
+
+fn write_worker_inbox(
+    root: &Path,
+    worker_id: &str,
+    filename: &str,
+    body: &Value,
+) -> SRes<InboxPath> {
+    validate_worker_id(worker_id)?;
+    let dir = worker_tree_root(root, worker_id).join("inbox");
+    fs::create_dir_all(&dir).map_err(|e| StoreErr::Other(e.to_string()))?;
+    let path = dir.join(filename);
+    write_json(&path, body).map_err(StoreErr::Other)?;
+    let abs = path.canonicalize().unwrap_or_else(|_| path.clone());
+    let rel = path
+        .strip_prefix(root)
+        .unwrap_or(&path)
+        .display()
+        .to_string();
+    Ok(InboxPath {
+        path: abs.display().to_string(),
+        rel,
+    })
 }
 
 fn read_worker_exit_code(cwd: &Path) -> i32 {

@@ -131,7 +131,7 @@ Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.
 Session commands (inside workstation>): help, show pack|links|job|board, answers, levels,
   walk, claim wNN, stop, check/signoff/close (actor always shown; framing).
 Worldcraft Stage 0.5 gate (JSON with --json; stable exit codes 0/1/2/3/4/5/6):
-  workers register|list|status|set-state|message|ensure-layout|launch|stop|pause|resume|capabilities --id ID [--why T] [--state S] [--text T] --model M --provider P --capabilities builder,checker --as NAME
+  workers register|list|status|set-state|message|ensure-layout|launch|dispatch|stop|pause|resume|capabilities --id ID [--pack ID] [--why T] [--state S] [--text T] --model M --provider P --capabilities builder,checker --as NAME
   (Codex §4: register creates workers/<id>/{START.md,assignment,build,tests,evidence,return})
   packs create|issue|pull|question|answer|pause|resume|reject|supersede|inspect|validate|versions|history --id ID [--successor ID] [--predecessor ID] ... --as NAME
   returns submit|list|inspect --id ID --disposition Did|Blocked|Need [--file PATH] --as NAME
