@@ -88,9 +88,9 @@ Pass 10 closed the **planned Stage 0.5 pass outline**. It did **not** close the 
 | Guided `ws` / `ws session` after `ws init` | session | must work in a fresh book (today: Pack not found `pack.tg.json`, exit 2). |
 | Page engine leftovers | page + M07 | sealed pack prompt still `wf claim`/`wf return` → `ws`; `elevate` retry must not duplicate question; second claim by other worker → **3** (not 6); refused returns → **3** (not 1); plain `ws init` book: Prime can override stale lock (book Prime missing path); **keep M07 past-pack reprints + fixtures byte-exact**. |
 
-**Not built after Pass 17 (6):** 3.13 usage information per worker/provider; 10.1–10.4 TUI views for the Director; 10.16 paid API usage limit. (**Pass 17b** will close 3.13 + 10.9 + 10.16 after Director rulings.)
+**Not built after Pass 18 (2):** 3.13 usage information per worker/provider; 10.16 paid API usage limit. (**Pass 17b** will close 3.13 + 10.9 + 10.16 after Director rulings.)
 
-**Partly built after Pass 17 (1), grouped:** cost is counts only (10.9) — waits for Pass 17b paid-cost ruling.
+**Partly built after Pass 18 (1), grouped:** cost is counts only (10.9) — waits for Pass 17b paid-cost ruling. Director TUI already shows count-only + `not yet ruled` for usage/paid cost.
 
 **Closed by Pass 12 (6 → built):** 2.4 `workers capabilities`; 2.8 `packs validate`; 2.14 + 10.5 `workers pause --why`; 2.21 `blockers list`; 5.22 pack `versions`/`history`.
 
@@ -102,7 +102,9 @@ Pass 10 closed the **planned Stage 0.5 pass outline**. It did **not** close the 
 
 **Closed by Pass 16 (8 → built):** 4.2–4.5 + 4.10 + 10.17 live cross-worker isolation (pull fence + files_changed) and sparse-checkout acceptance without worktrees; 5.10 `file-permissions` as may-touch; 1.4 roles via capabilities + Prime-only create/issue.
 
-**Closed by Pass 17 (9 → built):** 6.7 escalate; 9.3 objective; 9.8 decision record; 10.8 revoke; 10.10 approval step; 10.11 max-workers counts running; 10.13 auto-retries; 10.14 recursive worker creation; 10.15 resource (`max_events`). Open inventory remaining = **15** (1 partly + 6 not built + 8 residual from earlier partial grouping), of which **Pass 17b closes 3** (3.13, 10.9, 10.16).
+**Closed by Pass 17 (9 → built):** 6.7 escalate; 9.3 objective; 9.8 decision record; 10.8 revoke; 10.10 approval step; 10.11 max-workers counts running; 10.13 auto-retries; 10.14 recursive worker creation; 10.15 resource (`max_events`).
+
+**Closed by Pass 18 (4 → built):** 10.1–10.4 Director guided-TUI views (`director` / `show projects|workers|assignment|questions|returns|decisions`) reading the gate Store; usage/paid cost show counts + `not yet ruled`. Open inventory remaining = **11**, of which **Pass 17b closes 3** (3.13, 10.9, 10.16).
 
 Exact wording: `CODEX-REQUIREMENTS.md` @ `c5a64569a976d1d7b6b221e0d5c88cb3001d774f`.
 
@@ -118,9 +120,9 @@ Each pass: acceptance/tests first, then code; never break earlier greens; report
 | **14 (done)** | Returns integrity: refuse empty all-`done:false` (9.15); git-check commits + changed files (7.3–7.5, 9.9); JSON return required, `.txt` → exit 4 (7.26); performance measurements field (7.14); fuller evidence/process output (2.32). | 2.32, 7.3, 7.4, 7.5, 7.14, 7.26, 9.9, 9.15 | tip `7274623…` |
 | **15 (done)** | Accept / integrate / baseline: Prime `accept`/`integrate` command (1.3); Accepted/Integrated states reached (7.21); accepted baseline visible to a replacement Prime (9.2). | 1.3, 7.21, 9.2 | tip `181460b…` |
 | **16 (done)** | Isolation enforcement: stop cross-worker folder writes in software (4.2–4.5, 4.10, 10.17); sparse-checkout acceptance; broaden `file-permissions` beyond protected-path grants only (5.10); roles more than labels where Codex requires (1.4). | 1.4, 4.2–4.5, 4.10, 5.10, 10.17 | tip `76634a5…` |
-| **17 (done)** | Oversight hooks (CLI): escalate (6.7); objective + decisions (9.3, 9.8); approval (10.10); max-workers=running (10.11); revoke (10.8); auto-retries / recursive register / resource events (10.13–10.15). | 6.7, 9.3, 9.8, 10.8, 10.10, 10.11, 10.13, 10.14, 10.15 | **Not in this pass:** 3.13, 10.9, 10.16 → **Pass 17b** after Director rulings. |
+| **17 (done)** | Oversight hooks (CLI): escalate (6.7); objective + decisions (9.3, 9.8); approval (10.10); max-workers=running (10.11); revoke (10.8); auto-retries / recursive register / resource events (10.13–10.15). | 6.7, 9.3, 9.8, 10.8, 10.10, 10.11, 10.13, 10.14, 10.15 | tip `f395c96…` |
 | **17b** | Usage + paid cost (after Director rulings): provider usage (3.13); cost beyond counts (10.9); paid API limit (10.16). | 3.13, 10.9, 10.16 | Wait for Q-USAGE and Q-PAID answers. |
-| **18** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on top of Pass 17 data. | 10.1, 10.2, 10.3, 10.4 | Grow last; JSON CLI remains SoT. |
+| **18 (done)** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on guided session; gate JSON/log remain SoT. | 10.1, 10.2, 10.3, 10.4 | Usage/cost: counts + `not yet ruled` until 17b. |
 
 ### Open Director questions (do not skip — hook + recorded source)
 

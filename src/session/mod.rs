@@ -4,6 +4,7 @@
 //! No shop/, no t0001 — board rows are page / 05.NN / wNN.
 
 mod board;
+mod director;
 mod help;
 mod levels;
 
@@ -192,6 +193,8 @@ pub fn run_with(root: &Path, opts: SessionOpts, pr: &mut dyn Prompter) -> Res<()
                 break;
             }
             "who" => format!("[{worker}/{role}] actor={worker} role={role}"),
+            // Pass 18 / 10.1–10.4: Director overview (same views as show projects).
+            "director" => director::render_overview(root, &worker, &role)?,
             "show" => cmd_show(
                 &rest, &board, &pack, root, &ws, &cfg, &pack_path, &worker, &role,
             )?,
@@ -323,8 +326,18 @@ fn cmd_show(
                 render_job(board, id, worker, role)
             }
         }
+        // Pass 18 / Codex 10.1–10.4: Director views from the gate Store.
+        "projects" | "project" | "overview" => director::render_projects(root, worker, role),
+        "workers" | "worker" => director::render_workers(root, worker, role),
+        "assignment" | "assignments" | "gate-pack" => {
+            let id = rest.get(1).copied().unwrap_or("");
+            director::render_assignment(root, id, worker, role)
+        }
+        "questions" | "question" => director::render_questions(root, worker, role),
+        "returns" | "return" => director::render_returns(root, worker, role),
+        "decisions" | "decision" => director::render_decisions(root, worker, role),
         other => Ok(format!(
-            "[{worker}/{role}] refused: unknown show '{other}'. Accepted form: show pack | show links | show job w01 | show board"
+            "[{worker}/{role}] refused: unknown show '{other}'. Accepted form: show pack | show links | show job w01 | show board | show projects | show workers | show assignment A001 | show questions | show returns | show decisions"
         )),
     }
 }

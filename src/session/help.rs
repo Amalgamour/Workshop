@@ -23,6 +23,17 @@ See the work (board = real pack items, not a second list)
   levels              level sheet in plain words
   levels --list-kinds kind codes (file only; page 1801 not seated)
 
+Director views (Codex 10.1–10.4; read gate log / JSON CLI SoT)
+-------------------------------------------------------------
+  director            overview: project, workers, packs, open decisions
+  show projects       active project + workers (same overview)
+  show workers        worker identities, state, capabilities
+  show assignment [ID]  inspect gate assignment (or list)
+  show questions      worker questions (open / escalated / answered)
+  show returns        returned work dispositions
+  show decisions      open and resolved Director decisions
+  (usage + paid cost show count-only data + "not yet ruled" until Pass 17b)
+
 Do the work (core loop)
 -----------------------
   walk                run the grammar walk on this pack (claim→work→return)
