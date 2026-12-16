@@ -145,28 +145,109 @@ fn set_prime_on_work_page_pins_missing_book_prime() {
 }
 
 #[test]
-fn work_session_lock_wrap_logs_why_with_wrap_true() {
-    // Drive the same wrap helper path build/work use: held lockout reason + wrap flag.
-    // Claim path requires a packed/issued pass; here we only assert the wrap event shape
-    // by locking through the work-session reason convention used in production.
-    let e = start("wrap");
-    // Simulate the wrap lockout event shape (same fields work.rs writes).
-    let mut p = workstation::page::Page::load(&e.page()).unwrap();
-    p.add(
-        "bob",
-        "worker",
-        "lockout",
-        json!({"face": "05", "reason": "ws work session", "wrap": true}),
-    )
-    .unwrap();
-    workstation::render::write_after_append(&p).unwrap();
+fn build_session_lock_wrap_logs_why_with_wrap_true() {
+    // Trap 4: real build session must wrap lockout with wrap=true + ws reason.
+    // Removing wrap from build.rs / work.rs must fail this test.
+    use workstation::build::run_with;
+    use workstation::prompt::{AskResult, Prompter};
+
+    struct Script {
+        lines: Vec<String>,
+        i: usize,
+    }
+    impl Prompter for Script {
+        fn say(&mut self, _line: &str) {}
+        fn ask(&mut self, _prompt: &str) -> AskResult {
+            if self.i >= self.lines.len() {
+                return AskResult::Eof;
+            }
+            let ans = self.lines[self.i].clone();
+            self.i += 1;
+            AskResult::Answer(ans)
+        }
+    }
+
+    let e = Env::new("wrap-build");
+    e.ok(&[
+        "init-page",
+        PG,
+        "--title",
+        "wrap",
+        "--person",
+        "mat",
+        "--prime",
+        "pri",
+        "--grant",
+        "src/,docs/",
+        "--grant-ref",
+        "t1",
+        "--as",
+        "mat",
+    ]);
+    e.ok(&["lockout", PG, "04", "--reason", "prep", "--as", "pri"]);
+    e.ok(&[
+        "face-write",
+        PG,
+        "04",
+        "--section",
+        "goals",
+        "--text",
+        "wrap goals",
+        "--as",
+        "pri",
+    ]);
+    e.ok(&["release", PG, "--as", "pri"]);
+    e.ok(&["lockout", PG, "01", "--reason", "prep", "--as", "pri"]);
+    e.ok(&[
+        "face-write",
+        PG,
+        "01",
+        "--text",
+        "Goal: wrap.\nDone when: logged.",
+        "--as",
+        "pri",
+    ]);
+    e.ok(&["face-write", PG, "06", "--text", "note", "--as", "pri"]);
+    e.ok(&["release", PG, "--as", "pri"]);
+    fs::create_dir_all(e.root.join("game/docs")).unwrap();
+    fs::write(e.root.join("game/docs/b.md"), "b\n").unwrap();
+    let script = [
+        "pri",
+        "prime",
+        PG,
+        "write",
+        "practice",
+        "2",
+        "file-exists:docs/b.md",
+        "checks pass",
+        "",
+        "",
+        "write",
+        "Doc item",
+        "learn",
+        "type words",
+        "1",
+        "small",
+        "file exists",
+        "file-exists:docs/b.md",
+        "no",
+        "yes",
+    ]
+    .join("\n");
+    let mut pr = Script {
+        lines: script.lines().map(|s| s.to_string()).collect(),
+        i: 0,
+    };
+    run_with(&e.root, &mut pr).unwrap();
     let log = e.log();
-    assert!(log.contains("\"kind\":\"lockout\""), "{log}");
-    assert!(log.contains("\"reason\":\"ws work session\""), "{log}");
-    assert!(log.contains("\"wrap\":true"), "{log}");
-    // Holder release is the wrap unlock.
-    e.ok(&["release", PG, "--as", "bob"]);
-    assert!(e.log().contains("\"kind\":\"release\""));
+    assert!(
+        log.contains("\"reason\":\"ws build session\"") && log.contains("\"wrap\":true"),
+        "build session must log wrap lockout with why: {log}"
+    );
+    assert!(
+        log.contains("\"kind\":\"release\""),
+        "wrap must release when the session ends: {log}"
+    );
 }
 
 #[test]

@@ -67,7 +67,7 @@ Each pass: extend acceptance test first, then code. Never break earlier greens.
 | **7 (done)** | Oversight/permissions/cost hooks (§10); Director (level 0) pause/resume project with why — refuse new assigns/claims/passes (exit 3) while paused; log SoT + rebuildable views (WS-D6). |
 | **8 (done)** | Worktree layout per worker (§4): isolated `workers/<id>/` dirs; protected-paths (hash at assign, refuse silent change on return unless grant covers — never silent); cleanup archives under `.ws/gate/archive/` (never delete); return provenance in the log; START.md matches software vs instruction. ASSUME-GATE-WORKTREE-1: no git worktree add. |
 | **9 (done)** | Process launch/stop/resume (§3): real OS processes; state in the gate log; views rebuildable (WS-D6); idempotent exit 3/6; survive `ws` restart; refuse launch/resume while Director-paused. Linux/sh target (t1006u). |
-| **10 (this pass)** | Page-engine traps 4–5: lock wrap (logged why; refuse 3 / already_done 6); Prime lock override (set-prime fixes book MissingPrime; override logged with why); user-facing `wf`→`ws` sweep without touching real-page fixtures or M07 past-pack reprints. Windows remains non-target (t1006u). |
+| **10 (done)** | Page-engine traps 4–5: lock wrap (logged why; refuse 3 / already_done 6); Prime lock override (set-prime fixes book MissingPrime; override logged with why); user-facing `wf`→`ws` sweep without touching real-page fixtures or M07 past-pack reprints. Windows remains non-target (t1006u). |
 
 ## Assumptions (marked)
 
