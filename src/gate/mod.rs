@@ -40,7 +40,15 @@ impl ExitCode {
 pub fn is_gate_command(c: &str) -> bool {
     matches!(
         c,
-        "workers" | "packs" | "projects" | "returns" | "checks" | "events" | "handoff" | "gate"
+        "workers"
+            | "packs"
+            | "projects"
+            | "returns"
+            | "checks"
+            | "knowledge"
+            | "events"
+            | "handoff"
+            | "gate"
     )
 }
 
@@ -344,6 +352,65 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     Ok(store.events_list(since))
                 }
                 _ => Err((ExitCode::Invalid, format!("unknown events subcommand: {sub}"))),
+            }
+        }
+        "knowledge" => {
+            let sub = a.pos.first().map(|s| s.as_str()).ok_or((
+                ExitCode::Invalid,
+                "knowledge needs a subcommand (create|link|list|inspect)".into(),
+            ))?;
+            match sub {
+                "create" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let question = a.req_flag("question")?;
+                    let hypothesis = a.req_flag("hypothesis")?;
+                    let experiment = a.req_flag("experiment")?;
+                    let finding = a.req_flag("finding")?;
+                    let mut extra = json!({});
+                    for (flag, key) in [
+                        ("counterexample", "counterexample"),
+                        ("evidence", "evidence"),
+                        ("limitations", "limitations"),
+                        ("reusable", "reusable_engineering"),
+                        ("remaining", "remaining_questions"),
+                        ("pack", "pack_id"),
+                    ] {
+                        if let Some(v) = a.flag(flag) {
+                            extra[key] = json!(v);
+                        }
+                    }
+                    if let Some(raw) = a.flag("core-designs") {
+                        let designs: Vec<Value> = raw
+                            .split(',')
+                            .map(|s| s.trim())
+                            .filter(|s| !s.is_empty())
+                            .map(|s| json!(s))
+                            .collect();
+                        extra["core_designs"] = json!(designs);
+                    }
+                    store
+                        .knowledge_create(
+                            who, id, question, hypothesis, experiment, finding, &extra,
+                        )
+                        .map_err(map_store_err)
+                }
+                "link" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    store
+                        .knowledge_link(who, id, a.flag("core-design"), a.flag("pack"))
+                        .map_err(map_store_err)
+                }
+                "inspect" => {
+                    let id = a.req_flag("id")?;
+                    store.knowledge_inspect(id).map_err(map_store_err)
+                }
+                "list" => Ok(store.knowledge_list(a.flag("pack"), a.flag("core-design"))),
+                _ => Err((
+                    ExitCode::Invalid,
+                    format!("unknown knowledge subcommand: {sub}"),
+                )),
             }
         }
         "handoff" => {

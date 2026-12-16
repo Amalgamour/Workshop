@@ -1,7 +1,7 @@
 //! Append-only event log is the sole official gate record (Director t1007u).
 //!
 //! `.ws/gate/events.jsonl` — source of truth.
-//! `.ws/gate/packs/*.json`, `workers/*.json`, `meta.json` — rebuildable views.
+//! `.ws/gate/packs/*.json`, `workers/*.json`, `knowledge/*.json`, `meta.json` — rebuildable views.
 //! Worker assignment folders under `workers/<id>/assignment/` are working copies
 //! for pull (PACK/RETURN files), not a second control-plane record.
 
@@ -48,6 +48,7 @@ pub struct Store {
     events: Vec<Value>,
     packs: BTreeMap<String, Value>,
     workers: BTreeMap<String, Value>,
+    knowledge: BTreeMap<String, Value>,
     meta: Value,
 }
 
@@ -57,12 +58,14 @@ impl Store {
         fs::create_dir_all(&gate).map_err(|e| e.to_string())?;
         fs::create_dir_all(gate.join("packs")).map_err(|e| e.to_string())?;
         fs::create_dir_all(gate.join("workers")).map_err(|e| e.to_string())?;
+        fs::create_dir_all(gate.join("knowledge")).map_err(|e| e.to_string())?;
         let events = read_events(&gate.join(EVENTS))?;
         let mut store = Store {
             root: root.to_path_buf(),
             events,
             packs: BTreeMap::new(),
             workers: BTreeMap::new(),
+            knowledge: BTreeMap::new(),
             meta: json!({}),
         };
         store.replay().map_err(|e| e.to_string())?;
@@ -78,6 +81,7 @@ impl Store {
     fn replay(&mut self) -> SRes<()> {
         self.packs.clear();
         self.workers.clear();
+        self.knowledge.clear();
         let project_name = book_project_name(&self.root).unwrap_or_else(|| "unnamed".into());
         let created = self
             .events
@@ -89,6 +93,7 @@ impl Store {
             apply_event(
                 &mut self.packs,
                 &mut self.workers,
+                &mut self.knowledge,
                 &mut next_qid,
                 ev,
             )?;
@@ -114,9 +119,11 @@ impl Store {
         let gate = self.gate();
         let _ = fs::remove_dir_all(gate.join("packs"));
         let _ = fs::remove_dir_all(gate.join("workers"));
+        let _ = fs::remove_dir_all(gate.join("knowledge"));
         let _ = fs::remove_file(gate.join(META));
         fs::create_dir_all(gate.join("packs")).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(gate.join("workers")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(gate.join("knowledge")).map_err(|e| StoreErr::Other(e.to_string()))?;
         // Re-read events from disk (sole SoT) in case memory drifted.
         self.events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
         self.replay()?;
@@ -127,6 +134,7 @@ impl Store {
             "events": self.events.len(),
             "packs": self.packs.len(),
             "workers": self.workers.len(),
+            "knowledge": self.knowledge.len(),
             "next_event": self.meta["next_event"],
             "next_qid": self.meta["next_qid"],
         }))
@@ -136,15 +144,21 @@ impl Store {
         let gate = self.gate();
         fs::create_dir_all(gate.join("packs")).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(gate.join("workers")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(gate.join("knowledge")).map_err(|e| StoreErr::Other(e.to_string()))?;
         // Clear stale view files so deletes in the log stay honest after rebuild.
         clear_json_dir(&gate.join("packs"))?;
         clear_json_dir(&gate.join("workers"))?;
+        clear_json_dir(&gate.join("knowledge"))?;
         for (id, pack) in &self.packs {
             write_json(&gate.join("packs").join(format!("{id}.json")), pack)
                 .map_err(StoreErr::Other)?;
         }
         for (id, w) in &self.workers {
             write_json(&gate.join("workers").join(format!("{id}.json")), w)
+                .map_err(StoreErr::Other)?;
+        }
+        for (id, k) in &self.knowledge {
+            write_json(&gate.join("knowledge").join(format!("{id}.json")), k)
                 .map_err(StoreErr::Other)?;
         }
         write_json(&gate.join(META), &self.meta).map_err(StoreErr::Other)?;
@@ -170,7 +184,13 @@ impl Store {
         writeln!(f, "{line}").map_err(|e| StoreErr::Other(e.to_string()))?;
         // Apply this event into memory (same path rebuild uses).
         let mut next_qid = self.meta["next_qid"].as_u64().unwrap_or(1);
-        apply_event(&mut self.packs, &mut self.workers, &mut next_qid, &ev)?;
+        apply_event(
+            &mut self.packs,
+            &mut self.workers,
+            &mut self.knowledge,
+            &mut next_qid,
+            &ev,
+        )?;
         self.events.push(ev.clone());
         self.meta["next_event"] = json!(n + 1);
         self.meta["next_qid"] = json!(next_qid);
@@ -212,15 +232,20 @@ impl Store {
         // Views must match a fresh replay of the log.
         let mut packs = BTreeMap::new();
         let mut workers = BTreeMap::new();
+        let mut knowledge = BTreeMap::new();
         let mut next_qid = 1u64;
         for ev in &self.events {
-            apply_event(&mut packs, &mut workers, &mut next_qid, ev).map_err(|e| e.to_string())?;
+            apply_event(&mut packs, &mut workers, &mut knowledge, &mut next_qid, ev)
+                .map_err(|e| e.to_string())?;
         }
         if packs != self.packs {
             return Err("pack views diverge from events.jsonl; run gate rebuild".into());
         }
         if workers != self.workers {
             return Err("worker views diverge from events.jsonl; run gate rebuild".into());
+        }
+        if knowledge != self.knowledge {
+            return Err("knowledge views diverge from events.jsonl; run gate rebuild".into());
         }
         Ok(json!({
             "ok": true,
@@ -236,6 +261,7 @@ impl Store {
             "project_name": self.meta["project_name"],
             "workers": self.workers.len(),
             "packs": self.packs.len(),
+            "knowledge": self.knowledge.len(),
             "events": self.events.len(),
             "worker_ids": self.workers.keys().cloned().collect::<Vec<_>>(),
             "pack_summaries": self.packs.values().map(|p| json!({
@@ -380,6 +406,7 @@ impl Store {
             "paused": false,
             "superseded": false,
             "superseded_by": Value::Null,
+            "knowledge_ids": [],
             "pack_hash": "",
         });
         let hash = hash_pack(&pack);
@@ -391,6 +418,7 @@ impl Store {
             m.remove("checks");
             m.remove("paused");
             m.remove("state");
+            m.remove("knowledge_ids");
         });
         let ev = self.append("pack.create", actor, body)?;
         let pack = self.load_pack(id)?;
@@ -829,11 +857,146 @@ impl Store {
         json!({ "since": since, "events": evs })
     }
 
+
+    /// Codex §8: compact knowledge record linked to packs and/or core designs.
+    pub fn knowledge_create(
+        &mut self,
+        actor: &str,
+        id: &str,
+        question: &str,
+        hypothesis: &str,
+        experiment: &str,
+        finding: &str,
+        extra: &Value,
+    ) -> SRes<Value> {
+        if self.knowledge.contains_key(id) {
+            return Err(StoreErr::AlreadyDone(format!("knowledge already exists: {id}")));
+        }
+        for (label, v) in [
+            ("question", question),
+            ("hypothesis", hypothesis),
+            ("experiment", experiment),
+            ("finding", finding),
+        ] {
+            if v.trim().is_empty() {
+                return Err(StoreErr::Invalid(format!(
+                    "knowledge create needs non-empty --{label}"
+                )));
+            }
+        }
+        let pack_id = extra["pack_id"].as_str().unwrap_or("").to_string();
+        if !pack_id.is_empty() {
+            let _ = self.load_pack(&pack_id)?;
+        }
+        let designs = extra["core_designs"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        let body = json!({
+            "id": id,
+            "question": question,
+            "hypothesis": hypothesis,
+            "experiment": experiment,
+            "finding": finding,
+            "counterexample": extra["counterexample"].as_str().unwrap_or(""),
+            "evidence": extra["evidence"].as_str().unwrap_or(""),
+            "limitations": extra["limitations"].as_str().unwrap_or(""),
+            "reusable_engineering": extra["reusable_engineering"].as_str().unwrap_or(""),
+            "remaining_questions": extra["remaining_questions"].as_str().unwrap_or(""),
+            "pack_id": pack_id,
+            "core_designs": designs,
+        });
+        let ev = self.append("knowledge.create", actor, body)?;
+        let record = self
+            .knowledge
+            .get(id)
+            .cloned()
+            .ok_or_else(|| StoreErr::Other(format!("knowledge missing after create: {id}")))?;
+        Ok(json!({ "record": record, "event": ev["n"] }))
+    }
+
+    pub fn knowledge_link(
+        &mut self,
+        actor: &str,
+        id: &str,
+        core_design: Option<&str>,
+        pack_id: Option<&str>,
+    ) -> SRes<Value> {
+        let rec = self
+            .knowledge
+            .get(id)
+            .cloned()
+            .ok_or_else(|| StoreErr::NotFound(format!("knowledge not found: {id}")))?;
+        if core_design.is_none() && pack_id.is_none() {
+            return Err(StoreErr::Invalid(
+                "knowledge link needs --core-design and/or --pack".into(),
+            ));
+        }
+        let mut body = json!({ "id": id });
+        if let Some(d) = core_design {
+            if d.trim().is_empty() {
+                return Err(StoreErr::Invalid("knowledge link --core-design is empty".into()));
+            }
+            let designs = rec["core_designs"].as_array().cloned().unwrap_or_default();
+            if designs.iter().any(|x| x.as_str() == Some(d)) {
+                return Err(StoreErr::AlreadyDone(format!(
+                    "knowledge {id} already links core design {d}"
+                )));
+            }
+            body["core_design"] = json!(d);
+        }
+        if let Some(p) = pack_id {
+            if p.trim().is_empty() {
+                return Err(StoreErr::Invalid("knowledge link --pack is empty".into()));
+            }
+            let _ = self.load_pack(p)?;
+            if rec["pack_id"].as_str() == Some(p) {
+                return Err(StoreErr::AlreadyDone(format!(
+                    "knowledge {id} already links pack {p}"
+                )));
+            }
+            body["pack_id"] = json!(p);
+        }
+        let ev = self.append("knowledge.link", actor, body)?;
+        let record = self
+            .knowledge
+            .get(id)
+            .cloned()
+            .ok_or_else(|| StoreErr::Other(format!("knowledge missing after link: {id}")))?;
+        Ok(json!({ "record": record, "event": ev["n"] }))
+    }
+
+    pub fn knowledge_inspect(&self, id: &str) -> SRes<Value> {
+        let record = self
+            .knowledge
+            .get(id)
+            .cloned()
+            .ok_or_else(|| StoreErr::NotFound(format!("knowledge not found: {id}")))?;
+        Ok(json!({ "record": record }))
+    }
+
+    pub fn knowledge_list(&self, pack: Option<&str>, core_design: Option<&str>) -> Value {
+        let mut out: Vec<Value> = self.knowledge.values().cloned().collect();
+        if let Some(p) = pack {
+            out.retain(|r| r["pack_id"].as_str() == Some(p));
+        }
+        if let Some(d) = core_design {
+            out.retain(|r| {
+                r["core_designs"]
+                    .as_array()
+                    .map(|a| a.iter().any(|x| x.as_str() == Some(d)))
+                    .unwrap_or(false)
+            });
+        }
+        json!({ "records": out })
+    }
+
     pub fn handoff_export(&self) -> Value {
         json!({
             "project": self.project_status(),
             "workers": self.workers.values().cloned().collect::<Vec<_>>(),
             "packs": self.packs.values().cloned().collect::<Vec<_>>(),
+            "knowledge": self.knowledge.values().cloned().collect::<Vec<_>>(),
             "events_count": self.events.len(),
             "next_actions": next_actions(self),
             "assumptions": [
@@ -849,6 +1012,7 @@ impl Store {
 fn apply_event(
     packs: &mut BTreeMap<String, Value>,
     workers: &mut BTreeMap<String, Value>,
+    knowledge: &mut BTreeMap<String, Value>,
     next_qid: &mut u64,
     ev: &Value,
 ) -> SRes<()> {
@@ -948,6 +1112,7 @@ fn apply_event(
                     "paused": false,
                     "superseded": false,
                     "superseded_by": Value::Null,
+                    "knowledge_ids": [],
                     "pack_hash": body["pack_hash"],
                 }),
             );
@@ -1177,6 +1342,67 @@ fn apply_event(
                 w["state"] = json!("Available");
                 w["assigned_pack"] = Value::Null;
                 w["last_activity_unix"] = json!(unix);
+            }
+        }
+        "knowledge.create" => {
+            let id = body["id"].as_str().unwrap_or("").to_string();
+            let designs = body["core_designs"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            let pack_id = body["pack_id"].as_str().unwrap_or("").to_string();
+            knowledge.insert(
+                id.clone(),
+                json!({
+                    "id": id.clone(),
+                    "question": body["question"].as_str().unwrap_or(""),
+                    "hypothesis": body["hypothesis"].as_str().unwrap_or(""),
+                    "experiment": body["experiment"].as_str().unwrap_or(""),
+                    "finding": body["finding"].as_str().unwrap_or(""),
+                    "counterexample": body["counterexample"].as_str().unwrap_or(""),
+                    "evidence": body["evidence"].as_str().unwrap_or(""),
+                    "limitations": body["limitations"].as_str().unwrap_or(""),
+                    "reusable_engineering": body["reusable_engineering"].as_str().unwrap_or(""),
+                    "remaining_questions": body["remaining_questions"].as_str().unwrap_or(""),
+                    "pack_id": pack_id.clone(),
+                    "core_designs": designs,
+                    "created_by": actor,
+                    "created_unix": unix,
+                }),
+            );
+            if !pack_id.is_empty() {
+                if let Some(pack) = packs.get_mut(&pack_id) {
+                    let mut kids = pack["knowledge_ids"].as_array().cloned().unwrap_or_default();
+                    if !kids.iter().any(|k| k.as_str() == Some(id.as_str())) {
+                        kids.push(json!(id));
+                        pack["knowledge_ids"] = json!(kids);
+                    }
+                }
+            }
+        }
+        "knowledge.link" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let rec = knowledge
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("knowledge.link missing {id}")))?;
+            if let Some(design) = body["core_design"].as_str() {
+                let mut designs = rec["core_designs"].as_array().cloned().unwrap_or_default();
+                if !designs.iter().any(|d| d.as_str() == Some(design)) {
+                    designs.push(json!(design));
+                    rec["core_designs"] = json!(designs);
+                }
+            }
+            if let Some(pack_id) = body["pack_id"].as_str() {
+                if !pack_id.is_empty() {
+                    rec["pack_id"] = json!(pack_id);
+                    if let Some(pack) = packs.get_mut(pack_id) {
+                        let mut kids = pack["knowledge_ids"].as_array().cloned().unwrap_or_default();
+                        if !kids.iter().any(|k| k.as_str() == Some(id)) {
+                            kids.push(json!(id));
+                            pack["knowledge_ids"] = json!(kids);
+                        }
+                    }
+                }
             }
         }
         other => {

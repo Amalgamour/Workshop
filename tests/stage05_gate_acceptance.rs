@@ -921,6 +921,197 @@ fn trial_once(root: &Path) {
     assert_eq!(a1["state"], "Superseded");
     assert_eq!(a1["superseded_by"], "A002");
     assert_eq!(a2["predecessor"], "A001");
+
+    // --- Pass 6: knowledge records link (Codex §8) ---
+    // Compact record with the nine fields; links pack + core designs; rebuildable.
+    let r = ws(
+        root,
+        &[
+            "knowledge",
+            "create",
+            "--id",
+            "K001",
+            "--question",
+            "How do adjacent prisms share an edge without doubling volume?",
+            "--hypothesis",
+            "Shared edge is counted once in the adjacency table.",
+            "--experiment",
+            "Pack A001 built a fixture of two unit prisms.",
+            "--finding",
+            "Shared edge appears once; volume sum is 2.",
+            "--counterexample",
+            "none",
+            "--evidence",
+            "checks pass on A001; fixture under tests/fixtures/",
+            "--limitations",
+            "Only axis-aligned prisms tried.",
+            "--reusable",
+            "Adjacency helper can pin core design WS-D6.",
+            "--remaining",
+            "Non-axis-aligned shared faces?",
+            "--pack",
+            "A001",
+            "--core-designs",
+            "docs/design/cores/WS-D6.md,docs/design/cores/M07.md",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "knowledge create K001");
+    let rec = &r.json["data"]["record"];
+    for key in [
+        "question",
+        "hypothesis",
+        "experiment",
+        "finding",
+        "counterexample",
+        "evidence",
+        "limitations",
+        "reusable_engineering",
+        "remaining_questions",
+    ] {
+        assert!(
+            rec.get(key).and_then(|v| v.as_str()).map(|s| !s.is_empty()) == Some(true),
+            "knowledge record missing non-empty {key}: {rec}"
+        );
+    }
+    assert_eq!(rec["pack_id"], "A001");
+    let designs = rec["core_designs"].as_array().expect("core_designs array");
+    assert_eq!(designs.len(), 2, "{designs:?}");
+    assert!(designs.iter().any(|d| d == "docs/design/cores/WS-D6.md"));
+    assert!(designs.iter().any(|d| d == "docs/design/cores/M07.md"));
+
+    let r = ws(root, &["knowledge", "inspect", "--id", "K001", "--json"]);
+    expect_ok(&r, "knowledge inspect");
+    assert_eq!(r.json["data"]["record"]["id"], "K001");
+
+    let r = ws(root, &["knowledge", "list", "--json"]);
+    expect_ok(&r, "knowledge list");
+    let listed = r.json["data"]["records"].as_array().unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0]["id"], "K001");
+
+    let r = ws(root, &["knowledge", "list", "--pack", "A001", "--json"]);
+    expect_ok(&r, "knowledge list by pack");
+    assert_eq!(r.json["data"]["records"].as_array().unwrap().len(), 1);
+
+    let r = ws(
+        root,
+        &[
+            "knowledge",
+            "list",
+            "--core-design",
+            "docs/design/cores/WS-D6.md",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "knowledge list by core design");
+    assert_eq!(r.json["data"]["records"].as_array().unwrap().len(), 1);
+
+    // Pack view carries the reverse link (discoverable from assignment).
+    let a1: Value = serde_json::from_str(
+        &fs::read_to_string(root.join(".ws/gate/packs/A001.json")).unwrap(),
+    )
+    .unwrap();
+    let kids = a1["knowledge_ids"].as_array().expect("knowledge_ids on pack");
+    assert!(kids.iter().any(|k| k == "K001"), "pack must link K001: {a1}");
+
+    // Idempotent create → already_done=6.
+    let r = ws(
+        root,
+        &[
+            "knowledge",
+            "create",
+            "--id",
+            "K001",
+            "--question",
+            "x",
+            "--hypothesis",
+            "y",
+            "--experiment",
+            "z",
+            "--finding",
+            "w",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 6,
+        "re-create knowledge must be already_done=6, got {} {}",
+        r.status, r.raw
+    );
+
+    // Link an additional core design (and refuse duplicate link).
+    let r = ws(
+        root,
+        &[
+            "knowledge",
+            "link",
+            "--id",
+            "K001",
+            "--core-design",
+            "docs/design/cores/INDEX.md",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "knowledge link core design");
+    let designs = r.json["data"]["record"]["core_designs"]
+        .as_array()
+        .unwrap();
+    assert_eq!(designs.len(), 3, "{designs:?}");
+    let r = ws(
+        root,
+        &[
+            "knowledge",
+            "link",
+            "--id",
+            "K001",
+            "--core-design",
+            "docs/design/cores/INDEX.md",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 6,
+        "duplicate core-design link must be already_done=6, got {} {}",
+        r.status, r.raw
+    );
+
+    // Views rebuild: wipe knowledge (+ packs/workers) and restore from log.
+    let k_before = fs::read_to_string(root.join(".ws/gate/knowledge/K001.json")).unwrap();
+    let a1_before = fs::read_to_string(root.join(".ws/gate/packs/A001.json")).unwrap();
+    let _ = fs::remove_dir_all(root.join(".ws/gate/knowledge"));
+    let _ = fs::remove_dir_all(root.join(".ws/gate/packs"));
+    let _ = fs::remove_dir_all(root.join(".ws/gate/workers"));
+    let _ = fs::remove_file(root.join(".ws/gate/meta.json"));
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    expect_ok(&r, "rebuild after knowledge");
+    assert_eq!(r.json["data"]["knowledge"], 1);
+    let k_after = fs::read_to_string(root.join(".ws/gate/knowledge/K001.json")).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&k_before).unwrap(),
+        serde_json::from_str::<Value>(&k_after).unwrap(),
+        "knowledge view must match after rebuild"
+    );
+    let a1_after = fs::read_to_string(root.join(".ws/gate/packs/A001.json")).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&a1_before).unwrap(),
+        serde_json::from_str::<Value>(&a1_after).unwrap(),
+        "pack knowledge_ids must survive rebuild"
+    );
+
+    let r = ws(root, &["handoff", "export", "--json"]);
+    expect_ok(&r, "handoff includes knowledge");
+    let kn = r.json["data"]["knowledge"].as_array().unwrap();
+    assert_eq!(kn.len(), 1);
+    assert_eq!(kn[0]["id"], "K001");
 }
 
 #[test]
