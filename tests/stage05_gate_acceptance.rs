@@ -119,6 +119,25 @@ fn fill_did_git(body: &mut Value, start: &str, end: &str, files: &[String]) {
     if body.get("performance").is_none() {
         body["performance"] = serde_json::json!({ "measurements": [], "notes": "" });
     }
+    // Pass 19 / 7.6 + 7.7: Did requires non-empty explanation + why_approach.
+    if body
+        .get("explanation")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .is_empty()
+    {
+        body["explanation"] = Value::String("stage05 did explanation".into());
+    }
+    if body
+        .get("why_approach")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim()
+        .is_empty()
+    {
+        body["why_approach"] = Value::String("smallest correct approach".into());
+    }
 }
 
 fn trial_once(root: &Path) {
@@ -652,6 +671,7 @@ fn trial_once(root: &Path) {
     let mut body = empty;
     body["disposition"] = Value::String("Did".into());
     body["explanation"] = Value::String("Owner is prism P-canonical; six neighbors noted.".into());
+    body["why_approach"] = Value::String("smallest correct approach".into());
     body["items"]["w01"]["done"] = Value::Bool(true);
     body["items"]["w02"]["done"] = Value::Bool(true);
     body["items"]["w03"]["done"] = Value::Bool(false);
@@ -775,6 +795,7 @@ fn trial_once(root: &Path) {
     let mut body2: Value = serde_json::from_str(&fs::read_to_string(&ret2_path).unwrap()).unwrap();
     body2["disposition"] = Value::String("Did".into());
     body2["explanation"] = Value::String("Complete: owner + six prisms + stub notes.".into());
+    body2["why_approach"] = Value::String("smallest correct approach".into());
     body2["items"]["w01"]["done"] = Value::Bool(true);
     body2["items"]["w02"]["done"] = Value::Bool(true);
     body2["items"]["w03"]["done"] = Value::Bool(true);

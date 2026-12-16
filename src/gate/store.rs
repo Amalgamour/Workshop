@@ -1521,6 +1521,8 @@ impl Store {
         };
         for (key, label) in [
             ("objective", "objective"),
+            // Pass 19 / 5.12: reason for the objective is required for a fresh worker.
+            ("reason", "reason"),
             ("builder", "builder"),
             ("checker", "checker"),
             ("issuer", "issuer"),
@@ -1854,6 +1856,22 @@ impl Store {
             return Err(StoreErr::Invalid(
                 "Did return needs a performance field (object; measurements may be empty)".into(),
             ));
+        }
+
+        // Pass 19 / 7.6 + 7.7: Did must carry implementation explanation + why_approach.
+        if disp == "Did" {
+            let explanation = body["explanation"].as_str().unwrap_or("").trim();
+            if explanation.is_empty() {
+                return Err(StoreErr::Invalid(
+                    "Did return needs a non-empty explanation".into(),
+                ));
+            }
+            let why = body["why_approach"].as_str().unwrap_or("").trim();
+            if why.is_empty() {
+                return Err(StoreErr::Invalid(
+                    "Did return needs a non-empty why_approach".into(),
+                ));
+            }
         }
 
         let claimed_files: Vec<String> = body["files_changed"]
@@ -2896,7 +2914,9 @@ fn apply_event(
             pack["questions"] = json!(qs);
             pack["state"] = json!("Blocked");
             if let Some(w) = workers.get_mut(actor) {
+                // Pass 19 / 3.18: waiting on input requires human intervention.
                 w["state"] = json!("Waiting for input");
+                w["needs_human"] = json!(true);
                 let mut oq = w["outstanding_questions"].as_array().cloned().unwrap_or_default();
                 oq.push(json!(qid));
                 w["outstanding_questions"] = json!(oq);
@@ -2919,7 +2939,9 @@ fn apply_event(
             pack["state"] = json!("Running");
             let builder = pack["builder"].as_str().unwrap_or("").to_string();
             if let Some(w) = workers.get_mut(&builder) {
+                // Pass 19 / 3.18: answer clears the human-intervention flag.
                 w["state"] = json!("Running");
+                w["needs_human"] = json!(false);
                 let oq: Vec<Value> = w["outstanding_questions"]
                     .as_array()
                     .cloned()
@@ -3875,7 +3897,18 @@ fn spawn_worker_process(
         }
         c
     };
+    // Pass 19 / 10.18: scrub parent env so credentials/tokens do not leak into workers.
+    // Keep a minimal PATH/HOME/LANG/TZ set so `sh` and scripts still run.
+    let path = std::env::var("PATH").unwrap_or_else(|_| "/usr/bin:/bin".into());
+    let home = std::env::var("HOME").unwrap_or_default();
+    let lang = std::env::var("LANG").unwrap_or_else(|_| "C".into());
+    let lc_all = std::env::var("LC_ALL").unwrap_or_default();
+    let tz = std::env::var("TZ").unwrap_or_default();
     cmd.current_dir(&abs_cwd)
+        .env_clear()
+        .env("PATH", path)
+        .env("HOME", home)
+        .env("LANG", lang)
         .env("WORKSTATION_ROOT", &abs_root)
         .env("WS_WORKER_ID", id)
         .env("WS_WORKER_ROOT", &abs_cwd)
@@ -3884,6 +3917,12 @@ fn spawn_worker_process(
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
+    if !lc_all.is_empty() {
+        cmd.env("LC_ALL", lc_all);
+    }
+    if !tz.is_empty() {
+        cmd.env("TZ", tz);
+    }
     if let Some(p) = opts.pack_file {
         cmd.env("WS_PACK_FILE", p);
     }

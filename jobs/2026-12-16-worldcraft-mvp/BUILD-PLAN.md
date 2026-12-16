@@ -104,7 +104,29 @@ Pass 10 closed the **planned Stage 0.5 pass outline**. It did **not** close the 
 
 **Closed by Pass 17 (9 → built):** 6.7 escalate; 9.3 objective; 9.8 decision record; 10.8 revoke; 10.10 approval step; 10.11 max-workers counts running; 10.13 auto-retries; 10.14 recursive worker creation; 10.15 resource (`max_events`).
 
-**Closed by Pass 18 (4 → built):** 10.1–10.4 Director guided-TUI views (`director` / `show projects|workers|assignment|questions|returns|decisions`) reading the gate Store; usage/paid cost show counts + `not yet ruled`. Open inventory remaining = **11**, of which **Pass 17b closes 3** (3.13, 10.9, 10.16).
+**Closed by Pass 18 (4 → built):** 10.1–10.4 Director guided-TUI views (`director` / `show projects|workers|assignment|questions|returns|decisions`) reading the gate Store; usage/paid cost show counts + `not yet ruled`.
+
+### Pass 19 recount (tip `95439b13` × `CODEX-REQUIREMENTS.md` @ `c5a64569`)
+
+Open count **is 11** (= 58 − 47 closed by Passes 12–18). Prima’s Pass 11 handoff named **50** IDs in prose (15 not + 35 partly) but claimed **43** partly → **8 partly rows were never listed by number**. Those 8 stayed in the remaining arithmetic through Pass 18. Recount binds them to CODEX § bullet / field order (IDs that do not collide with closed or 17b sets):
+
+| # | ID | Exists | Missing |
+| --- | --- | --- | --- |
+| 1 | **3.13** | Manual/recorded usage hook deferred | Provider usage info — **Pass 17b** (Q-USAGE) |
+| 2 | **10.9** | Cost counts + TUI `not yet ruled` | Cost beyond counts — **Pass 17b** (Q-PAID) |
+| 3 | **10.16** | Limit slot deferred | Paid API usage limit — **Pass 17b** (Q-PAID) |
+| 4 | **10.6** | CLI `projects pause/resume --why` | Guided TUI pause/resume entire project |
+| 5 | **10.7** | CLI `packs set-priority` | Guided TUI change pack priority |
+| 6 | **10.12** | `set-limits --max-failed-attempts` + refuse in `checks assign` | Pass-suite proof + Director surface of the limit |
+| 7 | **10.18** | Launch sets `WS_*` | Credential/env protection: worker process must not inherit parent secrets |
+| 8 | **3.18** | `needs_human` register flag / field | Live: set on Waiting for input; clear on answer; show on status + TUI |
+| 9 | **5.12** | `reason` stored on pack create | `packs validate` requires non-empty reason |
+| 10 | **7.6** | `explanation` on empty RETURN form | Did submit requires non-empty explanation |
+| 11 | **7.7** | `why_approach` on empty RETURN form | Did submit requires non-empty why_approach |
+
+**Closed by Pass 19 (8 → built):** 10.6 TUI `pause/resume project`; 10.7 TUI `priority`; 10.12 `max_failed_attempts` refuse proof + Director limits line; 10.18 launch `env_clear` credential scrub; 3.18 `needs_human` on Waiting / clear on answer + TUI; 5.12 validate requires reason; 7.6/7.7 Did requires explanation + why_approach.
+
+**Remaining after Pass 19 (3):** 3.13, 10.9, 10.16 — **Pass 17b** only (do not build until Director rulings).
 
 Exact wording: `CODEX-REQUIREMENTS.md` @ `c5a64569a976d1d7b6b221e0d5c88cb3001d774f`.
 
@@ -121,8 +143,9 @@ Each pass: acceptance/tests first, then code; never break earlier greens; report
 | **15 (done)** | Accept / integrate / baseline: Prime `accept`/`integrate` command (1.3); Accepted/Integrated states reached (7.21); accepted baseline visible to a replacement Prime (9.2). | 1.3, 7.21, 9.2 | tip `181460b…` |
 | **16 (done)** | Isolation enforcement: stop cross-worker folder writes in software (4.2–4.5, 4.10, 10.17); sparse-checkout acceptance; broaden `file-permissions` beyond protected-path grants only (5.10); roles more than labels where Codex requires (1.4). | 1.4, 4.2–4.5, 4.10, 5.10, 10.17 | tip `76634a5…` |
 | **17 (done)** | Oversight hooks (CLI): escalate (6.7); objective + decisions (9.3, 9.8); approval (10.10); max-workers=running (10.11); revoke (10.8); auto-retries / recursive register / resource events (10.13–10.15). | 6.7, 9.3, 9.8, 10.8, 10.10, 10.11, 10.13, 10.14, 10.15 | tip `f395c96…` |
-| **17b** | Usage + paid cost (after Director rulings): provider usage (3.13); cost beyond counts (10.9); paid API limit (10.16). | 3.13, 10.9, 10.16 | Wait for Q-USAGE and Q-PAID answers. |
-| **18 (done)** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on guided session; gate JSON/log remain SoT. | 10.1, 10.2, 10.3, 10.4 | Usage/cost: counts + `not yet ruled` until 17b. |
+| **17b** | Usage + paid cost (after Director rulings): provider usage (3.13); cost beyond counts (10.9); paid API limit (10.16). | 3.13, 10.9, 10.16 | Wait for Q-USAGE and Q-PAID answers. Do **not** start until go. |
+| **18 (done)** | Director TUI views (10.1–10.4): active projects/workers; inspect assignments; read questions/returns; review decisions — on guided session; gate JSON/log remain SoT. | 10.1, 10.2, 10.3, 10.4 | Usage/cost: counts + `not yet ruled` until 17b. tip `95439b1…` |
+| **19 (done)** | Eight unnamed partly rows bound by recount: TUI project pause/resume (10.6); TUI set-priority (10.7); max_failed_attempts proof + surface (10.12); launch env credential scrub (10.18); needs_human live (3.18); validate reason (5.12); Did explanation + why_approach (7.6, 7.7). | 10.6, 10.7, 10.12, 10.18, 3.18, 5.12, 7.6, 7.7 | Leaves **3** for 17b. |
 
 ### Open Director questions (do not skip — hook + recorded source)
 

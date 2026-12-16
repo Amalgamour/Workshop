@@ -35,6 +35,8 @@ pub fn render_overview(root: &Path, actor: &str, role: &str) -> Res<String> {
         st["workers"].as_u64().unwrap_or(0),
         st["running_workers"].as_u64().unwrap_or(0)
     ));
+    // Pass 19 / 10.12: surface repeated-failed-attempts limit on Director overview.
+    out.push_str(&render_limits_line(&st));
     out.push_str(&render_workers_body(&store));
     out.push('\n');
     out.push_str(&render_pack_summaries(&st));
@@ -42,7 +44,7 @@ pub fn render_overview(root: &Path, actor: &str, role: &str) -> Res<String> {
     out.push_str(&render_open_decisions_body(&st));
     out.push('\n');
     out.push_str(&render_cost_marker(&st));
-    out.push_str("Next: show workers | show assignment A001 | show questions | show decisions\n");
+    out.push_str("Next: show workers | show assignment A001 | pause project <why> | priority A001 high\n");
     Ok(out)
 }
 
@@ -249,12 +251,60 @@ fn render_workers_body(store: &Store) -> String {
             })
             .unwrap_or_default();
         let pack = w["assigned_pack"].as_str().unwrap_or("");
+        let needs_human = w["needs_human"].as_bool().unwrap_or(false);
         let usage = format!("usage={NOT_YET_RULED}");
+        // Pass 19 / 3.18: surface needs_human on Director worker list.
         out.push_str(&format!(
-            "  {id}  state={state}  model={model}  caps=[{caps}]  pack={pack}  {usage}\n"
+            "  {id}  state={state}  model={model}  caps=[{caps}]  pack={pack}  needs_human={needs_human}  {usage}\n"
         ));
     }
     out
+}
+
+fn render_limits_line(st: &Value) -> String {
+    let limits = &st["limits"];
+    format!(
+        "Limits: max_workers={}  max_failed_attempts={}  max_auto_retries={}  max_events={}\n",
+        limits["max_workers"].as_u64().unwrap_or(0),
+        limits["max_failed_attempts"].as_u64().unwrap_or(0),
+        limits["max_auto_retries"].as_u64().unwrap_or(0),
+        limits["max_events"].as_u64().unwrap_or(0),
+    )
+}
+
+/// Pass 19 / 10.6: Director pauses the entire project from the guided TUI.
+pub fn pause_project(root: &Path, actor: &str, why: &str) -> Res<String> {
+    let mut store = Store::open(root)?;
+    match store.project_pause(actor, why) {
+        Ok(_) => Ok(format!(
+            "[{actor}] project paused. why={why}. Next: resume project <why> | director"
+        )),
+        Err(e) => Ok(format!("[{actor}] refused: {e}. Accepted form: pause project <why>")),
+    }
+}
+
+/// Pass 19 / 10.6: Director resumes the entire project from the guided TUI.
+pub fn resume_project(root: &Path, actor: &str, why: &str) -> Res<String> {
+    let mut store = Store::open(root)?;
+    match store.project_resume(actor, why) {
+        Ok(_) => Ok(format!(
+            "[{actor}] project resumed. why={why}. Next: director | show workers"
+        )),
+        Err(e) => Ok(format!("[{actor}] refused: {e}. Accepted form: resume project <why>")),
+    }
+}
+
+/// Pass 19 / 10.7: Director changes pack priority from the guided TUI.
+pub fn set_priority(root: &Path, actor: &str, id: &str, priority: &str) -> Res<String> {
+    let mut store = Store::open(root)?;
+    match store.packs_set_priority(actor, id, priority) {
+        Ok(_) => Ok(format!(
+            "[{actor}] priority {id} → {priority}. Next: show assignment {id}"
+        )),
+        Err(e) => Ok(format!(
+            "[{actor}] refused: {e}. Accepted form: priority <pack-id> <level>"
+        )),
+    }
 }
 
 fn render_pack_summaries(st: &Value) -> String {

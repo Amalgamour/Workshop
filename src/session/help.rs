@@ -23,15 +23,18 @@ See the work (board = real pack items, not a second list)
   levels              level sheet in plain words
   levels --list-kinds kind codes (file only; page 1801 not seated)
 
-Director views (Codex 10.1–10.4; read gate log / JSON CLI SoT)
--------------------------------------------------------------
-  director            overview: project, workers, packs, open decisions
+Director views + actions (Codex 10.1–10.7, 10.12; gate log / JSON CLI SoT)
+------------------------------------------------------------------------
+  director            overview: project, workers, packs, open decisions, limits
   show projects       active project + workers (same overview)
-  show workers        worker identities, state, capabilities
+  show workers        worker identities, state, capabilities, needs_human
   show assignment [ID]  inspect gate assignment (or list)
   show questions      worker questions (open / escalated / answered)
   show returns        returned work dispositions
   show decisions      open and resolved Director decisions
+  pause project <why> pause the entire project (Director; 10.6)
+  resume project <why> resume the entire project (Director; 10.6)
+  priority <id> <level> change pack priority (Director; 10.7)
   (usage + paid cost show count-only data + "not yet ruled" until Pass 17b)
 
 Do the work (core loop)

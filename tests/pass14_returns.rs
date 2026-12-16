@@ -243,6 +243,8 @@ fn did_git_checks_commits_and_files_changed() {
     body["returning_commit"] = json!(end);
     body["files_changed"] = json!(["wrong.rs"]); // mismatch
     body["performance"] = json!({ "measurements": [], "notes": "" });
+    body["explanation"] = json!("pass narrative explanation");
+    body["why_approach"] = json!("smallest correct approach");
     let bad = write_return(&root, "A001", "bad-files.json", &body);
     let r = ws(
         &root,
@@ -347,6 +349,8 @@ fn submit_collects_evidence_and_process_output() {
     body["returning_commit"] = json!(end);
     body["files_changed"] = json!(files);
     body["performance"] = json!({ "measurements": ["t=1s"], "notes": "ok" });
+    body["explanation"] = json!("pass narrative explanation");
+    body["why_approach"] = json!("smallest correct approach");
     let path = write_return(&root, "A001", "with-ev.json", &body);
     let r = ws(
         &root,

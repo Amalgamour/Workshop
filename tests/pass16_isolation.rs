@@ -169,6 +169,8 @@ fn submit_did(root: &Path, id: &str, start: &str, end: &str, files: &[String]) -
     body["returning_commit"] = json!(end);
     body["files_changed"] = json!(files);
     body["performance"] = json!({ "measurements": [], "notes": "" });
+    body["explanation"] = json!("pass narrative explanation");
+    body["why_approach"] = json!("smallest correct approach");
     let out = root
         .join("workers/grok-01/assignment")
         .join(id)

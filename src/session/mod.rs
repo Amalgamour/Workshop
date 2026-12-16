@@ -195,6 +195,51 @@ pub fn run_with(root: &Path, opts: SessionOpts, pr: &mut dyn Prompter) -> Res<()
             "who" => format!("[{worker}/{role}] actor={worker} role={role}"),
             // Pass 18 / 10.1–10.4: Director overview (same views as show projects).
             "director" => director::render_overview(root, &worker, &role)?,
+            // Pass 19 / 10.6: pause|resume project <why>
+            "pause" => {
+                if rest.first().copied() == Some("project") {
+                    let why = rest.get(1..).unwrap_or(&[]).join(" ");
+                    if why.trim().is_empty() {
+                        format!(
+                            "[{worker}/{role}] refused: need why. Accepted form: pause project <why>"
+                        )
+                    } else {
+                        director::pause_project(root, &worker, &why)?
+                    }
+                } else {
+                    format!(
+                        "[{worker}/{role}] refused: unknown pause target. Accepted form: pause project <why>"
+                    )
+                }
+            }
+            "resume" => {
+                if rest.first().copied() == Some("project") {
+                    let why = rest.get(1..).unwrap_or(&[]).join(" ");
+                    if why.trim().is_empty() {
+                        format!(
+                            "[{worker}/{role}] refused: need why. Accepted form: resume project <why>"
+                        )
+                    } else {
+                        director::resume_project(root, &worker, &why)?
+                    }
+                } else {
+                    format!(
+                        "[{worker}/{role}] refused: unknown resume target. Accepted form: resume project <why>"
+                    )
+                }
+            }
+            // Pass 19 / 10.7: priority <pack-id> <level>
+            "priority" => {
+                let id = rest.first().copied().unwrap_or("");
+                let level = rest.get(1).copied().unwrap_or("");
+                if id.is_empty() || level.is_empty() {
+                    format!(
+                        "[{worker}/{role}] refused: Accepted form: priority <pack-id> <level> — next: show assignment"
+                    )
+                } else {
+                    director::set_priority(root, &worker, id, level)?
+                }
+            }
             "show" => cmd_show(
                 &rest, &board, &pack, root, &ws, &cfg, &pack_path, &worker, &role,
             )?,
