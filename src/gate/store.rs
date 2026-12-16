@@ -968,6 +968,8 @@ impl Store {
         extra: &Value,
     ) -> SRes<Value> {
         self.ensure_project_active()?;
+        // Pass 16 / 1.4: only Prime (or recorded book prime) creates packs.
+        self.require_prime_actor(actor)?;
         if self.packs.contains_key(id) {
             return Err(StoreErr::AlreadyDone(format!("pack already exists: {id}")));
         }
@@ -978,6 +980,9 @@ impl Store {
                 "builder and checker must be different workers".into(),
             ));
         }
+        // Roles: named builder/checker must carry the matching capability.
+        self.require_worker_capability(builder, "builder")?;
+        self.require_worker_capability(checker, "checker")?;
         let items = parse_items(items_raw)?;
         let project = book_project_name(&self.root).unwrap_or_else(|| "unnamed".into());
         // Codex §5 assignment fields (defaults empty; present so PACK is complete).
@@ -1109,6 +1114,8 @@ impl Store {
 
     pub fn packs_issue(&mut self, actor: &str, id: &str) -> SRes<Value> {
         self.ensure_project_active()?;
+        // Pass 16 / 1.4: Prime issues assignments.
+        self.require_prime_actor(actor)?;
         let pack = self.load_pack(id)?;
         let state = pack["state"].as_str().unwrap_or("");
         if state == "Issued" {
@@ -1153,6 +1160,8 @@ impl Store {
                 "only builder {builder} may pull pack {id}"
             )));
         }
+        // Pass 16 / 1.4: pull requires builder capability (roles are software-checked).
+        self.require_worker_capability(actor, "builder")?;
         let state = pack["state"].as_str().unwrap_or("");
         if !matches!(state, "Issued" | "Claimed" | "Running" | "Blocked") {
             return Err(StoreErr::Refused(format!(
@@ -1201,6 +1210,8 @@ impl Store {
             .display()
             .to_string();
 
+        // Pass 16: snapshot peer worker trees so a live cross-worker write is caught at return.
+        let isolation_fence = snapshot_peer_worker_trees(root, actor);
         let ev = self.append(
             "pack.pull",
             actor,
@@ -1213,6 +1224,7 @@ impl Store {
                 "return_dir": return_dir_rel,
                 "evidence_dir": evidence_dir_rel,
                 "layout": layout,
+                "isolation_fence": isolation_fence,
             }),
         )?;
 
@@ -1602,6 +1614,36 @@ impl Store {
         )))
     }
 
+    /// Pass 16 / 1.4: actor must be book Prime.
+    fn require_prime_actor(&self, actor: &str) -> SRes<()> {
+        let prime = book_prime(&self.root).unwrap_or_default();
+        if !prime.is_empty() && actor == prime {
+            return Ok(());
+        }
+        // Fall back: Director recorded as person may act as Prime when prime unset.
+        let director = book_director(&self.root).unwrap_or_default();
+        if prime.is_empty() && !director.is_empty() && actor == director {
+            return Ok(());
+        }
+        Err(StoreErr::Refused(format!(
+            "only Prime ({}) may do this, not {actor}",
+            if prime.is_empty() { director } else { prime }
+        )))
+    }
+
+    /// Pass 16 / 1.4: worker must advertise the named capability.
+    fn require_worker_capability(&self, worker_id: &str, need: &str) -> SRes<()> {
+        let w = self.load_worker(worker_id)?;
+        let caps = w["capabilities"].as_array().cloned().unwrap_or_default();
+        let ok = caps.iter().any(|c| c.as_str() == Some(need));
+        if ok {
+            return Ok(());
+        }
+        Err(StoreErr::Refused(format!(
+            "worker {worker_id} lacks capability '{need}' (roles are software-enforced)"
+        )))
+    }
+
     pub fn returns_list(&self) -> Value {
         let mut out = vec![];
         for p in self.packs.values() {
@@ -1647,6 +1689,8 @@ impl Store {
         if actor != builder {
             return Err(StoreErr::Refused("only the builder may submit a return".into()));
         }
+        // Pass 16 / 1.4: return submit requires builder capability.
+        self.require_worker_capability(actor, "builder")?;
         if pack["paused"].as_bool() == Some(true) {
             return Err(StoreErr::Refused("pack is paused".into()));
         }
@@ -1705,8 +1749,40 @@ impl Store {
             ));
         }
 
-        // Protected paths: recheck hashes vs assign baseline. Never silent.
+        let claimed_files: Vec<String> = body["files_changed"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(|s| s.replace('\\', "/")))
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        // Pass 16 / 4.x + 10.17: refuse paths under another worker's tree.
+        refuse_cross_worker_paths(builder, &claimed_files)?;
+
+        // Pass 16 / 5.10: file-permissions is may-touch for Did files_changed (when set).
         let grants = pack["file_permissions"].as_str().unwrap_or("");
+        if disp == "Did" && !grants.trim().is_empty() {
+            let mut outside = Vec::new();
+            for p in &claimed_files {
+                if !grant_covers(grants, p) {
+                    outside.push(p.clone());
+                }
+            }
+            if !outside.is_empty() {
+                return Err(StoreErr::Refused(format!(
+                    "files_changed outside file-permissions grant ({grants}): {}",
+                    outside.join(", ")
+                )));
+            }
+        }
+
+        // Pass 16: live isolation — peer worker trees must match the pull fence.
+        verify_isolation_fence(&self.root, builder, &pack)?;
+
+        // Protected paths: recheck hashes vs assign baseline. Never silent.
         let (protected_changes, ungranted) =
             diff_protected_baseline(&self.root, &pack, grants);
         if !ungranted.is_empty() {
@@ -1844,6 +1920,8 @@ impl Store {
         if actor != checker {
             return Err(StoreErr::Refused("only the assigned checker may submit".into()));
         }
+        // Pass 16 / 1.4: check submit requires checker capability.
+        self.require_worker_capability(actor, "checker")?;
         if pack["builder"].as_str() == Some(actor) {
             return Err(StoreErr::Refused("builder cannot check their own pack".into()));
         }
@@ -2335,6 +2413,10 @@ fn apply_event(
                 .get_mut(id)
                 .ok_or_else(|| StoreErr::Other(format!("pack.pull missing pack {id}")))?;
             pack["state"] = json!("Claimed");
+            // Pass 16: peer-tree fence for live cross-worker write detection.
+            if let Some(fence) = body.get("isolation_fence") {
+                pack["isolation_fence"] = fence.clone();
+            }
             if let Some(w) = workers.get_mut(actor) {
                 w["state"] = json!("Running");
                 w["last_activity_unix"] = json!(unix);
@@ -3520,13 +3602,16 @@ fn ensure_worker_layout(root: &Path, id: &str) -> SRes<Value> {
         "software_enforced": [
             "worker id cannot contain path separators or ..",
             "return --file must be under workers/<id>/",
+            "cross-worker: live writes into another worker's tree refuse return (exit 3); files_changed under workers/<other>/ refused",
+            "file-permissions (when set) is may-touch for Did files_changed",
+            "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
             "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
             "workers cleanup archives under .ws/gate/archive/<id>/<ts>/ (never deletes)",
             "gate log (.ws/gate/events.jsonl) is official; worker tree is not a second SoT",
+            "ASSUME-GATE-WORKTREE-1: no git worktree add (protects sparse primary checkout)",
         ],
         "instruction_only": [
             "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime",
-            "do not overwrite another worker's tree",
         ],
         "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
     }))
@@ -3545,16 +3630,19 @@ Codex §4 workspace. This folder is your isolated place to experiment, build, te
 ## software-enforced (Workstation refuses)\n\n\
 - Your worker id cannot escape `workers/` (no `/`, `\\`, or `..`).\n\
 - `returns submit --file` must point inside `workers/{id}/`.\n\
+- Cross-worker isolation: a live write into another worker's folder (detected against the pull fence) refuses the return (exit 3).\n\
+  `files_changed` paths under `workers/<other>/` are refused.\n\
+- Pack `file-permissions` (when set) is may-touch: Did `files_changed` outside the grant refuses (exit 3).\n\
+- Roles: pull/return need builder capability; check submit needs checker capability; Prime creates/issues/accepts.\n\
 - Project protected paths (world rules, acceptance fixtures) are hashed when a pack is assigned.\n\
   On return, any change is never silent: without grant coverage the return is refused (exit 3) and logged;\n\
   with grant coverage the return is accepted and a protected-change event names files and hashes.\n\
 - `workers cleanup` moves this tree to `.ws/gate/archive/{id}/<timestamp>/` and logs it — never deletes.\n\
   Failed experiments remain recoverable in the archive; accepted work stays in the gate log.\n\
-- Official state is `.ws/gate/events.jsonl`. Returns record pack id, worker, predecessor/event seq, and content hash.\n\n\
+- Official state is `.ws/gate/events.jsonl`. Returns record pack id, worker, predecessor/event seq, and content hash.\n\
+- ASSUME-GATE-WORKTREE-1: Stage 0.5 does not create git worktrees (avoids expanding a sparse primary checkout).\n\n\
 ## instruction (you must follow; not machine-enforced here)\n\n\
-- Keep experiments under `build/` / `tests/` / `evidence/`; do not merge into integrated engineering without Prime.\n\
-- Do not overwrite another worker's tree.\n\n\
-ASSUME-GATE-WORKTREE-1: Stage 0.5 does not create git worktrees (avoids expanding a sparse primary checkout).\n"
+- Keep experiments under `build/` / `tests/` / `evidence/`; do not merge into integrated engineering without Prime.\n"
     )
 }
 
@@ -3577,6 +3665,105 @@ fn require_path_under_worker(root: &Path, worker_id: &str, path: &Path) -> SRes<
         return Err(StoreErr::Refused(format!(
             "return --file must be under workers/{worker_id}/ (path outside worker layout refused)"
         )));
+    }
+    Ok(())
+}
+
+/// Pass 16: fingerprint peer worker trees at pull (file count + max mtime).
+fn snapshot_peer_worker_trees(root: &Path, self_id: &str) -> Value {
+    let mut map = Map::new();
+    let workers_root = root.join("workers");
+    let Ok(rd) = fs::read_dir(&workers_root) else {
+        return Value::Object(map);
+    };
+    for ent in rd.flatten() {
+        let name = ent.file_name().to_string_lossy().to_string();
+        if name == self_id || !ent.path().is_dir() {
+            continue;
+        }
+        map.insert(name, json!(fingerprint_tree(&ent.path())));
+    }
+    Value::Object(map)
+}
+
+fn fingerprint_tree(dir: &Path) -> String {
+    let mut count = 0u64;
+    let mut max_m = 0u64;
+    fn walk(p: &Path, count: &mut u64, max_m: &mut u64) {
+        let Ok(rd) = fs::read_dir(p) else {
+            return;
+        };
+        for ent in rd.flatten() {
+            let path = ent.path();
+            if path.is_dir() {
+                walk(&path, count, max_m);
+            } else if path.is_file() {
+                *count += 1;
+                if let Ok(meta) = ent.metadata() {
+                    if let Ok(modified) = meta.modified() {
+                        if let Ok(d) = modified.duration_since(UNIX_EPOCH) {
+                            let t = d.as_secs().saturating_mul(1_000_000_000)
+                                + d.subsec_nanos() as u64;
+                            if t > *max_m {
+                                *max_m = t;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    walk(dir, &mut count, &mut max_m);
+    format!("{count}:{max_m}")
+}
+
+fn verify_isolation_fence(root: &Path, actor: &str, pack: &Value) -> SRes<()> {
+    let Some(fence) = pack["isolation_fence"].as_object() else {
+        return Ok(());
+    };
+    if fence.is_empty() {
+        return Ok(());
+    }
+    let now = snapshot_peer_worker_trees(root, actor);
+    let Some(now_map) = now.as_object() else {
+        return Ok(());
+    };
+    let mut dirty = Vec::new();
+    for (peer, old_v) in fence {
+        let old = old_v.as_str().unwrap_or("");
+        let new = now_map
+            .get(peer)
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if old != new {
+            dirty.push(peer.clone());
+        }
+    }
+    if dirty.is_empty() {
+        return Ok(());
+    }
+    Err(StoreErr::Refused(format!(
+        "cross-worker write refused: peer tree(s) changed since pull: {}",
+        dirty
+            .iter()
+            .map(|p| format!("workers/{p}/"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    )))
+}
+
+fn refuse_cross_worker_paths(actor: &str, paths: &[String]) -> SRes<()> {
+    let prefix = "workers/";
+    for p in paths {
+        let norm = p.replace('\\', "/");
+        if let Some(rest) = norm.strip_prefix(prefix) {
+            let other = rest.split('/').next().unwrap_or("");
+            if !other.is_empty() && other != actor {
+                return Err(StoreErr::Refused(format!(
+                    "cross-worker path refused in files_changed: {norm} (under workers/{other}/)"
+                )));
+            }
+        }
     }
     Ok(())
 }
