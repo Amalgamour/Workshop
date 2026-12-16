@@ -78,6 +78,7 @@ pub fn init(root: &Path, a: &Args, who: &str) -> Res<()> {
     let book = json!({
         "version": BOOK_VERSION,
         "project_name": project_name,
+        "director": person,
         "address_mode": if workshop { "workshop" } else { "plain" },
         "next_page_index": next_index + 1,
         "first_page": addr,
@@ -87,6 +88,7 @@ pub fn init(root: &Path, a: &Args, who: &str) -> Res<()> {
 
     let session_cfg = json!({
         "project_name": project_name,
+        "director": person,
         "prime": prime,
     });
     fs::write(

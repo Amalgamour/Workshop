@@ -143,6 +143,27 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
             let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("status");
             match sub {
                 "status" | "open" => Ok(store.project_status()),
+                "cost" => Ok(store.project_cost()),
+                "pause" => {
+                    need_who(who)?;
+                    let why = a.req_flag("why")?;
+                    store.project_pause(who, why).map_err(map_store_err)
+                }
+                "resume" => {
+                    need_who(who)?;
+                    let why = a.req_flag("why")?;
+                    store.project_resume(who, why).map_err(map_store_err)
+                }
+                "set-limits" => {
+                    need_who(who)?;
+                    let max_workers = a.flag("max-workers").and_then(|s| s.parse().ok());
+                    let max_failed = a
+                        .flag("max-failed-attempts")
+                        .and_then(|s| s.parse().ok());
+                    store
+                        .project_set_limits(who, max_workers, max_failed)
+                        .map_err(map_store_err)
+                }
                 _ => Err((ExitCode::Invalid, format!("unknown projects subcommand: {sub}"))),
             }
         }
@@ -208,7 +229,7 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
         "packs" => {
             let sub = a.pos.first().map(|s| s.as_str()).ok_or((
                 ExitCode::Invalid,
-                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|supersede|inspect)".into(),
+                "packs needs a subcommand (create|issue|pull|question|answer|pause|resume|reject|supersede|set-priority|inspect)".into(),
             ))?;
             match sub {
                 "create" => {
@@ -292,6 +313,14 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let id = a.req_flag("id")?;
                     let why = a.req_flag("why")?;
                     store.packs_reject(who, id, why).map_err(map_store_err)
+                }
+                "set-priority" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let priority = a.req_flag("priority")?;
+                    store
+                        .packs_set_priority(who, id, priority)
+                        .map_err(map_store_err)
                 }
                 _ => Err((ExitCode::Invalid, format!("unknown packs subcommand: {sub}"))),
             }

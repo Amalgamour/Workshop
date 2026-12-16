@@ -1,7 +1,7 @@
 //! Append-only event log is the sole official gate record (Director t1007u).
 //!
 //! `.ws/gate/events.jsonl` — source of truth.
-//! `.ws/gate/packs/*.json`, `workers/*.json`, `knowledge/*.json`, `meta.json` — rebuildable views.
+//! `.ws/gate/packs/*.json`, `workers/*.json`, `knowledge/*.json`, `project.json`, `meta.json` — rebuildable views.
 //! Worker assignment folders under `workers/<id>/assignment/` are working copies
 //! for pull (PACK/RETURN files), not a second control-plane record.
 
@@ -49,6 +49,7 @@ pub struct Store {
     packs: BTreeMap<String, Value>,
     workers: BTreeMap<String, Value>,
     knowledge: BTreeMap<String, Value>,
+    project: Value,
     meta: Value,
 }
 
@@ -66,6 +67,7 @@ impl Store {
             packs: BTreeMap::new(),
             workers: BTreeMap::new(),
             knowledge: BTreeMap::new(),
+            project: default_project(),
             meta: json!({}),
         };
         store.replay().map_err(|e| e.to_string())?;
@@ -82,6 +84,7 @@ impl Store {
         self.packs.clear();
         self.workers.clear();
         self.knowledge.clear();
+        self.project = default_project();
         let project_name = book_project_name(&self.root).unwrap_or_else(|| "unnamed".into());
         let created = self
             .events
@@ -94,6 +97,7 @@ impl Store {
                 &mut self.packs,
                 &mut self.workers,
                 &mut self.knowledge,
+                &mut self.project,
                 &mut next_qid,
                 ev,
             )?;
@@ -110,6 +114,8 @@ impl Store {
             "project_name": project_name,
             "next_event": next_event,
             "next_qid": next_qid,
+            "paused": self.project["paused"],
+            "limits": self.project["limits"].clone(),
         });
         Ok(())
     }
@@ -120,6 +126,7 @@ impl Store {
         let _ = fs::remove_dir_all(gate.join("packs"));
         let _ = fs::remove_dir_all(gate.join("workers"));
         let _ = fs::remove_dir_all(gate.join("knowledge"));
+        let _ = fs::remove_file(gate.join("project.json"));
         let _ = fs::remove_file(gate.join(META));
         fs::create_dir_all(gate.join("packs")).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(gate.join("workers")).map_err(|e| StoreErr::Other(e.to_string()))?;
@@ -135,6 +142,7 @@ impl Store {
             "packs": self.packs.len(),
             "workers": self.workers.len(),
             "knowledge": self.knowledge.len(),
+            "project_paused": self.project["paused"],
             "next_event": self.meta["next_event"],
             "next_qid": self.meta["next_qid"],
         }))
@@ -161,6 +169,7 @@ impl Store {
             write_json(&gate.join("knowledge").join(format!("{id}.json")), k)
                 .map_err(StoreErr::Other)?;
         }
+        write_json(&gate.join("project.json"), &self.project).map_err(StoreErr::Other)?;
         write_json(&gate.join(META), &self.meta).map_err(StoreErr::Other)?;
         Ok(())
     }
@@ -188,12 +197,15 @@ impl Store {
             &mut self.packs,
             &mut self.workers,
             &mut self.knowledge,
+            &mut self.project,
             &mut next_qid,
             &ev,
         )?;
         self.events.push(ev.clone());
         self.meta["next_event"] = json!(n + 1);
         self.meta["next_qid"] = json!(next_qid);
+        self.meta["paused"] = self.project["paused"].clone();
+        self.meta["limits"] = self.project["limits"].clone();
         self.write_views()?;
         Ok(ev)
     }
@@ -233,10 +245,18 @@ impl Store {
         let mut packs = BTreeMap::new();
         let mut workers = BTreeMap::new();
         let mut knowledge = BTreeMap::new();
+        let mut project = default_project();
         let mut next_qid = 1u64;
         for ev in &self.events {
-            apply_event(&mut packs, &mut workers, &mut knowledge, &mut next_qid, ev)
-                .map_err(|e| e.to_string())?;
+            apply_event(
+                &mut packs,
+                &mut workers,
+                &mut knowledge,
+                &mut project,
+                &mut next_qid,
+                ev,
+            )
+            .map_err(|e| e.to_string())?;
         }
         if packs != self.packs {
             return Err("pack views diverge from events.jsonl; run gate rebuild".into());
@@ -246,6 +266,9 @@ impl Store {
         }
         if knowledge != self.knowledge {
             return Err("knowledge views diverge from events.jsonl; run gate rebuild".into());
+        }
+        if project != self.project {
+            return Err("project view diverges from events.jsonl; run gate rebuild".into());
         }
         Ok(json!({
             "ok": true,
@@ -259,6 +282,11 @@ impl Store {
     pub fn project_status(&self) -> Value {
         json!({
             "project_name": self.meta["project_name"],
+            "director": book_director(&self.root).unwrap_or_default(),
+            "paused": self.project["paused"],
+            "pause_why": self.project["pause_why"],
+            "paused_by": self.project["paused_by"],
+            "limits": self.project["limits"].clone(),
             "workers": self.workers.len(),
             "packs": self.packs.len(),
             "knowledge": self.knowledge.len(),
@@ -269,8 +297,135 @@ impl Store {
                 "state": p["state"],
                 "builder": p["builder"],
                 "checker": p["checker"],
+                "priority": p["priority"],
             })).collect::<Vec<_>>(),
+            "cost": self.cost_summary(),
         })
+    }
+
+    fn cost_summary(&self) -> Value {
+        let mut failed_checks = 0u64;
+        for p in self.packs.values() {
+            if let Some(arr) = p["checks"].as_array() {
+                failed_checks += arr
+                    .iter()
+                    .filter(|c| c["outcome"].as_str() == Some("fail"))
+                    .count() as u64;
+            }
+        }
+        json!({
+            "workers": self.workers.len() as u64,
+            "packs": self.packs.len() as u64,
+            "knowledge": self.knowledge.len() as u64,
+            "events": self.events.len() as u64,
+            "failed_checks": failed_checks,
+            "limits": self.project["limits"].clone(),
+            "note": "ASSUME-GATE-COST-1: Stage 0.5 cost is a gate-local proxy (counts); paid API usage is not metered here.",
+        })
+    }
+
+    pub fn project_cost(&self) -> Value {
+        json!({ "cost": self.cost_summary(), "project": self.project.clone() })
+    }
+
+    fn ensure_project_active(&self) -> SRes<()> {
+        if self.project["paused"].as_bool() == Some(true) {
+            let why = self.project["pause_why"].as_str().unwrap_or("");
+            let by = self.project["paused_by"].as_str().unwrap_or("Director");
+            return Err(StoreErr::Refused(format!(
+                "project is paused by Director ({by}); resume with --why first ({why})"
+            )));
+        }
+        Ok(())
+    }
+
+    fn require_director(&self, who: &str) -> SRes<()> {
+        let director = book_director(&self.root).ok_or_else(|| {
+            StoreErr::Refused("no Director recorded for this book (init person/director)".into())
+        })?;
+        if who != director {
+            return Err(StoreErr::Refused(format!(
+                "only Director ({director}) may do this, not {who}"
+            )));
+        }
+        Ok(())
+    }
+
+    /// Level 0 Director pause: stop new assigns, claims and passes (Codex §10).
+    pub fn project_pause(&mut self, actor: &str, why: &str) -> SRes<Value> {
+        self.require_director(actor)?;
+        if why.trim().is_empty() {
+            return Err(StoreErr::Invalid("projects pause needs non-empty --why".into()));
+        }
+        if self.project["paused"].as_bool() == Some(true) {
+            return Err(StoreErr::AlreadyDone("project already paused".into()));
+        }
+        let ev = self.append(
+            "project.pause",
+            actor,
+            json!({ "why": why, "director": actor }),
+        )?;
+        Ok(json!({
+            "project": self.project.clone(),
+            "event": ev["n"],
+        }))
+    }
+
+    pub fn project_resume(&mut self, actor: &str, why: &str) -> SRes<Value> {
+        self.require_director(actor)?;
+        if why.trim().is_empty() {
+            return Err(StoreErr::Invalid("projects resume needs non-empty --why".into()));
+        }
+        if self.project["paused"].as_bool() != Some(true) {
+            return Err(StoreErr::AlreadyDone("project is not paused".into()));
+        }
+        let ev = self.append(
+            "project.resume",
+            actor,
+            json!({ "why": why, "director": actor }),
+        )?;
+        Ok(json!({
+            "project": self.project.clone(),
+            "event": ev["n"],
+        }))
+    }
+
+    pub fn project_set_limits(
+        &mut self,
+        actor: &str,
+        max_workers: Option<u64>,
+        max_failed_attempts: Option<u64>,
+    ) -> SRes<Value> {
+        self.require_director(actor)?;
+        if max_workers.is_none() && max_failed_attempts.is_none() {
+            return Err(StoreErr::Invalid(
+                "projects set-limits needs --max-workers and/or --max-failed-attempts".into(),
+            ));
+        }
+        let mut body = json!({ "director": actor });
+        if let Some(n) = max_workers {
+            body["max_workers"] = json!(n);
+        }
+        if let Some(n) = max_failed_attempts {
+            body["max_failed_attempts"] = json!(n);
+        }
+        let ev = self.append("project.set_limits", actor, body)?;
+        Ok(json!({ "project": self.project.clone(), "event": ev["n"] }))
+    }
+
+    pub fn packs_set_priority(&mut self, actor: &str, id: &str, priority: &str) -> SRes<Value> {
+        self.require_director(actor)?;
+        if priority.trim().is_empty() {
+            return Err(StoreErr::Invalid("packs set-priority needs non-empty --priority".into()));
+        }
+        let _ = self.load_pack(id)?;
+        let ev = self.append(
+            "pack.set_priority",
+            actor,
+            json!({ "id": id, "priority": priority }),
+        )?;
+        let pack = self.load_pack(id)?;
+        Ok(json!({ "pack": pack, "event": ev["n"] }))
     }
 
     pub fn workers_list(&self) -> Value {
@@ -293,6 +448,12 @@ impl Store {
         caps: &str,
         extra: &Value,
     ) -> SRes<Value> {
+        let max_w = self.project["limits"]["max_workers"].as_u64().unwrap_or(0);
+        if max_w > 0 && self.workers.len() as u64 >= max_w && !self.workers.contains_key(id) {
+            return Err(StoreErr::Refused(format!(
+                "max_workers limit {max_w} reached; Director must raise the limit"
+            )));
+        }
         if self.workers.contains_key(id) {
             return Err(StoreErr::AlreadyDone(format!("worker already registered: {id}")));
         }
@@ -363,6 +524,7 @@ impl Store {
         items_raw: &str,
         extra: &Value,
     ) -> SRes<Value> {
+        self.ensure_project_active()?;
         if self.packs.contains_key(id) {
             return Err(StoreErr::AlreadyDone(format!("pack already exists: {id}")));
         }
@@ -448,6 +610,7 @@ impl Store {
     }
 
     pub fn packs_issue(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        self.ensure_project_active()?;
         let pack = self.load_pack(id)?;
         let state = pack["state"].as_str().unwrap_or("");
         if state == "Issued" {
@@ -481,6 +644,7 @@ impl Store {
     }
 
     pub fn packs_pull(&mut self, root: &Path, actor: &str, id: &str) -> SRes<Value> {
+        self.ensure_project_active()?;
         let pack = self.load_pack(id)?;
         let builder = pack["builder"].as_str().unwrap_or("");
         if actor != builder {
@@ -698,6 +862,7 @@ impl Store {
         disposition: &str,
         file: Option<&str>,
     ) -> SRes<Value> {
+        self.ensure_project_active()?;
         let disp = match disposition {
             "Did" | "Blocked" | "Need" => disposition,
             _ => {
@@ -748,12 +913,31 @@ impl Store {
     }
 
     pub fn checks_assign(&mut self, actor: &str, id: &str) -> SRes<Value> {
+        self.ensure_project_active()?;
         let pack = self.load_pack(id)?;
         if pack["state"].as_str() != Some("Returned") {
             return Err(StoreErr::Refused(format!(
                 "pack {id} state is {}; checks assign needs Returned",
                 pack["state"]
             )));
+        }
+        let max_fail = self.project["limits"]["max_failed_attempts"]
+            .as_u64()
+            .unwrap_or(0);
+        if max_fail > 0 {
+            let fails = pack["checks"]
+                .as_array()
+                .map(|a| {
+                    a.iter()
+                        .filter(|c| c["outcome"].as_str() == Some("fail"))
+                        .count() as u64
+                })
+                .unwrap_or(0);
+            if fails >= max_fail {
+                return Err(StoreErr::Refused(format!(
+                    "pack {id} hit max_failed_attempts ({max_fail}); Director must raise the limit or supersede"
+                )));
+            }
         }
         // Independent finding @ workstation 36b6addb: a FAILED check must stand
         // until a new return/revision — do not let the same checker assign again
@@ -994,9 +1178,11 @@ impl Store {
     pub fn handoff_export(&self) -> Value {
         json!({
             "project": self.project_status(),
+            "project": self.project.clone(),
             "workers": self.workers.values().cloned().collect::<Vec<_>>(),
             "packs": self.packs.values().cloned().collect::<Vec<_>>(),
             "knowledge": self.knowledge.values().cloned().collect::<Vec<_>>(),
+            "cost": self.cost_summary(),
             "events_count": self.events.len(),
             "next_actions": next_actions(self),
             "assumptions": [
@@ -1013,6 +1199,7 @@ fn apply_event(
     packs: &mut BTreeMap<String, Value>,
     workers: &mut BTreeMap<String, Value>,
     knowledge: &mut BTreeMap<String, Value>,
+    project: &mut Value,
     next_qid: &mut u64,
     ev: &Value,
 ) -> SRes<()> {
@@ -1344,6 +1531,35 @@ fn apply_event(
                 w["last_activity_unix"] = json!(unix);
             }
         }
+        "project.pause" => {
+            project["paused"] = json!(true);
+            project["pause_why"] = json!(body["why"].as_str().unwrap_or(""));
+            project["paused_by"] = json!(body["director"].as_str().unwrap_or(actor));
+            project["paused_unix"] = json!(unix);
+        }
+        "project.resume" => {
+            project["paused"] = json!(false);
+            project["last_resume_why"] = json!(body["why"].as_str().unwrap_or(""));
+            project["last_resume_by"] = json!(body["director"].as_str().unwrap_or(actor));
+            project["pause_why"] = json!("");
+            project["paused_by"] = Value::Null;
+            project["paused_unix"] = Value::Null;
+        }
+        "project.set_limits" => {
+            if let Some(n) = body["max_workers"].as_u64() {
+                project["limits"]["max_workers"] = json!(n);
+            }
+            if let Some(n) = body["max_failed_attempts"].as_u64() {
+                project["limits"]["max_failed_attempts"] = json!(n);
+            }
+        }
+        "pack.set_priority" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.set_priority missing pack {id}")))?;
+            pack["priority"] = json!(body["priority"].as_str().unwrap_or(""));
+        }
         "knowledge.create" => {
             let id = body["id"].as_str().unwrap_or("").to_string();
             let designs = body["core_designs"]
@@ -1597,6 +1813,39 @@ fn hash_pack(pack: &Value) -> String {
     let mut h = Sha256::new();
     h.update(&bytes);
     format!("{:x}", h.finalize())
+}
+
+
+fn default_project() -> Value {
+    json!({
+        "paused": false,
+        "pause_why": "",
+        "paused_by": Value::Null,
+        "paused_unix": Value::Null,
+        "last_resume_why": "",
+        "last_resume_by": Value::Null,
+        "limits": {
+            "max_workers": 0,
+            "max_failed_attempts": 0
+        }
+    })
+}
+
+fn book_director(root: &Path) -> Option<String> {
+    let cfg = read_json(&root.join(".ws/config.json")).ok();
+    if let Some(v) = cfg.as_ref() {
+        if let Some(d) = v["director"].as_str().filter(|s| !s.is_empty()) {
+            return Some(d.to_string());
+        }
+        if let Some(p) = v["prime"].as_str().filter(|s| !s.is_empty()) {
+            return Some(p.to_string());
+        }
+    }
+    let book = read_json(&root.join(".ws/book.json")).ok()?;
+    book["director"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string())
 }
 
 fn book_project_name(root: &Path) -> Option<String> {

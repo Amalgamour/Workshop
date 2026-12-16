@@ -1112,6 +1112,321 @@ fn trial_once(root: &Path) {
     let kn = r.json["data"]["knowledge"].as_array().unwrap();
     assert_eq!(kn.len(), 1);
     assert_eq!(kn[0]["id"], "K001");
+
+    // --- Pass 7: Director pause project + §10 oversight/cost hooks ---
+    // Non-director cannot pause.
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "pause",
+            "--why",
+            "not the director",
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 3,
+        "non-director pause must refuse=3, got {} {}",
+        r.status, r.raw
+    );
+
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "pause",
+            "--why",
+            "Director holds outcomes; freeze new work (t-pass7)",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "Director project pause");
+    assert_eq!(r.json["data"]["project"]["paused"], true);
+    assert!(
+        r.json["data"]["project"]["pause_why"]
+            .as_str()
+            .unwrap_or("")
+            .contains("freeze new work"),
+        "{}",
+        r.json
+    );
+
+    // Idempotent pause → already_done=6.
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "pause",
+            "--why",
+            "again",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 6,
+        "re-pause must be already_done=6, got {} {}",
+        r.status, r.raw
+    );
+
+    // New assigns / claims / passes refused with exit 3.
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "create",
+            "--id",
+            "A003",
+            "--builder",
+            "grok-01",
+            "--checker",
+            "claude-01",
+            "--objective",
+            "should refuse while paused",
+            "--items",
+            "w01:x",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 3, "create while paused → 3: {}", r.raw);
+    assert!(
+        r.raw.to_ascii_lowercase().contains("paused"),
+        "create refuse should name pause: {}",
+        r.raw
+    );
+
+    let r = ws(
+        root,
+        &["packs", "issue", "--id", "A002", "--as", "codex-prime", "--json"],
+    );
+    assert_eq!(r.status, 3, "issue (assign) while paused → 3: {}", r.raw);
+
+    let r = ws(
+        root,
+        &["packs", "pull", "--id", "A002", "--as", "grok-01", "--json"],
+    );
+    assert_eq!(r.status, 3, "pull (claim) while paused → 3: {}", r.raw);
+
+    // A001 is superseded/Checked — return submit on a live pack: use A002 after we would need
+    // it claimed; while paused even returns on an open pack refuse.
+    // Create a Returned pack before pause already exists as A001 Checked/Superseded.
+    // Issue A002 was refused; pull refused. returns submit on A002 (Draft) still refused.
+    let r = ws(
+        root,
+        &[
+            "returns",
+            "submit",
+            "--id",
+            "A002",
+            "--disposition",
+            "Did",
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 3, "return (pass) while paused → 3: {}", r.raw);
+
+    let r = ws(
+        root,
+        &["checks", "assign", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    assert_eq!(r.status, 3, "checks assign while paused → 3: {}", r.raw);
+
+    // Resume requires --why; empty why invalid.
+    let r = ws(
+        root,
+        &["projects", "resume", "--why", "", "--as", "codex-prime", "--json"],
+    );
+    assert_eq!(
+        r.status, 4,
+        "resume without why must be invalid=4, got {} {}",
+        r.status, r.raw
+    );
+
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "resume",
+            "--why",
+            "Director resumes: continue Stage 0.5 (t-pass7)",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "Director project resume");
+    assert_eq!(r.json["data"]["project"]["paused"], false);
+    assert!(
+        r.json["data"]["project"]["last_resume_why"]
+            .as_str()
+            .unwrap_or("")
+            .contains("continue Stage 0.5"),
+        "{}",
+        r.json
+    );
+
+    // Idempotent resume when not paused → 6.
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "resume",
+            "--why",
+            "already open",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 6,
+        "resume when not paused → already_done=6, got {} {}",
+        r.status, r.raw
+    );
+
+    // After resume, new assign works.
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "create",
+            "--id",
+            "A003",
+            "--builder",
+            "grok-01",
+            "--checker",
+            "claude-01",
+            "--objective",
+            "Post-pause assign",
+            "--items",
+            "w01:note",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "create after resume");
+
+    // §10: set limits (Director); concurrent workers capped.
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "set-limits",
+            "--max-workers",
+            "2",
+            "--max-failed-attempts",
+            "3",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "set-limits");
+    assert_eq!(r.json["data"]["project"]["limits"]["max_workers"], 2);
+    assert_eq!(r.json["data"]["project"]["limits"]["max_failed_attempts"], 3);
+
+    let r = ws(
+        root,
+        &[
+            "workers",
+            "register",
+            "--id",
+            "extra-01",
+            "--model",
+            "x",
+            "--provider",
+            "cli",
+            "--capabilities",
+            "builder",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        r.status, 3,
+        "register over max_workers must refuse=3, got {} {}",
+        r.status, r.raw
+    );
+
+    // §10: cost/oversight inspect surface.
+    let r = ws(root, &["projects", "cost", "--json"]);
+    expect_ok(&r, "projects cost");
+    assert!(r.json["data"]["cost"]["workers"].as_u64().unwrap() >= 2);
+    assert!(r.json["data"]["cost"]["events"].as_u64().unwrap() >= 10);
+    assert_eq!(r.json["data"]["cost"]["limits"]["max_workers"], 2);
+
+    let r = ws(root, &["projects", "status", "--json"]);
+    expect_ok(&r, "projects status shows pause hooks");
+    assert_eq!(r.json["data"]["paused"], false);
+    assert_eq!(r.json["data"]["limits"]["max_workers"], 2);
+
+    // Change priority on a pack (Director oversight).
+    let r = ws(
+        root,
+        &[
+            "packs",
+            "set-priority",
+            "--id",
+            "A003",
+            "--priority",
+            "high",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "set-priority");
+    assert_eq!(r.json["data"]["pack"]["priority"], "high");
+
+    // Pause again and prove rebuild restores project pause from the log.
+    let r = ws(
+        root,
+        &[
+            "projects",
+            "pause",
+            "--why",
+            "rebuild check",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    expect_ok(&r, "pause before rebuild");
+    let proj_before =
+        fs::read_to_string(root.join(".ws/gate/project.json")).unwrap();
+    let _ = fs::remove_file(root.join(".ws/gate/project.json"));
+    let _ = fs::remove_dir_all(root.join(".ws/gate/packs"));
+    let _ = fs::remove_dir_all(root.join(".ws/gate/workers"));
+    let _ = fs::remove_dir_all(root.join(".ws/gate/knowledge"));
+    let _ = fs::remove_file(root.join(".ws/gate/meta.json"));
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    expect_ok(&r, "rebuild after project pause");
+    let proj_after = fs::read_to_string(root.join(".ws/gate/project.json")).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&proj_before).unwrap(),
+        serde_json::from_str::<Value>(&proj_after).unwrap(),
+        "project view must rebuild from log"
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&proj_after).unwrap()["paused"],
+        true
+    );
+
+    let r = ws(root, &["handoff", "export", "--json"]);
+    expect_ok(&r, "handoff includes project pause");
+    assert_eq!(r.json["data"]["project"]["paused"], true);
 }
 
 #[test]

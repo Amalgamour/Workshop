@@ -63,8 +63,8 @@ Each pass: extend acceptance test first, then code. Never break earlier greens.
 | **3 (done)** | Page-engine failed check stands until new return; exit codes 0–6 (see `EXIT-CODES.md`); relay card `ws` + project designs; worker registry/lifecycle states as data + events (Codex §3; no process launch). Acceptance asserts 6 vs 3 on gate + page. |
 | **4 (done)** | Ask/answer print result + idempotent (retry → already_done=6, no duplicate); questions/messages + events since checkpoint (§6, §2). Log is SoT; views rebuildable (WS-D6). |
 | **5 (done)** | Return form leads with Did/Blocked/Need (page + gate empty RETURN); assignment field completeness (Codex §5); supersede; predecessor. M07: pack_hash pins the exact pack version; past packs keep pinned return template. |
-| **6 (this pass)** | Knowledge records link (§8): compact nine-field records; link packs ↔ core designs; log SoT + rebuildable views (WS-D6). |
-| 7 | Oversight/permissions/cost hooks (§10); Director pause project |
+| **6 (done)** | Knowledge records link (§8): compact nine-field records; link packs ↔ core designs; log SoT + rebuildable views (WS-D6). |
+| **7 (this pass)** | Oversight/permissions/cost hooks (§10); Director (level 0) pause/resume project with why — refuse new assigns/claims/passes (exit 3) while paused; log SoT + rebuildable views (WS-D6). |
 | 8 | Worktree layout per worker (§4) |
 | 9 | Process launch/stop/resume (§3) when Director opens it |
 | 10 | Page-engine traps 4–5 remainder; Windows only if still required (t1006u: Linux/sh is the target) |
