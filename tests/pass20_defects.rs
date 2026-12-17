@@ -162,6 +162,9 @@ fn create_issue_pull(root: &Path, id: &str, builder: &str) {
 }
 
 fn write_evidence(root: &Path, builder: &str, pack: &str, name: &str) {
+    // Legitimate concurrent work stays under evidence/ (peer pull prefixes).
+    // Pass 20b: writes into a peer's build/ are cross-worker refusals even when
+    // that peer is mid-assignment — do not use build/ here.
     let dir = root
         .join("workers")
         .join(builder)
@@ -169,9 +172,6 @@ fn write_evidence(root: &Path, builder: &str, pack: &str, name: &str) {
         .join(pack);
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join(name), format!("evidence from {builder}\n")).unwrap();
-    let build = root.join("workers").join(builder).join("build");
-    fs::create_dir_all(&build).unwrap();
-    fs::write(build.join(format!("{pack}.rs")), format!("// {builder} work\n")).unwrap();
 }
 
 fn submit_did(root: &Path, id: &str, builder: &str, start: &str, end: &str, files: &[String]) -> Run {

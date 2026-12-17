@@ -2029,7 +2029,13 @@ impl Store {
         }
 
         // Pass 16 + Pass 20: live isolation with actor attribution from the gate log.
-        verify_isolation_fence(&self.root, builder, &pack, &self.events, &self.packs)?;
+        verify_isolation_fence(
+            &self.root,
+            builder,
+            &pack,
+            &self.events,
+            &self.packs,
+        )?;
 
         // Protected paths: recheck hashes vs assign baseline. Never silent.
         let (protected_changes, ungranted) =
@@ -4392,7 +4398,7 @@ fn ensure_worker_layout(root: &Path, id: &str) -> SRes<Value> {
         "software_enforced": [
             "worker id cannot contain path separators or ..",
             "return --file must be under workers/<id>/",
-            "cross-worker: unattributed live writes into an idle peer tree refuse return (exit 3); peer activity in the gate log is not your write; files_changed under workers/<other>/ refused",
+            "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return events allow only that peer's assignment/return/evidence prefixes; files_changed under workers/<other>/ refused",
             "file-permissions (when set) is may-touch for Did files_changed",
             "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
             "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
@@ -4420,8 +4426,11 @@ Codex §4 workspace. This folder is your isolated place to experiment, build, te
 ## software-enforced (Workstation refuses)\n\n\
 - Your worker id cannot escape `workers/` (no `/`, `\\`, or `..`).\n\
 - `returns submit --file` must point inside `workers/{id}/`.\n\
-- Cross-worker isolation: a live write into another worker's folder (unattributed change to an idle peer tree since pull, per the gate log) refuses the return (exit 3).\n\
-  Peer activity recorded in `.ws/gate/events.jsonl` is not treated as your write. `files_changed` paths under `workers/<other>/` are refused.\n\
+- Cross-worker isolation: a live write into another worker's folder refuses the return (exit 3).\n\
+  The pull fence stores peer path hashes in `.ws/gate/events.jsonl`. Peer `pack.pull`/`return.submit`\n\
+  allow only that peer's assignment/return/evidence prefixes — not their build/ or yours writing into them.\n\
+  (Landlock process sandbox is not required for Stage 0.5; return-time path attribution is software-enforced.)\n\
+  `files_changed` paths under `workers/<other>/` are refused.\n\
 - Pack `file-permissions` (when set) is may-touch: Did `files_changed` outside the grant refuses (exit 3).\n\
 - Roles: pull/return need builder capability; check submit needs checker capability; Prime creates/issues/accepts.\n\
 - Project protected paths (world rules, acceptance fixtures) are hashed when a pack is assigned.\n\
@@ -4459,7 +4468,8 @@ fn require_path_under_worker(root: &Path, worker_id: &str, path: &Path) -> SRes<
     Ok(())
 }
 
-/// Pass 16: fingerprint peer worker trees at pull (file count + max mtime).
+/// Pass 16 + Pass 20b: snapshot peer worker trees at pull as path→content hashes
+/// (stored in the gate log on pack.pull — WS-D6). Legacy string fingerprints still verify.
 fn snapshot_peer_worker_trees(root: &Path, self_id: &str) -> Value {
     let mut map = Map::new();
     let workers_root = root.join("workers");
@@ -4471,7 +4481,15 @@ fn snapshot_peer_worker_trees(root: &Path, self_id: &str) -> Value {
         if name == self_id || !ent.path().is_dir() {
             continue;
         }
-        map.insert(name, json!(fingerprint_tree(&ent.path())));
+        let paths = path_hash_tree(root, &ent.path());
+        map.insert(
+            name,
+            json!({
+                "kind": "path_hash_v1",
+                "paths": paths,
+                "fp": fingerprint_tree(&ent.path()),
+            }),
+        );
     }
     Value::Object(map)
 }
@@ -4507,6 +4525,42 @@ fn fingerprint_tree(dir: &Path) -> String {
     format!("{count}:{max_m}")
 }
 
+fn path_hash_tree(root: &Path, dir: &Path) -> Map<String, Value> {
+    use sha2::{Digest, Sha256};
+    let mut out = Map::new();
+    fn walk(root: &Path, p: &Path, out: &mut Map<String, Value>) {
+        let Ok(rd) = fs::read_dir(p) else {
+            return;
+        };
+        for ent in rd.flatten() {
+            let path = ent.path();
+            if path.is_dir() {
+                walk(root, &path, out);
+            } else if path.is_file() {
+                let rel = path
+                    .strip_prefix(root)
+                    .unwrap_or(&path)
+                    .display()
+                    .to_string()
+                    .replace('\\', "/");
+                let bytes = fs::read(&path).unwrap_or_default();
+                let mut h = Sha256::new();
+                h.update(&bytes);
+                out.insert(rel, json!(format!("{:x}", h.finalize())));
+            }
+        }
+    }
+    walk(root, dir, &mut out);
+    out
+}
+
+fn fence_paths(entry: &Value) -> Option<Map<String, Value>> {
+    if let Some(paths) = entry.get("paths").and_then(|p| p.as_object()) {
+        return Some(paths.clone());
+    }
+    None
+}
+
 /// Pass 20 / DEFECT 2: preserve an existing RETURN when its pack_hash still matches.
 /// Missing file or stale hash (re-issue) → write a fresh empty template.
 fn preserve_existing_return_form(
@@ -4528,16 +4582,17 @@ fn preserve_existing_return_form(
     Ok(false)
 }
 
-/// Pass 16 + Pass 20: refuse unattributed changes to *idle* peer trees.
+/// Pass 16 + Pass 20 + Pass 20b: refuse unattributed writes into peer trees.
 ///
-/// Activity vs write attribution (Director Pass 20):
-/// - Peer tree fingerprint changed **and** the gate log shows that peer as `actor`
-///   on an event after `isolation_fence_n` → **peer activity** (allowed).
-/// - Peer tree fingerprint changed **and** that peer has an open pulled assignment
-///   (Claimed/Running/Blocked) → **peer mid-work** (allowed; evidence under their
-///   own tree is not a gate event, so open assignment attributes the activity).
-/// - Peer tree fingerprint changed **and** neither of the above →
-///   **unauthorized write** into an idle peer tree (refuse exit 3).
+/// Attribution (Director Pass 20b — closes busy-coworker gap):
+/// - Fence stores path→hash maps in the gate log (WS-D6).
+/// - Peer-authored `pack.pull` / `return.submit` after `isolation_fence_n`, or an
+///   open Claimed/Running/Blocked assignment as builder, allow changes only under
+///   that peer's assignment/return/evidence prefixes (legitimate concurrent work).
+/// - Any other new/changed path under a peer tree — including into an *active*
+///   peer's `build/` — is an unauthorized cross-worker write (refuse exit 3).
+/// - Legacy string fingerprints: peer-authored events after the fence allow the
+///   whole peer tree (Pass 20); otherwise refuse.
 /// - Claimed `files_changed` under `workers/<other>/` still refused separately.
 fn verify_isolation_fence(
     root: &Path,
@@ -4559,43 +4614,141 @@ fn verify_isolation_fence(
     };
     let mut dirty_unattributed = Vec::new();
     for (peer, old_v) in fence {
+        // --- Pass 20b path-hash fence ---
+        if let (Some(old_paths), Some(new_entry)) = (fence_paths(old_v), now_map.get(peer)) {
+            let new_paths = fence_paths(new_entry).unwrap_or_default();
+            let allowed = peer_allowed_prefixes(events, fence_n, peer, packs);
+            let mut bad = Vec::new();
+            // New or changed files.
+            for (rel, new_hash) in &new_paths {
+                let old_hash = old_paths.get(rel).and_then(|v| v.as_str());
+                if old_hash == new_hash.as_str() {
+                    continue;
+                }
+                if path_under_any_prefix(rel, &allowed) {
+                    continue;
+                }
+                bad.push(rel.clone());
+            }
+            // Deleted files outside allowed prefixes also count (tamper).
+            for (rel, _) in &old_paths {
+                if new_paths.contains_key(rel) {
+                    continue;
+                }
+                if path_under_any_prefix(rel, &allowed) {
+                    continue;
+                }
+                bad.push(rel.clone());
+            }
+            if !bad.is_empty() {
+                dirty_unattributed.push(format!(
+                    "workers/{peer}/ ({})",
+                    bad.into_iter().take(6).collect::<Vec<_>>().join(", ")
+                ));
+            }
+            continue;
+        }
+
+        // --- Legacy string fingerprint (Pass 16/20 books) ---
         let old = old_v.as_str().unwrap_or("");
         let new = now_map
             .get(peer)
-            .and_then(|v| v.as_str())
-            .unwrap_or("");
-        if old == new {
+            .and_then(|v| {
+                v.as_str()
+                    .map(|s| s.to_string())
+                    .or_else(|| v.get("fp").and_then(|f| f.as_str()).map(|s| s.to_string()))
+            })
+            .unwrap_or_default();
+        if old.is_empty() || old == new {
             continue;
         }
-        // Peer-authored events after the fence count as that peer's own activity.
         let peer_logged = events.iter().any(|ev| {
             let n = ev["n"].as_u64().unwrap_or(0);
             n > fence_n && ev["actor"].as_str() == Some(peer.as_str())
         });
-        // Open pulled assignment: peer may write evidence/build without a gate event.
-        let peer_mid_work = packs.values().any(|p| {
-            p["builder"].as_str() == Some(peer.as_str())
-                && matches!(
-                    p["state"].as_str(),
-                    Some("Claimed") | Some("Running") | Some("Blocked")
-                )
-        });
-        if peer_logged || peer_mid_work {
+        if peer_logged {
             continue;
         }
-        dirty_unattributed.push(peer.clone());
+        dirty_unattributed.push(format!("workers/{peer}/"));
     }
     if dirty_unattributed.is_empty() {
         return Ok(());
     }
     Err(StoreErr::Refused(format!(
         "cross-worker write refused: peer tree(s) changed since pull: {}",
-        dirty_unattributed
-            .iter()
-            .map(|p| format!("workers/{p}/"))
-            .collect::<Vec<_>>()
-            .join(", ")
+        dirty_unattributed.join(", ")
     )))
+}
+
+/// Prefixes a peer may freely mutate after the fence (assignment/return/evidence only).
+fn peer_allowed_prefixes(
+    events: &[Value],
+    fence_n: u64,
+    peer: &str,
+    packs: &BTreeMap<String, Value>,
+) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut allow_work_roots = false;
+    for ev in events {
+        let n = ev["n"].as_u64().unwrap_or(0);
+        if n <= fence_n || ev["actor"].as_str() != Some(peer) {
+            continue;
+        }
+        let kind = ev["kind"].as_str().unwrap_or("");
+        let body = &ev["body"];
+        match kind {
+            "pack.pull" => {
+                allow_work_roots = true;
+                for key in ["assignment_dir", "return_dir", "evidence_dir"] {
+                    if let Some(p) = body[key].as_str() {
+                        let norm = p.replace('\\', "/").trim_start_matches("./").to_string();
+                        if !norm.is_empty() {
+                            out.push(norm);
+                        }
+                    }
+                }
+            }
+            "return.submit" => {
+                allow_work_roots = true;
+                if let Some(pid) = body["pack_id"].as_str() {
+                    out.push(format!("workers/{peer}/return/{pid}"));
+                    out.push(format!("workers/{peer}/assignment/{pid}"));
+                    out.push(format!("workers/{peer}/evidence/{pid}"));
+                }
+            }
+            _ => {}
+        }
+    }
+    // Open assignment even when pull was before this submitter's fence (concurrent
+    // evidence after both pulls). Never includes build/ or tests/ — that is the gap fix.
+    let peer_mid = packs.values().any(|p| {
+        p["builder"].as_str() == Some(peer)
+            && matches!(
+                p["state"].as_str(),
+                Some("Claimed") | Some("Running") | Some("Blocked")
+            )
+    });
+    if allow_work_roots || peer_mid {
+        out.push(format!("workers/{peer}/assignment"));
+        out.push(format!("workers/{peer}/return"));
+        out.push(format!("workers/{peer}/evidence"));
+    }
+    out.sort();
+    out.dedup();
+    out
+}
+
+fn path_under_any_prefix(rel: &str, prefixes: &[String]) -> bool {
+    let norm = rel.replace('\\', "/");
+    prefixes.iter().any(|p| {
+        let p = p.replace('\\', "/");
+        // assignment_dir from pull may be absolute; compare by suffix workers/...
+        let p_suf = p.find("workers/").map(|i| &p[i..]).unwrap_or(p.as_str());
+        norm == p_suf
+            || norm.starts_with(&(p_suf.to_string() + "/"))
+            || norm.starts_with(&(p.clone() + "/"))
+            || norm == p
+    })
 }
 
 fn refuse_cross_worker_paths(actor: &str, paths: &[String]) -> SRes<()> {
