@@ -4426,7 +4426,7 @@ fn ensure_worker_layout(root: &Path, id: &str) -> SRes<Value> {
         "software_enforced": [
             "worker id cannot contain path separators or ..",
             "return --file must be under workers/<id>/",
-            "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return events allow only that peer's assignment/return/evidence prefixes; files_changed under workers/<other>/ refused",
+            "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return/open packs allow only pack-scoped assignment/return/evidence dirs; files_changed under workers/<other>/ refused",
             "file-permissions (when set) is may-touch for Did files_changed",
             "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
             "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
@@ -4456,7 +4456,7 @@ Codex §4 workspace. This folder is your isolated place to experiment, build, te
 - `returns submit --file` must point inside `workers/{id}/`.\n\
 - Cross-worker isolation: a live write into another worker's folder refuses the return (exit 3).\n\
   The pull fence stores peer path hashes in `.ws/gate/events.jsonl`. Peer `pack.pull`/`return.submit`\n\
-  allow only that peer's assignment/return/evidence prefixes — not their build/ or yours writing into them.\n\
+  allow only that peer's pack-scoped assignment/return/evidence dirs — not whole evidence roots, build/, or yours writing into them.\n\
   (Landlock process sandbox is not required for Stage 0.5; return-time path attribution is software-enforced.)\n\
   `files_changed` paths under `workers/<other>/` are refused.\n\
 - Pack `file-permissions` (when set) is may-touch: Did `files_changed` outside the grant refuses (exit 3).\n\
@@ -4616,9 +4616,10 @@ fn preserve_existing_return_form(
 /// - Fence stores path→hash maps in the gate log (WS-D6).
 /// - Peer-authored `pack.pull` / `return.submit` after `isolation_fence_n`, or an
 ///   open Claimed/Running/Blocked assignment as builder, allow changes only under
-///   that peer's assignment/return/evidence prefixes (legitimate concurrent work).
+///   that peer's **pack-scoped** assignment/return/evidence dirs recorded from the
+///   gate log / open packs (Pass 20b job 3 prototype — not whole `evidence/` roots).
 /// - Any other new/changed path under a peer tree — including into an *active*
-///   peer's `build/` — is an unauthorized cross-worker write (refuse exit 3).
+///   peer's `build/` or foreign files under `evidence/` — is unauthorized (refuse 3).
 /// - Legacy string fingerprints: peer-authored events after the fence allow the
 ///   whole peer tree (Pass 20); otherwise refuse.
 /// - Claimed `files_changed` under `workers/<other>/` still refused separately.
@@ -4708,7 +4709,8 @@ fn verify_isolation_fence(
     )))
 }
 
-/// Prefixes a peer may freely mutate after the fence (assignment/return/evidence only).
+/// Pack-scoped prefixes a peer may mutate after the fence (WS-D6 / events.jsonl).
+/// Practice job 3: no whole-tree `workers/<peer>/evidence` roots (Checker F-01 / NQ-2).
 fn peer_allowed_prefixes(
     events: &[Value],
     fence_n: u64,
@@ -4716,7 +4718,14 @@ fn peer_allowed_prefixes(
     packs: &BTreeMap<String, Value>,
 ) -> Vec<String> {
     let mut out = Vec::new();
-    let mut allow_work_roots = false;
+    let push_pack_scoped = |out: &mut Vec<String>, peer: &str, pid: &str| {
+        if pid.is_empty() {
+            return;
+        }
+        out.push(format!("workers/{peer}/assignment/{pid}"));
+        out.push(format!("workers/{peer}/return/{pid}"));
+        out.push(format!("workers/{peer}/evidence/{pid}"));
+    };
     for ev in events {
         let n = ev["n"].as_u64().unwrap_or(0);
         if n <= fence_n || ev["actor"].as_str() != Some(peer) {
@@ -4726,7 +4735,9 @@ fn peer_allowed_prefixes(
         let body = &ev["body"];
         match kind {
             "pack.pull" => {
-                allow_work_roots = true;
+                if let Some(pid) = body["id"].as_str() {
+                    push_pack_scoped(&mut out, peer, pid);
+                }
                 for key in ["assignment_dir", "return_dir", "evidence_dir"] {
                     if let Some(p) = body[key].as_str() {
                         let norm = p.replace('\\', "/").trim_start_matches("./").to_string();
@@ -4737,29 +4748,26 @@ fn peer_allowed_prefixes(
                 }
             }
             "return.submit" => {
-                allow_work_roots = true;
                 if let Some(pid) = body["pack_id"].as_str() {
-                    out.push(format!("workers/{peer}/return/{pid}"));
-                    out.push(format!("workers/{peer}/assignment/{pid}"));
-                    out.push(format!("workers/{peer}/evidence/{pid}"));
+                    push_pack_scoped(&mut out, peer, pid);
                 }
             }
             _ => {}
         }
     }
-    // Open assignment even when pull was before this submitter's fence (concurrent
-    // evidence after both pulls). Never includes build/ or tests/ — that is the gap fix.
-    let peer_mid = packs.values().any(|p| {
-        p["builder"].as_str() == Some(peer)
-            && matches!(
-                p["state"].as_str(),
-                Some("Claimed") | Some("Running") | Some("Blocked")
-            )
-    });
-    if allow_work_roots || peer_mid {
-        out.push(format!("workers/{peer}/assignment"));
-        out.push(format!("workers/{peer}/return"));
-        out.push(format!("workers/{peer}/evidence"));
+    // Open packs for this peer (pull may predate this submitter's fence). Pack-scoped
+    // only — never whole assignment/return/evidence roots.
+    for (pid, p) in packs {
+        if p["builder"].as_str() != Some(peer) {
+            continue;
+        }
+        if !matches!(
+            p["state"].as_str(),
+            Some("Claimed") | Some("Running") | Some("Blocked")
+        ) {
+            continue;
+        }
+        push_pack_scoped(&mut out, peer, pid);
     }
     out.sort();
     out.dedup();
