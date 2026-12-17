@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workstation Core Design</title>
+<meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.lane { fill: var(--soft); stroke: var(--line); }
+.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
+.screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
+.screen b { color: var(--fix); font-weight: 500; }
+.vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v1</div>
+    <h1>Workstation Core Design</h1>
+    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop: a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. This v1 drawing covers <b>one complete guided loop</b> only—framing first. No locks, guards, or hardening are part of this design pass.</p>
+    <div class="titleblock">
+      <span>From: WORKSTATION-COLLAB-2026-12-10 and three model returns</span>
+      <span>v1 · 2026-12-10</span>
+      <span class="status">Status: proposal, not seated</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">1 · One guided loop</div>
+    <h2>Framing order for the first proof</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 560" role="img" aria-label="Seven steps of the workstation guided loop from folder setup through filing; delivery sits outside the conversation.">
+          <defs>
+            <marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="tn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="590" y="22" text-anchor="middle">WORKER FOLDER · ONE PASS · INTERACTIVE CLI</text>
+          <rect class="box-clerk" x="360" y="34" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="55" text-anchor="middle">1 · Folder layout</text>
+          <text class="t-sub" x="590" y="73" text-anchor="middle">config, packs clone, work checkout, standing prompts</text>
+          <line class="e e-issue" x1="590" y1="82" x2="590" y2="100" marker-end="url(#t1)"/>
+          <rect class="box-store" x="360" y="102" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="123" text-anchor="middle">2 · Pull published pack</text>
+          <text class="t-sub" x="590" y="141" text-anchor="middle">match pack identity to pass log · pin ref for this hand</text>
+          <line class="e e-issue" x1="590" y1="150" x2="590" y2="168" marker-end="url(#t1)"/>
+          <rect class="box-store" x="360" y="170" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="191" text-anchor="middle">3 · Folder view</text>
+          <text class="t-sub" x="590" y="209" text-anchor="middle">rebuild scan · ready pack for this worker</text>
+          <line class="e e-issue" x1="590" y1="218" x2="590" y2="236" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="238" width="460" height="48" rx="6"/>
+          <text class="t-title t-ident" x="590" y="259" text-anchor="middle">4 · Sign-in</text>
+          <text class="t-sub" x="590" y="277" text-anchor="middle">show who and where · confirm yes / no</text>
+          <line class="e e-issue" x1="590" y1="286" x2="590" y2="304" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="306" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="327" text-anchor="middle">5 · Hand the piece</text>
+          <text class="t-sub" x="590" y="345" text-anchor="middle">hand-out + hand-back + links · default full pack</text>
+          <line class="e e-issue" x1="590" y1="354" x2="590" y2="372" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="374" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="395" text-anchor="middle">6 · Walk answers · file return</text>
+          <text class="t-sub" x="590" y="413" text-anchor="middle">why first · checks · local commit and outbox</text>
+          <line class="e e-dashed" x1="590" y1="422" x2="590" y2="448" marker-end="url(#tn)"/>
+          <text class="t-sub" x="270" y="404" text-anchor="end">Show before</text>
+          <text class="t-sub" x="270" y="421" text-anchor="end">first ask.</text>
+          <text class="t-zone" x="590" y="446" text-anchor="middle">OUTSIDE THE GUIDED CONVERSATION</text>
+          <rect class="box" x="360" y="456" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="477" text-anchor="middle">7 · Compute delivers</text>
+          <text class="t-sub" x="590" y="495" text-anchor="middle">push filed return · verify remote · Matthew off routine path</text>
+        </svg>
+      </div>
+      <figcaption>Orange arrows are the loop inside ws. Green tint is identity. Grey store boxes are rebuildable views and records. Dashed step 7 is compute delivery—not an interactive ws command in this framing pass.</figcaption>
+    </figure>
+    <p class="para">Practice proved the skeleton (t847u): pull, sign in, read links, ask job by job, return, push. The gap is guidance—finding work, sizing the hand, context on screen, and resuming. This drawing closes one loop with that substance; cross-host locks, Prime-only close proofs, and distributed enforcement stay out of scope until Matthew seats a later pass.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · On screen</div>
+    <h2>First screen after sign-in (proposal)</h2>
+<pre class="screen">$ ws
+<span class="w">ws:</span> You are <b>Grok-3</b>, builder, in D:\Git\grok3. Right? <span class="dim">yes / no</span>
+&gt; yes
+
+<span class="w">ws:</span> <span class="ok">Pack ready.</span> Page 10.10.10.9091 · pass 2 · hand: <b>full pack</b>
+     Goal: …
+     Done when: …
+     May touch: … · Must not: … · Stop if: …
+     Job 1 of 2: …  (why first for every job)
+     Links: PROMPT.md — why it matters · AGENTS.md — …
+     Hand-back fields: pack hash <span class="dim">(filled)</span> · status · did · issues · …
+     Commands: help · show pack · show links · show job · answers · stop
+
+<span class="w">ws:</span> Job 1 — why are you taking this job?
+&gt; …</pre>
+    <p class="para">Released PROMPT and AGENTS text prints exactly as published; navigation and coaching sit outside that text (t373u, t378u). Refusals use one shape: reason, valid form, example, and one next action (collab §18).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Decided so far</div>
+    <h2>Matthew rulings and agreed collab items</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">WS-D1 · NAME</div><h4>Workstation, not workflow</h4><p>"Its not workflow anymore it should be workstation."</p><p class="pa">The tool is <b>ws</b> (workstation): where the model sits to do its work—a station in the Workshop. Design and docs use ws; repo binary may still read wf until a later rebuild step. t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided CLI is the next milestone</h4><p>"The next milestone is a workstation that acts as a guided CLI for the models to do work in the workshop."</p><p class="pa">Interactive command words and a living terminal session stay in force (t828u). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D3 · FRAMING</div><h4>Framing first</h4><p>"So be careful when you design for me. Getting the framing right is key to the whole design."</p><p class="pa">One worker, one assigned pass for the first proof. Locks, guards, and hardening before framing is complete are out of this drawing. t813u; collab §10.</p></div>
+      <div class="q done"><div class="qn">WS-D4 · ORDER</div><h4>Framing order</h4><p>"Your framing order is correct."</p><p class="pa">Steps 1–7 in section 1 match the agreed sequence: layout → pull/intake → folder view → sign-in → hand → file → compute push outside the loop. Collab §10.</p></div>
+      <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Default to the whole pack when context allows; split only at meaningful boundaries when budget requires. Adjustable sizing remains a Matthew decision (§20). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D6 · SAVE</div><h4>Save is the first search</h4><p>"Keep the save scan as the first search. Not the only search."</p><p class="pa">Rebuildable folder view; official pass state stays in the log, not duplicated as another work list. t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D7 · SIGN-IN</div><h4>Manual sign-in for dev</h4><p>"I can manually sign in is important too as a dev ability for testing and such."</p><p class="pa">Config-driven sign-in for real runs; explicit manual path for test workspaces. t849u; Lab 0705 cited in collab §13.</p></div>
+      <div class="q done"><div class="qn">WS-D8 · PUNCH</div><h4>Punch clock gone</h4><p>"The punch clock is gone and we will stay that way."</p><p class="pa">Stage 2 text may still mention older sign-in language until Matthew rules what to retire (t849u; open WS-Q2).</p></div>
+      <div class="q done"><div class="qn">WS-D9 · PUSH</div><h4>Compute pushes</h4><p>"the compute pushes it"</p><p class="pa">Delivery to Git is compute-owned on the routine path; the model files locally inside the loop. t400u; tension with casual "model will push" wording noted in collab §19—ruling stands.</p></div>
+      <div class="q done"><div class="qn">WS-D10 · COMMANDS</div><h4>First command set</h4><p>Agreed set: help, show pack, show links, show job, answers, stop.</p><p class="pa">Every refusal names the accepted form and a valid next action. Collab §18 [AGREED]. Extra commands (find, show prompt, show return) are proposals for the first proof.</p></div>
+      <div class="q done"><div class="qn">WS-D11 · LOOP</div><h4>Skeleton loop proved</h4><p>Substance recorded at t847u.</p><p class="pa">Guided ws must add finding work, useful hand size, screen context, and resume—without Matthew hand-holding the page URL. Collab §11.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">4 · Design proposal</div>
+    <h2>Collab synthesis for step 2 build (not seated)</h2>
+    <div class="qs">
+      <div class="q warn"><div class="qn">WS-P1 · LAYOUT</div><h4>Worker folder</h4><p class="pa">Shared shape across returns: assigned Git root; <b>.ws/config</b> (name, role, remotes); packs checkout; <b>work/&lt;page&gt;/</b> code tree; standing prompts; <b>.ws/folder-view.json</b> rebuildable scan; <b>.ws/sessions/</b> resume per pass; <b>.ws/outbox/</b> filed returns. Claude uses <b>.ws/</b>; unnamed return prefers <b>.workshop/</b> for scan—pick one prefix at build time (WS-Q3).</p></div>
+      <div class="q warn"><div class="qn">WS-P2 · INTAKE</div><h4>Land pack at printed path</h4><p class="pa">Read published page at issued ref; land under <b>pages/&lt;page&gt;/05.NN/</b> relative to packs checkout; resolve shared AGENTS as printed. Identity comes from pass log + seal kit already in compute—first screen shows expected vs observed on mismatch without inventing new guard rails in this pass.</p></div>
+      <div class="q warn"><div class="qn">WS-P3 · FIND</div><h4>Deeper search levels</h4><p class="pa">(1) Refresh scan / pull packs. (2) Read-only scan other roster folders on machine. (3) Plain "cannot find" with what was searched + <b>need</b>. (4) Later: compute internal search. All three returns accept this ladder; <b>find</b> command optional in v1 proof.</p></div>
+      <div class="q warn"><div class="qn">WS-P4 · SESSION</div><h4>Runner + records</h4><p class="pa">Keep fixed Cursor session across jobs in the roster (t840u). ws never times out; <b>stop</b> / resume carry answers. Fresh model must recover from resume file + folder view, not from ws memory alone.</p></div>
+      <div class="q warn"><div class="qn">WS-P5 · RETURN</div><h4>Who fills what</h4><p class="pa">Compute: page, pass, hashes, refs, branch, template version, worker, timestamps, changed paths, check results. Worker: whys, statuses, judgments, pack assessment, overflow notes. Grant/override stay person fields. Kit <b>templates/vN</b> now; single presentation path until Book 00.00.02 is seated (CD-D34).</p></div>
+      <div class="q warn"><div class="qn">WS-P6 · PROOF</div><h4>Smallest loop</h4><p class="pa">One local worker; one real two-card pack in a scratch book; land pack → sign-in → full hand → why-first answers → local file → one <b>stop</b>/resume → compute push; fresh checker traces diff and both whys. No rename in this step.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">5 · Still to decide</div>
+    <h2>Open for Matthew</h2>
+    <div class="qs">
+      <div class="q now"><div class="qn">WS-Q1 · PASTE</div><h4>Paste a filled return in-session?</h4><p>t849u contemplates a fully filled return; t828u ruled out non-interactive mode for now.</p><p class="pa">Claude asks: may the model paste all answers at once inside the interactive session? Returns split: keep interactive walk; allow bulk only if Matthew says it is not non-interactive.</p></div>
+      <div class="q now"><div class="qn">WS-Q2 · STAGE 2</div><h4>Stage 2 sign-in vs punch-clock text</h4><p>Goal 3 and D145–D150 still sit in seated Stage 2 pages.</p><p class="pa">Proposal: Manager reads ws sign-in events instead of a separate punch flow—retire which legacy lines only on Matthew’s ruling. All three returns flag this.</p></div>
+      <div class="q"><div class="qn">WS-Q3 · METADATA DIR</div><h4>.ws vs .workshop</h4><p>Claude and Gemini standardize on <b>.ws/</b>; unnamed return uses <b>.workshop/workspace-scan.json</b>.</p><p class="pa">Pick one hidden prefix and scan file name at implementation.</p></div>
+      <div class="q"><div class="qn">WS-Q4 · HASH STOP</div><h4>Seal mismatch in framing?</h4><p>Exact printing needs correct bytes; hash stop can look like a lock.</p><p class="pa">Claude: include report-and-stop in framing. Unnamed: verify identity, withhold bad pack from ready list. If Matthew wants zero stops in v1 proof, screen-only diagnosis—else keep existing seal read as intake fact.</p></div>
+      <div class="q"><div class="qn">WS-Q5 · DEFAULTS</div><h4>Piece sizing defaults</h4><p>Context budget per runner profile not ruled.</p><p class="pa">Returns propose: default full pack; split at card/dependency boundaries; carry pack id and grant text on every piece.</p></div>
+      <div class="q"><div class="qn">WS-Q6 · RENAME</div><h4>When wf becomes ws in the repo</h4><p>Step 3 of t851u—not this commit.</p><p class="pa">All returns: ship ws entry beside wf; docs first; retire wf only after proved path and ruling.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Changes by version</div>
+    <div class="qs">
+      <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First workstation core drawing from collab/workstation-inputs-2026-12-10 and three returns. Design only; no wf rename, no code, no rebuild.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

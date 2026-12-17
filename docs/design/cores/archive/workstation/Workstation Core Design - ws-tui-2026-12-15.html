@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workstation Core Design</title>
+<meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.lane { fill: var(--soft); stroke: var(--line); }
+.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
+.screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
+.screen b { color: var(--fix); font-weight: 500; }
+.vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v2.3</div>
+    <h1>Workstation Core Design</h1>
+    <div class="fixnote"><span>Changelog · v2.3 · 2026-12-15 (t944u)</span>Guided <b>TUI</b> (not “guided CLI”) per t917u–t918u—shape like Grok Build CLI: Matthew types <code>workstation</code> in a shell and stays in one session; same for a model on stdin/stdout. Ruling cards t918u, t939u, t944u. Intelligence levels spec page <code>90.50.10.1801</code> (design only). Board-only ids (e.g. t0001) rejected—address work by page / pass <code>05.NN</code> / item <code>wNN</code>. D167 amended on UX wording only; grammar walk and no job-why step unchanged.</div>
+    <p class="lead"><b>workstation</b> (D168) is the model’s station in the Workshop: a <b>guided TUI</b> (text UI) built from wf on branch <b>workstation</b> (D166; t918u). Matthew or a model runs <code>workstation</code> with <b>no args</b> in a worker folder and works inside the session—plain prompts and answers, one transcript (t939u). UX shape: <b>Grok Build CLI</b> (interactive <code>workstation&gt;</code>, not a burst of one-shot flags as the main path). The <b>real program</b> is still the guided <b>tg-0.1 grammar walk</b> (<code>walk</code> / <code>work</code> aliases; D167 amended). Pack from the <b>template the ws runs</b>; returns file to <code>.ws/outbox/return.tg.json</code> and face <b>05</b> tail <code>FF.return</code> (D169). <b>stop</b>/<b>resume</b> via <code>.ws/sessions/</code> (WS-O12). Lead items carry “Do X because …”; worker why only in <b>request</b> or <b>gap</b>. Framing first—loop 1 passed @ <code>3a7c43e8</code>. No locks, guards, or cross-host hardening (t813u).</p>
+    <div class="titleblock">
+      <span>From: D162–D169 + t918u / t939u / t944u (<code>docs/design/DECISION-REVIEW-2026-12-12.md</code> @ prima/recovery)</span>
+      <span>v2.3 · 2026-12-15</span>
+      <span>Template grammar: <code>docs/design/template-grammar/</code></span>
+      <span class="status">Status: current build drawing, not seated law</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">0 · How to test the loop</div>
+    <h2>Plain steps (loop 1 proved this way)</h2>
+    <ul class="plain">
+      <li>Check out branch <code>workstation</code> and build: <code>cargo build -q</code> (binary name <code>workstation</code>).</li>
+      <li>Use a worker folder with <code>.ws/config.json</code>: <code>grammar_pack</code> points at a tg-0.1 JSON pack; optional <code>packs_root</code> + <code>face05</code> <code>{page, pass}</code> files a real tail <code>FF.return</code> under <code>pages/&lt;page&gt;/05.NN/</code> (no new faced page).</li>
+      <li>Reference layout: <code>demo/workstation/loop-worker/</code> (pack <code>demo/workstation/templates/loop-01/pack.tg.json</code>).</li>
+      <li>Run (primary): <code>cd demo/workstation/loop-worker &amp;&amp; WORKSTATION_ROOT=. ../../../target/debug/workstation</code> — no args, stay in the TUI (t918u). Alias: <code>workstation walk</code> or <code>work</code>.</li>
+      <li>At sign-in, confirm identity. Read the printed pack and each item’s <b>lead why</b>. For each work item, answer the prompt. If you completed the item (D163), answer <b>yes</b>—no <code>requests</code> line is collected. If not, pick request kind <code>need</code>, <code>blocked</code>, <code>gap</code> (known gap outside frame, D164), or <code>face</code> (ask for face 01+, D169); give reasoning; axiom number only if it changes the outcome (D162). Optional <code>reason</code> or <code>issue</code> insight (D165).</li>
+      <li>Confirm outputs: <code>.ws/outbox/return.tg.json</code>, <code>.ws/outbox/PUSH-STUB.json</code>, <code>.ws/folder-view.json</code>, <code>.ws/sign-in.log</code>, and when configured <code>…/05.NN/FF.return</code> + pass <code>log.jsonl</code>.</li>
+      <li>Validate: <code>python3 docs/design/template-grammar/check.py --pack demo/workstation/templates/loop-01/pack.tg.json --return demo/workstation/loop-worker/.ws/outbox/return.tg.json</code> (repeat for the face 05 path if set). Expect checker OK.</li>
+      <li>Builder note pattern: <code>demo/workstation/loop-runs/</code> (recorded on loop branches <code>cursor/work-1</code> / <code>cursor/work-2</code>). Python mirror: <code>demo/workstation/ws-grammar.py</code>. Old page session: <code>work-legacy</code> only—not the proof target.</li>
+    </ul>
+    <p class="note">Assumption <b>WS-O11</b>: automated loop-1 notes stay on separate push branches; only design and code land on <code>workstation</code> unless Matthew wants notes merged in-tree.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">1 · One guided loop</div>
+    <h2>Framing order for the first proof</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 560" role="img" aria-label="Seven steps of the workstation guided loop from folder setup through filing; delivery sits outside the conversation.">
+          <defs>
+            <marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="tn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="590" y="22" text-anchor="middle">WORKER FOLDER · ONE PASS · INTERACTIVE TUI</text>
+          <rect class="box-clerk" x="360" y="34" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="55" text-anchor="middle">1 · Folder layout</text>
+          <text class="t-sub" x="590" y="73" text-anchor="middle">config, packs clone, work checkout, standing prompts</text>
+          <line class="e e-issue" x1="590" y1="82" x2="590" y2="100" marker-end="url(#t1)"/>
+          <rect class="box-store" x="360" y="102" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="123" text-anchor="middle">2 · Pull published pack</text>
+          <text class="t-sub" x="590" y="141" text-anchor="middle">grammar_pack in .ws/config.json · pack from ws template (D169)</text>
+          <line class="e e-issue" x1="590" y1="150" x2="590" y2="168" marker-end="url(#t1)"/>
+          <rect class="box-store" x="360" y="170" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="191" text-anchor="middle">3 · Folder view</text>
+          <text class="t-sub" x="590" y="209" text-anchor="middle">rebuild scan · ready pack for this worker</text>
+          <line class="e e-issue" x1="590" y1="218" x2="590" y2="236" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="238" width="460" height="48" rx="6"/>
+          <text class="t-title t-ident" x="590" y="259" text-anchor="middle">4 · Sign-in</text>
+          <text class="t-sub" x="590" y="277" text-anchor="middle">show who and where · confirm yes / no</text>
+          <line class="e e-issue" x1="590" y1="286" x2="590" y2="304" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="306" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="327" text-anchor="middle">5 · Hand the piece</text>
+          <text class="t-sub" x="590" y="345" text-anchor="middle">tg-0.1 field lines · lead why per wNN · no job-why prompt</text>
+          <line class="e e-issue" x1="590" y1="354" x2="590" y2="372" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="374" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="395" text-anchor="middle">6 · Grammar walk · file return</text>
+          <text class="t-sub" x="590" y="413" text-anchor="middle">requests only on fail · outbox + FF.return tail (D163, D169)</text>
+          <line class="e e-dashed" x1="590" y1="422" x2="590" y2="448" marker-end="url(#tn)"/>
+          <text class="t-sub" x="270" y="404" text-anchor="end">Show before</text>
+          <text class="t-sub" x="270" y="421" text-anchor="end">first ask.</text>
+          <text class="t-zone" x="590" y="446" text-anchor="middle">OUTSIDE THE GUIDED CONVERSATION</text>
+          <rect class="box" x="360" y="456" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="477" text-anchor="middle">7 · Compute delivers</text>
+          <text class="t-sub" x="590" y="495" text-anchor="middle">push filed return · verify remote · Matthew off routine path</text>
+        </svg>
+      </div>
+      <figcaption>Orange arrows are the loop inside <code>workstation</code> today (grammar walk). Green tint is sign-in. Grey boxes are rebuildable views. Dashed step 7 is compute delivery—not part of the interactive grammar walk in this pass.</figcaption>
+    </figure>
+    <p class="para">Loop 1 validated the grammar walk on <code>workstation</code> @ <code>3a7c43e8</code>: build binary, walk <code>w01–w03</code>, file return, checker OK on outbox and face 05 path. Grammar walk now includes <b>stop</b>/<b>resume</b>, full <code>.ws/</code> layout, and face 05 <code>FF.return</code> tails. Compute push remains outside the interactive loop (PUSH-STUB).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · On screen</div>
+    <h2>Grammar walk (built on branch workstation)</h2>
+<pre class="screen">$ workstation
+<span class="w">workstation:</span> Workstation guided TUI (grammar walk). Framing loop only.
+<span class="w">workstation:</span> You are <b>builder-a</b>, builder. Right? <span class="dim">yes / no</span>
+&gt; yes
+<span class="w">workstation:</span> Signed in.
+<span class="w">workstation:</span> Pack: workstation loop-1 · grammar tg-0.1
+<span class="w">workstation:</span> Goals: Prove one complete…; Return results to face 05…
+<span class="w">workstation:</span> Lead work items (lead why shown; you are not asked a job why):
+<span class="w">workstation:</span>   w01: Build workstation and run the grammar walk once
+<span class="w">workstation:</span>     lead why: Do the build and walk first because…
+<span class="w">workstation:</span>     axiom cite (optional): 5
+<span class="w">workstation:</span> --- Item 1 of 3 ---
+<span class="w">workstation:</span> What was the outcome?
+&gt; Built workstation; ran walk once.
+<span class="w">workstation:</span> w01: Did you complete this task successfully (no extra permission needed)? (yes / no) &gt;
+&gt; yes
+<span class="w">workstation:</span> w01: Optional insight — reason / issue / empty
+&gt;
+<span class="dim">(on “no”: request kind need | blocked | gap | face; worker why + optional axiom; gap may carry stage_note)</span>
+<span class="w">workstation:</span> Return filed: .ws/outbox/return.tg.json
+<span class="w">workstation:</span> Face 05 return logged as tail FF.return (no new faced page — D169): …/05.01/FF.return
+<span class="w">workstation:</span> Done. Check with: python3 …/check.py --pack … --return …
+<span class="dim">(type stop at any &gt; to pause; next run offers resume — WS-O12)</span></pre>
+    <p class="para">Pack shape and checker rules live in <code>docs/design/template-grammar/TEMPLATE-GRAMMAR.md</code>. There is <b>no</b> “why are you taking this job?” step (D167). <b>stop</b>/<b>resume</b>, <code>.ws/</code> layout, and <code>FF.return</code> tails are in <code>src/grammar.rs</code> (WS-O12 seated for the grammar walk). Full page intake and live compute push stay outside this framing pass.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2b · Pack and return (tg-0.1)</div>
+    <h2>What the template and walk enforce</h2>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Rule</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">Lead (why)</td><td>On each <code>wNN</code> in the pack—prose “because …”; optional axiom on the <b>lead</b> side when it narrows the problem.</td></tr>
+        <tr><td class="mv">Success (D163)</td><td>Completed item → <b>no</b> <code>requests</code> array on that item.</td></tr>
+        <tr><td class="mv">Request kinds</td><td><code>need</code> / <code>blocked</code> when the worker cannot finish or needs authority; <code>gap</code> = known gap outside the task frame (D164); <code>face</code> = ask for face 01 (or other) without turning face 05 into a new faced page (D169).</td></tr>
+        <tr><td class="mv">Worker (why)</td><td>Only inside <code>requests[].why</code>; axiom by <b>number</b> only if it changes the outcome (D162).</td></tr>
+        <tr><td class="mv">Insights (D165)</td><td><code>reason</code> = plain explanation (no axiom); <code>issue</code> = problem found even when the job succeeded.</td></tr>
+        <tr><td class="mv">Pack source (D169)</td><td>Pack comes from the template the ws runs—<code>grammar_pack</code> in config—not by mapping field lines to faces. Results return to face <b>05</b> as tail <code>FF.return</code> under the pass folder (plus a <code>return</code> log line).</td></tr>
+        <tr><td class="mv">Report (t894u)</td><td>On a <code>blocked</code> or bad/incomplete refusal: <code>report</code> on the same <code>wNN</code> in the return tail—<code>attempted</code>, <code>verdict</code>, <code>body</code>—not a new page. Worker (why) stays on <code>requests[].why</code>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="worker-report">
+    <div class="eyebrow">2c · Worker report</div>
+    <h2>Standard report format (t894u · framing only)</h2>
+    <p class="para"><b>Standing rule (Matthew, Nov 29, 2026; updated Dec 11):</b> If a builder judges a task <b>bad</b> or <b>incomplete</b>, it writes a <b>report</b> on that pack item instead of forcing work it expects to fail. The report says whether it attempted the task and why it moves on. The builder continues the walk. Prime or the Director may <b>override</b> on the page log. This replaces bench <b>ASSUME-FAIL-1</b> (failure narrative stuffed only into <code>requests[].blocked</code>).</p>
+    <div class="frame-card">
+      <div class="fc-h">When a report is required</div>
+      <div class="fc-grid">
+        <div><b>Not required</b><span>Successful item (D163): no <code>requests</code>, no <code>report</code>.</span></div>
+        <div><b>Not required</b><span><code>gap</code> (D164) or <code>face</code> (D169): request + why carry the meaning.</span></div>
+        <div><b>Optional</b><span><code>need</code> when the worker only needs permission or an asset (ASSUME-REPORT-1).</span></div>
+        <div><b>Required</b><span>Request kind <code>blocked</code>, or refusal of a bad/incomplete task (verdict <code>bad_task</code> or <code>incomplete</code> with <code>blocked</code> request — ASSUME-REPORT-2).</span></div>
+      </div>
+    </div>
+    <h3>Fields on <code>items[wNN].report</code></h3>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Field</th><th>Values</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">attempted</td><td><code>yes</code> | <code>no</code> | <code>partial</code></td><td>Did the worker try the task before stopping?</td></tr>
+        <tr><td class="mv">verdict</td><td><code>blocked</code> | <code>bad_task</code> | <code>incomplete</code></td><td>Environmental block vs judgment that the task is wrong vs could not finish.</td></tr>
+        <tr><td class="mv">body</td><td>prose</td><td>Plain account: what happened, whether the task was done, why moving on. No axiom (D165-style).</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="para"><b>Link to request:</b> same <code>wNN</code>. When <code>report</code> is required, include exactly one <code>requests[]</code> entry with <code>kind: "blocked"</code>. Put worker <b>(why)</b> on <code>requests[0].why</code> (D162). Keep <code>blocked</code> as a <b>one-line label</b>; put the narrative in <code>report.body</code>.</p>
+    <p class="para"><b>Where filed:</b> inside the tg-0.1 return JSON that becomes <code>.ws/outbox/return.tg.json</code> and the face <b>05</b> tail <code>FF.return</code> (plus <code>log.jsonl</code> <code>return</code> line)—never a new faced page (D169).</p>
+    <h3>Override (Prime or Director)</h3>
+    <p class="para">Overrides are <b>not</b> inside the return file. After intake, append a pass <code>log.jsonl</code> line referencing <code>item</code> (e.g. <code>w01</code>) and the worker report. Framing shape (ASSUME-REPORT-3): kind <code>report-override</code>, fields <code>pass</code>, <code>item</code>, <code>decision</code> (<code>accept_report</code> | <code>reject_and_reopen</code> | <code>redirect</code>), <code>note</code>, <code>override: true</code>, and <code>basis</code> per existing wf override rules. Binary does not implement this yet (t813u).</p>
+    <h3>Examples (tg-0.1)</h3>
+<pre class="screen"><span class="dim">Blocked job (environmental) — excerpt items.w01</span>
+  "response": "Stopped before paddle code; grant not writable.",
+  "requests": [{
+    "kind": "blocked",
+    "blocked": "cannot write under grant",
+    "why": { "reasoning": "Grant omits the path paddle code must use.", "axiom": "6" }
+  }],
+  "report": {
+    "attempted": "partial",
+    "verdict": "blocked",
+    "body": "I started layout only. I did not finish w01 because granted paths are not writable. Moving on for Prime to fix grant—not forcing a bad commit."
+  }
+
+<span class="dim">Bad task judgment — excerpt items.w01</span>
+  "requests": [{
+    "kind": "blocked",
+    "blocked": "task bad as written",
+    "why": { "reasoning": "Pack goals require a menu shell with no court; paddle work would be throwaway." }
+  }],
+  "report": {
+    "attempted": "no",
+    "verdict": "bad_task",
+    "body": "I did not attempt paddles. The item contradicts pack goals. Moving on; Prime or Director may override and reissue w01."
+  }</pre>
+    <p class="para">Full files: <code>docs/design/template-grammar/examples/pong/return-blocked-report.tg.json</code>, <code>return-bad-task-report.tg.json</code>. Grammar detail: <code>TEMPLATE-GRAMMAR.md</code> §10. <b>Built:</b> walk prompts for report fields; <code>check.py</code> enforces them; <code>workstation report-override</code> appends the pass log line (framing, t813u).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Decided so far</div>
+    <h2>Matthew rulings and agreed collab items</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">WS-D1 · NAME</div><h4>Workstation, not workflow</h4><p>t849u; reaffirmed D168.</p><p class="pa">Product binary and user-facing text say <b>workstation</b> on branch <code>workstation</code> (D168). Older docs may still say ws/wf.</p></div>
+      <div class="q done"><div class="qn">D162 · AXIOM CITE</div><h4>When to cite an axiom</h4><p>Cite by axiom number only when it <b>changes the outcome</b>; optional thinking aid—not required on every why.</p></div>
+      <div class="q done"><div class="qn">D163 · REQUESTS</div><h4>Skip requests on success</h4><p>Successful work items have <b>no</b> requests line. A request exists only when the worker cannot complete the task or needs more permission/authority.</p></div>
+      <div class="q done"><div class="qn">D164 · GAP</div><h4>Known gap outside frame</h4><p><code>gap</code> = missing on purpose outside the task frame; optional note for which stage should finish it later.</p></div>
+      <div class="q done"><div class="qn">D165 · REASON / ISSUE</div><h4>Insights after the item</h4><p><code>reason</code> needs no axiom. <code>issue</code> can appear on a successful job.</p></div>
+      <div class="q done"><div class="qn">D166 · BRANCH</div><h4>workstation branch</h4><p>New version lives on branch <code>workstation</code> (cut from wf). See WS-O10 if the tip was meant differently.</p></div>
+      <div class="q done"><div class="qn">D167 · PROGRAM</div><h4>Guided grammar walk (amended t918u)</h4><p>Default program is the tg-0.1 walk—not a separate “job why” interview. <b>Amended:</b> product is a <b>guided TUI</b> a model can drive; supersedes “guided CLI” wording only. Grammar walk and no job-why step stay as ruled.</p></div>
+      <div class="q done"><div class="qn">D168 · PRODUCT NAME</div><h4>workstation now</h4><p>Binary name and TUI prompt prefix: <code>workstation:</code>.</p></div>
+      <div class="q done"><div class="qn">t918u · 2026-12-14</div><h4>Guided TUI (model-usable)</h4><p>Workstation is a <b>guided TUI</b> that a <b>model can use</b>—same session, same plain-text prompts and answers as Matthew typing in the shell. Modeled on <b>Grok Build CLI</b>. Replaces D167’s “guided CLI” label; not a rename of the grammar walk.</p></div>
+      <div class="q done"><div class="qn">t939u · 2026-12-15</div><h4>Dual user, one log</h4><p>The TUI is <b>dually made</b>: a person and a model use the <b>same commands</b>, get the <b>same answers</b>, and both write to the <b>same log</b>. A model must be able to <b>open a pack and do work inside workstation</b>—not a side API only Matthew can see.</p></div>
+      <div class="q done"><div class="qn">t944u · 2026-12-15</div><h4>Work addressing (no board-only ids)</h4><p>Board-only task ids such as <code>t0001</code> were <b>never approved</b> and are <b>removed</b> from design. Address work by existing <b>page</b> / pass <code>05.NN</code> / pack item <code>wNN</code>—not invented step labels on a shop board.</p></div>
+      <div class="q done"><div class="qn">D169 · PACK / FACE</div><h4>Template pack; face 01 on request</h4><p>Pack from the template the ws runs; face 01 only via <code>face</code> request; returns to face 05 via tails—never a new faced page; no field-line-to-face map.</p></div>
+      <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided station for models (wording amended t918u)</h4><p>Historical: “guided CLI for the models to do work in the workshop.” (t828u, t849u.)</p><p class="pa"><b>Now:</b> guided <b>TUI</b>—interactive command words and one living terminal session; a model reads stdout and types the same tokens. WS-D2 substance unchanged; label matches t918u.</p></div>
+      <div class="q done"><div class="qn">WS-D3 · FRAMING</div><h4>Framing first</h4><p>"So be careful when you design for me. Getting the framing right is key to the whole design."</p><p class="pa">One worker, one assigned pass for the first proof. Locks, guards, and hardening before framing is complete are out of this drawing. t813u; collab §10.</p></div>
+      <div class="q done"><div class="qn">WS-D4 · ORDER</div><h4>Framing order</h4><p>"Your framing order is correct."</p><p class="pa">Steps 1–7 in section 1 match the agreed sequence: layout → pull/intake → folder view → sign-in → hand → file → compute push outside the loop. Collab §10.</p></div>
+      <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Default to the whole pack when context allows; split only at meaningful boundaries when budget requires. Demo and v2 assumptions pin sizing for the min build (WS-O5). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D6 · SAVE</div><h4>Save is the first search</h4><p>"Keep the save scan as the first search. Not the only search."</p><p class="pa">Rebuildable folder view; official pass state stays in the log, not duplicated as another work list. t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D7 · SIGN-IN</div><h4>Manual sign-in for dev</h4><p>"I can manually sign in is important too as a dev ability for testing and such."</p><p class="pa">Config-driven sign-in for real runs; explicit manual path for test workspaces. t849u; Lab 0705 cited in collab §13.</p></div>
+      <div class="q done"><div class="qn">WS-D8 · PUNCH</div><h4>Punch clock gone</h4><p>"The punch clock is gone and we will stay that way."</p><p class="pa">ws does not implement a punch clock. Stage 2 page text is untouched; design assumption WS-O2 records how we proceed without editing those pages. t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D9 · PUSH</div><h4>Compute pushes</h4><p>"the compute pushes it"</p><p class="pa">Delivery to Git is compute-owned on the routine path; the model files locally inside the loop. t400u; tension with casual "model will push" wording noted in collab §19—ruling stands.</p></div>
+      <div class="q done"><div class="qn">WS-D10 · COMMANDS</div><h4>First command set</h4><p>Agreed set: help, show pack, show links, show job, answers, stop.</p><p class="pa">Every refusal names the accepted form and a valid next action. Collab §18 [AGREED]. <b>stop</b> is a command between jobs, not a why string (v2.2). Extra commands (find, show prompt, show return) remain optional for the min proof.</p></div>
+      <div class="q done"><div class="qn">WS-D11 · LOOP</div><h4>Skeleton loop proved</h4><p>Substance recorded at t847u.</p><p class="pa">Guided ws must add finding work, useful hand size, screen context, and resume—without Matthew hand-holding the page URL. Collab §11.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">4 · Built now vs framing next</div>
+    <h2>What is in the tree on branch workstation</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">WS-B1 · BINARY</div><h4>Grammar walk</h4><p class="pa"><code>src/grammar.rs</code>: sign-in, print pack + lead whys, per-item response, success gate (D163), request path (need/blocked/gap/face), optional insights, write <code>return.tg.json</code>, optional <code>face05_return</code>. Commands: default / <code>walk</code> / <code>work</code>. <code>work-legacy</code> keeps the old page worker session.</p></div>
+      <div class="q done"><div class="qn">WS-B2 · CONFIG</div><h4>.ws/ layout</h4><p class="pa"><code>config.json</code> (<code>worker</code>, <code>role</code>, <code>grammar_pack</code>, optional <code>packs_root</code> + <code>face05</code>), <code>folder-view.json</code>, <code>sessions/</code>, <code>outbox/</code> (+ <code>PUSH-STUB.json</code>), <code>sign-in.log</code>, <code>prompts/</code>, optional <code>work/</code>. Root via <code>WORKSTATION_ROOT</code> or cwd.</p></div>
+      <div class="q done"><div class="qn">WS-B3 · DEMO</div><h4>loop-01</h4><p class="pa"><code>demo/workstation/templates/loop-01/pack.tg.json</code>, <code>loop-worker/</code>, <code>loop-face05/pages/…/05.01/FF.return</code>; <code>demo/workstation/README.md</code>.</p></div>
+      <div class="q done"><div class="qn">WS-P1 · LAYOUT</div><h4>Full worker folder</h4><p class="pa">Seated for framing: packs path, folder-view scan, sessions, outbox + push stub, sign-in log (WS-O3 keeps <code>.ws/</code> name).</p></div>
+      <div class="q done"><div class="qn">WS-P4 · SESSION</div><h4>stop / resume</h4><p class="pa">Grammar walk: type <b>stop</b> at any <code>&gt;</code>; session under <code>.ws/sessions/</code>; next run offers resume (WS-O12). Sign-in confirm still every start (WS-O8).</p></div>
+      <div class="q done"><div class="qn">WS-P6 · FACE05</div><h4>FF.return tail</h4><p class="pa">Face 05 return is <code>FF.return</code> under the pass folder + <code>log.jsonl</code> kind <code>return</code> — replaces plain path copy (ASSUME-FACE05-1 → ASSUME-FACE05-2). Never a new faced page (D169).</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">5 · Build assumptions</div>
+    <h2>OPINION NEEDED — we built on these until you say otherwise</h2>
+    <p class="para">Reverse of a question card: assumptions carry the build forward where D162–D169 are silent. They do not override settled rulings.</p>
+    <div class="qs">
+      <div class="q now"><div class="qn">WS-O13 · OPINION NEEDED</div><h4>ASSUME-REPORT-1 — report on <code>need</code></h4><p><b>Assumed:</b> A plain <code>need</code> request (permission or asset) does <b>not</b> require <code>report</code>; only <code>blocked</code> / bad-task / incomplete refusal does.</p><p class="pa"><b>Your opinion:</b> require a short report on every non-success item?</p></div>
+      <div class="q now"><div class="qn">WS-O14 · OPINION NEEDED</div><h4>ASSUME-REPORT-2 — no new request kind</h4><p><b>Assumed:</b> <code>bad_task</code> and <code>incomplete</code> judgments still use request kind <code>blocked</code>; <code>verdict</code> on <code>report</code> carries the distinction.</p><p class="pa"><b>Your opinion:</b> add <code>declined</code> or <code>bad_task</code> as a request kind?</p></div>
+      <div class="q now"><div class="qn">WS-O15 · OPINION NEEDED</div><h4>ASSUME-REPORT-3 — override log shape</h4><p><b>Assumed:</b> New log kind <code>report-override</code> on the pass <code>log.jsonl</code> with <code>item</code>, <code>decision</code>, <code>note</code>, <code>override</code>, <code>basis</code>—not embedded in <code>FF.return</code>.</p><p class="pa"><b>Your opinion:</b> reuse <code>answer</code> / <code>signoff</code> instead?</p></div>
+      <div class="q now"><div class="qn">WS-O16 · OPINION NEEDED</div><h4>ASSUME-REPORT-4 — who may override</h4><p><b>Assumed:</b> Prime and person on the page may override a worker report; Director uses Prime authority unless seated otherwise.</p><p class="pa"><b>Your opinion:</b> separate Director-only override path?</p></div>
+      <div class="q now"><div class="qn">WS-O9 · OPINION NEEDED</div><h4>ASSUME-TG-GAP-1 (from decision review)</h4><p><b>Assumed:</b> A “your why missed Y” critique is <b>not</b> a <code>gap</code>; it becomes a <code>need</code> / <code>blocked</code> request or a plain note—not <code>gap</code> (known gap outside frame).</p><p class="pa"><b>Your opinion:</b> confirm or retarget gap semantics for review feedback.</p></div>
+      <div class="q now"><div class="qn">WS-O10 · OPINION NEEDED</div><h4>ASSUME-WS-1 — branch tip</h4><p><b>Assumed:</b> Branch <code>workstation</code> kept from wf cut <code>c5be1ad7</code> (D166) and is the integration line for the grammar build @ <code>3a7c43e8</code>.</p><p class="pa"><b>Your opinion:</b> if you meant a fresh branch name or different parent tip, say which ref should be canonical.</p></div>
+      <div class="q now"><div class="qn">WS-O11 · OPINION NEEDED</div><h4>Loop run notes in repo</h4><p><b>Assumed:</b> LOOP-1 notes live on builder push branches; <code>demo/workstation/loop-runs/</code> may stay empty on <code>workstation</code> until you want in-tree proof artifacts.</p><p class="pa"><b>Your opinion:</b> merge LOOP-1-NOTE/CHECK into <code>workstation</code>?</p></div>
+      <div class="q done"><div class="qn">WS-O12 · SETTLED (framing)</div><h4>stop / resume on grammar walk</h4><p><b>Built:</b> <b>stop</b>/<b>resume</b> on the grammar walk via <code>.ws/sessions/</code> (t892u). Command menu extras and RETURN-TEMPLATE preview remain optional later.</p><p class="pa">Director: finish framing stop/resume on workstation (t892u–t893u).</p></div>
+      <div class="q now"><div class="qn">WS-O1 · OPINION NEEDED</div><h4>Paste a filled return inside the session</h4><p><b>Assumed:</b> No. The model answers item-by-item in the grammar walk. Compute may assemble JSON after the walk; no paste bypass.</p><p class="pa"><b>Your opinion:</b> allow optional <code>paste return</code>?</p></div>
+      <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. <b>Do not edit</b> Stage 2 core pages or page 0427 punch material. Manager later reads ws + page events; punch clock stays gone in ws behavior (t849u). Tension with D145–D150 remains listed for Prima; design does not pick a side on seated pages.</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock and without reopening seated Stage 2 / 0427 text tonight. <b>Prima C-WS1:</b> keep this assumption. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire when you rule.</p></div>
+      <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
+      <div class="q now"><div class="qn">WS-O4 · OPINION NEEDED</div><h4>Hash or seal mismatch at intake</h4><p><b>Assumed:</b> Compare meta hash to disk; on mismatch print expected vs observed and withhold pack from ready list. No remote lock (t813u).</p><p class="pa"><b>Safe for min test:</b> Exact print without cross-host guards. <b>Your opinion:</b> warn but still hand practice packs?</p></div>
+      <div class="q now"><div class="qn">WS-O5 · OPINION NEEDED</div><h4>Default context budget</h4><p><b>Assumed:</b> Full pack for 10.10.10.9091 (two jobs). Split only above <b>40 000</b> estimated tokens later; demo never splits.</p><p class="pa"><b>Safe for min test:</b> Exercises full-hand default. <b>Your opinion:</b> default budget per runner profile?</p></div>
+      <div class="q done"><div class="qn">WS-O6 · SETTLED</div><h4>Binary name</h4><p><b>D168:</b> <code>workstation</code> binary on branch <code>workstation</code>. Legacy <code>demo/workstation/ws.py</code> and <code>work-legacy</code> remain for comparison only.</p></div>
+      <div class="q now"><div class="qn">WS-O7 · OPINION NEEDED</div><h4>Demo delivery without live Git push</h4><p><b>Assumed:</b> <b>.ws/outbox/PUSH-STUB.json</b> after local return file; compute or builder pushes later (t400u, t816u).</p><p class="pa"><b>Safe for min test:</b> Loop test without network. <b>Your opinion:</b> call <code>wf return</code> when wf is on PATH?</p></div>
+      <div class="q now"><div class="qn">WS-O8 · OPINION NEEDED</div><h4>Sign-in confirm on every run</h4><p><b>Assumed:</b> Every ws start—including resume after <b>stop</b>—shows “You are … Right? yes / no” before work. No silent fast path tonight.</p><p class="pa"><b>Safe for min test:</b> Identity is obvious in logs; fresh terminal or model always re-confirms. <b>Prima C-WS2:</b> keep as assumption; do not block on Matthew tonight. <b>Your opinion:</b> skip confirm when session worker matches config?</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">6 · Pointers</div>
+    <h2>Code and docs beside this drawing</h2>
+    <ul class="plain">
+      <li><code>demo/workstation/README.md</code> — run binary or Python reference walk.</li>
+      <li><code>docs/design/template-grammar/</code> — tg-0.1 grammar, <code>check.py</code>, examples.</li>
+      <li><code>src/grammar.rs</code> — guided walk implementation (D167; TUI session t918u).</li>
+      <li><b>Intelligence levels (design, not seated):</b> seqaddr page <code>90.50.10.1801</code> planned for in-session <code>levels</code> / <code>climb</code> copy; spec in <code>docs/design/INT-LEVEL-TEST-DESIGN.md</code> on branch <code>design/int-levels</code> @ <code>369ba33663601f39fd906810668ce64d499a6cef</code> (§6 guided TUI). <b>ASSUME-WS-LEVELS-1:</b> page bytes not on <code>workstation</code> branch until seated.</li>
+      <li>Prior Dec 10 workstation drawing: branch <code>cursor/workstation-team-2026-12-10</code> (unchanged); layered workshop copy @ <code>cursor/workshop-core-layered-2026-12-10</code> @ <code>1534052c</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="eyebrow">Document history</div>
+    <div class="qs">
+      <div class="q warn"><div class="qn">v2.3 · 2026-12-15 (t944u)</div><p>Guided <b>TUI</b> rulings t917u–t918u, t939u (dual user / same log), t944u (addressing); WS-D2 and D167 amended labels only; §6 levels spec pointer. See changelog block under title.</p></div>
+      <div class="q"><div class="qn">v2.2-line · 2026-12-12 (t894u)</div><p>§<a href="#worker-report">2c</a> worker report format (tg-0.1); replaces ASSUME-FAIL-1 stuffing. Prior: t892u stop/resume + FF.return; t889u D162–D169.</p></div>
+      <div class="q"><div class="qn">Earlier · 2026-12-12</div><p>t889u: aligned to D162–D169 and grammar loop on <code>workstation</code>; added §0 test steps.</p></div>
+      <div class="q"><div class="qn">Dec 10 lineage</div><p>v2.2 team drawing (resume/stop/hand-back list) remains historical input on branch <code>cursor/workstation-team-2026-12-10</code>.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
