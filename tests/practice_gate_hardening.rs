@@ -275,3 +275,100 @@ fn f02_cross_worker_files_changed_message_not_only_git_mismatch() {
         "must cite cross-worker, not only git mismatch: {err}"
     );
 }
+
+fn sync_meta_to_log(root: &Path) {
+    let path = root.join(".ws/gate/events.jsonl");
+    let full = fs::read_to_string(&path).unwrap();
+    let last_n = full
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter_map(|v| v["n"].as_u64())
+        .max()
+        .unwrap_or(0);
+    let meta_path = root.join(".ws/gate/meta.json");
+    let mut meta: Value = serde_json::from_str(&fs::read_to_string(&meta_path).unwrap()).unwrap();
+    meta["next_event"] = json!(last_n + 1);
+    fs::write(&meta_path, serde_json::to_string_pretty(&meta).unwrap()).unwrap();
+}
+
+/// G-01: truncate events.jsonl AND sync meta.next_event — list must not succeed empty.
+#[test]
+fn g01_synced_truncation_list_inspect_rebuild_fail_closed() {
+    let root = scratch("g01");
+    book(&root);
+    seed_git(&root);
+    create_issue_pull(&root);
+    assert!(root.join(".ws/gate/packs/A001.json").is_file());
+    truncate_events(&root, 2);
+    sync_meta_to_log(&root);
+    let list = ws(&root, &["packs", "list", "--as", "codex-prime", "--json"]);
+    let inspect = ws(
+        &root,
+        &["packs", "inspect", "--id", "A001", "--as", "codex-prime", "--json"],
+    );
+    let rebuild = ws(&root, &["gate", "rebuild", "--as", "codex-prime", "--json"]);
+    assert_ne!(list.status, 0, "list must refuse synced truncation: {}", list.raw);
+    assert_ne!(inspect.status, 0, "inspect must refuse: {}", inspect.raw);
+    assert_ne!(rebuild.status, 0, "rebuild must refuse: {}", rebuild.raw);
+    let blob = format!("{}{}{}", list.raw, inspect.raw, rebuild.raw).to_ascii_lowercase();
+    assert!(
+        blob.contains("truncated") || blob.contains("incomplete"),
+        "must name truncation: {blob}"
+    );
+    assert!(
+        root.join(".ws/gate/packs/A001.json").is_file(),
+        "refuse before wiping pack view"
+    );
+}
+
+/// G-02: out-of-order event n must refuse rebuild (same class as gate verify).
+#[test]
+fn g02_out_of_order_n_refuses_rebuild() {
+    let root = scratch("g02");
+    book(&root);
+    seed_git(&root);
+    create_issue_pull(&root);
+    let path = root.join(".ws/gate/events.jsonl");
+    let full = fs::read_to_string(&path).unwrap();
+    let mut lines: Vec<String> = full.lines().map(|l| l.to_string()).collect();
+    assert!(lines.len() >= 2);
+    let mut a: Value = serde_json::from_str(&lines[0]).unwrap();
+    let mut b: Value = serde_json::from_str(&lines[1]).unwrap();
+    let na = a["n"].as_u64().unwrap();
+    let nb = b["n"].as_u64().unwrap();
+    a["n"] = json!(nb);
+    b["n"] = json!(na);
+    lines[0] = serde_json::to_string(&a).unwrap();
+    lines[1] = serde_json::to_string(&b).unwrap();
+    fs::write(&path, lines.join("\n") + "\n").unwrap();
+    let r = ws(&root, &["gate", "rebuild", "--as", "codex-prime", "--json"]);
+    assert_ne!(r.status, 0, "rebuild must refuse sequence break: {}", r.raw);
+    let low = r.raw.to_ascii_lowercase();
+    assert!(
+        low.contains("sequence") || low.contains("repair"),
+        "must name sequence: {}",
+        r.raw
+    );
+}
+
+/// G-03: deflated meta.next_event must refuse open/list.
+#[test]
+fn g03_deflated_meta_next_event_refuses() {
+    let root = scratch("g03");
+    book(&root);
+    seed_git(&root);
+    create_issue_pull(&root);
+    let meta_path = root.join(".ws/gate/meta.json");
+    let mut meta: Value = serde_json::from_str(&fs::read_to_string(&meta_path).unwrap()).unwrap();
+    meta["next_event"] = json!(1);
+    fs::write(&meta_path, serde_json::to_string_pretty(&meta).unwrap()).unwrap();
+    let list = ws(&root, &["packs", "list", "--as", "codex-prime", "--json"]);
+    assert_ne!(list.status, 0, "list must refuse deflated meta: {}", list.raw);
+    let low = list.raw.to_ascii_lowercase();
+    assert!(
+        low.contains("incomplete") || low.contains("deflated") || low.contains("truncated"),
+        "{}",
+        list.raw
+    );
+}

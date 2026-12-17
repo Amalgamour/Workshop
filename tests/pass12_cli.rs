@@ -214,6 +214,11 @@ fn packs_validate_ok_and_invalid() {
         .open(&events_path)
         .unwrap();
     writeln!(f, "{}", bad).unwrap();
+    // Keep rebuildable meta.next_event aligned with the planted SoT line (G-03).
+    let meta_path = root.join(".ws/gate/meta.json");
+    let mut meta: Value = serde_json::from_str(&fs::read_to_string(&meta_path).unwrap()).unwrap();
+    meta["next_event"] = serde_json::json!(n + 1);
+    fs::write(&meta_path, serde_json::to_string_pretty(&meta).unwrap()).unwrap();
     let r = ws(&root, &["packs", "validate", "--id", "BAD1", "--json"]);
     assert_eq!(r.status, 4, "empty objective → invalid 4: {}", r.raw);
     assert_eq!(r.json["ok"], false);
