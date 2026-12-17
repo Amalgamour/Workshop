@@ -85,6 +85,10 @@ impl Store {
         fs::create_dir_all(gate.join("workers")).map_err(|e| e.to_string())?;
         fs::create_dir_all(gate.join("knowledge")).map_err(|e| e.to_string())?;
         let events = read_events(&gate.join(EVENTS))?;
+        // Practice gate-hardening (F-01/F-03): refuse to open (and rewrite views) when
+        // events.jsonl is shorter than meta.json expects — keeps list/inspect from
+        // disagreeing after a truncated SoT.
+        assert_log_complete_vs_meta(&gate, &events)?;
         let mut store = Store {
             root: root.to_path_buf(),
             events,
@@ -94,7 +98,7 @@ impl Store {
             project: default_project(),
             meta: json!({}),
         };
-        store.replay().map_err(|e| e.to_string())?;
+        store.replay().map_err(|e| format_replay_err(&e))?;
         store.write_views().map_err(|e| e.to_string())?;
         Ok(store)
     }
@@ -147,6 +151,11 @@ impl Store {
     /// Delete pack/worker/meta views and rebuild them from events.jsonl only.
     pub fn rebuild_views(&mut self) -> SRes<Value> {
         let gate = self.gate();
+        // Re-read events first; refuse before wiping views if the log looks truncated
+        // (F-03) or unreplayable (F-04).
+        let events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
+        assert_log_complete_vs_meta(&gate, &events).map_err(StoreErr::Other)?;
+        dry_replay_events(&events).map_err(|e| StoreErr::Other(format_replay_err(&e)))?;
         let _ = fs::remove_dir_all(gate.join("packs"));
         let _ = fs::remove_dir_all(gate.join("workers"));
         let _ = fs::remove_dir_all(gate.join("knowledge"));
@@ -155,8 +164,7 @@ impl Store {
         fs::create_dir_all(gate.join("packs")).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(gate.join("workers")).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(gate.join("knowledge")).map_err(|e| StoreErr::Other(e.to_string()))?;
-        // Re-read events from disk (sole SoT) in case memory drifted.
-        self.events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
+        self.events = events;
         self.replay()?;
         self.write_views()?;
         Ok(json!({
@@ -1968,9 +1976,30 @@ impl Store {
             }
         }
 
+        let claimed_files: Vec<String> = body["files_changed"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(|s| s.replace('\\', "/")))
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            })
+            .unwrap_or_default();
+
         // Pass 14 / 7.3–7.5 + 9.9: Did returns must carry git-checked commits + files.
+        // Practice F-02 (recommended option b): keep git-check order, but when the
+        // claimed set already names a peer workers/<other>/ path, surface the
+        // cross-worker refusal text instead of only a git mismatch.
         let git_check = if disp == "Did" {
-            Some(verify_return_git(&self.root, &body)?)
+            match verify_return_git(&self.root, &body) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    if let Err(cross) = refuse_cross_worker_paths(builder, &claimed_files) {
+                        return Err(cross);
+                    }
+                    return Err(e);
+                }
+            }
         } else {
             None
         };
@@ -1997,16 +2026,6 @@ impl Store {
                 ));
             }
         }
-
-        let claimed_files: Vec<String> = body["files_changed"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|v| v.as_str().map(|s| s.replace('\\', "/")))
-                    .filter(|s| !s.is_empty())
-                    .collect()
-            })
-            .unwrap_or_default();
 
         // Pass 16 / 4.x + 10.17: refuse paths under another worker's tree.
         refuse_cross_worker_paths(builder, &claimed_files)?;
@@ -2998,9 +3017,18 @@ fn apply_event(
         }
         "pack.issue" => {
             let id = body["id"].as_str().unwrap_or("");
-            let pack = packs
-                .get_mut(id)
-                .ok_or_else(|| StoreErr::Other(format!("pack.issue missing pack {id}")))?;
+            if id.is_empty() {
+                return Err(StoreErr::Other(format!(
+                    "malformed event n={}: pack.issue body.id missing; repair events.jsonl",
+                    ev["n"]
+                )));
+            }
+            let pack = packs.get_mut(id).ok_or_else(|| {
+                StoreErr::Other(format!(
+                    "malformed event n={}: pack.issue references unknown pack '{id}'; repair events.jsonl",
+                    ev["n"]
+                ))
+            })?;
             pack["revision"] = body["revision"].clone();
             pack["pack_hash"] = body["pack_hash"].clone();
             pack["state"] = json!("Issued");
@@ -4897,14 +4925,79 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     }
     let f = fs::File::open(path).map_err(|e| e.to_string())?;
     let mut out = vec![];
-    for line in BufReader::new(f).lines() {
+    for (i, line) in BufReader::new(f).lines().enumerate() {
         let line = line.map_err(|e| e.to_string())?;
         if line.trim().is_empty() {
             continue;
         }
-        out.push(serde_json::from_str(&line).map_err(|e| e.to_string())?);
+        let ev: Value = serde_json::from_str(&line).map_err(|e| {
+            format!("malformed events.jsonl line {}: JSON parse failed ({e}); repair the log", i + 1)
+        })?;
+        if ev.get("kind").and_then(|v| v.as_str()).unwrap_or("").is_empty()
+            || ev.get("actor").and_then(|v| v.as_str()).is_none()
+            || !ev.get("body").map(|b| b.is_object()).unwrap_or(false)
+        {
+            return Err(format!(
+                "malformed events.jsonl line {}: need kind, actor, and object body; repair the log",
+                i + 1
+            ));
+        }
+        out.push(ev);
     }
     Ok(out)
+}
+
+/// F-01/F-03: meta.json next_event ahead of the on-disk log ⇒ truncated SoT.
+fn assert_log_complete_vs_meta(gate: &Path, events: &[Value]) -> Result<(), String> {
+    let meta_path = gate.join(META);
+    if !meta_path.is_file() {
+        return Ok(());
+    }
+    let raw = fs::read_to_string(&meta_path).map_err(|e| e.to_string())?;
+    let meta: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    let meta_next = meta["next_event"].as_u64().unwrap_or(0);
+    if meta_next == 0 {
+        return Ok(());
+    }
+    let log_next = events
+        .last()
+        .and_then(|e| e["n"].as_u64())
+        .unwrap_or(0)
+        .saturating_add(1);
+    if meta_next > log_next {
+        return Err(format!(
+            "events.jsonl appears truncated or incomplete: meta next_event={meta_next} but log would next be {log_next}; restore the log from backup (refusing to sync views from a short SoT)"
+        ));
+    }
+    Ok(())
+}
+
+fn dry_replay_events(events: &[Value]) -> SRes<()> {
+    let mut packs = BTreeMap::new();
+    let mut workers = BTreeMap::new();
+    let mut knowledge = BTreeMap::new();
+    let mut project = default_project();
+    let mut next_qid = 1u64;
+    for ev in events {
+        apply_event(
+            &mut packs,
+            &mut workers,
+            &mut knowledge,
+            &mut project,
+            &mut next_qid,
+            ev,
+        )?;
+    }
+    Ok(())
+}
+
+fn format_replay_err(e: &StoreErr) -> String {
+    let msg = e.to_string();
+    if msg.contains("malformed event") || msg.contains("repair events.jsonl") {
+        msg
+    } else {
+        format!("{msg}; repair events.jsonl or restore from backup")
+    }
 }
 
 fn clear_json_dir(dir: &Path) -> SRes<()> {
