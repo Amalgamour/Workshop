@@ -85,10 +85,11 @@ impl Store {
         fs::create_dir_all(gate.join("workers")).map_err(|e| e.to_string())?;
         fs::create_dir_all(gate.join("knowledge")).map_err(|e| e.to_string())?;
         let events = read_events(&gate.join(EVENTS))?;
-        // Practice gate-hardening (F-01/F-03): refuse to open (and rewrite views) when
-        // events.jsonl is shorter than meta.json expects — keeps list/inspect from
-        // disagreeing after a truncated SoT.
+        // Practice gate-hardening: refuse before rewriting views when the SoT looks
+        // truncated, sequence-broken, or meta-deflated (Checker F-01/F-03/G-01..G-03).
         assert_log_complete_vs_meta(&gate, &events)?;
+        assert_event_sequence(&events)?;
+        assert_views_not_ahead_of_log(&gate, &events)?;
         let mut store = Store {
             root: root.to_path_buf(),
             events,
@@ -155,6 +156,8 @@ impl Store {
         // (F-03) or unreplayable (F-04).
         let events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
         assert_log_complete_vs_meta(&gate, &events).map_err(StoreErr::Other)?;
+        assert_event_sequence(&events).map_err(StoreErr::Other)?;
+        assert_views_not_ahead_of_log(&gate, &events).map_err(StoreErr::Other)?;
         dry_replay_events(&events).map_err(|e| StoreErr::Other(format_replay_err(&e)))?;
         let _ = fs::remove_dir_all(gate.join("packs"));
         let _ = fs::remove_dir_all(gate.join("workers"));
@@ -268,21 +271,7 @@ impl Store {
 
     pub fn verify(&self) -> Result<Value, String> {
         let n = self.events.len();
-        let mut last = 0u64;
-        for ev in &self.events {
-            let cur = ev["n"].as_u64().unwrap_or(0);
-            if last == 0 {
-                if cur != 1 {
-                    return Err("events must start at n=1".into());
-                }
-                last = cur;
-            } else {
-                if cur != last + 1 {
-                    return Err(format!("event sequence break: after {last} got {cur}"));
-                }
-                last = cur;
-            }
-        }
+        assert_event_sequence(&self.events)?;
         // Views must match a fresh replay of the log.
         let mut packs = BTreeMap::new();
         let mut workers = BTreeMap::new();
@@ -4955,7 +4944,8 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     Ok(out)
 }
 
-/// F-01/F-03: meta.json next_event ahead of the on-disk log ⇒ truncated SoT.
+/// F-01/F-03/G-03: meta.next_event must equal last_n+1 (derived from the log).
+/// Ahead ⇒ truncated log; behind ⇒ deflated meta (Checker G-03). Exact match only.
 fn assert_log_complete_vs_meta(gate: &Path, events: &[Value]) -> Result<(), String> {
     let meta_path = gate.join(META);
     if !meta_path.is_file() {
@@ -4977,10 +4967,86 @@ fn assert_log_complete_vs_meta(gate: &Path, events: &[Value]) -> Result<(), Stri
             "events.jsonl appears truncated or incomplete: meta next_event={meta_next} but log would next be {log_next}; restore the log from backup (refusing to sync views from a short SoT)"
         ));
     }
+    if meta_next < log_next {
+        return Err(format!(
+            "events.jsonl appears incomplete or meta deflated: meta next_event={meta_next} but log would next be {log_next}; restore meta from the log (refusing to open with a short next_event)"
+        ));
+    }
+    Ok(())
+}
+
+/// Same sequence rules as `gate verify` (Checker G-02): rebuild/open must refuse breaks.
+fn assert_event_sequence(events: &[Value]) -> Result<(), String> {
+    let mut last = 0u64;
+    for ev in events {
+        let cur = ev["n"].as_u64().unwrap_or(0);
+        if last == 0 {
+            if cur != 1 {
+                return Err(
+                    "event sequence break: events must start at n=1; repair events.jsonl".into(),
+                );
+            }
+            last = cur;
+        } else if cur != last + 1 {
+            return Err(format!(
+                "event sequence break: after {last} got {cur}; repair events.jsonl"
+            ));
+        } else {
+            last = cur;
+        }
+    }
+    Ok(())
+}
+
+/// Checker G-01: truncating events.jsonl *and* syncing meta.next_event still leaves
+/// pack/worker view files that the short log cannot produce. Views are rebuildable
+/// from the log (WS-D6) — they are not a second work list — so orphan views mean
+/// the log is shorter than the last honest materialization. Refuse before rewrite.
+fn assert_views_not_ahead_of_log(gate: &Path, events: &[Value]) -> Result<(), String> {
+    let mut packs = BTreeMap::new();
+    let mut workers = BTreeMap::new();
+    let mut knowledge = BTreeMap::new();
+    let mut project = default_project();
+    let mut next_qid = 1u64;
+    for ev in events {
+        apply_event(
+            &mut packs,
+            &mut workers,
+            &mut knowledge,
+            &mut project,
+            &mut next_qid,
+            ev,
+        )
+        .map_err(|e| format_replay_err(&e))?;
+    }
+    for (subdir, known) in [
+        ("packs", packs.keys().cloned().collect::<Vec<_>>()),
+        ("workers", workers.keys().cloned().collect::<Vec<_>>()),
+    ] {
+        let dir = gate.join(subdir);
+        let Ok(rd) = fs::read_dir(&dir) else {
+            continue;
+        };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.extension().and_then(|s| s.to_str()) != Some("json") {
+                continue;
+            }
+            let Some(id) = p.file_stem().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            if !known.iter().any(|k| k == id) {
+                return Err(format!(
+                    "events.jsonl appears truncated or incomplete: {subdir} view '{id}.json' exists but is not produced by the log; restore the log from backup (refusing to sync views from a short SoT)"
+                ));
+            }
+        }
+    }
     Ok(())
 }
 
 fn dry_replay_events(events: &[Value]) -> SRes<()> {
+    assert_event_sequence(events).map_err(StoreErr::Other)?;
     let mut packs = BTreeMap::new();
     let mut workers = BTreeMap::new();
     let mut knowledge = BTreeMap::new();

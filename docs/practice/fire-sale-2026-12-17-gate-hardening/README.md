@@ -16,6 +16,12 @@ Fixes the Checker’s hostile findings from `docs/journal/fire-sale-2026-12-17/c
 | **F-02** | Cross-worker `files_changed` surfaces as git mismatch | Prototype shows **recommended option (b)** below; full reorder (a) parked for Director. |
 | **Job3 / Checker verify F-01 / NQ-2** | Broad `workers/<peer>/evidence` roots allow A to plant bytes while B is active | **Prototype:** pack-scoped allow-list only (`workers/<peer>/{assignment,return,evidence}/<pack-id>/` from open packs + pull/return events in `events.jsonl`). Foreign paths under `evidence/` refuse exit 3. |
 | **Job3 / create-then-delete** | Create then delete under peer `build/` leaves no net path-hash diff | **Stated limit** (not silently “fixed”): see Q4. Test documents accept-on-no-net-diff. |
+| **G-01** | Truncate log **and** sync `meta.next_event` → list empty-ok, inspect miss, rebuild accepts | **Fixed:** before rewrite/wipe, refuse if pack/worker **view files** exist that a dry-replay of `events.jsonl` cannot produce (orphan views ⇒ log shorter than last honest materialization). Views remain rebuildable (WS-D6) — not a second work list. |
+| **G-02** | Out-of-order event `n` passes `gate rebuild` | **Fixed:** `open` / `rebuild` run the same sequence check as `gate verify` and refuse with a sequence/repair message. |
+| **G-03** | Deflated `meta.next_event` does not refuse | **Fixed:** `meta.next_event` must **equal** `last_n+1` (ahead = truncated; behind = deflated/incomplete). |
+| **G-04** | Concurrent append during rebuild | **Parked / inconclusive** in Checker report — not claimed fixed here. |
+
+**Why orphan views (not a second SoT):** Detection is a **count/presence check derived from replaying the one append-only record** against rebuildable view files that `write_views` already maintains. No parallel work list. Residual: truncate + sync meta **and** delete orphan views before open looks like an empty honest book (Q5).
 
 ## Parked Director questions
 
@@ -56,6 +62,16 @@ Fixes the Checker’s hostile findings from `docs/journal/fire-sale-2026-12-17/c
    - **(c)** Periodic peer digests appended to the log (still misses gaps between digests).
 4. **Recommendation:** **(a)** for this prototype — document the limit honestly. Detection that invents a second write-log would violate WS-D6 unless every write is a first-class gate event (Director ruling). Landlock remains the live-prevention path (still deferred).
 
+### Q5 — Meta integrity beyond orphan-view detection (Checker parked question)
+
+1. **Question:** Should `meta.json` also carry a **checksum/count derived from `events.jsonl`** (e.g. sha256 of the log bytes, or last `n` + line count) so truncating the log *and* deleting view files still fails closed?
+2. **Why it matters:** G-01’s orphan-view check stops list/inspect split when views remain; an attacker who truncates, syncs meta, **and** removes `packs/*.json` still gets an empty-looking project.
+3. **Options:**
+   - **(a)** Store `events_sha256` (or count+last_n) in meta on every append — still derived from the one log; attacker must recompute. Empty-after-delete still looks honest unless the digest is also sealed inside the last event.
+   - **(b)** Hash-chain each event (`prev_hash` in the append-only record) — stronger; bigger format change.
+   - **(c)** Keep orphan-view check only (this prototype); document residual when views are deleted with the log.
+4. **Recommendation:** **(c)** for this job (fixes the Checker repro as written); **(a)** next if Director wants meta to be a derived integrity seal without a format bump; **(b)** only with an explicit Codex/WS-D6 ruling.
+
 ## Tests
 
 `tests/practice_gate_hardening.rs`:
@@ -64,6 +80,9 @@ Fixes the Checker’s hostile findings from `docs/journal/fire-sale-2026-12-17/c
 - `f03_rebuild_refuses_truncated_log`
 - `f04_malformed_tail_refuses_rebuild_loudly`
 - `f02_cross_worker_files_changed_message_not_only_git_mismatch`
+- `g01_synced_truncation_list_inspect_rebuild_fail_closed`
+- `g02_out_of_order_n_refuses_rebuild`
+- `g03_deflated_meta_next_event_refuses`
 
 `tests/practice_concurrency_holes.rs` (job 3):
 

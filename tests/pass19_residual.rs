@@ -554,6 +554,11 @@ fn packs_validate_requires_reason() {
         .unwrap();
     use std::io::Write;
     writeln!(f, "{}", serde_json::to_string(&bad).unwrap()).unwrap();
+    // Align rebuildable meta.next_event with the planted log line (G-03).
+    let meta_path = root.join(".ws/gate/meta.json");
+    let mut meta: Value = serde_json::from_str(&fs::read_to_string(&meta_path).unwrap()).unwrap();
+    meta["next_event"] = json!(n + 1);
+    fs::write(&meta_path, serde_json::to_string_pretty(&meta).unwrap()).unwrap();
     let r = ws(&root, &["gate", "rebuild", "--json"]);
     assert_eq!(r.status, 0, "rebuild: {}", r.raw);
     let r = ws(&root, &["packs", "validate", "--id", "BAD1", "--json"]);
