@@ -14,9 +14,11 @@ pub mod page;
 pub mod page_set;
 pub mod prompt;
 pub mod render;
+pub mod shop;
 mod show;
 mod status;
 pub mod build;
+pub mod tui;
 pub mod work;
 mod work_item;
 
@@ -26,8 +28,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-const HELP: &str = "workstation - Workshop guided CLI (D168). Grammar walk is the real program (D167).
-  (no args) | walk | work     guided tg-0.1 grammar walk (framing; D162–D169)
+const HELP: &str = "workstation - Workshop guided TUI (t918u) + grammar walk.
+  (no args) | board           full-screen task board (Step 1) — type help inside
+  board --demo-play           print PLAY walk captures (no TUI)
+  walk | work                 guided tg-0.1 grammar walk (D162–D169)
   report-override --page P --pass N --item wNN --decision D --note T --as NAME
                               append report-override on face 05 pass log (§2c)
   work-legacy                 old page claim/return session (kept for comparison)
@@ -151,8 +155,8 @@ pub fn reprint_views(p: &Page) -> log::Res<()> {
 }
 
 pub fn run(raw: &[String]) -> log::Res<()> {
-    // No args → grammar walk (real program). `help` still available explicitly.
-    let c = raw.first().map(|s| s.as_str()).unwrap_or("walk");
+    // No args → shop board TUI (t918u / Step 1). Grammar walk remains `walk`.
+    let c = raw.first().map(|s| s.as_str()).unwrap_or("board");
     let a = Args::parse(&raw[1.min(raw.len())..]);
     let root = std::env::var("WORKSTATION_ROOT")
         .or_else(|_| std::env::var("WF_ROOT"))
@@ -167,6 +171,15 @@ pub fn run(raw: &[String]) -> log::Res<()> {
     if c == "help" || c == "--help" {
         println!("{HELP}");
         return Ok(());
+    }
+    if c == "board" || c == "tui" || c == "shop" {
+        if a.flag("demo-play").is_some() || a.pos.first().map(|s| s.as_str()) == Some("--demo-play")
+        {
+            let text = tui::demo_play(&root)?;
+            print!("{text}");
+            return Ok(());
+        }
+        return tui::run(&root);
     }
     if c == "re-pack" || c == "repack" {
         return Err("refused: there is no workstation re-pack command; use pack-typo notes on the return (D157)".into());

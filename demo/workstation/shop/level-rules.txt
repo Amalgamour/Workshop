@@ -1,0 +1,30 @@
+# Level rule table (level 4 picks the level first — Step 1).
+# Format: pattern | primary | second | third | kind | reason
+# First matching substring (case-insensitive) wins.
+# If nothing matches: unsure → would ask level 3 then 1 (Steps 2–3); human sets by hand.
+#
+# Intelligence levels (Director numbering): 0 Director, 1 LLM, 2 procedure, 3 search, 4 script.
+# Cheapest authority first: try 4 before 3 before 2 before 1 before 0.
+
+hash|4|3|1|K4|Exact compare / hash is script work
+sha256|4|3|1|K4|Hash check is script work
+diff|4|3|1|K4|Diff and file compare are script work
+test|4|2|1|K7|Run tests is script first; procedure if flaky
+check.py|4|2|1|K7|Template checker is script
+verify|4|2|1|K7|Verify command is script gate
+git|4|3|1|K6|Git plumbing is script; search if lost
+commit|4|3|1|K6|Commit hash / rev-parse is script
+pack|2|1|0|K5|Pack / walk procedure is level 2
+walk|2|1|0|K5|Grammar walk is a designed procedure
+return|2|4|1|K5|File return via procedure; script checks shape
+face|2|3|1|K5|Face write / request is procedure then search
+design|1|0|-|K2|Design prose needs LLM then Director
+draft|1|0|-|K2|Draft framing needs LLM
+research|1|3|0|K1|Research synthesis is LLM; search for cites
+opinion|0|-|-|K16|Opinion needed is Director only
+ruling|0|1|-|K3|Seating a ruling is Director
+climb|2|1|0|K8|Climb recording is procedure; LLM if stuck framing
+board|2|4|1|K5|Board update is procedure
+assign|2|4|1|K5|Assign label is procedure (handoff is Step 2)
+block|2|1|0|K8|Block / report is procedure then LLM
+close|2|4|0|K5|Close task is procedure; Director if disputed
