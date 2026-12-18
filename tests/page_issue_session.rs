@@ -28,7 +28,7 @@ fn issue_session_full_sequence() {
     e.ok(&["issue", PG, "1", "--as", "pri"]);
     e.ok(&["release", PG, "--session", "issue", "--as", "pri"]);
     let st = e.ok(&["status", PG]);
-    assert!(st.contains("wf claim"), "{st}");
+    assert!(st.contains("ws claim"), "{st}");
 }
 
 #[test]

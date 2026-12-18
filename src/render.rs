@@ -32,16 +32,19 @@ pub const T_RETURN_V4: &str = include_str!("../templates/v4/return.txt");
 pub const T_AGENTS_V5: &str = include_str!("../templates/v5/agents.txt");
 pub const T_PROMPT_V5: &str = include_str!("../templates/v5/prompt.txt");
 pub const T_RETURN_V5: &str = include_str!("../templates/v5/return.txt");
+pub const T_AGENTS_V6: &str = include_str!("../templates/v6/agents.txt");
+pub const T_PROMPT_V6: &str = include_str!("../templates/v6/prompt.txt");
+pub const T_RETURN_V6: &str = include_str!("../templates/v6/return.txt");
 /// Version written into new pack entries. Missing or "1" means v1 (8eb1fdb).
 /// Q6: after 5 closed why-first packs, Prima shows the rollup to Matthew. This candidate does not count them.
-pub const TEMPLATE_VER: &str = "5";
+pub const TEMPLATE_VER: &str = "6";
 pub const AXIOMS: &str = include_str!("../docs/AXIOMS.md");
 pub const DESIGN: &str = include_str!("../docs/DESIGN.md");
 /// The kit rules (roles, commands, checker notes): link 4 of a v3 AGENTS.md.
 pub const KIT_AGENTS: &str = include_str!("../AGENTS.md");
 
 /// Agents, prompt and return templates for one pack.
-/// Only a missing field or the string "1" mean v1; only the string "2" means v2; "3" means v3; "4" means v4; "5" means v5.
+/// Missing/"1"→v1 … "5"→v5; "6"→v6 (`ws claim`/`ws return`). Older versions stay frozen (M07).
 /// Any other value is refused, and the message names the page and the pack entry.
 pub fn packed_templates(pk: &Value, addr: &str) -> Res<(&'static str, &'static str, &'static str)> {
     let seq = pk.get("seq").and_then(|v| v.as_u64());
@@ -56,6 +59,7 @@ pub fn packed_templates(pk: &Value, addr: &str) -> Res<(&'static str, &'static s
         Some(Value::String(s)) if s == "3" => Ok((T_AGENTS_V3, T_PROMPT_V3, T_RETURN)),
         Some(Value::String(s)) if s == "4" => Ok((T_AGENTS_V3, T_PROMPT_V3, T_RETURN_V4)),
         Some(Value::String(s)) if s == "5" => Ok((T_AGENTS_V5, T_PROMPT_V5, T_RETURN_V5)),
+        Some(Value::String(s)) if s == "6" => Ok((T_AGENTS_V6, T_PROMPT_V6, T_RETURN_V6)),
         Some(v) => Err(format!("unknown template version {v}{loc}")),
     }
 }
@@ -311,7 +315,10 @@ pub fn return_template(p: &Page, x: &Pass) -> Res<String> {
     let pk = x.pack.as_ref().cloned().unwrap_or(Value::Null);
     let (_, _, tmpl) = packed_templates(&pk, &p.addr)?;
     let mut v = pass_vals(p, x);
-    let ver5 = pk.get("templates").and_then(|v| v.as_str()) == Some("5");
+    let ver5 = matches!(
+        pk.get("templates").and_then(|v| v.as_str()),
+        Some("5") | Some("6")
+    );
     let lines = if ver5 {
         jobs(&x.fields)
             .iter()
@@ -339,6 +346,7 @@ fn face_head(p: &Page, f: &str, name: &str) -> String {
         None if ["00", "03", "05"].contains(&f) => "built fresh from the log".into(),
         None => "empty".into(),
     };
+    // M07 / fixtures: the header phrase "printed by wf" is part of released view bytes.
     format!("# {f} {name}: {}\nView printed by wf from log.jsonl. Do not edit. Version: {v}\n\n", p.addr)
 }
 
@@ -488,6 +496,7 @@ fn face03(p: &Page) -> String {
     for (i, f) in FACES.iter().enumerate() {
         let st = match *f {
             "05" => p.passes.values().map(|x| format!("05.{:02} {}", x.nn, x.tail)).collect::<Vec<_>>().join(", "),
+            // M07 / fixtures: face 03 status text is part of released view bytes.
             "00" | "03" => "printed by wf".into(),
             _ => p.faces.get(*f).map(|x| format!("v{}", x.version)).unwrap_or("empty".into()),
         };
@@ -514,7 +523,7 @@ pub fn views(p: &Page) -> Res<BTreeMap<String, String>> {
             if agents_from(pk).is_none() {
                 m.insert(d.clone() + "AGENTS.md", agents(p, x)?);
             }
-            if s(pk, "templates") == "3" || s(pk, "templates") == "4" || s(pk, "templates") == "5" {
+            if matches!(s(pk, "templates").as_str(), "3" | "4" | "5" | "6") {
                 m.insert(d.clone() + "BUILDER-PROMPT.md", fill(T_BUILDER_V3, &pass_vals(p, x))?);
             }
             m.insert(d + "RETURN-TEMPLATE.md", return_template(p, x)?);
@@ -577,7 +586,7 @@ pub fn stray_agents(p: &Page) -> Vec<String> {
 
 /// Released files this wf would print differently from the hash recorded at pack
 /// (a template changed after release). Built from the log only. Every view reprint is
-/// refused while one is listed: wf never rewrites what a worker was given.
+/// refused while one is listed: ws never rewrites what a worker was given.
 pub fn hash_faults(p: &Page) -> Res<Vec<String>> {
     let mut out = Vec::new();
     for x in p.passes.values() {
@@ -813,7 +822,7 @@ pub fn write(p: &Page) -> Res<()> {
 pub fn write_after_append(p: &Page) -> Res<()> {
     write(p).map_err(|e| {
         let n = p.events.last().map(|ev| ev.seq).unwrap_or(0);
-        format!("logged as entry {n}; views not reprinted ({e}); run wf verify {} --fix", p.addr)
+        format!("logged as entry {n}; views not reprinted ({e}); run ws verify {} --fix", p.addr)
     })
 }
 
@@ -974,7 +983,7 @@ mod tests {
     }
 
     #[test]
-    fn v5_selects_the_why_first_return_and_template_ver_is_5() {
+    fn v5_selects_the_why_first_return_and_template_ver_is_6() {
         let (a, p, r) = packed_templates(&json!({"templates": "5"}), "90.50.10.0001").unwrap();
         assert_eq!(a, T_AGENTS_V5);
         assert_eq!(p, T_PROMPT_V5);
@@ -986,7 +995,15 @@ mod tests {
         assert!(review < proof, "pack review sits before proof");
         assert!(a.contains("Write the why before the status"));
         assert!(p.contains("Do not write a fake why"));
-        assert_eq!(TEMPLATE_VER, "5");
+        assert!(p.contains("wf claim"), "v5 stays frozen with wf (M07)");
+        assert_eq!(TEMPLATE_VER, "6");
+        let (a6, p6, r6) = packed_templates(&json!({"templates": "6"}), "90.50.10.0001").unwrap();
+        assert_eq!(a6, T_AGENTS_V6);
+        assert_eq!(p6, T_PROMPT_V6);
+        assert_eq!(r6, T_RETURN_V6);
+        assert!(p6.contains("ws claim"), "{p6}");
+        assert!(p6.contains("ws return"), "{p6}");
+        assert!(!p6.contains("wf claim"), "{p6}");
         let (a4, p4, r4) = packed_templates(&json!({"templates": "4"}), "90.50.10.0001").unwrap();
         assert_eq!(a4, T_AGENTS_V3);
         assert_eq!(p4, T_PROMPT_V3);
@@ -1012,6 +1029,42 @@ mod tests {
         let (page2, pass2) = pass_for("2");
         let v2 = return_template(&page2, &pass2).unwrap();
         assert!(v2.contains("w01: <done | need | blocked> - set a to 2"), "{v2}");
+    }
+
+    /// M07 / Pass 5: disposition is on new packs (v5) only; missing/v1 keep the old return text.
+    #[test]
+    fn disposition_is_only_on_new_return_template_version() {
+        assert!(
+            !T_RETURN_V1.contains("disposition:"),
+            "v1 return must stay without disposition for past packs"
+        );
+        assert!(
+            !T_RETURN.contains("disposition:") && !T_RETURN_V4.contains("disposition:"),
+            "v2–v4 return must stay without disposition"
+        );
+        assert!(
+            T_RETURN_V5.lines().nth(1) == Some("disposition: <Did | Blocked | Need>"),
+            "v5 return must lead with Did/Blocked/Need after the title: {T_RETURN_V5}"
+        );
+        let (page, pass) = pass_for("5");
+        let text = return_template(&page, &pass).unwrap();
+        let body = text
+            .lines()
+            .skip_while(|l| l.starts_with('#') || l.trim().is_empty())
+            .next()
+            .unwrap_or("");
+        assert!(
+            body.starts_with("disposition:") && body.contains("Did") && body.contains("Blocked") && body.contains("Need"),
+            "{text}"
+        );
+        for ver in ["1", "2", "3", "4"] {
+            let (page, pass) = pass_for(ver);
+            let old = return_template(&page, &pass).unwrap();
+            assert!(
+                !old.contains("disposition:"),
+                "templates {ver} must reprint without disposition: {old}"
+            );
+        }
     }
 
     #[test]

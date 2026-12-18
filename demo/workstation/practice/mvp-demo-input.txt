@@ -1,0 +1,38 @@
+yes
+help
+show pack
+show job w01
+claim w01
+show board
+levels
+walk
+yes
+Created tictactoe.py with print_board showing a 3x3 grid
+yes
+tictactoe.py
+
+Added alternating X/O input loop; rejects illegal moves
+yes
+tictactoe.py
+
+Need face 01 rules before winner()
+no
+face
+Do request face 01 before coding winner logic because rules are hidden until asked
+5
+01
+
+
+
+Implemented winner() from faces/01/RULES.md; game ends on win or draw
+yes
+tictactoe.py
+
+Ran python3 tictactoe.py --smoke and got SMOKE OK
+yes
+tictactoe.py
+
+show board
+answers
+show links
+quit

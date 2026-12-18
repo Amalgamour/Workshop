@@ -3,7 +3,7 @@ name: workstation-os
 
 on:
   push:
-    branches: [workstation]
+    branches: [workstation, work/cursor]
   workflow_dispatch:
 
 permissions:
@@ -17,12 +17,17 @@ jobs:
         include:
           - os: ubuntu-latest
             bin: target/release/workstation
+          # Director t1006u: Worldcraft target is Linux/sh; Windows optional/non-blocking.
           - os: windows-latest
             bin: target/release/workstation.exe
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
       - name: Checkout workstation
         uses: actions/checkout@v4
+        with:
+          # lab_0423 fixtures need full history (Builder A 8c1d8ac); keep it.
+          fetch-depth: 0
 
       - name: Checkout bench packs (tests/)
         uses: actions/checkout@v4
@@ -58,7 +63,37 @@ jobs:
         shell: bash
         run: |
           cargo build --release -q
+          cargo build --release -q --bin ws
           ls -la target/release/ | head -40
+
+      - name: Smoke ws init (plain book)
+        shell: bash
+        run: |
+          set -e
+          REPO="$PWD"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            WS="$REPO/target/release/ws.exe"
+          else
+            WS="$REPO/target/release/ws"
+          fi
+          test -f "$WS"
+          TMP=$(mktemp -d)
+          cd "$TMP"
+          WORKSTATION_ROOT="$PWD" "$WS" init --project-name ci-smoke --person ci --prime ci --title smoke --as ci
+          ADDR=$(python -c "import json; print(json.load(open('.ws/book.json'))['first_page'])")
+          WORKSTATION_ROOT="$PWD" "$WS" verify "$ADDR"
+
+      - name: Run integration tests (includes Stage 0.5 gate acceptance; no grep)
+        shell: bash
+        run: |
+          set -e
+          # Director t1006u: ubuntu must be green; windows-latest is continue-on-error.
+          # Prima: do NOT skip lab_0423 / page_0423 — prefix refusal must run in CI.
+          cargo test -q --test project_init
+          cargo test -q --test stage05_gate_acceptance
+          cargo test -q --test lab_0423
+          cargo test -q --test page_0423
+          cargo test -q
 
       - name: Run OS bench suite
         shell: bash

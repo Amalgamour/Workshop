@@ -59,8 +59,8 @@ fn ready_page_with_no_pass_shows_holder_step_none_and_draft_next() {
     assert!(!line.contains("lock held by"), "{line}");
     assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step none |"), "{line}");
-    assert!(line.contains("| next: Prime writes a 06 note, then wf draft 10.10.10.0401 |"), "{line}");
-    assert!(line.contains("wf draft"), "{line}");
+    assert!(line.contains("| next: Prime writes a 06 note, then ws draft 10.10.10.0401 |"), "{line}");
+    assert!(line.contains("ws draft"), "{line}");
 }
 
 #[test]
@@ -87,7 +87,7 @@ fn after_pack_before_claim_holder_none_step_pack() {
     assert!(!line.contains("lock held by"), "{line}");
     assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step packed |"), "{line}");
-    assert!(line.contains("wf issue"), "{line}");
+    assert!(line.contains("ws issue"), "{line}");
 }
 
 #[test]
@@ -96,13 +96,13 @@ fn board_ready_next_says_issue_or_claim_after_issue() {
     e.draft("src/a.rs", "cargo --version");
     e.held("05", "pri", &["pack", PG, "1", "--as", "pri"]);
   let card = e.ok(&["board", PG, "--card", "1"]);
-    assert!(card.contains("wf issue"), "{card}");
+    assert!(card.contains("ws issue"), "{card}");
     e.held("05", "pri", &["issue", PG, "1", "--as", "pri"]);
     let card = e.ok(&["board", PG, "--card", "1"]);
-    assert!(card.contains("wf claim"), "{card}");
+    assert!(card.contains("ws claim"), "{card}");
     let line = book_line(&e);
     assert!(line.contains("| step ready |"), "{line}");
-    assert!(line.contains("wf claim"), "{line}");
+    assert!(line.contains("ws claim"), "{line}");
 }
 
 #[test]
@@ -114,7 +114,7 @@ fn after_claim_holder_bob_step_open() {
     assert!(!line.contains("lock held by"), "{line}");
     assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step open |"), "{line}");
-    assert!(line.contains("wf return"), "{line}");
+    assert!(line.contains("ws return"), "{line}");
 }
 
 #[test]
@@ -128,7 +128,7 @@ fn after_return_holder_still_bob_step_return() {
     assert!(!line.contains("lock held by"), "{line}");
     assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step return |"), "{line}");
-    assert!(line.contains("wf check"), "{line}");
+    assert!(line.contains("ws check"), "{line}");
 }
 
 #[test]
@@ -145,14 +145,14 @@ fn returned_pass_shows_lock_then_claim_only_after_release() {
     assert!(held.contains("| claimed by bob |"), "{held}");
     assert!(held.contains("| lock held by bob |"), "{held}");
     assert!(held.contains("| step return |"), "{held}");
-    assert!(held.contains("wf check"), "{held}");
+    assert!(held.contains("ws check"), "{held}");
     assert!(!held.contains("holder"), "{held}");
     e.unlock("bob");
     let released = book_line(&e);
     assert!(released.contains("| claimed by bob |"), "{released}");
     assert!(!released.contains("lock held by"), "{released}");
     assert!(released.contains("| step return |"), "{released}");
-    assert!(released.contains("wf check"), "{released}");
+    assert!(released.contains("ws check"), "{released}");
     assert!(!released.contains("holder"), "{released}");
 }
 
@@ -165,8 +165,8 @@ fn after_close_holder_and_step_none_next_draft() {
     assert!(!line.contains("lock held by"), "{line}");
     assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step none |"), "{line}");
-    assert!(line.contains("| next: Prime writes a 06 note, then wf draft 10.10.10.0401 |"), "{line}");
-    assert!(line.contains("wf draft"), "{line}");
+    assert!(line.contains("| next: Prime writes a 06 note, then ws draft 10.10.10.0401 |"), "{line}");
+    assert!(line.contains("ws draft"), "{line}");
 }
 
 #[test]
@@ -182,7 +182,7 @@ fn withdrawn_pass_is_not_current() {
     assert!(!line.contains("lock held by"), "{line}");
     assert!(!line.contains("holder"), "{line}");
     assert!(line.contains("| step none |"), "{line}");
-    assert!(line.contains("wf draft"), "{line}");
+    assert!(line.contains("ws draft"), "{line}");
     assert!(!line.contains("| step withdrawn |"), "{line}");
     assert!(!line.contains("| step pack |"), "{line}");
     assert!(!line.contains("| step packed |"), "{line}");
@@ -193,7 +193,7 @@ fn halted_page_next_is_halt_sentence() {
     let e = Env::ready("0424-halt");
     e.ok(&["halt", PG, "--note", "wait for Matthew (t301u)", "--as", "pri"]);
     let line = book_line(&e);
-    assert!(line.contains("| next: halted. Prime (pri) or the person (mat) resumes it: wf resume 10.10.10.0401 --note"), "{line}");
+    assert!(line.contains("| next: halted. Prime (pri) or the person (mat) resumes it: ws resume 10.10.10.0401 --note"), "{line}");
     assert!(line.contains("HALTED"), "{line}");
 }
 

@@ -26,7 +26,7 @@ fn template_4_return_without_a_design_review_is_refused_and_a_filled_line_is_acc
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(!ok, "{out}");
     assert!(out.contains("t416u"), "{out}");
-    assert!(out.contains("return refused (recorded)"), "{out}");
+    assert!(out.contains("refused: return recorded"), "{out}");
     let log = e.log();
     assert!(log.contains("\"kind\":\"return-refused\""), "{log}");
     assert!(log.contains("t416u"), "{log}");
@@ -88,7 +88,7 @@ fn commit_return(e: &Env, nn: u32, body: &str) -> String {
     sha
 }
 
-/// A pack recorded on an older template. wf pack now writes template 4 only,
+/// A pack recorded on an older template. ws pack now writes template 4 only,
 /// so the old entry is appended the way a page packed before t416u still sits in a log.
 fn open_old_pack(e: &Env, ver: &str) {
     let start = e.git(&["rev-parse", "HEAD"]);

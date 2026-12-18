@@ -1,4 +1,4 @@
-//! wf build: interactive Prime session to draft, pack, issue, and publish a pass.
+//! ws build: interactive Prime session to draft, pack, issue, and publish a pass.
 
 use crate::cmd;
 use crate::log::Res;
@@ -73,7 +73,7 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
     let edited = render::edited(&page)?;
     if !edited.is_empty() {
         return Err(format!(
-            "refused: {}. Run wf verify {addr} --fix first.",
+            "refused: {}. Run ws verify {addr} --fix first.",
             edited.report()
         ));
     }
@@ -144,7 +144,7 @@ fn build_session(
     }
 
     pr.say(&format!(
-        "Pack ready: 05.{nn:02} is issued and ready for a worker. Next: wf work on page {addr}."
+        "Pack ready: 05.{nn:02} is issued and ready for a worker. Next: ws work on page {addr}."
     ));
     Ok(())
 }
@@ -168,7 +168,7 @@ fn ensure_06_note_for_draft(
     if !needs_06_note_since_close(page) {
         return Ok(());
     }
-    pr.say("Prime writes a 06 note, then wf draft.");
+    pr.say("Prime writes a 06 note, then ws draft.");
     let text = ask_line(pr, "06 note? > ")?;
     crate::chars::check_text_nl(&text, "06 note")?;
     if text.is_empty() {
@@ -183,7 +183,7 @@ fn release_wf_build_session_hold(page: &mut Page, who: &str, role: &str) -> Res<
     let Some(h) = page.hold.clone() else {
         return Ok(());
     };
-    if h.worker != who || h.reason != "wf build session" {
+    if h.worker != who || (h.reason != "ws build session" && h.reason != "wf build session") {
         return Ok(());
     }
     page.add(
@@ -236,7 +236,7 @@ fn ensure_faces(
         *page = Page::load(dir)?;
     }
     if !face_designed(page, "06") {
-        prime_face_write(dir, page, who, role, "06", "wf build session.", None)?;
+        prime_face_write(dir, page, who, role, "06", "ws build session.", None)?;
         *page = Page::load(dir)?;
     }
     Ok(())
@@ -290,7 +290,7 @@ fn refuse_open_pass_before_draft(page: &Page, n: u32) -> Res<()> {
     {
         let redo = if x.tail == "draft" {
             format!(
-                ", or redraft it: wf draft {} --pass {}",
+                ", or redraft it: ws draft {} --pass {}",
                 page.addr, x.nn
             )
         } else {
@@ -638,7 +638,7 @@ fn seal_and_issue(
             }
         }
     }
-    pr.say("Publish skipped (check out the packs branch and run wf publish-pack if needed).");
+    pr.say("Publish skipped (check out the packs branch and run ws publish-pack if needed).");
     Ok(())
 }
 
@@ -648,7 +648,7 @@ fn held_start(page: &mut Page, who: &str, role: &str, face: &str) -> Res<()> {
             who,
             role,
             "lockout",
-            json!({"face": face, "reason": "wf build session"}),
+            json!({"face": face, "reason": "ws build session", "wrap": true}),
         )?;
         render::write_after_append(page)?;
         *page = Page::load(&page.dir)?;

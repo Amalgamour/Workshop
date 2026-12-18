@@ -1,6 +1,7 @@
-//! workstation: Workshop guided CLI (D168 / t885u). One page per piece of work.
+//! workstation: Workshop guided TUI (D168 / t885u / t918u). One page per piece of work.
 //! The log (pages/<page>/log.jsonl) is the only truth; every other page file is a view
 //! printed from it. People and models never edit page files; they run workstation.
+//! Default entry is the plain-text session (t939u / t944u); `walk` keeps the grammar walk.
 
 mod addr;
 mod board;
@@ -14,24 +15,82 @@ pub mod page;
 pub mod page_set;
 pub mod prompt;
 pub mod render;
+pub mod session;
+mod project;
 mod show;
 mod status;
 pub mod build;
 pub mod work;
 mod work_item;
+pub mod gate;
 
 use page::Page;
+
+/// Map a page-engine / shared error string to a stable process exit code (Pass 3).
+/// See `jobs/2026-12-16-worldcraft-mvp/EXIT-CODES.md`. Gate commands use [`gate::ExitCode`] directly.
+pub fn exit_code_for(err: &str) -> i32 {
+    let low = err.to_ascii_lowercase();
+    // Corrupt / unreadable page log stays Error (1), even if the reason mentions "already".
+    if low.contains("log entry") && low.contains("out of order") {
+        return gate::ExitCode::Error.as_i32();
+    }
+    // Pass 11: other-worker claim is refused 3 ("first claim wins"), even though the
+    // message also says "already claimed". Same-worker / already-issued stay 6.
+    if (low.starts_with("refused:") || low.starts_with("refused, nothing written:"))
+        && low.contains("first claim wins")
+    {
+        return gate::ExitCode::Refused.as_i32();
+    }
+    // Idempotent retries only — do not match "already halted" style log reasons.
+    if low.contains("already claimed")
+        || low.contains("already issued")
+        || low.contains("already passed")
+        || low.contains("(already done)")
+        || low.contains("already registered")
+        || low.contains("already exists")
+        || low.contains("already answered")
+        || low.contains("already in state")
+        || low.contains("already locked")
+        || low.contains("already released")
+        || low.contains("already open for")
+    {
+        return gate::ExitCode::AlreadyDone.as_i32();
+    }
+    if low.starts_with("refused:") || low.starts_with("refused, nothing written:") {
+        return gate::ExitCode::Refused.as_i32();
+    }
+    if low.contains("not found")
+        || low.contains("no page ")
+        || low.contains("which was never drafted")
+        || low.contains("is not in commit")
+    {
+        return gate::ExitCode::NotFound.as_i32();
+    }
+    if low.contains("missing --")
+        || low.starts_with("give ")
+        || low.contains("bad --")
+        || low.contains("cannot contain")
+        || low.contains("needs --")
+    {
+        return gate::ExitCode::Invalid.as_i32();
+    }
+    gate::ExitCode::Error.as_i32()
+}
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-const HELP: &str = "workstation - Workshop guided CLI (D168). Grammar walk is the real program (D167).
-  (no args) | walk | work     guided tg-0.1 grammar walk (framing; D162–D169)
+const HELP: &str = "workstation - Workshop guided TUI (D168 / t918u). Plain-text session is the default (t939u).
+  (no args) | session         guided TUI session (board = page/pass/wNN; t944u)
+  session --screen            same session; reprint board after each command
+  walk | work                 guided tg-0.1 grammar walk (D167; also available inside session)
   report-override --page P --pass N --item wNN --decision D --note T --as NAME
                               append report-override on face 05 pass log (§2c)
   work-legacy                 old page claim/return session (kept for comparison)
 Every page-write command needs --as <name> (or set WF_AS).
+  init --project-name NAME --person P [--prime L] [--title T] [--grant PATH] [--workshop] [--as P]
+                              bootstrap a book in the current folder (plain page ids p000001…; --workshop uses DD.SS.BB.PPPP)
   init-page <page> --title T --person P --prime L --grant \"src/,tests/x.rs\" --grant-ref t300u [--system --system-ref tNNNu]
   set-prime <page> <name> --ref tNNNu         person or current prime
   set-pack-delegate <page> <name> --ref tNNNu [--revoke]   person or prime; a pack-delegate may pack, and may not close or sign off
@@ -64,11 +123,28 @@ Every page-write command needs --as <name> (or set WF_AS).
   intake [--repo work] [--branch returns]       prime: fetch returns, take each page's new log entries
   board [<page>] [--all] [--card NN] [--stall-hours 24]   read-only work-order board from the log;
                                                 no page: one line per page (book board)
-  walk | work                                   guided grammar walk (real program)
+  walk | work                                   guided grammar walk
   work-legacy                                   old worker session: claim, jobs, return
   build                                         Prime session: design check, pack, seal, issue
   show <page> <NN> [--full]                       read-only pass summary (or full return with --full)
-Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.";
+Root folder: current folder, or WF_ROOT / WORKSTATION_ROOT.
+Session commands (inside workstation>): help, show pack|links|job|board, answers, levels,
+  walk, claim wNN, stop, check/signoff/close (actor always shown; framing).
+Worldcraft Stage 0.5 gate (JSON with --json; stable exit codes 0/1/2/3/4/5/6):
+  workers register|list|status|set-state|message|ensure-layout|launch|dispatch|stop|pause|resume|revoke|capabilities --id ID [--pack ID] [--why T] [--state S] [--text T] [--capabilities C] --model M --provider P --as NAME
+  (Codex §4: register creates workers/<id>/{START.md,assignment,build,tests,evidence,return})
+  packs create|issue|pull|question|answer|escalate|pause|resume|reject|accept|integrate|supersede|inspect|validate|versions|history --id ID [--qid Q] [--why T] [--successor ID] [--predecessor ID] [--note T] ... --as NAME
+  returns submit|list|inspect --id ID --disposition Did|Blocked|Need [--file PATH] --as NAME
+  checks assign|submit|inspect|list --id ID --outcome pass|fail --as NAME
+  knowledge create|link|list|inspect --id ID --question Q --hypothesis H --experiment E --finding F [--pack ID] [--core-designs A,B] [--core-design D] --as NAME
+  projects status|cost|pause|resume|set-objective|set-limits --why T --text T [--max-workers N] [--max-failed-attempts N] [--max-auto-retries N] [--max-events N] [--require-approval OPS] --as DIRECTOR
+  packs set-priority --id ID --priority P --as DIRECTOR
+  decisions list|resolve --id D --text T --as DIRECTOR
+  approvals list|request|grant|deny --op OP --target T --why T --id APR --as NAME
+  blockers list | projects status | events list [--since N] | handoff export | gate verify|rebuild
+  Exit codes 0–6: see jobs/.../EXIT-CODES.md (already_done=6, refused=3, check_fail=5).
+  (Director level 0 pauses the project; new assigns/claims/passes refuse=3 until resume --why.
+   Gate SoT is .ws/gate/events.jsonl; packs/workers/knowledge/project/meta are rebuildable views.)";
 
 pub struct Args {
     pub pos: Vec<String>,
@@ -100,6 +176,10 @@ impl Args {
     pub fn req(&self, k: &str) -> log::Res<&str> {
         self.flag(k).filter(|v| !v.is_empty()).ok_or(format!("missing --{k}"))
     }
+
+    pub(crate) fn from_parts(pos: Vec<String>, flags: BTreeMap<String, String>) -> Args {
+        Args { pos, flags }
+    }
 }
 
 /// One writer at a time per page. A lock file; `take` retries for up to 5 seconds.
@@ -119,7 +199,7 @@ impl Lock {
                 Err(_) if start.elapsed() < wait => std::thread::sleep(Duration::from_millis(20)),
                 Err(_) => {
                     return Err(format!(
-                        "another wf command is writing this page ({} exists). If none is running, remove that file.",
+                        "another workstation command is writing this page ({} exists). If none is running, remove that file.",
                         p.display()
                     ))
                 }
@@ -151,8 +231,8 @@ pub fn reprint_views(p: &Page) -> log::Res<()> {
 }
 
 pub fn run(raw: &[String]) -> log::Res<()> {
-    // No args → grammar walk (real program). `help` still available explicitly.
-    let c = raw.first().map(|s| s.as_str()).unwrap_or("walk");
+    // No args → plain-text guided TUI session (t918u / t939u). Walk stays explicit.
+    let c = raw.first().map(|s| s.as_str()).unwrap_or("session");
     let a = Args::parse(&raw[1.min(raw.len())..]);
     let root = std::env::var("WORKSTATION_ROOT")
         .or_else(|_| std::env::var("WF_ROOT"))
@@ -181,7 +261,13 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         let p = Page::load(&dir)?;
         return cmd::builder_prompt(&p, &a);
     }
-    // Real program: guided tg-0.1 grammar walk (D167). Framing only (t813u).
+    // Guided TUI session (default). Framing only (t813u).
+    if c == "session" || c == "tui" {
+        let screen = a.flag("screen").is_some()
+            || raw.iter().any(|s| s == "--screen");
+        return session::run(&root, session::SessionOpts { screen });
+    }
+    // Grammar walk (D167). Also reachable from inside the session via `walk`.
     if c == "walk" || c == "work" {
         return grammar::run(&root);
     }
@@ -211,6 +297,20 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         // Read only: no lock, no view reprint, no log entry, no git (WF-BOARD.md).
         debug_assert!(!writes(c, &a));
         return board::run(&root, &a);
+    }
+    if c == "init" {
+        need_who(&who)?;
+        return project::init(&root, &a, &who);
+    }
+    // Worldcraft Stage 0.5 gate — intercept before page-address commands.
+    if gate::is_gate_command(c) {
+        return match gate::run(&root, c, &a, &who) {
+            Ok(()) => Ok(()),
+            Err((code, _msg)) => {
+                // JSON/error already printed; exit with stable code.
+                std::process::exit(code.as_i32());
+            }
+        };
     }
     if c == "init-page" {
         need_who(&who)?;
@@ -259,12 +359,12 @@ pub fn run(raw: &[String]) -> log::Res<()> {
                 }
                 if !edited.unreadable.is_empty() {
                     return Err(format!(
-                        "unreadable view files: {}. Make them readable, then run wf verify {addr} --fix if they still differ.",
+                        "unreadable view files: {}. Make them readable, then run ws verify {addr} --fix if they still differ.",
                         edited.unreadable.join(", ")
                     ));
                 }
             } else {
-                return Err(format!("{}. The log is the truth; run wf verify {addr} --fix to reprint missing and changed views.", edited.report()));
+                return Err(format!("{}. The log is the truth; run ws verify {addr} --fix to reprint missing and changed views.", edited.report()));
             }
             return Ok(());
         }
@@ -286,7 +386,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
     }
     if !edited.is_empty() {
         return Err(format!(
-            "refused: {}. Nobody writes page files directly. Run wf verify {addr} --fix to reprint missing and changed views from the log.",
+            "refused: {}. Nobody writes page files directly. Run ws verify {addr} --fix to reprint missing and changed views from the log.",
             edited.report()
         ));
     }
@@ -341,7 +441,7 @@ pub fn run(raw: &[String]) -> log::Res<()> {
         "answer" => cmd::answer(&mut p, &a, &who),
         "halt" => cmd::halt(&mut p, &a, &who),
         "resume" => cmd::resume(&mut p, &a, &who),
-        _ => Err(format!("unknown command '{c}'. Run wf help")),
+        _ => Err(format!("unknown command '{c}'. Run ws help")),
     }
     .and(Ok(()))
     .map_err(|e| {
@@ -414,7 +514,7 @@ mod lock_tests {
         let start = Instant::now();
         let err = Lock::acquire(&d, Duration::from_millis(60)).unwrap_err();
         assert!(start.elapsed() >= Duration::from_millis(60));
-        assert!(err.contains("another wf command is writing"));
+        assert!(err.contains("another workstation command is writing"));
         let _ = fs::remove_dir_all(&d);
     }
 }

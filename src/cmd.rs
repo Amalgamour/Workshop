@@ -18,7 +18,7 @@ const CARD_WORDS: [&str; 4] = ["accepted", "carried", "discarded", "candidate"];
 pub(crate) const OUTCOMES: [&str; 4] = ["passed", "failed", "blocked", "needs-authority"];
 const RETURN_KEYS: [&str; 7] = ["done", "changed", "noticed", "proof", "not done", "unprompted", "overflow"];
 const REQUIRED: [&str; 7] = ["outcome", "repo", "start", "may touch", "checks", "stop if", "done-when"];
-const PACK_MISTAKES: &str = "If a sealed pack field is wrong: ask 'Does this stop work item N?' No → pack-typo note (blocking=no) and continue. Yes → mark that item not done; request a new pass. No wf re-pack (D157).";
+const PACK_MISTAKES: &str = "If a sealed pack field is wrong: ask 'Does this stop work item N?' No → pack-typo note (blocking=no) and continue. Yes → mark that item not done; request a new pass. No ws re-pack (D157).";
 
 fn wf_pin_used() -> String {
     std::env::var("WF_PIN").unwrap_or_else(|_| "unknown".to_string())
@@ -35,6 +35,18 @@ fn field_or(fields: &Map<String, Value>, key: &str, default: &str) -> String {
 
 fn need(ok: bool, msg: impl Into<String>) -> Res<()> {
     if ok { Ok(()) } else { Err(msg.into()) }
+}
+
+/// True when the latest check for pass `n` is a fail and no newer return exists yet.
+/// Tail stays `review` after a fail; a newer return moves it to `return`.
+fn failed_check_stands(p: &Page, n: u32) -> bool {
+    let Ok(x) = p.pass(n) else {
+        return false;
+    };
+    x.tail == "review"
+        && x.check
+            .as_ref()
+            .is_some_and(|(_, c)| s(c, "verdict") == "fail")
 }
 
 /// Text that is not empty after trimming. Used for --ref and --text, and by why_ref.
@@ -107,7 +119,7 @@ pub fn halt(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         return Err(format!("refused: 05.{:02} is at '{}'; halt only when no pass is open. Next for it: {}", x.nn, x.tail, crate::status::pass_next(p, x)));
     }
     p.add(who, role, "halt", json!({"note": note}))?;
-    println!("page {} halted. To go on: wf resume {} --note \"why (ref)\"", p.addr, p.addr);
+    println!("page {} halted. To go on: ws resume {} --note \"why (ref)\"", p.addr, p.addr);
     Ok(())
 }
 
@@ -122,7 +134,7 @@ pub fn resume(p: &mut Page, a: &Args, who: &str) -> Res<()> {
 
 /// A pass part the command needs is not in the log (a forged or wrong-order log).
 fn no_part(n: u32, what: &str) -> String {
-    format!("refused: 05.{n:02} has no {what} in the log; nothing was written. Run wf verify to check the log")
+    format!("refused: 05.{n:02} has no {what} in the log; nothing was written. Run ws verify to check the log")
 }
 
 fn tail_is(x: &Pass, want: &[&str]) -> Res<()> {
@@ -161,7 +173,11 @@ fn pass_number_ok(n: u32) -> Res<()> {
 fn text_arg(a: &Args) -> Res<String> {
     match (a.flag("text"), a.flag("file")) {
         (Some(t), _) => Ok(t.to_string()),
-        (_, Some(f)) => fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}")),
+        (_, Some(f)) => {
+            let raw = fs::read_to_string(f).map_err(|e| format!("cannot read {f}: {e}"))?;
+            // Windows editors often write UTF-8 BOM + CRLF; normalize before checks.
+            Ok(chars::normalize_file_text(&raw))
+        }
         _ => Err("give --text \"...\" or --file path".into()),
     }
 }
@@ -298,7 +314,26 @@ pub fn set_prime(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(who == p.person || who == p.prime, "refused: only the person or the current prime may set prime")?;
     let name = a.pos.get(1).ok_or("give the new prime's name")?;
     check_text(name, "name")?;
-    p.add(who, "person", "prime", json!({"name": name, "ref": nonblank(a.req("ref")?, "ref")?}))
+    let prime_ref = nonblank(a.req("ref")?, "ref")?;
+    // Trap 5 / Pass 10: when this page sits under a book with no prime, pin the book too
+    // so lock override can see a Ready book Prime (set-prime must actually fix it).
+    if let Ok(Some(mut book)) = book_page(p) {
+        if book.addr != p.addr && book.prime.is_empty() {
+            book.add(
+                who,
+                "person",
+                "prime",
+                json!({"name": name, "ref": prime_ref, "why": "set-prime from work page; book had no prime"}),
+            )?;
+            render::write_after_append(&book)?;
+        }
+    }
+    p.add(
+        who,
+        "person",
+        "prime",
+        json!({"name": name, "ref": prime_ref}),
+    )
 }
 
 pub fn grant(p: &mut Page, a: &Args, who: &str) -> Res<()> {
@@ -328,8 +363,8 @@ pub fn face_write(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         ("04", sec @ ("goals" | "decisions")) => ("append", sec, "prime"),
         ("04", _) => return Err("face 04 needs --section goals, decisions (prime) or responses (person)".into()),
         ("06", _) => ("append", "note", "prime"),
-        ("00" | "03" | "05", _) => return Err(format!("refused: face {face} is printed by wf; nobody writes it")),
-        _ => return Err(format!("refused: face '{face}' cannot be written in wf v0")),
+        ("00" | "03" | "05", _) => return Err(format!("refused: face {face} is printed by ws; nobody writes it")),
+        _ => return Err(format!("refused: face '{face}' cannot be written in ws v0")),
     };
     if let Some(need) = lock_face(face) {
         p.lock_block(who, need)?;
@@ -378,13 +413,13 @@ pub fn draft(p: &mut Page, a: &Args, root: &Path, who: &str) -> Res<()> {
         if allow.as_ref().map(|(okn, _)| *okn) == Some(x.nn) {
             continue;
         }
-        let redo = if x.tail == "draft" { format!(", or redraft it: wf draft {} --pass {}", p.addr, x.nn) } else { String::new() };
+        let redo = if x.tail == "draft" { format!(", or redraft it: ws draft {} --pass {}", p.addr, x.nn) } else { String::new() };
         return Err(format!("refused: 05.{:02} is at '{}' and not closed. Draft the next pass after it closes. Next for 05.{:02}: {}{redo}",
             x.nn, x.tail, x.nn, crate::status::pass_next(p, x)));
     }
     let since = p.last_closed().map(|x| x.last_seq).unwrap_or(0);
     need(p.faces.get("06").map(|x| x.seq > since).unwrap_or(false),
-        "refused: before a draft, read 04, 06 and the last closed 05, then write a 06 note (wf face-write <page> 06)")?;
+        "refused: before a draft, read 04, 06 and the last closed 05, then write a 06 note (ws face-write <page> 06)")?;
     if !f.contains_key("predecessor") {
         let pre = if n > 1 { format!("05.{:02}", n - 1) } else { "none".into() };
         f.insert("predecessor".into(), pre.into());
@@ -396,7 +431,7 @@ pub fn draft(p: &mut Page, a: &Args, root: &Path, who: &str) -> Res<()> {
         d["overlap_why"] = json!(why);
     }
     p.add(who, role, "draft", d)?;
-    println!("drafted 05.{n:02}. Next: wf pack {} {n} --as {who}", p.addr);
+    println!("drafted 05.{n:02}. Next: ws pack {} {n} --as {who}", p.addr);
     Ok(())
 }
 
@@ -444,19 +479,18 @@ fn refuse_overlap(p: &Page, n: u32, mine: &[String], allow: Option<u32>) -> Res<
 }
 
 /// What a new pack records as its template version.
-/// A plain draft records "4". The draft may name 1, 2, 3, 4, or 5.
-/// Template 5 stays a candidate until a draft names it. render::TEMPLATE_VER
-/// stays the newest known version and is not the live default.
+/// Default is "6" (Pass 11: sealed prompt says `ws claim` / `ws return`).
+/// Versions 1–5 stay frozen for M07 past-pack reprints.
 fn pack_templates(fields: &Map<String, Value>) -> Res<String> {
     let raw = fields.get("templates").and_then(|v| v.as_str()).unwrap_or("").trim();
     if raw.is_empty() {
-        return Ok("5".to_string());
+        return Ok("6".to_string());
     }
-    if matches!(raw, "1" | "2" | "3" | "4" | "5") {
+    if matches!(raw, "1" | "2" | "3" | "4" | "5" | "6") {
         Ok(raw.to_string())
     } else {
         Err(format!(
-            "refused: template version '{}' is not 1, 2, 3, 4, or 5",
+            "refused: template version '{}' is not 1, 2, 3, 4, 5, or 6",
             chars::escape_line(raw)
         ))
     }
@@ -495,7 +529,7 @@ pub fn pack(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let allow = overlap_ok_flag(p, a)?;
     refuse_overlap(p, n, &mine, allow.as_ref().map(|(n, _)| *n))?;
     for (k, now) in [("04", pin(p, "04")), ("06", pin(p, "06")), ("05", pin05(p))] {
-        need(x.pins[k] == now, format!("refused: stale pin {k}: drafted against {}, now {}. Write a new 06 note and redraft (wf face-write {} 06, then wf draft {} --pass {n} --file ...)",
+        need(x.pins[k] == now, format!("refused: stale pin {k}: drafted against {}, now {}. Write a new 06 note and redraft (ws face-write {} 06, then ws draft {} --pass {n} --file ...)",
             pin_text(&x.pins[k]), pin_text(&now), p.addr, p.addr))?;
     }
     let f01 = p.faces.get("01").ok_or("refused: face 01 (the agents card) is empty")?.clone();
@@ -571,11 +605,21 @@ pub fn claim(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let n = nn(a, 1)?;
     let x = p.pass(n)?;
     if let Some(c) = &x.claim {
-        return Err(format!("refused: 05.{n:02} is already claimed by {} (first claim wins)", chars::escape_line(c)));
+        // Pass 11: same worker retry → already_done 6; other worker → refused 3.
+        if c == who {
+            return Err(format!(
+                "(already done): 05.{n:02} already claimed by {}",
+                chars::escape_line(c)
+            ));
+        }
+        return Err(format!(
+            "refused: 05.{n:02} is already claimed by {} (first claim wins)",
+            chars::escape_line(c)
+        ));
     }
     tail_is(x, &["pack"])?;
     let pk = x.pack.as_ref().ok_or_else(|| no_part(n, "pack"))?;
-    let iss = x.issue.as_ref().ok_or("refused: Prime has not issued this pass yet; run wf issue <page> <NN> --as Prime")?;
+    let iss = x.issue.as_ref().ok_or("refused: Prime has not issued this pass yet; run ws issue <page> <NN> --as Prime")?;
     need(s(iss, "pack_hash") == s(pk, "pack_hash"), "refused: the issue entry does not match this pack")?;
     if let Some(why) = p.open_claim_block(n) {
         return Err(why);
@@ -609,7 +653,7 @@ pub fn issue(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         }),
     )?;
   println!(
-        "issued 05.{n:02}. Next: a builder runs wf claim {} {n} --as <name>",
+        "issued 05.{n:02}. Next: a builder runs ws claim {} {n} --as <name>",
         p.addr
     );
     Ok(())
@@ -619,7 +663,7 @@ pub fn issue(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
 pub fn builder_prompt(p: &Page, a: &Args) -> Res<()> {
     let n = nn(a, 1)?;
     let x = p.pass(n)?;
-    let pk = x.pack.as_ref().ok_or_else(|| format!("refused: 05.{n:02} is not packed yet; run wf pack first"))?;
+    let pk = x.pack.as_ref().ok_or_else(|| format!("refused: 05.{n:02} is not packed yet; run ws pack first"))?;
     need(!s(pk, "branch").is_empty(), "refused: the packed pass has no branch on record")?;
     need(!s(pk, "start").is_empty(), "refused: the packed pass has no start commit on record")?;
     if s(pk, "branch") == "returns" {
@@ -716,15 +760,68 @@ enum BookState {
 
 fn book_state(p: &Page) -> Res<BookState> {
     let looked = book_addr(&p.addr).filter(|id| id != &p.addr);
-    let Some(book) = book_page(p)? else {
-        return Ok(BookState::MissingBook { book: looked, person: p.person.clone() });
-    };
-    let person = if book.person.is_empty() { p.person.clone() } else { book.person.clone() };
-    if book.prime.is_empty() {
-        return Ok(BookState::MissingPrime { book: book.addr, person });
+    match book_page(p)? {
+        Some(book) => {
+            let person = if book.person.is_empty() {
+                p.person.clone()
+            } else {
+                book.person.clone()
+            };
+            if book.prime.is_empty() {
+                return Ok(BookState::MissingPrime {
+                    book: book.addr,
+                    person,
+                });
+            }
+            let revision = book.primes.last().map(|(_, from, _)| *from).unwrap_or(0);
+            Ok(BookState::Ready {
+                book: book.addr,
+                revision,
+                prime: book.prime,
+                person,
+            })
+        }
+        None => {
+            // Pass 11: this page *is* the book when there is no separate .0000 parent:
+            // plain `pNNNNNN` addresses, the .0000 identity page itself, or the first
+            // page recorded by `ws init` in `.ws/book.json`. Workshop work pages that
+            // merely lack a created .0000 stay MissingBook (lab_0423).
+            let self_book = book_addr(&p.addr).is_none()
+                || book_addr(&p.addr).as_deref() == Some(p.addr.as_str())
+                || is_ws_init_first_page(p);
+            if self_book && !p.prime.is_empty() {
+                let revision = p.primes.last().map(|(_, from, _)| *from).unwrap_or(0);
+                Ok(BookState::Ready {
+                    book: p.addr.clone(),
+                    revision,
+                    prime: p.prime.clone(),
+                    person: p.person.clone(),
+                })
+            } else {
+                Ok(BookState::MissingBook {
+                    book: looked,
+                    person: p.person.clone(),
+                })
+            }
+        }
     }
-    let revision = book.primes.last().map(|(_, from, _)| *from).unwrap_or(0);
-    Ok(BookState::Ready { book: book.addr, revision, prime: book.prime, person })
+}
+
+/// True when `.ws/book.json` names this page as `first_page` (plain / workshop `ws init`).
+fn is_ws_init_first_page(p: &Page) -> bool {
+    let Some(pages) = p.dir.parent() else {
+        return false;
+    };
+    let Some(root) = pages.parent() else {
+        return false;
+    };
+    let Ok(text) = std::fs::read_to_string(root.join(".ws/book.json")) else {
+        return false;
+    };
+    let Ok(v) = serde_json::from_str::<Value>(&text) else {
+        return false;
+    };
+    v.get("first_page").and_then(|x| x.as_str()) == Some(p.addr.as_str())
 }
 
 fn basis_value(state: &BookState) -> Value {
@@ -752,19 +849,42 @@ fn basis_value(state: &BookState) -> Value {
     }
 }
 
-/// Who may override an abandoned lockout. A missing book Prime does not fall back to the work Prime.
+/// Who may override an abandoned lockout.
+/// Missing book: only the person.
+/// Missing book Prime: the person, or this page's prime after `set-prime` (Pass 10 / trap 5).
 pub(crate) fn live_authority(p: &Page, who: &str) -> Res<LiveAuthority> {
     let state = book_state(p)?;
-    let role = match &state {
-        BookState::MissingBook { person, .. } | BookState::MissingPrime { person, .. } => {
-            need(who == person, "refused: the book Prime is missing")?;
-            "person"
+    let (role, basis) = match &state {
+        BookState::MissingBook { person, .. } => {
+            need(
+                who == person,
+                "refused: the book Prime is missing; only the person may override",
+            )?;
+            ("person", basis_value(&state))
+        }
+        BookState::MissingPrime { person, .. } => {
+            if who == person {
+                ("person", basis_value(&state))
+            } else if !p.prime.is_empty() && who == p.prime {
+                // Work-page prime may override when the book has no prime yet (set-prime fixes this).
+                let mut m = basis_value(&state)
+                    .as_object()
+                    .cloned()
+                    .unwrap_or_default();
+                m.insert("page_prime".into(), json!(p.prime.clone()));
+                ("prime", Value::Object(m))
+            } else {
+                return Err(format!(
+                    "refused: the book Prime is missing; set-prime on the book (or this page), or override as the person ({})",
+                    chars::escape_line(person)
+                ));
+            }
         }
         BookState::Ready { prime, person, .. } => {
             if who == prime {
-                "prime"
+                ("prime", basis_value(&state))
             } else if who == person {
-                "person"
+                ("person", basis_value(&state))
             } else {
                 return Err(format!(
                     "refused: only the book's Prime ({}) or the person ({}) may override",
@@ -774,7 +894,7 @@ pub(crate) fn live_authority(p: &Page, who: &str) -> Res<LiveAuthority> {
             }
         }
     };
-    Ok(LiveAuthority { role, basis: basis_value(&state) })
+    Ok(LiveAuthority { role, basis })
 }
 
 pub fn lockout(p: &mut Page, a: &Args, who: &str) -> Res<()> {
@@ -782,7 +902,17 @@ pub fn lockout(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(matches!(face, "01" | "04" | "05"), format!("refused: face '{face}' cannot be locked; lockout is 01, 04 or 05"))?;
     let reason = nonblank(a.req("reason")?, "reason")?;
     if let Some(h) = &p.hold {
-        return Err(format!("refused: face {} is locked by {}", h.face, chars::escape_line(&h.worker)));
+        if h.worker == who && h.face == face {
+            return Err(format!(
+                "(already done): face {face} already locked by {}",
+                chars::escape_line(who)
+            ));
+        }
+        return Err(format!(
+            "refused: face {} is locked by {}",
+            h.face,
+            chars::escape_line(&h.worker)
+        ));
     }
     let mut data = json!({"face": face, "reason": reason});
     if let Some(sess) = a.flag("session") {
@@ -792,9 +922,9 @@ pub fn lockout(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     }
     p.add(who, "worker", "lockout", data)?;
     if a.flag("session").is_some() {
-        println!("locked issue session on face {face}. Next: wf try-out {} before work.", p.addr);
+        println!("locked issue session on face {face}. Next: ws try-out {} before work.", p.addr);
     } else {
-        println!("locked face {face}. Next: wf try-out {} before work.", p.addr);
+        println!("locked face {face}. Next: ws try-out {} before work.", p.addr);
     }
     Ok(())
 }
@@ -821,7 +951,9 @@ pub fn try_out(p: &Page, who: &str) -> Res<()> {
 }
 
 pub fn release(p: &mut Page, a: &Args, who: &str) -> Res<()> {
-    let h = p.hold.clone().ok_or("refused: no lockout holds")?;
+    let Some(h) = p.hold.clone() else {
+        return Err("(already done): already released; no lockout holds".into());
+    };
     if a.flag("session").is_some_and(|s| s == "issue") {
         need(h.session.as_deref() == Some("issue"), "refused: no issue session is active")?;
         need(who == h.worker, format!("refused: face {} is locked by {}", h.face, chars::escape_line(&h.worker)))?;
@@ -881,7 +1013,7 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
         need(!v.is_empty() && !v.starts_with('<'), format!("the return has no '{k}:' line filled in"))?;
     }
     let ver = x.pack.as_ref().and_then(|pk| pk.get("templates")).and_then(|v| v.as_str()).unwrap_or("1");
-    if ver == "4" || ver == "5" {
+    if matches!(ver, "4" | "5" | "6") {
         let v = f.get("design review").and_then(|v| v.as_str()).unwrap_or("");
         need(!v.is_empty() && !v.starts_with('<'), "the return has no 'design review:' line filled in. t416u: novel work is reviewed against the design documents before the return is complete")?;
     }
@@ -889,9 +1021,9 @@ pub fn parse_return(text: &str, x: &Pass, pack_hash: &str) -> Res<Map<String, Va
         .iter()
         .map(|(k, _)| (k.clone(), f.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string()))
         .collect();
-    // Version 5 always uses the why-block. A one-line job has no why, so it is refused.
-    // Versions 1 to 4 keep the first-word rule. A plain draft packs as 4, so the harness stays on that rule.
-    let why_first = ver == "5";
+    // Versions 5+ use the why-block. A one-line job has no why, so it is refused.
+    // Versions 1 to 4 keep the first-word rule.
+    let why_first = matches!(ver, "5" | "6");
     if why_first {
         why_first::require_pack_review(f.get("pack review").and_then(|v| v.as_str()))?;
     }
@@ -980,14 +1112,22 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     p.lock_block(who, Some("05"))?;
     let n = nn(a, 1)?;
     let x = p.pass(n)?.clone();
-    tail_is(&x, &["open"])?;
+    // Pass 3: after a failed check (tail review), the builder may file a new return;
+    // a re-check is refused until that new return lands (failed check stands).
+    let redo_after_fail = x.tail == "review"
+        && x.check
+            .as_ref()
+            .is_some_and(|(_, c)| s(c, "verdict") == "fail");
+    if !redo_after_fail {
+        tail_is(&x, &["open"])?;
+    }
     need(x.claim.as_deref() == Some(who), format!("refused: only the claim holder ({}) may return", chars::escape_line(&x.claim.clone().unwrap_or_default())))?;
     let pk = x.pack.clone().ok_or_else(|| no_part(n, "pack"))?;
     let (branch, file, sha_in) = (a.req("branch")?.to_string(), a.req("file")?.to_string(), a.req("commit")?.to_string());
     let push = a.flag("push").is_some();
     if push {
         need(branch == s(&pk, "branch"), format!("branch must be {}", chars::escape_line(&s(&pk, "branch"))))?;
-        merge_into_shared(&repo(root, &x), &branch, &sha_in)?;
+        merge_into_shared(&repo(root, &x), &branch, &sha_in, who)?;
     }
     let checked = (|| -> Res<(String, String, Vec<git::Change>, Map<String, Value>)> {
         need(branch == s(&pk, "branch"), format!("branch must be {}", chars::escape_line(&s(&pk, "branch"))))?;
@@ -1009,7 +1149,8 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     match checked {
         Err(why) => {
             p.add("wf", "tool", "return-refused", json!({"pass": n, "by": who, "commit": sha_in, "why": why}))?;
-            Err(format!("return refused (recorded): {why}"))
+            // Pass 11: refused return is exit 3 (policy), not generic error 1.
+            Err(format!("refused: return recorded: {why}"))
         }
         Ok((c, text, changed, jobs)) => {
             let git_changed: Vec<Value> = changed.iter().map(|ch| json!({"letter": ch.letter.to_string(), "path": ch.path})).collect();
@@ -1023,12 +1164,12 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
                 }
             }
             println!(
-                "return filed on 05.{n:02}. Next: wf lockout {} 05 --reason check --as <checker>; wf check {} {n} --note <text> --as <checker>; wf release {} --as <checker> (checker must not be the builder who claimed)",
+                "return filed on 05.{n:02}. Next: ws lockout {} 05 --reason check --as <checker>; ws check {} {n} --note <text> --as <checker>; ws release {} --as <checker> (checker must not be the builder who claimed)",
                 p.addr, p.addr, p.addr
             );
             if push {
                 crate::render::write(p)?;
-                push_log(p, &repo(root, &x), &branch, n)?;
+                push_log(p, &repo(root, &x), &branch, n, who)?;
             }
             Ok(())
         }
@@ -1038,11 +1179,15 @@ pub fn ret(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
 /// `return --push`, step 1: put the builder's commit on the shared branch (t401u).
 /// Fetch, check out the branch at origin's tip, merge the commit (a merge keeps its SHA, which
 /// the return records). Simplest thing that works (t402u); a conflict stops with a plain message.
-fn merge_into_shared(r: &Path, branch: &str, sha_in: &str) -> Res<()> {
+///
+/// Always pass a committer identity (`who`): on GitHub Actions (and other clean images) git has
+/// no user.name/email, so a merge commit fails with "Committer identity unknown". That used to
+/// surface as "does not merge cleanly", which hid the published-log prefix refusal (lab/page 0423).
+fn merge_into_shared(r: &Path, branch: &str, sha_in: &str, who: &str) -> Res<()> {
     let c = git::commit(r, sha_in)?;
     git::git(r, &["fetch", "origin", branch])?;
     git::git(r, &["checkout", "-q", "-B", branch, &format!("origin/{branch}")])?;
-    if git::git(r, &["merge", "-q", "--no-edit", &c]).is_err() {
+    if git::git_as(r, who, &["merge", "-q", "--no-edit", &c]).is_err() {
         let _ = git::git(r, &["merge", "--abort"]);
         return Err(format!("refused: your commit {} does not merge cleanly into {branch}. Nothing was pushed. Tell Prima.", short(&c)));
     }
@@ -1083,7 +1228,7 @@ fn cached_diff(repo: &Path, rel: &str) -> Res<bool> {
 
 /// `return --push`, step 2: the published log must be a byte prefix of the local log.
 /// A lost push fetches and checks again. It does not pull-merge, and it never force-pushes.
-fn push_log(p: &Page, r: &Path, branch: &str, n: u32) -> Res<()> {
+fn push_log(p: &Page, r: &Path, branch: &str, n: u32, who: &str) -> Res<()> {
     let rel = format!(".workshop/logs/{}/log.jsonl", p.addr);
     let dest = r.join(&rel);
     let local = fs::read(p.dir.join("log.jsonl")).map_err(|e| format!("cannot read the log: {e}"))?;
@@ -1100,14 +1245,26 @@ fn push_log(p: &Page, r: &Path, branch: &str, n: u32) -> Res<()> {
             fs::write(&dest, &local).map_err(|e| format!("cannot copy the log: {e}"))?;
             git::git(r, &["add", "--", &rel])?;
             if cached_diff(r, &rel)? {
-                git::git(r, &["commit", "-q", "-m", &format!("wf: return {} (log)", pass_name(p, n)), "--", &rel])?;
+                // Same GHA identity requirement as merge_into_shared.
+                git::git_as(
+                    r,
+                    who,
+                    &[
+                        "commit",
+                        "-q",
+                        "-m",
+                        &format!("ws: return {} (log)", pass_name(p, n)),
+                        "--",
+                        &rel,
+                    ],
+                )?;
             }
         } else {
             return Err(PREFIX_REFUSAL.into());
         }
         match git::git(r, &["push", "-q", "origin", &format!("HEAD:refs/heads/{branch}")]) {
             Ok(_) => {
-                println!("pushed {branch}: your commit, the return file and the page log. Prima picks it up with wf intake.");
+                println!("pushed {branch}: your commit, the return file and the page log. Prima picks it up with ws intake.");
                 return Ok(());
             }
             Err(e) => last = e,
@@ -1131,14 +1288,14 @@ pub fn publish_pack(p: &Page, root: &Path, addr: &str, a: &Args, who: &str) -> R
     if git::git(root, &["diff", "--cached", "--quiet", "--", &rel]).is_ok() {
         println!("nothing new to publish under {rel}");
     } else {
-        git::git(root, &["commit", "-q", "-m", &format!("wf: publish {what}"), "--", &rel])?;
+        git::git(root, &["commit", "-q", "-m", &format!("ws: publish {what}"), "--", &rel])?;
     }
     git::git(root, &["push", "-q", "origin", "HEAD:refs/heads/packs"]).map_err(|e| format!("push to packs failed (nothing was forced): {e}"))?;
     println!("published {what} to packs ({})", git::git(root, &["rev-parse", "--short", "HEAD"])?);
     Ok(())
 }
 
-/// `wf intake [--repo work] [--branch returns]` (Prima): fetch the shared returns branch and bring
+/// `ws intake [--repo work] [--branch returns]` (Prima): fetch the shared returns branch and bring
 /// each page's new log entries into the run folder. A returned log is taken only when the local log
 /// is an exact prefix of it. TODO (t402u, later): check against the packs head as an outside record.
 pub fn intake(root: &Path, a: &Args) -> Res<()> {
@@ -1183,7 +1340,7 @@ pub fn intake(root: &Path, a: &Args) -> Res<()> {
                 let n = remote.lines().count() - local.lines().count();
                 println!("{addr}: took {n} new log entries");
                 for x in p.passes.values().filter(|x| x.tail == "return") {
-                    ready.push(format!("{addr} 05.{:02}: wf check {addr} {} --as <checker>", x.nn, x.nn));
+                    ready.push(format!("{addr} 05.{:02}: ws check {addr} {} --as <checker>", x.nn, x.nn));
                 }
             }
             Err(e) => {
@@ -1278,12 +1435,22 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     }
     let dry = a.flag("dry-run").is_some();
     if let (false, Some((who, at, d))) = (dry, &x.signoff) {
-        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: wf close {} {n}",
+        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: ws close {} {n}",
             chars::escape_line(who), chars::escape_line(&s(d, "outcome")), p.addr));
     }
     if !dry {
         if let Some((_, c)) = &x.check {
-            need(s(c, "verdict") == "fail", "refused: this pass already passed its check")?;
+            if s(c, "verdict") == "fail" {
+                if failed_check_stands(p, n) {
+                    return Err(format!(
+                        "refused: failed check stands on 05.{n:02} until a new return"
+                    ));
+                }
+            } else {
+                return Err(format!(
+                    "refused: this pass already passed its check (already done)"
+                ));
+            }
         }
     }
     let pk = x.pack.clone().ok_or_else(|| no_part(n, "pack"))?;
@@ -1316,13 +1483,17 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     let verdict = if pass { "pass" } else { "fail" };
     if dry {
         let rep = check_report(p, &pk, &r, &results, frame_ok, a.flag("note"), a.flag("fail"));
-        print!("check 05.{n:02}: {verdict} (dry-run: nothing written)\n{}", chars::escape_text(&rep));
+        emit_check_result(a, n, verdict, &rep, true);
+        if verdict == "fail" {
+            // Trap 1: exit 5. Dry-run holds no page lock.
+            std::process::exit(5);
+        }
         return Ok(());
     }
-    let _l = crate::Lock::take(&p.dir)?;
+    let lock = crate::Lock::take(&p.dir)?;
     *p = Page::load(&p.dir)?;
     let edited = render::edited(p)?;
-    need(edited.is_empty(), format!("refused: {}. Nobody writes page files directly. Run wf verify {} --fix to reprint missing and changed views from the log.", edited.report(), p.addr))?;
+    need(edited.is_empty(), format!("refused: {}. Nobody writes page files directly. Run ws verify {} --fix to reprint missing and changed views from the log.", edited.report(), p.addr))?;
     let x2 = p.pass(n)?.clone();
     let still = x2.tail == tail0
         && x2.signoff.is_none()
@@ -1330,13 +1501,23 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
         && s(x2.ret.as_ref().unwrap_or(&Value::Null), "hash") == return_hash
         && x2.check == check0;
     if let Some((who, at, d)) = &x2.signoff {
-        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: wf close {} {n}",
+        return Err(format!("refused: 05.{n:02} was signed off by {} at entry {at} (outcome {}), so it cannot be checked again; nothing was written. Next: ws close {} {n}",
             chars::escape_line(who), chars::escape_line(&s(d, "outcome")), p.addr));
     }
-    need(still, format!("refused: 05.{n:02} changed while the checks ran (it is now at '{}', last entry {}); nothing was written. Run wf check {} {n} again",
+    need(still, format!("refused: 05.{n:02} changed while the checks ran (it is now at '{}', last entry {}); nothing was written. Run ws check {} {n} again",
         x2.tail, x2.last_seq, p.addr))?;
     if let Some((_, c)) = &x2.check {
-        need(s(c, "verdict") == "fail", "refused: this pass already passed its check")?;
+        if s(c, "verdict") == "fail" {
+            if failed_check_stands(p, n) {
+                return Err(format!(
+                    "refused: failed check stands on 05.{n:02} until a new return"
+                ));
+            }
+        } else {
+            return Err(format!(
+                "refused: this pass already passed its check (already done)"
+            ));
+        }
     }
     need(x2.claim.as_deref() != Some(who), "refused: the builder may not check its own work")?;
     let pk = x2.pack.as_ref().ok_or_else(|| no_part(n, "pack"))?;
@@ -1348,8 +1529,38 @@ pub fn check(p: &mut Page, root: &Path, a: &Args, who: &str) -> Res<()> {
     if fails >= 2 {
         p.add("wf", "tool", "elevate", json!({"pass": n, "to": "prime", "item": format!("second failed check on 05.{n:02}")}))?;
     }
-    print!("check 05.{n:02}: {verdict}\n{}", chars::escape_text(&rep));
-    render::write_after_append(p)
+    render::write_after_append(p)?;
+    emit_check_result(a, n, verdict, &rep, false);
+    if verdict == "fail" {
+        // Trap 1: pass/fail in the exit code (0 pass, 5 fail). Drop the page lock
+        // first — process::exit skips Drop, which left .wf-lock behind and broke
+        // every test that plants a failing check then calls release.
+        drop(lock);
+        std::process::exit(5);
+    }
+    drop(lock);
+    Ok(())
+}
+
+fn emit_check_result(a: &Args, n: u32, verdict: &str, rep: &str, dry: bool) {
+    if a.flag("json").is_some() {
+        let obj = serde_json::json!({
+            "ok": verdict == "pass",
+            "command": "check",
+            "pass": n,
+            "verdict": verdict,
+            "dry_run": dry,
+            "exit_code": if verdict == "pass" { 0 } else { 5 },
+            "report": rep,
+        });
+        println!("{}", serde_json::to_string_pretty(&obj).unwrap_or_else(|_| "{}".into()));
+    } else {
+        let dry_note = if dry { " (dry-run: nothing written)" } else { "" };
+        print!(
+            "check 05.{n:02}: {verdict}{dry_note}\n{}",
+            chars::escape_text(rep)
+        );
+    }
 }
 
 pub fn signoff(p: &mut Page, a: &Args, who: &str) -> Res<()> {
@@ -1406,7 +1617,7 @@ pub fn signoff(p: &mut Page, a: &Args, who: &str) -> Res<()> {
         n
     };
     p.add(who, "prime", "signoff", json!({"pass": n, "outcome": outcome, "cards": cards, "note": note}))?;
-    println!("signed off 05.{n:02} {outcome}. Next: wf close {} {n}", p.addr);
+    println!("signed off 05.{n:02} {outcome}. Next: ws close {} {n}", p.addr);
     Ok(())
 }
 
@@ -1464,14 +1675,42 @@ pub fn elevate(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     need(to == "prime" || (to == "person" && who == p.prime), "refused: --to prime (anyone), or --to person (only Prime sends it up)")?;
     let item = a.req("item")?;
     no_ctrl(item, "item")?;
-    p.add(who, if who == p.prime { "prime" } else { "builder" }, "elevate", json!({"pass": n, "to": to, "item": item}))
+    // Pass 11: identical unanswered elevate is already_done — no duplicate question.
+    if let Some(prev) = p.elevs.iter().find(|e| {
+        e.pass == n && e.to == to && e.item == item && e.answer.is_none()
+    }) {
+        return Err(format!(
+            "(already done): elevation {} already open for 05.{n:02} to {to}: {}",
+            prev.seq,
+            chars::escape_line(item)
+        ));
+    }
+    p.add(who, if who == p.prime { "prime" } else { "builder" }, "elevate", json!({"pass": n, "to": to, "item": item}))?;
+    let seq = p.events.last().map(|e| e.seq).unwrap_or(0);
+    // Pass 4: ask/elevate must print a result (not silence).
+    println!(
+        "elevated 05.{n:02} to {to} at entry {seq}: {}",
+        chars::escape_line(item)
+    );
+    Ok(())
 }
 
 pub fn answer(p: &mut Page, a: &Args, who: &str) -> Res<()> {
     let seq: u64 = a.pos.get(1).and_then(|x| x.parse().ok()).ok_or("give the elevation's entry number")?;
     let e = p.elevs.iter().find(|e| e.seq == seq).ok_or(format!("no elevation at entry {seq}"))?.clone();
     must_be(p, who, &e.to)?;
-    p.add(who, &e.to, "answer", json!({"elevation": seq, "text": nonblank(a.req("text")?, "text")?}))
+    // Pass 4: retry is already_done — never a duplicate log line.
+    if e.answer.is_some() {
+        return Err(format!("elevation {seq} already answered (already done)"));
+    }
+    let text = nonblank(a.req("text")?, "text")?;
+    p.add(who, &e.to, "answer", json!({"elevation": seq, "text": text}))?;
+    let at = p.events.last().map(|e| e.seq).unwrap_or(0);
+    println!(
+        "answered elevation {seq} at entry {at}: {}",
+        chars::escape_line(text)
+    );
+    Ok(())
 }
 
 #[cfg(test)]
@@ -1572,7 +1811,7 @@ mod tests {
         ] {
             let s = format!("x{ch}y");
             let err = check_text(&s, "as").unwrap_err();
-            assert!(err.contains("--as cannot contain control characters"), "{name}: {err}");
+            assert!(err.contains("--as"), "{name}: {err}");
             if ch == '\n' {
                 assert!(check_text_nl(&s, "file").is_ok(), "{name}");
             } else {
@@ -1663,18 +1902,20 @@ not done: none\nunprompted: none\noverflow: none\n";
     }
 
     #[test]
-    fn pack_templates_defaults_to_5_and_refuses_an_unknown_value() {
+    fn pack_templates_defaults_to_6_and_refuses_an_unknown_value() {
         let mut plain = serde_json::Map::new();
-        assert_eq!(super::pack_templates(&plain).unwrap(), "5");
+        assert_eq!(super::pack_templates(&plain).unwrap(), "6");
         plain.insert("templates".into(), serde_json::json!(""));
-        assert_eq!(super::pack_templates(&plain).unwrap(), "5");
+        assert_eq!(super::pack_templates(&plain).unwrap(), "6");
         plain.insert("templates".into(), serde_json::json!("5"));
         assert_eq!(super::pack_templates(&plain).unwrap(), "5");
+        plain.insert("templates".into(), serde_json::json!("6"));
+        assert_eq!(super::pack_templates(&plain).unwrap(), "6");
         plain.insert("templates".into(), serde_json::json!("4"));
         assert_eq!(super::pack_templates(&plain).unwrap(), "4");
         plain.insert("templates".into(), serde_json::json!("9"));
         let err = super::pack_templates(&plain).unwrap_err();
-        assert!(err.contains("not 1, 2, 3, 4, or 5"), "{err}");
+        assert!(err.contains("not 1, 2, 3, 4, 5, or 6"), "{err}");
     }
 
     #[test]

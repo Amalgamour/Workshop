@@ -156,6 +156,13 @@ fn replay_override(actor: &str, role: &str, d: &Value) -> Res<()> {
             let person = b.get("person").and_then(|v| v.as_str()).unwrap_or("");
             if role == "person" && !person.is_empty() && actor == person {
                 Ok(())
+            } else if role == "prime" {
+                let page_prime = b.get("page_prime").and_then(|v| v.as_str()).unwrap_or("");
+                if !page_prime.is_empty() && actor == page_prime {
+                    Ok(())
+                } else {
+                    Err("refused: an override actor does not match the recorded page prime".into())
+                }
             } else {
                 Err("refused: an override actor does not match the recorded person".into())
             }
@@ -432,6 +439,19 @@ impl Page {
         if kind == "pack-delegate" {
             return crate::pack_delegate::check_entry(self, actor, d);
         }
+        // Pass 4: an elevation is answered once; a second answer does not load (log SoT).
+        if kind == "answer" {
+            let at = d["elevation"].as_u64().ok_or_else(|| "an answer with no elevation".to_string())?;
+            let Some(elev) = self.elevs.iter().find(|e| e.seq == at) else {
+                return Err(format!("an answer for elevation {at}, which was never elevated"));
+            };
+            if elev.answer.is_some() {
+                return Err(format!(
+                    "an answer for elevation {at}, which is already answered"
+                ));
+            }
+            return Ok(());
+        }
         if !PASS_KINDS.contains(&kind) {
             return Ok(());
         }
@@ -450,7 +470,21 @@ impl Page {
             "draft" | "pack" => &["draft"],
             "issue" | "claim" | "withdraw" => &["pack"],
             "unclaim" => &["open"],
-            "return-refused" | "return" => &["open"],
+            "return-refused" => &["open"],
+            // Pass 3: a new return is also allowed after a failed check (tail review).
+            "return" => {
+                if x.tail == "open" {
+                    &["open"][..]
+                } else if x.tail == "review"
+                    && x.check
+                        .as_ref()
+                        .is_some_and(|(_, c)| s(c, "verdict") == "fail")
+                {
+                    &["review"][..]
+                } else {
+                    &["open"][..]
+                }
+            }
             "check" => &["return", "review"],
             "signoff" | "close" => &["review"],
             _ => return Ok(()), // elevate: any drafted pass
@@ -473,14 +507,24 @@ impl Page {
                 _ => {}
             }
             commit_rule(kind, nn, d)?;
-            // Same as wf check: a re-check only after a failed check, and never after a signoff.
-            if let Some((_, c)) = &x.check {
-                if s(c, "verdict") != "fail" {
-                    return Err(format!("a re-check of 05.{nn:02}, whose last check passed"));
-                }
-            }
+            // Signoff wins the wording: once signed off, say that (not "failed stands").
             if x.signoff.is_some() {
                 return Err(format!("a check of 05.{nn:02} after its signoff"));
+            }
+            // Pass 3: a failed check stands until a new return (same spirit as the gate).
+            // Use pass tail, not event scan: during load(), events are empty until
+            // after apply finishes, so scanning self.events would miss the fail.
+            // Tail stays "review" after a fail; a newer return sets tail to "return".
+            if let Some((_, c)) = &x.check {
+                if s(c, "verdict") == "fail" {
+                    if x.tail == "review" {
+                        return Err(format!(
+                            "a re-check of 05.{nn:02} while a failed check still stands (need a new return)"
+                        ));
+                    }
+                } else {
+                    return Err(format!("a re-check of 05.{nn:02}, whose last check passed"));
+                }
             }
         }
         // A refused return keeps the raw attempt as evidence (axiom 6), so its commit is not checked.
