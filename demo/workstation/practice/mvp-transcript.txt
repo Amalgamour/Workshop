@@ -1,0 +1,274 @@
+workstation: Guided TUI session (plain text). Same commands for person and model (t939u).
+workstation: Type help for the full command list. Type stop to pause.
+workstation: You are codex-practice, builder. Right? (yes / no)
+workstation: > [codex-practice/builder] signed in. Pack: practice-01 tic-tac-toe warm-up
+[codex-practice/builder] BOARD  page 90.50.10.1701  pass 05.01  pack practice-01 tic-tac-toe warm-up
+-----------------------------------------------------------------
+OPEN                 CLAIMED              BLOCKED              DONE
+-----------------------------------------------------------------
+w01 Create tictacto…                                                            
+w02 Add two-player …                                                            
+w03 Get face 01 bef…                                                            
+w04 Implement winne…                                                            
+w05 Run the smoke c…                                                            
+-----------------------------------------------------------------
+Items (address = page / pass / wNN):
+  90.50.10.1701 / 05.01 / w01  [OPEN]  Create tictactoe.py with board print
+      why: Do create the file and print_board first because you need a visible board before turns or rules.
+      done-when: File path; print_board shows a 3x3 grid
+      Level 4 script, if blocked 3 search, then 1 LLM — Print a fixed layout is script work
+  90.50.10.1701 / 05.01 / w02  [OPEN]  Add two-player input loop
+      why: Do add the turn loop second because win detection is meaningless without moves on the board.
+      done-when: Alternating X and O on empty cells; reject illegal moves
+      Level 2 procedure, if blocked 4 script, then 1 LLM — Interactive loop needs a short procedure
+  90.50.10.1701 / 05.01 / w03  [OPEN]  Get face 01 before win detection
+      why: Do request face 01 before coding winner logic because this practice pack hides win rules until you ask (D169 warm-up).
+      done-when: A face request for 01 OR confirmation you read faces/01/RULES.md
+      Level 1 LLM, if blocked 0 Director, then 3 search — Face / law ask needs an LLM then Director
+  90.50.10.1701 / 05.01 / w04  [OPEN]  Implement winner() from face 01 rules
+      why: Do implement winner() fourth because the rules file is the authority after the face request, not guesses in code.
+      done-when: winner() matches RULES.md; game ends on win or draw
+      Level 1 LLM, if blocked 0 Director, then 3 search — Face / law ask needs an LLM then Director
+  90.50.10.1701 / 05.01 / w05  [OPEN]  Run the smoke check
+      why: Do run --smoke last because a green checker and a one-command proof close the warm-up without a long manual play session.
+      done-when: Output of: python3 tictactoe.py --smoke (must contain SMOKE OK)
+      Level 4 script, if blocked 2 procedure, then 1 LLM — Named checker script is script work
+Type: show job wNN | walk | help | stop
+
+[codex-practice/builder] workstation> workstation — guided TUI session (t918u / t939u / t944u)
+========================================================
+Person and model use the SAME commands. Everything prints as plain text.
+Type a command at the workstation> prompt, then Enter.
+
+Who you are
+-----------
+  Every action is prefixed with [name/role].
+  Sign-in happens when the session starts (yes/no).
+  who                 show current actor and role
+
+See the work (board = real pack items, not a second list)
+--------------------------------------------------------
+  show board          page / pass / items (wNN) and status
+  show pack           pack title, goals, done-when, grant
+  show links          paths: pack, .ws/, outbox, face 05
+  show job <wNN>      one item: why, goal, done-when, level card
+  answers             answers filed so far this session
+  levels              level sheet in plain words
+  levels --list-kinds kind codes (file only; page 1801 not seated)
+
+Do the work (core loop)
+-----------------------
+  walk                run the grammar walk on this pack (claim→work→return)
+  work <wNN>          work one item (same walk path, focused)
+  return              remind how returns are filed (outbox + face 05)
+  request <kind>      kinds: need | blocked | gap | face
+  report              remind report fields: attempted, verdict, body
+  check <page> <NN>   checker pass (shows actor; uses real check cmd)
+  signoff <page> <NN> --outcome … [--cards …]
+  close <page> <NN>   prime close (shows who acted; framing — not blocked)
+
+Stop / leave
+------------
+  stop                pause; session saved under .ws/sessions/
+  quit | exit | q     leave the session
+
+Help
+----
+  help | ? | h        this full text (scroll the console if needed)
+
+Accepted forms (refusals name one of these)
+------------------------------------------
+  show job w01
+  work w01
+  request blocked
+  walk
+  stop
+
+Notes
+-----
+  - Item ids are wNN under page / 05.NN (t944u). No t0001 board-only ids.
+  - Pass state lives in the Workshop log / face 05, not a shop/ folder (WS-D6).
+  - Framing only (t813u): no locks or guards. Actor is always shown.
+  - Grammar walk remains available as: workstation walk
+
+[codex-practice/builder] workstation> [codex-practice/builder] PACK practice-01 tic-tac-toe warm-up
+goals:
+  - Run workstation walk start to finish on your machine
+  - Build a tiny Python 3 tic-tac-toe with stdlib only (ASSUME-PRAC-1)
+  - File one face 01 request on purpose (D169)
+done-when: return.tg.json checks OK and accept_check.py prints PASS
+grant: demo/workstation/practice/worker/,demo/workstation/practice/faces/
+next: show board | show job w01
+
+[codex-practice/builder] workstation> [codex-practice/builder] JOB 90.50.10.1701 / 05.01 / w01
+name: Create tictactoe.py with board print
+status: OPEN
+why: Do create the file and print_board first because you need a visible board before turns or rules.
+goal: File path; print_board shows a 3x3 grid
+done-when: File path; print_board shows a 3x3 grid
+Level 4 script, if blocked 3 search, then 1 LLM — Print a fixed layout is script work
+holder: —
+next: work w01   or   walk
+
+[codex-practice/builder] workstation> [codex-practice/builder] claimed w01. Next: work w01  or  walk
+[codex-practice/builder] workstation> [codex-practice/builder] BOARD  page 90.50.10.1701  pass 05.01  pack practice-01 tic-tac-toe warm-up
+-----------------------------------------------------------------
+OPEN                 CLAIMED              BLOCKED              DONE
+-----------------------------------------------------------------
+w02 Add two-player …w01 Create tictacto…                                        
+w03 Get face 01 bef…                                                            
+w04 Implement winne…                                                            
+w05 Run the smoke c…                                                            
+-----------------------------------------------------------------
+Items (address = page / pass / wNN):
+  90.50.10.1701 / 05.01 / w01  [CLAIMED]  Create tictactoe.py with board print
+      why: Do create the file and print_board first because you need a visible board before turns or rules.
+      done-when: File path; print_board shows a 3x3 grid
+      Level 4 script, if blocked 3 search, then 1 LLM — Print a fixed layout is script work
+      holder: codex-practice
+  90.50.10.1701 / 05.01 / w02  [OPEN]  Add two-player input loop
+      why: Do add the turn loop second because win detection is meaningless without moves on the board.
+      done-when: Alternating X and O on empty cells; reject illegal moves
+      Level 2 procedure, if blocked 4 script, then 1 LLM — Interactive loop needs a short procedure
+  90.50.10.1701 / 05.01 / w03  [OPEN]  Get face 01 before win detection
+      why: Do request face 01 before coding winner logic because this practice pack hides win rules until you ask (D169 warm-up).
+      done-when: A face request for 01 OR confirmation you read faces/01/RULES.md
+      Level 1 LLM, if blocked 0 Director, then 3 search — Face / law ask needs an LLM then Director
+  90.50.10.1701 / 05.01 / w04  [OPEN]  Implement winner() from face 01 rules
+      why: Do implement winner() fourth because the rules file is the authority after the face request, not guesses in code.
+      done-when: winner() matches RULES.md; game ends on win or draw
+      Level 1 LLM, if blocked 0 Director, then 3 search — Face / law ask needs an LLM then Director
+  90.50.10.1701 / 05.01 / w05  [OPEN]  Run the smoke check
+      why: Do run --smoke last because a green checker and a one-command proof close the warm-up without a long manual play session.
+      done-when: Output of: python3 tictactoe.py --smoke (must contain SMOKE OK)
+      Level 4 script, if blocked 2 procedure, then 1 LLM — Named checker script is script work
+Type: show job wNN | walk | help | stop
+
+[codex-practice/builder] workstation> Levels (Director numbering)
+0 Director — person decides
+1 LLM — large language model
+2 procedure — refined compute / checklist
+3 search — small SeqAddr search (stand-in until seated)
+4 script — cheapest: named script or hash check
+
+Rule: try the highest number first (cheapest). Climb toward 0 when blocked.
+Each item shows primary / second / third as plain words.
+Rules file: ./.ws/level-rules.txt
+(ASSUME-WS-LEVELS-1: seated page 90.50.10.1801 not on this branch yet)
+
+[codex-practice/builder] workstation> [codex-practice/builder] starting grammar walk (full pack)…
+workstation: Workstation guided CLI (grammar walk). Framing loop only. Type stop to pause.
+workstation: You are codex-practice, builder. Right? (yes / no)
+> workstation: Signed in.
+workstation: Pack: practice-01 tic-tac-toe warm-up · grammar tg-0.1
+workstation: Goals: Run workstation walk start to finish on your machine; Build a tiny Python 3 tic-tac-toe with stdlib only (ASSUME-PRAC-1); File one face 01 request on purpose (D169)
+workstation: Lead work items (lead why shown; you are not asked a job why):
+workstation:   w01: Create tictactoe.py with board print
+workstation:     lead why: Do create the file and print_board first because you need a visible board before turns or rules.
+workstation:     axiom cite (optional): 5
+workstation:     prompt: (What was the outcome?)
+workstation:   w02: Add two-player input loop
+workstation:     lead why: Do add the turn loop second because win detection is meaningless without moves on the board.
+workstation:     prompt: (What was the outcome?)
+workstation:   w03: Get face 01 before win detection
+workstation:     lead why: Do request face 01 before coding winner logic because this practice pack hides win rules until you ask (D169 warm-up).
+workstation:     prompt: (What was the outcome?)
+workstation:   w04: Implement winner() from face 01 rules
+workstation:     lead why: Do implement winner() fourth because the rules file is the authority after the face request, not guesses in code.
+workstation:     prompt: (What was the outcome?)
+workstation:   w05: Run the smoke check
+workstation:     lead why: Do run --smoke last because a green checker and a one-command proof close the warm-up without a long manual play session.
+workstation:     prompt: (What was the outcome?)
+workstation: --- Item 1 of 5 ---
+workstation: Item w01: Create tictactoe.py with board print
+workstation: What was the outcome?
+> workstation: w01: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w01: Output files to hash (comma-separated paths relative to worker root; empty to skip extras):
+> workstation: w01: Optional insight — empty / reason / issue (or stop)
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: --- Item 2 of 5 ---
+workstation: Item w02: Add two-player input loop
+workstation: What was the outcome?
+> workstation: w02: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w02: Output files to hash (comma-separated paths relative to worker root; empty to skip extras):
+> workstation: w02: Optional insight — empty / reason / issue (or stop)
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: --- Item 3 of 5 ---
+workstation: Item w03: Get face 01 before win detection
+workstation: What was the outcome?
+> workstation: w03: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w03: Request kind? need / blocked / gap / face (or stop)
+> workstation: w03: Why (reasoning). Axiom number only if it changes the outcome (optional):
+> workstation: w03: Axiom number if it changes the outcome (empty to skip):
+> workstation: w03: Which face to write or request? 01-08 (default 01)
+> workstation: w03: Path to face text to write now (relative to worker root; empty = request only, do not write):
+> workstation: Noted face 01 request only. Results still return via face 05 tails (D169).
+workstation: w03: Output files to hash (comma-separated paths relative to worker root; empty to skip extras):
+> workstation: w03: Optional insight — empty / reason / issue (or stop)
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: --- Item 4 of 5 ---
+workstation: Item w04: Implement winner() from face 01 rules
+workstation: What was the outcome?
+> workstation: w04: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w04: Output files to hash (comma-separated paths relative to worker root; empty to skip extras):
+> workstation: w04: Optional insight — empty / reason / issue (or stop)
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: --- Item 5 of 5 ---
+workstation: Item w05: Run the smoke check
+workstation: What was the outcome?
+> workstation: w05: Did you complete this task successfully (no extra permission needed)? (yes / no / stop)
+> workstation: w05: Output files to hash (comma-separated paths relative to worker root; empty to skip extras):
+> workstation: w05: Optional insight — empty / reason / issue (or stop)
+> workstation: Next: continue the walk (or check the return when the pack is done).
+workstation: Return filed: ./.ws/outbox/return.tg.json
+workstation: Face 05 return logged as tail FF.return (no new faced page — D169): /tmp/ws-core-loop/demo/workstation/practice/packs/pages/90.50.10.1701/05.01/FF.return
+workstation: Done. Check with: python docs/design/template-grammar/check.py --pack /tmp/ws-core-loop/demo/workstation/practice/pack.tg.json --return ./.ws/outbox/return.tg.json
+[codex-practice/builder] walk finished. Board refreshed.
+[codex-practice/builder] workstation> [codex-practice/builder] BOARD  page 90.50.10.1701  pass 05.01  pack practice-01 tic-tac-toe warm-up
+-----------------------------------------------------------------
+OPEN                 CLAIMED              BLOCKED              DONE
+-----------------------------------------------------------------
+w02 Add two-player …w01 Create tictacto…                                        
+w03 Get face 01 bef…                                                            
+w04 Implement winne…                                                            
+w05 Run the smoke c…                                                            
+-----------------------------------------------------------------
+Items (address = page / pass / wNN):
+  90.50.10.1701 / 05.01 / w01  [CLAIMED]  Create tictactoe.py with board print
+      why: Do create the file and print_board first because you need a visible board before turns or rules.
+      done-when: File path; print_board shows a 3x3 grid
+      Level 4 script, if blocked 3 search, then 1 LLM — Print a fixed layout is script work
+      holder: codex-practice
+  90.50.10.1701 / 05.01 / w02  [OPEN]  Add two-player input loop
+      why: Do add the turn loop second because win detection is meaningless without moves on the board.
+      done-when: Alternating X and O on empty cells; reject illegal moves
+      Level 2 procedure, if blocked 4 script, then 1 LLM — Interactive loop needs a short procedure
+  90.50.10.1701 / 05.01 / w03  [OPEN]  Get face 01 before win detection
+      why: Do request face 01 before coding winner logic because this practice pack hides win rules until you ask (D169 warm-up).
+      done-when: A face request for 01 OR confirmation you read faces/01/RULES.md
+      Level 1 LLM, if blocked 0 Director, then 3 search — Face / law ask needs an LLM then Director
+  90.50.10.1701 / 05.01 / w04  [OPEN]  Implement winner() from face 01 rules
+      why: Do implement winner() fourth because the rules file is the authority after the face request, not guesses in code.
+      done-when: winner() matches RULES.md; game ends on win or draw
+      Level 1 LLM, if blocked 0 Director, then 3 search — Face / law ask needs an LLM then Director
+  90.50.10.1701 / 05.01 / w05  [OPEN]  Run the smoke check
+      why: Do run --smoke last because a green checker and a one-command proof close the warm-up without a long manual play session.
+      done-when: Output of: python3 tictactoe.py --smoke (must contain SMOKE OK)
+      Level 4 script, if blocked 2 procedure, then 1 LLM — Named checker script is script work
+Type: show job wNN | walk | help | stop
+
+[codex-practice/builder] workstation> [codex-practice/builder] ANSWERS
+  w01: {"claimed":true}
+
+[codex-practice/builder] workstation> [codex-practice/builder] LINKS
+root: .
+pack: ./../pack.tg.json
+.ws: ./.ws
+outbox: ./.ws/outbox
+sessions: ./.ws/sessions
+sign-in.log: ./.ws/sign-in.log
+packs_root: ../packs
+face05: 90.50.10.1701 / 05.01
+next: show pack | show board
+
+[codex-practice/builder] workstation> [codex-practice/builder] bye
