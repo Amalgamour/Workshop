@@ -127,6 +127,7 @@ fn create_issue_pull(root: &Path) {
             "f",
             "--items",
             "w01:x",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

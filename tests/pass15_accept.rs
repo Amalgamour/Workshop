@@ -136,6 +136,7 @@ fn issued_pulled(root: &Path, id: &str) {
             "accept integrate baseline",
             "--items",
             "w01:do it",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

@@ -137,6 +137,7 @@ fn issued(root: &Path, id: &str) {
             "returns integrity",
             "--items",
             "w01:do it",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

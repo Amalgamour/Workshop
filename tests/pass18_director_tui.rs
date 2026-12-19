@@ -110,6 +110,7 @@ fn seed_gate_book(root: &Path) {
             "pass 18",
             "--items",
             "w01:do the thing",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

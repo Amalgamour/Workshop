@@ -132,6 +132,7 @@ fn create_issue_pull(root: &Path, id: &str, builder: &str) {
             "w01:x",
             "--file-permissions",
             "src/",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

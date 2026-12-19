@@ -92,6 +92,7 @@ fn unknown_flag_on_packs_create_refuses() {
             "o",
             "--starting-revision",
             "HEAD",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

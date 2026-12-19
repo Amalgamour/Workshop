@@ -335,13 +335,63 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
             match sub {
                 "create" => {
                     need_who(who)?;
-                    let id = a.req_flag("id")?;
-                    let builder = a.req_flag("builder")?;
-                    let checker = a.req_flag("checker")?;
-                    let objective = a.req_flag("objective")?;
-                    let reason = a.flag("reason").unwrap_or("");
-                    let items = a.flag("items").unwrap_or("w01:investigate");
                     let mut extra = json!({});
+                    let mut id = a.flag("id").unwrap_or("").to_string();
+                    let mut builder = a.flag("builder").unwrap_or("").to_string();
+                    let mut checker = a.flag("checker").unwrap_or("").to_string();
+                    let mut objective = a.flag("objective").unwrap_or("").to_string();
+                    let mut reason = a.flag("reason").unwrap_or("").to_string();
+                    let mut items = a
+                        .flag("items")
+                        .unwrap_or("w01:investigate")
+                        .to_string();
+                    if let Some(path) = a.flag("from-file") {
+                        let loaded = load_pack_create_from_file(path)?;
+                        if id.is_empty() {
+                            id = loaded.id;
+                        }
+                        if builder.is_empty() {
+                            builder = loaded.builder;
+                        }
+                        if checker.is_empty() {
+                            checker = loaded.checker;
+                        }
+                        if objective.is_empty() {
+                            objective = loaded.objective;
+                        }
+                        if reason.is_empty() {
+                            reason = loaded.reason;
+                        }
+                        if a.flag("items").is_none() && !loaded.items.is_empty() {
+                            items = loaded.items;
+                        }
+                        if let Some(obj) = loaded.extra.as_object() {
+                            for (k, v) in obj {
+                                extra[k] = v.clone();
+                            }
+                        }
+                    }
+                    if id.is_empty() {
+                        return Err((ExitCode::Invalid, "missing --id (or from-file id)".into()));
+                    }
+                    if builder.is_empty() {
+                        return Err((
+                            ExitCode::Invalid,
+                            "missing --builder (or from-file builder)".into(),
+                        ));
+                    }
+                    if checker.is_empty() {
+                        return Err((
+                            ExitCode::Invalid,
+                            "missing --checker (or from-file checker)".into(),
+                        ));
+                    }
+                    if objective.is_empty() {
+                        return Err((
+                            ExitCode::Invalid,
+                            "missing --objective (or from-file objective)".into(),
+                        ));
+                    }
                     for (flag, key) in [
                         ("predecessor", "predecessor"),
                         ("priority", "priority"),
@@ -361,8 +411,13 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                             extra[key] = json!(v);
                         }
                     }
+                    if a.flag("non-git").is_some() {
+                        extra["non_git"] = json!(true);
+                    }
                     store
-                        .packs_create(who, id, builder, checker, objective, reason, items, &extra)
+                        .packs_create(
+                            who, &id, &builder, &checker, &objective, &reason, &items, &extra,
+                        )
                         .map_err(map_store_err)
                 }
                 "supersede" => {
@@ -645,6 +700,131 @@ fn map_store_err(e: store::StoreErr) -> (ExitCode, String) {
     }
 }
 
+struct PackCreateFile {
+    id: String,
+    builder: String,
+    checker: String,
+    objective: String,
+    reason: String,
+    items: String,
+    extra: Value,
+}
+
+/// W2: strict schema for `packs create --from-file`.
+fn load_pack_create_from_file(path: &str) -> Result<PackCreateFile, (ExitCode, String)> {
+    let raw = std::fs::read_to_string(path).map_err(|e| {
+        (
+            ExitCode::Invalid,
+            format!("--from-file read failed: {e}"),
+        )
+    })?;
+    let v: Value = serde_json::from_str(&raw).map_err(|e| {
+        (
+            ExitCode::Invalid,
+            format!("--from-file malformed JSON: {e}"),
+        )
+    })?;
+    let obj = v.as_object().ok_or((
+        ExitCode::Invalid,
+        "--from-file must be a JSON object".into(),
+    ))?;
+    const ALLOWED: &[&str] = &[
+        "id",
+        "builder",
+        "checker",
+        "objective",
+        "reason",
+        "items",
+        "predecessor",
+        "priority",
+        "acceptance",
+        "core_designs",
+        "core-designs",
+        "governing_rules",
+        "governing-rules",
+        "fixtures",
+        "required_outputs",
+        "required-outputs",
+        "failure_cases",
+        "failure-cases",
+        "stop_conditions",
+        "stop-conditions",
+        "return_route",
+        "return-route",
+        "branch",
+        "start",
+        "starting_revision",
+        "file_permissions",
+        "file-permissions",
+        "non_git",
+        "non-git",
+    ];
+    for k in obj.keys() {
+        if !ALLOWED.contains(&k.as_str()) {
+            return Err((
+                ExitCode::Invalid,
+                format!("--from-file unknown key '{k}'"),
+            ));
+        }
+    }
+    let get = |k: &str| -> String {
+        obj.get(k)
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string()
+    };
+    let mut extra = json!({});
+    for (k, v) in obj {
+        let mk: String = match k.as_str() {
+            "core-designs" => "core_designs".into(),
+            "governing-rules" => "governing_rules".into(),
+            "required-outputs" => "required_outputs".into(),
+            "failure-cases" => "failure_cases".into(),
+            "stop-conditions" => "stop_conditions".into(),
+            "return-route" => "return_route".into(),
+            "file-permissions" => "file_permissions".into(),
+            "start" | "starting_revision" => "starting_revision".into(),
+            "non-git" | "non_git" => "non_git".into(),
+            other => other.to_string(),
+        };
+        if matches!(
+            mk.as_str(),
+            "id" | "builder" | "checker" | "objective" | "reason" | "items"
+        ) {
+            continue;
+        }
+        if mk == "non_git" {
+            let truthy = match v {
+                Value::Bool(b) => *b,
+                Value::String(s) => s.is_empty() || s == "true" || s == "1",
+                _ => false,
+            };
+            extra["non_git"] = json!(truthy);
+        } else if let Some(s) = v.as_str() {
+            extra[mk] = json!(s);
+        } else {
+            return Err((
+                ExitCode::Invalid,
+                format!("--from-file key '{k}' must be a string (or bool for non_git)"),
+            ));
+        }
+    }
+    let items = get("items");
+    Ok(PackCreateFile {
+        id: get("id"),
+        builder: get("builder"),
+        checker: get("checker"),
+        objective: get("objective"),
+        reason: get("reason"),
+        items: if items.is_empty() {
+            "w01:investigate".into()
+        } else {
+            items
+        },
+        extra,
+    })
+}
+
 /// Global flags accepted on every gate command (parsed before dispatch).
 const GATE_GLOBAL_FLAGS: &[&str] = &["as", "json"];
 
@@ -682,7 +862,7 @@ fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
                 "require-approval",
             ],
             "set-objective" => &["text"],
-            "protect" => &["paths"],
+            "protect" | "set-protected-paths" => &["paths"],
             _ => &[],
         },
         "workers" => match sub {

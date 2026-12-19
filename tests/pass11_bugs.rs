@@ -144,6 +144,7 @@ fn returns_submit_retry_is_already_done_6_no_duplicate() {
             "fix return idempotency",
             "--reason",
             "pass 11",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

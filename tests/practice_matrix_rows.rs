@@ -104,6 +104,7 @@ fn create_pack(root: &Path, id: &str) {
             "objective reason",
             "--items",
             "w01:one item",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

@@ -308,6 +308,7 @@ fn high_recorded_cost_never_refuses_work() {
             "no paid refuse",
             "--items",
             "w01:go",
+            "--non-git",
             "--as",
             "codex-prime",
             "--json",

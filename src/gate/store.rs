@@ -1197,6 +1197,12 @@ impl Store {
         self.require_worker_capability(checker, "checker")?;
         let items = parse_items(items_raw)?;
         let project = book_project_name(&self.root).unwrap_or_else(|| "unnamed".into());
+        let non_git = extra["non_git"].as_bool() == Some(true)
+            || extra["non_git"].as_str() == Some("true")
+            || extra["non_git"].as_str() == Some("");
+        let start_in = extra["starting_revision"].as_str().unwrap_or("").trim();
+        let starting_revision =
+            resolve_pack_start(&self.root, start_in, non_git, /*explicit*/ !start_in.is_empty())?;
         // Codex §5 assignment fields (defaults empty; present so PACK is complete).
         let mut pack = json!({
             "id": id,
@@ -1206,7 +1212,8 @@ impl Store {
             "builder": builder,
             "checker": checker,
             "priority": extra["priority"].as_str().unwrap_or(""),
-            "starting_revision": extra["starting_revision"].as_str().unwrap_or(""),
+            "starting_revision": starting_revision,
+            "non_git": non_git,
             "predecessor": extra["predecessor"].as_str().unwrap_or("none"),
             "branch": extra["branch"].as_str().unwrap_or(""),
             "file_permissions": extra["file_permissions"].as_str().unwrap_or(""),
@@ -1329,6 +1336,7 @@ impl Store {
         // Pass 16 / 1.4: Prime issues assignments.
         self.require_prime_actor(actor)?;
         let pack = self.load_pack(id)?;
+        assert_pack_start_ok(&self.root, &pack)?;
         let state = pack["state"].as_str().unwrap_or("");
         if state == "Issued" {
             return Err(StoreErr::AlreadyDone(format!("pack {id} already issued")));
@@ -1660,6 +1668,10 @@ impl Store {
             && pack["builder"].as_str().unwrap_or("").is_empty() == false
         {
             issues.push("builder and checker must differ".into());
+        }
+        // W2: resolvable --start when the workspace is a Git repo (unless non_git).
+        if let Err(e) = assert_pack_start_ok(&self.root, &pack) {
+            issues.push(e.to_string());
         }
         let valid = issues.is_empty();
         if !valid {
@@ -2952,6 +2964,7 @@ fn apply_event(
                     "checker": body["checker"],
                     "priority": body["priority"].as_str().unwrap_or(""),
                     "starting_revision": body["starting_revision"].as_str().unwrap_or(""),
+                    "non_git": body["non_git"].as_bool().unwrap_or(false),
                     "predecessor": body["predecessor"].as_str().unwrap_or("none"),
                     "branch": body["branch"].as_str().unwrap_or(""),
                     "file_permissions": body["file_permissions"].as_str().unwrap_or(""),
@@ -3780,6 +3793,47 @@ fn git_rev_parse(root: &Path, rev: &str) -> SRes<String> {
         )));
     }
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+fn is_git_repo(root: &Path) -> bool {
+    root.join(".git").exists()
+}
+
+/// W2: resolve `--start` against Git when required.
+/// - Git workspace + no `--non-git`: `--start` required and must `rev-parse`.
+/// - Explicit `--start` always must resolve (even with `--non-git`).
+/// - Non-git workspace with empty start: allowed (empty string).
+fn resolve_pack_start(root: &Path, start: &str, non_git: bool, explicit: bool) -> SRes<String> {
+    let start = start.trim();
+    if !start.is_empty() {
+        return git_rev_parse(root, start);
+    }
+    if explicit {
+        // empty explicit should not happen; treat as missing
+    }
+    if is_git_repo(root) && !non_git {
+        return Err(StoreErr::Refused(
+            "missing --start <git-rev> (workspace is a Git repo); pass a resolvable revision or --non-git"
+                .into(),
+        ));
+    }
+    Ok(String::new())
+}
+
+fn assert_pack_start_ok(root: &Path, pack: &Value) -> SRes<()> {
+    let non_git = pack["non_git"].as_bool() == Some(true);
+    let start = pack["starting_revision"].as_str().unwrap_or("").trim();
+    if !start.is_empty() {
+        let _ = git_rev_parse(root, start)?;
+        return Ok(());
+    }
+    if is_git_repo(root) && !non_git {
+        return Err(StoreErr::Refused(
+            "pack starting_revision is empty in a Git workspace; set --start at create or use --non-git"
+                .into(),
+        ));
+    }
+    Ok(())
 }
 
 fn git_diff_names(root: &Path, a: &str, b: &str) -> SRes<Vec<String>> {
