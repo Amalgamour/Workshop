@@ -19,6 +19,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const GATE_DIR: &str = ".ws/gate";
 const EVENTS: &str = "events.jsonl";
 const META: &str = "meta.json";
+/// W2: append-only refusal attempt receipts (audit evidence beside events.jsonl; not a work list).
+const REFUSALS: &str = "refusals.jsonl";
 
 /// Pass 17b / Q-USAGE (3.13): Director ruling Dec 16 — empty hook, not a live provider meter.
 pub const USAGE_NOT_WIRED: &str = "not wired (Director ruling Dec 16)";
@@ -2215,6 +2217,18 @@ impl Store {
                 pack["state"]
             )));
         }
+        let checker = pack["checker"].as_str().unwrap_or("").to_string();
+        // W2 / Worldcraft Prime: only designated checker or Prime/Director may assign.
+        let prime = book_prime(&self.root).unwrap_or_default();
+        let director = book_director(&self.root).unwrap_or_default();
+        let allowed = actor == checker
+            || (!prime.is_empty() && actor == prime)
+            || (!director.is_empty() && actor == director);
+        if !allowed {
+            return Err(StoreErr::Refused(format!(
+                "checks assign refused: only designated checker ({checker}) or Prime/Director may assign, not {actor}"
+            )));
+        }
         let max_fail = self.project["limits"]["max_failed_attempts"]
             .as_u64()
             .unwrap_or(0);
@@ -2239,7 +2253,6 @@ impl Store {
         if let Some(reason) = failed_check_blocks_assign(&pack) {
             return Err(StoreErr::Refused(reason));
         }
-        let checker = pack["checker"].as_str().unwrap_or("").to_string();
         let ev = self.append(
             "check.assign",
             actor,
@@ -3842,6 +3855,34 @@ fn git_rev_parse(root: &Path, rev: &str) -> SRes<String> {
 
 fn is_git_repo(root: &Path) -> bool {
     root.join(".git").exists()
+}
+
+/// W2: append one refusal receipt to `.ws/gate/refusals.jsonl` (append-only; WS-D6).
+pub fn append_refusal_receipt(
+    root: &Path,
+    actor: &str,
+    operation: &str,
+    pack_id: Option<&str>,
+    reason: &str,
+) -> Result<(), String> {
+    let gate = root.join(GATE_DIR);
+    fs::create_dir_all(&gate).map_err(|e| e.to_string())?;
+    let path = gate.join(REFUSALS);
+    let mut f = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)
+        .map_err(|e| e.to_string())?;
+    let row = json!({
+        "unix": now_unix(),
+        "actor": actor,
+        "operation": operation,
+        "pack_id": pack_id.unwrap_or(""),
+        "reason": reason,
+    });
+    let line = serde_json::to_string(&row).map_err(|e| e.to_string())?;
+    writeln!(f, "{line}").map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 /// W2: resolve `--start` against Git when required.

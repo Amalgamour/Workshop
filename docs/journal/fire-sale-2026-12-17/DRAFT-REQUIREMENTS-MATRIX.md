@@ -67,7 +67,7 @@
 | 2.30 | A way to retrieve events since a known checkpoint. | built | `cargo test --test practice_matrix_rows row_2_30_events_list_since_checkpoint` | practice_matrix_rows (fire sale job 3). |
 | 2.31 | Access to the actual worker output, questions and evidence. | built | `cargo test --test pass14_returns submit_collects_evidence_and_process_output` |  |
 | 2.32 | Clear distinction between a requested action and a successfully completed action. | built | `cargo test --test pass14_returns submit_collects_evidence_and_process_output` |  |
-| 2.33 | No screen scraping / simulated keyboard / fragile terminal state | not built |  | No row id 2.33 in this 174 enum; inspect gap tracked under §2 packs inspect command. |
+| 2.33 | No screen scraping / simulated keyboard / fragile terminal state | not built |  | Policy/UX constraint; gate CLI is non-interactive JSON today, but no dedicated proving test pins anti-scraping. |
 | 3.1 | Worker identity. | built | `cargo test --test practice_matrix_rows row_3_1_worker_identity_on_status` | practice_matrix_rows (fire sale job 3). |
 | 3.2 | Model and actual provider. | built | `cargo test --test practice_matrix_rows row_3_2_model_and_provider_on_status` | practice_matrix_rows (fire sale job 3). Proves registered worker model/provider metadata is echoed on status — not a live provider check. |
 | 3.3 | Executable and verified version. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |

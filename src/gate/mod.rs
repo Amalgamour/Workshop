@@ -86,6 +86,17 @@ pub fn run(root: &Path, c: &str, a: &Args, who: &str) -> Result<(), (ExitCode, S
             }
         }
         Err((code, msg)) => {
+            if code == ExitCode::Refused {
+                let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("");
+                let pack_id = a.flag("id").or_else(|| a.flag("qid"));
+                let _ = store::append_refusal_receipt(
+                    root,
+                    who,
+                    &format!("{c} {sub}"),
+                    pack_id,
+                    &msg,
+                );
+            }
             emit(want_json, false, c, json!({}), Some((&code, &msg)));
             Err((code, msg))
         }
