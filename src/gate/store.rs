@@ -1671,8 +1671,23 @@ impl Store {
 
     pub fn packs_inspect(&self, id: Option<&str>) -> SRes<Value> {
         match id {
-            Some(id) => Ok(self.load_pack(id)?),
-            None => Ok(json!({ "packs": self.packs.values().cloned().collect::<Vec<_>>() })),
+            Some(id) => {
+                let mut pack = self.load_pack(id)?;
+                enrich_pack_check_scope(&mut pack);
+                Ok(pack)
+            }
+            None => {
+                let packs: Vec<_> = self
+                    .packs
+                    .values()
+                    .map(|p| {
+                        let mut p = p.clone();
+                        enrich_pack_check_scope(&mut p);
+                        p
+                    })
+                    .collect();
+                Ok(json!({ "packs": packs }))
+            }
         }
     }
 
@@ -2267,6 +2282,7 @@ impl Store {
         id: &str,
         outcome: &str,
         note: &str,
+        claims_file: Option<&str>,
     ) -> SRes<Value> {
         let outcome = match outcome {
             "pass" | "fail" => outcome,
@@ -2299,17 +2315,28 @@ impl Store {
             return Err(StoreErr::Refused(reason));
         }
         let return_seq = pack["returns"].as_array().map(|a| a.len()).unwrap_or(0);
-        let ev = self.append(
-            "check.submit",
-            actor,
-            json!({
-                "pack_id": id,
-                "outcome": outcome,
-                "note": note,
-                "pack_hash": pack["pack_hash"],
-                "return_seq": return_seq,
-            }),
-        )?;
+        let revision = pack["revision"].clone();
+        let pack_hash = pack["pack_hash"].clone();
+        let assessment = match claims_file {
+            Some(path) => {
+                let parsed = load_claims_assessment(path)?;
+                validate_assessment_linkage(&parsed, id, &revision, &pack_hash, return_seq)?;
+                Some(bind_assessment(parsed, id, &revision, &pack_hash, return_seq))
+            }
+            None => None,
+        };
+        let mut body = json!({
+            "pack_id": id,
+            "outcome": outcome,
+            "note": note,
+            "pack_hash": pack_hash,
+            "return_seq": return_seq,
+            "revision": revision,
+        });
+        if let Some(a) = assessment {
+            body["assessment"] = a;
+        }
+        let ev = self.append("check.submit", actor, body)?;
         let pack = self.load_pack(id)?;
         let chk = pack["checks"]
             .as_array()
@@ -3365,7 +3392,7 @@ fn apply_event(
                         .map(|a| a.len() as u64)
                 })
                 .unwrap_or(0);
-            let chk = json!({
+            let mut chk = json!({
                 "by": actor,
                 "outcome": outcome,
                 "note": body["note"],
@@ -3373,6 +3400,18 @@ fn apply_event(
                 "pack_hash": body["pack_hash"],
                 "return_seq": return_seq,
             });
+            if let Some(rev) = body.get("revision") {
+                chk["revision"] = rev.clone();
+            }
+            if let Some(assessment) = body.get("assessment") {
+                let (scope_status, claim_counts) = scope_status_from_assessment(assessment);
+                chk["assessment"] = assessment.clone();
+                chk["scope_status"] = json!(scope_status);
+                chk["claim_counts"] = claim_counts;
+            } else {
+                // Legacy binary pass/fail — no per-claim assessment.
+                chk["scope_status"] = json!("scope unclassified");
+            }
             let pack = packs
                 .get_mut(id)
                 .ok_or_else(|| StoreErr::Other(format!("check.submit missing pack {id}")))?;
@@ -3793,6 +3832,305 @@ fn empty_return_form(pack: &Value) -> Value {
     form.insert("recommendations".into(), json!(""));
     form.insert("items".into(), json!(item_results));
     Value::Object(form)
+}
+
+/// W1: allowed top-level keys for `--claims-file`.
+const CLAIMS_FILE_KEYS: &[&str] = &[
+    "pack_id",
+    "revision",
+    "pack_hash",
+    "return_seq",
+    "claims",
+];
+
+/// W1: allowed keys on each claim entry.
+const CLAIM_ENTRY_KEYS: &[&str] = &[
+    "id",
+    "claim",
+    "status",
+    "release_critical",
+    "methods_required",
+    "methods_seen",
+    "evidence",
+    "note",
+];
+
+const CLAIM_STATUSES: &[&str] = &["verified", "contradicted", "unproven", "out_of_scope"];
+
+/// W1: load and strictly validate a per-claim assessment JSON file.
+fn load_claims_assessment(path: &str) -> SRes<Value> {
+    let raw = fs::read_to_string(path).map_err(|e| {
+        StoreErr::Invalid(format!("--claims-file read failed: {e}"))
+    })?;
+    let v: Value = serde_json::from_str(&raw).map_err(|e| {
+        StoreErr::Invalid(format!("--claims-file malformed JSON: {e}"))
+    })?;
+    let obj = v.as_object().ok_or_else(|| {
+        StoreErr::Invalid("--claims-file must be a JSON object".into())
+    })?;
+    for k in obj.keys() {
+        if !CLAIMS_FILE_KEYS.contains(&k.as_str()) {
+            return Err(StoreErr::Invalid(format!(
+                "--claims-file unknown key '{k}'"
+            )));
+        }
+    }
+    let claims = obj.get("claims").ok_or_else(|| {
+        StoreErr::Invalid("--claims-file missing required 'claims' array".into())
+    })?;
+    let arr = claims.as_array().ok_or_else(|| {
+        StoreErr::Invalid("--claims-file 'claims' must be an array".into())
+    })?;
+    if arr.is_empty() {
+        return Err(StoreErr::Invalid(
+            "--claims-file 'claims' must not be empty".into(),
+        ));
+    }
+    let mut normalized = Vec::with_capacity(arr.len());
+    for (i, claim) in arr.iter().enumerate() {
+        let cobj = claim.as_object().ok_or_else(|| {
+            StoreErr::Invalid(format!("--claims-file claims[{i}] must be an object"))
+        })?;
+        for k in cobj.keys() {
+            if !CLAIM_ENTRY_KEYS.contains(&k.as_str()) {
+                return Err(StoreErr::Invalid(format!(
+                    "--claims-file claims[{i}] unknown key '{k}'"
+                )));
+            }
+        }
+        let id = cobj
+            .get("id")
+            .or_else(|| cobj.get("claim"))
+            .and_then(|v| v.as_str())
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| {
+                StoreErr::Invalid(format!(
+                    "--claims-file claims[{i}] requires non-empty 'id' or 'claim'"
+                ))
+            })?;
+        let status = cobj
+            .get("status")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| {
+                StoreErr::Invalid(format!("--claims-file claims[{i}] missing 'status'"))
+            })?;
+        if !CLAIM_STATUSES.contains(&status) {
+            return Err(StoreErr::Invalid(format!(
+                "--claims-file claims[{i}] unknown status '{status}' (want verified|contradicted|unproven|out_of_scope)"
+            )));
+        }
+        let release_critical = match cobj.get("release_critical") {
+            None => true,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => {
+                return Err(StoreErr::Invalid(format!(
+                    "--claims-file claims[{i}] 'release_critical' must be a bool"
+                )));
+            }
+        };
+        let methods_required = optional_string_array(cobj.get("methods_required"), i, "methods_required")?;
+        let methods_seen = optional_string_array(cobj.get("methods_seen"), i, "methods_seen")?;
+        let mut entry = json!({
+            "id": id,
+            "status": status,
+            "release_critical": release_critical,
+        });
+        if let Some(v) = methods_required {
+            entry["methods_required"] = v;
+        }
+        if let Some(v) = methods_seen {
+            entry["methods_seen"] = v;
+        }
+        if let Some(ev) = cobj.get("evidence") {
+            entry["evidence"] = ev.clone();
+        }
+        if let Some(n) = cobj.get("note") {
+            if !n.is_string() && !n.is_null() {
+                return Err(StoreErr::Invalid(format!(
+                    "--claims-file claims[{i}] 'note' must be a string"
+                )));
+            }
+            entry["note"] = n.clone();
+        }
+        normalized.push(entry);
+    }
+    let mut out = json!({ "claims": normalized });
+    for key in ["pack_id", "revision", "pack_hash", "return_seq"] {
+        if let Some(v) = obj.get(key) {
+            out[key] = v.clone();
+        }
+    }
+    Ok(out)
+}
+
+fn optional_string_array(v: Option<&Value>, i: usize, field: &str) -> SRes<Option<Value>> {
+    match v {
+        None => Ok(None),
+        Some(Value::Array(a)) => {
+            for (j, item) in a.iter().enumerate() {
+                if !item.is_string() {
+                    return Err(StoreErr::Invalid(format!(
+                        "--claims-file claims[{i}] '{field}[{j}]' must be a string"
+                    )));
+                }
+            }
+            Ok(Some(Value::Array(a.clone())))
+        }
+        Some(_) => Err(StoreErr::Invalid(format!(
+            "--claims-file claims[{i}] '{field}' must be an array of strings"
+        ))),
+    }
+}
+
+/// W1: refuse when any supplied linkage field mismatches the current returned pack.
+fn validate_assessment_linkage(
+    assessment: &Value,
+    pack_id: &str,
+    revision: &Value,
+    pack_hash: &Value,
+    return_seq: usize,
+) -> SRes<()> {
+    if let Some(v) = assessment.get("pack_id").and_then(|x| x.as_str()) {
+        if v != pack_id {
+            return Err(StoreErr::Refused(format!(
+                "claims linkage pack_id mismatch (got {v}, want {pack_id})"
+            )));
+        }
+    }
+    if let Some(v) = assessment.get("revision") {
+        if v != revision {
+            return Err(StoreErr::Refused(format!(
+                "claims linkage revision mismatch (got {v}, want {revision})"
+            )));
+        }
+    }
+    if let Some(v) = assessment.get("pack_hash") {
+        if v != pack_hash {
+            return Err(StoreErr::Refused(format!(
+                "claims linkage pack_hash mismatch (got {v}, want {pack_hash})"
+            )));
+        }
+    }
+    if let Some(v) = assessment.get("return_seq") {
+        let got = v
+            .as_u64()
+            .or_else(|| v.as_i64().map(|n| n as u64))
+            .ok_or_else(|| {
+                StoreErr::Invalid(
+                    "--claims-file 'return_seq' must be a number".into(),
+                )
+            })?;
+        if got != return_seq as u64 {
+            return Err(StoreErr::Refused(format!(
+                "claims linkage return_seq mismatch (got {got}, want {return_seq})"
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn bind_assessment(
+    mut assessment: Value,
+    pack_id: &str,
+    revision: &Value,
+    pack_hash: &Value,
+    return_seq: usize,
+) -> Value {
+    assessment["pack_id"] = json!(pack_id);
+    assessment["revision"] = revision.clone();
+    assessment["pack_hash"] = pack_hash.clone();
+    assessment["return_seq"] = json!(return_seq);
+    assessment
+}
+
+fn claim_counts_from_assessment(assessment: &Value) -> Value {
+    let mut verified = 0u64;
+    let mut contradicted = 0u64;
+    let mut unproven = 0u64;
+    let mut out_of_scope = 0u64;
+    if let Some(arr) = assessment["claims"].as_array() {
+        for c in arr {
+            match c["status"].as_str().unwrap_or("") {
+                "verified" => verified += 1,
+                "contradicted" => contradicted += 1,
+                "unproven" => unproven += 1,
+                "out_of_scope" => out_of_scope += 1,
+                _ => {}
+            }
+        }
+    }
+    json!({
+        "verified": verified,
+        "contradicted": contradicted,
+        "unproven": unproven,
+        "out_of_scope": out_of_scope,
+    })
+}
+
+fn scope_status_from_counts(counts: &Value) -> &'static str {
+    let verified = counts["verified"].as_u64().unwrap_or(0);
+    let contradicted = counts["contradicted"].as_u64().unwrap_or(0);
+    let unproven = counts["unproven"].as_u64().unwrap_or(0);
+    let out_of_scope = counts["out_of_scope"].as_u64().unwrap_or(0);
+    if contradicted > 0 && (verified > 0 || unproven > 0) {
+        "mixed"
+    } else if contradicted > 0 {
+        "contradicted"
+    } else if unproven > 0 && verified > 0 {
+        "mixed"
+    } else if unproven > 0 {
+        "unproven"
+    } else if verified > 0 {
+        "verified"
+    } else if out_of_scope > 0 {
+        "out_of_scope"
+    } else {
+        "scope unclassified"
+    }
+}
+
+fn scope_status_from_assessment(assessment: &Value) -> (String, Value) {
+    let counts = claim_counts_from_assessment(assessment);
+    let status = scope_status_from_counts(&counts).to_string();
+    (status, counts)
+}
+
+fn enrich_pack_check_scope(pack: &mut Value) {
+    let Some(checks) = pack.get_mut("checks").and_then(|c| c.as_array_mut()) else {
+        return;
+    };
+    for chk in checks {
+        if chk.get("scope_status").is_some() {
+            continue;
+        }
+        if let Some(assessment) = chk.get("assessment").cloned() {
+            let (scope_status, claim_counts) = scope_status_from_assessment(&assessment);
+            chk["scope_status"] = json!(scope_status);
+            if chk.get("claim_counts").is_none() {
+                chk["claim_counts"] = claim_counts;
+            }
+        } else {
+            chk["scope_status"] = json!("scope unclassified");
+        }
+    }
+    // Surface latest check scope on the pack for Director inspect convenience.
+    let (scope_status, claim_counts) = pack["checks"]
+        .as_array()
+        .and_then(|a| a.last())
+        .map(|last| {
+            (
+                last.get("scope_status").cloned(),
+                last.get("claim_counts").cloned(),
+            )
+        })
+        .unwrap_or((None, None));
+    if let Some(ss) = scope_status {
+        pack["scope_status"] = ss;
+    }
+    if let Some(cc) = claim_counts {
+        pack["claim_counts"] = cc;
+    }
 }
 
 /// Pass 14: verify starting/returning commits and files_changed against git.

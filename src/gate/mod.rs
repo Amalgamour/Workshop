@@ -557,8 +557,9 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     let id = a.req_flag("id")?;
                     let outcome = a.req_flag("outcome")?; // pass | fail
                     let note = a.flag("note").unwrap_or("");
+                    let claims_file = a.flag("claims-file").or_else(|| a.flag("claims_file"));
                     store
-                        .checks_submit(who, id, outcome, note)
+                        .checks_submit(who, id, outcome, note, claims_file)
                         .map_err(map_store_err)
                 }
                 "inspect" => {
@@ -946,7 +947,7 @@ fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
         "checks" => match sub {
             "list" => &[],
             "assign" | "inspect" => &["id"],
-            "submit" => &["id", "outcome", "note"],
+            "submit" => &["id", "outcome", "note", "claims-file", "claims_file"],
             _ => &[],
         },
         "events" => match sub {
