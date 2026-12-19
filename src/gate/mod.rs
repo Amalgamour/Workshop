@@ -132,6 +132,8 @@ fn need_who(who: &str) -> Result<(), (ExitCode, String)> {
 }
 
 fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCode, String)> {
+    // W2: never silently ignore unknown --flags (false-success hazard).
+    assert_known_gate_flags(c, a)?;
     let mut store = Store::open(root).map_err(|e| (ExitCode::Error, e))?;
     match c {
         "gate" => {
@@ -640,6 +642,160 @@ fn map_store_err(e: store::StoreErr) -> (ExitCode, String) {
         store::StoreErr::AlreadyDone(m) => (ExitCode::AlreadyDone, m),
         store::StoreErr::Invalid(m) => (ExitCode::Invalid, m),
         store::StoreErr::Other(m) => (ExitCode::Error, m),
+    }
+}
+
+/// Global flags accepted on every gate command (parsed before dispatch).
+const GATE_GLOBAL_FLAGS: &[&str] = &["as", "json"];
+
+/// W2 / WS01: reject unrecognized `--flag`s with a non-zero exit (never silent 0).
+fn assert_known_gate_flags(c: &str, a: &Args) -> Result<(), (ExitCode, String)> {
+    let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("");
+    let allowed = gate_allowed_flags(c, sub);
+    for name in a.flag_names() {
+        if GATE_GLOBAL_FLAGS.contains(&name) || allowed.iter().any(|k| *k == name) {
+            continue;
+        }
+        return Err((
+            ExitCode::Invalid,
+            format!("unknown flag --{name} for {c} {sub}; check spelling (flags are not silently ignored)"),
+        ));
+    }
+    Ok(())
+}
+
+fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
+    match c {
+        "gate" => match sub {
+            "" | "status" | "verify" | "rebuild" => &[],
+            _ => &[],
+        },
+        "projects" => match sub {
+            "status" | "open" => &[],
+            "cost-record" | "cost" => &["amount", "unit", "why", "source", "worker"],
+            "pause" | "resume" => &["why"],
+            "set-limits" => &[
+                "max-workers",
+                "max-failed-attempts",
+                "max-auto-retries",
+                "max-events",
+                "require-approval",
+            ],
+            "set-objective" => &["text"],
+            "protect" => &["paths"],
+            _ => &[],
+        },
+        "workers" => match sub {
+            "list" => &["id"],
+            "register" => &[
+                "id",
+                "model",
+                "provider",
+                "capabilities",
+                "executable",
+                "version",
+                "cwd",
+                "branch",
+                "can-resume",
+                "needs-human",
+            ],
+            "set-state" => &["id", "state"],
+            "message" => &["id", "text"],
+            "ensure-layout" | "cleanup" | "capabilities" | "status" => &["id"],
+            "revoke" => &["id", "capabilities"],
+            "launch" | "dispatch" => &["id", "pack"],
+            "stop" | "resume" => &["id"],
+            "pause" => &["id", "why"],
+            "cost-report" => &["amount", "unit", "why"],
+            _ => &[],
+        },
+        "packs" => match sub {
+            "create" => &[
+                "id",
+                "builder",
+                "checker",
+                "objective",
+                "reason",
+                "items",
+                "predecessor",
+                "priority",
+                "acceptance",
+                "core-designs",
+                "governing-rules",
+                "fixtures",
+                "required-outputs",
+                "failure-cases",
+                "stop-conditions",
+                "return-route",
+                "branch",
+                "start",
+                "file-permissions",
+                "non-git",
+                "from-file",
+            ],
+            "supersede" => &["id", "successor"],
+            "issue" | "pull" | "pause" | "resume" | "validate" | "versions" | "history" => {
+                &["id"]
+            }
+            "question" => &["id", "text"],
+            "answer" => &["qid", "text"],
+            "escalate" => &["qid", "why"],
+            "inspect" | "list" => &["id"],
+            "reject" => &["id", "why"],
+            "accept" | "integrate" => &["id", "note", "why"],
+            "set-priority" => &["id", "priority"],
+            _ => &[],
+        },
+        "returns" => match sub {
+            "list" => &[],
+            "inspect" => &["id"],
+            "submit" => &["id", "disposition", "file"],
+            _ => &[],
+        },
+        "checks" => match sub {
+            "list" => &[],
+            "assign" | "inspect" => &["id"],
+            "submit" => &["id", "outcome", "note"],
+            _ => &[],
+        },
+        "events" => match sub {
+            "list" => &["since"],
+            _ => &[],
+        },
+        "knowledge" => match sub {
+            "create" => &[
+                "id",
+                "question",
+                "hypothesis",
+                "experiment",
+                "finding",
+                "counterexample",
+                "evidence",
+                "limitations",
+                "reusable",
+                "remaining",
+                "pack",
+                "core-designs",
+            ],
+            "link" => &["id", "core-design", "pack"],
+            "inspect" => &["id"],
+            "list" => &["pack", "core-design"],
+            _ => &[],
+        },
+        "handoff" => &[],
+        "blockers" => &[],
+        "decisions" => match sub {
+            "list" => &[],
+            "resolve" => &["id", "text"],
+            _ => &[],
+        },
+        "approvals" => match sub {
+            "list" => &[],
+            "request" => &["op", "target", "why"],
+            "grant" | "deny" => &["id"],
+            _ => &[],
+        },
+        _ => &[],
     }
 }
 
