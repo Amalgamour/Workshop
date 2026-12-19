@@ -150,6 +150,43 @@ fn fill_did_body(body: &mut Value, start: &str, end: &str, files: &[String]) {
     body["why_approach"] = json!("tight row test");
 }
 
+/// Return submit through Did — pack reaches `Returned` for checks/returns list rows.
+fn submit_did_return(root: &Path, pack_id: &str) {
+    let (start, end, files) = seed_git(root);
+    create_pack(root, pack_id);
+    issue_pull(root, pack_id);
+    let ret_path = root
+        .join("workers/grok-01/assignment")
+        .join(pack_id)
+        .join("RETURN.json");
+    let mut body: Value = serde_json::from_str(&fs::read_to_string(&ret_path).unwrap()).unwrap();
+    fill_did_body(&mut body, &start, &end, &files);
+    fs::write(&ret_path, serde_json::to_string_pretty(&body).unwrap()).unwrap();
+    let r = ws(
+        root,
+        &[
+            "returns",
+            "submit",
+            "--id",
+            pack_id,
+            "--disposition",
+            "Did",
+            "--file",
+            ret_path.to_str().unwrap(),
+            "--as",
+            "grok-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "submit Did {pack_id}: {}", r.raw);
+    assert_eq!(
+        r.json["data"]["return"]["disposition"],
+        "Did",
+        "{}",
+        r.json
+    );
+}
+
 fn seed_git(root: &Path) -> (String, String, Vec<String>) {
     git(root, &["init"]);
     git(root, &["config", "user.email", "practice@test"]);
@@ -244,9 +281,46 @@ fn row_2_5_projects_open_returns_status() {
 fn row_2_6_projects_status_has_name() {
     let root = scratch("2-6");
     book(&root);
+    let r = ws(
+        &root,
+        &[
+            "projects",
+            "set-objective",
+            "--text",
+            "SeqAddr trial baseline",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "set-objective: {}", r.raw);
+    create_pack(&root, "P206");
     let r = ws(&root, &["projects", "status", "--json"]);
     assert_eq!(r.status, 0, "{}", r.raw);
+    assert_eq!(r.json["ok"], true);
     assert_eq!(r.json["data"]["project_name"], "practice-matrix");
+    assert_eq!(
+        r.json["data"]["objective"].as_str(),
+        Some("SeqAddr trial baseline"),
+        "status must surface live gate project fields, not just name: {}",
+        r.json
+    );
+    assert_eq!(r.json["data"]["workers"], 2);
+    assert_eq!(r.json["data"]["packs"], 1);
+    let summaries = r.json["data"]["pack_summaries"].as_array().unwrap();
+    assert!(
+        summaries.iter().any(|p| p["id"] == "P206" && p["state"] == "Draft"),
+        "pack_summaries must reflect created pack: {:?}",
+        summaries
+    );
+    let r_open = ws(&root, &["projects", "open", "--json"]);
+    assert_eq!(r_open.status, 0, "{}", r_open.raw);
+    assert_eq!(
+        r_open.json["data"]["objective"].as_str(),
+        Some("SeqAddr trial baseline")
+    );
+    assert_eq!(r.json["data"]["running_workers"], 0);
+    assert!(r.json["data"]["worker_ids"].as_array().unwrap().len() >= 2);
 }
 
 #[test]
@@ -328,7 +402,16 @@ fn row_2_17_returns_list_json() {
     book(&root);
     let r = ws(&root, &["returns", "list", "--json"]);
     assert_eq!(r.status, 0, "{}", r.raw);
-    assert!(r.json["data"]["returns"].is_array());
+    assert_eq!(r.json["data"]["returns"].as_array().unwrap().len(), 0);
+    submit_did_return(&root, "R017");
+    let r = ws(&root, &["returns", "list", "--json"]);
+    assert_eq!(r.status, 0, "{}", r.raw);
+    let rows = r.json["data"]["returns"].as_array().unwrap();
+    assert_eq!(rows.len(), 1, "returned work must appear in list: {}", r.json);
+    assert_eq!(rows[0]["pack_id"], "R017");
+    assert_eq!(rows[0]["disposition"], "Did");
+    let inspect = ws(&root, &["packs", "inspect", "--id", "R017", "--json"]);
+    assert_eq!(inspect.json["data"]["state"], "Returned");
 }
 
 #[test]
@@ -368,8 +451,25 @@ fn row_2_18_returns_inspect_after_submit() {
 fn row_2_19_checks_assign_after_return() {
     let root = scratch("2-19");
     book(&root);
-    let (start, end, files) = seed_git(&root);
     create_pack(&root, "C019");
+    let early = ws(
+        &root,
+        &[
+            "checks",
+            "assign",
+            "--id",
+            "C019",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(
+        early.status, 3,
+        "assign before return must refuse: {}",
+        early.raw
+    );
+    let (start, end, files) = seed_git(&root);
     issue_pull(&root, "C019");
     let ret_path = root.join("workers/grok-01/assignment/C019/RETURN.json");
     let mut body: Value = serde_json::from_str(&fs::read_to_string(&ret_path).unwrap()).unwrap();
@@ -405,7 +505,20 @@ fn row_2_19_checks_assign_after_return() {
         ],
     );
     assert_eq!(r.status, 0, "{}", r.raw);
-    assert!(r.json["data"]["checker"].is_string());
+    assert_eq!(r.json["data"]["checker"], "claude-01", "{}", r.json);
+    assert_eq!(r.json["data"]["pack_id"], "C019");
+    let insp = ws(&root, &["packs", "inspect", "--id", "C019", "--json"]);
+    assert_eq!(insp.status, 0, "{}", insp.raw);
+    assert_eq!(
+        insp.json["data"]["state"],
+        "Checking",
+        "assign must move pack into verification: {}",
+        insp.json
+    );
+    assert_eq!(insp.json["data"]["checker"], "claude-01");
+    let checker = ws(&root, &["workers", "status", "--id", "claude-01", "--json"]);
+    assert_eq!(checker.json["data"]["assigned_pack"], "C019");
+    assert_eq!(checker.json["data"]["state"], "Assigned");
 }
 
 #[test]
@@ -452,6 +565,39 @@ fn row_2_20_checks_inspect_after_assign() {
     let r = ws(&root, &["checks", "inspect", "--id", "K020", "--json"]);
     assert_eq!(r.status, 0, "{}", r.raw);
     assert_eq!(r.json["data"]["pack_id"], "K020");
+    let checks = r.json["data"]["checks"].as_array().unwrap();
+    assert!(
+        checks.is_empty(),
+        "before check submit, inspect shows no outcomes yet: {}",
+        r.json
+    );
+    let pack = ws(&root, &["packs", "inspect", "--id", "K020", "--json"]);
+    assert_eq!(pack.json["data"]["state"], "Checking");
+    let submit = ws(
+        &root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "K020",
+            "--outcome",
+            "pass",
+            "--note",
+            "matrix row 2.20 verification",
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    assert_eq!(submit.status, 0, "{}", submit.raw);
+    assert_eq!(submit.json["data"]["check"]["outcome"], "pass");
+    assert_eq!(submit.json["data"]["pack_state"], "Checked");
+    let r = ws(&root, &["checks", "inspect", "--id", "K020", "--json"]);
+    let checks = r.json["data"]["checks"].as_array().unwrap();
+    assert_eq!(checks.len(), 1);
+    assert_eq!(checks[0]["outcome"], "pass");
+    assert_eq!(checks[0]["by"], "claude-01");
+    assert_eq!(checks[0]["note"], "matrix row 2.20 verification");
 }
 
 #[test]
@@ -539,16 +685,67 @@ fn row_3_1_worker_identity_on_status() {
     let root = scratch("3-1");
     book(&root);
     let r = ws(&root, &["workers", "status", "--id", "grok-01", "--json"]);
+    assert_eq!(r.status, 0, "{}", r.raw);
     assert_eq!(r.json["data"]["id"], "grok-01");
+    let c = ws(&root, &["workers", "status", "--id", "claude-01", "--json"]);
+    assert_eq!(c.json["data"]["id"], "claude-01");
+    assert_ne!(r.json["data"]["id"], c.json["data"]["id"]);
+    let bad = ws(&root, &["workers", "status", "--id", "no-such-worker", "--json"]);
+    assert_eq!(bad.status, 2, "unknown worker must be not_found: {}", bad.raw);
+    assert_eq!(bad.json["ok"], false);
+    assert_eq!(bad.json["code"], "not_found");
 }
 
 #[test]
 fn row_3_2_model_and_provider_on_status() {
     let root = scratch("3-2");
-    book(&root);
+    let r = ws(
+        &root,
+        &[
+            "init",
+            "--project-name",
+            "practice-matrix",
+            "--person",
+            "codex-prime",
+            "--prime",
+            "codex-prime",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "{}", r.raw);
+    let r = ws(
+        &root,
+        &[
+            "workers",
+            "register",
+            "--id",
+            "grok-01",
+            "--model",
+            "grok-build-3.2",
+            "--provider",
+            "vendor-acme",
+            "--executable",
+            "/usr/bin/grok-build",
+            "--version",
+            "9.9.9-test",
+            "--capabilities",
+            "builder",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "{}", r.raw);
     let r = ws(&root, &["workers", "status", "--id", "grok-01", "--json"]);
-    assert_eq!(r.json["data"]["model"], "m");
-    assert_eq!(r.json["data"]["provider"], "cli");
+    assert_eq!(r.json["data"]["model"], "grok-build-3.2");
+    assert_eq!(r.json["data"]["provider"], "vendor-acme");
+    assert_eq!(r.json["data"]["executable"], "/usr/bin/grok-build");
+    assert_eq!(r.json["data"]["version"], "9.9.9-test");
+    let caps = ws(&root, &["workers", "capabilities", "--id", "grok-01", "--json"]);
+    assert_eq!(caps.json["data"]["model"], "grok-build-3.2");
+    assert_eq!(caps.json["data"]["provider"], "vendor-acme");
 }
 
 #[test]
@@ -586,9 +783,36 @@ fn row_5_1_project_field_on_pack() {
 fn row_5_2_assignment_id_on_pack() {
     let root = scratch("5-2");
     book(&root);
-    create_pack(&root, "F502");
-    let r = ws(&root, &["packs", "inspect", "--id", "F502", "--json"]);
-    assert_eq!(r.json["data"]["id"], "F502");
+    create_pack(&root, "ASSIGN-502-A");
+    create_pack(&root, "ASSIGN-502-B");
+    let a = ws(
+        &root,
+        &["packs", "inspect", "--id", "ASSIGN-502-A", "--json"],
+    );
+    let b = ws(
+        &root,
+        &["packs", "inspect", "--id", "ASSIGN-502-B", "--json"],
+    );
+    assert_eq!(a.json["data"]["id"], "ASSIGN-502-A");
+    assert_eq!(b.json["data"]["id"], "ASSIGN-502-B");
+    assert_ne!(a.json["data"]["id"], b.json["data"]["id"]);
+    let wrong = ws(
+        &root,
+        &["packs", "inspect", "--id", "ASSIGN-502-A", "--json"],
+    );
+    assert_ne!(wrong.json["data"]["id"], "ASSIGN-502-B");
+    let missing = ws(&root, &["packs", "inspect", "--id", "NO-SUCH", "--json"]);
+    assert_eq!(missing.status, 2);
+    assert_eq!(missing.json["code"], "not_found");
+    let listed = ws(&root, &["projects", "status", "--json"]);
+    let ids: Vec<&str> = listed.json["data"]["pack_summaries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|p| p["id"].as_str())
+        .collect();
+    assert!(ids.contains(&"ASSIGN-502-A"));
+    assert!(ids.contains(&"ASSIGN-502-B"));
 }
 
 // --- §7 return form ---
