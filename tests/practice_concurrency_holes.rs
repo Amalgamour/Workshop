@@ -225,7 +225,19 @@ fn own_pack_scoped_evidence_still_submits_both_orders() {
     create_issue_pull(&root, "A001", "builder-a");
     create_issue_pull(&root, "B001", "builder-b");
     for (b, p) in [("builder-a", "A001"), ("builder-b", "B001")] {
-        let d = root.join("workers").join(b).join("evidence").join(p);
+        let pack: Value = serde_json::from_str(
+            &fs::read_to_string(root.join(format!(".ws/gate/packs/{p}.json"))).unwrap(),
+        )
+        .unwrap();
+        let rev = pack["revision"].as_u64().unwrap_or(1);
+        let hash = pack["pack_hash"].as_str().unwrap_or("0");
+        let short = &hash[..hash.len().min(8)];
+        let d = root
+            .join("workers")
+            .join(b)
+            .join("evidence")
+            .join(p)
+            .join(format!("r{rev}-{short}"));
         fs::create_dir_all(&d).unwrap();
         fs::write(d.join("ok.log"), format!("{b}\n")).unwrap();
     }

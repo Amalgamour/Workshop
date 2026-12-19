@@ -163,14 +163,22 @@ fn create_issue_pull(root: &Path, id: &str, builder: &str) {
 }
 
 fn write_evidence(root: &Path, builder: &str, pack: &str, name: &str) {
-    // Legitimate concurrent work stays under evidence/ (peer pull prefixes).
+    // Legitimate concurrent work stays under evidence/<pack>/<scope>/ (W2).
     // Pass 20b: writes into a peer's build/ are cross-worker refusals even when
     // that peer is mid-assignment — do not use build/ here.
+    let p: Value = serde_json::from_str(
+        &fs::read_to_string(root.join(format!(".ws/gate/packs/{pack}.json"))).unwrap(),
+    )
+    .unwrap();
+    let rev = p["revision"].as_u64().unwrap_or(1);
+    let hash = p["pack_hash"].as_str().unwrap_or("0");
+    let short = &hash[..hash.len().min(8)];
     let dir = root
         .join("workers")
         .join(builder)
         .join("evidence")
-        .join(pack);
+        .join(pack)
+        .join(format!("r{rev}-{short}"));
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join(name), format!("evidence from {builder}\n")).unwrap();
 }

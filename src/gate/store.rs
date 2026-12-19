@@ -1400,14 +1400,34 @@ impl Store {
 
         validate_worker_id(actor)?;
         let layout = ensure_worker_layout(root, actor)?;
-        let work_dir = root.join("workers").join(actor).join("assignment").join(id);
+        // W2: revision + short pack_hash scope so Reject→reissue cannot absorb r1 leftovers.
+        let scope = pack_scope_key(&pack);
+        let work_dir = root
+            .join("workers")
+            .join(actor)
+            .join("assignment")
+            .join(id)
+            .join(&scope);
         fs::create_dir_all(&work_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(work_dir.join("evidence")).map_err(|e| StoreErr::Other(e.to_string()))?;
         // Codex §4 sibling folders for provenance and experiment isolation.
-        let return_dir = root.join("workers").join(actor).join("return").join(id);
-        let evidence_dir = root.join("workers").join(actor).join("evidence").join(id);
+        let return_dir = root
+            .join("workers")
+            .join(actor)
+            .join("return")
+            .join(id)
+            .join(&scope);
+        let evidence_dir = root
+            .join("workers")
+            .join(actor)
+            .join("evidence")
+            .join(id)
+            .join(&scope);
         fs::create_dir_all(&return_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
         fs::create_dir_all(&evidence_dir).map_err(|e| StoreErr::Other(e.to_string()))?;
+        // Compatibility tip for tooling/tests: mirror current RETURN under assignment/<id>/.
+        let tip_assign = root.join("workers").join(actor).join("assignment").join(id);
+        fs::create_dir_all(&tip_assign).map_err(|e| StoreErr::Other(e.to_string()))?;
 
         let assignment_dir = work_dir
             .strip_prefix(root)
@@ -1476,12 +1496,30 @@ impl Store {
             fs::write(&mirror_txt, empty_return_text(&pack_now))
                 .map_err(|e| StoreErr::Other(e.to_string()))?;
         }
+        // Tip mirrors (unscoped assignment/<id>/) track the current scope.
+        // When RETURN was preserved in-scope, leave tip RETURN alone if it already
+        // matches this pack_hash (Pass 20 repeat-pull byte identity).
+        let tip_pack = tip_assign.join("PACK.json");
+        let tip_ret = tip_assign.join("RETURN.json");
+        let tip_txt = tip_assign.join("RETURN.txt");
+        let _ = fs::copy(&pack_path, &tip_pack);
+        let tip_ok = preserve_existing_return_form(&tip_ret, &empty, cur_hash)?;
+        if !tip_ok {
+            let _ = fs::copy(&ret_path, &tip_ret);
+            if ret_txt.is_file() {
+                let _ = fs::copy(&ret_txt, &tip_txt);
+            } else {
+                let _ = fs::write(&tip_txt, empty_return_text(&pack_now));
+            }
+        }
 
         Ok(json!({
             "pack_id": id,
             "revision": pack_now["revision"],
             "pack_hash": pack_now["pack_hash"],
+            "scope": scope,
             "assignment_dir": work_dir.display().to_string(),
+            "assignment_tip": tip_assign.display().to_string(),
             "pack_file": pack_path.display().to_string(),
             "empty_return": ret_path.display().to_string(),
             "empty_return_text": ret_txt.display().to_string(),
@@ -2088,8 +2126,8 @@ impl Store {
             );
         }
 
-        // Pass 14 / 2.32: collect evidence + process output paths (beside body hash).
-        let collected_evidence = collect_return_evidence(&self.root, builder, id);
+        // Pass 14 / 2.32 + W2: collect revision/hash-scoped evidence + SHA-256 digests.
+        let collected_evidence = collect_return_evidence(&self.root, builder, &pack);
 
         let content_hash = hash_json(&body);
         let predecessor = pack["predecessor"].clone();
@@ -2153,9 +2191,16 @@ impl Store {
             .and_then(|a| a.last())
             .cloned()
             .unwrap_or(Value::Null);
-        // Provenance copy under workers/<builder>/return/<pack>/ (working tree; log is SoT).
+        // Provenance copy under workers/<builder>/return/<pack>/<scope>/ (working tree; log is SoT).
         let _ = ensure_worker_layout(&self.root, builder);
-        let prov_dir = self.root.join("workers").join(builder).join("return").join(id);
+        let scope = pack_scope_key(&pack);
+        let prov_dir = self
+            .root
+            .join("workers")
+            .join(builder)
+            .join("return")
+            .join(id)
+            .join(&scope);
         let _ = fs::create_dir_all(&prov_dir);
         let _ = write_json(&prov_dir.join("RETURN.submitted.json"), &ret);
         Ok(json!({ "return": ret, "event": ev["n"] }))
@@ -3874,11 +3919,39 @@ fn git_diff_names(root: &Path, a: &str, b: &str) -> SRes<Vec<String>> {
     Ok(names)
 }
 
-/// Pass 14 / 2.32: gather evidence dir listing + process stdout/stderr for the return view.
-fn collect_return_evidence(root: &Path, worker: &str, pack_id: &str) -> Value {
+fn pack_scope_key(pack: &Value) -> String {
+    let rev = pack["revision"].as_u64().unwrap_or(1);
+    let hash = pack["pack_hash"].as_str().unwrap_or("0");
+    let short = if hash.len() >= 8 { &hash[..8] } else { hash };
+    format!("r{rev}-{short}")
+}
+
+fn file_sha256_hex(path: &Path) -> Option<String> {
+    use sha2::{Digest, Sha256};
+    let bytes = fs::read(path).ok()?;
+    let mut h = Sha256::new();
+    h.update(&bytes);
+    Some(format!("{:x}", h.finalize()))
+}
+
+/// Pass 14 / 2.32 + W2: scoped evidence dir + SHA-256 digests (legacy flat fallback).
+fn collect_return_evidence(root: &Path, worker: &str, pack: &Value) -> Value {
     let worker_root = root.join("workers").join(worker);
-    let evidence_dir = worker_root.join("evidence").join(pack_id);
+    let pack_id = pack["id"].as_str().unwrap_or("");
+    let scope = pack_scope_key(pack);
+    let scoped = worker_root
+        .join("evidence")
+        .join(pack_id)
+        .join(&scope);
+    let legacy = worker_root.join("evidence").join(pack_id);
+    // Prefer scoped dir when present; otherwise legacy flat evidence/<id>/ (old books).
+    let evidence_dir = if scoped.is_dir() {
+        scoped
+    } else {
+        legacy
+    };
     let mut files = Vec::new();
+    let mut digests = Map::new();
     if evidence_dir.is_dir() {
         if let Ok(rd) = fs::read_dir(&evidence_dir) {
             for ent in rd.flatten() {
@@ -3890,6 +3963,9 @@ fn collect_return_evidence(root: &Path, worker: &str, pack_id: &str) -> Value {
                         .display()
                         .to_string()
                         .replace('\\', "/");
+                    if let Some(sha) = file_sha256_hex(&p) {
+                        digests.insert(rel.clone(), json!(sha));
+                    }
                     files.push(rel);
                 }
             }
@@ -3907,7 +3983,9 @@ fn collect_return_evidence(root: &Path, worker: &str, pack_id: &str) -> Value {
             .display()
             .to_string()
             .replace('\\', "/"),
+        "evidence_scope": scope,
         "evidence_files": files,
+        "evidence_sha256": digests,
         "process_stdout": if stdout.is_file() {
             stdout.strip_prefix(root).unwrap_or(&stdout).display().to_string().replace('\\', "/")
         } else {

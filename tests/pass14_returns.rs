@@ -334,7 +334,16 @@ fn submit_collects_evidence_and_process_output() {
     book(&root);
     let (start, end, files) = seed_git(&root);
     issued(&root, "A001");
-    let ev_dir = root.join("workers/grok-01/evidence/A001");
+    let pack: Value = serde_json::from_str(
+        &fs::read_to_string(root.join(".ws/gate/packs/A001.json")).unwrap(),
+    )
+    .unwrap();
+    let rev = pack["revision"].as_u64().unwrap_or(1);
+    let hash = pack["pack_hash"].as_str().unwrap_or("0");
+    let short = &hash[..hash.len().min(8)];
+    let ev_dir = root
+        .join("workers/grok-01/evidence/A001")
+        .join(format!("r{rev}-{short}"));
     fs::create_dir_all(&ev_dir).unwrap();
     fs::write(ev_dir.join("note.txt"), "saw it\n").unwrap();
     fs::write(
