@@ -49,6 +49,17 @@ pub enum StoreErr {
     Other(String),
 }
 
+/// W1: options for `packs integrate` / evidence-only close.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct IntegrateOpts<'a> {
+    pub landed_commit: Option<&'a str>,
+    pub base: Option<&'a str>,
+    pub repo: Option<&'a str>,
+    pub replay_note: Option<&'a str>,
+    pub non_git: bool,
+    pub evidence_only: bool,
+}
+
 /// Codex §3 suggested worker operational states (process control: launch/stop/resume).
 pub const WORKER_STATES: &[&str] = &[
     "Available",
@@ -1862,7 +1873,14 @@ impl Store {
     }
 
     /// Pass 15 / Codex 1.3 + 7.21: Prime integrates an Accepted pack into engineering.
-    pub fn packs_integrate(&mut self, actor: &str, id: &str, note: &str) -> SRes<Value> {
+    /// W1: Git-verified integrate options (CLI: --landed-commit/--base/--repo/--replay-note/--non-git).
+    pub fn packs_integrate(
+        &mut self,
+        actor: &str,
+        id: &str,
+        note: &str,
+        opts: IntegrateOpts<'_>,
+    ) -> SRes<Value> {
         self.ensure_project_active()?;
         let pack = self.load_pack(id)?;
         self.require_prime_or_issuer(actor, &pack)?;
@@ -1872,27 +1890,134 @@ impl Store {
                 "pack {id} already Integrated"
             )));
         }
+        if state == "Retained" {
+            return Err(StoreErr::AlreadyDone(format!(
+                "pack {id} already closed evidence-only (Retained)"
+            )));
+        }
         if state != "Accepted" {
             return Err(StoreErr::Refused(format!(
                 "pack {id} state is {state}; integrate only after Accepted"
             )));
         }
-        let baseline = accepted_baseline_from_pack(&pack, "Integrated", actor, note);
-        let ev = self.append(
-            "pack.integrate",
-            actor,
-            json!({
+
+        // Evidence-only close: retain findings without claiming code landed.
+        if opts.evidence_only {
+            let baseline = accepted_baseline_from_pack(&pack, "Retained", actor, note);
+            let ev = self.append(
+                "pack.close_evidence",
+                actor,
+                json!({
+                    "id": id,
+                    "note": note,
+                    "evidence_only": true,
+                    "baseline": baseline,
+                }),
+            )?;
+            return Ok(json!({
                 "id": id,
-                "note": note,
-                "baseline": baseline,
-            }),
-        )?;
+                "state": "Retained",
+                "evidence_only": true,
+                "accepted_baseline": self.project["accepted_baseline"].clone(),
+                "event": ev["n"],
+            }));
+        }
+
+        // Claim gating: release-critical contradicted/unproven blocks integrate.
+        if let Some(reason) = release_critical_blocks_integrate(&pack) {
+            return Err(StoreErr::Refused(reason));
+        }
+
+        let repo_path = opts
+            .repo
+            .map(PathBuf::from)
+            .unwrap_or_else(|| self.root.clone());
+        let mut git_meta = json!({});
+        let non_git = opts.non_git;
+        if is_git_repo(&repo_path) && !non_git {
+            let landed = opts.landed_commit.ok_or_else(|| {
+                StoreErr::Refused(
+                    "packs integrate requires --landed-commit <sha> in a Git workspace (or pass --non-git)"
+                        .into(),
+                )
+            })?;
+            let landed_full = git_rev_parse(&repo_path, landed)?;
+            let base_raw = opts
+                .base
+                .map(|s| s.to_string())
+                .or_else(|| {
+                    pack["starting_revision"]
+                        .as_str()
+                        .map(|s| s.trim().to_string())
+                        .filter(|s| !s.is_empty())
+                });
+            let mut base_full = String::new();
+            if let Some(base) = base_raw.as_deref() {
+                base_full = git_rev_parse(&repo_path, base)?;
+                if !git_is_ancestor(&repo_path, &base_full, &landed_full)? {
+                    return Err(StoreErr::Refused(format!(
+                        "landed commit {landed_full} is not a descendant of base {base_full}"
+                    )));
+                }
+            }
+            let tree_hash = git_rev_parse_tree(&repo_path, &landed_full)?;
+            git_meta = json!({
+                "landed_commit": landed_full,
+                "base_commit": if base_full.is_empty() { Value::Null } else { json!(base_full) },
+                "tree_hash": tree_hash,
+                "repo": repo_path.display().to_string(),
+                "replay_note": opts.replay_note.unwrap_or(""),
+            });
+        } else if let Some(landed) = opts.landed_commit {
+            // Optional: record provided SHA without Git verification when --non-git.
+            git_meta = json!({
+                "landed_commit": landed,
+                "base_commit": opts.base.unwrap_or(""),
+                "tree_hash": Value::Null,
+                "repo": repo_path.display().to_string(),
+                "replay_note": opts.replay_note.unwrap_or(""),
+                "non_git": true,
+            });
+        }
+
+        let baseline = accepted_baseline_from_pack(&pack, "Integrated", actor, note);
+        let mut body = json!({
+            "id": id,
+            "note": note,
+            "baseline": baseline,
+            "evidence_only": false,
+        });
+        if let Some(obj) = body.as_object_mut() {
+            for (k, v) in git_meta.as_object().cloned().unwrap_or_default() {
+                obj.insert(k, v);
+            }
+        }
+        let ev = self.append("pack.integrate", actor, body)?;
         Ok(json!({
             "id": id,
             "state": "Integrated",
             "accepted_baseline": self.project["accepted_baseline"].clone(),
+            "landed_commit": git_meta.get("landed_commit").cloned().unwrap_or(Value::Null),
+            "tree_hash": git_meta.get("tree_hash").cloned().unwrap_or(Value::Null),
             "event": ev["n"],
         }))
+    }
+
+    /// W1: evidence-only close (Accepted → Retained) without claiming a merge.
+    pub fn packs_close_evidence(&mut self, actor: &str, id: &str, note: &str) -> SRes<Value> {
+        self.packs_integrate(
+            actor,
+            id,
+            note,
+            IntegrateOpts {
+                landed_commit: None,
+                base: None,
+                repo: None,
+                replay_note: None,
+                non_git: true,
+                evidence_only: true,
+            },
+        )
     }
 
     fn require_prime_or_issuer(&self, actor: &str, pack: &Value) -> SRes<()> {
@@ -3315,6 +3440,22 @@ fn apply_event(
             pack["integrate_note"] = body.get("note").cloned().unwrap_or(json!(""));
             pack["integrated_by"] = json!(actor);
             pack["integrated_unix"] = json!(unix);
+            pack["evidence_only"] = json!(false);
+            if let Some(v) = body.get("landed_commit") {
+                pack["landed_commit"] = v.clone();
+            }
+            if let Some(v) = body.get("base_commit") {
+                pack["base_commit"] = v.clone();
+            }
+            if let Some(v) = body.get("tree_hash") {
+                pack["tree_hash"] = v.clone();
+            }
+            if let Some(v) = body.get("repo") {
+                pack["integrate_repo"] = v.clone();
+            }
+            if let Some(v) = body.get("replay_note") {
+                pack["replay_note"] = v.clone();
+            }
             let mut baseline = body
                 .get("baseline")
                 .cloned()
@@ -3323,6 +3464,35 @@ fn apply_event(
                 obj.insert("state".into(), json!("Integrated"));
                 obj.insert("integrated_by".into(), json!(actor));
                 obj.insert("integrated_unix".into(), json!(unix));
+                if let Some(v) = body.get("landed_commit") {
+                    obj.insert("landed_commit".into(), v.clone());
+                }
+                if let Some(v) = body.get("tree_hash") {
+                    obj.insert("tree_hash".into(), v.clone());
+                }
+            }
+            project["accepted_baseline"] = baseline;
+        }
+        // W1: Accepted → Retained (evidence-only; never confused with Integrated).
+        "pack.close_evidence" => {
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("pack.close_evidence missing pack {id}")))?;
+            pack["state"] = json!("Retained");
+            pack["evidence_only"] = json!(true);
+            pack["integrate_note"] = body.get("note").cloned().unwrap_or(json!(""));
+            pack["retained_by"] = json!(actor);
+            pack["retained_unix"] = json!(unix);
+            let mut baseline = body
+                .get("baseline")
+                .cloned()
+                .unwrap_or_else(|| json!({ "pack_id": id, "state": "Retained" }));
+            if let Some(obj) = baseline.as_object_mut() {
+                obj.insert("state".into(), json!("Retained"));
+                obj.insert("evidence_only".into(), json!(true));
+                obj.insert("retained_by".into(), json!(actor));
+                obj.insert("retained_unix".into(), json!(unix));
             }
             project["accepted_baseline"] = baseline;
         }
@@ -4096,6 +4266,57 @@ fn scope_status_from_assessment(assessment: &Value) -> (String, Value) {
     (status, counts)
 }
 
+/// W1: refuse integrate when any release-critical claim is contradicted or unproven.
+fn release_critical_blocks_integrate(pack: &Value) -> Option<String> {
+    let chk = pack["checks"].as_array()?.last()?;
+    let claims = chk.pointer("/assessment/claims")?.as_array()?;
+    let mut blockers: Vec<String> = Vec::new();
+    for c in claims {
+        let critical = c["release_critical"].as_bool().unwrap_or(true);
+        if !critical {
+            continue;
+        }
+        let status = c["status"].as_str().unwrap_or("");
+        if status == "contradicted" || status == "unproven" {
+            let id = c["id"].as_str().unwrap_or("?");
+            blockers.push(format!("{id}={status}"));
+        }
+    }
+    if blockers.is_empty() {
+        None
+    } else {
+        let pack_id = pack["id"].as_str().unwrap_or("?");
+        Some(format!(
+            "pack {pack_id} integrate held — release-critical claim(s) not clear: {}",
+            blockers.join(", ")
+        ))
+    }
+}
+
+fn git_is_ancestor(root: &Path, ancestor: &str, tip: &str) -> SRes<bool> {
+    let out = Command::new("git")
+        .args([
+            "-C",
+            &root.display().to_string(),
+            "merge-base",
+            "--is-ancestor",
+            ancestor,
+            tip,
+        ])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| StoreErr::Other(format!("git merge-base failed: {e}")))?;
+    // exit 0 = ancestor; exit 1 = not ancestor; other = error
+    match out.status.code() {
+        Some(0) => Ok(true),
+        Some(1) => Ok(false),
+        _ => Err(StoreErr::Other(format!(
+            "git merge-base --is-ancestor failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ))),
+    }
+}
+
 fn enrich_pack_check_scope(pack: &mut Value) {
     let Some(checks) = pack.get_mut("checks").and_then(|c| c.as_array_mut()) else {
         return;
@@ -4185,6 +4406,27 @@ fn git_rev_parse(root: &Path, rev: &str) -> SRes<String> {
     if !out.status.success() {
         return Err(StoreErr::Refused(format!(
             "git commit not found: {rev} ({})",
+            String::from_utf8_lossy(&out.stderr).trim()
+        )));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+fn git_rev_parse_tree(root: &Path, commit: &str) -> SRes<String> {
+    let out = Command::new("git")
+        .args([
+            "-C",
+            &root.display().to_string(),
+            "rev-parse",
+            "--verify",
+            &format!("{commit}^{{tree}}"),
+        ])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| StoreErr::Other(format!("git rev-parse tree failed: {e}")))?;
+    if !out.status.success() {
+        return Err(StoreErr::Refused(format!(
+            "git tree not found for commit {commit} ({})",
             String::from_utf8_lossy(&out.stderr).trim()
         )));
     }

@@ -507,11 +507,33 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     store.packs_accept(who, id, note).map_err(map_store_err)
                 }
                 // Pass 15 / 1.3: Prime integrate (Accepted → Integrated).
+                // W1: Git-verified integrate + optional --evidence-only close.
                 "integrate" => {
                     need_who(who)?;
                     let id = a.req_flag("id")?;
                     let note = a.flag("note").or_else(|| a.flag("why")).unwrap_or("");
-                    store.packs_integrate(who, id, note).map_err(map_store_err)
+                    let evidence_only = a.flag("evidence-only").is_some()
+                        || a.flag("evidence_only").is_some();
+                    let opts = store::IntegrateOpts {
+                        landed_commit: a.flag("landed-commit").or_else(|| a.flag("landed_commit")),
+                        base: a.flag("base"),
+                        repo: a.flag("repo"),
+                        replay_note: a.flag("replay-note").or_else(|| a.flag("replay_note")),
+                        non_git: a.flag("non-git").is_some() || a.flag("non_git").is_some(),
+                        evidence_only,
+                    };
+                    store
+                        .packs_integrate(who, id, note, opts)
+                        .map_err(map_store_err)
+                }
+                // W1: distinct evidence-only close (Accepted → Retained).
+                "close-evidence" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let note = a.flag("note").or_else(|| a.flag("why")).unwrap_or("");
+                    store
+                        .packs_close_evidence(who, id, note)
+                        .map_err(map_store_err)
                 }
                 "set-priority" => {
                     need_who(who)?;
@@ -934,7 +956,23 @@ fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
             "escalate" => &["qid", "why"],
             "inspect" | "list" => &["id"],
             "reject" => &["id", "why"],
-            "accept" | "integrate" => &["id", "note", "why"],
+            "accept" => &["id", "note", "why"],
+            "integrate" => &[
+                "id",
+                "note",
+                "why",
+                "landed-commit",
+                "landed_commit",
+                "base",
+                "repo",
+                "replay-note",
+                "replay_note",
+                "non-git",
+                "non_git",
+                "evidence-only",
+                "evidence_only",
+            ],
+            "close-evidence" => &["id", "note", "why"],
             "set-priority" => &["id", "priority"],
             _ => &[],
         },
