@@ -12,11 +12,15 @@
 
 | Status | Count |
 | --- | ---: |
-| built | 63 |
-| partly | 98 |
+| built | 87 |
+| partly | 74 |
 | not built | 12 |
 | ruled deferred | 1 |
 | **total** | **174** |
+
+## Practice proving (branch `practice/fire-sale-2026-12-17-matrix-tests`)
+
+24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Summary counts below were recomputed from the table rows at Phase 1b merge (F-018/F-019): **87 built / 74 partly / 12 not built / 1 ruled deferred / 174 total** (the prior 88/178 summary was a count bug).
 
 ## Matrix
 
@@ -31,50 +35,50 @@
 | 1.7 | Base on new Workstation architecture (not obsolete wf.exe) | not built |  | Organizational/process; not gate software proof. |
 | 1.8 | Hemi Wars lessons inform but Worldcraft operating model is distinct | not built |  | Organizational/process; not gate software proof. |
 | 1.9 | Stage 0.5 prepares managed AI engineering before WorldLedger Rust work | not built |  | Organizational/process; not gate software proof. |
-| 2.1 | workstation workers list | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.2 | workstation workers status | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.3 | workstation workers register | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 2.1 | workstation workers list | built | `cargo test --test practice_matrix_rows row_2_1_workers_list_json` | practice_matrix_rows (fire sale job 3). |
+| 2.2 | workstation workers status | built | `cargo test --test practice_matrix_rows row_2_2_workers_status_fields` | practice_matrix_rows (fire sale job 3). |
+| 2.3 | workstation workers register | built | `cargo test --test practice_matrix_rows row_2_3_workers_register_then_listed` | practice_matrix_rows (fire sale job 3). |
 | 2.4 | workstation workers capabilities | built | `cargo test --test pass12_cli workers_capabilities_lists_registered_caps` |  |
-| 2.5 | workstation projects open | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.6 | workstation projects status | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.7 | workstation packs create | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 2.5 | workstation projects open | built | `cargo test --test practice_matrix_rows row_2_5_projects_open_returns_status` | practice_matrix_rows (fire sale job 3). |
+| 2.6 | workstation projects status | built | `cargo test --test practice_matrix_rows row_2_6_projects_status_has_name` | practice_matrix_rows (fire sale job 3). |
+| 2.7 | workstation packs create | built | `cargo test --test practice_matrix_rows row_2_7_packs_create_json` | practice_matrix_rows (fire sale job 3). |
 | 2.8 | workstation packs validate | built | `cargo test --test pass12_cli packs_validate_ok_and_invalid` |  |
-| 2.9 | workstation packs issue | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.10 | workstation packs inspect | partly | `cargo test --test pass11_bugs packs_inspect_missing_exits_2_ok_false` | Missing-pack path only. |
+| 2.9 | workstation packs issue | built | `cargo test --test practice_matrix_rows row_2_9_packs_issue_sets_issued` | practice_matrix_rows (fire sale job 3). |
+| 2.10 | workstation packs inspect | built | `cargo test --test practice_matrix_rows row_2_10_packs_inspect_happy_path` | practice_matrix_rows (fire sale job 3). |
 | 2.11 | workstation packs supersede | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 2.12 | workstation workers dispatch | built | `cargo test --test pass13_lifecycle launch_passes_prompt_and_pack_env` |  |
-| 2.13 | workstation workers message | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 2.13 | workstation workers message | built | `cargo test --test practice_matrix_rows row_2_13_workers_message_in_events_and_status` | practice_matrix_rows (fire sale job 3). |
 | 2.14 | workstation workers pause | built | `cargo test --test pass12_cli workers_pause_with_why_is_idempotent_6` |  |
 | 2.15 | workstation workers resume | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 2.16 | workstation workers stop | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.17 | workstation returns list | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.18 | workstation returns inspect | partly | `cargo test --test pass11_bugs packs_inspect_missing_exits_2_ok_false` | Missing-pack path only. |
-| 2.19 | workstation checks assign | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.20 | workstation checks inspect | partly | `cargo test --test pass11_bugs packs_inspect_missing_exits_2_ok_false` | Missing-pack path only. |
+| 2.17 | workstation returns list | built | `cargo test --test practice_matrix_rows row_2_17_returns_list_json` | practice_matrix_rows (fire sale job 3). |
+| 2.18 | workstation returns inspect | built | `cargo test --test practice_matrix_rows row_2_18_returns_inspect_after_submit` | practice_matrix_rows (fire sale job 3). |
+| 2.19 | workstation checks assign | built | `cargo test --test practice_matrix_rows row_2_19_checks_assign_after_return` | practice_matrix_rows (fire sale job 3). |
+| 2.20 | workstation checks inspect | built | `cargo test --test practice_matrix_rows row_2_20_checks_inspect_after_assign` | practice_matrix_rows (fire sale job 3). |
 | 2.21 | workstation blockers list | built | `cargo test --test pass12_cli blockers_list_includes_unanswered_question` |  |
-| 2.22 | workstation events list | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.23 | workstation handoff export | partly | `cargo test --test pass15_accept replacement_prime_sees_accepted_baseline_via_status_and_handoff` | Export path not fully asserted. |
+| 2.22 | workstation events list | built | `cargo test --test practice_matrix_rows row_2_22_events_list_json` | practice_matrix_rows (fire sale job 3). |
+| 2.23 | workstation handoff export | built | `cargo test --test practice_matrix_rows row_2_23_handoff_export_snapshot` | practice_matrix_rows (fire sale job 3). |
 | 2.24 | Structured JSON responses. | built | `cargo test --test pass11_bugs returns_submit_retry_is_already_done_6_no_duplicate` |  |
 | 2.25 | Predictable exit codes. | built | `cargo test --test pass11_bugs refused_return_exits_3` |  |
 | 2.26 | Non-interactive operation. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.27 | Stable worker and assignment identities. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 2.27 | Stable worker and assignment identities. | built | `cargo test --test practice_matrix_rows row_2_27_register_duplicate_is_already_done_6` | practice_matrix_rows (fire sale job 3). |
 | 2.28 | Persistent operation records. | built | `cargo test --test pass15_accept accept_integrate_survive_gate_rebuild_from_log` |  |
 | 2.29 | Commands that can safely be retried. | built | `cargo test --test pass11_bugs returns_submit_retry_is_already_done_6_no_duplicate` |  |
-| 2.30 | A way to retrieve events since a known checkpoint. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | No `events since checkpoint` test read at pin. |
+| 2.30 | A way to retrieve events since a known checkpoint. | built | `cargo test --test practice_matrix_rows row_2_30_events_list_since_checkpoint` | practice_matrix_rows (fire sale job 3). |
 | 2.31 | Access to the actual worker output, questions and evidence. | built | `cargo test --test pass14_returns submit_collects_evidence_and_process_output` |  |
 | 2.32 | Clear distinction between a requested action and a successfully completed action. | built | `cargo test --test pass14_returns submit_collects_evidence_and_process_output` |  |
 | 2.33 | No screen scraping / simulated keyboard / fragile terminal state | not built |  | No row id 2.33 in this 174 enum; inspect gap tracked under §2 packs inspect command. |
-| 3.1 | Worker identity. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 3.2 | Model and actual provider. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 3.1 | Worker identity. | built | `cargo test --test practice_matrix_rows row_3_1_worker_identity_on_status` | practice_matrix_rows (fire sale job 3). |
+| 3.2 | Model and actual provider. | built | `cargo test --test practice_matrix_rows row_3_2_model_and_provider_on_status` | practice_matrix_rows (fire sale job 3). Proves registered worker model/provider metadata is echoed on status — not a live provider check. |
 | 3.3 | Executable and verified version. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 3.4 | Available capabilities. | built | `cargo test --test pass13_lifecycle issue_sets_assigned_without_set_state` |  |
 | 3.5 | Current working directory. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 3.6 | Assigned Git branch or worktree. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 3.7 | Currently assigned pack. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 3.7 | Currently assigned pack. | built | `cargo test --test practice_matrix_rows row_3_7_current_pack_after_pull` | practice_matrix_rows (fire sale job 3). |
 | 3.8 | Current operational state. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 3.9 | Last meaningful activity. | partly | `cargo test --test pass11_bugs quick_exit_script_records_worker_exit_and_leaves_running` | Partial last-activity/process-death coverage (BUILD-PLAN 3.9 cluster). |
 | 3.10 | Outstanding questions. | built | `cargo test --test pass13_lifecycle question_and_answer_drive_waiting_and_wake` |  |
-| 3.11 | Return location. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 3.11 | Return location. | built | `cargo test --test practice_matrix_rows row_3_11_return_location_on_pull` | practice_matrix_rows (fire sale job 3). |
 | 3.12 | Usage or availability information where the provider exposes it. | partly | `cargo test --test pass17b_rulings usage_hook_exists_and_is_called_on_workers_status` | Usage hook stub + marker; provider metering deferred (BUILD-PLAN.md Director ruling (Matthew, Dec 16 2026, 8:46 AM CST); BUILD-PLAN closure id 3.13). |
 | 3.13 | Whether the worker can resume an existing session. | built | `cargo test --test pass13_lifecycle resume_continues_same_session_not_fresh_identity` | BUILD-PLAN closure cites 3.14 for resume; row text is §3.13 field. |
 | 3.14 | Whether the worker requires human intervention. | built | `cargo test --test pass19_residual needs_human_set_on_waiting_and_shown` |  |
@@ -91,8 +95,8 @@
 | 4.8 | Worker cleanup cannot destroy accepted work. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 4.9 | Software-enforced permissions vs voluntary model compliance | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 4.10 | Sparse-checkout / archive compatibility without silent checkout expansion | built | `cargo test --test pass16_isolation sparse_checkout_survives_gate_ops_without_worktree` |  |
-| 5.1 | Project | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 5.2 | Assignment ID | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 5.1 | Project | built | `cargo test --test practice_matrix_rows row_5_1_project_field_on_pack` | practice_matrix_rows (fire sale job 3). |
+| 5.2 | Assignment ID | built | `cargo test --test practice_matrix_rows row_5_2_assignment_id_on_pack` | practice_matrix_rows (fire sale job 3). |
 | 5.3 | Issuer | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 5.4 | Builder | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 5.5 | Independent checker | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
@@ -128,7 +132,7 @@
 | 6.10 | The worker returns its results. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 6.11 | Async worker→Prime messages when Prime inactive | partly | `cargo test --test pass13_lifecycle question_and_answer_drive_waiting_and_wake` | Wake on answer read; async Prime-idle behavior not isolated. |
 | 6.12 | State provider/app limits; queued messages acceptable fallback | not built |  | Provider/app limitation catalog not proven in tests read. |
-| 7.1 | Worker return leads with Did / Blocked / Need | partly | `cargo test --test pass14_returns did_with_every_item_done_false_is_refused_3` | Refuse empty-all-false Did read; Blocked/Need lead not separately asserted. |
+| 7.1 | Worker return leads with Did / Blocked / Need | built | `cargo test --test practice_matrix_rows row_7_1_return_leads_did_blocked_need` | practice_matrix_rows (fire sale job 3). |
 | 7.2 | Assignment ID and revision. | built | `cargo test --test pass14_returns txt_return_file_is_invalid_4` |  |
 | 7.3 | Starting Git commit. | built | `cargo test --test pass14_returns did_git_checks_commits_and_files_changed` |  |
 | 7.4 | Returning Git commit. | built | `cargo test --test pass14_returns did_git_checks_commits_and_files_changed` |  |
