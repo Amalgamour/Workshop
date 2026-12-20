@@ -341,6 +341,8 @@ fn fixture1_verified_git_integrate_records_landed_and_tree() {
     assert!(events.contains("\"kind\":\"pack.integrate\""), "{events}");
     assert!(events.contains("\"landed_commit\""), "{events}");
     assert!(events.contains("\"tree_hash\""), "{events}");
+
+    assert_rebuild_and_views_match(&root);
 }
 
 /// Fixture 2: mixed verified+unproven → inspect mixed → integrate refused → evidence-only close ok.
@@ -411,6 +413,13 @@ fn fixture2_mixed_blocks_integrate_evidence_only_closes() {
     let r = ws(root.as_path(), &["packs", "inspect", "--id", "W002", "--json"]);
     assert_eq!(r.json["data"]["state"], "Accepted", "must stay Accepted: {}", r.json);
 
+    // Capture code accepted_baseline before evidence-only close.
+    let r = ws(&root, &["projects", "status", "--json"]);
+    assert_eq!(r.status, 0, "{}", r.raw);
+    let baseline_before = r.json["data"]["accepted_baseline"].clone();
+    assert_eq!(baseline_before["state"], "Accepted", "{}", baseline_before);
+    assert_eq!(baseline_before["pack_id"], "W002", "{}", baseline_before);
+
     let r = ws(
         &root,
         &[
@@ -428,6 +437,17 @@ fn fixture2_mixed_blocks_integrate_evidence_only_closes() {
     assert_eq!(r.status, 0, "close-evidence: {}", r.raw);
     assert_eq!(r.json["data"]["state"], "Retained", "{}", r.json);
     assert_eq!(r.json["data"]["evidence_only"], true, "{}", r.json);
+    // Evidence-only must NOT overwrite the project's code accepted_baseline.
+    assert_eq!(
+        r.json["data"]["accepted_baseline"]["state"], "Accepted",
+        "code baseline must stay Accepted, not Retained: {}",
+        r.json
+    );
+    assert_ne!(
+        r.json["data"]["accepted_baseline"]["state"], "Retained",
+        "{}",
+        r.json
+    );
     let events = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap();
     assert!(
         events.contains("\"kind\":\"pack.close_evidence\""),
@@ -437,6 +457,31 @@ fn fixture2_mixed_blocks_integrate_evidence_only_closes() {
         !events.contains("\"kind\":\"pack.integrate\""),
         "must not write pack.integrate for evidence-only: {events}"
     );
+
+    let r = ws(&root, &["projects", "status", "--json"]);
+    assert_eq!(
+        r.json["data"]["accepted_baseline"]["state"], "Accepted",
+        "project accepted_baseline unchanged: {}",
+        r.json
+    );
+    assert_eq!(
+        r.json["data"]["accepted_baseline"]["pack_id"],
+        baseline_before["pack_id"],
+        "{}",
+        r.json
+    );
+
+    assert_rebuild_and_views_match(&root);
+    // After rebuild, code baseline still Accepted (not Retained).
+    let r = ws(&root, &["projects", "status", "--json"]);
+    assert_eq!(
+        r.json["data"]["accepted_baseline"]["state"], "Accepted",
+        "rebuild must not invent Retained code baseline: {}",
+        r.json
+    );
+    let r = ws(root.as_path(), &["packs", "inspect", "--id", "W002", "--json"]);
+    assert_eq!(r.json["data"]["state"], "Retained", "{}", r.json);
+    assert_eq!(r.json["data"]["evidence_only"], true, "{}", r.json);
 }
 
 /// Fixture 3: contradicted release-critical → integrate refused with receipt.
@@ -718,6 +763,273 @@ fn fixture6_bogus_or_non_descendant_landed_refuses() {
     assert_eq!(
         r.json["data"]["state"], "Accepted",
         "must remain Accepted: {}",
+        r.json
+    );
+}
+
+fn assert_rebuild_and_views_match(root: &Path) {
+    let gate = root.join(".ws/gate");
+    let _ = fs::remove_dir_all(gate.join("packs"));
+    let _ = fs::remove_dir_all(gate.join("workers"));
+    let _ = fs::remove_file(gate.join("project.json"));
+    let _ = fs::remove_file(gate.join("meta.json"));
+    assert!(gate.join("events.jsonl").is_file());
+    let r = ws(root, &["gate", "rebuild", "--json"]);
+    assert_eq!(r.status, 0, "rebuild: {}", r.raw);
+    let r = ws(root, &["gate", "verify", "--json"]);
+    assert_eq!(r.status, 0, "verify: {}", r.raw);
+    assert_eq!(
+        r.json["data"]["views_match_log"], true,
+        "WS-D6 views_match_log: {}",
+        r.json
+    );
+}
+
+fn to_accepted_verified(root: &Path, id: &str, start: &str, end: &str, files: &[String]) {
+    create_issue_pull(root, id, Some(start));
+    submit_did(root, id, start, end, files);
+    let (rev, hash, return_seq) = pack_linkage(root, id);
+    let claims = json!({
+        "pack_id": id,
+        "revision": rev,
+        "pack_hash": hash,
+        "return_seq": return_seq,
+        "claims": [{"id": "geometry", "status": "verified"}]
+    });
+    let r = assign_and_submit_claims(root, id, &claims);
+    assert_eq!(r.status, 0, "submit: {}", r.raw);
+    accept(root, id);
+}
+
+/// Fix: landed_commit must contain returning_commit — base-as-landed and unrelated side branch refuse.
+#[test]
+fn fixture7_landed_must_contain_returning_commit() {
+    let root = scratch("f7");
+    book(&root);
+    let (start, end, files) = seed_git(&root);
+    to_accepted_verified(&root, "W007", &start, &end, &files);
+
+    // Case A: --landed-commit <base> (empty of returned work) must refuse.
+    let r = ws(
+        &root,
+        &[
+            "packs",
+            "integrate",
+            "--id",
+            "W007",
+            "--landed-commit",
+            &start,
+            "--base",
+            &start,
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 3, "base-as-landed must refuse: {}", r.raw);
+    let err = format!("{}{}", r.json["error"], r.raw);
+    assert!(
+        err.contains("returning_commit") || err.contains("does not contain"),
+        "must name returning containment: {err}"
+    );
+    assert!(
+        refusals_contain(&root, "returning_commit") || refusals_contain(&root, "does not contain"),
+        "refusals receipt for base-as-landed"
+    );
+
+    // Case B: side-branch commit descended from base but not containing returning_commit.
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["checkout", "-B", "side-w1", &start]);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/side.rs"), "fn side() {}\n").unwrap();
+    git(&root, &["add", "src/side.rs"]);
+    git(&root, &["commit", "-m", "unrelated side"]);
+    let side = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["checkout", "-B", "w1-main", &tip]);
+
+    let r = ws(
+        &root,
+        &[
+            "packs",
+            "integrate",
+            "--id",
+            "W007",
+            "--landed-commit",
+            &side,
+            "--base",
+            &start,
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 3, "side-branch landed must refuse: {}", r.raw);
+    let err = format!("{}{}", r.json["error"], r.raw);
+    assert!(
+        err.contains("returning_commit") || err.contains("does not contain"),
+        "must name returning containment: {err}"
+    );
+    assert!(refusals_contain(&root, "returning_commit") || refusals_contain(&root, "does not contain"));
+
+    let r = ws(root.as_path(), &["packs", "inspect", "--id", "W007", "--json"]);
+    assert_eq!(r.json["data"]["state"], "Accepted", "must stay Accepted: {}", r.json);
+}
+
+/// Fix: require all 4 linkage fields, strict types, reject duplicate claim IDs.
+#[test]
+fn fixture8_claims_linkage_required_types_and_duplicate_ids() {
+    let root = scratch("f8");
+    book(&root);
+    let (start, end, files) = seed_git(&root);
+    create_issue_pull(&root, "W008", None);
+    submit_did(&root, "W008", &start, &end, &files);
+    let (rev, hash, return_seq) = pack_linkage(&root, "W008");
+    let r = ws(
+        &root,
+        &["checks", "assign", "--id", "W008", "--as", "codex-prime", "--json"],
+    );
+    assert_eq!(r.status, 0, "{}", r.raw);
+
+    // Missing pack_id → exit 4 (schema).
+    let missing = json!({
+        "revision": rev,
+        "pack_hash": hash,
+        "return_seq": return_seq,
+        "claims": [{"id": "x", "status": "verified"}]
+    });
+    let path = write_claims(&root, "missing-id.json", &missing);
+    let r = ws(
+        &root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "W008",
+            "--outcome",
+            "pass",
+            "--claims-file",
+            path.to_str().unwrap(),
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 4, "missing pack_id → 4: {}", r.raw);
+    assert!(
+        r.raw.contains("pack_id") || r.json["error"].as_str().unwrap_or("").contains("pack_id"),
+        "{}",
+        r.raw
+    );
+
+    // Wrong-type pack_id (number) → exit 4.
+    let bad_type = json!({
+        "pack_id": 42,
+        "revision": rev,
+        "pack_hash": hash,
+        "return_seq": return_seq,
+        "claims": [{"id": "x", "status": "verified"}]
+    });
+    let path = write_claims(&root, "bad-type.json", &bad_type);
+    let r = ws(
+        &root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "W008",
+            "--outcome",
+            "pass",
+            "--claims-file",
+            path.to_str().unwrap(),
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 4, "non-string pack_id → 4: {}", r.raw);
+    assert!(
+        r.raw.contains("pack_id") || r.json["error"].as_str().unwrap_or("").contains("pack_id"),
+        "{}",
+        r.raw
+    );
+
+    // Duplicate claim IDs → exit 4.
+    let dup = json!({
+        "pack_id": "W008",
+        "revision": rev,
+        "pack_hash": hash,
+        "return_seq": return_seq,
+        "claims": [
+            {"id": "geometry", "status": "verified"},
+            {"claim": "geometry", "status": "unproven"}
+        ]
+    });
+    let path = write_claims(&root, "dup.json", &dup);
+    let r = ws(
+        &root,
+        &[
+            "checks",
+            "submit",
+            "--id",
+            "W008",
+            "--outcome",
+            "pass",
+            "--claims-file",
+            path.to_str().unwrap(),
+            "--as",
+            "claude-01",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 4, "duplicate claim id → 4: {}", r.raw);
+    assert!(
+        r.raw.contains("duplicate") || r.json["error"].as_str().unwrap_or("").contains("duplicate"),
+        "{}",
+        r.raw
+    );
+
+    // Pack still Checking (no successful submit).
+    let r = ws(root.as_path(), &["packs", "inspect", "--id", "W008", "--json"]);
+    assert_eq!(r.json["data"]["state"], "Checking", "{}", r.json);
+}
+
+/// WS-D6: scoped verdicts + verified integrate rebuild cleanly with views_match_log.
+#[test]
+fn fixture9_wsd6_rebuild_after_verified_integrate() {
+    let root = scratch("f9");
+    book(&root);
+    let (start, end, files) = seed_git(&root);
+    to_accepted_verified(&root, "W009", &start, &end, &files);
+    let r = ws(
+        &root,
+        &[
+            "packs",
+            "integrate",
+            "--id",
+            "W009",
+            "--landed-commit",
+            &end,
+            "--base",
+            &start,
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "integrate: {}", r.raw);
+    assert_eq!(r.json["data"]["state"], "Integrated", "{}", r.json);
+
+    assert_rebuild_and_views_match(&root);
+
+    let r = ws(root.as_path(), &["packs", "inspect", "--id", "W009", "--json"]);
+    assert_eq!(r.json["data"]["state"], "Integrated", "{}", r.json);
+    assert_eq!(r.json["data"]["scope_status"], "verified", "{}", r.json);
+    assert!(!r.json["data"]["landed_commit"].as_str().unwrap_or("").is_empty());
+    assert!(!r.json["data"]["tree_hash"].as_str().unwrap_or("").is_empty());
+    let r = ws(&root, &["projects", "status", "--json"]);
+    assert_eq!(
+        r.json["data"]["accepted_baseline"]["state"], "Integrated",
+        "{}",
         r.json
     );
 }

@@ -1902,6 +1902,7 @@ impl Store {
         }
 
         // Evidence-only close: retain findings without claiming code landed.
+        // Does NOT overwrite project.accepted_baseline (that is the code baseline).
         if opts.evidence_only {
             let baseline = accepted_baseline_from_pack(&pack, "Retained", actor, note);
             let ev = self.append(
@@ -1911,14 +1912,16 @@ impl Store {
                     "id": id,
                     "note": note,
                     "evidence_only": true,
-                    "baseline": baseline,
+                    "retained_baseline": baseline,
                 }),
             )?;
             return Ok(json!({
                 "id": id,
                 "state": "Retained",
                 "evidence_only": true,
+                // Unchanged project code baseline (may still be a prior Accepted/Integrated).
                 "accepted_baseline": self.project["accepted_baseline"].clone(),
+                "retained_baseline": baseline,
                 "event": ev["n"],
             }));
         }
@@ -1960,6 +1963,16 @@ impl Store {
                     )));
                 }
             }
+            // Substantive: landed must contain the builder's returned work when present.
+            let mut returning_full = String::new();
+            if let Some(returning) = latest_returning_commit(&pack) {
+                returning_full = git_rev_parse(&repo_path, &returning)?;
+                if !git_is_ancestor(&repo_path, &returning_full, &landed_full)? {
+                    return Err(StoreErr::Refused(format!(
+                        "landed commit {landed_full} does not contain returning_commit {returning_full}"
+                    )));
+                }
+            }
             let tree_hash = git_rev_parse_tree(&repo_path, &landed_full)?;
             git_meta = json!({
                 "landed_commit": landed_full,
@@ -1967,6 +1980,11 @@ impl Store {
                 "tree_hash": tree_hash,
                 "repo": repo_path.display().to_string(),
                 "replay_note": opts.replay_note.unwrap_or(""),
+                "returning_commit": if returning_full.is_empty() {
+                    Value::Null
+                } else {
+                    json!(returning_full)
+                },
             });
         } else if let Some(landed) = opts.landed_commit {
             // Optional: record provided SHA without Git verification when --non-git.
@@ -3474,6 +3492,7 @@ fn apply_event(
             project["accepted_baseline"] = baseline;
         }
         // W1: Accepted → Retained (evidence-only; never confused with Integrated).
+        // Do NOT overwrite project.accepted_baseline — that remains the code baseline.
         "pack.close_evidence" => {
             let id = body["id"].as_str().unwrap_or("");
             let pack = packs
@@ -3485,7 +3504,8 @@ fn apply_event(
             pack["retained_by"] = json!(actor);
             pack["retained_unix"] = json!(unix);
             let mut baseline = body
-                .get("baseline")
+                .get("retained_baseline")
+                .or_else(|| body.get("baseline"))
                 .cloned()
                 .unwrap_or_else(|| json!({ "pack_id": id, "state": "Retained" }));
             if let Some(obj) = baseline.as_object_mut() {
@@ -3494,7 +3514,8 @@ fn apply_event(
                 obj.insert("retained_by".into(), json!(actor));
                 obj.insert("retained_unix".into(), json!(unix));
             }
-            project["accepted_baseline"] = baseline;
+            pack["retained_baseline"] = baseline;
+            // Intentionally leave project["accepted_baseline"] unchanged.
         }
         "return.submit" => {
             let id = body["pack_id"].as_str().unwrap_or("");
@@ -4045,6 +4066,72 @@ fn load_claims_assessment(path: &str) -> SRes<Value> {
             )));
         }
     }
+    // Require all 4 linkage fields with strict types (exit 4 on schema errors).
+    let pack_id = match obj.get("pack_id") {
+        None => {
+            return Err(StoreErr::Invalid(
+                "--claims-file missing required linkage field 'pack_id'".into(),
+            ));
+        }
+        Some(Value::String(s)) if !s.is_empty() => s.clone(),
+        Some(Value::String(_)) => {
+            return Err(StoreErr::Invalid(
+                "--claims-file 'pack_id' must be a non-empty string".into(),
+            ));
+        }
+        Some(_) => {
+            return Err(StoreErr::Invalid(
+                "--claims-file 'pack_id' must be a string".into(),
+            ));
+        }
+    };
+    let revision = match obj.get("revision") {
+        None => {
+            return Err(StoreErr::Invalid(
+                "--claims-file missing required linkage field 'revision'".into(),
+            ));
+        }
+        Some(v) => v
+            .as_u64()
+            .or_else(|| v.as_i64().and_then(|n| if n >= 0 { Some(n as u64) } else { None }))
+            .ok_or_else(|| {
+                StoreErr::Invalid("--claims-file 'revision' must be a non-negative integer".into())
+            })?,
+    };
+    let pack_hash = match obj.get("pack_hash") {
+        None => {
+            return Err(StoreErr::Invalid(
+                "--claims-file missing required linkage field 'pack_hash'".into(),
+            ));
+        }
+        Some(Value::String(s)) if !s.is_empty() => s.clone(),
+        Some(Value::String(_)) => {
+            return Err(StoreErr::Invalid(
+                "--claims-file 'pack_hash' must be a non-empty string".into(),
+            ));
+        }
+        Some(_) => {
+            return Err(StoreErr::Invalid(
+                "--claims-file 'pack_hash' must be a string".into(),
+            ));
+        }
+    };
+    let return_seq = match obj.get("return_seq") {
+        None => {
+            return Err(StoreErr::Invalid(
+                "--claims-file missing required linkage field 'return_seq'".into(),
+            ));
+        }
+        Some(v) => v
+            .as_u64()
+            .or_else(|| v.as_i64().and_then(|n| if n >= 0 { Some(n as u64) } else { None }))
+            .ok_or_else(|| {
+                StoreErr::Invalid(
+                    "--claims-file 'return_seq' must be a non-negative integer".into(),
+                )
+            })?,
+    };
+
     let claims = obj.get("claims").ok_or_else(|| {
         StoreErr::Invalid("--claims-file missing required 'claims' array".into())
     })?;
@@ -4057,6 +4144,7 @@ fn load_claims_assessment(path: &str) -> SRes<Value> {
         ));
     }
     let mut normalized = Vec::with_capacity(arr.len());
+    let mut seen_ids = std::collections::BTreeSet::new();
     for (i, claim) in arr.iter().enumerate() {
         let cobj = claim.as_object().ok_or_else(|| {
             StoreErr::Invalid(format!("--claims-file claims[{i}] must be an object"))
@@ -4079,6 +4167,11 @@ fn load_claims_assessment(path: &str) -> SRes<Value> {
                     "--claims-file claims[{i}] requires non-empty 'id' or 'claim'"
                 ))
             })?;
+        if !seen_ids.insert(id.clone()) {
+            return Err(StoreErr::Invalid(format!(
+                "--claims-file duplicate claim id '{id}'"
+            )));
+        }
         let status = cobj
             .get("status")
             .and_then(|v| v.as_str())
@@ -4125,13 +4218,13 @@ fn load_claims_assessment(path: &str) -> SRes<Value> {
         }
         normalized.push(entry);
     }
-    let mut out = json!({ "claims": normalized });
-    for key in ["pack_id", "revision", "pack_hash", "return_seq"] {
-        if let Some(v) = obj.get(key) {
-            out[key] = v.clone();
-        }
-    }
-    Ok(out)
+    Ok(json!({
+        "pack_id": pack_id,
+        "revision": revision,
+        "pack_hash": pack_hash,
+        "return_seq": return_seq,
+        "claims": normalized,
+    }))
 }
 
 fn optional_string_array(v: Option<&Value>, i: usize, field: &str) -> SRes<Option<Value>> {
@@ -4153,7 +4246,7 @@ fn optional_string_array(v: Option<&Value>, i: usize, field: &str) -> SRes<Optio
     }
 }
 
-/// W1: refuse when any supplied linkage field mismatches the current returned pack.
+/// W1: refuse (exit 3) when any required linkage field value mismatches the current pack.
 fn validate_assessment_linkage(
     assessment: &Value,
     pack_id: &str,
@@ -4161,43 +4254,48 @@ fn validate_assessment_linkage(
     pack_hash: &Value,
     return_seq: usize,
 ) -> SRes<()> {
-    if let Some(v) = assessment.get("pack_id").and_then(|x| x.as_str()) {
-        if v != pack_id {
-            return Err(StoreErr::Refused(format!(
-                "claims linkage pack_id mismatch (got {v}, want {pack_id})"
-            )));
-        }
+    let got_id = assessment["pack_id"].as_str().unwrap_or("");
+    if got_id != pack_id {
+        return Err(StoreErr::Refused(format!(
+            "claims linkage pack_id mismatch (got {got_id}, want {pack_id})"
+        )));
     }
-    if let Some(v) = assessment.get("revision") {
-        if v != revision {
-            return Err(StoreErr::Refused(format!(
-                "claims linkage revision mismatch (got {v}, want {revision})"
-            )));
-        }
+    if &assessment["revision"] != revision {
+        return Err(StoreErr::Refused(format!(
+            "claims linkage revision mismatch (got {}, want {revision})",
+            assessment["revision"]
+        )));
     }
-    if let Some(v) = assessment.get("pack_hash") {
-        if v != pack_hash {
-            return Err(StoreErr::Refused(format!(
-                "claims linkage pack_hash mismatch (got {v}, want {pack_hash})"
-            )));
-        }
+    if &assessment["pack_hash"] != pack_hash {
+        return Err(StoreErr::Refused(format!(
+            "claims linkage pack_hash mismatch (got {}, want {pack_hash})",
+            assessment["pack_hash"]
+        )));
     }
-    if let Some(v) = assessment.get("return_seq") {
-        let got = v
-            .as_u64()
-            .or_else(|| v.as_i64().map(|n| n as u64))
-            .ok_or_else(|| {
-                StoreErr::Invalid(
-                    "--claims-file 'return_seq' must be a number".into(),
-                )
-            })?;
-        if got != return_seq as u64 {
-            return Err(StoreErr::Refused(format!(
-                "claims linkage return_seq mismatch (got {got}, want {return_seq})"
-            )));
-        }
+    let got_seq = assessment["return_seq"].as_u64().unwrap_or(u64::MAX);
+    if got_seq != return_seq as u64 {
+        return Err(StoreErr::Refused(format!(
+            "claims linkage return_seq mismatch (got {got_seq}, want {return_seq})"
+        )));
     }
     Ok(())
+}
+
+/// Latest return body's returning_commit when non-empty (builder's returned tip).
+fn latest_returning_commit(pack: &Value) -> Option<String> {
+    let last = pack["returns"].as_array()?.last()?;
+    let from_body = last
+        .pointer("/body/returning_commit")
+        .and_then(|v| v.as_str())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    if from_body.is_some() {
+        return from_body;
+    }
+    last.pointer("/git_check/returning_commit")
+        .and_then(|v| v.as_str())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
 }
 
 fn bind_assessment(
