@@ -5331,7 +5331,7 @@ fn windows_worker_command(
     };
     let trailer = format!(
         "set \"WS_EC=%ERRORLEVEL%\"\r\n\
-echo %WS_EC%>\"{exit_s}\"\r\n\
+>\"{exit_s}\" echo %WS_EC%\r\n\
 exit /b %WS_EC%\r\n"
     );
     if ext.as_str() == "sh" {
