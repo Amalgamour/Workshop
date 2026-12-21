@@ -224,7 +224,7 @@ body { margin: 0; font-size: 16px; }
   <section id="cleanup-rulings">
     <div class="eyebrow">0a · Dec 16–21 rulings (gate book)</div>
     <h2>Research packs, transport, closeout</h2>
-    <p class="para"><b>Research packs</b> are marked at <b>creation</b> so <code>packs accept</code> never moves <code>project.accepted_baseline</code> off the <b>code baseline</b>. Evidence-only <code>Retained</code> close preserves the code baseline across <code>gate rebuild</code> (WS02 Prima assessment §8).</p>
+    <p class="para"><b>Research packs</b> are marked at <b>creation</b>. They must finish via <code>packs close-evidence</code> → <code>Retained</code> (not code integration). <code>packs integrate</code> <b>refuses</b> research packs. For flagged research packs, <code>packs accept</code> never moves <code>project.accepted_baseline</code> off the <b>code baseline</b>. Evidence-only <code>Retained</code> close preserves the code baseline across <code>gate rebuild</code> (WS02 Prima assessment §8).</p>
     <p class="para"><b>Transport, approval, integration</b> stay strictly distinct: <b>issue · pull · return · check · accept · integrate</b> — each step has its own gate; a valid return does not integrate by itself.</p>
     <p class="para"><b>Stage closeout:</b> <code>L2</code> Clerk deterministic validation, then <code>L1</code> intelligent curation → permanent compact closeout manifest linked to the curated workbook; never rewrite historical inputs. Level labels use <code>L0</code>–<code>L4</code> per Layered Intelligence core (§0a there).</p>
     <p class="para"><b>L0</b> (Director) holds authority and responsibility for outcomes inside approved passes.</p>
@@ -234,8 +234,10 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">0 · The turn (wf → workstation)</div>
     <h2>What we keep, what we add, how we turn</h2>
+    <div class="fixnote"><span>Historical context · not seated gate law</span>
+This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> turn). Seated gate-book rules for the built binary are in <b>§0a</b> and <b>§4b</b> only.</div>
     <div class="qs">
-      <div class="q done"><div class="qn">TODAY · wf</div><h4>What branch wf already is</h4><p class="pa">Pin/read tip <b>c5be1ad7</b> on branch <b>wf</b> (read-only). Log is truth (<code>pages/&lt;page&gt;/log.jsonl</code>). Commands people and models run: init-page, grant, draft, pack, issue, claim, return, check, signoff, close, board, status, publish-pack, intake, builder-prompt, plus session helpers (<code>work</code> / <code>build</code>). Packs seal prompts; returns record branch/commit/file; compute owns publish and intake. Repo metadata under <b>.workshop/</b>. Binary name still <b>wf</b> until a later rebuild (WS-O6 / OP-WS-2).</p></div>
+      <div class="q done"><div class="qn">TODAY · wf</div><h4>What branch wf already is</h4><p class="pa"><b>Pre-gate context.</b> Pin/read tip <b>c5be1ad7</b> on branch <b>wf</b> (read-only). Log is truth (<code>pages/&lt;page&gt;/log.jsonl</code>). Commands people and models run: init-page, grant, draft, pack, issue, claim, return, check, signoff, close, board, status, publish-pack, intake, builder-prompt, plus session helpers (<code>work</code> / <code>build</code>). Packs seal prompts; returns record branch/commit/file; compute owns publish and intake. Repo metadata under <b>.workshop/</b>. Binary name still <b>wf</b> until a later rebuild (WS-O6 / OP-WS-2).</p></div>
       <div class="q done"><div class="qn">ADDS · ws</div><h4>What the station adds on top</h4><p class="pa"><b>Guided work</b> in an assigned worker folder: rebuildable folder-view, local sign-in (no punch clock), full-hand first screen, why-first job walk, <b>stop</b>/<b>resume</b> with compact context, RETURN-TEMPLATE field list, local outbox return + PUSH-STUB (compute delivers). Demo proof: <code>demo/workstation/ws.py</code>. Interactive words stay (t828u). Punch clock gone in ws behavior (t849u / WS-D8).</p></div>
       <div class="q done"><div class="qn">SAME</div><h4>What does not change in the turn</h4><p class="pa">Append-only page log; pack seal / issue / claim / check / signoff / close authority; grants and may-touch; other-view check; Prime close; compute push/intake outside the model chat (t400u); Matthew never runs shell as a gear (t816u); branch <b>wf</b> download left alone until Matthew seats a rebuild. Stage 2 / 0427 pages not edited by this core (WS-O2).</p></div>
     </div>
@@ -391,14 +393,15 @@ body { margin: 0; font-size: 16px; }
         <tr><td class="mv">issue</td><td>Prime / gate</td><td>Frozen pack offered to a worker; checker named at create.</td></tr>
         <tr><td class="mv">pull</td><td>Worker (<code>L1</code>)</td><td>Pack (+ empty return scaffold) landed in worker book; identity pinned.</td></tr>
         <tr><td class="mv">return</td><td>Worker</td><td>Structured return filed; Git-checked evidence; does not advance accept/integrate alone.</td></tr>
-        <tr><td class="mv">check</td><td>Checker / <code>L2</code></td><td>Deterministic validation; per-claim verdicts; may pass with mixed scope.</td></tr>
+        <tr><td class="mv">check</td><td>Clerk / <code>L2</code></td><td>Deterministic validation — hashes, linkage, template shape, refusal receipts.</td></tr>
+        <tr><td class="mv">check</td><td>Checker / <code>L1</code></td><td>Named checker judgment (LLM) — per-claim verdicts; may pass with mixed scope.</td></tr>
         <tr><td class="mv">accept</td><td>Prime / <code>L0</code></td><td>Approval of checked work; research packs must not move code <code>accepted_baseline</code>.</td></tr>
         <tr><td class="mv">integrate</td><td>Gate / Git</td><td>Separate integrate step verifies landed commit contains return — distinct from return validity.</td></tr>
       </tbody>
     </table>
     </div>
     <div class="qs">
-      <div class="q done"><div class="qn">WS-G2 · RESEARCH</div><h4>Research pack flag</h4><p class="pa">At <code>packs create</code>, mark research packs so <code>packs accept</code> does not promote them to project code baseline. <code>packs close-evidence</code> → <code>Retained</code> leaves code baseline unchanged across rebuild.</p></div>
+      <div class="q done"><div class="qn">WS-G2 · RESEARCH</div><h4>Research pack flag</h4><p class="pa">At <code>packs create</code>, mark research packs. They close only with <code>packs close-evidence</code> → <code>Retained</code>. <code>packs integrate</code> refuses them. <code>packs accept</code> does not promote them to the project code <code>accepted_baseline</code>. Code baseline stays unchanged across <code>gate rebuild</code>.</p></div>
       <div class="q done"><div class="qn">WS-G3 · CLOSEOUT</div><h4>Stage closeout manifest</h4><p class="pa"><code>L2</code> Clerk validation then <code>L1</code> curation → compact manifest + link to curated workbook; originals preserved (redraft-safe).</p></div>
     </div>
   </section>
@@ -416,6 +419,8 @@ body { margin: 0; font-size: 16px; }
   <section>
     <div class="eyebrow">6 · Minimum demo</div>
     <h2>What we built to test this drawing</h2>
+    <div class="fixnote"><span>Historical context · not seated gate law</span>
+§6 describes the Dec 10 <code>demo/workstation/ws.py</code> harness beside <code>wf</code> — pre-gate turn proof. It is <b>not</b> the seated gate-book product. See <b>§0a</b> / <b>§4b</b> for current rules.</div>
     <p class="para">Path: <b>demo/workstation/</b>. Run from <b>demo/workstation/sample-worker/</b>: <code>python3 ../ws.py</code>. Fixture pack 10.10.10.9091 · 05.01. Transcript and notes in this folder.</p>
     <div class="qs">
       <div class="q warn"><div class="qn">Demo ↔ design</div><h4>Min demo stands beside wf</h4><p class="pa">v2.2 loop is implemented in <code>demo/workstation/ws.py</code> (resume, stop-as-command, hand-back fields). v3.0 adds the turn map only—no product rewrite tonight. Demo remains the test harness for the station until OP-WS-2 rebuild.</p></div>

@@ -40,11 +40,20 @@
 
 ---
 
+## Surgical fix pass · 2026-12-21 (Checker re-verify)
+
+**Layered Intelligence:** §1 SVG row labels (`L1` LLM, `L2` Clerk/ws, `L3` SeqAddr, `L4` basic — unique); figcaption; §2 screen footer (`L2` hand → `L1` walk); guardian line `L4`+`L2`; LI-O2/O3/LI-LAB-02; LI-P2 failure arrows. All SVG `<text class="t-title">` nodes rechecked against §0 + LI-P1.
+
+**Workstation:** §0 + §6 `fixnote` banners (pre-gate Dec 10 context); §4b split `check` into Clerk `L2` vs Checker `L1`; §0a + WS-G2 research close-evidence / integrate refusal / accept baseline.
+
+---
+
 ## Reread checklist (done)
 
 - [x] No `L5` intelligence rows in LI diagram after remap  
 - [x] No `L-2` hyphen labels introduced  
+- [x] LI §1 SVG `t-title` rows: L0, L1, L2, L3, L4 (no duplicate level numbers on rows)  
 - [x] WS transport steps distinct from integrate  
-- [x] Research baseline + Retained close in both WS §0a and CHANGELOG  
+- [x] Research baseline + Retained close + integrate refusal in WS §0a / WS-G2  
 - [x] Stage closeout split in LI §8 and WS §0a / WS-G3  
 - [x] Original seated paths not modified in this branch commit  
