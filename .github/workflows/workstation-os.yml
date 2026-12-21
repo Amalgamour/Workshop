@@ -21,6 +21,7 @@ jobs:
           - os: windows-latest
             bin: target/release/workstation.exe
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     continue-on-error: ${{ matrix.os == 'windows-latest' }}
     steps:
       - name: Checkout workstation

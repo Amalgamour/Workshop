@@ -1929,10 +1929,12 @@ fn trial_once(root: &Path) {
     expect_ok(&r, "raise max_workers for shell-01");
 
     fs::create_dir_all(root.join("bin")).unwrap();
-    let script = root.join("bin/shell-worker.sh");
-    fs::write(
-        &script,
-        "#!/bin/sh\n\
+    #[cfg(not(windows))]
+    let script = {
+        let p = root.join("bin/shell-worker.sh");
+        fs::write(
+            &p,
+            "#!/bin/sh\n\
 # Pass 9 acceptance worker: heartbeat until stopped.\n\
 HB=\"${WS_WORKER_ROOT}/evidence/heartbeat\"\n\
 mkdir -p \"$(dirname \"$HB\")\"\n\
@@ -1940,15 +1942,34 @@ while true; do\n\
   echo alive >> \"$HB\"\n\
   sleep 1\n\
 done\n",
-    )
-    .unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let mut perms = fs::metadata(&script).unwrap().permissions();
-        perms.set_mode(0o755);
-        fs::set_permissions(&script, perms).unwrap();
-    }
+        )
+        .unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = fs::metadata(&p).unwrap().permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&p, perms).unwrap();
+        }
+        p
+    };
+    #[cfg(windows)]
+    let script = {
+        let p = root.join("bin/shell-worker.cmd");
+        fs::write(
+            &p,
+            "@echo off\r\n\
+rem Pass 9 acceptance worker: heartbeat until stopped.\r\n\
+set HB=%WS_WORKER_ROOT%\\evidence\\heartbeat\r\n\
+if not exist \"%WS_WORKER_ROOT%\\evidence\" mkdir \"%WS_WORKER_ROOT%\\evidence\"\r\n\
+:loop\r\n\
+echo alive>>\"%HB%\"\r\n\
+ping -n 2 127.0.0.1 >nul\r\n\
+goto loop\r\n",
+        )
+        .unwrap();
+        p
+    };
     let script_s = script.to_str().unwrap();
     let r = ws(
         root,

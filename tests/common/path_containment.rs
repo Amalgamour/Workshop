@@ -1,4 +1,5 @@
 //! Cross-platform assignment_dir containment (WS03 Priority 1).
+#![allow(dead_code)]
 //!
 //! Compares resolved paths by canonical prefix and path components — not
 //! substring checks on `workers/.../assignment/...` (breaks on Windows `\`).

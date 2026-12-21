@@ -347,21 +347,41 @@ fn max_failed_attempts_refuses_checks_assign() {
 fn worker_launch_does_not_inherit_parent_secrets() {
     let root = scratch();
     book(&root);
-    // Script dumps whether a planted secret leaked into the child env.
-    let script = root.join("workers/grok-01/probe-env.sh");
-    fs::create_dir_all(script.parent().unwrap()).unwrap();
-    fs::write(
-        &script,
-        "#!/bin/sh\nif [ -n \"${GITHUB_TOKEN-}\" ] || [ -n \"${AWS_SECRET_ACCESS_KEY-}\" ]; then\n  echo LEAKED > \"$WS_WORKER_ROOT/env-probe.txt\"\nelse\n  echo CLEAN > \"$WS_WORKER_ROOT/env-probe.txt\"\nfi\n",
-    )
-    .unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let mut perms = fs::metadata(&script).unwrap().permissions();
-        perms.set_mode(0o755);
-        fs::set_permissions(&script, perms).unwrap();
-    }
+    fs::create_dir_all(root.join("workers/grok-01")).unwrap();
+    #[cfg(not(windows))]
+    let script = {
+        let p = root.join("workers/grok-01/probe-env.sh");
+        fs::write(
+            &p,
+            "#!/bin/sh\nif [ -n \"${GITHUB_TOKEN-}\" ] || [ -n \"${AWS_SECRET_ACCESS_KEY-}\" ]; then\n  echo LEAKED > \"$WS_WORKER_ROOT/env-probe.txt\"\nelse\n  echo CLEAN > \"$WS_WORKER_ROOT/env-probe.txt\"\nfi\n",
+        )
+        .unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = fs::metadata(&p).unwrap().permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&p, perms).unwrap();
+        }
+        p
+    };
+    #[cfg(windows)]
+    let script = {
+        let p = root.join("workers/grok-01/probe-env.cmd");
+        fs::write(
+            &p,
+            "@echo off\r\n\
+if defined GITHUB_TOKEN goto leak\r\n\
+if defined AWS_SECRET_ACCESS_KEY goto leak\r\n\
+echo CLEAN>\"%WS_WORKER_ROOT%\\env-probe.txt\"\r\n\
+exit /b 0\r\n\
+:leak\r\n\
+echo LEAKED>\"%WS_WORKER_ROOT%\\env-probe.txt\"\r\n\
+exit /b 1\r\n",
+        )
+        .unwrap();
+        p
+    };
     let r = ws(
         &root,
         &[

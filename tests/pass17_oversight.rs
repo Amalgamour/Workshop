@@ -89,16 +89,25 @@ fn reg(root: &Path, id: &str, caps: &str) {
 }
 
 fn sleep_script(root: &Path) -> PathBuf {
-    let p = root.join("sleep.sh");
-    fs::write(&p, "#!/bin/sh\nsleep 30\n").unwrap();
-    #[cfg(unix)]
+    #[cfg(not(windows))]
     {
-        use std::os::unix::fs::PermissionsExt;
-        let mut perms = fs::metadata(&p).unwrap().permissions();
-        perms.set_mode(0o755);
-        fs::set_permissions(&p, perms).unwrap();
+        let p = root.join("sleep.sh");
+        fs::write(&p, "#!/bin/sh\nsleep 30\n").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = fs::metadata(&p).unwrap().permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&p, perms).unwrap();
+        }
+        p
     }
-    p
+    #[cfg(windows)]
+    {
+        let p = root.join("sleep.cmd");
+        fs::write(&p, "@echo off\r\nping -n 31 127.0.0.1 >nul\r\n").unwrap();
+        p
+    }
 }
 
 #[test]

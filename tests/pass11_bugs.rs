@@ -215,15 +215,25 @@ fn quick_exit_script_records_worker_exit_and_leaves_running() {
     let root = scratch();
     gate_book(&root);
     fs::create_dir_all(root.join("bin")).unwrap();
-    let script = root.join("bin/quick-exit.sh");
-    fs::write(&script, "#!/bin/sh\necho quick\nexit 7\n").unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let mut perms = fs::metadata(&script).unwrap().permissions();
-        perms.set_mode(0o755);
-        fs::set_permissions(&script, perms).unwrap();
-    }
+    #[cfg(not(windows))]
+    let script = {
+        let p = root.join("bin/quick-exit.sh");
+        fs::write(&p, "#!/bin/sh\necho quick\nexit 7\n").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = fs::metadata(&p).unwrap().permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&p, perms).unwrap();
+        }
+        p
+    };
+    #[cfg(windows)]
+    let script = {
+        let p = root.join("bin/quick-exit.cmd");
+        fs::write(&p, "@echo off\r\necho quick\r\nexit /b 7\r\n").unwrap();
+        p
+    };
     let script_s = script.to_str().unwrap();
     let r = ws(
         &root,
