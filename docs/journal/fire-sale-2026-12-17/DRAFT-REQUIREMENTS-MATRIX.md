@@ -1,6 +1,6 @@
 # DRAFT requirements matrix (F-017) — Director review
 
-**Draft pin:** `work/cursor` @ Phase 4 tip (see proving suites; commit after push)  
+**Draft pin:** `work/cursor` @ 72c6a0d6da1ec253c691878003662d1770ac7af2  
 **Codex source:** `jobs/2026-12-16-worldcraft-mvp/CODEX-REQUIREMENTS.md @ c5a64569…`  
 **Builder:** Cursor (builder A) — draft for review; not repo SoT until Director accepts.
 
