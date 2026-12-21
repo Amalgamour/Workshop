@@ -5304,10 +5304,21 @@ fn env_path_string(p: &Path) -> String {
     strip_verbatim_path_str(&p.display().to_string())
 }
 
+/// Path strings embedded in generated `.ws-run.cmd` for `cmd.exe` (backslashes only).
 #[cfg(windows)]
-fn windows_worker_command(exe: &str, pack_id: &str, exit_path: &Path) -> Command {
-    let exit_s = env_path_string(exit_path);
-    let exe_s = strip_verbatim_path_str(exe);
+fn windows_cmd_script_path(raw: &str) -> String {
+    strip_verbatim_path_str(raw).replace('/', "\\")
+}
+
+#[cfg(windows)]
+fn windows_worker_command(
+    abs_cwd: &Path,
+    exe: &str,
+    pack_id: &str,
+    exit_path: &Path,
+) -> SRes<Command> {
+    let exit_s = windows_cmd_script_path(&env_path_string(exit_path));
+    let exe_s = windows_cmd_script_path(exe);
     let ext = Path::new(exe)
         .extension()
         .and_then(|e| e.to_str())
@@ -5318,45 +5329,42 @@ fn windows_worker_command(exe: &str, pack_id: &str, exit_path: &Path) -> Command
     } else {
         format!(" \"{pack_id}\"")
     };
-    match ext.as_str() {
-        "cmd" | "bat" => {
-            let inner = format!(
-                "call \"{exe_s}\"{pack_arg} & echo %ERRORLEVEL%>\"{exit_s}\""
-            );
-            let mut c = Command::new("cmd");
-            c.args(["/C", &inner]);
-            c
-        }
-        "ps1" => {
-            let mut c = Command::new("powershell");
-            c.args([
-                "-NoProfile",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                &exe_s,
-            ]);
-            if !pack_id.is_empty() {
-                c.arg(pack_id);
-            }
-            c
-        }
-        "sh" => {
-            let inner = format!(
-                "\"{exe_s}\"{pack_arg}; ec=$?; echo $ec>\"{exit_s}\"; exit $ec"
-            );
-            let mut c = Command::new("sh");
-            c.args(["-c", &inner]);
-            c
-        }
-        _ => {
-            let mut c = Command::new(&exe_s);
-            if !pack_id.is_empty() {
-                c.arg(pack_id);
-            }
-            c
-        }
+    let trailer = format!(
+        "set \"WS_EC=%ERRORLEVEL%\"\r\n\
+echo %WS_EC%>\"{exit_s}\"\r\n\
+exit /b %WS_EC%\r\n"
+    );
+    if ext.as_str() == "sh" {
+        let inner = format!(
+            "\"{exe_s}\"{pack_arg}; ec=$?; echo $ec>\"{exit_s}\"; exit $ec"
+        );
+        let mut c = Command::new("sh");
+        c.args(["-c", &inner]);
+        return Ok(c);
     }
+    let body = match ext.as_str() {
+        "cmd" | "bat" => format!(
+            "@echo off\r\n\
+call \"{exe_s}\"{pack_arg}\r\n\
+{trailer}"
+        ),
+        "ps1" => format!(
+            "@echo off\r\n\
+powershell -NoProfile -ExecutionPolicy Bypass -File \"{exe_s}\"{pack_arg}\r\n\
+{trailer}"
+        ),
+        _ => format!(
+            "@echo off\r\n\
+\"{exe_s}\"{pack_arg}\r\n\
+{trailer}"
+        ),
+    };
+    let wrapper_path = abs_cwd.join(".ws-run.cmd");
+    fs::write(&wrapper_path, body).map_err(|e| StoreErr::Other(e.to_string()))?;
+    let wrapper_arg = env_path_string(&wrapper_path);
+    let mut c = Command::new("cmd");
+    c.args(["/D", "/Q", "/C"]).arg(wrapper_arg);
+    Ok(c)
 }
 
 fn spawn_worker_process(
@@ -5426,7 +5434,7 @@ fn spawn_worker_process(
     }
 
     #[cfg(windows)]
-    let mut cmd = windows_worker_command(exe, opts.pack_id, &exit_path);
+    let mut cmd = windows_worker_command(&abs_cwd, exe, opts.pack_id, &exit_path)?;
 
     // Pass 19 / 10.18: scrub parent env so credentials/tokens do not leak into workers.
     let path = std::env::var("PATH").unwrap_or_else(|_| {
