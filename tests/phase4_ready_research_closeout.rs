@@ -359,6 +359,87 @@ fn catch1_research_accept_retained_preserves_code_baseline() {
     assert_eq!(r.json["data"]["research"], true, "{}", r.json);
 }
 
+/// Catch 1 side-door: packs integrate on research pack must refuse (point to close-evidence).
+#[test]
+fn catch1_research_integrate_refused_points_to_close_evidence() {
+    let root = scratch("c1-int");
+    book(&root);
+    let (start, end, files) = seed_git(&root);
+
+    create_pack(&root, "E002", false, Some(&start));
+    issue_pull_return(&root, "E002", &start, &end, &files);
+    check_pass(&root, "E002");
+    let r = accept(&root, "E002");
+    assert_eq!(r.status, 0, "{}", r.raw);
+    let r = ws(&root, &["projects", "status", "--json"]);
+    assert_eq!(r.json["data"]["accepted_baseline"]["pack_id"], "E002", "{}", r.json);
+    let code_baseline = r.json["data"]["accepted_baseline"].clone();
+
+    create_pack(&root, "R002", true, Some(&start));
+    issue_pull_return(&root, "R002", &start, &end, &files);
+    check_pass(&root, "R002");
+    let r = accept(&root, "R002");
+    assert_eq!(r.status, 0, "{}", r.raw);
+    assert_eq!(r.json["data"]["skip_code_baseline"], true, "{}", r.json);
+
+    // Side door: integrate must refuse research packs even with a valid landed commit.
+    let r = ws(
+        &root,
+        &[
+            "packs",
+            "integrate",
+            "--id",
+            "R002",
+            "--landed-commit",
+            &end,
+            "--base",
+            &start,
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 3, "research integrate must refuse: {}", r.raw);
+    let err = format!("{}{}", r.json["error"], r.raw);
+    assert!(
+        err.contains("research") && err.contains("close-evidence"),
+        "must name research + close-evidence: {err}"
+    );
+    let refusals = fs::read_to_string(root.join(".ws/gate/refusals.jsonl")).unwrap();
+    assert!(
+        refusals.contains("research") && refusals.contains("close-evidence"),
+        "refusal receipt: {refusals}"
+    );
+
+    let r = ws(root.as_path(), &["packs", "inspect", "--id", "R002", "--json"]);
+    assert_eq!(r.json["data"]["state"], "Accepted", "must stay Accepted: {}", r.json);
+
+    let r = ws(&root, &["projects", "status", "--json"]);
+    assert_eq!(
+        r.json["data"]["accepted_baseline"]["pack_id"],
+        code_baseline["pack_id"],
+        "baseline unchanged: {}",
+        r.json
+    );
+
+    // Rebuild must keep pack Accepted and code baseline E002.
+    let gate = root.join(".ws/gate");
+    let _ = fs::remove_dir_all(gate.join("packs"));
+    let _ = fs::remove_dir_all(gate.join("workers"));
+    let _ = fs::remove_file(gate.join("project.json"));
+    let _ = fs::remove_file(gate.join("meta.json"));
+    let r = ws(&root, &["gate", "rebuild", "--json"]);
+    assert_eq!(r.status, 0, "{}", r.raw);
+    let r = ws(&root, &["projects", "status", "--json"]);
+    assert_eq!(
+        r.json["data"]["accepted_baseline"]["pack_id"], "E002",
+        "rebuild baseline: {}",
+        r.json
+    );
+    let r = ws(root.as_path(), &["packs", "inspect", "--id", "R002", "--json"]);
+    assert_eq!(r.json["data"]["state"], "Accepted", "{}", r.json);
+}
+
 /// Ready-for-check lists Returned packs with next_actions wording; Checking before review.
 #[test]
 fn ready_for_check_and_checking_before_review() {
@@ -532,6 +613,10 @@ fn w4b_closeout_manifest_and_cleanliness() {
     );
     assert_eq!(r.status, 0, "knowledge: {}", r.raw);
 
+    // Dirty-worktree assertion: untracked file must surface in cleanliness.
+    let dirty_name = "w4b-dirty-marker.txt";
+    fs::write(root.join(dirty_name), "intentional dirty for cleanliness proof\n").unwrap();
+
     let r = ws(
         &root,
         &[
@@ -575,7 +660,19 @@ fn w4b_closeout_manifest_and_cleanliness() {
         r.json
     );
     assert_eq!(r.json["data"]["cleanliness"]["git_repo"], true, "{}", r.json);
-    // Dirty paths may include book files; cleanliness field must be present.
-    assert!(r.json["data"]["cleanliness"].get("clean").is_some(), "{}", r.json);
+    assert_eq!(
+        r.json["data"]["cleanliness"]["clean"], false,
+        "dirty worktree must report clean=false: {}",
+        r.json
+    );
+    let dirty = r.json["data"]["cleanliness"]["dirty_paths"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    assert!(
+        dirty.iter().any(|p| p.as_str().unwrap_or("").contains(dirty_name)),
+        "dirty_paths must include {dirty_name}: {}",
+        r.json
+    );
     assert!(r.json["data"]["cleanliness"].get("branch").is_some(), "{}", r.json);
 }

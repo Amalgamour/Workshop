@@ -4,7 +4,7 @@
 **Codex source:** `jobs/2026-12-16-worldcraft-mvp/CODEX-REQUIREMENTS.md @ c5a64569…`  
 **Builder:** Cursor (builder A) — draft for review; not repo SoT until Director accepts.
 
-174 Codex §1–§10 atoms + 10 Phase 4 (WS01/WS02) rows = 184. BUILD-PLAN closure IDs cited in gap notes where row numbers differ (notably §3 usage/resume).
+174 Codex §1–§10 atoms + 11 Phase 4 (WS01/WS02) rows = 185. BUILD-PLAN closure IDs cited in gap notes where row numbers differ (notably §3 usage/resume).
 
 `built` = proving test body read at draft pin. `partly` = weak or aggregate proof. `ruled deferred` = Director ruled not to close yet.
 
@@ -12,15 +12,15 @@
 
 | Status | Count |
 | --- | ---: |
-| built | 97 |
+| built | 98 |
 | partly | 74 |
 | not built | 12 |
 | ruled deferred | 1 |
-| **total** | **184** |
+| **total** | **185** |
 
 ## Practice proving (branch `practice/fire-sale-2026-12-17-matrix-tests`)
 
-24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **10 built** rows (P4.1–P4.10) → **97 / 74 / 12 / 1 / 184**.
+24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11) → **98 / 74 / 12 / 1 / 185**.
 
 ## Matrix
 
@@ -215,6 +215,7 @@
 | P4.8 | Ready-for-check + self-assign survive `gate rebuild` (WS-D6) | built | `cargo test --test phase4_checker_discovery discovery6_ready_survives_gate_rebuild` |  |
 | P4.9 | W4b closeout manifest (tested revisions, scoped verdicts, counterexamples, workbook route) + worktree/branch cleanliness | built | `cargo test --test phase4_ready_research_closeout w4b_closeout_manifest_and_cleanliness` |  |
 | P4.10 | `packs integrate --non-git` refused inside a real Git workspace | built | `cargo test --test phase4_ready_research_closeout nongit_integrate_refused_in_git_workspace` |  |
+| P4.11 | `packs integrate` refused on research packs (exit 3 + receipt → `close-evidence`); baseline unchanged across rebuild | built | `cargo test --test phase4_ready_research_closeout catch1_research_integrate_refused_points_to_close_evidence` | Catch 1 side-door closed after live probe on `ada0f9ac`. |
 
 ## Parked for Director (check-in)
 

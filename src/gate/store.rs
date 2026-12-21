@@ -2018,6 +2018,14 @@ impl Store {
             }));
         }
 
+        // Catch 1 side-door: research packs must not integrate (would move code baseline).
+        // Use packs close-evidence / --evidence-only instead.
+        if pack_is_research(&pack) {
+            return Err(StoreErr::Refused(format!(
+                "pack {id} is research; packs integrate refused — use packs close-evidence (or integrate --evidence-only)"
+            )));
+        }
+
         // Claim gating: release-critical contradicted/unproven blocks integrate.
         if let Some(reason) = release_critical_blocks_integrate(&pack) {
             return Err(StoreErr::Refused(reason));
