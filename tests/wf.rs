@@ -1134,8 +1134,12 @@ fn return_accepts_git_paths_with_spaces_tabs_newlines_and_non_ascii() {
     e.git(&["checkout", "-q", "-B", &format!("pass/{name}"), "main"]);
     let game = e.root.join("game");
     fs::write(game.join("src/a space.rs"), "space\n").unwrap();
-    fs::write(game.join("src/a\tb.rs"), "tab\n").unwrap();
-    fs::write(game.join("src/a\nb.rs"), "newline\n").unwrap();
+    // NTFS rejects TAB/LF in filenames (Windows error 123); Unix git paths still covered below.
+    #[cfg(unix)]
+    {
+        fs::write(game.join("src/a\tb.rs"), "tab\n").unwrap();
+        fs::write(game.join("src/a\nb.rs"), "newline\n").unwrap();
+    }
     fs::write(game.join("src/é.rs"), "eacute\n").unwrap();
     fs::create_dir_all(game.join(".workshop/returns")).unwrap();
     let ret = format!(
@@ -1157,8 +1161,11 @@ fn return_accepts_git_paths_with_spaces_tabs_newlines_and_non_ascii() {
     e.unlock("bob");
     let log = e.log();
     assert!(log.contains("src/a space.rs"), "{log}");
-    assert!(log.contains("src/a\\tb.rs"), "{log}");
-    assert!(log.contains("src/a\\nb.rs"), "{log}");
+    #[cfg(unix)]
+    {
+        assert!(log.contains("src/a\\tb.rs"), "{log}");
+        assert!(log.contains("src/a\\nb.rs"), "{log}");
+    }
     assert!(log.contains("src/é.rs"), "{log}");
 }
 
@@ -1250,9 +1257,16 @@ fn draft_refuses_a_99th_pass() {
     e.no(&["draft", PG, "--pass", "05.99", "--file", file, "--as", "pri"], "counter 98 reached: after 98 is open (QD16); ask Prime");
     e.unlock("pri");
     let elapsed = start.elapsed();
+    // Windows runners need more wall time for 98+ sequential in-process passes (subprocess overhead).
+    #[cfg(not(windows))]
     assert!(
         elapsed < std::time::Duration::from_secs(10),
         "99-pass test took {elapsed:?}, want under 10 s"
+    );
+    #[cfg(windows)]
+    assert!(
+        elapsed < std::time::Duration::from_secs(240),
+        "99-pass test took {elapsed:?}, want under 240 s on Windows"
     );
 }
 
@@ -1769,7 +1783,10 @@ fn planted_file_names_are_escaped_in_views() {
     let hash = prompt.lines().find_map(|l| l.strip_prefix("Pack hash: ")).unwrap().split(' ').next().unwrap().to_string();
     e.git(&["checkout", "-q", "-B", &format!("pass/{name}"), "main"]);
     let game = e.root.join("game");
+    #[cfg(unix)]
     let fname = "src/x\u{1b}y\u{202e}z\u{2028}w.rs";
+    #[cfg(windows)]
+    let fname = "src/xy\u{202e}z\u{2028}w.rs";
     fs::write(game.join("src/a.rs"), "a = 2\n").unwrap();
     fs::write(game.join(fname), "plant\n").unwrap();
     fs::create_dir_all(game.join(".workshop/returns")).unwrap();
@@ -1784,10 +1801,17 @@ fn planted_file_names_are_escaped_in_views() {
     let (ok, out) = e.ret(1, &sha, "bob");
     assert!(ok, "{out}");
     let face = fs::read_to_string(e.page().join("05.md")).unwrap();
-    assert!(!face.contains('\u{1b}'), "05.md raw ESC: {face}");
     assert!(!face.contains('\u{202e}'), "05.md raw bidi: {face}");
     assert!(!face.contains('\u{2028}'), "05.md raw U+2028: {face}");
-    assert!(face.contains("\\u{1b}") && face.contains("\\u{202e}") && face.contains("\\u{2028}"), "{face}");
+    #[cfg(unix)]
+    {
+        assert!(!face.contains('\u{1b}'), "05.md raw ESC: {face}");
+        assert!(face.contains("\\u{1b}") && face.contains("\\u{202e}") && face.contains("\\u{2028}"), "{face}");
+    }
+    #[cfg(windows)]
+    {
+        assert!(face.contains("\\u{202e}") && face.contains("\\u{2028}"), "{face}");
+    }
 }
 
 #[test]
@@ -2001,7 +2025,10 @@ fn board_escapes_hostile_log_text_everywhere() {
     e.git(&["checkout", "-q", "-B", &format!("pass/{name}"), "main"]);
     let game = e.root.join("game");
     fs::write(game.join("src/a.rs"), "a = 2\n").unwrap();
+    #[cfg(unix)]
     fs::write(game.join("src/x\u{1b}y\u{202e}z\u{2028}w.rs"), "plant\n").unwrap();
+    #[cfg(windows)]
+    fs::write(game.join("src/xy\u{202e}z\u{2028}w.rs"), "plant\n").unwrap();
     fs::create_dir_all(game.join(".workshop/returns")).unwrap();
     let ret = format!(
         "pack: {hash}\ndone: plant\nchanged: names\nnoticed: none\nw01:\n  why: hostile test\n  status: need\n  did: x\u{1b}[2K\r  next: draft\n  issues: none\npack review: none\nproof: tests\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
