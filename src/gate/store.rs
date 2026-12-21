@@ -5210,6 +5210,24 @@ fn worker_cwd(root: &Path, id: &str, w: &Value) -> PathBuf {
     worker_tree_root(root, id)
 }
 
+fn strip_verbatim_path_str(raw: &str) -> String {
+    let t = raw.trim();
+    if let Some(r) = t.strip_prefix(r"\\?\") {
+        return r.to_string();
+    }
+    if let Some(r) = t.strip_prefix("//?/") {
+        return r.to_string();
+    }
+    t.to_string()
+}
+
+#[cfg(windows)]
+fn canonical_worker_path(p: &Path) -> PathBuf {
+    let c = p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    PathBuf::from(strip_verbatim_path_str(&c.display().to_string()))
+}
+
+#[cfg(not(windows))]
 fn process_alive(pid: u32) -> bool {
     if pid == 0 {
         return false;
@@ -5225,6 +5243,31 @@ fn process_alive(pid: u32) -> bool {
         .unwrap_or(false)
 }
 
+#[cfg(windows)]
+fn process_alive(pid: u32) -> bool {
+    use std::ffi::c_void;
+    if pid == 0 {
+        return false;
+    }
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const STILL_ACTIVE: u32 = 259;
+    unsafe extern "system" {
+        fn OpenProcess(dwDesiredAccess: u32, bInheritHandle: i32, dwProcessId: u32) -> *mut c_void;
+        fn GetExitCodeProcess(hProcess: *mut c_void, lpExitCode: *mut u32) -> i32;
+        fn CloseHandle(hObject: *mut c_void) -> i32;
+    }
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return false;
+        }
+        let mut code: u32 = 0;
+        let ok = GetExitCodeProcess(h, &mut code);
+        let _ = CloseHandle(h);
+        ok != 0 && code == STILL_ACTIVE
+    }
+}
+
 struct SpawnOpts<'a> {
     mode: &'a str,
     pack_id: &'a str,
@@ -5232,6 +5275,88 @@ struct SpawnOpts<'a> {
     prompt_file: Option<&'a str>,
     session_file: Option<&'a str>,
     append_logs: bool,
+}
+
+#[cfg(windows)]
+fn windows_disable_stdio_inherit() {
+    use std::ffi::c_void;
+    const HANDLE_FLAG_INHERIT: u32 = 1;
+    const STD_INPUT_HANDLE: u32 = 0xFFFFFFF6;
+    const STD_OUTPUT_HANDLE: u32 = 0xFFFFFFF5;
+    const STD_ERROR_HANDLE: u32 = 0xFFFFFFF4;
+    const INVALID_HANDLE: *mut c_void = -1isize as *mut c_void;
+    unsafe extern "system" {
+        fn GetStdHandle(nStdHandle: u32) -> *mut c_void;
+        fn SetHandleInformation(hObject: *mut c_void, dwMask: u32, dwFlags: u32) -> i32;
+    }
+    unsafe {
+        for h in [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE] {
+            let handle = GetStdHandle(h);
+            if !handle.is_null() && handle != INVALID_HANDLE {
+                let _ = SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0);
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn env_path_string(p: &Path) -> String {
+    strip_verbatim_path_str(&p.display().to_string())
+}
+
+#[cfg(windows)]
+fn windows_worker_command(exe: &str, pack_id: &str, exit_path: &Path) -> Command {
+    let exit_s = env_path_string(exit_path);
+    let exe_s = strip_verbatim_path_str(exe);
+    let ext = Path::new(exe)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let pack_arg = if pack_id.is_empty() {
+        String::new()
+    } else {
+        format!(" \"{pack_id}\"")
+    };
+    match ext.as_str() {
+        "cmd" | "bat" => {
+            let inner = format!(
+                "call \"{exe_s}\"{pack_arg} & echo %ERRORLEVEL%>\"{exit_s}\""
+            );
+            let mut c = Command::new("cmd");
+            c.args(["/C", &inner]);
+            c
+        }
+        "ps1" => {
+            let mut c = Command::new("powershell");
+            c.args([
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                &exe_s,
+            ]);
+            if !pack_id.is_empty() {
+                c.arg(pack_id);
+            }
+            c
+        }
+        "sh" => {
+            let inner = format!(
+                "\"{exe_s}\"{pack_arg}; ec=$?; echo $ec>\"{exit_s}\"; exit $ec"
+            );
+            let mut c = Command::new("sh");
+            c.args(["-c", &inner]);
+            c
+        }
+        _ => {
+            let mut c = Command::new(&exe_s);
+            if !pack_id.is_empty() {
+                c.arg(pack_id);
+            }
+            c
+        }
+    }
 }
 
 fn spawn_worker_process(
@@ -5243,9 +5368,15 @@ fn spawn_worker_process(
 ) -> SRes<u32> {
     fs::create_dir_all(cwd).map_err(|e| StoreErr::Other(e.to_string()))?;
     // Pass 11: WS_WORKER_ROOT must be absolute — process cwd is already the worker folder.
+    #[cfg(windows)]
+    let abs_cwd = canonical_worker_path(cwd);
+    #[cfg(windows)]
+    let abs_root = canonical_worker_path(root);
+    #[cfg(not(windows))]
     let abs_cwd = cwd
         .canonicalize()
         .unwrap_or_else(|_| cwd.to_path_buf());
+    #[cfg(not(windows))]
     let abs_root = root
         .canonicalize()
         .unwrap_or_else(|_| root.to_path_buf());
@@ -5273,21 +5404,14 @@ fn spawn_worker_process(
     // Wrap so the child's exit code is recorded under the worker tree (Pass 11 worker.exit).
     let exit_path = abs_cwd.join(".ws-exit-code");
     let _ = fs::remove_file(&exit_path);
-    let wrap = format!(
-        "\"$0\" \"$@\"; ec=$?; echo \"$ec\" > \"{exit}\"; exit \"$ec\"",
-        exit = exit_path.display()
-    );
 
-    // Linux/sh: always run through `sh` so scripts need no +x bit quirks.
-    // Pass 13: pack id is passed as $1 so scripts that read argv see the assignment.
-    let mut cmd = if cfg!(windows) {
-        let mut c = Command::new("cmd");
-        c.args(["/C", exe]);
-        if !opts.pack_id.is_empty() {
-            c.arg(opts.pack_id);
-        }
-        c
-    } else {
+    #[cfg(not(windows))]
+    let mut cmd = {
+        let wrap = format!(
+            "\"$0\" \"$@\"; ec=$?; echo \"$ec\" > \"{exit}\"; exit \"$ec\"",
+            exit = exit_path.display()
+        );
+        // Linux/sh: always run through `sh` so scripts need no +x bit quirks.
         let mut c = Command::new("sh");
         c.arg("-c").arg(&wrap).arg(exe);
         if !opts.pack_id.is_empty() {
@@ -5295,26 +5419,63 @@ fn spawn_worker_process(
         }
         c
     };
+
+    #[cfg(windows)]
+    {
+        windows_disable_stdio_inherit();
+    }
+
+    #[cfg(windows)]
+    let mut cmd = windows_worker_command(exe, opts.pack_id, &exit_path);
+
     // Pass 19 / 10.18: scrub parent env so credentials/tokens do not leak into workers.
-    // Keep a minimal PATH/HOME/LANG/TZ set so `sh` and scripts still run.
-    let path = std::env::var("PATH").unwrap_or_else(|_| "/usr/bin:/bin".into());
-    let home = std::env::var("HOME").unwrap_or_default();
+    let path = std::env::var("PATH").unwrap_or_else(|_| {
+        #[cfg(windows)]
+        {
+            String::new()
+        }
+        #[cfg(not(windows))]
+        {
+            "/usr/bin:/bin".into()
+        }
+    });
+    let home = std::env::var("HOME")
+        .or_else(|_| std::env::var("USERPROFILE"))
+        .unwrap_or_default();
     let lang = std::env::var("LANG").unwrap_or_else(|_| "C".into());
     let lc_all = std::env::var("LC_ALL").unwrap_or_default();
     let tz = std::env::var("TZ").unwrap_or_default();
+
+    #[cfg(windows)]
+    let (cwd_str, root_str) = (env_path_string(&abs_cwd), env_path_string(&abs_root));
+    #[cfg(not(windows))]
+    let (cwd_str, root_str) = (
+        abs_cwd.display().to_string(),
+        abs_root.display().to_string(),
+    );
+
     cmd.current_dir(&abs_cwd)
         .env_clear()
         .env("PATH", path)
         .env("HOME", home)
         .env("LANG", lang)
-        .env("WORKSTATION_ROOT", &abs_root)
+        .env("WORKSTATION_ROOT", &root_str)
         .env("WS_WORKER_ID", id)
-        .env("WS_WORKER_ROOT", &abs_cwd)
+        .env("WS_WORKER_ROOT", &cwd_str)
         .env("WS_MODE", opts.mode)
         .env("WS_PACK_ID", opts.pack_id)
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+        cmd.creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP);
+    }
+
     if !lc_all.is_empty() {
         cmd.env("LC_ALL", lc_all);
     }
@@ -5322,12 +5483,21 @@ fn spawn_worker_process(
         cmd.env("TZ", tz);
     }
     if let Some(p) = opts.pack_file {
+        #[cfg(windows)]
+        cmd.env("WS_PACK_FILE", strip_verbatim_path_str(p));
+        #[cfg(not(windows))]
         cmd.env("WS_PACK_FILE", p);
     }
     if let Some(p) = opts.prompt_file {
+        #[cfg(windows)]
+        cmd.env("WS_PROMPT_FILE", strip_verbatim_path_str(p));
+        #[cfg(not(windows))]
         cmd.env("WS_PROMPT_FILE", p);
     }
     if let Some(p) = opts.session_file {
+        #[cfg(windows)]
+        cmd.env("WS_SESSION_FILE", strip_verbatim_path_str(p));
+        #[cfg(not(windows))]
         cmd.env("WS_SESSION_FILE", p);
     }
 
@@ -5337,7 +5507,6 @@ fn spawn_worker_process(
         ))
     })?;
     let pid = child.id();
-    // Detach: keep the OS process; gate tracks it by pid in the log.
     std::mem::forget(child);
     Ok(pid)
 }
@@ -5539,6 +5708,7 @@ fn read_worker_exit_code(cwd: &Path) -> i32 {
         .unwrap_or(-1)
 }
 
+#[cfg(not(windows))]
 fn stop_worker_process(pid: u32) -> SRes<()> {
     if pid == 0 || !process_alive(pid) {
         return Ok(());
@@ -5549,7 +5719,6 @@ fn stop_worker_process(pid: u32) -> SRes<()> {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status();
-    // Brief wait then escalate if needed.
     for _ in 0..20 {
         if !process_alive(pid) {
             return Ok(());
@@ -5562,6 +5731,31 @@ fn stop_worker_process(pid: u32) -> SRes<()> {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status();
+    if process_alive(pid) {
+        return Err(StoreErr::Other(format!(
+            "failed to stop process pid {pid}"
+        )));
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn stop_worker_process(pid: u32) -> SRes<()> {
+    if pid == 0 || !process_alive(pid) {
+        return Ok(());
+    }
+    let _ = Command::new("taskkill")
+        .args(["/PID", &pid.to_string(), "/T", "/F"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+    for _ in 0..40 {
+        if !process_alive(pid) {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
     if process_alive(pid) {
         return Err(StoreErr::Other(format!(
             "failed to stop process pid {pid}"
