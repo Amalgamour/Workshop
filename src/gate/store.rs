@@ -1213,6 +1213,12 @@ impl Store {
         let non_git = extra["non_git"].as_bool() == Some(true)
             || extra["non_git"].as_str() == Some("true")
             || extra["non_git"].as_str() == Some("");
+        let research = pack_is_research_extra(extra);
+        let kind = if research {
+            "research"
+        } else {
+            extra["kind"].as_str().unwrap_or("engineering")
+        };
         let start_in = extra["starting_revision"].as_str().unwrap_or("").trim();
         let starting_revision =
             resolve_pack_start(&self.root, start_in, non_git, /*explicit*/ !start_in.is_empty())?;
@@ -1227,6 +1233,8 @@ impl Store {
             "priority": extra["priority"].as_str().unwrap_or(""),
             "starting_revision": starting_revision,
             "non_git": non_git,
+            "research": research,
+            "kind": kind,
             "predecessor": extra["predecessor"].as_str().unwrap_or("none"),
             "branch": extra["branch"].as_str().unwrap_or(""),
             "file_permissions": extra["file_permissions"].as_str().unwrap_or(""),
@@ -1839,6 +1847,8 @@ impl Store {
     }
 
     /// Pass 15 / Codex 1.3 + 7.21: Prime accepts a Checked pack (never auto on return).
+    /// Catch 1 (WS02 §8 / Director Dec 21): research packs never move the code
+    /// `project.accepted_baseline`.
     pub fn packs_accept(&mut self, actor: &str, id: &str, note: &str) -> SRes<Value> {
         self.ensure_project_active()?;
         let pack = self.load_pack(id)?;
@@ -1854,6 +1864,7 @@ impl Store {
                 "pack {id} state is {state}; accept only after Checked (independent check pass)"
             )));
         }
+        let research = pack_is_research(&pack);
         let baseline = accepted_baseline_from_pack(&pack, "Accepted", actor, note);
         let ev = self.append(
             "pack.accept",
@@ -1862,14 +1873,95 @@ impl Store {
                 "id": id,
                 "note": note,
                 "baseline": baseline,
+                "research": research,
+                "skip_code_baseline": research,
             }),
         )?;
         Ok(json!({
             "id": id,
             "state": "Accepted",
+            "research": research,
+            "skip_code_baseline": research,
             "accepted_baseline": self.project["accepted_baseline"].clone(),
             "event": ev["n"],
         }))
+    }
+
+    /// Phase 4: read-only readiness list (WS02 Area 1 / WS01 ready-for-check).
+    /// Reuses `next_actions` wording for the next responsible role/actor.
+    pub fn packs_ready_for_check(&self) -> Value {
+        let mut ready = Vec::new();
+        let mut waiting = Vec::new();
+        let mut blocked = Vec::new();
+        let mut other = Vec::new();
+        let actions = next_actions(self);
+        let action_for = |pack_id: &str| -> String {
+            actions
+                .iter()
+                .find(|a| a["pack_id"].as_str() == Some(pack_id))
+                .and_then(|a| a["next"].as_str())
+                .unwrap_or("")
+                .to_string()
+        };
+        for p in self.packs.values() {
+            let id = p["id"].as_str().unwrap_or("").to_string();
+            let state = p["state"].as_str().unwrap_or("").to_string();
+            let checker = p["checker"].as_str().unwrap_or("").to_string();
+            let revision = p["revision"].clone();
+            let pack_hash = p["pack_hash"].clone();
+            let return_seq = p["returns"].as_array().map(|a| a.len()).unwrap_or(0);
+            let next = action_for(&id);
+            let row = json!({
+                "pack_id": id,
+                "state": state,
+                "checker": checker,
+                "revision": revision,
+                "pack_hash": pack_hash,
+                "return_seq": return_seq,
+                "next": next,
+                "research": pack_is_research(p),
+            });
+            match state.as_str() {
+                "Returned" if failed_check_blocks_assign(p).is_none() => {
+                    let mut r = row;
+                    r["readiness"] = json!("ready");
+                    r["next_role"] = json!("checker");
+                    ready.push(r);
+                }
+                "Returned" => {
+                    let mut r = row;
+                    r["readiness"] = json!("blocked");
+                    r["next_role"] = json!("prime");
+                    r["why"] = json!(failed_check_blocks_assign(p).unwrap_or_default());
+                    blocked.push(r);
+                }
+                "Checking" => {
+                    let mut r = row;
+                    r["readiness"] = json!("waiting");
+                    r["next_role"] = json!("checker");
+                    waiting.push(r);
+                }
+                "Blocked" => {
+                    let mut r = row;
+                    r["readiness"] = json!("blocked");
+                    r["next_role"] = json!("prime");
+                    blocked.push(r);
+                }
+                _ => {
+                    let mut r = row;
+                    r["readiness"] = json!("other");
+                    other.push(r);
+                }
+            }
+        }
+        json!({
+            "ready": ready,
+            "waiting": waiting,
+            "blocked": blocked,
+            "other": other,
+            "count_ready": ready.len(),
+            "next_actions": actions,
+        })
     }
 
     /// Pass 15 / Codex 1.3 + 7.21: Prime integrates an Accepted pack into engineering.
@@ -1937,6 +2029,13 @@ impl Store {
             .unwrap_or_else(|| self.root.clone());
         let mut git_meta = json!({});
         let non_git = opts.non_git;
+        // Phase 4: refuse --non-git inside a real Git workspace (no silent bypass).
+        if non_git && is_git_repo(&repo_path) {
+            return Err(StoreErr::Refused(
+                "packs integrate --non-git refused in a Git workspace; pass --landed-commit <sha> (or use a non-git book)"
+                    .into(),
+            ));
+        }
         if is_git_repo(&repo_path) && !non_git {
             let landed = opts.landed_commit.ok_or_else(|| {
                 StoreErr::Refused(
@@ -2679,12 +2778,127 @@ impl Store {
             "cost": self.cost_summary(),
             "events_count": self.events.len(),
             "next_actions": next_actions(self),
+            "ready_for_check": self.packs_ready_for_check(),
             "assumptions": [
                 "ASSUME-GATE-1 (closed Pass 9): Workstation launches/stops/resumes worker processes (§3); Matthew relay is no longer required for process control.",
                 "ASSUME-GATE-2: Worker identities act via CLI --as; process pid/state are recorded in the gate log and rebuildable.",
                 "ASSUME-GATE-RECORD: Official gate state is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views (Director t1007u).",
                 "ASSUME-GATE-WORKTREE-1: Stage 0.5 isolates workers under workers/<id>/ directories; does not run git worktree add (protects sparse primary checkout).",
             ],
+        })
+    }
+
+    /// Phase 4 / W4b: compact stage closeout manifest + worktree/branch cleanliness.
+    pub fn handoff_closeout(&self, workbook: Option<&str>) -> Value {
+        let mut tested_revisions = Vec::new();
+        let mut scoped_verdicts = Vec::new();
+        for p in self.packs.values() {
+            let id = p["id"].as_str().unwrap_or("");
+            let kind = p["kind"]
+                .as_str()
+                .unwrap_or(if pack_is_research(p) {
+                    "research"
+                } else {
+                    "engineering"
+                })
+                .to_string();
+            tested_revisions.push(json!({
+                "pack_id": id,
+                "revision": p["revision"],
+                "pack_hash": p["pack_hash"],
+                "state": p["state"],
+                "kind": kind,
+                "starting_revision": p["starting_revision"],
+                "landed_commit": p.get("landed_commit").cloned().unwrap_or(Value::Null),
+                "returning_commit": p["returns"]
+                    .as_array()
+                    .and_then(|a| a.last())
+                    .and_then(|r| r.pointer("/body/returning_commit").cloned())
+                    .unwrap_or(Value::Null),
+            }));
+            if let Some(chk) = p["checks"].as_array().and_then(|a| a.last()) {
+                scoped_verdicts.push(json!({
+                    "pack_id": id,
+                    "outcome": chk["outcome"],
+                    "scope_status": chk.get("scope_status").cloned().unwrap_or(json!("scope unclassified")),
+                    "claim_counts": chk.get("claim_counts").cloned().unwrap_or(Value::Null),
+                    "assessment": chk.get("assessment").cloned().unwrap_or(Value::Null),
+                }));
+            }
+        }
+        let decisions = self
+            .project
+            .get("decisions")
+            .cloned()
+            .unwrap_or(json!([]));
+        let mut counterexamples = Vec::new();
+        let mut failed_assumptions = Vec::new();
+        let mut unresolved = Vec::new();
+        for rec in self.knowledge.values() {
+            let cx = rec["counterexample"].as_str().unwrap_or("").trim();
+            if !cx.is_empty() {
+                counterexamples.push(json!({
+                    "knowledge_id": rec["id"],
+                    "counterexample": cx,
+                    "pack_id": rec["pack_id"],
+                }));
+            }
+            let lim = rec["limitations"].as_str().unwrap_or("").trim();
+            if !lim.is_empty() {
+                failed_assumptions.push(json!({
+                    "knowledge_id": rec["id"],
+                    "limitations": lim,
+                    "pack_id": rec["pack_id"],
+                }));
+            }
+            let rem = rec["remaining_questions"].as_str().unwrap_or("").trim();
+            if !rem.is_empty() {
+                unresolved.push(json!({
+                    "knowledge_id": rec["id"],
+                    "remaining_questions": rem,
+                    "pack_id": rec["pack_id"],
+                }));
+            }
+        }
+        let supersedes: Vec<Value> = self
+            .packs
+            .values()
+            .filter(|p| p["superseded"].as_bool() == Some(true) || p["state"].as_str() == Some("Superseded"))
+            .map(|p| {
+                json!({
+                    "pack_id": p["id"],
+                    "superseded_by": p["superseded_by"],
+                })
+            })
+            .collect();
+        let cleanliness = worktree_branch_cleanliness(&self.root);
+        let git_head = if is_git_repo(&self.root) {
+            git_rev_parse(&self.root, "HEAD").unwrap_or_default()
+        } else {
+            String::new()
+        };
+        let branch = git_current_branch(&self.root).unwrap_or_default();
+        let workbook_route = workbook.map(|s| s.to_string()).unwrap_or_else(|| {
+            format!(
+                "repo:local branch:{} commit:{} path:.ws/gate/",
+                if branch.is_empty() { "?" } else { &branch },
+                if git_head.is_empty() { "?" } else { &git_head }
+            )
+        });
+        json!({
+            "kind": "stage_closeout_manifest",
+            "tested_revisions": tested_revisions,
+            "scoped_verdicts": scoped_verdicts,
+            "decision_chain": decisions,
+            "counterexamples": counterexamples,
+            "failed_assumptions": failed_assumptions,
+            "unresolved_disagreements": unresolved,
+            "supersedes": supersedes,
+            "accepted_baseline": self.project.get("accepted_baseline").cloned().unwrap_or(Value::Null),
+            "workbook_route": workbook_route,
+            "cleanliness": cleanliness,
+            "events_count": self.events.len(),
+            "next_actions": next_actions(self),
         })
     }
 
@@ -3181,52 +3395,60 @@ fn apply_event(
             let id = body["id"].as_str().unwrap_or("").to_string();
             let rev = body["revision"].clone();
             let hash = body["pack_hash"].clone();
-            packs.insert(
-                id.clone(),
-                json!({
-                    "id": id,
-                    "project": body["project"].as_str().unwrap_or(""),
-                    "revision": rev.clone(),
-                    "issuer": body["issuer"],
-                    "builder": body["builder"],
-                    "checker": body["checker"],
-                    "priority": body["priority"].as_str().unwrap_or(""),
-                    "starting_revision": body["starting_revision"].as_str().unwrap_or(""),
-                    "non_git": body["non_git"].as_bool().unwrap_or(false),
-                    "predecessor": body["predecessor"].as_str().unwrap_or("none"),
-                    "branch": body["branch"].as_str().unwrap_or(""),
-                    "file_permissions": body["file_permissions"].as_str().unwrap_or(""),
-                    "objective": body["objective"],
-                    "reason": body["reason"],
-                    "core_designs": body["core_designs"].as_str().unwrap_or(""),
-                    "governing_rules": body["governing_rules"].as_str().unwrap_or(""),
-                    "fixtures": body["fixtures"].as_str().unwrap_or(""),
-                    "required_outputs": body["required_outputs"].as_str().unwrap_or(""),
-                    "acceptance": body["acceptance"].as_str().unwrap_or(""),
-                    "failure_cases": body["failure_cases"].as_str().unwrap_or(""),
-                    "stop_conditions": body["stop_conditions"].as_str().unwrap_or(""),
-                    "return_route": body["return_route"].as_str().unwrap_or(""),
-                    "items": body["items"],
-                    "state": "Draft",
-                    "questions": [],
-                    "returns": [],
-                    "checks": [],
-                    "paused": false,
-                    "superseded": false,
-                    "superseded_by": Value::Null,
-                    "knowledge_ids": [],
-                    "pack_hash": hash.clone(),
-                    "protected_baseline": {},
-                    // Pass 12 / 5.22: revision history rebuilds from the log (WS-D6).
-                    "versions": [{
-                        "revision": rev,
-                        "pack_hash": hash,
-                        "kind": "create",
-                        "event": ev["n"],
-                        "unix": unix,
-                    }],
-                }),
-            );
+            let research = body["research"].as_bool().unwrap_or(false)
+                || body["kind"].as_str() == Some("research");
+            let kind = body["kind"]
+                .as_str()
+                .unwrap_or(if research { "research" } else { "engineering" })
+                .to_string();
+            let mut pack = json!({
+                "id": id.clone(),
+                "project": body["project"].as_str().unwrap_or(""),
+                "revision": rev.clone(),
+                "issuer": body["issuer"],
+                "builder": body["builder"],
+                "checker": body["checker"],
+                "priority": body["priority"].as_str().unwrap_or(""),
+                "starting_revision": body["starting_revision"].as_str().unwrap_or(""),
+                "non_git": body["non_git"].as_bool().unwrap_or(false),
+                "predecessor": body["predecessor"].as_str().unwrap_or("none"),
+                "branch": body["branch"].as_str().unwrap_or(""),
+                "file_permissions": body["file_permissions"].as_str().unwrap_or(""),
+                "objective": body["objective"],
+                "reason": body["reason"],
+                "core_designs": body["core_designs"].as_str().unwrap_or(""),
+                "governing_rules": body["governing_rules"].as_str().unwrap_or(""),
+                "fixtures": body["fixtures"].as_str().unwrap_or(""),
+                "required_outputs": body["required_outputs"].as_str().unwrap_or(""),
+                "acceptance": body["acceptance"].as_str().unwrap_or(""),
+                "failure_cases": body["failure_cases"].as_str().unwrap_or(""),
+                "stop_conditions": body["stop_conditions"].as_str().unwrap_or(""),
+                "return_route": body["return_route"].as_str().unwrap_or(""),
+                "items": body["items"],
+                "state": "Draft",
+                "questions": [],
+                "returns": [],
+                "checks": [],
+                "paused": false,
+                "superseded": false,
+                "superseded_by": Value::Null,
+                "knowledge_ids": [],
+                "pack_hash": hash.clone(),
+                "protected_baseline": {},
+                // Pass 12 / 5.22: revision history rebuilds from the log (WS-D6).
+                "versions": [{
+                    "revision": rev,
+                    "pack_hash": hash,
+                    "kind": "create",
+                    "event": ev["n"],
+                    "unix": unix,
+                }],
+            });
+            if let Some(obj) = pack.as_object_mut() {
+                obj.insert("research".into(), json!(research));
+                obj.insert("kind".into(), json!(kind));
+            }
+            packs.insert(id, pack);
         }
         "pack.supersede" => {
             let id = body["id"].as_str().unwrap_or("");
@@ -3420,8 +3642,16 @@ fn apply_event(
             }
         }
         // Pass 15: Checked → Accepted; project.accepted_baseline is the rebuildable view (WS-D6).
+        // Catch 1: research packs skip moving the code accepted_baseline.
         "pack.accept" => {
             let id = body["id"].as_str().unwrap_or("");
+            let research_from_body = body["research"].as_bool() == Some(true)
+                || body["skip_code_baseline"].as_bool() == Some(true);
+            let research_from_pack = packs
+                .get(id)
+                .map(pack_is_research)
+                .unwrap_or(false);
+            let research = research_from_body || research_from_pack;
             let pack = packs
                 .get_mut(id)
                 .ok_or_else(|| StoreErr::Other(format!("pack.accept missing pack {id}")))?;
@@ -3429,6 +3659,10 @@ fn apply_event(
             pack["accept_note"] = body.get("note").cloned().unwrap_or(json!(""));
             pack["accepted_by"] = json!(actor);
             pack["accepted_unix"] = json!(unix);
+            if research {
+                pack["research"] = json!(true);
+                pack["kind"] = json!("research");
+            }
             let builder = pack["builder"].as_str().unwrap_or("").to_string();
             if let Some(w) = workers.get_mut(&builder) {
                 if w["assigned_pack"].as_str() == Some(id) {
@@ -3445,8 +3679,16 @@ fn apply_event(
                 obj.insert("state".into(), json!("Accepted"));
                 obj.insert("accepted_by".into(), json!(actor));
                 obj.insert("accepted_unix".into(), json!(unix));
+                if research {
+                    obj.insert("research".into(), json!(true));
+                    obj.insert("skip_code_baseline".into(), json!(true));
+                }
             }
-            project["accepted_baseline"] = baseline;
+            // Always record on the pack; only engineering packs move the project code baseline.
+            pack["accept_baseline"] = baseline.clone();
+            if !research {
+                project["accepted_baseline"] = baseline;
+            }
         }
         // Pass 15: Accepted → Integrated.
         "pack.integrate" => {
@@ -3904,7 +4146,14 @@ fn next_actions(store: &Store) -> Vec<Value> {
             }
             "Checking" => format!("checker {} should submit", p["checker"]),
             "Checked" => format!("Prime may accept pack {id}"),
-            "Accepted" => format!("Prime may integrate pack {id}"),
+            "Accepted" => {
+                if pack_is_research(p) {
+                    format!("Prime may close-evidence (retain) research pack {id}")
+                } else {
+                    format!("Prime may integrate pack {id}")
+                }
+            }
+            "Retained" => format!("research pack {id} retained (evidence-only; not code baseline)"),
             "Rejected" => format!("re-issue pack {id} after fixes"),
             "Superseded" => format!(
                 "pack {id} superseded by {}; use the successor",
@@ -3915,6 +4164,17 @@ fn next_actions(store: &Store) -> Vec<Value> {
         out.push(json!({"pack_id": id, "state": state, "next": msg}));
     }
     out
+}
+
+fn pack_is_research(pack: &Value) -> bool {
+    pack["research"].as_bool() == Some(true) || pack["kind"].as_str() == Some("research")
+}
+
+fn pack_is_research_extra(extra: &Value) -> bool {
+    extra["research"].as_bool() == Some(true)
+        || extra["research"].as_str() == Some("true")
+        || extra["research"].as_str() == Some("")
+        || extra["kind"].as_str() == Some("research")
 }
 
 /// True when the latest check is a fail and no newer return exists yet.
@@ -4413,6 +4673,70 @@ fn git_is_ancestor(root: &Path, ancestor: &str, tip: &str) -> SRes<bool> {
             String::from_utf8_lossy(&out.stderr).trim()
         ))),
     }
+}
+
+fn git_current_branch(root: &Path) -> Option<String> {
+    if !is_git_repo(root) {
+        return None;
+    }
+    let out = Command::new("git")
+        .args(["-C", &root.display().to_string(), "branch", "--show-current"])
+        .stdin(Stdio::null())
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if s.is_empty() {
+        None
+    } else {
+        Some(s)
+    }
+}
+
+/// Phase 4 / W4b: worktree + branch cleanliness snapshot (read-only; never mutates).
+fn worktree_branch_cleanliness(root: &Path) -> Value {
+    if !is_git_repo(root) {
+        return json!({
+            "git_repo": false,
+            "clean": true,
+            "branch": Value::Null,
+            "head": Value::Null,
+            "dirty_paths": [],
+            "note": "non-git book",
+        });
+    }
+    let branch = git_current_branch(root).unwrap_or_default();
+    let head = git_rev_parse(root, "HEAD").unwrap_or_default();
+    let porcelain = Command::new("git")
+        .args([
+            "-C",
+            &root.display().to_string(),
+            "status",
+            "--porcelain",
+        ])
+        .stdin(Stdio::null())
+        .output()
+        .ok();
+    let mut dirty_paths = Vec::new();
+    if let Some(out) = porcelain {
+        if out.status.success() {
+            for line in String::from_utf8_lossy(&out.stdout).lines() {
+                let path = line.get(3..).unwrap_or(line).trim();
+                if !path.is_empty() {
+                    dirty_paths.push(json!(path));
+                }
+            }
+        }
+    }
+    json!({
+        "git_repo": true,
+        "clean": dirty_paths.is_empty(),
+        "branch": if branch.is_empty() { Value::Null } else { json!(branch) },
+        "head": if head.is_empty() { Value::Null } else { json!(head) },
+        "dirty_paths": dirty_paths,
+    })
 }
 
 fn enrich_pack_check_scope(pack: &mut Value) {

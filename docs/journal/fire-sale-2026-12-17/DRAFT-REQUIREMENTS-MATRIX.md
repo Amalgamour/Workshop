@@ -1,10 +1,10 @@
 # DRAFT requirements matrix (F-017) — Director review
 
-**Draft pin:** `work/cursor` @ `60c5991c8038b019b00e6d7e93450e4d9e7e2a6d`  
+**Draft pin:** `work/cursor` @ Phase 4 tip (see proving suites; commit after push)  
 **Codex source:** `jobs/2026-12-16-worldcraft-mvp/CODEX-REQUIREMENTS.md @ c5a64569…`  
 **Builder:** Cursor (builder A) — draft for review; not repo SoT until Director accepts.
 
-174 rows = Codex §1–§10 atoms in document order. BUILD-PLAN closure IDs cited in gap notes where row numbers differ (notably §3 usage/resume).
+174 Codex §1–§10 atoms + 10 Phase 4 (WS01/WS02) rows = 184. BUILD-PLAN closure IDs cited in gap notes where row numbers differ (notably §3 usage/resume).
 
 `built` = proving test body read at draft pin. `partly` = weak or aggregate proof. `ruled deferred` = Director ruled not to close yet.
 
@@ -12,15 +12,15 @@
 
 | Status | Count |
 | --- | ---: |
-| built | 87 |
+| built | 97 |
 | partly | 74 |
 | not built | 12 |
 | ruled deferred | 1 |
-| **total** | **174** |
+| **total** | **184** |
 
 ## Practice proving (branch `practice/fire-sale-2026-12-17-matrix-tests`)
 
-24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Summary counts below were recomputed from the table rows at Phase 1b merge (F-018/F-019): **87 built / 74 partly / 12 not built / 1 ruled deferred / 174 total** (the prior 88/178 summary was a count bug).
+24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **10 built** rows (P4.1–P4.10) → **97 / 74 / 12 / 1 / 184**.
 
 ## Matrix
 
@@ -201,6 +201,21 @@
 | 10.19 | Authentication/credentials remain protected; supported auth only | built | `cargo test --test pass19_residual worker_launch_does_not_inherit_parent_secrets` |  |
 | 10.20 | Document safe automation vs Matthew direct involvement | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 
+## Phase 4 (WS01/WS02) — ready-for-check, research baseline, W4b, discovery
+
+| ID | Requirement (short) | Status | Proving test / command | Gap |
+| --- | --- | --- | --- | --- |
+| P4.1 | Research packs (`--research` / `kind=research`) never move `project.accepted_baseline` on accept | built | `cargo test --test phase4_ready_research_closeout catch1_research_accept_retained_preserves_code_baseline` | Catch 1 / WS02 §8 Director Dec 21. |
+| P4.2 | Research accept + `Retained` preserve prior code baseline across `gate rebuild` and `handoff export` | built | `cargo test --test phase4_ready_research_closeout catch1_research_accept_retained_preserves_code_baseline` |  |
+| P4.3 | Read-only `packs ready-for-check` lists ready packs with next role/actor (reuses `next_actions` wording) | built | `cargo test --test phase4_ready_research_closeout ready_for_check_and_checking_before_review` |  |
+| P4.4 | `Returned` packs must enter `Checking` before a review verdict can be submitted | built | `cargo test --test phase4_ready_research_closeout ready_for_check_and_checking_before_review` |  |
+| P4.5 | Named checker discovers ready pack via `ready-for-check` without hand-holding | built | `cargo test --test phase4_checker_discovery discovery1_ready_for_check_names_checker_and_pack` | WS01-CHECKER-DISCOVERY. |
+| P4.6 | Named checker self-assigns; stranger assign refused with `refusals.jsonl` | built | `cargo test --test phase4_checker_discovery discovery2_named_checker_self_assigns` + `discovery3_stranger_assign_refused_with_receipt` |  |
+| P4.7 | Named checker submits linked verdict end-to-end; handoff `next_actions` guides checker | built | `cargo test --test phase4_checker_discovery discovery4_checker_submits_linked_verdict` + `discovery5_handoff_next_actions_guides_checker` |  |
+| P4.8 | Ready-for-check + self-assign survive `gate rebuild` (WS-D6) | built | `cargo test --test phase4_checker_discovery discovery6_ready_survives_gate_rebuild` |  |
+| P4.9 | W4b closeout manifest (tested revisions, scoped verdicts, counterexamples, workbook route) + worktree/branch cleanliness | built | `cargo test --test phase4_ready_research_closeout w4b_closeout_manifest_and_cleanliness` |  |
+| P4.10 | `packs integrate --non-git` refused inside a real Git workspace | built | `cargo test --test phase4_ready_research_closeout nongit_integrate_refused_in_git_workspace` |  |
+
 ## Parked for Director (check-in)
 
 **Question:** Promote this draft to `jobs/2026-12-16-worldcraft-mvp/REQUIREMENTS-MATRIX.md` after ID alignment review, or keep journal-only?
@@ -213,6 +228,6 @@
 
 ## Proving suites referenced (pin)
 
-Primary: `stage05_gate_acceptance`, `pass11_bugs`–`pass20b_busy_peer`, `project_init`. Pass 20b strengthens rows **4.2**, **4.10**, **10.17** (busy-peer path fence).
+Primary: `stage05_gate_acceptance`, `pass11_bugs`–`pass20b_busy_peer`, `project_init`, `w1_scoped_verdicts_and_integrate`, `phase4_ready_research_closeout`, `phase4_checker_discovery`. Pass 20b strengthens rows **4.2**, **4.10**, **10.17** (busy-peer path fence). Phase 4 strengthens Catch 1 / ready-for-check / W4b / checker discovery / integrate `--non-git` lockdown.
 
 Model: Cursor (builder A)

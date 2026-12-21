@@ -341,7 +341,7 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
         "packs" => {
             let sub = a.pos.first().map(|s| s.as_str()).ok_or((
                 ExitCode::Invalid,
-                "packs needs a subcommand (create|issue|pull|question|answer|escalate|pause|resume|reject|accept|integrate|supersede|set-priority|inspect|validate|versions)".into(),
+                "packs needs a subcommand (create|issue|pull|question|answer|escalate|pause|resume|reject|accept|integrate|close-evidence|ready-for-check|supersede|set-priority|inspect|validate|versions)".into(),
             ))?;
             match sub {
                 "create" => {
@@ -425,12 +425,23 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                     if a.flag("non-git").is_some() {
                         extra["non_git"] = json!(true);
                     }
+                    if a.flag("research").is_some() {
+                        extra["research"] = json!(true);
+                        extra["kind"] = json!("research");
+                    }
+                    if let Some(k) = a.flag("kind") {
+                        extra["kind"] = json!(k);
+                        if k == "research" {
+                            extra["research"] = json!(true);
+                        }
+                    }
                     store
                         .packs_create(
                             who, &id, &builder, &checker, &objective, &reason, &items, &extra,
                         )
                         .map_err(map_store_err)
                 }
+                "ready-for-check" => Ok(store.packs_ready_for_check()),
                 "supersede" => {
                     need_who(who)?;
                     let id = a.req_flag("id")?;
@@ -668,6 +679,11 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
             let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("export");
             match sub {
                 "export" => Ok(store.handoff_export()),
+                // Phase 4 / W4b: compact closeout manifest + cleanliness.
+                "closeout" => {
+                    let workbook = a.flag("workbook").or_else(|| a.flag("route"));
+                    Ok(store.handoff_closeout(workbook))
+                }
                 _ => Err((ExitCode::Invalid, format!("unknown handoff subcommand: {sub}"))),
             }
         }
@@ -792,6 +808,8 @@ fn load_pack_create_from_file(path: &str) -> Result<PackCreateFile, (ExitCode, S
         "file-permissions",
         "non_git",
         "non-git",
+        "research",
+        "kind",
     ];
     for k in obj.keys() {
         if !ALLOWED.contains(&k.as_str()) {
@@ -827,19 +845,25 @@ fn load_pack_create_from_file(path: &str) -> Result<PackCreateFile, (ExitCode, S
         ) {
             continue;
         }
-        if mk == "non_git" {
+        if mk == "non_git" || mk == "research" {
             let truthy = match v {
                 Value::Bool(b) => *b,
                 Value::String(s) => s.is_empty() || s == "true" || s == "1",
                 _ => false,
             };
-            extra["non_git"] = json!(truthy);
+            if mk == "research" && truthy {
+                extra["kind"] = json!("research");
+            }
+            extra[mk] = json!(truthy);
         } else if let Some(s) = v.as_str() {
+            if mk == "kind" && s == "research" {
+                extra["research"] = json!(true);
+            }
             extra[mk] = json!(s);
         } else {
             return Err((
                 ExitCode::Invalid,
-                format!("--from-file key '{k}' must be a string (or bool for non_git)"),
+                format!("--from-file key '{k}' must be a string (or bool for non_git/research)"),
             ));
         }
     }
@@ -946,6 +970,8 @@ fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
                 "file-permissions",
                 "non-git",
                 "from-file",
+                "research",
+                "kind",
             ],
             "supersede" => &["id", "successor"],
             "issue" | "pull" | "pause" | "resume" | "validate" | "versions" | "history" => {
@@ -955,6 +981,7 @@ fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
             "answer" => &["qid", "text"],
             "escalate" => &["qid", "why"],
             "inspect" | "list" => &["id"],
+            "ready-for-check" => &[],
             "reject" => &["id", "why"],
             "accept" => &["id", "note", "why"],
             "integrate" => &[
@@ -1012,7 +1039,11 @@ fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
             "list" => &["pack", "core-design"],
             _ => &[],
         },
-        "handoff" => &[],
+        "handoff" => match sub {
+            "export" => &[],
+            "closeout" => &["workbook", "route"],
+            _ => &[],
+        },
         "blockers" => &[],
         "decisions" => match sub {
             "list" => &[],
