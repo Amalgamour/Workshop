@@ -16,6 +16,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+#[path = "common/path_containment.rs"]
+mod path_containment;
+use path_containment::assert_assignment_dir_under_worker;
+
 fn bin() -> &'static str {
     env!("CARGO_BIN_EXE_ws")
 }
@@ -507,10 +511,7 @@ fn trial_once(root: &Path) {
         .expect("pull returns layout");
     assert_eq!(layout.get("worker_id").and_then(|v| v.as_str()), Some("grok-01"));
     let assign_dir = r.json["data"]["assignment_dir"].as_str().unwrap_or("");
-    assert!(
-        assign_dir.contains("workers/grok-01/assignment/A001"),
-        "assignment_dir under worker root: {assign_dir}"
-    );
+    assert_assignment_dir_under_worker(root, "grok-01", assign_dir, "A001");
 
     // --- Question + Prime answer ---
     let r = ws(

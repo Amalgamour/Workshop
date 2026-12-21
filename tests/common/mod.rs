@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+pub mod path_containment;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;

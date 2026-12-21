@@ -66,6 +66,20 @@ jobs:
           cargo build --release -q --bin ws
           ls -la target/release/ | head -40
 
+      - name: Package ws binary and SHA-256
+        shell: bash
+        run: |
+          set -e
+          mkdir -p ws-artifact
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp target/release/ws.exe ws-artifact/
+            sha256sum target/release/ws.exe | awk '{print $1}' > ws-artifact/ws.exe.sha256
+          else
+            cp target/release/ws ws-artifact/
+            sha256sum target/release/ws | awk '{print $1}' > ws-artifact/ws.sha256
+          fi
+          ls -la ws-artifact/
+
       - name: Smoke ws init (plain book)
         shell: bash
         run: |
@@ -89,7 +103,9 @@ jobs:
           set -e
           # Director t1006u: ubuntu must be green; windows-latest is continue-on-error.
           # Prima: do NOT skip lab_0423 / page_0423 — prefix refusal must run in CI.
+          # WS03: prove two clean stage05 runs on Windows (and Ubuntu) acceptance.
           cargo test -q --test project_init
+          cargo test -q --test stage05_gate_acceptance
           cargo test -q --test stage05_gate_acceptance
           cargo test -q --test lab_0423
           cargo test -q --test page_0423
@@ -101,6 +117,13 @@ jobs:
           BIN="${{ matrix.bin }}"
           test -f "$BIN"
           python scripts/os_bench_run.py --binary "$PWD/$BIN" --out os-bench-out
+
+      - name: Upload ws binary (WS03)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ws-${{ matrix.os }}
+          path: ws-artifact/
+          if-no-files-found: error
 
       - name: Upload workstation binary
         uses: actions/upload-artifact@v4
