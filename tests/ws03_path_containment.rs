@@ -6,15 +6,19 @@ mod path_containment;
 use path_containment::assignment_dir_contained;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static SEQ: AtomicU64 = AtomicU64::new(0);
 
 fn fixture_book() -> PathBuf {
     let base = std::env::temp_dir().join(format!(
-        "ws03-path-{}-{}",
+        "ws03-path-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     let _ = fs::remove_dir_all(&base);
     fs::create_dir_all(base.join("workers/grok-01/assignment/PACK1")).unwrap();
@@ -42,12 +46,13 @@ fn ws03_mixed_separators_in_assignment_dir_string() {
 #[test]
 fn ws03_book_path_with_spaces() {
     let parent = std::env::temp_dir().join(format!(
-        "ws03 spaces {} {}",
+        "ws03 spaces {} {} {}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        SEQ.fetch_add(1, Ordering::Relaxed)
     ));
     let book = parent.join("book root");
     fs::create_dir_all(book.join("workers/grok-01/assignment/SPA CE")).unwrap();

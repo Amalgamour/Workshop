@@ -13,14 +13,17 @@ fn bin() -> &'static str {
     env!("CARGO_BIN_EXE_ws")
 }
 
+static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 fn scratch() -> PathBuf {
     let p = std::env::temp_dir().join(format!(
-        "ws-p18-{}-{}",
+        "ws-p18-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     let _ = fs::remove_dir_all(&p);
     fs::create_dir_all(&p).unwrap();

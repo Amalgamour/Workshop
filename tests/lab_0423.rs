@@ -6,7 +6,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static SEQ: AtomicU64 = AtomicU64::new(0);
 
 const PAGE: &str = "10.20.30.0401";
 const OTHER: &str = "10.20.30.0402";
@@ -35,7 +38,7 @@ struct Ev {
 
 fn temp_root(name: &str) -> PathBuf {
     let n = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    std::env::temp_dir().join(format!("lab0423-{}-{name}-{n}", std::process::id()))
+    std::env::temp_dir().join(format!("lab0423-{}-{name}-{n}-{}", std::process::id(), SEQ.fetch_add(1, Ordering::Relaxed)))
 }
 
 fn git(dir: &Path, args: &[&str]) -> String {

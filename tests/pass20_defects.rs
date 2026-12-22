@@ -33,14 +33,17 @@ fn ws(root: &Path, args: &[&str]) -> Run {
     Run { status, json, raw }
 }
 
+static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 fn scratch(tag: &str) -> PathBuf {
     let p = std::env::temp_dir().join(format!(
-        "ws-p20-{tag}-{}-{}",
+        "ws-p20-{tag}-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .unwrap_or(0),
+        SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     let _ = fs::remove_dir_all(&p);
     fs::create_dir_all(&p).unwrap();
