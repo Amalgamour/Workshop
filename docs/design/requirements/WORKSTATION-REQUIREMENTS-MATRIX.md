@@ -6,7 +6,7 @@
 **BUILD-PLAN:** `jobs/2026-12-16-worldcraft-mvp/BUILD-PLAN.md`  
 **CI check:** `python3 scripts/requirements_matrix_check.py`
 
-174 Codex §1–§10 atoms + 11 Phase 4 rows = **185** total.
+174 Codex §1–§10 atoms + 11 Phase 4 rows + 14 Stage 1 lock-up / worker-stop rows = **199** total.
 
 ## Section 3 ID renumber (draft → official)
 
@@ -29,15 +29,15 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 
 | Status | Count |
 | --- | ---: |
-| built | 99 |
-| partly | 75 |
+| built | 109 |
+| partly | 79 |
 | not built | 10 |
 | ruled deferred | 1 |
-| **total** | **185** |
+| **total** | **199** |
 
 ## Practice proving (branch `practice/fire-sale-2026-12-17-matrix-tests`)
 
-24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11); **3.2** is **`partly`** (Dec 2026 review). Practice `fire-sale-2026-12-24-matrix-gaps` proves **2.33** (built). **`fire_sale_2026_12_24_partly_proofs`** proves **2.11, 4.7, 4.8** → built. **9.13** is **partly** (four dedicated tests; quiet-worker policy still open). Row corrections **9.2, 9.3, 10.3** per Matthew Dec 24 → **99 / 75 / 10 / 1 / 185**.
+24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11); **3.2** is **`partly`** (Dec 2026 review). Practice `fire-sale-2026-12-24-matrix-gaps` proves **2.33** (built). **`fire_sale_2026_12_24_partly_proofs`** proves **2.11, 4.7, 4.8** → built. **9.13** is **partly** (four dedicated tests; quiet-worker policy still open). Row corrections **9.2, 9.3, 10.3** per Matthew Dec 24 → **99 / 75 / 10 / 1 / 185**. Stage 1 lock-up / worker-stop (Matthew merge yes, Dec 24) adds 14 rows: **10 built / 4 partly**. Combined **C-STOP-4** with **C-GAP-3** (same foreign-pid requirement). Totals **109 / 79 / 10 / 1 / 199**.
 
 ## Matrix
 
@@ -234,8 +234,29 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 | P4.10 | P4.10 |  | `packs integrate --non-git` refused inside a real Git workspace | built | `cargo test --test phase4_ready_research_closeout nongit_integrate_refused_in_git_workspace` |  |
 | P4.11 | P4.11 |  | `packs integrate` refused on research packs (exit 3 + receipt → `close-evidence`); baseline unchanged across rebuild | built | `cargo test --test phase4_ready_research_closeout catch1_research_integrate_refused_points_to_close_evidence` | Catch 1 side-door closed after live probe on `ada0f9ac`. |
 
+## Stage 1 — lock-up recovery and worker stop (PR #74)
+
+Matthew merge yes, 24 Dec 2026. Records are asked to flush; no test cuts real power.
+
+| ID | Codex | BP | Requirement (short) | Status | Proving test / command | Gap |
+| --- | --- | --- | --- | --- | --- | --- |
+| A-LOCK-1 |  |  | On open/rebuild: exact one-behind with a whole last `events.jsonl` line recovers and appends `gate.meta_recovered`; ahead, ≥2 behind, torn last line, empty/unreadable meta refuse | built | `cargo test --test pass_a_lockup_recovery passa_index_one_behind_whole_line_recovers_with_record` · `cargo test --test pass_a_lockup_recovery passa_refuses_meta_two_or_more_behind` · `cargo test --test pass_a_lockup_recovery passa_refuses_meta_ahead_of_log` · `cargo test --test pass_a_lockup_recovery passa_refuses_torn_last_line_and_does_not_drop_it` · `cargo test --test pass_a_lockup_recovery passa_refuses_empty_or_unreadable_meta` |  |
+| A-LOCK-2 |  |  | Write `meta.json` only via same-folder temp + rename; leftover `meta.json.tmp` is never source of truth | partly | `cargo test --test pass_a_lockup_recovery passa_meta_tmp_is_not_source_of_truth` · `cargo test --test pass_a_lockup_recovery passa_kill_during_index_write_leaves_openable_project` | Tests prove leftover tmp is ignored and empty live meta refuses. No test inspects that the writer never truncates live `meta.json` in place. |
+| A-LOCK-3 |  |  | After log append, ask the OS to flush the log and gate folder before updating meta; meta temp is flushed, renamed, then the folder is flushed again | partly | `cargo test --test pass_a_lockup_recovery passa_kill_during_index_write_leaves_openable_project` | Code calls `sync_all` / `sync_dir`. Kill-window sim opens after a planted one-behind. No test observes the flush calls, and no test cuts real power. |
+| A-LOCK-4 |  |  | Before append: if the last line is whole JSON without `\n`, add the newline; if the last line is incomplete, refuse and leave every byte | built | `cargo test --test pass_a_lockup_recovery passa_a21_missing_trailing_newline_recovers_without_joining` · `cargo test --test pass_a_lockup_recovery passa_a21_incomplete_last_line_no_newline_refuses_unchanged` |  |
+| A-LOCK-5 |  |  | On recover, append `gate.meta_recovered` and leave meta aligned with the log; never leave a recovered open without that record | built | `cargo test --test pass_a_lockup_recovery passa_index_one_behind_whole_line_recovers_with_record` · `cargo test --test pass_a_lockup_recovery passa_kill_during_index_write_leaves_openable_project` | Tests check the record and aligned meta after open. No test kills between the recovery append and the meta write. |
+| C-GAP-1 |  |  | Stop ends workers launched without process-group leadership (descendant + environ sweep) | built | `cargo test --test pass_c_worker_stop passc_stop_old_style_launch_without_setpgid` | Linux only (`#[cfg(not(windows))]`). Windows is not proven for this case. |
+| C-GAP-2 |  |  | Wrapper dead with live worker orphans: stop kills the orphans; no Paused while they still write; resume leaves one copy | built | `cargo test --test pass_c_worker_stop passc_stop_when_wrapper_dead_but_orphan_worker_alive` | Linux only (`#[cfg(not(windows))]`). Windows is not proven for this case. |
+| C-GAP-4 |  |  | Windows ownership fail-closed: spawn ownership file + process create-time within 2 seconds; no wmic fail-open | built | `cargo test --test pass_c_worker_stop passc_refuse_stop_when_pid_reused_by_foreign_process` | Windows job ran this test. Proof is foreign-pid refuse, not a missing-ownership-file case. |
+| C-STOP-1 |  |  | `workers stop` ends the whole worker tree (wrapper + real worker + children); OS probes show them gone | built | `cargo test --test pass_c_worker_stop passc_stop_kills_real_worker_and_resume_is_single` | Windows ran this test (2 of 4 Pass C tests). |
+| C-STOP-2 |  |  | After stop, the worker’s output file does not keep growing | built | `cargo test --test pass_c_worker_stop passc_stop_kills_real_worker_and_resume_is_single` | Same harness as C-STOP-1. |
+| C-STOP-3 |  |  | Resume after stop leaves exactly one live worker copy (old pid gone) | built | `cargo test --test pass_c_worker_stop passc_stop_kills_real_worker_and_resume_is_single` | Same harness as C-STOP-1. |
+| C-STOP-4 |  |  | Saved pid reused by another program: refuse to kill it; foreign process survives; no `worker.stop`; stale pid cleared; worker not left Running. Combines proposed C-STOP-4 and C-GAP-3 | built | `cargo test --test pass_c_worker_stop passc_refuse_stop_when_pid_reused_by_foreign_process` | Current code records Paused via `worker.stale_pid` so the worker is not stuck Running. Older C-STOP-4 wording “Paused is not recorded” is superseded by that gap fix. |
+| C-STOP-5 |  |  | If the OS stop cannot complete, do not record Paused | partly |  | Code refuses Paused while processes remain live (`workers_stop`). No test forces an incomplete OS stop. |
+| C-STOP-6 |  |  | OS-level Pass C harness fails on pre-fix tip `60662a29` and passes on the Pass C tip | partly | `cargo test --test pass_c_worker_stop passc_stop_kills_real_worker_and_resume_is_single` | Pass-on-fixed is a live test. Fail-on-old was shown on the comparison branch; this tip has no automated fail-on-old run. |
+
 ## Proving suites referenced (pin)
 
-Primary: `stage05_gate_acceptance`, `pass11_bugs`–`pass20b_busy_peer`, `project_init`, `w1_scoped_verdicts_and_integrate`, `phase4_ready_research_closeout`, `phase4_checker_discovery`. Pass 20b strengthens rows **4.2**, **4.10**, **10.17** (busy-peer path fence). Phase 4 strengthens Catch 1 / ready-for-check / W4b / checker discovery / integrate `--non-git` lockdown.
+Primary: `stage05_gate_acceptance`, `pass11_bugs`–`pass20b_busy_peer`, `project_init`, `w1_scoped_verdicts_and_integrate`, `phase4_ready_research_closeout`, `phase4_checker_discovery`. Pass 20b strengthens rows **4.2**, **4.10**, **10.17** (busy-peer path fence). Phase 4 strengthens Catch 1 / ready-for-check / W4b / checker discovery / integrate `--non-git` lockdown. Stage 1 adds `pass_a_lockup_recovery`, `pass_b_windows_forced_stop`, `pass_c_worker_stop`.
 
 Model: Cursor (Builder B) promotion; matrix drafted by builder A.

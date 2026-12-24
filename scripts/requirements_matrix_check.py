@@ -26,11 +26,34 @@ CODEX_SECTIONS: dict[int, int] = {
     10: 20,
 }
 P4_COUNT = 11
+STAGE1_IDS = {
+    "A-LOCK-1",
+    "A-LOCK-2",
+    "A-LOCK-3",
+    "A-LOCK-4",
+    "A-LOCK-5",
+    "C-GAP-1",
+    "C-GAP-2",
+    "C-GAP-4",
+    "C-STOP-1",
+    "C-STOP-2",
+    "C-STOP-3",
+    "C-STOP-4",
+    "C-STOP-5",
+    "C-STOP-6",
+}
+ROW_ID_RE = re.compile(r"^(\d+\.\d+|P4\.\d+|A-LOCK-\d+|C-GAP-\d+|C-STOP-\d+)$")
 
 
 def id_sort_key(rid: str) -> tuple:
     if rid.startswith("P4."):
         return (99, int(rid.split(".")[1]))
+    if rid.startswith("A-LOCK-"):
+        return (100, int(rid.split("-")[-1]))
+    if rid.startswith("C-GAP-"):
+        return (101, int(rid.split("-")[-1]))
+    if rid.startswith("C-STOP-"):
+        return (102, int(rid.split("-")[-1]))
     sec, num = rid.split(".")
     return (int(sec), int(num))
 
@@ -115,7 +138,7 @@ def parse_matrix_rows(text: str) -> list[dict[str, str]]:
             continue
         row = dict(zip(headers, parts))
         rid = row.get("id", "")
-        if not re.match(r"^(\d+\.\d+|P4\.\d+)$", rid):
+        if not ROW_ID_RE.match(rid):
             continue
         if "status" not in row:
             continue
@@ -191,9 +214,10 @@ def check_matrix_text(text: str) -> list[str]:
         errors.append(f"duplicate primary ID(s): {', '.join(sorted(dup))}")
 
     official_expected = expected_official_row_ids()
+    expected_all = official_expected | STAGE1_IDS
     primary_set = set(primary_ids)
-    missing_official = sorted(official_expected - primary_set, key=id_sort_key)
-    extra_official = sorted(primary_set - official_expected, key=id_sort_key)
+    missing_official = sorted(expected_all - primary_set, key=id_sort_key)
+    extra_official = sorted(primary_set - expected_all, key=id_sort_key)
     if missing_official:
         errors.append(
             "missing official row ID(s): " + ", ".join(missing_official)
@@ -297,8 +321,8 @@ def run_self_test() -> int:
 
     failures: list[str] = []
 
-    # Every official row deleted once (totals adjusted)
-    for rid in sorted(expected_official_row_ids(), key=id_sort_key):
+    # Every official and Stage 1 row deleted once (totals adjusted)
+    for rid in sorted(expected_official_row_ids() | STAGE1_IDS, key=id_sort_key):
         t, st = remove_row_line(baseline, rid)
         if st is None:
             failures.append(f"delete {rid}: row line not found")
@@ -340,7 +364,7 @@ def run_self_test() -> int:
         if len(failures) > 20:
             print(f"  ... and {len(failures) - 20} more", file=sys.stderr)
         return 1
-    n = len(expected_official_row_ids())
+    n = len(expected_official_row_ids() | STAGE1_IDS)
     print(f"SELF-TEST PASS ({n} row deletions + blank proof + bad status + duplicate)")
     return 0
 

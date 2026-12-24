@@ -26,7 +26,7 @@
 
 | Item | Status | Why |
 | --- | --- | --- |
-| **Windows Pass C proof** | **Not proven** | Practice CI does not auto-run Windows. Say Windows is not proven until Prima hand-runs both tips. |
+| **Windows Pass C proof** | **Partly proven** | Windows job https://github.com/Amalgamour/Workshop/actions/runs/51634299679/job/159601052195 ran 2 of the 4 worker-stop tests and passed (`passc_stop_kills_real_worker_and_resume_is_single`, `passc_refuse_stop_when_pid_reused_by_foreign_process`). `passc_stop_old_style_launch_without_setpgid` and `passc_stop_when_wrapper_dead_but_orphan_worker_alive` are Linux only and remain unproven on Windows. |
 | Command lock | **Out of scope** | Matthew decides; report-only elsewhere. |
 | Builder A 2.16 as proof | **Not used** | Passes while real worker alive — wrong oracle. |
 | Concurrent same-`n` writers / pack-view half-write | **Report only** | Unrelated faults; not fixed. |
