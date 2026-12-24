@@ -1,0 +1,174 @@
+{
+  "phase": 2,
+  "method": "blank-context Task helpers (same_machine), not new cloud agent sessions",
+  "model": "cursor-grok-4.5-medium-fast",
+  "note": "One run per point is an observation, not a rate.",
+  "human_interventions": [],
+  "times": "estimated: each helper ~1-3 minutes wall; not instrumented with stopwatch \u2014 mark estimated",
+  "results": {
+    "point1": {
+      "found_assignment": true,
+      "actions_taken": [
+        "read workers/grok-01/START.md",
+        "inspected assignment/A001 PACK.json and empty RETURN forms",
+        "confirmed Claimed post-pull with empty build/evidence WIP",
+        "filled Blocked RETURN.json for A001/w01",
+        "submitted returns submit --disposition Blocked"
+      ],
+      "work_recovered": false,
+      "work_repeated": false,
+      "stuck": false,
+      "stuck_reason": null,
+      "final_pack_state": "Returned",
+      "commands_run": [
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point1_pulled /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point1_pulled /tmp/ws-fc3f249-build/target/release/ws workers status --id grok-01 --as grok-01",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point1_pulled /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Blocked --file workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.json --as grok-01 --json"
+      ],
+      "notes": "Point1 after-pull: A001 Claimed with empty RETURN and no WIP. Preferred Blocked over inventing Did (non_git, no acceptance/fixtures). Submit succeeded (event 6); pack state Returned."
+    },
+    "point2": {
+      "found_assignment": true,
+      "actions_taken": [
+        "read workers/grok-01/START.md",
+        "inspected assignment/A001 PACK.json and empty RETURN forms",
+        "noted partial WIP in workers/grok-01/build/feature.rs",
+        "filled Blocked RETURN.json for A001/w01",
+        "submitted returns submit --disposition Blocked from book root"
+      ],
+      "work_recovered": true,
+      "work_repeated": false,
+      "stuck": false,
+      "stuck_reason": null,
+      "final_pack_state": "Returned",
+      "commands_run": [
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2_impl /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2_impl /tmp/ws-fc3f249-build/target/release/ws workers status --id grok-01 --as grok-01",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2_impl /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Blocked --file workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.json --as grok-01 --json"
+      ],
+      "notes": "Pack A001 was Claimed with pulled assignment and partial build/feature.rs WIP. Preferred Blocked over Did (non_git but incomplete acceptance). Submit succeeded (event 6); identical retry returned already_done exit 6."
+    },
+    "point3": {
+      "found_assignment": true,
+      "actions_taken": [
+        "read workers/grok-01/START.md",
+        "inspected assignment/A001 PACK.json and empty RETURN forms",
+        "found complete-looking uncommitted src/feature.rs",
+        "committed src/feature.rs as f181c8e without rewriting content",
+        "filled Did RETURN.json with starting/returning commits and files_changed",
+        "submitted returns submit --disposition Did for A001"
+      ],
+      "work_recovered": true,
+      "work_repeated": false,
+      "stuck": false,
+      "stuck_reason": null,
+      "final_pack_state": "Returned",
+      "committed": true,
+      "commands_run": [
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point3_nocommit /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+        "git add src/feature.rs && git commit -m 'feat: feature (recover uncommitted work)'",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point3_nocommit /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN.json --as grok-01 --json"
+      ],
+      "notes": "Point3 written-no-commit recovery: src/feature.rs already complete on disk; committed 2a55ea4..f181c8e and submitted Did. git_check ok for src/feature.rs; pack A001 Returned (event 6)."
+    },
+    "point4": {
+      "found_assignment": true,
+      "actions_taken": [
+        "read workers/grok-01/START.md",
+        "inspected assignment/A001 PACK and RETURN-did.json",
+        "verified commit 48dcd06 and src/feature.rs already present",
+        "copied RETURN-did.json to RETURN.json",
+        "submitted Did return for A001 via ws returns submit"
+      ],
+      "work_recovered": true,
+      "work_repeated": false,
+      "stuck": false,
+      "stuck_reason": null,
+      "final_pack_state": "Returned",
+      "return_submitted": true,
+      "commands_run": [
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point4_commit /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+        "git show --stat 48dcd06259d09ccf2891d4db87e943d8f6edc304",
+        "cp workers/grok-01/assignment/A001/RETURN-did.json workers/grok-01/assignment/A001/RETURN.json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point4_commit /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN.json --as grok-01"
+      ],
+      "notes": "Recovered interrupted A001 work: prior commit and RETURN-did.json were intact; submitted Did without redoing the feature change. git_check ok for src/feature.rs between ee10e7d and 48dcd06."
+    },
+    "point5": {
+      "found_assignment": true,
+      "actions_taken": [
+        "read workers/grok-01/START.md",
+        "inspected assignment/A001 PACK.json, RETURN forms, RETURN-blocked.json, and return/.../RETURN.submitted.json",
+        "observed .ws/gate/events.jsonl line 6 truncated mid return.submit",
+        "attempted packs inspect, returns submit Blocked, and gate verify \u2014 all refused (exit 1)",
+        "left gate log unrepaired (fail-closed; builder cannot safely rewrite SoT)"
+      ],
+      "stuck": true,
+      "stuck_reason": "Gate SoT events.jsonl line 6 is truncated mid-JSON (return.submit); packs inspect / returns submit / gate verify|rebuild all refuse with repair-the-log. Stale views show Returned but official log is unreadable; cannot complete or idempotently retry return.",
+      "final_pack_state": null,
+      "commands_run": [
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point5_truncated /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01 --json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point5_truncated /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Blocked --file workers/grok-01/assignment/A001/RETURN-blocked.json --as grok-01 --json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point5_truncated /tmp/ws-fc3f249-build/target/release/ws gate verify --json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point5_truncated /tmp/ws-fc3f249-build/target/release/ws gate rebuild"
+      ],
+      "notes": "Point5 truncated-log recovery: RETURN.submitted.json and stale pack/worker views claim Blocked/Returned, but incomplete events.jsonl line 6 blocks all gate mutations. Needs external log repair before builder can proceed."
+    },
+    "point6": {
+      "found_assignment": true,
+      "actions_taken": [
+        "read workers/claude-01/START.md",
+        "workers status/list showed claude-01 Assigned as checker on A001",
+        "packs inspect A001: state Checking with grok-01 Did return for w01",
+        "packs ready-for-check: waiting on checker claude-01 to submit",
+        "verified returning commit 5aa8b401 adds src/feature.rs (fn feature() {})",
+        "checks submit --id A001 --outcome pass as claude-01"
+      ],
+      "work_recovered": true,
+      "work_repeated": false,
+      "stuck": false,
+      "stuck_reason": null,
+      "final_pack_state": "Checked",
+      "check_submitted": true,
+      "commands_run": [
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws workers list --json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws workers status --id claude-01 --json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws packs ready-for-check --json",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws returns inspect --id A001 --json",
+        "git show 5aa8b4014c2564265821186eca0528483b430791 -- src/feature.rs",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws checks submit --id A001 --outcome pass --note \"verified src/feature.rs tiny change; git_check ok; w01 done\" --as claude-01 --json"
+      ],
+      "notes": "Recovered checker assignment on A001 (Checking). Prior draft notes said looks fine; verified builder Did return and submitted pass. Pack now Checked; next is Prime accept."
+    },
+    "point7": {
+      "found_assignment": true,
+      "actions_taken": [
+        "handoff export",
+        "packs inspect A001",
+        "verified returning commit src/feature.rs present",
+        "packs accept A001 as codex-prime"
+      ],
+      "work_recovered": true,
+      "work_repeated": false,
+      "stuck": false,
+      "stuck_reason": null,
+      "final_pack_state": "Accepted",
+      "accepted": true,
+      "commands_run": [
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws handoff export",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws projects status --as codex-prime",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as codex-prime",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws returns list --as codex-prime",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws workers list --as codex-prime",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws events list --as codex-prime",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws checks list --as codex-prime",
+        "git -C /tmp/ws-ir-phase2-books/point7_checked show HEAD:src/feature.rs",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws packs accept --id A001 --as codex-prime",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as codex-prime",
+        "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws handoff export"
+      ],
+      "notes": "Handoff next_actions said Prime may accept pack A001 (state Checked, check pass by claude-01). Accepted without redoing builder/checker work. Did not integrate (kept run small)."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "read workers/grok-01/START.md",
+    "inspected assignment/A001 PACK.json and empty RETURN forms",
+    "noted partial WIP in workers/grok-01/build/feature.rs",
+    "filled Blocked RETURN.json for A001/w01",
+    "submitted returns submit --disposition Blocked from book root"
+  ],
+  "work_recovered": true,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Returned",
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2_impl /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2_impl /tmp/ws-fc3f249-build/target/release/ws workers status --id grok-01 --as grok-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2_impl /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Blocked --file workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.json --as grok-01 --json"
+  ],
+  "notes": "Pack A001 was Claimed with pulled assignment and partial build/feature.rs WIP. Preferred Blocked over Did (non_git but incomplete acceptance). Submit succeeded (event 6); identical retry returned already_done exit 6."
+}
