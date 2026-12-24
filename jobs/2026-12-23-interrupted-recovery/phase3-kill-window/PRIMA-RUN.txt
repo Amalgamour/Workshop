@@ -1,0 +1,17 @@
+submit 0
+SIM (True, 6, 6, 1, 1, 1, 1, '{\n  "code": "error",\n  "command": "gate",\n  "data": {},\n  "error": "events.jsonl appears incomplete or meta deflated: meta next_event=6 but log would next be 7; restore meta from the log (refusing to open with a short next_event)",\n  "exit_code": 1,\n  "ok": false\n}')
+normal submit secs 0.002
+==random
+9 ('finished', 'lastline ok', 'events', 6, 'meta', 7, 'verify', 0, 'rebuild', 0, 'verify2', 0, 'retry', 6)
+4 ('killed', 'lastline ok', 'events', 5, 'meta', 6, 'verify', 0, 'rebuild', 0, 'verify2', 0, 'retry', 0)
+2 ('killed', 'lastline ok', 'events', 6, 'meta', 7, 'verify', 0, 'rebuild', 0, 'verify2', 0, 'retry', 6)
+==on-log-change
+15 ('killed', 'lastline ok', 'events', 6, 'meta', 6, 'verify', 1, 'rebuild', 1, 'verify2', 1, 'retry', 1)
+  msg: ('lastline ok', 'events', 6, 'meta', 6) {
+  "code": "error",
+  "command": "gate",
+  "data": {},
+  "error": "events.jsonl appears incomplete or meta deflated: meta next_event=6 but log would next be 7; restore meta from the log (refusing to open with a short next_event)",
+  "exit_code": 1,
+  "ok": false
+}
