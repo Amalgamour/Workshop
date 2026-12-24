@@ -10,12 +10,12 @@ Counts before Dec 15 were back-filled from memory and the catch log, so they are
 
 | Kind | Rules | Before Dec 15 | Since Dec 15 | Total |
 |---|---|---:|---:|---:|
-| K1 Did the work herself instead of handing it off | PR-13, PR-107 | 9 | 0 | 9 |
+| K1 Did the work herself instead of handing it off | PR-13, PR-107 | 9 | 1 | 10 |
 | K2 Made Matthew a gear, or asked what was already answered | PR-25, PR-52, PR-67, PR-106 | 7 | 2 | 9 |
 | K3 Started or ordered work before his plan check or go | PR-35, PR-36, PR-38, PR-39 | 6 | 1 | 7 |
 | K4 Hand-off gaps and session sprawl | PR-16, PR-27 | 6 | 10 | 16 |
 | K5 Did not read approved designs and rulings first | PR-20, PR-46, PR-77 | 5 | 6 | 11 |
-| **All** | | **33** | **19** | **52** |
+| **All** | | **33** | **20** | **53** |
 
 Back-fill sources: t572u, t614u-t615u, t636u, t676u, t771u, t798u, t800u, t867u, t888u (K1); t189u, t384u, t494u, t642u, t802u, t804u, t816u (K2); t706u, t907u, t910u, t911u, t900u-t908u world lab (K3); t653u, t731u, t732u-t733u, t839u, t840u, t856u (K4); t414u-t416u, Dec 1 v17/v18, t649u-t651u (K5). Catch log: 27 of 70 rows (Nov 23-30) were Prima's own.
 
@@ -42,3 +42,4 @@ Back-fill sources: t572u, t614u-t615u, t636u, t676u, t771u, t798u, t800u, t867u,
 | F-017 | Dec 15 | Prima (handoff re-test) | K5 | No Codex requirement may be dropped; everything gets built (t1003u) | Told Matthew the Workstation build for Worldcraft was finished after pass 10, judging only against BUILD-PLAN's 10 passes; the handoff re-test then found 15 Codex requirements not built and 43 partly built, plus bugs (packs inspect exits 0 on error, returns submit not idempotent) | My done check measured the plan, not the requirements the plan was meant to cover; I never mapped Codex sections 1-10 to proof before saying done | A wrong 'finished' report; his trust and attention; more passes needed | A build is done only when a requirements matrix (each Codex item to a command or test) shows every item built or ruled out by him; the matrix check is part of every final verdict |
 | F-018 | Dec 15 | Prima (pass 12 review) | K5 | A done verdict counts Codex items from the requirements matrix (F-017) | Told Matthew 49 of the 58 open Codex items remained after pass 11; pass 11 fixed bugs and closed no matrix items, and after pass 12 the true count is 52 | I guessed the count from the test total instead of reading the matrix rows the pass actually closed | A wrong number in his report; a correction to send | Take the remaining-items count only from the sub-prime's matrix count, checked against the items named in its report, never from test totals |
 | F-019 | Dec 15 | Cursor sub-prime (pass 19 recount) | K5 | A done verdict counts Codex items from the requirements matrix (F-017, F-018) | My pass 11 handoff named open Codex items in prose but left 8 partly-built rows unnamed by number; they stayed only as arithmetic ("about 8 unscheduled") until the sub-prime bound them in pass 19 (10.6, 10.7, 10.12, 10.18, 3.18, 5.12, 7.6, 7.7) | I carried a count forward without listing every row by ID, so the matrix was not a full map | Risk of a wrong finished verdict; an extra recount step | Every remaining-items count lists each open item by number; a count with unnamed rows is not a matrix |
+| F-020 | Dec 24 | Matthew (t1062u) | K1 | Cursor sub-primes run each project; Prima does not do the project work herself (t867u, t1005u) | On the lock-up and worker-stop fixes, and the checklist, Prima read the code, wrote her own probe scripts, ran the tests herself and sent the Cursor sessions pass-by-pass instructions | I treated my check of a finished pass as a second round of engineering, and planned each pass myself instead of handing the lead the whole job | Usage spent on doing the checking twice; the Cursor lead only ran when I sent it a piece | Hand the lead the whole job with its done test; the fixed Checker session does the testing; Prima reads the two reports and answers conflicts |
