@@ -131,6 +131,13 @@ fn os_pid_alive(pid: u32) -> bool {
     }
     #[cfg(not(windows))]
     {
+        if let Ok(stat) = fs::read_to_string(format!("/proc/{pid}/stat")) {
+            if let Some(after) = stat.find(") ").map(|i| &stat[i + 2..]) {
+                if after.starts_with('Z') {
+                    return false;
+                }
+            }
+        }
         Command::new("kill")
             .args(["-0", &pid.to_string()])
             .stdin(Stdio::null())
@@ -316,7 +323,8 @@ goto loop\r\n",
     );
 }
 
-/// Pass C: saved pid now belongs to another program — that program survives; no Paused.
+/// Pass C gap 3: saved pid now belongs to another program — that program survives;
+/// refuse; clear stale pid so the worker is not stuck Running.
 #[test]
 fn passc_refuse_stop_when_pid_reused_by_foreign_process() {
     let root = scratch("reuse");
@@ -406,7 +414,10 @@ fn passc_refuse_stop_when_pid_reused_by_foreign_process() {
     meta["next_event"] = json!(last_n + 1);
     fs::write(&meta_path, serde_json::to_string_pretty(&meta).unwrap()).unwrap();
 
-    let before_events = fs::read_to_string(&ev_path).unwrap();
+    let before_stop_count = fs::read_to_string(&ev_path)
+        .unwrap()
+        .matches("\"kind\":\"worker.stop\"")
+        .count();
     let r = ws(
         &root,
         &["workers", "stop", "--id", "shell-w", "--as", "codex-prime", "--json"],
@@ -423,14 +434,244 @@ fn passc_refuse_stop_when_pid_reused_by_foreign_process() {
         "foreign process must survive"
     );
     let after_events = fs::read_to_string(&ev_path).unwrap();
-    assert_eq!(
-        before_events, after_events,
-        "must not append worker.stop/Paused when refuse"
+    assert!(
+        after_events.contains("\"kind\":\"worker.stale_pid\""),
+        "must clear stale pid via worker.stale_pid event"
     );
-    assert!(!after_events.contains("\"kind\":\"worker.stop\"")
-        || before_events.matches("\"kind\":\"worker.stop\"").count()
-            == after_events.matches("\"kind\":\"worker.stop\"").count());
+    assert_eq!(
+        after_events.matches("\"kind\":\"worker.stop\"").count(),
+        before_stop_count,
+        "must not append worker.stop for a foreign pid"
+    );
+    // Worker is not stuck Running with the foreign pid.
+    let st = ws(
+        &root,
+        &["workers", "status", "--id", "shell-w", "--json"],
+    );
+    assert_eq!(st.status, 0, "{}", st.raw);
+    assert_eq!(
+        st.json["data"]["state"], "Paused",
+        "stale clear leaves Paused: {}",
+        st.json
+    );
+    assert!(
+        st.json["data"]["pid"].is_null()
+            || st.json["data"]["pid"].as_u64().unwrap_or(0) == 0,
+        "pid cleared: {}",
+        st.json
+    );
 
     let _ = foreign.kill();
     let _ = foreign.wait();
+}
+
+/// Pass C gap 1: worker launched without setpgid (old binary shape) must still stop.
+#[cfg(not(windows))]
+#[test]
+fn passc_stop_old_style_launch_without_setpgid() {
+    let root = scratch("oldpg");
+    let r = ws(
+        &root,
+        &[
+            "init",
+            "--project-name",
+            "passc-oldpg",
+            "--person",
+            "codex-prime",
+            "--prime",
+            "codex-prime",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "{}", r.raw);
+    let script = write_script(
+        &root,
+        "old-style.sh",
+        r#"#!/bin/sh
+trap '' TERM
+OUT="${WS_WORKER_ROOT}/evidence/tick.txt"
+mkdir -p "$(dirname "$OUT")"
+( trap '' TERM; while true; do echo tick >> "$OUT"; sleep 0.05; done ) &
+while true; do echo parent >> "$OUT"; sleep 0.05; done
+"#,
+    );
+    register_exec(&root, &script);
+    // Register + plant a manual launch that did NOT call setpgid (old binary).
+    let worker_cwd = root.join("workers/shell-w");
+    fs::create_dir_all(worker_cwd.join("evidence")).unwrap();
+    let abs_cwd = worker_cwd.canonicalize().unwrap();
+    let abs_root = root.canonicalize().unwrap();
+    let child = Command::new("sh")
+        .arg(&script)
+        .current_dir(&abs_cwd)
+        .env_clear()
+        .env("PATH", "/usr/bin:/bin")
+        .env("HOME", std::env::var("HOME").unwrap_or_default())
+        .env("WS_WORKER_ID", "shell-w")
+        .env("WS_WORKER_ROOT", abs_cwd.display().to_string())
+        .env("WORKSTATION_ROOT", abs_root.display().to_string())
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("old-style spawn");
+    let wrapper_pid = child.id();
+    // Detach so Drop doesn't kill; we stop via ws.
+    std::mem::forget(child);
+
+    let tick = worker_cwd.join("evidence/tick.txt");
+    assert!(wait_file(&tick, Duration::from_secs(5)), "must write");
+    let children = os_child_pids(wrapper_pid);
+    assert!(!children.is_empty(), "old-style tree has children");
+
+    // Ownership file as a current binary would write (pid+create); without setpgid.
+    fs::write(
+        worker_cwd.join(".ws-ownership.json"),
+        format!(
+            "{{\"pid\":{wrapper_pid},\"worker_id\":\"shell-w\",\"create_unix\":{}}}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_secs()
+        ),
+    )
+    .unwrap();
+
+    // Minimal gate events so status shows Running with this pid.
+    let ev_path = root.join(".ws/gate/events.jsonl");
+    let mut ev = fs::read_to_string(&ev_path).unwrap();
+    if !ev.ends_with('\n') {
+        ev.push('\n');
+    }
+    let n = ev.lines().filter(|l| !l.is_empty()).count() as u64 + 1;
+    let launch = json!({
+        "n": n,
+        "unix": 1u64,
+        "kind": "worker.launch",
+        "actor": "codex-prime",
+        "body": {
+            "id": "shell-w",
+            "pid": wrapper_pid,
+            "executable": script,
+            "cwd": "workers/shell-w",
+            "state": "Running",
+            "mode": "launch",
+            "pack_id": "",
+            "session_id": "old",
+        }
+    });
+    ev.push_str(&serde_json::to_string(&launch).unwrap());
+    ev.push('\n');
+    fs::write(&ev_path, &ev).unwrap();
+    let meta_path = root.join(".ws/gate/meta.json");
+    let mut meta: Value = serde_json::from_str(&fs::read_to_string(&meta_path).unwrap()).unwrap();
+    meta["next_event"] = json!(n + 1);
+    fs::write(&meta_path, serde_json::to_string_pretty(&meta).unwrap()).unwrap();
+
+    let r = ws(
+        &root,
+        &["workers", "stop", "--id", "shell-w", "--as", "codex-prime", "--json"],
+    );
+    assert_eq!(r.status, 0, "old-style stop must succeed: {}", r.raw);
+    assert!(!os_pid_alive(wrapper_pid), "wrapper gone");
+    for c in &children {
+        assert!(!os_pid_alive(*c), "child {c} gone after old-style stop");
+    }
+    let size_stop = file_size(&tick);
+    thread::sleep(Duration::from_millis(250));
+    assert_eq!(file_size(&tick), size_stop, "output must stop growing");
+}
+
+/// Pass C gap 2: wrapper dead, real worker still writing — must not record Paused
+/// until orphans are gone; stop must kill them; resume must be single copy.
+#[cfg(not(windows))]
+#[test]
+fn passc_stop_when_wrapper_dead_but_orphan_worker_alive() {
+    let root = scratch("orphan");
+    let r = ws(
+        &root,
+        &[
+            "init",
+            "--project-name",
+            "passc-orphan",
+            "--person",
+            "codex-prime",
+            "--prime",
+            "codex-prime",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "{}", r.raw);
+    let script = write_script(
+        &root,
+        "orphan.sh",
+        r#"#!/bin/sh
+trap '' TERM
+OUT="${WS_WORKER_ROOT}/evidence/tick.txt"
+mkdir -p "$(dirname "$OUT")"
+( trap '' TERM; while true; do echo tick >> "$OUT"; sleep 0.05; done ) &
+while true; do echo parent >> "$OUT"; sleep 0.05; done
+"#,
+    );
+    register_exec(&root, &script);
+    let wrapper_pid = launch(&root);
+    let tick = root.join("workers/shell-w/evidence/tick.txt");
+    assert!(wait_file(&tick, Duration::from_secs(5)), "must write");
+    let children = os_child_pids(wrapper_pid);
+    assert!(!children.is_empty(), "need children before killing wrapper");
+
+    // Kill only the wrapper (not the group) — simulates wrapper death leaving orphans.
+    let _ = Command::new("kill")
+        .args(["-9", &wrapper_pid.to_string()])
+        .status();
+    thread::sleep(Duration::from_millis(100));
+    assert!(!os_pid_alive(wrapper_pid), "wrapper dead");
+    let orphan_still: Vec<u32> = children.iter().copied().filter(|c| os_pid_alive(*c)).collect();
+    assert!(
+        !orphan_still.is_empty(),
+        "orphan real worker must still be alive"
+    );
+    let size1 = file_size(&tick);
+    thread::sleep(Duration::from_millis(200));
+    assert!(file_size(&tick) > size1, "orphan still writing");
+
+    let r = ws(
+        &root,
+        &["workers", "stop", "--id", "shell-w", "--as", "codex-prime", "--json"],
+    );
+    assert_eq!(r.status, 0, "stop must clear orphans: {}", r.raw);
+    assert_eq!(r.json["data"]["worker"]["state"], "Paused", "{}", r.json);
+    for c in &orphan_still {
+        assert!(!os_pid_alive(*c), "orphan {c} must be gone");
+    }
+    let size_stop = file_size(&tick);
+    thread::sleep(Duration::from_millis(250));
+    assert_eq!(file_size(&tick), size_stop, "output stopped");
+
+    let r = ws(
+        &root,
+        &[
+            "workers",
+            "resume",
+            "--id",
+            "shell-w",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(r.status, 0, "resume: {}", r.raw);
+    let pid2 = r.json["data"]["pid"].as_u64().unwrap_or(0) as u32;
+    assert!(os_pid_alive(pid2), "one live resume copy");
+    for c in &orphan_still {
+        assert!(!os_pid_alive(*c), "old orphan must stay dead after resume");
+    }
+    let _ = ws(
+        &root,
+        &["workers", "stop", "--id", "shell-w", "--as", "codex-prime", "--json"],
+    );
 }

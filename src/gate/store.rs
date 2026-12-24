@@ -758,18 +758,30 @@ impl Store {
                 "worker {id} already paused"
             )));
         }
-        if alive {
-            let cwd = worker_cwd(&self.root, id, &w);
-            let launched = w["last_launch_unix"].as_u64();
-            if !process_is_our_worker(pid, id, &cwd, launched) {
-                return Err(StoreErr::Refused(format!(
-                    "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to pause foreign process"
-                )));
-            }
-            stop_worker_process(pid)?;
-            if process_alive(pid) {
+        let cwd = worker_cwd(&self.root, id, &w);
+        let launched = w["last_launch_unix"].as_u64();
+        let orphans = live_our_worker_pids(id, &cwd);
+        if alive && !process_is_our_worker(pid, id, &cwd, launched) {
+            let _ = self.append(
+                "worker.stale_pid",
+                actor,
+                json!({
+                    "id": id,
+                    "foreign_pid": pid,
+                    "from": state,
+                    "state": "Paused",
+                    "why": "recorded pid is alive but is not this worker's process (pid may have been reused); foreign process left alone; cleared stale pid",
+                }),
+            )?;
+            return Err(StoreErr::Refused(format!(
+                "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to pause foreign process; cleared stale pid so worker is not stuck"
+            )));
+        }
+        if alive || !orphans.is_empty() {
+            stop_all_our_worker_processes(pid, id, &cwd)?;
+            if process_alive(pid) || !live_our_worker_pids(id, &cwd).is_empty() {
                 return Err(StoreErr::Other(format!(
-                    "worker {id} pid {pid} still alive after pause stop; refuse to record Paused"
+                    "worker {id} still has live processes after pause stop; refuse to record Paused"
                 )));
             }
         }
@@ -853,6 +865,10 @@ impl Store {
                 continue;
             }
             let cwd = worker_cwd(&self.root, &id, &w);
+            // Gap 2: wrapper dead but real worker still live — do not mark Failed yet.
+            if !live_our_worker_pids(&id, &cwd).is_empty() {
+                continue;
+            }
             let exit_code = read_worker_exit_code(&cwd);
             let _ = self.append(
                 "worker.exit",
@@ -1139,25 +1155,40 @@ impl Store {
         let w = self.load_worker(id)?;
         let pid = w["pid"].as_u64().unwrap_or(0) as u32;
         let state = w["state"].as_str().unwrap_or("");
+        let cwd = worker_cwd(&self.root, id, &w);
+        let launched = w["last_launch_unix"].as_u64();
         let alive = process_alive(pid);
-        if !alive && state != "Running" && state != "Starting" {
+        let orphans = live_our_worker_pids(id, &cwd);
+        if !alive && orphans.is_empty() && state != "Running" && state != "Starting" {
             return Err(StoreErr::AlreadyDone(format!(
                 "worker {id} already stopped (state {state})"
             )));
         }
-        if alive {
-            let cwd = worker_cwd(&self.root, id, &w);
-            let launched = w["last_launch_unix"].as_u64();
-            if !process_is_our_worker(pid, id, &cwd, launched) {
-                return Err(StoreErr::Refused(format!(
-                    "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to stop foreign process or record Paused"
-                )));
-            }
-            // Fail closed: if the OS stop does not complete, do not append Paused.
-            stop_worker_process(pid)?;
-            if process_alive(pid) {
+        // Gap 3: saved pid belongs to another program — never kill it; clear stale
+        // bookmark so the worker is not stuck Running with a foreign pid.
+        if alive && !process_is_our_worker(pid, id, &cwd, launched) {
+            let _ = self.append(
+                "worker.stale_pid",
+                actor,
+                json!({
+                    "id": id,
+                    "foreign_pid": pid,
+                    "from": state,
+                    "state": "Paused",
+                    "why": "recorded pid is alive but is not this worker's process (pid may have been reused); foreign process left alone; cleared stale pid",
+                }),
+            )?;
+            return Err(StoreErr::Refused(format!(
+                "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to stop foreign process; cleared stale pid so worker is not stuck"
+            )));
+        }
+        // Gap 2: wrapper may be dead while real worker (orphan) still writes.
+        // Gap 1: older non-pgid launches — stop_all walks descendants.
+        if alive || !orphans.is_empty() {
+            stop_all_our_worker_processes(pid, id, &cwd)?;
+            if process_alive(pid) || !live_our_worker_pids(id, &cwd).is_empty() {
                 return Err(StoreErr::Other(format!(
-                    "worker {id} pid {pid} still alive after stop; refuse to record Paused"
+                    "worker {id} still has live processes after stop; refuse to record Paused"
                 )));
             }
         }
@@ -3441,6 +3472,20 @@ fn apply_event(
             w["last_activity_unix"] = json!(unix);
             w["process_kind"] = json!("worker.stop");
         }
+        "worker.stale_pid" => {
+            // Pass C gap 3: recorded pid is foreign — clear bookmark, do not kill.
+            let id = body["id"].as_str().unwrap_or("");
+            let w = workers
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("worker.stale_pid missing worker {id}")))?;
+            w["state"] = json!(body["state"].as_str().unwrap_or("Paused"));
+            w["pid"] = Value::Null;
+            w["stale_foreign_pid"] = body["foreign_pid"].clone();
+            w["stale_pid_why"] = body["why"].clone();
+            w["last_stop_unix"] = json!(unix);
+            w["last_activity_unix"] = json!(unix);
+            w["process_kind"] = json!("worker.stale_pid");
+        }
         "worker.exit" => {
             let id = body["id"].as_str().unwrap_or("");
             let w = workers
@@ -5320,6 +5365,15 @@ fn process_alive(pid: u32) -> bool {
     if pid == 0 {
         return false;
     }
+    // Zombies still accept kill -0 but are not running — treat as dead so a
+    // forgotten Child handle cannot block stop/Paused forever.
+    if let Ok(stat) = fs::read_to_string(format!("/proc/{pid}/stat")) {
+        if let Some(after) = stat.find(") ").map(|i| &stat[i + 2..]) {
+            if after.starts_with('Z') {
+                return false;
+            }
+        }
+    }
     // POSIX probe: kill -0. Linux/sh target (t1006u).
     Command::new("kill")
         .args(["-0", &pid.to_string()])
@@ -5616,6 +5670,8 @@ fn spawn_worker_process(
         ))
     })?;
     let pid = child.id();
+    // Pass C gaps: durable ownership record so a reused pid cannot be mistaken for ours.
+    write_worker_ownership(&abs_cwd, id, pid);
     std::mem::forget(child);
     Ok(pid)
 }
@@ -5833,7 +5889,39 @@ fn kill_raw(pid: i32, sig: i32) -> i32 {
     unsafe { kill(pid, sig) }
 }
 
+fn ownership_path(worker_cwd: &Path) -> PathBuf {
+    worker_cwd.join(".ws-ownership.json")
+}
+
+fn write_worker_ownership(worker_cwd: &Path, worker_id: &str, pid: u32) {
+    let create_unix = {
+        #[cfg(windows)]
+        {
+            windows_process_create_unix(pid).unwrap_or_else(now_unix)
+        }
+        #[cfg(not(windows))]
+        {
+            now_unix()
+        }
+    };
+    let body = json!({
+        "pid": pid,
+        "worker_id": worker_id,
+        "create_unix": create_unix,
+    });
+    let _ = fs::write(
+        ownership_path(worker_cwd),
+        serde_json::to_vec_pretty(&body).unwrap_or_default(),
+    );
+}
+
+fn read_worker_ownership(worker_cwd: &Path) -> Option<Value> {
+    let raw = fs::read_to_string(ownership_path(worker_cwd)).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
 /// Pass C: confirm a live pid still belongs to this worker (not a reused pid).
+/// Fail closed: if we cannot prove ownership, return false.
 #[cfg(not(windows))]
 fn process_is_our_worker(
     pid: u32,
@@ -5844,6 +5932,21 @@ fn process_is_our_worker(
     if pid == 0 || !process_alive(pid) {
         return false;
     }
+    // Ownership file: pid match is necessary but not sufficient (reuse).
+    if let Some(own) = read_worker_ownership(worker_root) {
+        if own["pid"].as_u64().unwrap_or(0) as u32 != pid {
+            return false;
+        }
+        if own["worker_id"].as_str() != Some(worker_id) {
+            return false;
+        }
+    }
+    // Positive proof: environ carries our WS_WORKER_* markers.
+    linux_environ_is_our_worker(pid, worker_id, worker_root)
+}
+
+#[cfg(not(windows))]
+fn linux_environ_is_our_worker(pid: u32, worker_id: &str, worker_root: &Path) -> bool {
     let env = match fs::read(format!("/proc/{pid}/environ")) {
         Ok(b) => b,
         Err(_) => return false,
@@ -5876,38 +5979,30 @@ fn process_is_our_worker(
     pid: u32,
     worker_id: &str,
     worker_root: &Path,
-    launched_unix: Option<u64>,
+    _launched_unix: Option<u64>,
 ) -> bool {
     if pid == 0 || !process_alive(pid) {
         return false;
     }
-    // Prefer creation-time match to last_launch_unix (pid reuse after reboot).
-    if let (Some(launched), Some(created)) = (launched_unix, windows_process_create_unix(pid)) {
-        let drift = created.abs_diff(launched);
-        if drift > 120 {
-            return false;
-        }
-    }
-    // Command line / image check via wmic (best-effort; absence is not proof of ours).
-    let root_s = env_path_string(worker_root).to_ascii_lowercase();
-    let out = Command::new("wmic")
-        .args([
-            "process",
-            "where",
-            &format!("ProcessId={pid}"),
-            "get",
-            "CommandLine",
-            "/value",
-        ])
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .output();
-    let Ok(o) = out else {
-        return launched_unix.is_some();
+    // Fail closed without an ownership record written at spawn.
+    let Some(own) = read_worker_ownership(worker_root) else {
+        return false;
     };
-    let text = String::from_utf8_lossy(&o.stdout).to_ascii_lowercase();
-    text.contains(&root_s) || text.contains(&worker_id.to_ascii_lowercase())
+    if own["worker_id"].as_str() != Some(worker_id) {
+        return false;
+    }
+    if own["pid"].as_u64().unwrap_or(0) as u32 != pid {
+        return false;
+    }
+    let Some(created) = windows_process_create_unix(pid) else {
+        return false;
+    };
+    let recorded = own["create_unix"].as_u64().unwrap_or(0);
+    // Tight window: reused pids get a new create time.
+    if recorded == 0 || created.abs_diff(recorded) > 2 {
+        return false;
+    }
+    true
 }
 
 #[cfg(windows)]
@@ -5979,37 +6074,109 @@ fn process_group_live(pgid: u32) -> bool {
     false
 }
 
+/// Direct children of `pid` (Linux /proc ppid walk).
+#[cfg(not(windows))]
+fn child_pids(pid: u32) -> Vec<u32> {
+    let mut out = Vec::new();
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(s) = name.to_str() else { continue };
+        let Ok(cand) = s.parse::<u32>() else { continue };
+        let Ok(stat) = fs::read_to_string(format!("/proc/{cand}/stat")) else {
+            continue;
+        };
+        let Some(after) = stat.find(") ").map(|i| &stat[i + 2..]) else {
+            continue;
+        };
+        let mut parts = after.split_whitespace();
+        let _state = parts.next();
+        if parts.next().and_then(|x| x.parse::<u32>().ok()) == Some(pid) {
+            out.push(cand);
+        }
+    }
+    out
+}
+
+/// All live pids that still carry this worker's environ markers (orphans after wrapper death).
+#[cfg(not(windows))]
+fn live_our_worker_pids(worker_id: &str, worker_root: &Path) -> Vec<u32> {
+    let mut out = Vec::new();
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(s) = name.to_str() else { continue };
+        let Ok(cand) = s.parse::<u32>() else { continue };
+        if !process_alive(cand) {
+            continue;
+        }
+        if linux_environ_is_our_worker(cand, worker_id, worker_root) {
+            out.push(cand);
+        }
+    }
+    out
+}
+
+#[cfg(windows)]
+fn live_our_worker_pids(worker_id: &str, worker_root: &Path) -> Vec<u32> {
+    // Windows: ownership file + create-time is the proof; if that pid is live and ours, return it.
+    let Some(own) = read_worker_ownership(worker_root) else {
+        return Vec::new();
+    };
+    let pid = own["pid"].as_u64().unwrap_or(0) as u32;
+    if process_is_our_worker(pid, worker_id, worker_root, None) {
+        vec![pid]
+    } else {
+        Vec::new()
+    }
+}
+
 #[cfg(not(windows))]
 fn stop_worker_process(pid: u32) -> SRes<()> {
     if pid == 0 {
         return Ok(());
     }
-    // Pass C: signal the whole process group (negative pgid). Spawn sets the
-    // worker wrapper as group leader via setpgid(0,0). Do **not** return early
-    // when only the wrapper dies on SIGTERM — children that trap TERM must get
-    // SIGKILL to the group.
+    // Pass C: signal the whole process group (negative pgid) when the wrapper is
+    // group leader (setpgid at spawn). Also always kill the pid itself and
+    // re-scan children each round — older launches without setpgid must still
+    // stop. Reparented orphans (ppid→1 after wrapper death) are swept by
+    // stop_all_our_worker_processes via environ markers.
     const SIGTERM: i32 = 15;
     const SIGKILL: i32 = 9;
-    let pg = -(pid as i32);
-    let _ = kill_raw(pg, SIGTERM);
+    let kill_tree = |sig: i32| {
+        let pg = -(pid as i32);
+        let _ = kill_raw(pg, sig);
+        let _ = kill_raw(pid as i32, sig);
+        for c in child_pids(pid) {
+            let _ = kill_raw(-(c as i32), sig);
+            let _ = kill_raw(c as i32, sig);
+            for g in child_pids(c) {
+                let _ = kill_raw(g as i32, sig);
+            }
+        }
+    };
+    kill_tree(SIGTERM);
     for _ in 0..10 {
-        if !process_group_live(pid) {
+        kill_tree(SIGTERM);
+        if !process_alive(pid) && !process_group_live(pid) {
             return Ok(());
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    let _ = kill_raw(pg, SIGKILL);
-    // Leader pid too (older launches that were not group leaders).
-    let _ = kill_raw(pid as i32, SIGKILL);
     for _ in 0..20 {
-        if !process_group_live(pid) && !process_alive(pid) {
+        kill_tree(SIGKILL);
+        if !process_alive(pid) && !process_group_live(pid) {
             return Ok(());
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
     if process_alive(pid) || process_group_live(pid) {
         return Err(StoreErr::Other(format!(
-            "failed to stop process group pid {pid}"
+            "failed to stop process tree pid {pid}"
         )));
     }
     Ok(())
@@ -6017,7 +6184,10 @@ fn stop_worker_process(pid: u32) -> SRes<()> {
 
 #[cfg(windows)]
 fn stop_worker_process(pid: u32) -> SRes<()> {
-    if pid == 0 || !process_alive(pid) {
+    if pid == 0 {
+        return Ok(());
+    }
+    if !process_alive(pid) {
         return Ok(());
     }
     let _ = Command::new("taskkill")
@@ -6038,6 +6208,35 @@ fn stop_worker_process(pid: u32) -> SRes<()> {
         )));
     }
     Ok(())
+}
+
+/// Stop every live process that still belongs to this worker (saved pid + orphans).
+fn stop_all_our_worker_processes(
+    saved_pid: u32,
+    worker_id: &str,
+    worker_root: &Path,
+) -> SRes<()> {
+    // Loop: killing a shell can leave a just-spawned sleep grandchild; re-scan.
+    for _ in 0..40 {
+        if saved_pid > 0 && process_alive(saved_pid) {
+            let _ = stop_worker_process(saved_pid);
+        }
+        let orphans = live_our_worker_pids(worker_id, worker_root);
+        for opid in &orphans {
+            if *opid != saved_pid {
+                let _ = stop_worker_process(*opid);
+            }
+        }
+        let still = live_our_worker_pids(worker_id, worker_root);
+        if still.is_empty() && !(saved_pid > 0 && process_alive(saved_pid)) {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    let still = live_our_worker_pids(worker_id, worker_root);
+    Err(StoreErr::Other(format!(
+        "worker {worker_id} still has live process(es) after stop: saved={saved_pid} orphans={still:?}"
+    )))
 }
 
 fn worker_tree_root(root: &Path, id: &str) -> PathBuf {
