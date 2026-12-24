@@ -1,6 +1,7 @@
 # One command at a time — apply, check, authorize
 
 **Branch:** `practice/2026-12-24-one-command-at-a-time`  
+**Lock commit:** `8a75907b4c6defb11ca08d5817e4e788f432e8b0`  
 **Cut from:** `work/cursor` @ `d0196fa8e7b1b449b22d3eb3e6a003fe803068cf`  
 **Delivery:** branch push only. No pull request (Prima, Dec 24: Matthew asked to stop the GitHub emails that pull-request activity sends).  
 **Date:** 2026-12-24 (America/Chicago)  
