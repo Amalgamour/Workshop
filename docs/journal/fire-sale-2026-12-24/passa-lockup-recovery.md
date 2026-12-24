@@ -3,7 +3,7 @@
 **Branch:** `practice/2026-12-24-lockup-and-stop`  
 **Cut from:** `origin/work/cursor` @ `7531f3a460ed3849e6afd4b2c2c11f51e4912d17`  
 **Pass A tip (checked by Prima):** `7358f5e906169b1e63498a3bbd859a7c5b391b57`  
-**This tip (A2 + Pass B):** _(filled at commit)_  
+**This tip (A2 + Pass B):** `3479ab4bae2d5c8c7ce28cb548fe279f8eba3db4`  
 **Date:** 2026-12-24 (America/Chicago)  
 **Cores checked (read-only):** `origin/prima/build` @ `1c45d00d` — Workstation v3.2 §2d “Log remains truth”; Layered Intelligence v2.1.  
 **Failures log read:** `origin/prima/recovery` @ `384e28ee`.
