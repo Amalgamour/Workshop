@@ -1,6 +1,6 @@
 # Core designs index
 
-**Home:** `docs/design/cores/` on branch **`prima/recovery`**.  
+**Home:** `docs/design/cores/` on branch **`prima/build`** (official designs). `prima/recovery` is the protected staging branch.  
 **Stages:** Stage-scoped cores remain under `stage2/` … `stage9/` (see `NIGHT-INDEX-2026-12-09.md`).  
 **Model:** Cursor (core designer) · gathered 2026-12-15.
 
@@ -42,7 +42,7 @@
 
 | Topic | Candidates | Notes |
 | --- | --- | --- |
-| **Workstation** | **A:** `workstation/Workstation Core Design.html` on `prima/recovery` (md5 `2a717615…`) · **B:** `archive/workstation/… ws-tui-2026-12-15.html` (md5 `67fc4742…`) · **C:** `… workstation-core-2026-12-10.html` (md5 `9e080be3…`) · **D:** layered / workshop-layered branch copies (md5 `34cac79a…`) | Gather kept **A** as the recovery tip; **B–D** archived as branch candidates only. Director ruling needed before seating or workstation publish. **Update 2026-12-23:** v3.1 (cleanup of **A**, Checker-approved) is now seated on `prima/build`; **A** (v3.0) kept as `archive/workstation/Workstation Core Design - v3.0.html`. **Update, later on 2026-12-23:** combined v3.2 (Checker PASS against both parents) is now the official Workstation design on `prima/build`; v3.1 kept as `archive/workstation/Workstation Core Design - v3.1.html`. |
+| **Workstation** (settled 2026-12-23: combined v3.2 is official; kept for history) | **A:** `workstation/Workstation Core Design.html` on `prima/recovery` (md5 `2a717615…`) · **B:** `archive/workstation/… ws-tui-2026-12-15.html` (md5 `67fc4742…`) · **C:** `… workstation-core-2026-12-10.html` (md5 `9e080be3…`) · **D:** layered / workshop-layered branch copies (md5 `34cac79a…`) | Gather kept **A** as the recovery tip; **B–D** archived as branch candidates only. Director ruling needed before seating or workstation publish. **Update 2026-12-23:** v3.1 (cleanup of **A**, Checker-approved) is now seated on `prima/build`; **A** (v3.0) kept as `archive/workstation/Workstation Core Design - v3.0.html`. **Update, later on 2026-12-23:** combined v3.2 (Checker PASS against both parents) is now the official Workstation design on `prima/build`; v3.1 kept as `archive/workstation/Workstation Core Design - v3.1.html`. |
 | **Workshop** | Recovery `Workshop Core Design.html` vs `workshop-core-layered-2026-12-10` branch | **Same md5** on compare — no conflict. |
 | **Prime v1.3 seat** | `Prime Core Design.html` + `v1.3-WORKING.md` vs archived v1.2 | v1.3 **under review** per Director; not merged from PR branch. |
 
@@ -50,5 +50,6 @@
 
 ## Related indexes (unchanged)
 
+- **Workstation requirements checklist (official 2026-12-23):** `../requirements/WORKSTATION-REQUIREMENTS-MATRIX.md`
 - **Stage cores:** `NIGHT-INDEX-2026-12-09.md`
 - **How to author cores:** `README.md` (process); **this file** is the catalog of seated/home copies.
