@@ -21,23 +21,23 @@
 
 No official row **3.12** (gap): Codex field 12 maps to row **3.13** via **Codex** column.
 
-## Builder B weak-row review (Dec 2024)
+## Builder B weak-row review (Dec 2026)
 
-Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests strengthened on `work/cursor` — keep **`built`**. **3.1/3.2** remain narrow (`built`; gap notes).
+Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests strengthened on `work/cursor` — keep **`built`**. **3.1** remains narrow (`built`; gap note). **3.2** → **`partly`**: requirement says “actual provider” but proof only echoes registration metadata (gap note).
 
 ## Summary counts
 
 | Status | Count |
 | --- | ---: |
-| built | 98 |
-| partly | 74 |
+| built | 97 |
+| partly | 75 |
 | not built | 12 |
 | ruled deferred | 1 |
 | **total** | **185** |
 
 ## Practice proving (branch `practice/fire-sale-2026-12-17-matrix-tests`)
 
-24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11) → **98 / 74 / 12 / 1 / 185**.
+24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11); **3.2** is **`partly`** (Dec 2026 review) → **97 / 75 / 12 / 1 / 185**.
 
 ## Matrix
 
@@ -86,7 +86,7 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 | 2.32 | 2.32 | 2.32 | Clear distinction between a requested action and a successfully completed action. | built | `cargo test --test pass14_returns submit_collects_evidence_and_process_output` |  |
 | 2.33 | 2.33 | 2.33 | No screen scraping / simulated keyboard / fragile terminal state | not built |  | Policy/UX constraint; gate CLI is non-interactive JSON today, but no dedicated proving test pins anti-scraping. |
 | 3.1 | 3.1 | 3.1 | Worker identity. | built | `cargo test --test practice_matrix_rows row_3_1_worker_identity_on_status` | practice_matrix_rows (fire sale job 3). |
-| 3.2 | 3.2 | 3.2 | Model and actual provider. | built | `cargo test --test practice_matrix_rows row_3_2_model_and_provider_on_status` | practice_matrix_rows (fire sale job 3). Proves registered worker model/provider metadata is echoed on status — not a live provider check. |
+| 3.2 | 3.2 | 3.2 | Model and actual provider. | partly | `cargo test --test practice_matrix_rows row_3_2_model_and_provider_on_status` | practice_matrix_rows (fire sale job 3). Echoes registered model/provider only — not a live “actual provider” check (Codex wording). |
 | 3.3 | 3.3 | 3.3 | Executable and verified version. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 3.4 | 3.4 | 3.4 | Available capabilities. | built | `cargo test --test pass13_lifecycle issue_sets_assigned_without_set_state` |  |
 | 3.5 | 3.5 | 3.5 | Current working directory. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |

@@ -100,7 +100,9 @@ jobs:
 
       - name: Requirements matrix (F-017)
         shell: bash
-        run: python3 scripts/requirements_matrix_check.py
+        run: |
+          python3 scripts/requirements_matrix_check.py --self-test
+          python3 scripts/requirements_matrix_check.py
 
       - name: Run integration tests (includes Stage 0.5 gate acceptance; no grep)
         shell: bash

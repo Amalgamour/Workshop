@@ -10,11 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "docs/design/requirements/WORKSTATION-REQUIREMENTS-MATRIX.md"
 BUILD_PLAN = ROOT / "jobs/2026-12-16-worldcraft-mvp/BUILD-PLAN.md"
-CODEX = ROOT / "jobs/2026-12-16-worldcraft-mvp/CODEX-REQUIREMENTS.md"
 
 VALID_STATUS = {"built", "partly", "not built", "ruled deferred"}
 
-# Codex §1–§10 atom counts + Phase 4 (must match matrix row set).
 CODEX_SECTIONS: dict[int, int] = {
     1: 9,
     2: 33,
@@ -30,9 +28,33 @@ CODEX_SECTIONS: dict[int, int] = {
 P4_COUNT = 11
 
 
+def id_sort_key(rid: str) -> tuple:
+    if rid.startswith("P4."):
+        return (99, int(rid.split(".")[1]))
+    sec, num = rid.split(".")
+    return (int(sec), int(num))
+
+
 def expected_codex_ids() -> set[str]:
     out: set[str] = set()
     for sec, n in CODEX_SECTIONS.items():
+        for i in range(1, n + 1):
+            out.add(f"{sec}.{i}")
+    for i in range(1, P4_COUNT + 1):
+        out.add(f"P4.{i}")
+    return out
+
+
+def expected_official_row_ids() -> set[str]:
+    """Primary ID column: §3 is 3.1–3.11 and 3.13–3.18 (no 3.12)."""
+    out: set[str] = set()
+    for sec, n in CODEX_SECTIONS.items():
+        if sec == 3:
+            for i in range(1, 12):
+                out.add(f"3.{i}")
+            for i in range(13, 19):
+                out.add(f"3.{i}")
+            continue
         for i in range(1, n + 1):
             out.add(f"{sec}.{i}")
     for i in range(1, P4_COUNT + 1):
@@ -58,7 +80,7 @@ def parse_summary_counts(text: str) -> dict[str, int]:
             continue
         if key == "total":
             counts["total"] = int(val_s)
-        elif key in VALID_STATUS or key.replace(" ", "") in {"ruleddeferred"}:
+        elif key in VALID_STATUS or "ruled" in key:
             if "ruled" in key:
                 counts["ruled deferred"] = int(val_s)
             else:
@@ -104,16 +126,10 @@ def parse_matrix_rows(text: str) -> list[dict[str, str]]:
 def split_id_list(cell: str) -> list[str]:
     if not cell:
         return []
-    found = re.findall(r"\b(?:P4\.\d+|\d+\.\d+)\b", cell)
-    return found
+    return re.findall(r"\b(?:P4\.\d+|\d+\.\d+)\b", cell)
 
 
 def extract_build_plan_ids(text: str) -> set[str]:
-    """BUILD-PLAN closure IDs that must map to a matrix row (ID or BP column).
-
-    Pass-closure prose may cite IDs that are not separate Codex atoms (e.g. 7.26, 9.15).
-  Only require renumbered §3 closures and Director Q-* rulings.
-    """
     ids: set[str] = {"3.13", "3.14", "3.15", "3.16", "3.17", "3.18"}
     for m in re.finditer(r"\*\*Q-[A-Z]+\s*\((\d+\.\d+)\)\*\*", text):
         ids.add(m.group(1))
@@ -127,9 +143,14 @@ TEST_RE = re.compile(
 
 def proving_tests_exist(proof: str) -> list[str]:
     errs: list[str] = []
-    if not proof.strip():
+    matches = list(TEST_RE.finditer(proof))
+    if not matches:
+        if proof.strip():
+            errs.append("built row needs `cargo test --test <crate> <fn>` in proof")
+        else:
+            errs.append("built row has blank proof")
         return errs
-    for m in TEST_RE.finditer(proof):
+    for m in matches:
         crate, func = m.group(1), m.group(2)
         path = ROOT / "tests" / f"{crate}.rs"
         if not path.is_file():
@@ -142,10 +163,8 @@ def proving_tests_exist(proof: str) -> list[str]:
     return errs
 
 
-def check_matrix(path: Path) -> list[str]:
-    text = path.read_text(encoding="utf-8")
+def check_matrix_text(text: str) -> list[str]:
     errors: list[str] = []
-
     rows = parse_matrix_rows(text)
     if not rows:
         errors.append("no matrix data rows parsed")
@@ -161,35 +180,49 @@ def check_matrix(path: Path) -> list[str]:
     if summary.get("total") != len(rows):
         errors.append(f"summary total={summary.get('total')} but row count={len(rows)}")
 
+    for r in rows:
+        st = r.get("status", "").strip().lower()
+        if st not in VALID_STATUS:
+            errors.append(f"row {r['id']}: unknown status {st!r}")
+
     primary_ids = [r["id"] for r in rows]
     if len(primary_ids) != len(set(primary_ids)):
         dup = [k for k, v in Counter(primary_ids).items() if v > 1]
         errors.append(f"duplicate primary ID(s): {', '.join(sorted(dup))}")
 
-    codex_aliases: dict[str, list[str]] = {}
-    bp_aliases: dict[str, list[str]] = {}
+    official_expected = expected_official_row_ids()
+    primary_set = set(primary_ids)
+    missing_official = sorted(official_expected - primary_set, key=id_sort_key)
+    extra_official = sorted(primary_set - official_expected, key=id_sort_key)
+    if missing_official:
+        errors.append(
+            "missing official row ID(s): " + ", ".join(missing_official)
+        )
+    if extra_official:
+        errors.append("unexpected official row ID(s): " + ", ".join(extra_official))
+
+    covered_codex: list[str] = []
     for r in rows:
-        rid = r["id"]
-        codex_aliases.setdefault(rid, []).append(rid)
-        if "codex" in r and r["codex"]:
-            codex_aliases[rid].extend(split_id_list(r["codex"]))
-        if "bp" in r and r["bp"]:
-            bp_aliases[rid] = split_id_list(r["bp"])
-        elif "build-plan" in r and r["build-plan"]:
-            bp_aliases[rid] = split_id_list(r["build-plan"])
+        cell = r.get("codex", "").strip()
+        for cid in split_id_list(cell):
+            covered_codex.append(cid)
+    codex_counts = Counter(covered_codex)
+    for cid, n in sorted(codex_counts.items(), key=lambda x: id_sort_key(x[0])):
+        if n > 1:
+            errors.append(f"duplicate Codex column id {cid} ({n} rows)")
+    covered_codex_set = set(covered_codex)
+    for cid in sorted(expected_codex_ids(), key=id_sort_key):
+        if cid not in covered_codex_set:
+            errors.append(f"codex requirement {cid} missing from Codex column")
 
-    covered_codex: set[str] = set()
-    for rid, aliases in codex_aliases.items():
-        covered_codex.update(aliases)
-    for cid in expected_codex_ids():
-        if cid not in covered_codex:
-            errors.append(f"codex requirement {cid} has no matrix row (ID/Codex column)")
-
-    bp_required = extract_build_plan_ids(BUILD_PLAN.read_text(encoding="utf-8"))
+    bp_required = extract_build_plan_ids(
+        BUILD_PLAN.read_text(encoding="utf-8") if BUILD_PLAN.is_file() else ""
+    )
     covered_bp: set[str] = set(primary_ids)
-    for rid, aliases in bp_aliases.items():
-        covered_bp.update(aliases)
-    for bid in sorted(bp_required):
+    for r in rows:
+        for bid in split_id_list(r.get("bp", "")):
+            covered_bp.add(bid)
+    for bid in sorted(bp_required, key=id_sort_key):
         if bid not in covered_bp:
             errors.append(f"BUILD-PLAN id {bid} has no matrix row (ID/BP column)")
 
@@ -201,10 +234,125 @@ def check_matrix(path: Path) -> list[str]:
     return errors
 
 
+def check_matrix(path: Path) -> list[str]:
+    return check_matrix_text(path.read_text(encoding="utf-8"))
+
+
+def remove_row_line(text: str, rid: str) -> tuple[str, str | None]:
+    """Remove one data row; return (new_text, status_removed)."""
+    status_removed: str | None = None
+    out_lines: list[str] = []
+    for line in text.splitlines():
+        m = re.match(rf"\| {re.escape(rid)} \|", line)
+        if m and status_removed is None:
+            parts = [p.strip() for p in line.split("|")[1:-1]]
+            if len(parts) >= 5:
+                status_removed = parts[4].lower()
+            continue
+        out_lines.append(line)
+    return "\n".join(out_lines), status_removed
+
+
+def adjust_summary_counts(text: str, status_removed: str) -> str:
+    summary = parse_summary_counts(text)
+    summary["total"] = summary.get("total", 185) - 1
+    if status_removed in summary:
+        summary[status_removed] = summary[status_removed] - 1
+
+    def repl_line(line: str) -> str:
+        m = re.match(r"\| ([^|]+) \| ([^|]+) \|", line.strip())
+        if not m:
+            return line
+        key = re.sub(r"\*", "", m.group(1)).strip().lower()
+        if key == "total":
+            return f"| **total** | **{summary['total']}** |"
+        if key in summary:
+            return f"| {key} | {summary[key]} |"
+        if "ruled" in key and "ruled deferred" in summary:
+            return f"| ruled deferred | {summary['ruled deferred']} |"
+        return line
+
+    in_summary = False
+    out: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("## Summary counts"):
+            in_summary = True
+        elif in_summary and line.startswith("## "):
+            in_summary = False
+        if in_summary and line.startswith("|") and "---" not in line:
+            out.append(repl_line(line))
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def run_self_test() -> int:
+    if not MATRIX.is_file():
+        print("self-test: matrix missing", file=sys.stderr)
+        return 2
+    baseline = MATRIX.read_text(encoding="utf-8")
+    if check_matrix_text(baseline):
+        print("self-test: baseline matrix must pass before mutations", file=sys.stderr)
+        return 2
+
+    failures: list[str] = []
+
+    # Every official row deleted once (totals adjusted)
+    for rid in sorted(expected_official_row_ids(), key=id_sort_key):
+        t, st = remove_row_line(baseline, rid)
+        if st is None:
+            failures.append(f"delete {rid}: row line not found")
+            continue
+        t2 = adjust_summary_counts(t, st)
+        if check_matrix_text(t2):
+            continue
+        failures.append(f"delete {rid}: checker should FAIL")
+
+    # Blank proof on a built row
+    t = baseline.replace(
+        "`cargo test --test practice_matrix_rows row_2_1_workers_list_json`",
+        "",
+        1,
+    )
+    if not check_matrix_text(t):
+        failures.append("blank proof on 2.1: checker should FAIL")
+
+    # Bad status
+    t = baseline.replace(
+        "| 2.1 | 2.1 | 2.1 | workstation workers list | built |",
+        "| 2.1 | 2.1 | 2.1 | workstation workers list | bogus |",
+        1,
+    )
+    if not check_matrix_text(t):
+        failures.append("bogus status on 2.1: checker should FAIL")
+
+    # Duplicate ID
+    m = re.search(r"^(\| 2\.1 \|.*)$", baseline, re.M)
+    if m:
+        t = baseline.replace(m.group(1), m.group(1) + "\n" + m.group(1), 1)
+        if not check_matrix_text(t):
+            failures.append("duplicate 2.1: checker should FAIL")
+
+    if failures:
+        print(f"SELF-TEST FAIL ({len(failures)}):", file=sys.stderr)
+        for f in failures[:20]:
+            print(f"  - {f}", file=sys.stderr)
+        if len(failures) > 20:
+            print(f"  ... and {len(failures) - 20} more", file=sys.stderr)
+        return 1
+    n = len(expected_official_row_ids())
+    print(f"SELF-TEST PASS ({n} row deletions + blank proof + bad status + duplicate)")
+    return 0
+
+
 def main() -> int:
+    if "--self-test" in sys.argv:
+        return run_self_test()
+
     path = MATRIX
-    if len(sys.argv) > 1:
-        path = Path(sys.argv[1])
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if args:
+        path = Path(args[0])
     if not path.is_file():
         print(f"matrix not found: {path}", file=sys.stderr)
         return 2
