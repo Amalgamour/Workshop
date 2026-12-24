@@ -98,6 +98,10 @@ jobs:
           ADDR=$(python -c "import json; print(json.load(open('.ws/book.json'))['first_page'])")
           WORKSTATION_ROOT="$PWD" "$WS" verify "$ADDR"
 
+      - name: Requirements matrix (F-017)
+        shell: bash
+        run: python3 scripts/requirements_matrix_check.py
+
       - name: Run integration tests (includes Stage 0.5 gate acceptance; no grep)
         shell: bash
         run: |
