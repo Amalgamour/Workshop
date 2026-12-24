@@ -2,7 +2,7 @@
 
 **Branch:** `practice/2026-12-24-lockup-and-stop`  
 **Prior tip:** `1a10b321ce7a230bb4e62a60c8c5c68c225333d1`  
-**This tip:** *(filled at commit)*  
+**This tip:** `3cbf623020fe19d0c2efeb1e8584d01ac1bd53f8`  
 **Base / old product:** `60662a298c4cba89055dc7998b07c09e5780c08c`  
 **Date:** 2026-12-24 (America/Chicago)  
 **Cores (read-only):** Workstation v3.2 + LI v2.1 on `prima/build` via `docs/design/cores/INDEX.md`
