@@ -235,7 +235,8 @@ fn passb_forced_stop_during_submit_project_still_opens() {
 
     let n_trials = trial_count();
     let mut counts: BTreeMap<TrialClass, usize> = BTreeMap::new();
-    let mut ahead_snaps: Vec<PathBuf> = Vec::new();
+    // B2: keep every trial snap (not only log_ahead) so empty-meta / other lock-ups are opened.
+    let mut snaps: Vec<(TrialClass, PathBuf, Vec<u8>)> = Vec::new();
     let deadline_per = Duration::from_secs(5);
 
     for i in 0..n_trials {
@@ -286,11 +287,10 @@ fn passb_forced_stop_during_submit_project_still_opens() {
 
         let class = classify_disk(&trial, size0, finished);
         *counts.entry(class).or_insert(0) += 1;
-        if class == TrialClass::LogAheadOfIndex {
-            let snap = scratch(&format!("ahead-{i}"));
-            copy_tree(&trial, &snap);
-            ahead_snaps.push(snap);
-        }
+        let ev_bytes = fs::read(&ev_path).unwrap_or_default();
+        let snap = scratch(&format!("snap-{i}"));
+        copy_tree(&trial, &snap);
+        snaps.push((class, snap, ev_bytes));
     }
 
     let mut summary = String::new();
@@ -298,31 +298,52 @@ fn passb_forced_stop_during_submit_project_still_opens() {
     for (k, v) in &counts {
         summary.push_str(&format!("  {:>4} {}\n", v, k.as_str()));
     }
-    summary.push_str(&format!(
-        "  log_ahead_snaps={}\n",
-        ahead_snaps.len()
-    ));
-    eprint!("{summary}");
-
     let ahead = *counts.get(&TrialClass::LogAheadOfIndex).unwrap_or(&0);
+    summary.push_str(&format!("  log_ahead_of_index={ahead}\n"));
+    // Visible on pass when CI uses --nocapture; also land on disk for -q runs.
+    print!("{summary}");
+    let _ = fs::write(
+        std::env::temp_dir().join(format!("passb-counts-{}.txt", std::process::id())),
+        &summary,
+    );
+    // libtest hides println under `cargo test -q` without --nocapture — propose
+    // `cargo test --test pass_b_windows_forced_stop -- --nocapture` in the report.
+
     assert!(
         ahead > 0,
         "no trial landed with log ahead of index — test cannot prove the kill window was hit\n{summary}"
     );
 
-    // After classification: prove log-ahead projects still open (Pass A recovery).
-    // On pre-fix code this fails (meta deflated lock-up).
-    for (i, snap) in ahead_snaps.iter().enumerate() {
+    // B2: after sorting, open every trial. All must open except torn last line
+    // (refuse + bytes unchanged). Catches empty-meta / other lock-ups that are not log_ahead.
+    for (i, (class, snap, planted_ev)) in snaps.iter().enumerate() {
+        let ev_path = snap.join(".ws/gate/events.jsonl");
+        if *class == TrialClass::TornLastLine {
+            let v = ws(snap, &["gate", "verify", "--json"]);
+            assert_ne!(
+                v.status, 0,
+                "torn trial {i} must refuse open: {}\n{summary}",
+                v.raw
+            );
+            assert_eq!(
+                fs::read(&ev_path).unwrap_or_default(),
+                *planted_ev,
+                "torn trial {i}: refuse must leave every byte unchanged"
+            );
+            continue;
+        }
         let v = ws(snap, &["gate", "verify", "--json"]);
         assert_eq!(
             v.status, 0,
-            "log_ahead snap {i} must open after forced stop (verify): {}\n{summary}",
+            "trial {i} class={} must open after forced stop (verify): {}\n{summary}",
+            class.as_str(),
             v.raw
         );
         let rb = ws(snap, &["gate", "rebuild", "--json"]);
         assert_eq!(
             rb.status, 0,
-            "log_ahead snap {i} must rebuild: {}\n{summary}",
+            "trial {i} class={} must rebuild: {}\n{summary}",
+            class.as_str(),
             rb.raw
         );
     }
