@@ -1,0 +1,12 @@
+[workspace]
+
+[package]
+name = "doc-link-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Find broken relative links and missing anchors in Markdown and HTML."
+
+[[bin]]
+name = "doc-link-check"
+path = "src/main.rs"

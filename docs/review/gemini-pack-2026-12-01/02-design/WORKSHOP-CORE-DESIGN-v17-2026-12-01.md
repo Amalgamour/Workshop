@@ -6,7 +6,7 @@ This is the Workshop design overview going forward. It is **not seated**. It is 
 
 - **The drawing (verbatim HTML):** [`WORKSHOP-CORE-DESIGN-v17-2026-12-01.html`](WORKSHOP-CORE-DESIGN-v17-2026-12-01.html)
 - **Review:** [`docs/plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md`](../plan/CORE-DESIGN-v17-REVIEW-2026-12-01.md)
-- **Earlier v4, kept for lineage:** [`WORKSHOP-CORE-DESIGN-2026-11-30.md`](WORKSHOP-CORE-DESIGN-2026-11-30.md) and [`WORKSHOP-CORE-DESIGN-v4-2026-11-30.html`](WORKSHOP-CORE-DESIGN-v4-2026-11-30.html)
+- **Earlier v4, kept for lineage:** [`WORKSHOP-CORE-DESIGN-2026-11-30.md`](../../../design/WORKSHOP-CORE-DESIGN-2026-11-30.md) and [`WORKSHOP-CORE-DESIGN-v4-2026-11-30.html`](../../../design/WORKSHOP-CORE-DESIGN-v4-2026-11-30.html)
 
 Where this file's wording differs from a recorded ruling (Matthew's Dec 1 12:03 PM and 12:58 PM CST rulings, `DECISIONS-INDEX.md`, or the R-rulings), **the recorded ruling wins**.
 
