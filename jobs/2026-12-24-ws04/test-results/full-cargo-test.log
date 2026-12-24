@@ -40,15 +40,15 @@ test addr::tests::classifiers_match_seqaddr_core ... ok
 test addr::tests::work_pages_pass ... ok
 test addr::tests::each_rule_has_its_own_message ... ok
 test board::tests::card_says_unknown_for_fields_not_in_the_log ... ok
-test board::tests::check_on_another_commit_names_which_commit ... ok
-test board::tests::clip_cuts_after_escape_and_never_inside_an_escape ... ok
-test board::tests::attention_order_and_none_found ... ok
 test board::tests::card_takes_nn_or_05_nn ... ok
-test board::tests::missing_time_is_unknown_and_never_stale ... ok
+test board::tests::attention_order_and_none_found ... ok
+test board::tests::clip_cuts_after_escape_and_never_inside_an_escape ... ok
+test board::tests::check_on_another_commit_names_which_commit ... ok
 test board::tests::each_tail_shows_in_its_column ... ok
-test board::tests::short_values_are_cut_before_escaping ... ok
-test board::tests::open_pass_is_stale_after_the_stall_hours ... ok
+test board::tests::missing_time_is_unknown_and_never_stale ... ok
 test board::tests::hostile_log_text_is_escaped_on_board_and_card ... ok
+test board::tests::open_pass_is_stale_after_the_stall_hours ... ok
+test board::tests::short_values_are_cut_before_escaping ... ok
 test chars::tests::categories_and_fillers_match_the_table ... ok
 test chars::tests::escape_is_identity_without_an_unsafe_char ... ok
 test chars::tests::escape_uses_rust_style_hex_and_keeps_newlines_in_text ... ok
@@ -58,25 +58,25 @@ test cmd::tests::pack_templates_defaults_to_6_and_refuses_an_unknown_value ... o
 test cmd::tests::pass_number_ok_allows_01_to_98_and_refuses_0_and_99 ... ok
 test cmd::tests::pin_text_pads_pass_number ... ok
 test cmd::tests::override_decline_is_refused_until_the_kind_is_seated ... ok
-test cmd::tests::v5_why_block_is_parsed_and_a_legacy_line_is_refused ... ok
 test cmd::tests::v4_return_needs_a_filled_design_review_and_v3_does_not ... ok
 test cmd::tests::why_ref_needs_a_reason_and_parenthetical ... ok
-test cmd::why_first::tests::draft_reason_is_optional ... ok
-test board::tests::small_cap_cuts_cards_but_stays_within_40_lines ... ok
 test cmd::tests::write_commands_refuse_missing_parts_without_a_panic ... ok
+test board::tests::small_cap_cuts_cards_but_stays_within_40_lines ... ok
+test cmd::tests::v5_why_block_is_parsed_and_a_legacy_line_is_refused ... ok
+test cmd::why_first::tests::draft_reason_is_optional ... ok
 test cmd::why_first::tests::legacy_job_line_is_not_a_why_block ... ok
 test cmd::why_first::tests::missing_or_placeholder_why_is_refused ... ok
-test cmd::why_first::tests::status_must_be_one_of_the_five ... ok
 test cmd::why_first::tests::pack_review_must_be_filled ... ok
+test cmd::why_first::tests::status_must_be_one_of_the_five ... ok
 test cmd::why_first::tests::why_block_requires_why_status_did_and_issues ... ok
-test gate::assignment_review::unit::specific_four_item_list_silent ... ok
-test gate::assignment_review::unit::short_generic_historical_template_triggers ... ok
 test gate::assignment_review::unit::repeated_six_triggers_repeated ... ok
-test git::tests::clip_check_out_keeps_last_40_and_notes_the_cut ... ok
+test gate::assignment_review::unit::short_generic_historical_template_triggers ... ok
+test gate::assignment_review::unit::specific_four_item_list_silent ... ok
 test git::tests::clip_check_out_keeps_short_output ... ok
 test git::tests::parse_name_status_keeps_letters_and_splits_a_rename ... ok
 test git::tests::parse_name_status_rejects_a_bad_line ... ok
 test git::tests::parse_name_status_z_keeps_spaces_tabs_newlines_and_non_ascii ... ok
+test git::tests::clip_check_out_keeps_last_40_and_notes_the_cut ... ok
 test board::tests::cap_never_cuts_person_questions_or_the_halt ... ok
 test git::tests::bracket_hash_git_grep_matches_a_heading_through_run ... ok
 test git::tests::worker_email_sanitizes_special_characters ... ok
@@ -85,22 +85,22 @@ test grammar::tests::face_request_records_face_01 ... ok
 test grammar::tests::resolve_path_dot_root_keeps_parent_segments ... ok
 test grammar::tests::stop_saves_session_and_resume_continues ... ok
 test grammar::tests::success_files_ff_return_tail_and_ws_layout ... ok
-test git::tests::snapshot_lists_files_inside_untracked_directory ... ok
-test grammar::tests::verify_nonzero_files_blocked_report_not_done ... ok
 test grammar::tests::verify_command_and_output_hashes_and_face_write ... ok
+test grammar::tests::verify_nonzero_files_blocked_report_not_done ... ok
+test git::tests::snapshot_lists_files_inside_untracked_directory ... ok
 test lock_tests::acquire_succeeds_when_free ... ok
-test git::tests::snapshot_diff_excludes_unchanged_preexisting_dirty_file ... ok
+test git::tests::scope_walk_finds_post_stop_file_when_status_baseline_stale ... ok
 test lock_tests::board_is_read_only ... ok
 test log::tests::append_syncs_the_page_folder_when_it_creates_the_log ... ok
 test log::tests::iso_known_dates ... ok
 test log::tests::read_names_a_last_line_with_no_newline_and_leaves_the_file ... ok
-test git::tests::scope_walk_finds_post_stop_file_when_status_baseline_stale ... ok
-test log::tests::sync_dir_source_keeps_unix_fsync_and_windows_does_not_use_file_open ... ok
-test log::tests::write_record_sends_the_line_and_newline_in_one_write ... ok
+test git::tests::snapshot_diff_excludes_unchanged_preexisting_dirty_file ... ok
 test log::tests::read_names_a_torn_last_line_and_leaves_the_file ... ok
+test log::tests::write_record_sends_the_line_and_newline_in_one_write ... ok
+test log::tests::sync_dir_source_keeps_unix_fsync_and_windows_does_not_use_file_open ... ok
+test pack_delegate::tests::delegate_is_refused_for_signoff_close_set_prime_withdraw_grant_and_publish_pack ... ok
 test pack_delegate::tests::a_forged_delegate_by_a_stranger_does_not_load ... ok
 test pack_delegate::tests::grant_lets_the_delegate_pack_and_prime_stays_prime ... ok
-test pack_delegate::tests::delegate_is_refused_for_signoff_close_set_prime_withdraw_grant_and_publish_pack ... ok
 test pack_delegate::tests::prime_may_pack_and_a_stranger_may_not ... ok
 test pack_delegate::tests::grant_reloads_and_a_page_with_no_entry_still_loads ... ok
 test pack_delegate::tests::revoke_ends_the_delegate_and_keeps_the_grant_line ... ok
@@ -110,13 +110,13 @@ test page::tests::face01_drift_compares_pack_source_to_current_face ... ok
 test page::tests::inside_scope ... ok
 test page::tests::open_tails_hold_files ... ok
 test page::tests::paths_overlap_file_and_folder ... ok
-test pack_delegate::tests::stranger_cannot_grant_or_revoke ... ok
 test render::tests::connections_table_cells_cannot_add_a_column ... ok
+test pack_delegate::tests::stranger_cannot_grant_or_revoke ... ok
 test render::tests::missing_or_v1_selects_the_8eb1fdb_text ... ok
 test render::tests::unknown_version_names_the_page_and_entry ... ok
 test render::tests::v2_selects_the_current_text ... ok
-test render::tests::v3_agents_has_nothing_pass_specific ... ok
 test render::tests::disposition_is_only_on_new_return_template_version ... ok
+test render::tests::v3_agents_has_nothing_pass_specific ... ok
 test render::tests::v4_uses_the_v3_agents_and_prompt_and_the_v4_return ... ok
 test render::tests::v5_selects_the_why_first_return_and_template_ver_is_6 ... ok
 test render::tests::v5_return_template_prints_the_four_part_stub_and_v4_keeps_the_old_line ... ok
@@ -144,8 +144,8 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/build_session.rs (target/debug/build/workstation/2b23b94387c8aa87/out/build_session-2b23b94387c8aa87)
 
 running 7 tests
-test wf_build_existing_packs_shows_packed_tail_before_issue ... ok
 test wf_build_fills_missing_faces_and_issues_pack ... ok
+test wf_build_existing_packs_shows_packed_tail_before_issue ... ok
 test wf_build_existing_packs_shows_ready_tail_after_issue ... ok
 test wf_build_refuses_out_of_set_sub_lead ... ok
 test wf_build_seals_and_issues_structured_pack ... ok
@@ -170,8 +170,8 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/fire_sale_2026_12_24_partly_proofs.rs (target/debug/build/workstation/e17c714267079f6e/out/fire_sale_2026_12_24_partly_proofs-e17c714267079f6e)
 
 running 3 tests
-test row_2_11_packs_supersede_notifies_and_blocks_stale_pull ... ok
 test row_4_7_failed_experiment_stays_recoverable_in_archive ... ok
+test row_2_11_packs_supersede_notifies_and_blocks_stale_pull ... ok
 test row_4_8_cleanup_cannot_destroy_accepted_work ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
@@ -182,14 +182,14 @@ running 2 tests
 test template_4_return_without_a_design_review_is_refused_and_a_filled_line_is_accepted ... ok
 test templates_1_2_and_3_print_no_design_review_line_and_accept_a_return_without_one ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
 
      Running tests/lab_0408.rs (target/debug/build/workstation/1f358374efb9e7e2/out/lab_0408-1f358374efb9e7e2)
 
 running 1 test
 test packed_unclaimed_pass_withdrawn_by_prime_refuses_a_later_claim ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
 
      Running tests/lab_0415.rs (target/debug/build/workstation/a3f76807238d682d/out/lab_0415-a3f76807238d682d)
 
@@ -220,7 +220,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test a_band_door_lists_each_page_with_its_log_state_and_a_non_door_has_no_list ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running tests/page_0408.rs (target/debug/build/workstation/4d056b0c25c7bc16/out/page_0408-4d056b0c25c7bc16)
 
@@ -235,7 +235,7 @@ test withdraw_without_why_is_refused_and_log_unchanged ... ok
 test withdraw_writes_why_in_the_log_entry ... ok
 test withdraw_is_refused_at_open_or_later ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
 
      Running tests/page_0419.rs (target/debug/build/workstation/69cbcac7047c0529/out/page_0419-69cbcac7047c0529)
 
@@ -244,7 +244,7 @@ test git_rs_documents_the_bare_form_and_the_safe_form ... ok
 test bare_hash_form_is_a_sh_comment_with_no_pattern ... ok
 test bracket_form_matches_a_heading_under_sh_c ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/page_0423.rs (target/debug/build/workstation/922b1aeefeec3eb7/out/page_0423-922b1aeefeec3eb7)
 
@@ -260,14 +260,14 @@ test override_basis_survives_book_prime_succession ... ok
 test push_log_does_not_pull_merge ... ok
 test pre_lockout_order_loads_and_a_new_write_still_needs_a_lock ... ok
 test published_0408_and_0423_logs_load_without_changing_bytes ... ok
-test second_claim_is_refused_while_one_claim_is_open ... ok
-test session_05_returns_under_the_lock_and_checks_after_release ... ok
-test withdraw_still_runs_without_a_lockout ... ok
-test work_refuses_with_no_lock_and_under_another_workers_lock ... ok
 test push_refuses_when_the_published_log_is_not_a_prefix ... ok
 test push_accepts_a_prefix_extension ... ok
+test second_claim_is_refused_while_one_claim_is_open ... ok
+test work_refuses_with_no_lock_and_under_another_workers_lock ... ok
+test withdraw_still_runs_without_a_lockout ... ok
+test session_05_returns_under_the_lock_and_checks_after_release ... ok
 
-test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.99s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
 
      Running tests/page_0424.rs (target/debug/build/workstation/be47f5fba4f1b113/out/page_0424-be47f5fba4f1b113)
 
@@ -285,7 +285,7 @@ test after_close_holder_and_step_none_next_draft ... ok
 test withdrawn_pass_is_not_current ... ok
 test returned_pass_shows_lock_then_claim_only_after_release ... ok
 
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
 
      Running tests/page_check_tier.rs (target/debug/build/workstation/8309070937f8165f/out/page_check_tier-8309070937f8165f)
 
@@ -297,16 +297,16 @@ test checker_raise_light_to_full_uses_full_suite ... ok
 test raise_without_full_suite_refused ... ok
 test never_zero_check ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
 
      Running tests/page_issue.rs (target/debug/build/workstation/b0a7393d8cfe65bc/out/page_issue-b0a7393d8cfe65bc)
 
 running 3 tests
-test issue_appends_without_publish ... ok
 test claim_refuses_before_issue ... ok
+test issue_appends_without_publish ... ok
 test claim_ok_after_issue ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 
      Running tests/page_issue_session.rs (target/debug/build/workstation/d1a8ebbbcd467ef7/out/page_issue_session-d1a8ebbbcd467ef7)
 
@@ -316,7 +316,7 @@ test issue_session_release_ends ... ok
 test issue_session_full_sequence ... ok
 test catch64_note_before_step_inside_session ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
 
      Running tests/page_pack_delegate.rs (target/debug/build/workstation/cd821c01bfe0040b/out/page_pack_delegate-cd821c01bfe0040b)
 
@@ -328,7 +328,7 @@ test grant_revoke_and_stranger_refused ... ok
 test prime_still_packs ... ok
 test delegate_may_pack_and_cannot_signoff_close_set_prime_withdraw_grant_or_publish_pack ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
 
      Running tests/page_pass10_traps.rs (target/debug/build/workstation/0846c99dee9d64e7/out/page_pass10_traps-0846c99dee9d64e7)
 
@@ -340,7 +340,7 @@ test release_with_no_hold_is_already_done_6 ... ok
 test set_prime_on_work_page_pins_missing_book_prime ... ok
 test build_session_lock_wrap_logs_why_with_wrap_true ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
 
      Running tests/page_render_withdrawn.rs (target/debug/build/workstation/3cd556e295f7c991/out/page_render_withdrawn-3cd556e295f7c991)
 
@@ -353,7 +353,7 @@ test withdrawn_hash_note_does_not_say_closed ... ok
 test withdrawn_pass_is_not_rule_locked ... ok
 test folder_state_skips_withdrawn_and_keeps_closed_live_and_halted ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
 
      Running tests/page_set.rs (target/debug/build/workstation/bf473eadc5aaeef1/out/page_set-bf473eadc5aaeef1)
 
@@ -366,34 +366,34 @@ test publish_pack_outside_set_refused ... ok
 test other_checker_still_ok ... ok
 test publish_pack_set_sublead_ok ... ok
 test close_still_prime_only ... ok
-test sublead_draft_outside_set_refused ... ok
-test sublead_cannot_claim_in_own_set ... ok
 test sublead_cannot_check_own_issue ... ok
+test sublead_cannot_claim_in_own_set ... ok
+test sublead_draft_outside_set_refused ... ok
 test sublead_draft_pack_issue_inside_ok ... ok
 test sublead_pack_logs_delegate_role ... ok
 test unclaim_refuses_set_sublead ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
 
      Running tests/page_status_withdrawn.rs (target/debug/build/workstation/efc846ae31d99697/out/page_status_withdrawn-efc846ae31d99697)
 
 running 5 tests
-test next_after_withdraw_asks_for_a_new_draft_not_signoff ... ok
 test a_withdrawn_only_page_does_not_stall ... ok
+test next_after_withdraw_asks_for_a_new_draft_not_signoff ... ok
 test drift_ignores_a_withdrawn_pass ... ok
 test a_new_draft_is_active_while_the_withdrawn_pass_stays_final ... ok
 test withdrawn_pass_is_not_listed_as_active ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
 
      Running tests/page_unclaim.rs (target/debug/build/workstation/7308cd7c6ac534cb/out/page_unclaim-7308cd7c6ac534cb)
 
 running 3 tests
-test unclaim_refuses_non_prime ... ok
 test unclaim_needs_why ... ok
+test unclaim_refuses_non_prime ... ok
 test unclaim_prime_clears_open_claim ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
 
      Running tests/page_why_first.rs (target/debug/build/workstation/e9e9708461b33988/out/page_why_first-e9e9708461b33988)
 
@@ -410,15 +410,15 @@ test pack_review_missing_refuses_the_return ... ok
 test pack_typo_blocking_not_done ... ok
 test pack_typo_nonblocking_accepted ... ok
 test plain_draft_packs_as_6 ... ok
-test v4_return_in_the_old_shape_is_accepted ... ok
 test partly_done_job_is_not_done_and_passed_signoff_needs_cards_and_note ... ok
+test v4_return_in_the_old_shape_is_accepted ... ok
 test v4_return_without_pack_review_uses_the_v4_rule ... ok
 test passed_signoff_of_a_declined_job_allows_cards_and_note ... ok
 test v5_return_missing_why_is_refused_and_logged ... ok
 test v5_return_with_one_legacy_line_is_refused_and_logged ... ok
 test v5_return_with_why_status_did_issues_and_pack_review_is_accepted ... ok
 
-test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
 
      Running tests/pass11_bugs.rs (target/debug/build/workstation/591d9a73475d7350/out/pass11_bugs-591d9a73475d7350)
 
@@ -430,10 +430,10 @@ test quick_exit_script_records_worker_exit_and_leaves_running ... ok
 test returns_submit_retry_is_already_done_6_no_duplicate ... ok
 test elevate_retry_is_already_done_6_no_duplicate ... ok
 test sealed_prompt_says_ws_claim_and_ws_return ... ok
-test refused_return_exits_3 ... ok
 test other_worker_claim_is_refused_3_same_is_6 ... ok
+test refused_return_exits_3 ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
 
      Running tests/pass12_cli.rs (target/debug/build/workstation/0a09c1e662c2f92a/out/pass12_cli-0a09c1e662c2f92a)
 
@@ -462,24 +462,24 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 5 tests
 test did_with_every_item_done_false_is_refused_3 ... ok
 test txt_return_file_is_invalid_4 ... ok
-test did_missing_performance_is_invalid_4 ... ok
 test submit_collects_evidence_and_process_output ... ok
+test did_missing_performance_is_invalid_4 ... ok
 test did_git_checks_commits_and_files_changed ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.43s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.21s
 
      Running tests/pass15_accept.rs (target/debug/build/workstation/cf7ff4ed5601ed8d/out/pass15_accept-cf7ff4ed5601ed8d)
 
 running 7 tests
-test accept_integrate_survive_gate_rebuild_from_log ... ok
 test builder_cannot_accept ... ok
-test accept_requires_checked_integrate_requires_accepted ... ok
+test accept_integrate_survive_gate_rebuild_from_log ... ok
 test accept_retry_is_already_done_6 ... ok
+test accept_requires_checked_integrate_requires_accepted ... ok
 test return_does_not_auto_accept ... ok
-test prime_accept_then_integrate_reaches_states_and_baseline ... ok
 test replacement_prime_sees_accepted_baseline_via_status_and_handoff ... ok
+test prime_accept_then_integrate_reaches_states_and_baseline ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.66s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.89s
 
      Running tests/pass16_isolation.rs (target/debug/build/workstation/222829fc24565cb9/out/pass16_isolation-222829fc24565cb9)
 
@@ -494,22 +494,22 @@ test live_write_into_peer_worker_tree_is_refused_on_return ... ok
 test files_changed_under_peer_worker_is_refused ... ok
 test sparse_checkout_survives_gate_ops_without_worktree ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.43s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.28s
 
      Running tests/pass17_oversight.rs (target/debug/build/workstation/035b3cfdc920d47d/out/pass17_oversight-035b3cfdc920d47d)
 
 running 9 tests
-test builder_cannot_escalate ... ok
 test approval_required_blocks_launch_until_granted ... ok
-test max_events_refuses_further_mutations ... ok
+test builder_cannot_escalate ... ok
 test escalate_creates_open_decision_director_resolves ... ok
-test project_objective_on_status_and_handoff ... ok
+test max_events_refuses_further_mutations ... ok
 test max_workers_counts_running_not_registered ... ok
-test revoke_strips_builder_capability ... ok
+test project_objective_on_status_and_handoff ... ok
 test worker_cannot_register_another_worker ... ok
+test revoke_strips_builder_capability ... ok
 test max_auto_retries_refuses_further_launch_after_failures ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
 
      Running tests/pass17b_rulings.rs (target/debug/build/workstation/5ce5a005282ca9e0/out/pass17b_rulings-5ce5a005282ca9e0)
 
@@ -524,14 +524,14 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 7 tests
 test help_lists_director_views ... ok
-test director_overview_command ... ok
 test show_decisions_reviews_open_escalations ... ok
 test show_assignment_inspects_pack ... ok
-test show_workers_is_director_active_workers_view ... ok
-test show_questions_and_returns ... ok
+test director_overview_command ... ok
 test show_projects_lists_active_project_and_workers ... ok
+test show_questions_and_returns ... ok
+test show_workers_is_director_active_workers_view ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running tests/pass19_residual.rs (target/debug/build/workstation/7304c9f69c5ec11d/out/pass19_residual-7304c9f69c5ec11d)
 
@@ -541,10 +541,10 @@ test needs_human_set_on_waiting_and_shown ... ok
 test tui_change_pack_priority ... ok
 test tui_pause_and_resume_entire_project ... ok
 test worker_launch_does_not_inherit_parent_secrets ... ok
-test max_failed_attempts_refuses_checks_assign ... ok
 test did_requires_explanation_and_why_approach ... ok
+test max_failed_attempts_refuses_checks_assign ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
 
      Running tests/pass20_defects.rs (target/debug/build/workstation/46fef00c107ab354/out/pass20_defects-46fef00c107ab354)
 
@@ -552,21 +552,21 @@ running 7 tests
 test first_pull_still_writes_empty_return_template ... ok
 test repeat_pull_after_reissue_writes_fresh_return_template ... ok
 test repeat_pull_preserves_filled_return_byte_identical ... ok
-test concurrent_workers_both_submit_b_then_a ... ok
 test unauthorized_write_a_into_b_still_refused ... ok
-test concurrent_workers_both_submit_a_then_b ... ok
+test concurrent_workers_both_submit_b_then_a ... ok
 test unauthorized_write_b_into_a_still_refused ... ok
+test concurrent_workers_both_submit_a_then_b ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.78s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.00s
 
      Running tests/pass20b_busy_peer.rs (target/debug/build/workstation/8191edc3f2ff52eb/out/pass20b_busy_peer-8191edc3f2ff52eb)
 
 running 3 tests
-test busy_peer_uncommitted_write_b_into_a_refused ... ok
 test busy_peer_uncommitted_write_a_into_b_refused ... ok
+test busy_peer_uncommitted_write_b_into_a_refused ... ok
 test concurrent_own_tree_only_still_submits_both_orders ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.23s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.85s
 
      Running tests/pass_display_states.rs (target/debug/build/workstation/6bd7d8974b384776/out/pass_display_states-6bd7d8974b384776)
 
@@ -574,7 +574,7 @@ running 2 tests
 test show_status_and_board_distinguish_packed_from_ready ... ok
 test claimed_pass_still_shows_open_not_ready ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
 
      Running tests/phase4_checker_discovery.rs (target/debug/build/workstation/b277a403c053317b/out/phase4_checker_discovery-b277a403c053317b)
 
@@ -586,7 +586,7 @@ test discovery2_named_checker_self_assigns ... ok
 test discovery5_handoff_next_actions_guides_checker ... ok
 test discovery6_ready_survives_gate_rebuild ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.86s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.09s
 
      Running tests/phase4_ready_research_closeout.rs (target/debug/build/workstation/fcfafd622a843896/out/phase4_ready_research_closeout-fcfafd622a843896)
 
@@ -597,29 +597,29 @@ test catch1_research_integrate_refused_points_to_close_evidence ... ok
 test catch1_research_accept_retained_preserves_code_baseline ... ok
 test w4b_closeout_manifest_and_cleanliness ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.03s
 
      Running tests/practice_concurrency_holes.rs (target/debug/build/workstation/613470535c23eeb2/out/practice_concurrency_holes-613470535c23eeb2)
 
 running 3 tests
 test own_pack_scoped_evidence_still_submits_both_orders ... ok
-test evidence_plant_outside_peer_open_pack_dir_is_refused ... ok
 test create_then_delete_under_peer_build_is_stated_limit_no_net_diff ... ok
+test evidence_plant_outside_peer_open_pack_dir_is_refused ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.77s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.97s
 
      Running tests/practice_gate_hardening.rs (target/debug/build/workstation/7c05c1cf316e3249/out/practice_gate_hardening-7c05c1cf316e3249)
 
 running 7 tests
-test f01_truncated_log_list_and_inspect_agree_fail_closed ... ok
 test f02_cross_worker_files_changed_message_not_only_git_mismatch ... ok
-test f03_rebuild_refuses_truncated_log ... ok
 test f04_malformed_tail_refuses_rebuild_loudly ... ok
-test g02_out_of_order_n_refuses_rebuild ... ok
+test f03_rebuild_refuses_truncated_log ... ok
+test f01_truncated_log_list_and_inspect_agree_fail_closed ... ok
 test g01_synced_truncation_list_inspect_rebuild_fail_closed ... ok
+test g02_out_of_order_n_refuses_rebuild ... ok
 test g03_deflated_meta_next_event_refuses ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.28s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.09s
 
      Running tests/practice_matrix_rows.rs (target/debug/build/workstation/375f39b47c4871d5/out/practice_matrix_rows-375f39b47c4871d5)
 
@@ -630,26 +630,26 @@ test row_2_1_workers_list_json ... ok
 test row_2_18_returns_inspect_after_submit ... ok
 test row_2_17_returns_list_json ... ok
 test row_2_22_events_list_json ... ok
+test row_2_19_checks_assign_after_return ... ok
 test row_2_23_handoff_export_snapshot ... ok
 test row_2_27_register_duplicate_is_already_done_6 ... ok
 test row_2_2_workers_status_fields ... ok
-test row_2_3_workers_register_then_listed ... ok
+test row_2_20_checks_inspect_after_assign ... ok
 test row_2_30_events_list_since_checkpoint ... ok
+test row_2_3_workers_register_then_listed ... ok
 test row_2_5_projects_open_returns_status ... ok
-test row_2_6_projects_status_has_name ... ok
 test row_2_7_packs_create_json ... ok
+test row_2_6_projects_status_has_name ... ok
 test row_2_9_packs_issue_sets_issued ... ok
 test row_3_11_return_location_on_pull ... ok
-test row_3_2_model_and_provider_on_status ... ok
 test row_3_1_worker_identity_on_status ... ok
+test row_3_2_model_and_provider_on_status ... ok
 test row_5_1_project_field_on_pack ... ok
 test row_3_7_current_pack_after_pull ... ok
 test row_5_2_assignment_id_on_pack ... ok
-test row_2_19_checks_assign_after_return ... ok
-test row_2_20_checks_inspect_after_assign ... ok
 test row_7_1_return_leads_did_blocked_need ... ok
 
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.94s
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.09s
 
      Running tests/project_init.rs (target/debug/build/workstation/8c0ac811e4889cb5/out/project_init-8c0ac811e4889cb5)
 
@@ -663,7 +663,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test stage05_gate_acceptance_twice_clean ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.76s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.44s
 
      Running tests/w1_scoped_verdicts_and_integrate.rs (target/debug/build/workstation/f5b84265db5c5d3d/out/w1_scoped_verdicts_and_integrate-f5b84265db5c5d3d)
 
@@ -685,40 +685,40 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test reissue_does_not_collect_r1_evidence_and_records_sha256 ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
 
      Running tests/w2_refusals_and_authority.rs (target/debug/build/workstation/6306a8f52d7f6bed/out/w2_refusals_and_authority-6306a8f52d7f6bed)
 
 running 4 tests
 test refused_return_recorded_literal_still_in_tree ... ok
 test refusal_appends_refusals_jsonl_without_changing_message ... ok
-test checks_assign_prime_may_assign ... ok
 test checks_assign_designated_checker_and_prime_ok_stranger_refused ... ok
+test checks_assign_prime_may_assign ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 
      Running tests/w2_start_from_file.rs (target/debug/build/workstation/e1716c9369f59c94/out/w2_start_from_file-e1716c9369f59c94)
 
 running 6 tests
 test from_file_unknown_key_refuses ... ok
+test missing_start_in_git_repo_is_refused ... ok
 test bad_start_is_refused ... ok
 test from_file_valid_creates_pack ... ok
-test missing_start_in_git_repo_is_refused ... ok
 test non_git_allows_empty_start_in_git_workspace ... ok
 test valid_start_records_resolved_sha ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.80s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.94s
 
      Running tests/w2_unknown_flags.rs (target/debug/build/workstation/4b9755bc06b2f5cb/out/w2_unknown_flags-4b9755bc06b2f5cb)
 
 running 5 tests
-test unknown_flag_on_packs_create_refuses ... ok
-test unknown_flag_on_packs_issue_refuses ... ok
 test unknown_flag_on_checks_assign_refuses ... ok
 test known_flags_still_work_on_gate_status ... ok
+test unknown_flag_on_packs_issue_refuses ... ok
+test unknown_flag_on_packs_create_refuses ... ok
 test unknown_flag_on_workers_status_refuses ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running tests/wf.rs (target/debug/build/workstation/2e2a1ad86c993247/out/wf-2e2a1ad86c993247)
 
@@ -730,24 +730,24 @@ test answer_text_must_be_nonblank ... ok
 test a_stray_agents_md_on_a_reusing_pass_is_warned_and_kept ... ok
 test board_card_shows_full_commits_on_return_and_check ... ok
 test board_card_with_all_is_refused_and_bad_addresses_are_escaped ... ok
-test board_escapes_hostile_log_text_everywhere ... ok
 test board_handles_a_log_without_times_and_an_empty_log ... ok
+test board_escapes_hostile_log_text_everywhere ... ok
 test board_card_names_evidence_paths_that_exist ... ok
-test board_on_real_pages_is_read_only_and_short ... ok
 test board_marks_a_waiting_pass_and_drift_as_stale ... ok
+test board_on_real_pages_is_read_only_and_short ... ok
 test board_refuses_unknown_flags_and_extra_arguments ... ok
 test board_prints_from_the_log_over_a_hand_edit ... ok
 test book_board_lists_pages_and_shows_an_unreadable_one ... ok
 test board_puts_each_tail_in_its_column ... ok
 test board_writes_nothing ... ok
-test board_marks_a_check_on_another_commit_and_an_old_signoff ... ok
 test builder_cannot_check_own_work ... ok
+test board_marks_a_check_on_another_commit_and_an_old_signoff ... ok
 test builder_prompt_is_readonly ... ok
 test builder_prompt_refuses_unpacked ... ok
 test builder_prompt_prints_sealed ... ok
 test check_after_a_signoff_says_signed_off_and_next_close ... ok
-test check_dry_run_prints_full_output_and_writes_nothing ... ok
 test check_escapes_ansi_cursor_codes_so_a_fail_cannot_repaint_the_screen ... ok
+test check_dry_run_prints_full_output_and_writes_nothing ... ok
 test check_lists_jobs_not_done_apart_from_checks_ok ... ok
 test check_reads_done_when_from_the_pack_and_notes_drift ... ok
 test check_stores_at_most_last_40_lines_of_output ... ok
@@ -764,20 +764,20 @@ test close_refuses_non_prime ... ok
 test draft_needs_a_06_note_after_the_last_close ... ok
 test check_commands_run_without_holding_the_page_lock ... ok
 test draft_is_refused_while_an_earlier_pass_is_not_closed ... ok
-test draft_refuses_pass_0 ... ok
 test draft_overlap_ok_lets_prime_draft_while_a_pass_is_open ... ok
+test draft_refuses_pass_0 ... ok
+test check_report_includes_drift_that_happens_during_the_check ... ok
 test draft_waits_while_a_pass_is_open_so_files_cannot_overlap ... ok
 test eight_init_page_runs_leave_one_init ... ok
-test check_report_includes_drift_that_happens_during_the_check ... ok
-test empty_done_when_refused ... ok
 test entry_for_a_missing_pass_is_unreadable_not_a_panic ... ok
+test empty_done_when_refused ... ok
 test face_writes_follow_roles ... ok
 test eight_claim_runs_leave_one_claim ... ok
 test failed_check_leaves_claim_name ... ok
 test first_claim_wins_and_only_holder_returns ... ok
 test grant_ref_must_be_nonblank ... ok
-test halt_and_resume_need_prime_or_person_and_a_note_with_ref ... ok
 test failed_check_twice_goes_up_and_blocks_passed_signoff ... ok
+test halt_and_resume_need_prime_or_person_and_a_note_with_ref ... ok
 test full_pass_closes_with_a_record ... ok
 test halt_note_refuses_a_newline ... ok
 test halt_refuses_while_pass_open ... ok
@@ -785,17 +785,17 @@ test halted_refusal_escapes_forged_halt_name_and_note ... ok
 test halted_page_shows_in_status_and_stops_draft_pack_claim ... ok
 test help_lists_overlap_ok_and_check_flags ... ok
 test init_page_address_accepts_a_work_page ... ok
+test init_page_address_refuses_each_rule ... ok
 test hand_edited_face_is_refused_then_reprinted ... ok
 test draft_refuses_a_99th_pass ... ok
-test init_page_address_system_without_a_ref_is_refused ... ok
 test job_agents_template_has_clean_and_touch ... ok
+test init_page_address_system_without_a_ref_is_refused ... ok
 test init_page_address_system_records_the_ref_and_the_page_still_reads ... ok
-test init_page_address_refuses_each_rule ... ok
 test log_append_source_writes_one_record_and_syncs_new_dir ... ok
 test log_tamper_is_detected ... ok
 test last_line_tamper_shows_in_the_stamp ... ok
-test job_box_names_axioms_in_the_kit_folder ... ok
 test halt_is_refused_while_a_pass_is_open ... ok
+test job_box_names_axioms_in_the_kit_folder ... ok
 test log_without_trailing_newline_is_named_and_left_alone ... ok
 test may_touch_outside_grant_is_refused ... ok
 test new_pack_records_template_version_4 ... ok
@@ -804,19 +804,19 @@ test observe_escapes_a_forged_prime_and_elevation_target ... ok
 test observe_escapes_forged_close_outcomes_in_the_loop_line ... ok
 test need_item_goes_up_to_prime_and_prime_answers ... ok
 test only_prime_drafts_and_packs ... ok
+test observer_reports_and_files_but_prime_cannot ... ok
 test non_prime_cannot_sign_off_and_close_needs_signoff ... ok
 test overlap_ok_error_for_pass_100_does_not_print_05_100 ... ok
-test observer_reports_and_files_but_prime_cannot ... ok
 test out_of_frame_return_is_refused_and_recorded ... ok
 test pack_allows_overlap_after_other_closes ... ok
-test pack_allows_overlap_with_flag ... ok
 test overlap_ok_needs_why_and_set_prime_needs_ref ... ok
+test pack_allows_overlap_with_flag ... ok
 test overlap_ok_refuses_a_pass_that_is_not_open ... ok
 test pack_done_when_from_pack_field ... ok
 test pack_print_includes_new_fields ... ok
 test pack_prints_prompt_and_pins_axioms_and_design ... ok
-test pack_records_wf_pin ... ok
 test pack_reads_inline_done_when_from_real_face_01 ... ok
+test pack_records_wf_pin ... ok
 test page_needs_its_person_to_start_it ... ok
 test pack_return_file_listed_outside_grant_ok ... ok
 test pack_warns_on_stderr_when_face_01_has_no_done_when ... ok
@@ -830,28 +830,28 @@ test planted_file_names_are_escaped_in_views ... ok
 test planted_return_job_line_is_escaped_on_status_observe_and_views ... ok
 test plus_one_is_not_read_as_pass_1 ... ok
 test pin_text_in_pack_is_05_01 ... ok
-test pass3_page_exit_codes_already_done_vs_refused ... ok
 test prime_change_is_kept_and_old_prime_cannot_sign ... ok
 test printed_fields_refuse_every_unsafe_char_class ... ok
+test pass3_page_exit_codes_already_done_vs_refused ... ok
 test prime_close_after_signoff_ok ... ok
 test prompt_omits_prime_recipe ... ok
+test recheck_only_after_a_failed_check_and_resignoff_still_loads ... ok
 test publish_pack_prime_ok ... ok
 test publish_pack_refuses_non_prime ... ok
-test recheck_only_after_a_failed_check_and_resignoff_still_loads ... ok
 test refused_append_says_nothing_was_written_and_why ... ok
-test read_only_commands_run_while_a_lock_file_exists ... ok
-test reprint_failure_when_temp_path_is_a_directory_says_logged_as ... ok
 test reprint_failure_after_append_says_logged_as ... ok
+test read_only_commands_run_while_a_lock_file_exists ... ok
 test reprint_replaces_a_hardlinked_view_without_writing_through ... ok
+test reprint_failure_when_temp_path_is_a_directory_says_logged_as ... ok
 test return_and_check_commits_must_be_40_or_64_hex ... ok
 test return_accepts_git_paths_with_spaces_tabs_newlines_and_non_ascii ... ok
 test return_escapes_a_hostile_commit_in_its_error ... ok
 test return_file_still_exempt_at_return ... ok
 test return_refusals_escape_forged_pack_branch_and_file ... ok
-test return_keeps_git_letters_and_prints_them_as_evidence ... ok
 test return_refusal_escapes_a_forged_job_key ... ok
-test role_refusals_escape_a_forged_prime_and_person ... ok
+test return_keeps_git_letters_and_prints_them_as_evidence ... ok
 test return_refuses_a_rename_out_of_scope ... ok
+test role_refusals_escape_a_forged_prime_and_person ... ok
 test return_with_missing_parts_is_refused ... ok
 test sealed_done_when_ignores_later_face01 ... ok
 test signed_off_refusal_escapes_log_text ... ok
@@ -865,8 +865,8 @@ test signoff_passed_refuses_unanswered_person_elevation_and_drift ... ok
 test status_next_issued ... ok
 test status_next_pack_not_issued ... ok
 test t373u_changed_template_with_fix_is_refused ... ok
-test t373u_old_page_without_a_hash_still_verifies ... ok
 test t373u_hand_edited_agents_md_is_invalid ... ok
+test t373u_old_page_without_a_hash_still_verifies ... ok
 test stripped_hashes_with_a_rechained_log_stay_invalid_after_fix ... ok
 test t379u_edited_link_target_is_invalid ... ok
 test t379u_forged_link_is_escaped_and_refused ... ok
@@ -876,9 +876,9 @@ test t378u_hand_edit_of_a_reused_agents_md_is_invalid ... ok
 test t379u_valid_links_pass ... ok
 test t378u_unchanged_agents_md_is_reused ... ok
 test t381u_lock_shows_in_status_and_observe_still_runs ... ok
-test torn_last_log_line_is_named_and_left_alone ... ok
 test t381u_rule_file_changed_mid_pass_locks_the_pass ... ok
 test t401u_pack_on_the_shared_branch_prints_one_builder_prompt ... ok
+test torn_last_log_line_is_named_and_left_alone ... ok
 test verify_reports_a_view_symlink_and_fix_replaces_it_without_writing_through ... ok
 test write_atomic_source_opens_temp_with_create_new ... ok
 test verify_reports_missing_unreadable_and_changed_views ... ok
@@ -887,16 +887,16 @@ test verify_reports_a_symlinked_pass_folder_and_fix_refuses_without_writing_thro
 test wrong_order_entries_make_the_page_unreadable ... ok
 test t381u_rule_file_change_is_history_for_a_closed_pass_and_the_next_pass_records_it ... ok
 
-test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.51s
+test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.64s
 
      Running tests/work_session.rs (target/debug/build/workstation/882ff2c845ba9669/out/work_session-882ff2c845ba9669)
 
 running 23 tests
 test code_item_does_not_append_typed_words ... ok
 test collapsed_untracked_in_scope_file_stays_out_of_return ... ok
-test deleted_tracked_in_scope_can_still_file_return ... ok
-test deleted_untracked_at_start_not_passed_to_git_add ... ok
 test eof_before_filing_records_no_return ... ok
+test deleted_untracked_at_start_not_passed_to_git_add ... ok
+test deleted_tracked_in_scope_can_still_file_return ... ok
 test first_filing_does_not_warn_about_workshop ... ok
 test invalid_job_status_is_reasked ... ok
 test invalid_pack_typo_is_reasked ... ok
@@ -904,27 +904,27 @@ test new_file_inside_untracked_subdir_in_commit ... ok
 test outside_may_touch_warns_and_return_still_files ... ok
 test pre_staged_file_not_in_return_commit ... ok
 test preexisting_in_scope_dirty_not_in_return_commit ... ok
-test return_commit_keeps_global_git_identity ... ok
 test stop_during_pack_questions_saves_cleanly ... ok
-test resume_adds_more_typed_lines_without_duplicating ... ok
+test return_commit_keeps_global_git_identity ... ok
 test return_commit_without_local_git_identity ... ok
+test resume_adds_more_typed_lines_without_duplicating ... ok
 test stop_resume_clean_start_puts_session_file_in_commit ... ok
 test unnamed_in_scope_file_in_return_commit ... ok
-test stop_resume_doc_mid_typing_files_document ... ok
-test work_old_shape_claim_return_and_show ... ok
-test work_stop_then_resume ... ok
-test work_new_shape_pack ... ok
 test wf_check_runs_file_exists ... ok
+test stop_resume_doc_mid_typing_files_document ... ok
+test work_new_shape_pack ... ok
+test work_stop_then_resume ... ok
+test work_old_shape_claim_return_and_show ... ok
 
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.25s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.22s
 
      Running tests/ws03_path_containment.rs (target/debug/build/workstation/79fda997b494ada1/out/ws03_path_containment-79fda997b494ada1)
 
 running 6 tests
-test ws03_book_path_with_spaces ... ok
-test ws03_mixed_separators_in_assignment_dir_string ... ok
 test ws03_nested_assignment_under_worker ... ok
+test ws03_book_path_with_spaces ... ok
 test ws03_outside_root_negative_control ... ok
+test ws03_mixed_separators_in_assignment_dir_string ... ok
 test ws03_verbatim_prefix_documented_unix_skip ... ok
 test ws03_sibling_worker_dir_must_fail_containment ... ok
 
@@ -935,19 +935,22 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test ws03_research_guard_full_binary_acceptance ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.05s
 
      Running tests/ws04_assignment_review.rs (target/debug/build/workstation/d31c5cbb486a878a/out/ws04_assignment_review-d31c5cbb486a878a)
 
-running 6 tests
+running 9 tests
 test ws04_host_evidence_stays_unverified ... ok
 test ws04_changed_scope_asks_again ... ok
-test ws04_unattended_never_blocked ... ok
+test ws04_review_respond_writes_exactly_one_event ... ok
 test ws04_extra_cases ... ok
+test ws04_second_review_leaves_gate_unchanged ... ok
+test ws04_show_assignment_surfaces_advisory_and_descriptions ... ok
 test ws04_view_is_read_only ... ok
+test ws04_unattended_never_blocked ... ok
 test ws04_replay_23_historical_item_lists ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
 
    Doc-tests workstation
 

@@ -641,3 +641,117 @@ fn ws04_host_evidence_stays_unverified() {
         "host_evidence must stay unverified: {dump}"
     );
 }
+
+fn count_kind(root: &Path, kind: &str) -> usize {
+    let raw = fs::read_to_string(root.join(".ws/gate/events.jsonl")).unwrap_or_default();
+    let needle = format!("\"kind\":\"{kind}\"");
+    raw.matches(&needle).count()
+}
+
+/// Gaps finish: review-respond writes exactly one pack.assignment_review event.
+#[test]
+fn ws04_review_respond_writes_exactly_one_event() {
+    let root = scratch("one-ev");
+    book(&root);
+    create_pack_items(&root, "E01", &items_csv(&TEMPLATES[0]));
+    assert_eq!(count_kind(&root, "pack.assignment_review"), 0);
+
+    let resp = ws(
+        &root,
+        &[
+            "packs",
+            "review-respond",
+            "--id",
+            "E01",
+            "--decision",
+            "retain",
+            "--why",
+            "looked; keep short list",
+            "--as",
+            "codex-prime",
+            "--json",
+        ],
+    );
+    assert_eq!(resp.status, 0, "review-respond: {}", resp.raw);
+    assert_eq!(
+        count_kind(&root, "pack.assignment_review"),
+        1,
+        "exactly one pack.assignment_review after one respond"
+    );
+    assert_eq!(
+        resp.json["data"]["assignment_review"]["answered"]["decision"],
+        "retain",
+        "{}",
+        resp.json
+    );
+}
+
+/// Gaps finish: a second packs review leaves the whole gate folder unchanged.
+#[test]
+fn ws04_second_review_leaves_gate_unchanged() {
+    let root = scratch("second-rev");
+    book(&root);
+    create_pack_items(&root, "S01", &items_csv(&TEMPLATES[0]));
+
+    let first = ws(&root, &["packs", "review", "--id", "S01", "--json"]);
+    assert_eq!(first.status, 0, "first review: {}", first.raw);
+    assert_eq!(first.json["data"]["assignment_review"]["triggered"], true);
+
+    let after_first = snapshot_gate(&root);
+    assert!(!after_first.is_empty());
+
+    let second = ws(&root, &["packs", "review", "--id", "S01", "--json"]);
+    assert_eq!(second.status, 0, "second review: {}", second.raw);
+
+    let after_second = snapshot_gate(&root);
+    assert_eq!(
+        after_first, after_second,
+        "second packs review must leave every .ws/gate file byte unchanged"
+    );
+}
+
+/// Gaps finish: plain-text session show-assignment shows reminder wording + item descriptions.
+#[test]
+fn ws04_show_assignment_surfaces_advisory_and_descriptions() {
+    use workstation::prompt::VecPrompt;
+    use workstation::session::{run_with, SessionOpts};
+
+    let root = scratch("tui-adv");
+    book(&root);
+    create_pack_items(
+        &root,
+        "TUI1",
+        &items_csv(&[
+            "Verify pins and predict",
+            "Implement and challenge",
+            "Return evidence and limits",
+        ]),
+    );
+
+    let lines = vec![
+        "yes".to_string(),
+        "no".to_string(),
+        "show assignment TUI1".to_string(),
+        "quit".to_string(),
+    ];
+    let mut pr = VecPrompt::new(lines);
+    run_with(&root, SessionOpts::default(), &mut pr).expect("session");
+    let out = pr.out.join("\n");
+    let low = out.to_ascii_lowercase();
+
+    assert!(out.contains("TUI1"), "must name the pack: {out}");
+    assert!(
+        out.contains("Verify pins and predict")
+            && out.contains("Implement and challenge")
+            && out.contains("Return evidence and limits"),
+        "must show item descriptions (not blank): {out}"
+    );
+    assert!(
+        low.contains("assignment review") || low.contains("short list") || low.contains("near view"),
+        "must surface L2 reminder wording: {out}"
+    );
+    assert!(
+        low.contains("near") && low.contains("far"),
+        "must include near/far prompts: {out}"
+    );
+}

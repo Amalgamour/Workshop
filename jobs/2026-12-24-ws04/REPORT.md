@@ -1,44 +1,47 @@
 # WS04 Report — C-Prime to Prima (for Matthew)
 
-**Branch tip:** `673db7e994fa7b0519318cbef7e6b02ea1b46ac6`  
+**Branch tip:** *(filled at commit)*  
+**Feature tip (Checker-passed):** `ce34b4aab4599527f7c22aef4e512fc9db995b30`  
 **Base:** `60662a298c4cba89055dc7998b07c09e5780c08c`  
-**Date:** 2026-12-24 (America/Chicago)
+**Date:** 2026-12-24 (America/Chicago)  
+**Windows job:** https://github.com/Amalgamour/Workshop/actions/runs/51632804653/job/159596030387 — **success** @ `ce34b4aab4599527f7c22aef4e512fc9db995b30`
 
 ## What Matthew needs to know
 
-Workstation can now remind a Prime, at draft review, that a short or generic item list may not carry the real work. The reminder is deterministic Level-2, never blocks issue, and records expand/split/retain only when the Prime answers explicitly. It catches the 23 Worldcraft first-issue pattern. It does **not** prove anyone will write better items instead of clicking retain. Release is not requested.
+Workstation can remind a Prime, at draft review, that a short or generic item list may not carry the real work. Per your bar today: the reminder **only has to remind** — it need not prove better item writing or teach operation. A Prime who looks and keeps a short list is a good outcome. The reminder is deterministic Level-2, never blocks issue, and records expand/split/retain only on an explicit answer. It catches the 23 Worldcraft first-issue pattern. Release is not requested.
 
 ## Done / why
 
 | Item | Why |
 | --- | --- |
 | Native `packs review` / validate / inspect advisory | L2 codes + near/far + options; log stays SoT |
-| `packs review-respond` | Explicit event; ask-once per revision+hash |
+| `packs review-respond` | Explicit event; ask-once per revision+hash; test counts exactly one event |
 | Issue never blocked | Soft notice only |
-| 23-replay + five extras + read-only + scope change + host unverified + unattended | Acceptance mapped in `ACCEPTANCE-MAP.md` |
+| 23-replay + five extras + read-only + second-review unchanged + scope change + host unverified + unattended | Acceptance mapped in `ACCEPTANCE-MAP.md` |
+| Show-assignment surfaces descriptions + reminder wording | `ws04_show_assignment_surfaces_advisory_and_descriptions` |
 | Fail without feature | Old tip rejects unknown `packs review` |
 | Job book + screens + ws record | Under this folder; book lived outside repo |
-| Proposal + Worldcraft handoff | `PROPOSAL.md`; `handoffs/worldcraft/WS04/` |
+| Proposal + Worldcraft handoff | `PROPOSAL.md` (before/after near top); `handoffs/worldcraft/WS04/` |
 | Linux full `cargo test` + matrix | PASS |
+| Windows full suite | PASS — job URL above |
 
 ## Not done / why
 
 | Item | Why |
 | --- | --- |
-| Windows full suite quoted from job | Could not complete a proven Windows run in this turn; workflow has `workflow_dispatch` — please start `workstation-os.yml` on this branch |
-| Measuring whether Primes change behavior | Needs field use after candidate; out of scope |
+| Measuring whether Primes change behavior | Out of scope; not required by Matthew’s bar |
 | Conditional completion / native stages | Card: follow-up design |
 | Live Worldcraft install changes | Forbidden |
 | Seating / matrix row edits | Forbidden this job |
-| Finishing PR #74 | Next job after this |
+| Show-assignment `text` vs `description` product ruling | Left for Matthew; WS04 prefers `description` so the reminder is readable |
 
 ## Criticism / surprises / misses
 
 - **Failed prediction:** I expected GEOM-style lists to sometimes false-trigger on words like “verify”; with the closed phrase set they stayed silent — good for false-positive rate, but means novel generic wording (“Do the work”, “Ship it”) will **not** flag until the phrase list grows.
-- **False reminders:** Any honest three-item precise pack still gets `short_list`. That is intentional for the trial; retain remains available. Spelling-fix packs will nag.
+- **False reminders:** Any honest three-item precise pack still gets `short_list`. That is intentional for the trial; retain remains available and is a fine outcome after looking.
 - **Miss:** Threshold-3 does not see a four-item list of four generic phrases unless ≥2 match the **known** set — a crafty pad of four vague but non-listed phrases sails through.
 - **Surprise (Workstation use):** Leaving `WORKSTATION_ROOT` set in the shell made `cargo test` (`lab_0423`) write into the job book and fail with “page already exists”. Unrelated to WS04 code; real footgun when using ws for work then testing in the same shell.
-- **TUI:** Assignment items were stored as `description` but TUI read `text` (blank). WS04 now prefers `description` when showing items so the reminder is actionable. Pre-existing mismatch reported via that fix.
+- **Bar correction:** Earlier draft framed “retain≈always ⇒ wrong fix.” That is withdrawn — reminding is enough; retain after looking is success of the learning goal only if we were measuring behavior change, which we are not required to.
 
 ## Counterexample that would change the threshold
 
@@ -46,13 +49,13 @@ A book of many **two-item** assignments that are each one measurable outcome (e.
 
 ## Limits
 
-- Phrase list is English and closed; no ML; no attachment reading.
-- Does not stop a Prime who always chooses retain.
-- Does not fix worker-process stop bugs (still open; launch/stop unused this job).
+- Phrase list is English and closed; no ML; no attachment reading — vague wording the list does not know will not flag.
+- Does not force a Prime to expand; retain after looking is allowed and expected.
+- Does not fix worker-process stop bugs (handled on the separate lock-up/stop branch).
 
 ## Effort
 
-One C-Prime session: survey → small Rust module → wire CLI/TUI → six integration tests → throwaway ws book → artifacts. Parallel: explore subagent for survey; generalPurpose subagent wrote tests (builder ≠ final judgment — Checker card below). No new cloud sessions.
+C-Prime sessions: survey → advisory module → wire CLI/TUI → integration tests → throwaway ws book → artifacts → gaps finish (one-event, second-review gate bytes, show-assignment wording, Matthew’s bar in docs). No new cloud sessions.
 
 ## Improvements if Matthew wants a next cut
 
@@ -108,4 +111,4 @@ Return: pass/fail per item, commit SHA you checked, anything that surprises you.
 - **What happens now:** Candidate sits on the practice branch for review week of Dec 28; no live rollout.
 - **Why it matters:** Without a reminder, short generic items keep hiding real requirements in side sheets (L100 class of honest-but-misleading returns).
 - **Options:** (A) try in Workshop only, (B) adjust threshold/phrases then try, (C) reject reminder approach for something simpler (e.g. require `--acceptance` non-empty prose only), (D) ship as-is to Worldcraft later after field trial.
-- **Recommendation:** **(A)** then gather whether retain-rate stays ~100%. If retain≈always, the reminder is the wrong fix — report that as success of the learning goal.
+- **Recommendation:** **(A)** — put the reminder in front of Primes; judge the wording from the before/after in `PROPOSAL.md`. Retain after looking is fine.
