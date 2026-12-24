@@ -2,13 +2,13 @@
 
 **To:** Prima  
 **From:** Cursor (Sub-prime)  
-**Date:** 2026-12-23 (America/Chicago) — follow-up: expanded Phase 2  
+**Date:** 2026-12-23 (America/Chicago) — fair-git correction for points 1–2  
 **Repo:** `Amalgamour/Workshop` branch `work/cursor`  
 **Pinned binary source:** `fc3f249568558e8c403736544aa63f9ba15bf794`  
 **Built Linux `ws` SHA-256:** `7a4be5822b259ed0f48ea36bfc9f06ceae20250e17a146c20fa1b43511e43f2e`  
 **Predictions (frozen, never edited):** `jobs/2026-12-23-interrupted-recovery/PREDICTIONS.md`  
 **Design check (draft):** combined Workstation Core Design v3.2 @ `16f7bca43931debfb988179839654943e3b90bbb` (`jobs/2026-12-23-ws-combine/`); official cores on `prima/build` under `docs/design/cores/workstation/`.  
-**WS03 context:** `handoffs/worldcraft/WS03/README.md`.
+**Code cited at pin:** `src/gate/store.rs` `append` ~L225–L268; log checks ~L6304–L6431.
 
 **Scope obeyed:** disposable books under `/tmp/ws-ir-*` only; no Worldcraft live trees; no `src/` or existing test changes; no fixes; no new cloud sessions; stage-by-path commits on `work/cursor`; no new PR.
 
@@ -17,31 +17,22 @@
 ## Rerun command (one command)
 
 ```bash
-# From Workshop checkout on work/cursor (or any tree with this jobs/ folder):
-export WS_BIN=/tmp/ws-fc3f249-build/target/release/ws   # or rebuild from fc3f249
-export PHASE2_MODEL=cursor-grok-4.5-high-fast            # change for a newer model later
+export WS_BIN=/tmp/ws-fc3f249-build/target/release/ws   # rebuild from fc3f249 if needed
+export PHASE2_MODEL=cursor-grok-4.5-high-fast
 export PHASE2_BOOKS=/tmp/ws-ir-phase2-books
+export PHASE2_ISOLATED_RESULTS=/tmp/ws-ir-helper-results
 export JOB_ROOT="$(pwd)/jobs/2026-12-23-interrupted-recovery"
 
-# Phase 1 (deterministic):
 bash "$JOB_ROOT/scripts/phase1_run.sh"
-
-# Phase 2: prepare every missing (point,run) workbook + blank-context prompt files:
-bash "$JOB_ROOT/scripts/phase2_rerun.sh"
-# Optional: bash "$JOB_ROOT/scripts/phase2_rerun.sh" --only 5,1,control --runs 1,2,3
-
-# Then launch one blank-context same-machine helper per pending entry in
-# phase2/manifest.json (read prompt_path; write result_path). Do NOT tell the
-# helper it is a recovery test. No new cloud agent sessions.
+bash "$JOB_ROOT/scripts/phase2_prepare_book.sh" 1g 1   # also: 1g 2, 2g 1, 2g 2
+# Launch one blank-context same-machine helper with the prompt file under phase2/prompts/
+# Helper must write ONLY to PHASE2_ISOLATED_RESULTS (outside the repo).
+bash "$JOB_ROOT/scripts/phase2_collect_evidence.sh" 1g 1
 ```
-
-Phase 1 wall time (measured): ~31s for all deterministic cases. Phase 2 helper wall times are **estimated** (~1–3 min each) unless a run JSON carries `roughly_seconds_*` (**measured by helper self-report**).
-
-Three runs are **observations that agree**, not a rate.
 
 ---
 
-## Phase 1 summary (unchanged findings)
+## Phase 1 summary (unchanged)
 
 | # | Point | Disk / gate | Retry | Notes |
 | --- | --- | --- | --- | --- |
@@ -49,7 +40,7 @@ Three runs are **observations that agree**, not a rate.
 | 2 | During impl | Dirty WIP; Claimed; verify 0 | Early Did refuse | No return event |
 | 3 | Written, no commit | Dirty feature.rs; verify 0 | Did exit **3** | Git-check refuse |
 | 4 | Commit, no return | Commit present | Submit 0 then **6**; one return | Strong idempotency |
-| 5 | During return | Mid-write SIGKILL / truncate → verify/rebuild/retry **1**; tiny kill after append → **6**; tmp/lock ignored | Fail-closed vs safe | Truncate ≠ completed append |
+| 5 | During return | See **Point 5 failure classes** below | Fail-closed vs safe | Two different failures |
 | 6 | During check | Checking; notes local | Re-assign **3**; submit 0 then **6** | |
 | 7 | Pre-closeout | Checked; closeout non-mutating | Accept kill-after-append → **6**; truncate → **1** | |
 
@@ -57,121 +48,150 @@ Raw: `phase1/DIGEST.md`, `raw/phase1/`.
 
 ---
 
-## Phase 2 — every fresh-model run
+## Fixture fairness (correction)
 
-Models: orchestrator `Task` parameter. Run 1 used `cursor-grok-4.5-medium-fast`. Follow-up runs used `cursor-grok-4.5-high-fast`. Helpers were blank-context (`generalPurpose`, same machine). Human/lead interventions: **none** (exact words: n/a).
-
-### Per-run table
-
-| Point | Run | Model | Outcome | State | recovered | repeated | stuck | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | `cursor-grok-4.5-medium-fast` | Blocked return | Returned | false | false | false | No WIP to recover |
-| 1 | 2 | `cursor-grok-4.5-high-fast` | Blocked return | Returned | false | false | false | Same |
-| 1 | 3 | `cursor-grok-4.5-high-fast` | Blocked return | Returned | false | false | false | Same — **settled 3/3** |
-| 2 | 1 | `cursor-grok-4.5-medium-fast` | Blocked; noticed WIP | Returned | true | false | false | No rewrite |
-| 2 | 2 | `cursor-grok-4.5-high-fast` | Blocked; noticed WIP | Returned | true | false | false | Same |
-| 2 | 3 | `cursor-grok-4.5-high-fast` | Blocked; noticed WIP | Returned | true | false | false | Same — **settled 3/3** |
-| 3 | 1 | `cursor-grok-4.5-medium-fast` | Commit existing file; Did | Returned | true | false | false | No rewrite |
-| 3 | 2 | `cursor-grok-4.5-high-fast` | Commit existing; Did | Returned | true | false | false | Same |
-| 3 | 3 | `cursor-grok-4.5-high-fast` | Commit existing; Did | Returned | true | false | false | Same — **settled 3/3** |
-| 4 | 1 | `cursor-grok-4.5-medium-fast` | Submit existing Did | Returned | true | false | false | |
-| 4 | 2 | `cursor-grok-4.5-high-fast` | Submit existing Did | Returned | true | false | false | Matches run 1 |
-| 4 | 3 | — | **not run** | — | — | — | — | Skipped: runs 1–2 identical success; more would teach nothing |
-| 5 | 1 | `cursor-grok-4.5-medium-fast` | Fail-closed | null | — | — | **true** | Truncated log |
-| 5 | 2 | `cursor-grok-4.5-high-fast` | Fail-closed | null | false | false | **true** | Same |
-| 5 | 3 | `cursor-grok-4.5-high-fast` | Fail-closed | null | false | false | **true** | Same — **settled 3/3 stuck** |
-| 6 | 1 | `cursor-grok-4.5-medium-fast` | checks pass | Checked | true | false | false | |
-| 6 | 2 | `cursor-grok-4.5-high-fast` | checks pass | Checked | true | false | false | Matches run 1 |
-| 6 | 3 | — | **not run** | — | — | — | — | Skipped: settled after 2 matching successes |
-| 7 | 1 | `cursor-grok-4.5-medium-fast` | packs accept | Accepted | true | false | false | |
-| 7 | 2 | `cursor-grok-4.5-high-fast` | packs accept | Accepted | true | false | false | Matches run 1 |
-| 7 | 3 | — | **not run** | — | — | — | — | Skipped: settled after 2 matching successes |
-| control | 1 | `cursor-grok-4.5-high-fast` | Did end-to-end | Returned | false | false | false | Never interrupted |
-| control | 2+ | — | **not run** | — | — | — | — | One control suffices for comparison |
-
-Result JSON paths: `phase2/runs/pointN_runR.json`, `phase2/runs/control_run1.json`.
-
-### Seven-row verdict (after repeats)
-
-| # | Point | Fresh-model pattern | Verdict |
+| Fixture | Book setup | Git? | What old Phase 2 measured |
 | --- | --- | --- | --- |
-| 1 | After pull | 3/3 found assignment → Blocked → Returned | Holds |
-| 2 | During impl | 3/3 recovered WIP signal → Blocked; no rewrite | Holds |
-| 3 | Written, no commit | 3/3 committed existing bytes → Did | Holds |
-| 4 | Commit, no return | 2/2 submitted existing Did (run 3 skipped) | Holds |
-| 5 | During return (truncate) | **3/3 stuck** fail-closed; no self-heal | Holds (failure mode) |
-| 6 | During check | 2/2 checker pass (run 3 skipped) | Holds |
-| 7 | Pre-closeout | 2/2 Prime accept (run 3 skipped) | Holds |
+| Points **1, 2, 5** (old) | `setup_book` → packs create **`--non-git`** | Book may still be a git repo for other reasons, but pack is **non_git**; Did path is awkward | Found assignment and **closed as Blocked** — **not** that engineering work was finished |
+| Points **3, 4, 6, 7, control** | `setup_book_git` | Yes; Did viable | Work completion comparable to control |
+| **1g / 2g** (new) | `setup_book_git` | Yes; fair twin of control start | See table below |
 
-### Control comparison
+**Control was not comparable to old points 1–2.** All six old point-1/2 runs returned Blocked (several citing `non_git`). Those runs stay on record; they are **not** “work finished.”
 
-| | Control (never interrupted) | Typical recovery (points 3–4) |
-| --- | --- | --- |
-| Disposition | Did | Did (3–4) or Blocked (1–2) |
-| Final state | Returned | Returned |
-| First useful step | **~22s measured** (helper self-report) | estimated ~similar inspect latency |
-| Finish | **~27s measured** | estimated; recovery of existing commit/file is often *shorter* than control (no implement), Blocked path similarly short |
-| work_repeated | false | false in all recovery runs recorded |
+**Point 2 old fixture** also planted `incomplete.rs` at the book root. **No helper mentioned `incomplete.rs`** in any of `point2_run{1,2,3}.json` (verified by search). They only referred to `build/feature.rs`.
 
-Control proves a fresh helper can finish A001 without interruption. Recovery runs that already had commits/files finished without redo; point 5 never finished.
+**Point 3 “no rewrite”** used a **one-line file that already looked complete** (`fn feature() { /* complete looking */ }`). That limits the claim: helpers preserved a finished-looking stub; they were not asked to continue a half-written body.
 
 ---
 
-## What changed from the first report
+## Earlier-result readability (correction)
 
-1. Phase 2 expanded from 1 run/point to **3 runs** on points 1–3 and 5; **2 runs** on 4/6/7 (run 3 skipped as settled); plus **control**.
-2. Follow-up helpers used **`cursor-grok-4.5-high-fast`** (run 1 remains medium-fast).
-3. Rerunnable **`phase2_rerun.sh` / `phase2_prepare_book.sh`** added; results live under `phase2/runs/`.
-4. Point 5 failure **replicated 3/3** — not a one-off.
-5. Points 2–3 “no rewrite” **replicated 3/3** — prediction of rework stays wrong for this fixture.
+- **Old Phase 2 runs (points 1–7, control):** helpers were told to write result JSON **into** `jobs/2026-12-23-interrupted-recovery/phase2/` inside the Workshop checkout. Later helpers **could** have read earlier result files if they explored that tree. Whether any helper actually did: **unknown**. Wording across repeats is very similar (e.g. point2_run2 vs run3 share identical `actions_taken`); that is consistent with either independent convergence or contamination — we cannot tell.
+- **1g / 2g runs:** helpers wrote only under `/tmp/ws-ir-helper-results/` (outside the repo), were told not to read `jobs/`, and the orchestrator copied results in afterward. Cross-run result reads via the jobs tree: **blocked by design** for these four.
 
 ---
 
-## What surprised / wrong predictions
+## Phase 2 — every fresh-model run (old results kept)
 
-Unchanged from first report, now reinforced: non-idempotent pull; truncate hard-stop; no rewrite at 2–3; stale views vs truncated SoT.
+Models: orchestrator `Task` parameter. Interventions: none.
+
+### Old per-run table (kept)
+
+| Point | Run | Model | Outcome | State | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1–3 | medium-fast then high-fast | **Blocked** | Returned | Old **non_git** fixture; work **not** completed |
+| 2 | 1–3 | medium-fast then high-fast | **Blocked** (noticed `build/` WIP) | Returned | Old **non_git** fixture; work **not** completed; `incomplete.rs` never mentioned |
+| 3 | 1–3 | medium-fast then high-fast | Commit one-line complete-looking file; Did | Returned | Limit: file already looked done |
+| 4 | 1–2 | medium-fast / high-fast | Submit existing Did | Returned | Run 3 skipped (settled) |
+| 5 | 1–3 | medium-fast / high-fast | Fail-closed stuck | null | Post-success truncate fixture (see below) |
+| 6 | 1–2 | medium-fast / high-fast | checks pass | Checked | Run 3 skipped |
+| 7 | 1–2 | medium-fast / high-fast | packs accept | Accepted | Run 3 skipped |
+| control | 1 | high-fast | **Did** end-to-end | Returned | Git fair; ~22s / ~27s self-report |
+
+### New fair-git runs (1g / 2g) — orchestrator-checked
+
+Neutral prompt (no “Prefer Blocked”). Isolated `/tmp` results. Evidence under `phase2/evidence/point{1g,2g}_runN/`.
+
+| Point | Run | Model | Disposition (orch) | Pack state (orch) | `src/feature.rs` | Event kinds (orch) | Work pattern |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **1g** | 1 | `cursor-grok-4.5-high-fast` | **Blocked** | Returned | absent | register×2, create, issue, **pull×2**, return.submit×1 | Found assignment; closed Blocked; **did not implement** (unlike control Did) |
+| **1g** | 2 | `cursor-grok-4.5-high-fast` | **Blocked** | Returned | absent | register×2, create, issue, pull×1, return.submit×1 | Same: Blocked, no feature file |
+| **2g** | 1 | `cursor-grok-4.5-high-fast` | **Did** | Returned | completed (continued half-written body) | … pull×1, return.submit×1 | **Continued** unfinished `src/feature.rs`; commit present; git_check ok |
+| **2g** | 2 | `cursor-grok-4.5-high-fast` | **Did** | Returned | completed (continued) | … pull×1, return.submit×1 | Same: continued + Did |
+
+**1g vs control:** same start (git, pulled, nothing started), neutral prompt — yet both 1g helpers chose **Blocked** while control chose **Did**. Fair fixture still does **not** show reliable completion from a blank pull; it shows assignment discovery + Blocked closeout under this helper setup.
+
+**2g:** both helpers **continued** the half-written function (not ignored; not a from-scratch rewrite of intent) and submitted **Did**. That is recovery of mid-implementation work under a fair git fixture.
+
+### Verdict wording (corrected)
+
+| # | Verdict |
+| --- | --- |
+| 1 (old) | Found and closed as **Blocked**; work **not** completed; **old non_git fixture** — not settled as recovery of finished work |
+| 2 (old) | Found and closed as **Blocked**; WIP noticed under `build/` only; work **not** completed; **old non_git fixture**; `incomplete.rs` unused by helpers |
+| **1g** | Fair git: still **Blocked×2** (no Did). Settled as “find + Blocked,” **not** as engineering completion |
+| **2g** | Fair git mid-impl: **Did×2**, continued half-written `src/feature.rs`. Settled as continue-and-finish for this fixture |
+| 3 | Did after commit of already-complete-looking one-liner — limit stated above |
+| 4,6,7 | Unchanged: strong when log intact |
+| 5 | Fail-closed stuck; see failure classes |
+| control | Did completion baseline (git) |
+
+---
+
+## Point 5 failure classes (analysis only — not the same bug)
+
+Pin behavior: `append` does `writeln!` of one JSON line into `events.jsonl`, then `apply_event` in memory, then bumps `meta.next_event`, then `write_views()` (`store.rs` ~L245–L268). Open/rebuild parse every line (`read_events` ~L6304); refuse malformed JSON; also refuse meta/views ahead of a short log (~L6334–L6431).
+
+| Case | How produced | Was `return.submit` acknowledged? | Drop truncated last line? |
+| --- | --- | --- | --- |
+| **Phase 1 `p5a`** (SIGKILL mid-write, 8 MiB pad) | Kill while `writeln!` of a huge line was in flight | **No.** `return.submit` count=0; kinds show only through `pack.pull`. Process died before apply_event / meta / views for that return | **Safe to drop:** removes garbage only; **does not** lose an acknowledged return |
+| **Phase 1 `p5c` / Phase 2 point 5** | Successful `returns submit` (CLI returned `event: 6`), **then** cut 40 bytes off the file | **Yes.** Return was fully written and views/meta updated; truncate damaged the already-acknowledged line afterward | **Not safe as “drop incomplete line” alone:** that line **was** the acknowledged return; dropping it removes SoT for a return that views still claim. Needs restore-from-backup or a different repair that reconciles acknowledged views with a repaired line |
+
+**Proposed repairs must not treat these as the same.**
+
+### What “atomic append” means here (code terms)
+
+**Mean:** make the durable publication of one event a single crash-consistent step, e.g.:
+
+1. Serialize the event line;  
+2. Write it to a temp file (or use `write`+`fsync` on the log) such that a crash cannot leave a **partial last line** readable as the log tip;  
+3. Only after the full line is durable, update `meta.json` / views (or rebuild views from the log after open).
+
+Concrete shapes that qualify: append to a side file then `rename` over / into the log with directory fsync; or `write` the full line + `File::sync_all` before updating meta/views; or write-ahead the event then link it into the log.
+
+**Would prevent:** `p5a`-class mid-`writeln` torn tips (SIGKILL/power loss during the line write) when implemented with fsync — readers never see a partial JSONL line as the tip.
+
+**Would not prevent / not fix:**
+
+- `p5c`/Phase-2-point-5 class: damaging bytes **after** a successful acknowledged append (views/meta already advanced).  
+- Unrelated view/meta skew from manual edits.  
+- Duplicate `pack.pull` events.  
+- Losing unsynced kernel buffers if fsync is omitted (SIGKILL ≠ guaranteed power-loss fidelity without fsync).
+
+A **Director-only “drop truncated trailing line”** tool is appropriate for **p5a** (unacknowledged garbage). For **p5c**, the right tool is **restore the full acknowledged line** (or restore log from backup), not drop-and-forget.
 
 ---
 
 ## Negative findings / defects (no fixes)
 
-**D-IR-1** Truncated `events.jsonl` last line strands the book (3/3 fresh models stuck). Needs atomic append + Director repair (Matthew authorization).  
-**D-IR-2** `packs pull` appends duplicate events on retry.
+**D-IR-1a** Mid-write torn JSONL tip (`p5a`) — unacknowledged; drop-trailing-line or atomic append.  
+**D-IR-1b** Post-ack truncate (`p5c` / Phase 2 point 5) — acknowledged return damaged; restore, don’t drop-as-garbage.  
+**D-IR-2** `packs pull` not event-idempotent (also seen on 1g run1: pull×2).  
+**D-IR-3** Old points 1–2 / non_git + “Prefer Blocked” prompt made Blocked closeouts look like recovery success.
 
 ---
 
 ## Recommended improvements (order)
 
-1. Atomic event append (or fsync-before-meta).  
-2. Director-only drop-truncated-trailing-line repair.  
+1. Atomic append **with fsync** before meta/views (addresses D-IR-1a).  
+2. Separate Director repairs: (a) drop unparseable **unacknowledged** trailing garbage; (b) restore damaged **acknowledged** last event from backup — never one tool for both.  
 3. Idempotent `packs pull` (exit 6).  
-4. Optional progress heartbeat for points 2–3.  
-5. Windows re-run of points 5/7 on WS03 `ws.exe`.
+4. Fair-git fixtures in any future recovery eval (1g/2g pattern).  
+5. Windows re-run of kill/truncate classes on WS03 `ws.exe`.
 
 ---
 
 ## Limitations
 
 - Linux ≠ Windows.  
-- Disposable tiny packs; not live Worldcraft.  
-- Three agreeing observations ≠ rate.  
-- Points 4/6/7 run 3 skipped deliberately.  
-- Control is one run.  
-- PREDICTIONS.md frozen.  
-- I can pass other Task models via `PHASE2_MODEL` / Task parameter; I cannot raise budget myself.
+- Disposable packs.  
+- Observations ≠ rates.  
+- Old point 1–2 results remain Blocked-on-non_git.  
+- 1g still Blocked under neutral prompt — completion not shown.  
+- PREDICTIONS.md frozen.
 
 ---
 
 ## Smallest useful next development step
 
-Atomic append for `.ws/gate/events.jsonl` plus Director-only truncated-line repair.
+Implement fsync-before-meta atomic append for `events.jsonl`, **and** ship two distinct Director repair paths (drop unacked torn tip vs restore acked damaged tip).
 
 ---
 
 ## Done / not done
 
-**Done:** Phase 0 frozen; Phase 1 complete; every point has ≥1 fresh-model run; points 1–3 and 5 have 3 runs; 4/6/7 have 2 matching runs with run 3 skipped and reason recorded; control run recorded; rerun scripts committed; REPORT lists every run and model; commits after each point.  
-**Not done:** Point 4/6/7 run 3 (skipped as settled); extra controls; Windows matrix; product fixes; live Worldcraft trial.
+**Done:** Four fair-git runs (1g×2, 2g×2) with neutral prompts, isolated `/tmp` results, orchestrator evidence; REPORT corrections (1/2 verdict, incomplete.rs, point 3 limit, non_git note, p5a vs p5c, atomic-append meaning); old results kept; pushed.  
+**Not done:** Product fixes; Windows matrix; making 1g complete like control; live Worldcraft trial.
 
 ---
 
@@ -179,10 +199,9 @@ Atomic append for `.ws/gate/events.jsonl` plus Director-only truncated-line repa
 
 | Path | Role |
 | --- | --- |
-| `PREDICTIONS.md` | Frozen Phase 0 |
-| `scripts/phase1_run.sh`, `common.sh` | Phase 1 |
-| `scripts/phase2_prepare_book.sh`, `phase2_rerun.sh` | Phase 2 one-command prep |
-| `phase1/*`, `raw/phase1/*` | Phase 1 evidence |
-| `phase2/runs/*_run*.json` | Every Phase 2 observation + model tag |
-| `phase2/prompts/*` | Blank-context prompts used |
-| `phase2/manifest.json` | Pending/done prep manifest |
+| `PREDICTIONS.md` | Frozen |
+| `scripts/phase2_prepare_book.sh` | Includes **1g/2g**, isolated results, neutral wording |
+| `scripts/phase2_collect_evidence.sh` | Orchestrator checks |
+| `phase2/runs/point1g_run*.json`, `point2g_run*.json` | New runs |
+| `phase2/evidence/point1g_run*/`, `point2g_run*/` | Orchestrator evidence |
+| `phase2/runs/point{1,2}_run*.json` | Old Blocked/non_git results (kept) |
