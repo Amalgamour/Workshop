@@ -1,0 +1,28 @@
+{
+  "updated_unix": 1798072294,
+  "prepared_this_invocation": 2,
+  "skipped_existing": 0,
+  "pending_helper_launches": [
+    {
+      "point": "5",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point5_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point5_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point5_run2",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "5",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point5_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point5_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point5_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    }
+  ],
+  "completed_results": [],
+  "rerun_command": "WS_BIN=/tmp/ws-fc3f249-build/target/release/ws PHASE2_MODEL=<model> bash jobs/2026-12-23-interrupted-recovery/scripts/phase2_rerun.sh",
+  "helper_note": "Launch one blank-context same-machine Task per pending prompt_path; do not tell the helper it is a recovery test. Write result JSON to result_path. No new cloud sessions."
+}
