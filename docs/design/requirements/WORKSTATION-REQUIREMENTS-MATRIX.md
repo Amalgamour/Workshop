@@ -29,15 +29,15 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 
 | Status | Count |
 | --- | ---: |
-| built | 97 |
+| built | 99 |
 | partly | 75 |
-| not built | 12 |
+| not built | 10 |
 | ruled deferred | 1 |
 | **total** | **185** |
 
 ## Practice proving (branch `practice/fire-sale-2026-12-17-matrix-tests`)
 
-24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11); **3.2** is **`partly`** (Dec 2026 review) → **97 / 75 / 12 / 1 / 185**.
+24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11); **3.2** is **`partly`** (Dec 2026 review). Practice `fire-sale-2026-12-24-matrix-gaps` proves **2.33** and **9.13** → **99 / 75 / 10 / 1 / 185**.
 
 ## Matrix
 
@@ -84,7 +84,7 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 | 2.30 | 2.30 | 2.30 | A way to retrieve events since a known checkpoint. | built | `cargo test --test practice_matrix_rows row_2_30_events_list_since_checkpoint` | practice_matrix_rows (fire sale job 3). |
 | 2.31 | 2.31 | 2.31 | Access to the actual worker output, questions and evidence. | built | `cargo test --test pass14_returns submit_collects_evidence_and_process_output` |  |
 | 2.32 | 2.32 | 2.32 | Clear distinction between a requested action and a successfully completed action. | built | `cargo test --test pass14_returns submit_collects_evidence_and_process_output` |  |
-| 2.33 | 2.33 | 2.33 | No screen scraping / simulated keyboard / fragile terminal state | not built |  | Policy/UX constraint; gate CLI is non-interactive JSON today, but no dedicated proving test pins anti-scraping. |
+| 2.33 | 2.33 | 2.33 | No screen scraping / simulated keyboard / fragile terminal state | built | `cargo test --test fire_sale_2026_12_24_matrix_gaps row_2_33_json_cli_works_without_tty_or_stdin` · `cargo test --test fire_sale_2026_12_24_matrix_gaps row_2_33_piped_empty_stdin_does_not_hang` · `cargo test --test fire_sale_2026_12_24_matrix_gaps row_2_33_json_shape_stable_across_two_invocations` | Dedicated closed-stdin / piped-EOF JSON CLI proofs (practice/fire-sale-2026-12-24-matrix-gaps). |
 | 3.1 | 3.1 | 3.1 | Worker identity. | built | `cargo test --test practice_matrix_rows row_3_1_worker_identity_on_status` | practice_matrix_rows (fire sale job 3). |
 | 3.2 | 3.2 | 3.2 | Model and actual provider. | partly | `cargo test --test practice_matrix_rows row_3_2_model_and_provider_on_status` | practice_matrix_rows (fire sale job 3). Echoes registered model/provider only — not a live “actual provider” check (Codex wording). |
 | 3.3 | 3.3 | 3.3 | Executable and verified version. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
@@ -196,7 +196,7 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 | 9.10 | 9.10 | 9.10 | Replacement Prime must answer: Relevant files/commits? | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 9.11 | 9.11 | 9.11 | Replacement Prime must answer: What must happen next? | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 9.12 | 9.12 | 9.12 | Prefer one structured continuity command plus drill-down | partly | `cargo test --test pass11_bugs elevate_retry_is_already_done_6_no_duplicate` | Idempotent elevate only (BUILD-PLAN 9.12 cluster). |
-| 9.13 | 9.13 | 9.13 | Policy for abandoned processes, stale locks, duplicate assignments, incomplete returns | not built |  | No stale-lock/duplicate-assign dedicated test read. |
+| 9.13 | 9.13 | 9.13 | Policy for abandoned processes, stale locks, duplicate assignments, incomplete returns | built | `cargo test --test fire_sale_2026_12_24_matrix_gaps row_9_13_abandoned_process_reconciled_on_status` · `cargo test --test fire_sale_2026_12_24_matrix_gaps row_9_13_stale_lock_files_do_not_block_gate` · `cargo test --test fire_sale_2026_12_24_matrix_gaps row_9_13_duplicate_assignment_refused_for_non_builder` · `cargo test --test fire_sale_2026_12_24_matrix_gaps row_9_13_incomplete_return_refused_and_truncated_log_fail_closed` | Dedicated proofs (practice/fire-sale-2026-12-24-matrix-gaps): dead-pid reconcile; leftover `.lock` ignored; non-builder pull refused + tip preserve; empty Did refuse + truncated log fail-closed. |
 | 10.1 | 10.1 | 10.1 | See active projects and workers. | built | `cargo test --test pass18_director_tui show_projects_lists_active_project_and_workers` |  |
 | 10.2 | 10.2 | 10.2 | Inspect assignments. | built | `cargo test --test pass18_director_tui show_workers_is_director_active_workers_view` |  |
 | 10.3 | 10.3 | 10.3 | Read worker questions and returns. | built | `cargo test --test pass18_director_tui show_assignment_inspects_pack` |  |
