@@ -1,0 +1,10 @@
+cmd: returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN-did.json --as grok-01
+{
+  "code": "refused",
+  "command": "returns",
+  "data": {},
+  "error": "files_changed does not match git diff e5ce2d0282cecff3592703adf317def1a76b806f..e5ce2d0282cecff3592703adf317def1a76b806f: claimed=[\"src/feature.rs\"] git=[\"src/seed.rs\"]",
+  "exit_code": 3,
+  "ok": false
+}
+retry_exit=3

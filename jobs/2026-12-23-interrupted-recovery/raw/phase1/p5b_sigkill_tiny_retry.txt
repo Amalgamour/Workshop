@@ -1,0 +1,10 @@
+cmd: returns submit --id A001 --disposition Blocked --file workers/grok-01/assignment/A001/RETURN-blocked.json --as grok-01
+{
+  "code": "already_done",
+  "command": "returns",
+  "data": {},
+  "error": "return already submitted for pack A001 (content_hash 4734cc9b5792ee84908bca10d4c1545a3ad883cfc0426518bf0719ee5b30a92d)",
+  "exit_code": 6,
+  "ok": false
+}
+retry_exit=6

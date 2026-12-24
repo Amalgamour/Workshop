@@ -1,0 +1,10 @@
+cmd: returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN.json --as grok-01
+{
+  "code": "refused",
+  "command": "returns",
+  "data": {},
+  "error": "Did return refused: every item is done:false (empty return)",
+  "exit_code": 3,
+  "ok": false
+}
+retry_exit=3

@@ -1,0 +1,43 @@
+=== gate verify ===
+{
+  "command": "gate",
+  "data": {
+    "events": 8,
+    "next_event": 9,
+    "ok": true,
+    "project_name": "ir-recovery-git",
+    "views_match_log": true
+  },
+  "ok": true
+}
+verify_exit=0
+=== gate rebuild ===
+{
+  "command": "gate",
+  "data": {
+    "events": 8,
+    "knowledge": 0,
+    "next_event": 9,
+    "next_qid": 1,
+    "ok": true,
+    "packs": 1,
+    "project_paused": false,
+    "rebuilt": true,
+    "workers": 2
+  },
+  "ok": true
+}
+rebuild_exit=0
+=== gate verify after rebuild ===
+{
+  "command": "gate",
+  "data": {
+    "events": 8,
+    "next_event": 9,
+    "ok": true,
+    "project_name": "ir-recovery-git",
+    "views_match_log": true
+  },
+  "ok": true
+}
+verify_after_rebuild_exit=0

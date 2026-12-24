@@ -1,0 +1,10 @@
+cmd: returns submit --id A001 --disposition Blocked --file workers/grok-01/assignment/A001/RETURN-blocked.json --as grok-01
+{
+  "code": "error",
+  "command": "returns",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 1177); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+retry_exit=1

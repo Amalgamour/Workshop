@@ -1,0 +1,79 @@
+=== START.md (first 60 lines) ===
+# Worker grok-01
+
+Codex §4 workspace. This folder is your isolated place to experiment, build, test and document.
+
+## Layout
+
+- `assignment/` — pulled packs (PACK + empty RETURN forms)
+- `build/` — experimental code (not integrated engineering)
+- `tests/` — worker-local checks
+- `evidence/` — per-pack evidence sandboxes
+- `return/` — return provenance copies
+
+## software-enforced (Workstation refuses)
+
+- Your worker id cannot escape `workers/` (no `/`, `\`, or `..`).
+- `returns submit --file` must point inside `workers/grok-01/`.
+- Cross-worker isolation: a live write into another worker's folder refuses the return (exit 3).
+The pull fence stores peer path hashes in `.ws/gate/events.jsonl`. Peer `pack.pull`/`return.submit`
+allow only that peer's pack-scoped assignment/return/evidence dirs — not whole evidence roots, build/, or yours writing into them.
+(Landlock process sandbox is not required for Stage 0.5; return-time path attribution is software-enforced.)
+`files_changed` paths under `workers/<other>/` are refused.
+- Pack `file-permissions` (when set) is may-touch: Did `files_changed` outside the grant refuses (exit 3).
+- Roles: pull/return need builder capability; check submit needs checker capability; Prime creates/issues/accepts.
+- Project protected paths (world rules, acceptance fixtures) are hashed when a pack is assigned.
+On return, any change is never silent: without grant coverage the return is refused (exit 3) and logged;
+with grant coverage the return is accepted and a protected-change event names files and hashes.
+- `workers cleanup` moves this tree to `.ws/gate/archive/grok-01/<timestamp>/` and logs it — never deletes.
+Failed experiments remain recoverable in the archive; accepted work stays in the gate log.
+- Official state is `.ws/gate/events.jsonl`. Returns record pack id, worker, predecessor/event seq, and content hash.
+- ASSUME-GATE-WORKTREE-1: Stage 0.5 does not create git worktrees (avoids expanding a sparse primary checkout).
+
+## instruction (you must follow; not machine-enforced here)
+
+- Keep experiments under `build/` / `tests/` / `evidence/`; do not merge into integrated engineering without Prime.
+
+=== assignment tip listing ===
+total 12
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 .
+drwxr-xr-x 7 ubuntu ubuntu 4096 Dec 24 00:28 ..
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 A001
+total 28
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 .
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 ..
+-rw-r--r-- 1 ubuntu ubuntu 1616 Dec 24 00:28 PACK.json
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 r1-e76a3e6f
+-rw-r--r-- 1 ubuntu ubuntu  643 Dec 24 00:28 RETURN-blocked.json
+-rw-r--r-- 1 ubuntu ubuntu  700 Dec 24 00:28 RETURN.json
+-rw-r--r-- 1 ubuntu ubuntu  433 Dec 24 00:28 RETURN.txt
+
+=== packs inspect A001 ===
+{
+  "code": "error",
+  "command": "packs",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 1177); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+
+=== handoff export (truncated) ===
+{
+  "code": "error",
+  "command": "handoff",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 1177); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+
+=== packs ready-for-check (if available) ===
+{
+  "code": "error",
+  "command": "packs",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 1177); repair the log",
+  "exit_code": 1,
+  "ok": false
+}

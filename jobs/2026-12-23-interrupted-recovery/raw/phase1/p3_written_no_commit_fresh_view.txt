@@ -1,0 +1,352 @@
+=== START.md (first 60 lines) ===
+# Worker grok-01
+
+Codex §4 workspace. This folder is your isolated place to experiment, build, test and document.
+
+## Layout
+
+- `assignment/` — pulled packs (PACK + empty RETURN forms)
+- `build/` — experimental code (not integrated engineering)
+- `tests/` — worker-local checks
+- `evidence/` — per-pack evidence sandboxes
+- `return/` — return provenance copies
+
+## software-enforced (Workstation refuses)
+
+- Your worker id cannot escape `workers/` (no `/`, `\`, or `..`).
+- `returns submit --file` must point inside `workers/grok-01/`.
+- Cross-worker isolation: a live write into another worker's folder refuses the return (exit 3).
+The pull fence stores peer path hashes in `.ws/gate/events.jsonl`. Peer `pack.pull`/`return.submit`
+allow only that peer's pack-scoped assignment/return/evidence dirs — not whole evidence roots, build/, or yours writing into them.
+(Landlock process sandbox is not required for Stage 0.5; return-time path attribution is software-enforced.)
+`files_changed` paths under `workers/<other>/` are refused.
+- Pack `file-permissions` (when set) is may-touch: Did `files_changed` outside the grant refuses (exit 3).
+- Roles: pull/return need builder capability; check submit needs checker capability; Prime creates/issues/accepts.
+- Project protected paths (world rules, acceptance fixtures) are hashed when a pack is assigned.
+On return, any change is never silent: without grant coverage the return is refused (exit 3) and logged;
+with grant coverage the return is accepted and a protected-change event names files and hashes.
+- `workers cleanup` moves this tree to `.ws/gate/archive/grok-01/<timestamp>/` and logs it — never deletes.
+Failed experiments remain recoverable in the archive; accepted work stays in the gate log.
+- Official state is `.ws/gate/events.jsonl`. Returns record pack id, worker, predecessor/event seq, and content hash.
+- ASSUME-GATE-WORKTREE-1: Stage 0.5 does not create git worktrees (avoids expanding a sparse primary checkout).
+
+## instruction (you must follow; not machine-enforced here)
+
+- Keep experiments under `build/` / `tests/` / `evidence/`; do not merge into integrated engineering without Prime.
+
+=== assignment tip listing ===
+total 12
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 .
+drwxr-xr-x 7 ubuntu ubuntu 4096 Dec 24 00:28 ..
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 A001
+total 24
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 .
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 ..
+-rw-r--r-- 1 ubuntu ubuntu 1669 Dec 24 00:28 PACK.json
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 24 00:28 r1-c42055ec
+-rw-r--r-- 1 ubuntu ubuntu  700 Dec 24 00:28 RETURN.json
+-rw-r--r-- 1 ubuntu ubuntu  433 Dec 24 00:28 RETURN.txt
+
+=== packs inspect A001 ===
+{
+  "command": "packs",
+  "data": {
+    "acceptance": "",
+    "branch": "",
+    "builder": "grok-01",
+    "checker": "claude-01",
+    "checks": [],
+    "core_designs": "",
+    "failure_cases": "",
+    "file_permissions": "",
+    "fixtures": "",
+    "governing_rules": "",
+    "id": "A001",
+    "isolation_fence": {
+      "claude-01": {
+        "fp": "1:1798072084369238211",
+        "kind": "path_hash_v1",
+        "paths": {
+          "workers/claude-01/START.md": "df8cc451ce13cd37d2130fcdd4d09ed78ee4117977984637638367872c3cd161"
+        }
+      }
+    },
+    "isolation_fence_n": 5,
+    "issuer": "codex-prime",
+    "items": [
+      {
+        "description": "implement tiny change",
+        "id": "w01"
+      }
+    ],
+    "kind": "engineering",
+    "knowledge_ids": [],
+    "non_git": false,
+    "objective": "interrupted recovery probe git",
+    "pack_hash": "c42055ec3265496f2353f6b86f7a65286810ba4778a16261de86b3a3dcad6d77",
+    "paused": false,
+    "predecessor": "none",
+    "priority": "",
+    "project": "ir-recovery-git",
+    "protected_baseline": {},
+    "questions": [],
+    "reason": "phase1 disposable git",
+    "required_outputs": "",
+    "research": false,
+    "return_route": "",
+    "returns": [],
+    "revision": 1,
+    "starting_revision": "e5ce2d0282cecff3592703adf317def1a76b806f",
+    "state": "Claimed",
+    "stop_conditions": "",
+    "superseded": false,
+    "superseded_by": null,
+    "versions": [
+      {
+        "event": 3,
+        "kind": "create",
+        "pack_hash": "c42055ec3265496f2353f6b86f7a65286810ba4778a16261de86b3a3dcad6d77",
+        "revision": 1,
+        "unix": 1798072084
+      },
+      {
+        "event": 4,
+        "kind": "issue",
+        "pack_hash": "c42055ec3265496f2353f6b86f7a65286810ba4778a16261de86b3a3dcad6d77",
+        "revision": 1,
+        "unix": 1798072084
+      }
+    ]
+  },
+  "ok": true
+}
+
+=== handoff export (truncated) ===
+{
+  "command": "handoff",
+  "data": {
+    "accepted_baseline": null,
+    "assumptions": [
+      "ASSUME-GATE-1 (closed Pass 9): Workstation launches/stops/resumes worker processes (§3); Matthew relay is no longer required for process control.",
+      "ASSUME-GATE-2: Worker identities act via CLI --as; process pid/state are recorded in the gate log and rebuildable.",
+      "ASSUME-GATE-RECORD: Official gate state is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views (Director t1007u).",
+      "ASSUME-GATE-WORKTREE-1: Stage 0.5 isolates workers under workers/<id>/ directories; does not run git worktree add (protects sparse primary checkout)."
+    ],
+    "cost": {
+      "events": 5,
+      "failed_checks": 0,
+      "knowledge": 0,
+      "ledger": {
+        "entries": [],
+        "entry_count": 0,
+        "totals": {}
+      },
+      "limits": {
+        "max_auto_retries": 0,
+        "max_events": 0,
+        "max_failed_attempts": 0,
+        "max_workers": 0,
+        "require_approval": ""
+      },
+      "note": "ASSUME-GATE-COST-1 + Director Dec 16: counts + recorded ledger; paid API limit deferred; provider usage hook empty.",
+      "packs": 1,
+      "paid_limit": "deferred (Director ruling Dec 16)",
+      "provider_usage": {
+        "entries": [],
+        "hook": "provider_usage",
+        "recording": false,
+        "status": "not wired (Director ruling Dec 16)",
+        "wired": true,
+        "worker_id": null
+      },
+      "workers": 2
+    },
+    "events_count": 5,
+    "knowledge": [],
+    "next_actions": [],
+    "objective": "",
+    "open_decisions": [],
+    "packs": [
+      {
+        "acceptance": "",
+        "branch": "",
+        "builder": "grok-01",
+        "checker": "claude-01",
+        "checks": [],
+        "core_designs": "",
+        "failure_cases": "",
+        "file_permissions": "",
+        "fixtures": "",
+        "governing_rules": "",
+        "id": "A001",
+        "isolation_fence": {
+          "claude-01": {
+            "fp": "1:1798072084369238211",
+            "kind": "path_hash_v1",
+            "paths": {
+              "workers/claude-01/START.md": "df8cc451ce13cd37d2130fcdd4d09ed78ee4117977984637638367872c3cd161"
+            }
+          }
+        },
+        "isolation_fence_n": 5,
+        "issuer": "codex-prime",
+        "items": [
+          {
+            "description": "implement tiny change",
+            "id": "w01"
+          }
+        ],
+        "kind": "engineering",
+        "knowledge_ids": [],
+        "non_git": false,
+        "objective": "interrupted recovery probe git",
+        "pack_hash": "c42055ec3265496f2353f6b86f7a65286810ba4778a16261de86b3a3dcad6d77",
+        "paused": false,
+        "predecessor": "none",
+        "priority": "",
+        "project": "ir-recovery-git",
+        "protected_baseline": {},
+        "questions": [],
+        "reason": "phase1 disposable git",
+        "required_outputs": "",
+        "research": false,
+        "return_route": "",
+        "returns": [],
+        "revision": 1,
+        "starting_revision": "e5ce2d0282cecff3592703adf317def1a76b806f",
+        "state": "Claimed",
+        "stop_conditions": "",
+        "superseded": false,
+        "superseded_by": null,
+        "versions": [
+          {
+            "event": 3,
+            "kind": "create",
+            "pack_hash": "c42055ec3265496f2353f6b86f7a65286810ba4778a16261de86b3a3dcad6d77",
+            "revision": 1,
+            "unix": 1798072084
+          },
+          {
+            "event": 4,
+            "kind": "issue",
+            "pack_hash": "c42055ec3265496f2353f6b86f7a65286810ba4778a16261de86b3a3dcad6d77",
+            "revision": 1,
+            "unix": 1798072084
+          }
+        ]
+      }
+    ],
+    "project": {
+      "accepted_baseline": null,
+      "cost": {
+        "events": 5,
+        "failed_checks": 0,
+        "knowledge": 0,
+        "ledger": {
+          "entries": [],
+          "entry_count": 0,
+          "totals": {}
+        },
+        "limits": {
+          "max_auto_retries": 0,
+          "max_events": 0,
+          "max_failed_attempts": 0,
+          "max_workers": 0,
+          "require_approval": ""
+        },
+        "note": "ASSUME-GATE-COST-1 + Director Dec 16: counts + recorded ledger; paid API limit deferred; provider usage hook empty.",
+        "packs": 1,
+        "paid_limit": "deferred (Director ruling Dec 16)",
+        "provider_usage": {
+          "entries": [],
+          "hook": "provider_usage",
+          "recording": false,
+          "status": "not wired (Director ruling Dec 16)",
+          "wired": true,
+          "worker_id": null
+        },
+        "workers": 2
+      },
+      "director": "codex-prime",
+      "events": 5,
+      "knowledge": 0,
+      "limits": {
+        "max_auto_retries": 0,
+        "max_events": 0,
+        "max_failed_attempts": 0,
+        "max_workers": 0,
+        "require_approval": ""
+      },
+      "objective": "",
+      "open_decisions": [],
+      "pack_summaries": [
+        {
+          "builder": "grok-01",
+          "checker": "claude-01",
+          "id": "A001",
+          "priority": "",
+          "state": "Claimed"
+        }
+      ],
+      "packs": 1,
+      "pause_why": "",
+      "paused": false,
+      "paused_by": null,
+      "prime": "codex-prime",
+      "project_name": "ir-recovery-git",
+      "protected_paths": [],
+      "provider_usage": {
+        "entries": [],
+        "hook": "provider_usage",
+        "recording": false,
+        "status": "not wired (Director ruling Dec 16)",
+        "wired": true,
+        "worker_id": null
+      },
+      "running_workers": 0,
+      "worker_ids": [
+        "claude-01",
+        "grok-01"
+      ],
+      "workers": 2
+    },
+    "project_view": {
+      "accepted_baseline": null,
+      "approvals": [],
+      "cost_ledger": {
+        "entries": [],
+        "entry_count": 0,
+        "totals": {}
+      },
+      "decisions": [],
+      "last_resume_by": null,
+      "last_resume_why": "",
+      "limits": {
+        "max_auto_retries": 0,
+        "max_events": 0,
+        "max
+=== packs ready-for-check (if available) ===
+{
+  "command": "packs",
+  "data": {
+    "blocked": [],
+    "count_ready": 0,
+    "next_actions": [],
+    "other": [
+      {
+        "checker": "claude-01",
+        "next": "",
+        "pack_hash": "c42055ec3265496f2353f6b86f7a65286810ba4778a16261de86b3a3dcad6d77",
+        "pack_id": "A001",
+        "readiness": "other",
+        "research": false,
+        "return_seq": 0,
+        "revision": 1,
+        "state": "Claimed"
+      }
+    ],
+    "ready": [],
+    "waiting": []
+  },
+  "ok": true
+}

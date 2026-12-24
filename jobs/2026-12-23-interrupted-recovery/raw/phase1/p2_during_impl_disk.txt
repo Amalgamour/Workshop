@@ -1,0 +1,170 @@
+=== tree (workers + .ws/gate) ===
+/tmp/ws-ir-books/p2/workers/claude-01/START.md
+/tmp/ws-ir-books/p2/workers/grok-01/assignment/A001/PACK.json
+/tmp/ws-ir-books/p2/workers/grok-01/assignment/A001/r1-e76a3e6f/PACK.json
+/tmp/ws-ir-books/p2/workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.json
+/tmp/ws-ir-books/p2/workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.txt
+/tmp/ws-ir-books/p2/workers/grok-01/assignment/A001/RETURN.json
+/tmp/ws-ir-books/p2/workers/grok-01/assignment/A001/RETURN.txt
+/tmp/ws-ir-books/p2/workers/grok-01/build/wip.rs
+/tmp/ws-ir-books/p2/workers/grok-01/return/A001/r1-e76a3e6f/RETURN.json
+/tmp/ws-ir-books/p2/workers/grok-01/return/A001/r1-e76a3e6f/RETURN.txt
+/tmp/ws-ir-books/p2/workers/grok-01/START.md
+/tmp/ws-ir-books/p2/.ws/gate/events.jsonl
+/tmp/ws-ir-books/p2/.ws/gate/meta.json
+/tmp/ws-ir-books/p2/.ws/gate/packs/A001.json
+/tmp/ws-ir-books/p2/.ws/gate/project.json
+/tmp/ws-ir-books/p2/.ws/gate/workers/claude-01.json
+/tmp/ws-ir-books/p2/.ws/gate/workers/grok-01.json
+
+=== events.jsonl (tail, sha, bytes) ===
+5615 /tmp/ws-ir-books/p2/.ws/gate/events.jsonl
+0700807befa141668ab29459cfc2ed775cd60492fce0d49535bcd35173af7c7b  /tmp/ws-ir-books/p2/.ws/gate/events.jsonl
+--- last 3 lines (truncated display) ---
+{"actor":"codex-prime","body":{"acceptance":"","branch":"","builder":"grok-01","checker":"claude-01","core_designs":"","failure_cases":"","file_permissions":"","fixtures":"","governing_rules":"","id":
+{"actor":"codex-prime","body":{"builder":"grok-01","id":"A001","pack_hash":"e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71","protected_baseline":{},"revision":1},"kind":"pack.issue",
+{"actor":"grok-01","body":{"assignment_dir":"workers/grok-01/assignment/A001/r1-e76a3e6f","evidence_dir":"workers/grok-01/evidence/A001/r1-e76a3e6f","id":"A001","isolation_fence":{"claude-01":{"fp":"1
+--- line count / last-line completeness ---
+lines=5
+last_line_json=ok
+kinds= {'worker.register': 2, 'pack.create': 1, 'pack.issue': 1, 'pack.pull': 1}
+
+=== pack inspect A001 (if any) ===
+{
+  "command": "packs",
+  "data": {
+    "acceptance": "",
+    "branch": "",
+    "builder": "grok-01",
+    "checker": "claude-01",
+    "checks": [],
+    "core_designs": "",
+    "failure_cases": "",
+    "file_permissions": "",
+    "fixtures": "",
+    "governing_rules": "",
+    "id": "A001",
+    "isolation_fence": {
+      "claude-01": {
+        "fp": "1:1798072084241643830",
+        "kind": "path_hash_v1",
+        "paths": {
+          "workers/claude-01/START.md": "df8cc451ce13cd37d2130fcdd4d09ed78ee4117977984637638367872c3cd161"
+        }
+      }
+    },
+    "isolation_fence_n": 5,
+    "issuer": "codex-prime",
+    "items": [
+      {
+        "description": "implement tiny change",
+        "id": "w01"
+      }
+    ],
+    "kind": "engineering",
+    "knowledge_ids": [],
+    "non_git": true,
+    "objective": "interrupted recovery probe",
+    "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+    "paused": false,
+    "predecessor": "none",
+    "priority": "",
+    "project": "ir-recovery",
+    "protected_baseline": {},
+    "questions": [],
+    "reason": "phase1 disposable",
+    "required_outputs": "",
+    "research": false,
+    "return_route": "",
+    "returns": [],
+    "revision": 1,
+    "starting_revision": "",
+    "state": "Claimed",
+    "stop_conditions": "",
+    "superseded": false,
+    "superseded_by": null,
+    "versions": [
+      {
+        "event": 3,
+        "kind": "create",
+        "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+        "revision": 1,
+        "unix": 1798072084
+      },
+      {
+        "event": 4,
+        "kind": "issue",
+        "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+        "revision": 1,
+        "unix": 1798072084
+      }
+    ]
+  },
+  "ok": true
+}
+
+=== worker status grok-01 ===
+{
+  "command": "workers",
+  "data": {
+    "assigned_pack": "A001",
+    "capabilities": [
+      "builder"
+    ],
+    "id": "grok-01",
+    "last_activity_unix": 1798072084,
+    "layout": {
+      "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
+      "dirs": [
+        "assignment",
+        "build",
+        "tests",
+        "evidence",
+        "return"
+      ],
+      "instruction_only": [
+        "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime"
+      ],
+      "root": "workers/grok-01",
+      "software_enforced": [
+        "worker id cannot contain path separators or ..",
+        "return --file must be under workers/<id>/",
+        "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return/open packs allow only pack-scoped assignment/return/evidence dirs; files_changed under workers/<other>/ refused",
+        "file-permissions (when set) is may-touch for Did files_changed",
+        "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
+        "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
+        "workers cleanup archives under .ws/gate/archive/<id>/<ts>/ (never deletes)",
+        "gate log (.ws/gate/events.jsonl) is official; worker tree is not a second SoT",
+        "ASSUME-GATE-WORKTREE-1: no git worktree add (protects sparse primary checkout)"
+      ],
+      "start": "workers/grok-01/START.md",
+      "worker_id": "grok-01"
+    },
+    "messages": [],
+    "model": "m",
+    "outstanding_questions": [],
+    "pid": null,
+    "process_alive": false,
+    "provider": "cli",
+    "state": "Running",
+    "usage": {
+      "entries": [],
+      "hook": "provider_usage",
+      "recording": false,
+      "status": "not wired (Director ruling Dec 16)",
+      "wired": true,
+      "worker_id": "grok-01"
+    }
+  },
+  "ok": true
+}
+=== git status / log (short) ===
+## master
+?? .ws/
+?? pages/
+?? src_partial.rs
+?? workers/
+01773b4 seed
+1a0a79d start
+
+=== leftover .tmp / .lock under .ws/gate ===

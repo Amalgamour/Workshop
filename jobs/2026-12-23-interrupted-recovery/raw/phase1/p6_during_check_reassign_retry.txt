@@ -1,0 +1,10 @@
+cmd: checks assign --id A001 --as codex-prime
+{
+  "code": "refused",
+  "command": "checks",
+  "data": {},
+  "error": "pack A001 state is \"Checking\"; checks assign needs Returned",
+  "exit_code": 3,
+  "ok": false
+}
+retry_exit=3

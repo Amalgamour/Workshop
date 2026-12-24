@@ -1,0 +1,39 @@
+{
+  "command": "packs",
+  "data": {
+    "accepted_baseline": {
+      "accepted_by": "codex-prime",
+      "accepted_unix": 1798072114,
+      "builder": "grok-01",
+      "by": "codex-prime",
+      "checker": "claude-01",
+      "files_changed": [
+        "src/feature.rs"
+      ],
+      "git_check": {
+        "files_changed": [
+          "src/feature.rs"
+        ],
+        "ok": true,
+        "returning_commit": "5cdf632a8c939bdb1ac1d737d909783d14b1a457",
+        "starting_commit": "c269d5e7289a2ddb855262bec076e1ac1f94fc49"
+      },
+      "issuer": "codex-prime",
+      "note": "ok",
+      "objective": "interrupted recovery probe git",
+      "pack_hash": "51279d6b6c17462ea06b942f9297ff2c785786e0f6529d9d89618b5b4aa918cd",
+      "pack_id": "A001",
+      "pack_revision": 1,
+      "return_content_hash": "6167035900e35c87e1bf02856822d38bb336f2beb363b5cc8da3a4c632a2f88d",
+      "returning_commit": "5cdf632a8c939bdb1ac1d737d909783d14b1a457",
+      "starting_commit": "c269d5e7289a2ddb855262bec076e1ac1f94fc49",
+      "state": "Accepted"
+    },
+    "event": 9,
+    "id": "A001",
+    "research": false,
+    "skip_code_baseline": false,
+    "state": "Accepted"
+  },
+  "ok": true
+}

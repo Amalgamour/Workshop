@@ -1,0 +1,182 @@
+[
+  {
+    "point": "1",
+    "case": "p1_after_pull",
+    "title": "After pull",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": 0,
+    "last_line_json": "ok",
+    "kill": "",
+    "counts": "pack.pull_count=2",
+    "pack_state_snippet": "    \"state\": \"Claimed\","
+  },
+  {
+    "point": "2",
+    "case": "p2_during_impl",
+    "title": "During implementation",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": null,
+    "last_line_json": "ok",
+    "kill": "",
+    "counts": "",
+    "pack_state_snippet": "    \"state\": \"Claimed\","
+  },
+  {
+    "point": "3",
+    "case": "p3_written_no_commit",
+    "title": "Written, no commit",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": 3,
+    "last_line_json": "ok",
+    "kill": "",
+    "counts": "",
+    "pack_state_snippet": "    \"state\": \"Claimed\","
+  },
+  {
+    "point": "4",
+    "case": "p4_committed_no_return",
+    "title": "Committed, no return",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": 6,
+    "last_line_json": "ok",
+    "kill": "",
+    "counts": "return.submit_count=1",
+    "pack_state_snippet": "    \"state\": \"Claimed\","
+  },
+  {
+    "point": "5a",
+    "case": "p5a_sigkill_large",
+    "title": "SIGKILL mid return (large)",
+    "gate": {
+      "verify": 1,
+      "rebuild": 1,
+      "verify_after_rebuild": 1
+    },
+    "retry_exit": 1,
+    "last_line_json": "TRUNCATED",
+    "kill": "before_bytes=5615 after_bytes=2097152 killed=1 landed_in_write_window=1",
+    "counts": "return.submit=0",
+    "pack_state_snippet": ""
+  },
+  {
+    "point": "5b",
+    "case": "p5b_sigkill_tiny",
+    "title": "SIGKILL mid return (tiny)",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": 6,
+    "last_line_json": "ok",
+    "kill": "before_bytes=5615 after_bytes=6832 killed=1 landed_in_write_window=1",
+    "counts": "",
+    "pack_state_snippet": "    \"state\": \"Returned\","
+  },
+  {
+    "point": "5c",
+    "case": "p5c_truncated_log",
+    "title": "Truncated events.jsonl",
+    "gate": {
+      "verify": 1,
+      "rebuild": 1,
+      "verify_after_rebuild": 1
+    },
+    "retry_exit": 1,
+    "last_line_json": "TRUNCATED",
+    "kill": "",
+    "counts": "",
+    "pack_state_snippet": ""
+  },
+  {
+    "point": "5d",
+    "case": "p5d_leftover_tmp_lock",
+    "title": "Leftover tmp/lock",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": 0,
+    "last_line_json": "ok",
+    "kill": "",
+    "counts": "",
+    "pack_state_snippet": "    \"state\": \"Claimed\","
+  },
+  {
+    "point": "6",
+    "case": "p6_during_check",
+    "title": "During checker review",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": null,
+    "last_line_json": "ok",
+    "kill": "",
+    "counts": "check.submit=1",
+    "pack_state_snippet": "    \"state\": \"Checking\","
+  },
+  {
+    "point": "7a",
+    "case": "p7a_checked_pre_closeout",
+    "title": "Checked, pre-closeout",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": null,
+    "last_line_json": "ok",
+    "kill": "",
+    "counts": "",
+    "pack_state_snippet": "    \"state\": \"Checked\","
+  },
+  {
+    "point": "7b",
+    "case": "p7b_sigkill_accept",
+    "title": "SIGKILL mid accept",
+    "gate": {
+      "verify": 0,
+      "rebuild": 0,
+      "verify_after_rebuild": 0
+    },
+    "retry_exit": 6,
+    "last_line_json": "ok",
+    "kill": "landed_in_write_window=1 before=7518 after=8380",
+    "counts": "pack.accept=1",
+    "pack_state_snippet": "      \"state\": \"Accepted\""
+  },
+  {
+    "point": "7c",
+    "case": "p7c_truncated_after_check",
+    "title": "Truncated after check",
+    "gate": {
+      "verify": 1,
+      "rebuild": 1,
+      "verify_after_rebuild": 1
+    },
+    "retry_exit": 1,
+    "last_line_json": "TRUNCATED",
+    "kill": "",
+    "counts": "",
+    "pack_state_snippet": ""
+  }
+]

@@ -1,0 +1,61 @@
+=== tree (workers + .ws/gate) ===
+/tmp/ws-ir-books/p5a/workers/claude-01/START.md
+/tmp/ws-ir-books/p5a/workers/grok-01/assignment/A001/PACK.json
+/tmp/ws-ir-books/p5a/workers/grok-01/assignment/A001/r1-e76a3e6f/PACK.json
+/tmp/ws-ir-books/p5a/workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.json
+/tmp/ws-ir-books/p5a/workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.txt
+/tmp/ws-ir-books/p5a/workers/grok-01/assignment/A001/RETURN-blocked.json
+/tmp/ws-ir-books/p5a/workers/grok-01/assignment/A001/RETURN.json
+/tmp/ws-ir-books/p5a/workers/grok-01/assignment/A001/RETURN.txt
+/tmp/ws-ir-books/p5a/workers/grok-01/return/A001/r1-e76a3e6f/RETURN.json
+/tmp/ws-ir-books/p5a/workers/grok-01/return/A001/r1-e76a3e6f/RETURN.txt
+/tmp/ws-ir-books/p5a/workers/grok-01/START.md
+/tmp/ws-ir-books/p5a/.ws/gate/events.jsonl
+/tmp/ws-ir-books/p5a/.ws/gate/meta.json
+/tmp/ws-ir-books/p5a/.ws/gate/packs/A001.json
+/tmp/ws-ir-books/p5a/.ws/gate/project.json
+/tmp/ws-ir-books/p5a/.ws/gate/workers/claude-01.json
+/tmp/ws-ir-books/p5a/.ws/gate/workers/grok-01.json
+
+=== events.jsonl (tail, sha, bytes) ===
+2097152 /tmp/ws-ir-books/p5a/.ws/gate/events.jsonl
+166be58cd79c17bbcf94eaab27043830fb97b446d694e84f5c5e813c6f3a4d48  /tmp/ws-ir-books/p5a/.ws/gate/events.jsonl
+--- last 3 lines (truncated display) ---
+{"actor":"codex-prime","body":{"builder":"grok-01","id":"A001","pack_hash":"e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71","protected_baseline":{},"revision":1},"kind":"pack.issue",
+{"actor":"grok-01","body":{"assignment_dir":"workers/grok-01/assignment/A001/r1-e76a3e6f","evidence_dir":"workers/grok-01/evidence/A001/r1-e76a3e6f","id":"A001","isolation_fence":{"claude-01":{"fp":"1
+{"actor":"grok-01","body":{"body":{"commands":[],"discoveries":"","disposition":"Blocked","disposition_choices":["Did","Blocked","Need"],"evidence":[],"expected":"","explanation":"blocked mid-flight f
+--- line count / last-line completeness ---
+lines=5
+last_line_json=TRUNCATED_OR_INVALID
+bad_line_at=6: Unterminated string starting at: line 1 column 180 (char 179)
+kinds= {'worker.register': 2, 'pack.create': 1, 'pack.issue': 1, 'pack.pull': 1}
+
+=== pack inspect A001 (if any) ===
+{
+  "code": "error",
+  "command": "packs",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 2091537); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+
+=== worker status grok-01 ===
+{
+  "code": "error",
+  "command": "workers",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 2091537); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+
+=== git status / log (short) ===
+## master
+?? .ws/
+?? pages/
+?? workers/
+01773b4 seed
+1a0a79d start
+
+=== leftover .tmp / .lock under .ws/gate ===

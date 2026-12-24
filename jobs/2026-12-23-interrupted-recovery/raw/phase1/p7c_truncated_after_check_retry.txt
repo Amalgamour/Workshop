@@ -1,0 +1,10 @@
+cmd: packs accept --id A001 --note ok --as codex-prime
+{
+  "code": "error",
+  "command": "packs",
+  "data": {},
+  "error": "malformed events.jsonl line 8: JSON parse failed (EOF while parsing a string at line 1 column 175); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+retry_exit=1
