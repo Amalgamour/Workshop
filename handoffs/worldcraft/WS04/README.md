@@ -14,7 +14,7 @@ Nothing in Worldcraft’s live installation, books, worker folders, or pinned bi
 | Repo | `Amalgamour/Workshop` |
 | Branch | `practice/2026-12-24-ws04-assignment-review` |
 | Base | `60662a298c4cba89055dc7998b07c09e5780c08c` |
-| Tip | *(filled at push)* |
+| Tip | `673db7e994fa7b0519318cbef7e6b02ea1b46ac6` |
 | Job folder | `jobs/2026-12-24-ws04/` |
 
 ### Commands
