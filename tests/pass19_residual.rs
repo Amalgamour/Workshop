@@ -371,15 +371,17 @@ fn worker_launch_does_not_inherit_parent_secrets() {
     #[cfg(windows)]
     let script = {
         let p = root.join("workers/grok-01/probe-env.cmd");
+        // cd first: avoids empty env-probe.txt when redirecting to a long/quoted WS_WORKER_ROOT path.
         fs::write(
             &p,
             "@echo off\r\n\
+cd /d \"%WS_WORKER_ROOT%\" || exit /b 2\r\n\
 if defined GITHUB_TOKEN goto leak\r\n\
 if defined AWS_SECRET_ACCESS_KEY goto leak\r\n\
-echo CLEAN>\"%WS_WORKER_ROOT%\\env-probe.txt\"\r\n\
+(echo CLEAN)>env-probe.txt\r\n\
 exit /b 0\r\n\
 :leak\r\n\
-echo LEAKED>\"%WS_WORKER_ROOT%\\env-probe.txt\"\r\n\
+(echo LEAKED)>env-probe.txt\r\n\
 exit /b 1\r\n",
         )
         .unwrap();
@@ -429,14 +431,28 @@ exit /b 1\r\n",
         String::from_utf8_lossy(&o.stderr)
     );
     assert_eq!(o.status.code().unwrap_or(1), 0, "launch: {raw}");
-    for _ in 0..50 {
-        if root.join("workers/probe-01/env-probe.txt").is_file() {
-            break;
+    let probe_path = root.join("workers/probe-01/env-probe.txt");
+    let mut probe = String::new();
+    for _ in 0..150 {
+        if probe_path.is_file() {
+            let body = fs::read_to_string(&probe_path).unwrap_or_default();
+            if body.contains("CLEAN") || body.contains("LEAKED") {
+                probe = body;
+                break;
+            }
         }
-        std::thread::sleep(std::time::Duration::from_millis(20));
+        std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    let probe = fs::read_to_string(root.join("workers/probe-01/env-probe.txt"))
-        .unwrap_or_else(|_| "(missing)".into());
+    if probe.is_empty() {
+        let stderr = fs::read_to_string(root.join("workers/probe-01/process.stderr"))
+            .unwrap_or_default();
+        let stdout = fs::read_to_string(root.join("workers/probe-01/process.stdout"))
+            .unwrap_or_default();
+        probe = fs::read_to_string(&probe_path).unwrap_or_else(|_| "(missing)".into());
+        panic!(
+            "env-probe.txt missing or empty after launch; probe={probe:?} stderr={stderr:?} stdout={stdout:?} launch={raw}"
+        );
+    }
     assert!(
         probe.contains("CLEAN"),
         "child must not inherit GITHUB_TOKEN/AWS_SECRET_ACCESS_KEY; got {probe:?}; launch={raw}"
