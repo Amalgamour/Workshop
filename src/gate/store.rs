@@ -114,7 +114,9 @@ impl Store {
             meta: json!({}),
         };
         store.replay().map_err(|e| format_replay_err(&e))?;
-        store.write_views().map_err(|e| e.to_string())?;
+        // A2.3: append the recovery record before writing the aligned index, so a stop
+        // between "aligned meta on disk" and "recovery line" cannot hide the recovery.
+        // `append` ends with write_views (meta last).
         if let MetaLogCheck::RecoverOneBehind {
             meta_next,
             log_next,
@@ -131,6 +133,8 @@ impl Store {
                     }),
                 )
                 .map_err(|e| e.to_string())?;
+        } else {
+            store.write_views().map_err(|e| e.to_string())?;
         }
         Ok(store)
     }
@@ -200,7 +204,8 @@ impl Store {
         fs::create_dir_all(gate.join("knowledge")).map_err(|e| StoreErr::Other(e.to_string()))?;
         self.events = events;
         self.replay()?;
-        self.write_views()?;
+        // A2.3: same order as open — recovery append (includes write_views) before a
+        // bare aligned meta write that could land without a record.
         if let MetaLogCheck::RecoverOneBehind {
             meta_next,
             log_next,
@@ -216,6 +221,8 @@ impl Store {
                     "via": "rebuild",
                 }),
             )?;
+        } else {
+            self.write_views()?;
         }
         Ok(json!({
             "ok": true,
@@ -280,6 +287,10 @@ impl Store {
         });
         let gate = self.gate();
         let path = gate.join(EVENTS);
+        // A2.1: never append onto a last line that lacks a trailing newline — that joins
+        // two JSON objects on one line and ruins the SoT. If the last line is whole JSON,
+        // add the missing newline first; if it is not whole, refuse and leave every byte.
+        ensure_events_trailing_newline(&path)?;
         let mut f = OpenOptions::new()
             .create(true)
             .append(true)
@@ -6386,6 +6397,60 @@ enum MetaLogCheck {
     RecoverOneBehind { meta_next: u64, log_next: u64 },
 }
 
+fn event_line_shape_ok(ev: &Value) -> bool {
+    !ev.get("kind").and_then(|v| v.as_str()).unwrap_or("").is_empty()
+        && ev.get("actor").and_then(|v| v.as_str()).is_some()
+        && ev.get("body").map(|b| b.is_object()).unwrap_or(false)
+}
+
+/// A2.1: before appending, ensure `events.jsonl` ends with `\n`.
+/// - Already ends with `\n` (or empty/missing) → no-op.
+/// - Last line is whole valid JSON without trailing `\n` → write only `\n`, sync.
+/// - Last line is not whole JSON → refuse; leave every byte unchanged.
+fn ensure_events_trailing_newline(path: &Path) -> SRes<()> {
+    if !path.exists() {
+        return Ok(());
+    }
+    let bytes = fs::read(path).map_err(|e| StoreErr::Other(e.to_string()))?;
+    if bytes.is_empty() || bytes.ends_with(b"\n") {
+        return Ok(());
+    }
+    let start = bytes
+        .iter()
+        .rposition(|&b| b == b'\n')
+        .map(|i| i + 1)
+        .unwrap_or(0);
+    let last = &bytes[start..];
+    let last_str = std::str::from_utf8(last).map_err(|e| {
+        StoreErr::Other(format!(
+            "events.jsonl last line is not valid UTF-8 ({e}); refuse to append (bytes left unchanged)"
+        ))
+    })?;
+    match serde_json::from_str::<Value>(last_str) {
+        Ok(ev) if event_line_shape_ok(&ev) => {
+            let mut f = OpenOptions::new()
+                .append(true)
+                .open(path)
+                .map_err(|e| StoreErr::Other(e.to_string()))?;
+            f.write_all(b"\n")
+                .map_err(|e| StoreErr::Other(e.to_string()))?;
+            f.sync_all()
+                .map_err(|e| StoreErr::Other(format!("events.jsonl newline sync_all: {e}")))?;
+            if let Some(dir) = path.parent() {
+                crate::log::sync_dir(dir).map_err(StoreErr::Other)?;
+            }
+            Ok(())
+        }
+        Ok(_) => Err(StoreErr::Other(
+            "events.jsonl last line lacks trailing newline and is not a whole event (need kind, actor, object body); refuse to append (bytes left unchanged)"
+                .into(),
+        )),
+        Err(e) => Err(StoreErr::Other(format!(
+            "events.jsonl last line lacks trailing newline and is not whole JSON ({e}); refuse to append (bytes left unchanged)"
+        ))),
+    }
+}
+
 fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     if !path.exists() {
         return Ok(vec![]);
@@ -6400,10 +6465,7 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
         let ev: Value = serde_json::from_str(&line).map_err(|e| {
             format!("malformed events.jsonl line {}: JSON parse failed ({e}); repair the log", i + 1)
         })?;
-        if ev.get("kind").and_then(|v| v.as_str()).unwrap_or("").is_empty()
-            || ev.get("actor").and_then(|v| v.as_str()).is_none()
-            || !ev.get("body").map(|b| b.is_object()).unwrap_or(false)
-        {
+        if !event_line_shape_ok(&ev) {
             return Err(format!(
                 "malformed events.jsonl line {}: need kind, actor, and object body; repair the log",
                 i + 1

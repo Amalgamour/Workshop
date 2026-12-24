@@ -331,19 +331,110 @@ fn passa_refuses_empty_or_unreadable_meta() {
     assert_ne!(r.status, 0, "unreadable meta must refuse: {}", r.raw);
 }
 
-/// Meta writes must go through temp+rename (no in-place truncate of live meta.json).
+/// A2.2 behavior: `meta.json.tmp` is never SoT — live empty meta refuses even when tmp
+/// holds pretty JSON; leftover tmp beside a good live meta does not block open.
 #[test]
-fn passa_meta_write_uses_temp_then_rename() {
-    let src = include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/src/gate/store.rs"
-    ));
-    assert!(
-        src.contains("write_meta_atomic") || src.contains("meta.json.tmp"),
-        "store must name an atomic meta write path"
+fn passa_meta_tmp_is_not_source_of_truth() {
+    let root = scratch("meta-tmp");
+    book(&root);
+    issue_and_pull(&root);
+    let live = meta_path(&root);
+    let tmp = root.join(".ws/gate/meta.json.tmp");
+    let good = fs::read_to_string(&live).unwrap();
+
+    // Crash-after-temp-write simulation: tmp has a forged next_event; live stays good.
+    fs::write(&tmp, "{ \"next_event\": 999999, \"version\": 1 }\n").unwrap();
+    let r = ws(&root, &["packs", "list", "--as", "codex-prime", "--json"]);
+    assert_eq!(r.status, 0, "leftover tmp must not block open: {}", r.raw);
+    let meta: Value = serde_json::from_str(&fs::read_to_string(&live).unwrap()).unwrap();
+    assert_ne!(
+        meta["next_event"].as_u64().unwrap_or(0),
+        999999,
+        "must read live meta.json, not .tmp"
     );
+
+    // Live truncated empty; only tmp has content → still refuse (tmp is not promoted).
+    fs::write(&live, "").unwrap();
+    fs::write(&tmp, &good).unwrap();
+    let r = ws(&root, &["packs", "list", "--as", "codex-prime", "--json"]);
+    assert_ne!(
+        r.status, 0,
+        "empty live meta must refuse even if meta.json.tmp is valid: {}",
+        r.raw
+    );
+    assert_eq!(
+        fs::read_to_string(&live).unwrap(),
+        "",
+        "refuse must leave empty live meta unchanged"
+    );
+}
+
+/// A2.1: one-behind + whole last line with **no trailing newline** must not join
+/// `gate.meta_recovered` onto that line. Both lines stay whole; a second open works.
+#[test]
+fn passa_a21_missing_trailing_newline_recovers_without_joining() {
+    let root = scratch("a21-join");
+    book(&root);
+    issue_and_pull(&root);
+    let path = events_path(&root);
+    let raw = fs::read(&path).unwrap();
+    assert!(raw.ends_with(b"\n"));
+    fs::write(&path, &raw[..raw.len() - 1]).unwrap(); // strip final newline only
+    let last_n = last_event_n(&root);
+    set_meta_next(&root, last_n);
+
+    let before = fs::read(&path).unwrap();
+    assert!(!before.ends_with(b"\n"));
+
+    let r = ws(&root, &["gate", "verify", "--json"]);
+    assert_eq!(r.status, 0, "first open/verify must succeed: {}", r.raw);
+
+    let after = fs::read(&path).unwrap();
     assert!(
-        src.contains("sync_all"),
-        "gate append/meta path must ask the OS to flush (File::sync_all)"
+        !after.windows(2).any(|w| w == b"}{"),
+        "must not join JSON objects: {}",
+        String::from_utf8_lossy(&after[after.len().saturating_sub(200)..])
+    );
+    let lines: Vec<&[u8]> = after
+        .split(|b| *b == b'\n')
+        .filter(|l| !l.is_empty())
+        .collect();
+    assert!(lines.len() >= 2, "expected prior lines + recovery");
+    for (i, line) in lines.iter().enumerate() {
+        let v: Value = serde_json::from_slice(line)
+            .unwrap_or_else(|e| panic!("line {i} must be whole JSON: {e}"));
+        assert!(v.get("kind").is_some(), "line {i}");
+    }
+    assert!(
+        count_kind(&root, "gate.meta_recovered") >= 1,
+        "recovery record required"
+    );
+
+    let r2 = ws(&root, &["gate", "verify", "--json"]);
+    assert_eq!(r2.status, 0, "second open must work: {}", r2.raw);
+}
+
+/// A2.1: last line not whole + no trailing newline → refuse; every byte unchanged.
+#[test]
+fn passa_a21_incomplete_last_line_no_newline_refuses_unchanged() {
+    let root = scratch("a21-torn");
+    book(&root);
+    issue_and_pull(&root);
+    let path = events_path(&root);
+    let raw = fs::read(&path).unwrap();
+    assert!(raw.ends_with(b"\n"));
+    // Strip newline then truncate so the last line is incomplete JSON.
+    let mut damaged = raw[..raw.len() - 1].to_vec();
+    damaged.truncate(damaged.len().saturating_sub(40));
+    fs::write(&path, &damaged).unwrap();
+    let planted = fs::read(&path).unwrap();
+    assert!(!planted.ends_with(b"\n"));
+
+    let r = ws(&root, &["gate", "verify", "--json"]);
+    assert_ne!(r.status, 0, "incomplete last line must refuse: {}", r.raw);
+    assert_eq!(
+        fs::read(&path).unwrap(),
+        planted,
+        "refuse must leave every byte alone"
     );
 }
