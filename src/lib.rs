@@ -59,6 +59,9 @@ pub fn exit_code_for(err: &str) -> i32 {
     if low.starts_with("refused:") || low.starts_with("refused, nothing written:") {
         return gate::ExitCode::Refused.as_i32();
     }
+    if low.contains("another command is using this project") {
+        return gate::ExitCode::Busy.as_i32();
+    }
     if low.contains("not found")
         || low.contains("no page ")
         || low.contains("which was never drafted")

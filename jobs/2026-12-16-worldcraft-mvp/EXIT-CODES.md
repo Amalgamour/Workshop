@@ -11,7 +11,8 @@ One table for both surfaces. Pass 3 (Director go after Pass 2).
 | **4** | Invalid | Bad args / shape | missing `--as`; bad disposition; bad outcome |
 | **5** | CheckFail | Check ran and failed | page `check` fail; gate `checks submit --outcome fail` |
 | **6** | AlreadyDone | Idempotent retry / already in that state | already claimed; already issued; already passed check; worker already registered; pack already exists; question already answered |
+| **7** | Busy | Another command holds this project | overlapping `projects pause` / `workers message` / `projects status`; run the command again |
 
-**Rule of thumb:** If repeating the command should be a no-op or “you already did that,” use **6**. If the actor is not allowed to do it, use **3**.
+**Rule of thumb:** If repeating the command should be a no-op or “you already did that,” use **6**. If the actor is not allowed to do it, use **3**. If another command is using this project, use **7** and run it again.
 
-Gate JSON includes `"exit_code"` and `"code"` (`ok` / `error` / `not_found` / `refused` / `invalid` / `check_fail` / `already_done`).
+Gate JSON includes `"exit_code"` and `"code"` (`ok` / `error` / `not_found` / `refused` / `invalid` / `check_fail` / `already_done` / `busy`).

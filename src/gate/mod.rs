@@ -5,6 +5,7 @@
 //! All commands accept `--json` for machine-readable output and use stable exit
 //! codes via [`ExitCode`].
 
+mod project_lock;
 mod store;
 
 use crate::log::Res;
@@ -31,6 +32,8 @@ pub enum ExitCode {
     CheckFail = 5,
     /// Idempotent retry / already in that state (Pass 3; see EXIT-CODES.md).
     AlreadyDone = 6,
+    /// Another command holds this project. Rejected; run the command again.
+    Busy = 7,
 }
 
 impl ExitCode {
@@ -121,6 +124,7 @@ fn emit(want_json: bool, ok: bool, command: &str, data: Value, err: Option<(&Exi
                 ExitCode::Invalid => "invalid",
                 ExitCode::CheckFail => "check_fail",
                 ExitCode::AlreadyDone => "already_done",
+                ExitCode::Busy => "busy",
             });
         }
         println!("{}", serde_json::to_string_pretty(&obj).unwrap_or_else(|_| "{}".into()));
@@ -145,7 +149,7 @@ fn need_who(who: &str) -> Result<(), (ExitCode, String)> {
 fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCode, String)> {
     // W2: never silently ignore unknown --flags (false-success hazard).
     assert_known_gate_flags(c, a)?;
-    let mut store = Store::open(root).map_err(|e| (ExitCode::Error, e))?;
+    let mut store = Store::open(root).map_err(map_open_err)?;
     match c {
         "gate" => {
             let sub = a.pos.first().map(|s| s.as_str()).unwrap_or("status");
@@ -740,12 +744,17 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
     }
 }
 
+fn map_open_err(e: store::StoreErr) -> (ExitCode, String) {
+    map_store_err(e)
+}
+
 fn map_store_err(e: store::StoreErr) -> (ExitCode, String) {
     match e {
         store::StoreErr::NotFound(m) => (ExitCode::NotFound, m),
         store::StoreErr::Refused(m) => (ExitCode::Refused, m),
         store::StoreErr::AlreadyDone(m) => (ExitCode::AlreadyDone, m),
         store::StoreErr::Invalid(m) => (ExitCode::Invalid, m),
+        store::StoreErr::Busy(m) => (ExitCode::Busy, m),
         store::StoreErr::Other(m) => (ExitCode::Error, m),
     }
 }

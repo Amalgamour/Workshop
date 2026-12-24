@@ -46,6 +46,8 @@ pub enum StoreErr {
     /// Idempotent retry — entity already in the requested state (exit 6).
     AlreadyDone(String),
     Invalid(String),
+    /// Another command holds this project (exit 7, JSON code `busy`).
+    Busy(String),
     Other(String),
 }
 
@@ -88,22 +90,27 @@ pub struct Store {
     knowledge: BTreeMap<String, Value>,
     project: Value,
     meta: Value,
+    /// Held until this Store is dropped so a second command cannot write views.
+    _lock: super::project_lock::ProjectLock,
 }
 
 impl Store {
-    pub fn open(root: &Path) -> Result<Self, String> {
+    pub fn open(root: &Path) -> Result<Self, StoreErr> {
+        // Apply, check, authorize before any view rewrite. Read-looking commands
+        // still write views on open, so they take the same lock.
+        let lock = super::project_lock::ProjectLock::try_acquire(root)?;
         let gate = root.join(GATE_DIR);
-        fs::create_dir_all(&gate).map_err(|e| e.to_string())?;
-        fs::create_dir_all(gate.join("packs")).map_err(|e| e.to_string())?;
-        fs::create_dir_all(gate.join("workers")).map_err(|e| e.to_string())?;
-        fs::create_dir_all(gate.join("knowledge")).map_err(|e| e.to_string())?;
-        let events = read_events(&gate.join(EVENTS))?;
+        fs::create_dir_all(&gate).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(gate.join("packs")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(gate.join("workers")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        fs::create_dir_all(gate.join("knowledge")).map_err(|e| StoreErr::Other(e.to_string()))?;
+        let events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
         // Practice gate-hardening: refuse before rewriting views when the SoT looks
         // truncated, sequence-broken, or meta-deflated (Checker F-01/F-03/G-01..G-03).
         // Pass A: exact one-behind + whole last line is recoverable (not a refuse).
-        let recover = check_meta_vs_log(&gate, &events)?;
-        assert_event_sequence(&events)?;
-        assert_views_not_ahead_of_log(&gate, &events)?;
+        let recover = check_meta_vs_log(&gate, &events).map_err(StoreErr::Other)?;
+        assert_event_sequence(&events).map_err(StoreErr::Other)?;
+        assert_views_not_ahead_of_log(&gate, &events).map_err(StoreErr::Other)?;
         let mut store = Store {
             root: root.to_path_buf(),
             events,
@@ -112,8 +119,9 @@ impl Store {
             knowledge: BTreeMap::new(),
             project: default_project(),
             meta: json!({}),
+            _lock: lock,
         };
-        store.replay().map_err(|e| format_replay_err(&e))?;
+        store.replay().map_err(|e| StoreErr::Other(format_replay_err(&e)))?;
         // A2.3: append the recovery record before writing the aligned index, so a stop
         // between "aligned meta on disk" and "recovery line" cannot hide the recovery.
         // `append` ends with write_views (meta last).
@@ -122,19 +130,17 @@ impl Store {
             log_next,
         } = recover
         {
-            store
-                .append(
-                    "gate.meta_recovered",
-                    "workstation",
-                    json!({
-                        "reason": "meta.next_event exactly one behind a whole valid last events.jsonl line",
-                        "previous_next_event": meta_next,
-                        "aligned_next_event": log_next,
-                    }),
-                )
-                .map_err(|e| e.to_string())?;
+            store.append(
+                "gate.meta_recovered",
+                "workstation",
+                json!({
+                    "reason": "meta.next_event exactly one behind a whole valid last events.jsonl line",
+                    "previous_next_event": meta_next,
+                    "aligned_next_event": log_next,
+                }),
+            )?;
         } else {
-            store.write_views().map_err(|e| e.to_string())?;
+            store.write_views()?;
         }
         Ok(store)
     }
@@ -7052,7 +7058,14 @@ impl std::fmt::Display for StoreErr {
             | StoreErr::Refused(m)
             | StoreErr::AlreadyDone(m)
             | StoreErr::Invalid(m)
+            | StoreErr::Busy(m)
             | StoreErr::Other(m) => write!(f, "{m}"),
         }
+    }
+}
+
+impl From<StoreErr> for String {
+    fn from(e: StoreErr) -> Self {
+        e.to_string()
     }
 }
