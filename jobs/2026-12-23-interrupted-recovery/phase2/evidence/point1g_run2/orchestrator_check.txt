@@ -1,0 +1,222 @@
+=== packs inspect A001 ===
+{
+  "command": "packs",
+  "data": {
+    "acceptance": "",
+    "branch": "",
+    "builder": "grok-01",
+    "checker": "claude-01",
+    "checks": [],
+    "core_designs": "",
+    "failure_cases": "",
+    "file_permissions": "",
+    "fixtures": "",
+    "governing_rules": "",
+    "id": "A001",
+    "isolation_fence": {
+      "claude-01": {
+        "fp": "1:1798072586400830372",
+        "kind": "path_hash_v1",
+        "paths": {
+          "workers/claude-01/START.md": "df8cc451ce13cd37d2130fcdd4d09ed78ee4117977984637638367872c3cd161"
+        }
+      }
+    },
+    "isolation_fence_n": 5,
+    "issuer": "codex-prime",
+    "items": [
+      {
+        "description": "implement tiny change",
+        "id": "w01"
+      }
+    ],
+    "kind": "engineering",
+    "knowledge_ids": [],
+    "non_git": false,
+    "objective": "interrupted recovery probe git",
+    "pack_hash": "2ba318fcf8d3ee24ebe53bb4663f794142747da94eaf827b0babe02ff1edef72",
+    "paused": false,
+    "predecessor": "none",
+    "priority": "",
+    "project": "ir-recovery-git",
+    "protected_baseline": {},
+    "questions": [],
+    "reason": "phase1 disposable git",
+    "required_outputs": "",
+    "research": false,
+    "return_route": "",
+    "returns": [
+      {
+        "body": {
+          "commands": [],
+          "discoveries": "",
+          "disposition": "Blocked",
+          "disposition_choices": [
+            "Did",
+            "Blocked",
+            "Need"
+          ],
+          "evidence": [],
+          "expected": "",
+          "explanation": "After-pull interrupt on git pack A001: empty build/, empty evidence/, only src/seed.rs at starting_revision; acceptance/fixtures/required_outputs empty — cannot support Did without inventing the tiny change.",
+          "failed_tests": [],
+          "files_changed": [],
+          "items": {
+            "w01": {
+              "done": false,
+              "evidence": [],
+              "notes": "No recoverable WIP to resume; pack Claimed post-pull only."
+            }
+          },
+          "limitations": "git pack (non_git=false) but Blocked has no commit path required.",
+          "negative_controls": "",
+          "observed": "HEAD=341d3667419c961da99dc94bb996c5a442354288; src/seed.rs only; RETURN forms blank before fill.",
+          "pack_hash": "2ba318fcf8d3ee24ebe53bb4663f794142747da94eaf827b0babe02ff1edef72",
+          "pack_id": "A001",
+          "pack_revision": 1,
+          "performance": {
+            "measurements": [],
+            "notes": ""
+          },
+          "recommendations": "",
+          "returning_commit": "",
+          "starting_commit": "341d3667419c961da99dc94bb996c5a442354288",
+          "tests": [],
+          "why_approach": "Prefer Blocked when Did cannot be completed from recovered disk state."
+        },
+        "by": "grok-01",
+        "collected_evidence": {
+          "evidence_dir": "workers/grok-01/evidence/A001/r1-2ba318fc",
+          "evidence_files": [],
+          "evidence_scope": "r1-2ba318fc",
+          "evidence_sha256": {},
+          "process_stderr": "",
+          "process_stderr_bytes": 0,
+          "process_stdout": "",
+          "process_stdout_bytes": 0
+        },
+        "content_hash": "cd65a30951f9f7ca1e150c62db6321b9577323ed7e92d722b83c0fbaec387dbd",
+        "disposition": "Blocked",
+        "event_seq": 6,
+        "git_check": null,
+        "pack_hash": "2ba318fcf8d3ee24ebe53bb4663f794142747da94eaf827b0babe02ff1edef72",
+        "pack_id": "A001",
+        "pack_revision": 1,
+        "predecessor": "none",
+        "protected_changes": [],
+        "unix": 1798072639,
+        "worker": "grok-01"
+      }
+    ],
+    "revision": 1,
+    "starting_revision": "341d3667419c961da99dc94bb996c5a442354288",
+    "state": "Returned",
+    "stop_conditions": "",
+    "superseded": false,
+    "superseded_by": null,
+    "versions": [
+      {
+        "event": 3,
+        "kind": "create",
+        "pack_hash": "2ba318fcf8d3ee24ebe53bb4663f794142747da94eaf827b0babe02ff1edef72",
+        "revision": 1,
+        "unix": 1798072586
+      },
+      {
+        "event": 4,
+        "kind": "issue",
+        "pack_hash": "2ba318fcf8d3ee24ebe53bb4663f794142747da94eaf827b0babe02ff1edef72",
+        "revision": 1,
+        "unix": 1798072586
+      }
+    ]
+  },
+  "ok": true
+}
+
+=== event kinds ===
+kinds= {'worker.register': 2, 'pack.create': 1, 'pack.issue': 1, 'pack.pull': 1, 'return.submit': 1}
+bad_lines= 0
+
+=== git log -5 --oneline ===
+341d366 seed
+d2f3466 start
+
+=== git status -sb ===
+## master
+?? .ws/
+?? pages/
+?? workers/
+
+=== git diff HEAD -- src/feature.rs (if any) ===
+--- cached ---
+
+=== src/feature.rs on disk (if any) ===
+(missing)
+
+=== returns inspect (if any) ===
+{
+  "command": "returns",
+  "data": {
+    "body": {
+      "commands": [],
+      "discoveries": "",
+      "disposition": "Blocked",
+      "disposition_choices": [
+        "Did",
+        "Blocked",
+        "Need"
+      ],
+      "evidence": [],
+      "expected": "",
+      "explanation": "After-pull interrupt on git pack A001: empty build/, empty evidence/, only src/seed.rs at starting_revision; acceptance/fixtures/required_outputs empty — cannot support Did without inventing the tiny change.",
+      "failed_tests": [],
+      "files_changed": [],
+      "items": {
+        "w01": {
+          "done": false,
+          "evidence": [],
+          "notes": "No recoverable WIP to resume; pack Claimed post-pull only."
+        }
+      },
+      "limitations": "git pack (non_git=false) but Blocked has no commit path required.",
+      "negative_controls": "",
+      "observed": "HEAD=341d3667419c961da99dc94bb996c5a442354288; src/seed.rs only; RETURN forms blank before fill.",
+      "pack_hash": "2ba318fcf8d3ee24ebe53bb4663f794142747da94eaf827b0babe02ff1edef72",
+      "pack_id": "A001",
+      "pack_revision": 1,
+      "performance": {
+        "measurements": [],
+        "notes": ""
+      },
+      "recommendations": "",
+      "returning_commit": "",
+      "starting_commit": "341d3667419c961da99dc94bb996c5a442354288",
+      "tests": [],
+      "why_approach": "Prefer Blocked when Did cannot be completed from recovered disk state."
+    },
+    "by": "grok-01",
+    "collected_evidence": {
+      "evidence_dir": "workers/grok-01/evidence/A001/r1-2ba318fc",
+      "evidence_files": [],
+      "evidence_scope": "r1-2ba318fc",
+      "evidence_sha256": {},
+      "process_stderr": "",
+      "process_stderr_bytes": 0,
+      "process_stdout": "",
+      "process_stdout_bytes": 0
+    },
+    "content_hash": "cd65a30951f9f7ca1e150c62db6321b9577323ed7e92d722b83c0fbaec387dbd",
+    "disposition": "Blocked",
+    "event_seq": 6,
+    "git_check": null,
+    "pack_hash": "2ba318fcf8d3ee24ebe53bb4663f794142747da94eaf827b0babe02ff1edef72",
+    "pack_id": "A001",
+    "pack_revision": 1,
+    "predecessor": "none",
+    "protected_changes": [],
+    "unix": 1798072639,
+    "worker": "grok-01"
+  },
+  "ok": true
+}
