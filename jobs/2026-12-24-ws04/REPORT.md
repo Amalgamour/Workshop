@@ -1,6 +1,6 @@
 # WS04 Report — C-Prime to Prima (for Matthew)
 
-**Branch tip:** *(filled at commit)*  
+**Branch tip:** `13bb2c603ad31204ba877ac770a252a9a1a8a296`  
 **Feature tip (Checker-passed):** `ce34b4aab4599527f7c22aef4e512fc9db995b30`  
 **Base:** `60662a298c4cba89055dc7998b07c09e5780c08c`  
 **Date:** 2026-12-24 (America/Chicago)  

@@ -14,7 +14,7 @@ Nothing in Worldcraft’s live installation, books, worker folders, or pinned bi
 | Repo | `Amalgamour/Workshop` |
 | Branch | `practice/2026-12-24-ws04-assignment-review` |
 | Base | `60662a298c4cba89055dc7998b07c09e5780c08c` |
-| Tip | *(filled at commit)* |
+| Tip | `13bb2c603ad31204ba877ac770a252a9a1a8a296` |
 | Checker-passed tip | `ce34b4aab4599527f7c22aef4e512fc9db995b30` |
 | Windows job | https://github.com/Amalgamour/Workshop/actions/runs/51632804653/job/159596030387 (**success**) |
 | Job folder | `jobs/2026-12-24-ws04/` |
