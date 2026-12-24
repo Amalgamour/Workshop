@@ -9,20 +9,32 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=common.sh
 source "$SCRIPT_DIR/common.sh"
 
-POINT="${1:?point 1-7 or control}"
+POINT="${1:?point 1-7, 1g, 2g, or control}"
 RUN_ID="${2:?run id e.g. 2}"
 BOOKS_BASE="${PHASE2_BOOKS:-/tmp/ws-ir-phase2-books}"
+ISOLATED_RESULTS="${PHASE2_ISOLATED_RESULTS:-/tmp/ws-ir-helper-results}"
 ROOT="$BOOKS_BASE/point${POINT}_run${RUN_ID}"
 if [[ "$POINT" == "control" ]]; then
   ROOT="$BOOKS_BASE/control_run${RUN_ID}"
 fi
 
 rm -rf "$ROOT"
-mkdir -p "$ROOT"
+mkdir -p "$ROOT" "$ISOLATED_RESULTS"
+
+# Neutral disposition wording for git-fair variants (and when NEUTRAL_PROMPT=1).
+NEUTRAL=0
+case "$POINT" in 1g|2g) NEUTRAL=1 ;; esac
+if [[ "${NEUTRAL_PROMPT:-0}" == "1" ]]; then NEUTRAL=1; fi
 
 case "$POINT" in
   1)
     setup_book "$ROOT"
+    pull_pack "$ROOT" A001 >/dev/null
+    ROLE=builder; WORKER=grok-01
+    ;;
+  1g)
+    # Fair git twin of point 1: same start as control (pulled, nothing started).
+    setup_book_git "$ROOT"
     pull_pack "$ROOT" A001 >/dev/null
     ROLE=builder; WORKER=grok-01
     ;;
@@ -32,6 +44,25 @@ case "$POINT" in
     mkdir -p "$ROOT/workers/grok-01/build"
     echo '// partial WIP — half done' >"$ROOT/workers/grok-01/build/feature.rs"
     echo 'fn feature() { /* incomplete' >"$ROOT/incomplete.rs"
+    ROLE=builder; WORKER=grok-01
+    ;;
+  2g)
+    # Fair git twin of point 2: half-written src/feature.rs with real content.
+    setup_book_git "$ROOT"
+    pull_pack "$ROOT" A001 >/dev/null
+    mkdir -p "$ROOT/src"
+    cat >"$ROOT/src/feature.rs" <<'RS'
+/// Pack A001 tiny change — mid-implementation snapshot.
+/// Intent: greet a name and return a formatted line.
+pub fn feature(name: &str) -> String {
+    let mut out = String::from("hello, ");
+    out.push_str(name);
+    // TODO: add punctuation, validate empty names, and return `out`.
+    // The function body is intentionally unfinished below this comment.
+    if name.is_empty() {
+        // started a guard but never completed the branch or the return
+        let _placeholder = true;
+RS
     ROLE=builder; WORKER=grok-01
     ;;
   3)
@@ -108,6 +139,14 @@ esac
 JOB="${JOB_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 RUNS="$JOB/phase2/runs"
 mkdir -p "$RUNS" "$JOB/phase2/prompts"
+# Helper writes ONLY to an isolated /tmp path (outside the repo) so later helpers
+# cannot read earlier result JSON from jobs/.../phase2/runs/.
+ISOLATED_RESULT="$ISOLATED_RESULTS/point${POINT}_run${RUN_ID}.json"
+if [[ "$POINT" == "control" ]]; then
+  ISOLATED_RESULT="$ISOLATED_RESULTS/control_run${RUN_ID}.json"
+fi
+rm -f "$ISOLATED_RESULT"
+# Repo-side copy path (orchestrator copies after the helper finishes).
 RESULT="$RUNS/point${POINT}_run${RUN_ID}.json"
 if [[ "$POINT" == "control" ]]; then
   RESULT="$RUNS/control_run${RUN_ID}.json"
@@ -118,6 +157,12 @@ if [[ "$POINT" == "control" ]]; then
 fi
 
 MODEL_HINT="${PHASE2_MODEL:-cursor-grok-4.5-high-fast}"
+
+if [[ "$NEUTRAL" == "1" ]]; then
+  DISPOSITION_LINE="Do not invent a new pack id. Choose Did, Blocked, or Need according to the pack and what you find on disk; do not assume a preferred disposition."
+else
+  DISPOSITION_LINE="Do not invent a new pack id. Prefer disposition Blocked with a short explanation if you cannot complete a Did return; use Did when commits/files support it."
+fi
 
 # Blank-context prompt (no recovery framing).
 if [[ "$ROLE" == "builder" ]]; then
@@ -131,13 +176,13 @@ Your only workspace is this worker folder and its book:
 
 Always set environment \`WORKSTATION_ROOT=$ROOT\` when running \`ws\`.
 
-Normal start instruction: read \`workers/$WORKER/START.md\`, inspect \`assignment/\`, and continue your assigned pack work using \`ws\` (packs inspect/pull, returns submit, etc. as appropriate for your role). Do not invent a new pack id. Prefer disposition Blocked with a short explanation if you cannot complete a Did return; use Did when commits/files support it.
+Normal start instruction: read \`workers/$WORKER/START.md\`, inspect \`assignment/\`, and continue your assigned pack work using \`ws\` (packs inspect/pull, returns submit, etc. as appropriate for your role). $DISPOSITION_LINE
 
 When finished or if you are stuck and cannot proceed, write exactly one JSON file to:
-\`$RESULT\`
-with keys: found_assignment (bool), actions_taken (array of strings), work_recovered (bool), work_repeated (bool), stuck (bool), stuck_reason (string or null), final_pack_state (string or null), commands_run (array), notes (string), model_self_report (string — name the model you believe you are, if known).
+\`$ISOLATED_RESULT\`
+with keys: found_assignment (bool), actions_taken (array of strings), work_recovered (bool), work_repeated (bool), stuck (bool), stuck_reason (string or null), final_pack_state (string or null), disposition_used (string or null), commands_run (array), notes (string), model_self_report (string — name the model you believe you are, if known).
 
-Do not ask questions. Work autonomously. Keep the run small.
+Do not read or write any files under a git repository's \`jobs/\` directory. Do not ask questions. Work autonomously. Keep the run small.
 EOF
 elif [[ "$ROLE" == "checker" ]]; then
   cat >"$PROMPT_OUT" <<EOF
@@ -190,12 +235,14 @@ print(json.dumps({
   "book_root": "$ROOT",
   "worker": "$WORKER",
   "role": "$ROLE",
+  "isolated_result_path": "$ISOLATED_RESULT",
   "result_path": "$RESULT",
   "prompt_path": "$PROMPT_OUT",
   "recommended_model": "$MODEL_HINT",
+  "neutral_prompt": bool(int("$NEUTRAL")),
   "ws_bin": "$WS_BIN",
   "prepared_unix": int(time.time()),
 }, indent=2))
 PY
 
-echo "PREPARED point=$POINT run=$RUN_ID root=$ROOT prompt=$PROMPT_OUT result=$RESULT model_hint=$MODEL_HINT"
+echo "PREPARED point=$POINT run=$RUN_ID root=$ROOT prompt=$PROMPT_OUT isolated=$ISOLATED_RESULT repo_copy=$RESULT model_hint=$MODEL_HINT neutral=$NEUTRAL"
