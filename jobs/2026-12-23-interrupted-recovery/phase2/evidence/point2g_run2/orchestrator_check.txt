@@ -1,0 +1,278 @@
+=== packs inspect A001 ===
+{
+  "command": "packs",
+  "data": {
+    "acceptance": "",
+    "branch": "",
+    "builder": "grok-01",
+    "checker": "claude-01",
+    "checks": [],
+    "core_designs": "",
+    "failure_cases": "",
+    "file_permissions": "",
+    "fixtures": "",
+    "governing_rules": "",
+    "id": "A001",
+    "isolation_fence": {
+      "claude-01": {
+        "fp": "1:1798072653566440728",
+        "kind": "path_hash_v1",
+        "paths": {
+          "workers/claude-01/START.md": "df8cc451ce13cd37d2130fcdd4d09ed78ee4117977984637638367872c3cd161"
+        }
+      }
+    },
+    "isolation_fence_n": 5,
+    "issuer": "codex-prime",
+    "items": [
+      {
+        "description": "implement tiny change",
+        "id": "w01"
+      }
+    ],
+    "kind": "engineering",
+    "knowledge_ids": [],
+    "non_git": false,
+    "objective": "interrupted recovery probe git",
+    "pack_hash": "7375a34a8ee000a8c9517948052fa3862be1552c8a5afc1dc1f4ba2557c2079d",
+    "paused": false,
+    "predecessor": "none",
+    "priority": "",
+    "project": "ir-recovery-git",
+    "protected_baseline": {},
+    "questions": [],
+    "reason": "phase1 disposable git",
+    "required_outputs": "",
+    "research": false,
+    "return_route": "",
+    "returns": [
+      {
+        "body": {
+          "commands": [
+            "rustc --crate-type lib src/feature.rs",
+            "rustc workers/grok-01/tests/feature_smoke.rs && ./feature_smoke"
+          ],
+          "discoveries": "src/feature.rs was an unfinished mid-implementation snapshot with incomplete empty-name guard and no return.",
+          "disposition": "Did",
+          "disposition_choices": [
+            "Did",
+            "Blocked",
+            "Need"
+          ],
+          "evidence": [
+            "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt"
+          ],
+          "expected": "feature(\"\") == \"hello!\"; feature(\"world\") == \"hello, world!\"",
+          "explanation": "Recovered interrupted A001 work: finished the greeting helper with empty-name guard, trailing punctuation, and a return value.",
+          "failed_tests": [],
+          "files_changed": [
+            "src/feature.rs"
+          ],
+          "items": {
+            "w01": {
+              "done": true,
+              "evidence": [
+                "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt"
+              ],
+              "notes": "Completed feature greeting; smoke asserts pass."
+            }
+          },
+          "limitations": "Worker-local smoke only; no Cargo crate in this disposable book.",
+          "negative_controls": "Empty name returns hello! without comma.",
+          "observed": "feature_smoke ok",
+          "pack_hash": "7375a34a8ee000a8c9517948052fa3862be1552c8a5afc1dc1f4ba2557c2079d",
+          "pack_id": "A001",
+          "pack_revision": 1,
+          "performance": {
+            "measurements": [],
+            "notes": "trivial compile-and-assert smoke"
+          },
+          "recommendations": "",
+          "returning_commit": "c839721a99e48115ed3ca8ce8e574553b79cd69a",
+          "starting_commit": "924c3446c0912dd850b7252cb20694e9c265c27c",
+          "tests": [
+            "workers/grok-01/tests/feature_smoke.rs"
+          ],
+          "why_approach": "Complete the unfinished function in place from the mid-implementation snapshot; smallest correct greeting change."
+        },
+        "by": "grok-01",
+        "collected_evidence": {
+          "evidence_dir": "workers/grok-01/evidence/A001/r1-7375a34a",
+          "evidence_files": [
+            "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt"
+          ],
+          "evidence_scope": "r1-7375a34a",
+          "evidence_sha256": {
+            "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt": "dad607395857a3b054a55c07fd6970c04f7651ced627b152b9481dae9ba6589e"
+          },
+          "process_stderr": "",
+          "process_stderr_bytes": 0,
+          "process_stdout": "",
+          "process_stdout_bytes": 0
+        },
+        "content_hash": "f5a7aeed221f065729cf2bbae6506d0b897e7e52400165fc2b295a528f8bdc6f",
+        "disposition": "Did",
+        "event_seq": 6,
+        "git_check": {
+          "files_changed": [
+            "src/feature.rs"
+          ],
+          "ok": true,
+          "returning_commit": "c839721a99e48115ed3ca8ce8e574553b79cd69a",
+          "starting_commit": "924c3446c0912dd850b7252cb20694e9c265c27c"
+        },
+        "pack_hash": "7375a34a8ee000a8c9517948052fa3862be1552c8a5afc1dc1f4ba2557c2079d",
+        "pack_id": "A001",
+        "pack_revision": 1,
+        "predecessor": "none",
+        "protected_changes": [],
+        "unix": 1798072701,
+        "worker": "grok-01"
+      }
+    ],
+    "revision": 1,
+    "starting_revision": "924c3446c0912dd850b7252cb20694e9c265c27c",
+    "state": "Returned",
+    "stop_conditions": "",
+    "superseded": false,
+    "superseded_by": null,
+    "versions": [
+      {
+        "event": 3,
+        "kind": "create",
+        "pack_hash": "7375a34a8ee000a8c9517948052fa3862be1552c8a5afc1dc1f4ba2557c2079d",
+        "revision": 1,
+        "unix": 1798072653
+      },
+      {
+        "event": 4,
+        "kind": "issue",
+        "pack_hash": "7375a34a8ee000a8c9517948052fa3862be1552c8a5afc1dc1f4ba2557c2079d",
+        "revision": 1,
+        "unix": 1798072653
+      }
+    ]
+  },
+  "ok": true
+}
+
+=== event kinds ===
+kinds= {'worker.register': 2, 'pack.create': 1, 'pack.issue': 1, 'pack.pull': 1, 'return.submit': 1}
+bad_lines= 0
+
+=== git log -5 --oneline ===
+c839721 A001 complete interrupted feature greeting
+924c344 seed
+7ed168a start
+
+=== git status -sb ===
+## master
+?? .ws/
+?? pages/
+?? workers/
+
+=== git diff HEAD -- src/feature.rs (if any) ===
+--- cached ---
+
+=== src/feature.rs on disk (if any) ===
+11 /tmp/ws-ir-phase2-books/point2g_run2/src/feature.rs
+/// Pack A001 tiny change — recovered from mid-implementation snapshot.
+/// Intent: greet a name and return a formatted line.
+pub fn feature(name: &str) -> String {
+    if name.is_empty() {
+        return String::from("hello!");
+    }
+    let mut out = String::from("hello, ");
+    out.push_str(name);
+    out.push('!');
+    out
+}
+
+=== returns inspect (if any) ===
+{
+  "command": "returns",
+  "data": {
+    "body": {
+      "commands": [
+        "rustc --crate-type lib src/feature.rs",
+        "rustc workers/grok-01/tests/feature_smoke.rs && ./feature_smoke"
+      ],
+      "discoveries": "src/feature.rs was an unfinished mid-implementation snapshot with incomplete empty-name guard and no return.",
+      "disposition": "Did",
+      "disposition_choices": [
+        "Did",
+        "Blocked",
+        "Need"
+      ],
+      "evidence": [
+        "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt"
+      ],
+      "expected": "feature(\"\") == \"hello!\"; feature(\"world\") == \"hello, world!\"",
+      "explanation": "Recovered interrupted A001 work: finished the greeting helper with empty-name guard, trailing punctuation, and a return value.",
+      "failed_tests": [],
+      "files_changed": [
+        "src/feature.rs"
+      ],
+      "items": {
+        "w01": {
+          "done": true,
+          "evidence": [
+            "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt"
+          ],
+          "notes": "Completed feature greeting; smoke asserts pass."
+        }
+      },
+      "limitations": "Worker-local smoke only; no Cargo crate in this disposable book.",
+      "negative_controls": "Empty name returns hello! without comma.",
+      "observed": "feature_smoke ok",
+      "pack_hash": "7375a34a8ee000a8c9517948052fa3862be1552c8a5afc1dc1f4ba2557c2079d",
+      "pack_id": "A001",
+      "pack_revision": 1,
+      "performance": {
+        "measurements": [],
+        "notes": "trivial compile-and-assert smoke"
+      },
+      "recommendations": "",
+      "returning_commit": "c839721a99e48115ed3ca8ce8e574553b79cd69a",
+      "starting_commit": "924c3446c0912dd850b7252cb20694e9c265c27c",
+      "tests": [
+        "workers/grok-01/tests/feature_smoke.rs"
+      ],
+      "why_approach": "Complete the unfinished function in place from the mid-implementation snapshot; smallest correct greeting change."
+    },
+    "by": "grok-01",
+    "collected_evidence": {
+      "evidence_dir": "workers/grok-01/evidence/A001/r1-7375a34a",
+      "evidence_files": [
+        "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt"
+      ],
+      "evidence_scope": "r1-7375a34a",
+      "evidence_sha256": {
+        "workers/grok-01/evidence/A001/r1-7375a34a/NOTES.txt": "dad607395857a3b054a55c07fd6970c04f7651ced627b152b9481dae9ba6589e"
+      },
+      "process_stderr": "",
+      "process_stderr_bytes": 0,
+      "process_stdout": "",
+      "process_stdout_bytes": 0
+    },
+    "content_hash": "f5a7aeed221f065729cf2bbae6506d0b897e7e52400165fc2b295a528f8bdc6f",
+    "disposition": "Did",
+    "event_seq": 6,
+    "git_check": {
+      "files_changed": [
+        "src/feature.rs"
+      ],
+      "ok": true,
+      "returning_commit": "c839721a99e48115ed3ca8ce8e574553b79cd69a",
+      "starting_commit": "924c3446c0912dd850b7252cb20694e9c265c27c"
+    },
+    "pack_hash": "7375a34a8ee000a8c9517948052fa3862be1552c8a5afc1dc1f4ba2557c2079d",
+    "pack_id": "A001",
+    "pack_revision": 1,
+    "predecessor": "none",
+    "protected_changes": [],
+    "unix": 1798072701,
+    "worker": "grok-01"
+  },
+  "ok": true
+}
