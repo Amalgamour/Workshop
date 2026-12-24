@@ -2,7 +2,7 @@
 
 **Branch:** `practice/2026-12-24-lockup-and-stop`  
 **Cut from:** `origin/work/cursor` @ `7531f3a460ed3849e6afd4b2c2c11f51e4912d17` (practice stack; Pass C product tip below)  
-**Pass C tip:** *(filled at commit)*  
+**Pass C tip:** `bdfed0572aeed1dd921100d723af9f9bca8966d3`  
 **Old-code comparison branch:** `practice/2026-12-24-passc-old-code` @ `4b1651a8a0b8eec0a1ecac69e0feaa9113f8a28a`  
 (= `60662a298c4cba89055dc7998b07c09e5780c08c` + `tests/pass_c_worker_stop.rs` only)  
 **Date:** 2026-12-24 (America/Chicago)  
