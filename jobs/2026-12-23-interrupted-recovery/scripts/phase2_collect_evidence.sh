@@ -84,21 +84,27 @@ def run(args):
     return p.returncode, p.stdout + p.stderr
 code, out = run(["packs", "inspect", "--id", "A001", "--json"])
 state = None; disposition = None
+j = None
 try:
-    j = json.loads(out.splitlines()[0] if out.strip().startswith("{") else out)
-    # find first JSON object
+    j = json.loads(out)
 except Exception:
-    j = None
-if not isinstance(j, dict):
-    for line in out.splitlines():
-        line=line.strip()
-        if line.startswith("{"):
-            try:
-                j = json.loads(line); break
-            except Exception:
-                pass
+    # Pretty-printed or noisy stdout: take from first { to last }
+    s = out.find("{"); e = out.rfind("}")
+    if s >= 0 and e > s:
+        try:
+            j = json.loads(out[s : e + 1])
+        except Exception:
+            j = None
 if isinstance(j, dict) and j.get("ok"):
     state = (j.get("data") or {}).get("state")
+# also check view file as fallback
+if state is None:
+    vp = root / ".ws/gate/packs/A001.json"
+    if vp.exists():
+        try:
+            state = json.loads(vp.read_text()).get("state")
+        except Exception:
+            pass
 # event kinds
 c = collections.Counter(); bad=0
 ev = root/".ws/gate/events.jsonl"

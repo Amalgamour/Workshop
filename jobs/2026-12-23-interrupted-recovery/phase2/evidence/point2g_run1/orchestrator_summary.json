@@ -1,0 +1,22 @@
+{
+  "point": "2g",
+  "run_id": "1",
+  "pack_state": "Returned",
+  "return_disposition": "Did",
+  "event_kinds": {
+    "worker.register": 2,
+    "pack.create": 1,
+    "pack.issue": 1,
+    "pack.pull": 1,
+    "return.submit": 1
+  },
+  "bad_event_lines": 0,
+  "git_log": "944ed0e A001: complete interrupted feature greeting\n924c344 seed\n7ed168a start",
+  "git_status": "## master\n?? .ws/\n?? pages/\n?? workers/",
+  "feature_rs_present": true,
+  "feature_rs_bytes": 331,
+  "feature_rs_complete_looking": true,
+  "helper_disposition_used": "Did",
+  "helper_stuck": false,
+  "helper_final_pack_state": "Returned"
+}
