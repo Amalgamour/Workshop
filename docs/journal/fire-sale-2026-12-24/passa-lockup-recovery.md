@@ -4,7 +4,7 @@
 **Cut from:** `origin/work/cursor` @ `7531f3a460ed3849e6afd4b2c2c11f51e4912d17`  
 **Pass A tip (checked by Prima):** `7358f5e906169b1e63498a3bbd859a7c5b391b57`  
 **A2 tip (checked by Prima):** `02404800bcba66acd775e19ee9aac429d2500c07`  
-**This tip (Pass B harness rewrite):** _(filled at commit)_  
+**This tip (Pass B harness rewrite):** `994892c34120f1ae444ead75688ae511418485b2`  
 **Old-code comparison branch:** `practice/2026-12-24-passb-old-code` @ `b586b61d8eddfd091831200dff48c77b30c6d411` (= `60662a298c4cba89055dc7998b07c09e5780c08c` + Pass B test only)  
 **Date:** 2026-12-24 (America/Chicago)  
 **Cores checked (read-only):** `origin/prima/build` @ `1c45d00d` — Workstation v3.2 §2d “Log remains truth”.
