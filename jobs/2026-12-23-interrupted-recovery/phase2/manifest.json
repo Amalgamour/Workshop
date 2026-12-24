@@ -1,8 +1,82 @@
 {
-  "updated_unix": 1798072370,
-  "prepared_this_invocation": 4,
-  "skipped_existing": 0,
+  "updated_unix": 1798072485,
+  "prepared_this_invocation": 5,
+  "skipped_existing": 19,
   "pending_helper_launches": [
+    {
+      "point": "control",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/control_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/control_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/control_run2",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "control",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/control_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/control_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/control_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "4",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point4_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point4_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point4_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "6",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point6_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point6_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point6_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "checker"
+    },
+    {
+      "point": "7",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point7_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point7_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point7_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "prime"
+    }
+  ],
+  "completed_results": [
+    {
+      "point": "control",
+      "run_id": 1,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/control_run1.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/control_run1.json",
+      "book_root": "/tmp/ws-ir-phase2-books/control_run1",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "1",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point1_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point1_run2",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "1",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point1_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point1_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
     {
       "point": "2",
       "run_id": 2,
@@ -38,24 +112,13 @@
       "book_root": "/tmp/ws-ir-phase2-books/point3_run3",
       "recommended_model": "cursor-grok-4.5-high-fast",
       "role": "builder"
-    }
-  ],
-  "completed_results": [
-    {
-      "point": "1",
-      "run_id": 2,
-      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point1_run2.txt",
-      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run2.json",
-      "book_root": "/tmp/ws-ir-phase2-books/point1_run2",
-      "recommended_model": "cursor-grok-4.5-high-fast",
-      "role": "builder"
     },
     {
-      "point": "1",
-      "run_id": 3,
-      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point1_run3.txt",
-      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run3.json",
-      "book_root": "/tmp/ws-ir-phase2-books/point1_run3",
+      "point": "4",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point4_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point4_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point4_run2",
       "recommended_model": "cursor-grok-4.5-high-fast",
       "role": "builder"
     },
@@ -76,6 +139,24 @@
       "book_root": "/tmp/ws-ir-phase2-books/point5_run3",
       "recommended_model": "cursor-grok-4.5-high-fast",
       "role": "builder"
+    },
+    {
+      "point": "6",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point6_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point6_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point6_run2",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "checker"
+    },
+    {
+      "point": "7",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point7_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point7_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point7_run2",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "prime"
     }
   ],
   "rerun_command": "WS_BIN=/tmp/ws-fc3f249-build/target/release/ws PHASE2_MODEL=<model> bash jobs/2026-12-23-interrupted-recovery/scripts/phase2_rerun.sh",
