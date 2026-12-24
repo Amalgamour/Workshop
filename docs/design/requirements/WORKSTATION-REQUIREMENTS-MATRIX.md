@@ -29,8 +29,8 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 
 | Status | Count |
 | --- | ---: |
-| built | 97 |
-| partly | 75 |
+| built | 103 |
+| partly | 69 |
 | not built | 12 |
 | ruled deferred | 1 |
 | **total** | **185** |
@@ -38,6 +38,10 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 ## Practice proving (branch `practice/fire-sale-2026-12-17-matrix-tests`)
 
 24 rows upgraded from `partly` → `built` via `tests/practice_matrix_rows.rs` (job 3). Base Codex table remains **87 built / 74 partly / 12 not built / 1 ruled deferred / 174**. Phase 4 adds **11 built** rows (P4.1–P4.11); **3.2** is **`partly`** (Dec 2026 review) → **97 / 75 / 12 / 1 / 185**.
+
+## Practice proving (branch `practice/fire-sale-2026-12-24-partly-proofs`)
+
+6 rows **2.11, 2.15, 2.16, 4.6, 4.7, 4.8** upgraded via `tests/fire_sale_2026_12_24_partly_proofs.rs` (Builder A). Counts on this branch only: **103 / 69 / 12 / 1 / 185**.
 
 ## Matrix
 
@@ -62,12 +66,12 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 | 2.8 | 2.8 | 2.8 | workstation packs validate | built | `cargo test --test pass12_cli packs_validate_ok_and_invalid` |  |
 | 2.9 | 2.9 | 2.9 | workstation packs issue | built | `cargo test --test practice_matrix_rows row_2_9_packs_issue_sets_issued` | practice_matrix_rows (fire sale job 3). |
 | 2.10 | 2.10 | 2.10 | workstation packs inspect | built | `cargo test --test practice_matrix_rows row_2_10_packs_inspect_happy_path` | practice_matrix_rows (fire sale job 3). |
-| 2.11 | 2.11 | 2.11 | workstation packs supersede | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 2.11 | 2.11 | 2.11 | workstation packs supersede | built | `cargo test --test fire_sale_2026_12_24_partly_proofs row_2_11_packs_supersede_notifies_and_blocks_stale_pull` | fire_sale_2026_12_24_partly_proofs (2026-12-24). |
 | 2.12 | 2.12 | 2.12 | workstation workers dispatch | built | `cargo test --test pass13_lifecycle launch_passes_prompt_and_pack_env` |  |
 | 2.13 | 2.13 | 2.13 | workstation workers message | built | `cargo test --test practice_matrix_rows row_2_13_workers_message_in_events_and_status` | practice_matrix_rows (fire sale job 3). |
 | 2.14 | 2.14 | 2.14 | workstation workers pause | built | `cargo test --test pass12_cli workers_pause_with_why_is_idempotent_6` |  |
-| 2.15 | 2.15 | 2.15 | workstation workers resume | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 2.16 | 2.16 | 2.16 | workstation workers stop | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 2.15 | 2.15 | 2.15 | workstation workers resume | built | `cargo test --test fire_sale_2026_12_24_partly_proofs row_2_15_workers_resume_continues_session` | fire_sale_2026_12_24_partly_proofs (2026-12-24). |
+| 2.16 | 2.16 | 2.16 | workstation workers stop | built | `cargo test --test fire_sale_2026_12_24_partly_proofs row_2_16_workers_stop_halts_process_and_is_idempotent` | fire_sale_2026_12_24_partly_proofs (2026-12-24). |
 | 2.17 | 2.17 | 2.17 | workstation returns list | built | `cargo test --test practice_matrix_rows row_2_17_returns_list_json` | practice_matrix_rows (fire sale job 3). |
 | 2.18 | 2.18 | 2.18 | workstation returns inspect | built | `cargo test --test practice_matrix_rows row_2_18_returns_inspect_after_submit` | practice_matrix_rows (fire sale job 3). |
 | 2.19 | 2.19 | 2.19 | workstation checks assign | built | `cargo test --test practice_matrix_rows row_2_19_checks_assign_after_return` | practice_matrix_rows (fire sale job 3). |
@@ -107,9 +111,9 @@ Per `checker-matrix-tests-review.md`: **2.6, 2.17, 2.19, 2.20, 5.2** tests stren
 | 4.3 | 4.3 | 4.3 | Workers cannot silently change independent acceptance fixtures. | built | `cargo test --test pass16_isolation live_write_into_peer_worker_tree_is_refused_on_return` |  |
 | 4.4 | 4.4 | 4.4 | Experimental code remains separate from integrated engineering. | built | `cargo test --test pass16_isolation files_changed_under_peer_worker_is_refused` |  |
 | 4.5 | 4.5 | 4.5 | Workers can read the exact sources necessary for their assignments. | built | `cargo test --test pass16_isolation file_permissions_allow_granted_paths` |  |
-| 4.6 | 4.6 | 4.6 | Every returned artifact has identifiable provenance. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 4.7 | 4.7 | 4.7 | Failed experiments remain recoverable when useful. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
-| 4.8 | 4.8 | 4.8 | Worker cleanup cannot destroy accepted work. | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
+| 4.6 | 4.6 | 4.6 | Every returned artifact has identifiable provenance. | built | `cargo test --test fire_sale_2026_12_24_partly_proofs row_4_6_return_artifact_identifiable_provenance` | fire_sale_2026_12_24_partly_proofs (2026-12-24). |
+| 4.7 | 4.7 | 4.7 | Failed experiments remain recoverable when useful. | built | `cargo test --test fire_sale_2026_12_24_partly_proofs row_4_7_failed_experiment_stays_recoverable_in_archive` | fire_sale_2026_12_24_partly_proofs (2026-12-24); archive not delete. |
+| 4.8 | 4.8 | 4.8 | Worker cleanup cannot destroy accepted work. | built | `cargo test --test fire_sale_2026_12_24_partly_proofs row_4_8_cleanup_cannot_destroy_accepted_work` | fire_sale_2026_12_24_partly_proofs (2026-12-24). |
 | 4.9 | 4.9 | 4.9 | Software-enforced permissions vs voluntary model compliance | partly | `cargo test --test stage05_gate_acceptance stage05_gate_acceptance_twice_clean` | Only inside aggregate gate acceptance; no dedicated test read for this row. |
 | 4.10 | 4.10 | 4.10 | Sparse-checkout / archive compatibility without silent checkout expansion | built | `cargo test --test pass16_isolation sparse_checkout_survives_gate_ops_without_worktree` |  |
 | 5.1 | 5.1 | 5.1 | Project | built | `cargo test --test practice_matrix_rows row_5_1_project_field_on_pack` | practice_matrix_rows (fire sale job 3). |
