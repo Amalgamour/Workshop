@@ -100,7 +100,8 @@ impl Store {
         let events = read_events(&gate.join(EVENTS))?;
         // Practice gate-hardening: refuse before rewriting views when the SoT looks
         // truncated, sequence-broken, or meta-deflated (Checker F-01/F-03/G-01..G-03).
-        assert_log_complete_vs_meta(&gate, &events)?;
+        // Pass A: exact one-behind + whole last line is recoverable (not a refuse).
+        let recover = check_meta_vs_log(&gate, &events)?;
         assert_event_sequence(&events)?;
         assert_views_not_ahead_of_log(&gate, &events)?;
         let mut store = Store {
@@ -113,7 +114,28 @@ impl Store {
             meta: json!({}),
         };
         store.replay().map_err(|e| format_replay_err(&e))?;
-        store.write_views().map_err(|e| e.to_string())?;
+        // A2.3: append the recovery record before writing the aligned index, so a stop
+        // between "aligned meta on disk" and "recovery line" cannot hide the recovery.
+        // `append` ends with write_views (meta last).
+        if let MetaLogCheck::RecoverOneBehind {
+            meta_next,
+            log_next,
+        } = recover
+        {
+            store
+                .append(
+                    "gate.meta_recovered",
+                    "workstation",
+                    json!({
+                        "reason": "meta.next_event exactly one behind a whole valid last events.jsonl line",
+                        "previous_next_event": meta_next,
+                        "aligned_next_event": log_next,
+                    }),
+                )
+                .map_err(|e| e.to_string())?;
+        } else {
+            store.write_views().map_err(|e| e.to_string())?;
+        }
         Ok(store)
     }
 
@@ -168,7 +190,7 @@ impl Store {
         // Re-read events first; refuse before wiping views if the log looks truncated
         // (F-03) or unreplayable (F-04).
         let events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
-        assert_log_complete_vs_meta(&gate, &events).map_err(StoreErr::Other)?;
+        let recover = check_meta_vs_log(&gate, &events).map_err(StoreErr::Other)?;
         assert_event_sequence(&events).map_err(StoreErr::Other)?;
         assert_views_not_ahead_of_log(&gate, &events).map_err(StoreErr::Other)?;
         dry_replay_events(&events).map_err(|e| StoreErr::Other(format_replay_err(&e)))?;
@@ -182,7 +204,26 @@ impl Store {
         fs::create_dir_all(gate.join("knowledge")).map_err(|e| StoreErr::Other(e.to_string()))?;
         self.events = events;
         self.replay()?;
-        self.write_views()?;
+        // A2.3: same order as open — recovery append (includes write_views) before a
+        // bare aligned meta write that could land without a record.
+        if let MetaLogCheck::RecoverOneBehind {
+            meta_next,
+            log_next,
+        } = recover
+        {
+            self.append(
+                "gate.meta_recovered",
+                "workstation",
+                json!({
+                    "reason": "meta.next_event exactly one behind a whole valid last events.jsonl line",
+                    "previous_next_event": meta_next,
+                    "aligned_next_event": log_next,
+                    "via": "rebuild",
+                }),
+            )?;
+        } else {
+            self.write_views()?;
+        }
         Ok(json!({
             "ok": true,
             "rebuilt": true,
@@ -218,14 +259,17 @@ impl Store {
                 .map_err(StoreErr::Other)?;
         }
         write_json(&gate.join("project.json"), &self.project).map_err(StoreErr::Other)?;
-        write_json(&gate.join(META), &self.meta).map_err(StoreErr::Other)?;
+        // Pass A: meta.json only via temp + rename (never in-place truncate of the live file).
+        write_meta_atomic(&gate.join(META), &self.meta).map_err(StoreErr::Other)?;
         Ok(())
     }
 
     fn append(&mut self, kind: &str, actor: &str, body: Value) -> SRes<Value> {
         // Pass 17 / 10.15: resource use proxy — refuse mutations at max_events
         // (set-limits / resume always allowed so the Director can raise the ceiling).
-        if kind != "project.set_limits" && kind != "project.resume" {
+        // Recovery records must always be writable even at the ceiling.
+        if kind != "project.set_limits" && kind != "project.resume" && kind != "gate.meta_recovered"
+        {
             let max_ev = self.project["limits"]["max_events"].as_u64().unwrap_or(0);
             if max_ev > 0 && self.events.len() as u64 >= max_ev {
                 return Err(StoreErr::Refused(format!(
@@ -241,14 +285,29 @@ impl Store {
             "actor": actor,
             "body": body,
         });
-        let path = self.gate().join(EVENTS);
+        let gate = self.gate();
+        let path = gate.join(EVENTS);
+        // A2.1: never append onto a last line that lacks a trailing newline — that joins
+        // two JSON objects on one line and ruins the SoT. If the last line is whole JSON,
+        // add the missing newline first; if it is not whole, refuse and leave every byte.
+        ensure_events_trailing_newline(&path)?;
         let mut f = OpenOptions::new()
             .create(true)
             .append(true)
             .open(&path)
             .map_err(|e| StoreErr::Other(e.to_string()))?;
         let line = serde_json::to_string(&ev).map_err(|e| StoreErr::Other(e.to_string()))?;
-        writeln!(f, "{line}").map_err(|e| StoreErr::Other(e.to_string()))?;
+        // One write for line+newline (same pattern as page log); then ask the OS to flush
+        // the log before meta/views advance (Pass A power-cut ordering).
+        let mut rec = String::with_capacity(line.len() + 1);
+        rec.push_str(&line);
+        rec.push('\n');
+        f.write_all(rec.as_bytes())
+            .map_err(|e| StoreErr::Other(e.to_string()))?;
+        f.sync_all()
+            .map_err(|e| StoreErr::Other(format!("events.jsonl sync_all: {e}")))?;
+        drop(f);
+        crate::log::sync_dir(&gate).map_err(StoreErr::Other)?;
         // Apply this event into memory (same path rebuild uses).
         let mut next_qid = self.meta["next_qid"].as_u64().unwrap_or(1);
         apply_event(
@@ -699,8 +758,32 @@ impl Store {
                 "worker {id} already paused"
             )));
         }
-        if alive {
-            stop_worker_process(pid)?;
+        let cwd = worker_cwd(&self.root, id, &w);
+        let launched = w["last_launch_unix"].as_u64();
+        let orphans = live_our_worker_pids(id, &cwd);
+        if alive && !process_is_our_worker(pid, id, &cwd, launched) {
+            let _ = self.append(
+                "worker.stale_pid",
+                actor,
+                json!({
+                    "id": id,
+                    "foreign_pid": pid,
+                    "from": state,
+                    "state": "Paused",
+                    "why": "recorded pid is alive but is not this worker's process (pid may have been reused); foreign process left alone; cleared stale pid",
+                }),
+            )?;
+            return Err(StoreErr::Refused(format!(
+                "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to pause foreign process; cleared stale pid so worker is not stuck"
+            )));
+        }
+        if alive || !orphans.is_empty() {
+            stop_all_our_worker_processes(pid, id, &cwd)?;
+            if process_alive(pid) || !live_our_worker_pids(id, &cwd).is_empty() {
+                return Err(StoreErr::Other(format!(
+                    "worker {id} still has live processes after pause stop; refuse to record Paused"
+                )));
+            }
         }
         let prev = state.to_string();
         let ev = self.append(
@@ -782,6 +865,10 @@ impl Store {
                 continue;
             }
             let cwd = worker_cwd(&self.root, &id, &w);
+            // Gap 2: wrapper dead but real worker still live — do not mark Failed yet.
+            if !live_our_worker_pids(&id, &cwd).is_empty() {
+                continue;
+            }
             let exit_code = read_worker_exit_code(&cwd);
             let _ = self.append(
                 "worker.exit",
@@ -1061,19 +1148,49 @@ impl Store {
 
     /// Stop the worker's OS process. Idempotent when already stopped (exit 6).
     /// Allowed while Director-paused so processes can be halted under a pause.
+    /// Pass C: only stop a process that is really ours (pid reuse check). If stop
+    /// cannot be completed, refuse and do **not** record Paused.
     pub fn workers_stop(&mut self, actor: &str, id: &str) -> SRes<Value> {
         validate_worker_id(id)?;
         let w = self.load_worker(id)?;
         let pid = w["pid"].as_u64().unwrap_or(0) as u32;
         let state = w["state"].as_str().unwrap_or("");
+        let cwd = worker_cwd(&self.root, id, &w);
+        let launched = w["last_launch_unix"].as_u64();
         let alive = process_alive(pid);
-        if !alive && state != "Running" && state != "Starting" {
+        let orphans = live_our_worker_pids(id, &cwd);
+        if !alive && orphans.is_empty() && state != "Running" && state != "Starting" {
             return Err(StoreErr::AlreadyDone(format!(
                 "worker {id} already stopped (state {state})"
             )));
         }
-        if alive {
-            stop_worker_process(pid)?;
+        // Gap 3: saved pid belongs to another program — never kill it; clear stale
+        // bookmark so the worker is not stuck Running with a foreign pid.
+        if alive && !process_is_our_worker(pid, id, &cwd, launched) {
+            let _ = self.append(
+                "worker.stale_pid",
+                actor,
+                json!({
+                    "id": id,
+                    "foreign_pid": pid,
+                    "from": state,
+                    "state": "Paused",
+                    "why": "recorded pid is alive but is not this worker's process (pid may have been reused); foreign process left alone; cleared stale pid",
+                }),
+            )?;
+            return Err(StoreErr::Refused(format!(
+                "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to stop foreign process; cleared stale pid so worker is not stuck"
+            )));
+        }
+        // Gap 2: wrapper may be dead while real worker (orphan) still writes.
+        // Gap 1: older non-pgid launches — stop_all walks descendants.
+        if alive || !orphans.is_empty() {
+            stop_all_our_worker_processes(pid, id, &cwd)?;
+            if process_alive(pid) || !live_our_worker_pids(id, &cwd).is_empty() {
+                return Err(StoreErr::Other(format!(
+                    "worker {id} still has live processes after stop; refuse to record Paused"
+                )));
+            }
         }
         let prev = state.to_string();
         let ev = self.append(
@@ -3355,6 +3472,20 @@ fn apply_event(
             w["last_activity_unix"] = json!(unix);
             w["process_kind"] = json!("worker.stop");
         }
+        "worker.stale_pid" => {
+            // Pass C gap 3: recorded pid is foreign — clear bookmark, do not kill.
+            let id = body["id"].as_str().unwrap_or("");
+            let w = workers
+                .get_mut(id)
+                .ok_or_else(|| StoreErr::Other(format!("worker.stale_pid missing worker {id}")))?;
+            w["state"] = json!(body["state"].as_str().unwrap_or("Paused"));
+            w["pid"] = Value::Null;
+            w["stale_foreign_pid"] = body["foreign_pid"].clone();
+            w["stale_pid_why"] = body["why"].clone();
+            w["last_stop_unix"] = json!(unix);
+            w["last_activity_unix"] = json!(unix);
+            w["process_kind"] = json!("worker.stale_pid");
+        }
         "worker.exit" => {
             let id = body["id"].as_str().unwrap_or("");
             let w = workers
@@ -4122,6 +4253,8 @@ fn apply_event(
                 }
             }
         }
+        // Pass A: audit-only recovery record — SoT already holds the recovered event line.
+        "gate.meta_recovered" => {}
         other => {
             return Err(StoreErr::Other(format!("unknown event kind in log: {other}")));
         }
@@ -5232,6 +5365,15 @@ fn process_alive(pid: u32) -> bool {
     if pid == 0 {
         return false;
     }
+    // Zombies still accept kill -0 but are not running — treat as dead so a
+    // forgotten Child handle cannot block stop/Paused forever.
+    if let Ok(stat) = fs::read_to_string(format!("/proc/{pid}/stat")) {
+        if let Some(after) = stat.find(") ").map(|i| &stat[i + 2..]) {
+            if after.starts_with('Z') {
+                return false;
+            }
+        }
+    }
     // POSIX probe: kill -0. Linux/sh target (t1006u).
     Command::new("kill")
         .args(["-0", &pid.to_string()])
@@ -5420,10 +5562,23 @@ fn spawn_worker_process(
             exit = exit_path.display()
         );
         // Linux/sh: always run through `sh` so scripts need no +x bit quirks.
+        // Pass C: new process group so stop can signal the whole tree (wrapper + real worker).
         let mut c = Command::new("sh");
         c.arg("-c").arg(&wrap).arg(exe);
         if !opts.pack_id.is_empty() {
             c.arg(opts.pack_id);
+        }
+        {
+            use std::os::unix::process::CommandExt;
+            unsafe {
+                c.pre_exec(|| {
+                    // setpgid(0,0) → child's pgid = its pid (new group leader).
+                    if setpgid_raw(0, 0) != 0 {
+                        return Err(std::io::Error::last_os_error());
+                    }
+                    Ok(())
+                });
+            }
         }
         c
     };
@@ -5515,6 +5670,8 @@ fn spawn_worker_process(
         ))
     })?;
     let pid = child.id();
+    // Pass C gaps: durable ownership record so a reused pid cannot be mistaken for ours.
+    write_worker_ownership(&abs_cwd, id, pid);
     std::mem::forget(child);
     Ok(pid)
 }
@@ -5716,32 +5873,310 @@ fn read_worker_exit_code(cwd: &Path) -> i32 {
         .unwrap_or(-1)
 }
 
+#[cfg(unix)]
+fn setpgid_raw(pid: i32, pgid: i32) -> i32 {
+    unsafe extern "C" {
+        fn setpgid(pid: i32, pgid: i32) -> i32;
+    }
+    unsafe { setpgid(pid, pgid) }
+}
+
+#[cfg(unix)]
+fn kill_raw(pid: i32, sig: i32) -> i32 {
+    unsafe extern "C" {
+        fn kill(pid: i32, sig: i32) -> i32;
+    }
+    unsafe { kill(pid, sig) }
+}
+
+fn ownership_path(worker_cwd: &Path) -> PathBuf {
+    worker_cwd.join(".ws-ownership.json")
+}
+
+fn write_worker_ownership(worker_cwd: &Path, worker_id: &str, pid: u32) {
+    let create_unix = {
+        #[cfg(windows)]
+        {
+            windows_process_create_unix(pid).unwrap_or_else(now_unix)
+        }
+        #[cfg(not(windows))]
+        {
+            now_unix()
+        }
+    };
+    let body = json!({
+        "pid": pid,
+        "worker_id": worker_id,
+        "create_unix": create_unix,
+    });
+    let _ = fs::write(
+        ownership_path(worker_cwd),
+        serde_json::to_vec_pretty(&body).unwrap_or_default(),
+    );
+}
+
+fn read_worker_ownership(worker_cwd: &Path) -> Option<Value> {
+    let raw = fs::read_to_string(ownership_path(worker_cwd)).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+/// Pass C: confirm a live pid still belongs to this worker (not a reused pid).
+/// Fail closed: if we cannot prove ownership, return false.
+#[cfg(not(windows))]
+fn process_is_our_worker(
+    pid: u32,
+    worker_id: &str,
+    worker_root: &Path,
+    _launched_unix: Option<u64>,
+) -> bool {
+    if pid == 0 || !process_alive(pid) {
+        return false;
+    }
+    // Ownership file: pid match is necessary but not sufficient (reuse).
+    if let Some(own) = read_worker_ownership(worker_root) {
+        if own["pid"].as_u64().unwrap_or(0) as u32 != pid {
+            return false;
+        }
+        if own["worker_id"].as_str() != Some(worker_id) {
+            return false;
+        }
+    }
+    // Positive proof: environ carries our WS_WORKER_* markers.
+    linux_environ_is_our_worker(pid, worker_id, worker_root)
+}
+
+#[cfg(not(windows))]
+fn linux_environ_is_our_worker(pid: u32, worker_id: &str, worker_root: &Path) -> bool {
+    let env = match fs::read(format!("/proc/{pid}/environ")) {
+        Ok(b) => b,
+        Err(_) => return false,
+    };
+    let want_id = format!("WS_WORKER_ID={worker_id}");
+    let abs_root = worker_root
+        .canonicalize()
+        .unwrap_or_else(|_| worker_root.to_path_buf());
+    let mut has_id = false;
+    let mut has_root = false;
+    for ent in env.split(|b| *b == 0) {
+        if ent == want_id.as_bytes() {
+            has_id = true;
+        }
+        if let Some(val) = ent.strip_prefix(b"WS_WORKER_ROOT=") {
+            let val_s = std::str::from_utf8(val).unwrap_or("");
+            let val_path = Path::new(val_s);
+            if val_path == worker_root
+                || val_path.canonicalize().ok().as_ref() == Some(&abs_root)
+            {
+                has_root = true;
+            }
+        }
+    }
+    has_id && has_root
+}
+
+#[cfg(windows)]
+fn process_is_our_worker(
+    pid: u32,
+    worker_id: &str,
+    worker_root: &Path,
+    _launched_unix: Option<u64>,
+) -> bool {
+    if pid == 0 || !process_alive(pid) {
+        return false;
+    }
+    // Fail closed without an ownership record written at spawn.
+    let Some(own) = read_worker_ownership(worker_root) else {
+        return false;
+    };
+    if own["worker_id"].as_str() != Some(worker_id) {
+        return false;
+    }
+    if own["pid"].as_u64().unwrap_or(0) as u32 != pid {
+        return false;
+    }
+    let Some(created) = windows_process_create_unix(pid) else {
+        return false;
+    };
+    let recorded = own["create_unix"].as_u64().unwrap_or(0);
+    // Tight window: reused pids get a new create time.
+    if recorded == 0 || created.abs_diff(recorded) > 2 {
+        return false;
+    }
+    true
+}
+
+#[cfg(windows)]
+fn windows_process_create_unix(pid: u32) -> Option<u64> {
+    use std::ffi::c_void;
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    unsafe extern "system" {
+        fn OpenProcess(dwDesiredAccess: u32, bInheritHandle: i32, dwProcessId: u32) -> *mut c_void;
+        fn CloseHandle(hObject: *mut c_void) -> i32;
+        fn GetProcessTimes(
+            hProcess: *mut c_void,
+            lpCreationTime: *mut u64,
+            lpExitTime: *mut u64,
+            lpKernelTime: *mut u64,
+            lpUserTime: *mut u64,
+        ) -> i32;
+    }
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return None;
+        }
+        let mut create = 0u64;
+        let mut exit = 0u64;
+        let mut kernel = 0u64;
+        let mut user = 0u64;
+        let ok = GetProcessTimes(h, &mut create, &mut exit, &mut kernel, &mut user);
+        CloseHandle(h);
+        if ok == 0 || create == 0 {
+            return None;
+        }
+        // FILETIME is 100ns since 1601-01-01. Convert to Unix seconds.
+        let unix = create.saturating_sub(116_444_736_000_000_000) / 10_000_000;
+        Some(unix)
+    }
+}
+
+/// True if any process still has process-group id == `pgid` (Linux /proc).
+#[cfg(not(windows))]
+fn process_group_live(pgid: u32) -> bool {
+    if pgid == 0 {
+        return false;
+    }
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return process_alive(pgid);
+    };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(s) = name.to_str() else { continue };
+        if !s.chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let Ok(cand) = s.parse::<u32>() else { continue };
+        // /proc/pid/stat: pgid is field 5 after the comm in parens.
+        let Ok(stat) = fs::read_to_string(format!("/proc/{cand}/stat")) else {
+            continue;
+        };
+        let Some(after) = stat.find(") ").map(|i| &stat[i + 2..]) else {
+            continue;
+        };
+        // fields: state ppid pgrp ...
+        let mut parts = after.split_whitespace();
+        let _state = parts.next();
+        let _ppid = parts.next();
+        if parts.next().and_then(|x| x.parse::<u32>().ok()) == Some(pgid) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Direct children of `pid` (Linux /proc ppid walk).
+#[cfg(not(windows))]
+fn child_pids(pid: u32) -> Vec<u32> {
+    let mut out = Vec::new();
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(s) = name.to_str() else { continue };
+        let Ok(cand) = s.parse::<u32>() else { continue };
+        let Ok(stat) = fs::read_to_string(format!("/proc/{cand}/stat")) else {
+            continue;
+        };
+        let Some(after) = stat.find(") ").map(|i| &stat[i + 2..]) else {
+            continue;
+        };
+        let mut parts = after.split_whitespace();
+        let _state = parts.next();
+        if parts.next().and_then(|x| x.parse::<u32>().ok()) == Some(pid) {
+            out.push(cand);
+        }
+    }
+    out
+}
+
+/// All live pids that still carry this worker's environ markers (orphans after wrapper death).
+#[cfg(not(windows))]
+fn live_our_worker_pids(worker_id: &str, worker_root: &Path) -> Vec<u32> {
+    let mut out = Vec::new();
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(s) = name.to_str() else { continue };
+        let Ok(cand) = s.parse::<u32>() else { continue };
+        if !process_alive(cand) {
+            continue;
+        }
+        if linux_environ_is_our_worker(cand, worker_id, worker_root) {
+            out.push(cand);
+        }
+    }
+    out
+}
+
+#[cfg(windows)]
+fn live_our_worker_pids(worker_id: &str, worker_root: &Path) -> Vec<u32> {
+    // Windows: ownership file + create-time is the proof; if that pid is live and ours, return it.
+    let Some(own) = read_worker_ownership(worker_root) else {
+        return Vec::new();
+    };
+    let pid = own["pid"].as_u64().unwrap_or(0) as u32;
+    if process_is_our_worker(pid, worker_id, worker_root, None) {
+        vec![pid]
+    } else {
+        Vec::new()
+    }
+}
+
 #[cfg(not(windows))]
 fn stop_worker_process(pid: u32) -> SRes<()> {
-    if pid == 0 || !process_alive(pid) {
+    if pid == 0 {
         return Ok(());
     }
-    let _ = Command::new("kill")
-        .args(["-TERM", &pid.to_string()])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    for _ in 0..20 {
-        if !process_alive(pid) {
+    // Pass C: signal the whole process group (negative pgid) when the wrapper is
+    // group leader (setpgid at spawn). Also always kill the pid itself and
+    // re-scan children each round — older launches without setpgid must still
+    // stop. Reparented orphans (ppid→1 after wrapper death) are swept by
+    // stop_all_our_worker_processes via environ markers.
+    const SIGTERM: i32 = 15;
+    const SIGKILL: i32 = 9;
+    let kill_tree = |sig: i32| {
+        let pg = -(pid as i32);
+        let _ = kill_raw(pg, sig);
+        let _ = kill_raw(pid as i32, sig);
+        for c in child_pids(pid) {
+            let _ = kill_raw(-(c as i32), sig);
+            let _ = kill_raw(c as i32, sig);
+            for g in child_pids(c) {
+                let _ = kill_raw(g as i32, sig);
+            }
+        }
+    };
+    kill_tree(SIGTERM);
+    for _ in 0..10 {
+        kill_tree(SIGTERM);
+        if !process_alive(pid) && !process_group_live(pid) {
             return Ok(());
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    let _ = Command::new("kill")
-        .args(["-KILL", &pid.to_string()])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    if process_alive(pid) {
+    for _ in 0..20 {
+        kill_tree(SIGKILL);
+        if !process_alive(pid) && !process_group_live(pid) {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    if process_alive(pid) || process_group_live(pid) {
         return Err(StoreErr::Other(format!(
-            "failed to stop process pid {pid}"
+            "failed to stop process tree pid {pid}"
         )));
     }
     Ok(())
@@ -5749,7 +6184,10 @@ fn stop_worker_process(pid: u32) -> SRes<()> {
 
 #[cfg(windows)]
 fn stop_worker_process(pid: u32) -> SRes<()> {
-    if pid == 0 || !process_alive(pid) {
+    if pid == 0 {
+        return Ok(());
+    }
+    if !process_alive(pid) {
         return Ok(());
     }
     let _ = Command::new("taskkill")
@@ -5770,6 +6208,35 @@ fn stop_worker_process(pid: u32) -> SRes<()> {
         )));
     }
     Ok(())
+}
+
+/// Stop every live process that still belongs to this worker (saved pid + orphans).
+fn stop_all_our_worker_processes(
+    saved_pid: u32,
+    worker_id: &str,
+    worker_root: &Path,
+) -> SRes<()> {
+    // Loop: killing a shell can leave a just-spawned sleep grandchild; re-scan.
+    for _ in 0..40 {
+        if saved_pid > 0 && process_alive(saved_pid) {
+            let _ = stop_worker_process(saved_pid);
+        }
+        let orphans = live_our_worker_pids(worker_id, worker_root);
+        for opid in &orphans {
+            if *opid != saved_pid {
+                let _ = stop_worker_process(*opid);
+            }
+        }
+        let still = live_our_worker_pids(worker_id, worker_root);
+        if still.is_empty() && !(saved_pid > 0 && process_alive(saved_pid)) {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    let still = live_our_worker_pids(worker_id, worker_root);
+    Err(StoreErr::Other(format!(
+        "worker {worker_id} still has live process(es) after stop: saved={saved_pid} orphans={still:?}"
+    )))
 }
 
 fn worker_tree_root(root: &Path, id: &str) -> PathBuf {
@@ -6301,6 +6768,95 @@ fn write_json(path: &Path, v: &Value) -> Result<(), String> {
     fs::write(path, t).map_err(|e| e.to_string())
 }
 
+/// Pass A: write `meta.json` only through a same-folder temp file + rename.
+/// Order: write temp → `File::sync_all` on temp → `sync_dir` → rename → `sync_dir`.
+/// This asks the OS to flush; it does not claim power-loss proof on every disk.
+fn write_meta_atomic(path: &Path, v: &Value) -> Result<(), String> {
+    let parent = path.parent().ok_or_else(|| format!("meta path has no parent: {}", path.display()))?;
+    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    let tmp = parent.join(format!("{META}.tmp"));
+    let t = serde_json::to_string_pretty(v).map_err(|e| e.to_string())?;
+    {
+        let mut f = fs::File::create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
+        f.write_all(t.as_bytes())
+            .map_err(|e| format!("{}: {e}", tmp.display()))?;
+        f.sync_all()
+            .map_err(|e| format!("{} sync_all: {e}", tmp.display()))?;
+    }
+    crate::log::sync_dir(parent)?;
+    fs::rename(&tmp, path).map_err(|e| {
+        format!(
+            "rename {} -> {}: {e}",
+            tmp.display(),
+            path.display()
+        )
+    })?;
+    crate::log::sync_dir(parent)?;
+    Ok(())
+}
+
+/// Result of comparing rebuildable `meta.json` to the events log.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MetaLogCheck {
+    Ok,
+    /// `meta.next_event + 1 == log_next` and the last log line is already parsed whole.
+    RecoverOneBehind { meta_next: u64, log_next: u64 },
+}
+
+fn event_line_shape_ok(ev: &Value) -> bool {
+    !ev.get("kind").and_then(|v| v.as_str()).unwrap_or("").is_empty()
+        && ev.get("actor").and_then(|v| v.as_str()).is_some()
+        && ev.get("body").map(|b| b.is_object()).unwrap_or(false)
+}
+
+/// A2.1: before appending, ensure `events.jsonl` ends with `\n`.
+/// - Already ends with `\n` (or empty/missing) → no-op.
+/// - Last line is whole valid JSON without trailing `\n` → write only `\n`, sync.
+/// - Last line is not whole JSON → refuse; leave every byte unchanged.
+fn ensure_events_trailing_newline(path: &Path) -> SRes<()> {
+    if !path.exists() {
+        return Ok(());
+    }
+    let bytes = fs::read(path).map_err(|e| StoreErr::Other(e.to_string()))?;
+    if bytes.is_empty() || bytes.ends_with(b"\n") {
+        return Ok(());
+    }
+    let start = bytes
+        .iter()
+        .rposition(|&b| b == b'\n')
+        .map(|i| i + 1)
+        .unwrap_or(0);
+    let last = &bytes[start..];
+    let last_str = std::str::from_utf8(last).map_err(|e| {
+        StoreErr::Other(format!(
+            "events.jsonl last line is not valid UTF-8 ({e}); refuse to append (bytes left unchanged)"
+        ))
+    })?;
+    match serde_json::from_str::<Value>(last_str) {
+        Ok(ev) if event_line_shape_ok(&ev) => {
+            let mut f = OpenOptions::new()
+                .append(true)
+                .open(path)
+                .map_err(|e| StoreErr::Other(e.to_string()))?;
+            f.write_all(b"\n")
+                .map_err(|e| StoreErr::Other(e.to_string()))?;
+            f.sync_all()
+                .map_err(|e| StoreErr::Other(format!("events.jsonl newline sync_all: {e}")))?;
+            if let Some(dir) = path.parent() {
+                crate::log::sync_dir(dir).map_err(StoreErr::Other)?;
+            }
+            Ok(())
+        }
+        Ok(_) => Err(StoreErr::Other(
+            "events.jsonl last line lacks trailing newline and is not a whole event (need kind, actor, object body); refuse to append (bytes left unchanged)"
+                .into(),
+        )),
+        Err(e) => Err(StoreErr::Other(format!(
+            "events.jsonl last line lacks trailing newline and is not whole JSON ({e}); refuse to append (bytes left unchanged)"
+        ))),
+    }
+}
+
 fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     if !path.exists() {
         return Ok(vec![]);
@@ -6315,10 +6871,7 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
         let ev: Value = serde_json::from_str(&line).map_err(|e| {
             format!("malformed events.jsonl line {}: JSON parse failed ({e}); repair the log", i + 1)
         })?;
-        if ev.get("kind").and_then(|v| v.as_str()).unwrap_or("").is_empty()
-            || ev.get("actor").and_then(|v| v.as_str()).is_none()
-            || !ev.get("body").map(|b| b.is_object()).unwrap_or(false)
-        {
+        if !event_line_shape_ok(&ev) {
             return Err(format!(
                 "malformed events.jsonl line {}: need kind, actor, and object body; repair the log",
                 i + 1
@@ -6329,18 +6882,31 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     Ok(out)
 }
 
-/// F-01/F-03/G-03: meta.next_event must equal last_n+1 (derived from the log).
-/// Ahead ⇒ truncated log; behind ⇒ deflated meta (Checker G-03). Exact match only.
-fn assert_log_complete_vs_meta(gate: &Path, events: &[Value]) -> Result<(), String> {
+/// F-01/F-03/G-03 + Pass A: compare meta.next_event to last_n+1 from the log.
+/// - Exact match → Ok
+/// - Exactly one behind a whole, already-parsed last line → RecoverOneBehind
+/// - Ahead, ≥2 behind, empty/unreadable meta → refuse
+fn check_meta_vs_log(gate: &Path, events: &[Value]) -> Result<MetaLogCheck, String> {
     let meta_path = gate.join(META);
     if !meta_path.is_file() {
-        return Ok(());
+        return Ok(MetaLogCheck::Ok);
     }
     let raw = fs::read_to_string(&meta_path).map_err(|e| e.to_string())?;
-    let meta: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    if raw.trim().is_empty() {
+        return Err(format!(
+            "{}: empty or unreadable meta.json; refuse to open (repair or restore meta)",
+            meta_path.display()
+        ));
+    }
+    let meta: Value = serde_json::from_str(&raw).map_err(|e| {
+        format!(
+            "{}: empty or unreadable meta.json ({e}); refuse to open (repair or restore meta)",
+            meta_path.display()
+        )
+    })?;
     let meta_next = meta["next_event"].as_u64().unwrap_or(0);
     if meta_next == 0 {
-        return Ok(());
+        return Ok(MetaLogCheck::Ok);
     }
     let log_next = events
         .last()
@@ -6353,11 +6919,18 @@ fn assert_log_complete_vs_meta(gate: &Path, events: &[Value]) -> Result<(), Stri
         ));
     }
     if meta_next < log_next {
+        // Pass A: recover only exact one-behind with a whole valid last line already in `events`.
+        if meta_next + 1 == log_next && events.last().is_some() {
+            return Ok(MetaLogCheck::RecoverOneBehind {
+                meta_next,
+                log_next,
+            });
+        }
         return Err(format!(
             "events.jsonl appears incomplete or meta deflated: meta next_event={meta_next} but log would next be {log_next}; restore meta from the log (refusing to open with a short next_event)"
         ));
     }
-    Ok(())
+    Ok(MetaLogCheck::Ok)
 }
 
 /// Same sequence rules as `gate verify` (Checker G-02): rebuild/open must refuse breaks.
