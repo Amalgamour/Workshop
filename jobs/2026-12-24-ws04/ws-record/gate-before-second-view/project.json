@@ -1,0 +1,25 @@
+{
+  "accepted_baseline": null,
+  "approvals": [],
+  "cost_ledger": {
+    "entries": [],
+    "entry_count": 0,
+    "totals": {}
+  },
+  "decisions": [],
+  "last_resume_by": null,
+  "last_resume_why": "",
+  "limits": {
+    "max_auto_retries": 0,
+    "max_events": 0,
+    "max_failed_attempts": 0,
+    "max_workers": 0,
+    "require_approval": ""
+  },
+  "objective": "",
+  "pause_why": "",
+  "paused": false,
+  "paused_by": null,
+  "paused_unix": null,
+  "protected_paths": []
+}

@@ -1,0 +1,47 @@
+{
+  "command": "packs",
+  "data": {
+    "assignment_dir": "/tmp/ws04-job-book/workers/builder-a/assignment/GEOM-01/r1-e468ff65",
+    "assignment_tip": "/tmp/ws04-job-book/workers/builder-a/assignment/GEOM-01",
+    "empty_return": "/tmp/ws04-job-book/workers/builder-a/assignment/GEOM-01/r1-e468ff65/RETURN.json",
+    "empty_return_text": "/tmp/ws04-job-book/workers/builder-a/assignment/GEOM-01/r1-e468ff65/RETURN.txt",
+    "event": 9,
+    "evidence_dir": "/tmp/ws04-job-book/workers/builder-a/evidence/GEOM-01/r1-e468ff65",
+    "isolation_fence_n": 9,
+    "layout": {
+      "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
+      "dirs": [
+        "assignment",
+        "build",
+        "tests",
+        "evidence",
+        "return"
+      ],
+      "instruction_only": [
+        "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime"
+      ],
+      "root": "workers/builder-a",
+      "software_enforced": [
+        "worker id cannot contain path separators or ..",
+        "return --file must be under workers/<id>/",
+        "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return/open packs allow only pack-scoped assignment/return/evidence dirs; files_changed under workers/<other>/ refused",
+        "file-permissions (when set) is may-touch for Did files_changed",
+        "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
+        "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
+        "workers cleanup archives under .ws/gate/archive/<id>/<ts>/ (never deletes)",
+        "gate log (.ws/gate/events.jsonl) is official; worker tree is not a second SoT",
+        "ASSUME-GATE-WORKTREE-1: no git worktree add (protects sparse primary checkout)"
+      ],
+      "start": "workers/builder-a/START.md",
+      "worker_id": "builder-a"
+    },
+    "pack_file": "/tmp/ws04-job-book/workers/builder-a/assignment/GEOM-01/r1-e468ff65/PACK.json",
+    "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+    "pack_id": "GEOM-01",
+    "return_dir": "/tmp/ws04-job-book/workers/builder-a/return/GEOM-01/r1-e468ff65",
+    "return_preserved": false,
+    "revision": 1,
+    "scope": "r1-e468ff65"
+  },
+  "ok": true
+}

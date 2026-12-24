@@ -1,0 +1,461 @@
+{
+  "command": "handoff",
+  "data": {
+    "accepted_baseline": null,
+    "assumptions": [
+      "ASSUME-GATE-1 (closed Pass 9): Workstation launches/stops/resumes worker processes (§3); Matthew relay is no longer required for process control.",
+      "ASSUME-GATE-2: Worker identities act via CLI --as; process pid/state are recorded in the gate log and rebuildable.",
+      "ASSUME-GATE-RECORD: Official gate state is .ws/gate/events.jsonl; packs/workers/meta are rebuildable views (Director t1007u).",
+      "ASSUME-GATE-WORKTREE-1: Stage 0.5 isolates workers under workers/<id>/ directories; does not run git worktree add (protects sparse primary checkout)."
+    ],
+    "cost": {
+      "events": 9,
+      "failed_checks": 0,
+      "knowledge": 0,
+      "ledger": {
+        "entries": [],
+        "entry_count": 0,
+        "totals": {}
+      },
+      "limits": {
+        "max_auto_retries": 0,
+        "max_events": 0,
+        "max_failed_attempts": 0,
+        "max_workers": 0,
+        "require_approval": ""
+      },
+      "note": "ASSUME-GATE-COST-1 + Director Dec 16: counts + recorded ledger; paid API limit deferred; provider usage hook empty.",
+      "packs": 2,
+      "paid_limit": "deferred (Director ruling Dec 16)",
+      "provider_usage": {
+        "entries": [],
+        "hook": "provider_usage",
+        "recording": false,
+        "status": "not wired (Director ruling Dec 16)",
+        "wired": true,
+        "worker_id": null
+      },
+      "workers": 2
+    },
+    "events_count": 9,
+    "knowledge": [],
+    "next_actions": [
+      {
+        "next": "builder \"builder-a\" should pull pack L100-DEMO",
+        "pack_id": "L100-DEMO",
+        "state": "Issued"
+      }
+    ],
+    "objective": "",
+    "open_decisions": [],
+    "packs": [
+      {
+        "acceptance": "",
+        "assignment_reviews": [
+          {
+            "actor": "c-prime",
+            "codes": [],
+            "decision": "retain",
+            "event": 6,
+            "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+            "revision": 1,
+            "triggered": false,
+            "unix": 1798132275,
+            "why": "Items are specific and verifiable; conditional host stays unverified"
+          }
+        ],
+        "branch": "",
+        "builder": "builder-a",
+        "checker": "checker-b",
+        "checks": [],
+        "core_designs": "WS v3.2",
+        "failure_cases": "open caps",
+        "file_permissions": "",
+        "fixtures": "",
+        "governing_rules": "",
+        "id": "GEOM-01",
+        "isolation_fence": {
+          "checker-b": {
+            "fp": "1:1798132275153637447",
+            "kind": "path_hash_v1",
+            "paths": {
+              "workers/checker-b/START.md": "e3f39095657cb3ce0361fd7e411bffbabc5bc28e129d72914d4f7bc764a741ce"
+            }
+          }
+        },
+        "isolation_fence_n": 9,
+        "issuer": "c-prime",
+        "items": [
+          {
+            "description": "Generate both closed templates with correct dimensions and clockwise rings",
+            "id": "w01"
+          },
+          {
+            "description": "Preserve geometry and labels on round trip",
+            "id": "w02"
+          },
+          {
+            "description": "Reject open caps and reversed rings",
+            "id": "w03"
+          },
+          {
+            "description": "Deliver authoring panel and model interface",
+            "id": "w04"
+          },
+          {
+            "description": "Exercise the panel in a clean Blender host when available",
+            "id": "w05"
+          }
+        ],
+        "kind": "engineering",
+        "knowledge_ids": [],
+        "non_git": true,
+        "objective": "Closed template geometry with panel",
+        "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+        "paused": false,
+        "predecessor": "none",
+        "priority": "",
+        "project": "ws04-assignment-review",
+        "protected_baseline": {},
+        "questions": [],
+        "reason": "Concrete example from WS04 card",
+        "required_outputs": "",
+        "research": false,
+        "return_route": "",
+        "returns": [],
+        "revision": 1,
+        "starting_revision": "",
+        "state": "Claimed",
+        "stop_conditions": "reversed rings",
+        "superseded": false,
+        "superseded_by": null,
+        "versions": [
+          {
+            "event": 5,
+            "kind": "create",
+            "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+            "revision": 1,
+            "unix": 1798132275
+          },
+          {
+            "event": 8,
+            "kind": "issue",
+            "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+            "revision": 1,
+            "unix": 1798132275
+          }
+        ]
+      },
+      {
+        "acceptance": "",
+        "assignment_reviews": [
+          {
+            "actor": "c-prime",
+            "codes": [
+              "short_list",
+              "generic_workflow"
+            ],
+            "decision": "retain",
+            "event": 4,
+            "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+            "revision": 1,
+            "triggered": true,
+            "unix": 1798132275,
+            "why": "Demo of historical pattern; candidate keeps retain for replay proof, not a release"
+          }
+        ],
+        "branch": "",
+        "builder": "builder-a",
+        "checker": "checker-b",
+        "checks": [],
+        "core_designs": "WS v3.2",
+        "failure_cases": "miss",
+        "file_permissions": "",
+        "fixtures": "",
+        "governing_rules": "",
+        "id": "L100-DEMO",
+        "issuer": "c-prime",
+        "items": [
+          {
+            "description": "Verify pins and predict",
+            "id": "w01"
+          },
+          {
+            "description": "Implement and challenge",
+            "id": "w02"
+          },
+          {
+            "description": "Return evidence and limits",
+            "id": "w03"
+          }
+        ],
+        "kind": "engineering",
+        "knowledge_ids": [],
+        "non_git": true,
+        "objective": "Authoring panel research",
+        "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+        "paused": false,
+        "predecessor": "none",
+        "priority": "",
+        "project": "ws04-assignment-review",
+        "protected_baseline": {},
+        "questions": [],
+        "reason": "Worldcraft pattern replay for WS04",
+        "required_outputs": "",
+        "research": false,
+        "return_route": "",
+        "returns": [],
+        "revision": 1,
+        "starting_revision": "",
+        "state": "Issued",
+        "stop_conditions": "stop",
+        "superseded": false,
+        "superseded_by": null,
+        "versions": [
+          {
+            "event": 3,
+            "kind": "create",
+            "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+            "revision": 1,
+            "unix": 1798132275
+          },
+          {
+            "event": 7,
+            "kind": "issue",
+            "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+            "revision": 1,
+            "unix": 1798132275
+          }
+        ]
+      }
+    ],
+    "project": {
+      "accepted_baseline": null,
+      "cost": {
+        "events": 9,
+        "failed_checks": 0,
+        "knowledge": 0,
+        "ledger": {
+          "entries": [],
+          "entry_count": 0,
+          "totals": {}
+        },
+        "limits": {
+          "max_auto_retries": 0,
+          "max_events": 0,
+          "max_failed_attempts": 0,
+          "max_workers": 0,
+          "require_approval": ""
+        },
+        "note": "ASSUME-GATE-COST-1 + Director Dec 16: counts + recorded ledger; paid API limit deferred; provider usage hook empty.",
+        "packs": 2,
+        "paid_limit": "deferred (Director ruling Dec 16)",
+        "provider_usage": {
+          "entries": [],
+          "hook": "provider_usage",
+          "recording": false,
+          "status": "not wired (Director ruling Dec 16)",
+          "wired": true,
+          "worker_id": null
+        },
+        "workers": 2
+      },
+      "director": "c-prime",
+      "events": 9,
+      "knowledge": 0,
+      "limits": {
+        "max_auto_retries": 0,
+        "max_events": 0,
+        "max_failed_attempts": 0,
+        "max_workers": 0,
+        "require_approval": ""
+      },
+      "objective": "",
+      "open_decisions": [],
+      "pack_summaries": [
+        {
+          "builder": "builder-a",
+          "checker": "checker-b",
+          "id": "GEOM-01",
+          "priority": "",
+          "state": "Claimed"
+        },
+        {
+          "builder": "builder-a",
+          "checker": "checker-b",
+          "id": "L100-DEMO",
+          "priority": "",
+          "state": "Issued"
+        }
+      ],
+      "packs": 2,
+      "pause_why": "",
+      "paused": false,
+      "paused_by": null,
+      "prime": "c-prime",
+      "project_name": "ws04-assignment-review",
+      "protected_paths": [],
+      "provider_usage": {
+        "entries": [],
+        "hook": "provider_usage",
+        "recording": false,
+        "status": "not wired (Director ruling Dec 16)",
+        "wired": true,
+        "worker_id": null
+      },
+      "running_workers": 0,
+      "worker_ids": [
+        "builder-a",
+        "checker-b"
+      ],
+      "workers": 2
+    },
+    "project_view": {
+      "accepted_baseline": null,
+      "approvals": [],
+      "cost_ledger": {
+        "entries": [],
+        "entry_count": 0,
+        "totals": {}
+      },
+      "decisions": [],
+      "last_resume_by": null,
+      "last_resume_why": "",
+      "limits": {
+        "max_auto_retries": 0,
+        "max_events": 0,
+        "max_failed_attempts": 0,
+        "max_workers": 0,
+        "require_approval": ""
+      },
+      "objective": "",
+      "pause_why": "",
+      "paused": false,
+      "paused_by": null,
+      "paused_unix": null,
+      "protected_paths": []
+    },
+    "ready_for_check": {
+      "blocked": [],
+      "count_ready": 0,
+      "next_actions": [
+        {
+          "next": "builder \"builder-a\" should pull pack L100-DEMO",
+          "pack_id": "L100-DEMO",
+          "state": "Issued"
+        }
+      ],
+      "other": [
+        {
+          "checker": "checker-b",
+          "next": "",
+          "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+          "pack_id": "GEOM-01",
+          "readiness": "other",
+          "research": false,
+          "return_seq": 0,
+          "revision": 1,
+          "state": "Claimed"
+        },
+        {
+          "checker": "checker-b",
+          "next": "builder \"builder-a\" should pull pack L100-DEMO",
+          "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+          "pack_id": "L100-DEMO",
+          "readiness": "other",
+          "research": false,
+          "return_seq": 0,
+          "revision": 1,
+          "state": "Issued"
+        }
+      ],
+      "ready": [],
+      "waiting": []
+    },
+    "workers": [
+      {
+        "assigned_pack": "GEOM-01",
+        "capabilities": [
+          "builder"
+        ],
+        "id": "builder-a",
+        "last_activity_unix": 1798132275,
+        "layout": {
+          "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
+          "dirs": [
+            "assignment",
+            "build",
+            "tests",
+            "evidence",
+            "return"
+          ],
+          "instruction_only": [
+            "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime"
+          ],
+          "root": "workers/builder-a",
+          "software_enforced": [
+            "worker id cannot contain path separators or ..",
+            "return --file must be under workers/<id>/",
+            "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return/open packs allow only pack-scoped assignment/return/evidence dirs; files_changed under workers/<other>/ refused",
+            "file-permissions (when set) is may-touch for Did files_changed",
+            "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
+            "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
+            "workers cleanup archives under .ws/gate/archive/<id>/<ts>/ (never deletes)",
+            "gate log (.ws/gate/events.jsonl) is official; worker tree is not a second SoT",
+            "ASSUME-GATE-WORKTREE-1: no git worktree add (protects sparse primary checkout)"
+          ],
+          "start": "workers/builder-a/START.md",
+          "worker_id": "builder-a"
+        },
+        "messages": [],
+        "model": "m",
+        "outstanding_questions": [],
+        "pid": null,
+        "provider": "cli",
+        "state": "Running"
+      },
+      {
+        "assigned_pack": null,
+        "capabilities": [
+          "checker"
+        ],
+        "id": "checker-b",
+        "last_activity_unix": 1798132275,
+        "layout": {
+          "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
+          "dirs": [
+            "assignment",
+            "build",
+            "tests",
+            "evidence",
+            "return"
+          ],
+          "instruction_only": [
+            "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime"
+          ],
+          "root": "workers/checker-b",
+          "software_enforced": [
+            "worker id cannot contain path separators or ..",
+            "return --file must be under workers/<id>/",
+            "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return/open packs allow only pack-scoped assignment/return/evidence dirs; files_changed under workers/<other>/ refused",
+            "file-permissions (when set) is may-touch for Did files_changed",
+            "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
+            "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
+            "workers cleanup archives under .ws/gate/archive/<id>/<ts>/ (never deletes)",
+            "gate log (.ws/gate/events.jsonl) is official; worker tree is not a second SoT",
+            "ASSUME-GATE-WORKTREE-1: no git worktree add (protects sparse primary checkout)"
+          ],
+          "start": "workers/checker-b/START.md",
+          "worker_id": "checker-b"
+        },
+        "messages": [],
+        "model": "m",
+        "outstanding_questions": [],
+        "pid": null,
+        "provider": "cli",
+        "state": "Available"
+      }
+    ]
+  },
+  "ok": true
+}

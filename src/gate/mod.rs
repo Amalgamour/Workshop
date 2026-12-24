@@ -5,6 +5,7 @@
 //! All commands accept `--json` for machine-readable output and use stable exit
 //! codes via [`ExitCode`].
 
+mod assignment_review;
 mod store;
 
 use crate::log::Res;
@@ -14,6 +15,10 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process;
 
+pub use assignment_review::{
+    assignment_review, enrich_with_prior_response, format_human, CODE_GENERIC_WORKFLOW,
+    CODE_REPEATED_ITEM, CODE_SHORT_LIST, SHORT_LIST_THRESHOLD,
+};
 pub use store::{
     provider_usage_hook, Store, PAID_LIMIT_DEFERRED, USAGE_NOT_WIRED,
 };
@@ -341,7 +346,7 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
         "packs" => {
             let sub = a.pos.first().map(|s| s.as_str()).ok_or((
                 ExitCode::Invalid,
-                "packs needs a subcommand (create|issue|pull|question|answer|escalate|pause|resume|reject|accept|integrate|close-evidence|ready-for-check|supersede|set-priority|inspect|validate|versions)".into(),
+                "packs needs a subcommand (create|issue|pull|question|answer|escalate|pause|resume|reject|accept|integrate|close-evidence|ready-for-check|supersede|set-priority|inspect|validate|review|review-respond|versions)".into(),
             ))?;
             match sub {
                 "create" => {
@@ -498,6 +503,29 @@ fn dispatch(root: &Path, c: &str, a: &Args, who: &str) -> Result<Value, (ExitCod
                 "validate" => {
                     let id = a.req_flag("id")?;
                     store.packs_validate(id).map_err(map_store_err)
+                }
+                // WS04: read-only draft assignment review (L2 advisory; never writes).
+                "review" => {
+                    let id = a.req_flag("id")?;
+                    let data = store.packs_review(id).map_err(map_store_err)?;
+                    // Human text on stderr (Worldcraft helper shape); JSON keeps codes in data.
+                    if a.flag("json").is_none() {
+                        let human = format_human(&data["assignment_review"]);
+                        if !human.is_empty() {
+                            let _ = writeln!(io::stderr(), "{human}");
+                        }
+                    }
+                    Ok(data)
+                }
+                // WS04: explicit Prime response — expand|split|retain + why (one event).
+                "review-respond" => {
+                    need_who(who)?;
+                    let id = a.req_flag("id")?;
+                    let decision = a.req_flag("decision")?;
+                    let why = a.req_flag("why")?;
+                    store
+                        .packs_review_respond(who, id, decision, why)
+                        .map_err(map_store_err)
                 }
                 // Pass 12 / 5.22: list old pack versions (revision history).
                 "versions" | "history" => {
@@ -974,9 +1002,9 @@ fn gate_allowed_flags(c: &str, sub: &str) -> &'static [&'static str] {
                 "kind",
             ],
             "supersede" => &["id", "successor"],
-            "issue" | "pull" | "pause" | "resume" | "validate" | "versions" | "history" => {
-                &["id"]
-            }
+            "issue" | "pull" | "pause" | "resume" | "validate" | "versions" | "history"
+            | "review" => &["id"],
+            "review-respond" => &["id", "decision", "why"],
             "question" => &["id", "text"],
             "answer" => &["qid", "text"],
             "escalate" => &["qid", "why"],

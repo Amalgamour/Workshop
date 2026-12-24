@@ -1,0 +1,65 @@
+{
+  "assignment_review": {
+    "answered": null,
+    "ask_again": true,
+    "codes": [
+      "short_list",
+      "generic_workflow"
+    ],
+    "far_view": "Far view: Given time, dependencies, permissions and remaining capacity, what related stage could the same worker finish before a human decision? What specifically requires stopping?",
+    "flags": [
+      "short list",
+      "generic workflow steps"
+    ],
+    "host_evidence": "unverified",
+    "host_evidence_note": "Clerk does not understand unstructured attachments; missing host evidence stays unverified.",
+    "item_count": 3,
+    "items": [
+      {
+        "description": "Verify pins and predict",
+        "id": "w01"
+      },
+      {
+        "description": "Implement and challenge",
+        "id": "w02"
+      },
+      {
+        "description": "Return evidence and limits",
+        "id": "w03"
+      }
+    ],
+    "message": "Prime review for L100-DEMO (3 items, short list, generic workflow steps)\nObjective: Authoring panel research\nItems:\n  w01: Verify pins and predict\n  w02: Implement and challenge\n  w03: Return evidence and limits\nNear view: Can the worker fulfil every required outcome from these items? What evidence proves each result, and where could a fresh session resume?\nFar view: Given time, dependencies, permissions and remaining capacity, what related stage could the same worker finish before a human decision? What specifically requires stopping?\nOptions: expand, split, or retain with a brief reason. No minimum item count. Advisory only — does not block issue.\nClerk note: host/attachment evidence is not evaluated here; missing host proof stays unverified.\n",
+    "near_view": "Near view: Can the worker fulfil every required outcome from these items? What evidence proves each result, and where could a fresh session resume?",
+    "needs_fresh_review": true,
+    "objective": "Authoring panel research",
+    "options": [
+      "expand",
+      "split",
+      "retain"
+    ],
+    "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+    "pack_id": "L100-DEMO",
+    "revision": 1,
+    "triggered": true
+  },
+  "id": "L100-DEMO",
+  "items": [
+    {
+      "description": "Verify pins and predict",
+      "id": "w01"
+    },
+    {
+      "description": "Implement and challenge",
+      "id": "w02"
+    },
+    {
+      "description": "Return evidence and limits",
+      "id": "w03"
+    }
+  ],
+  "objective": "Authoring panel research",
+  "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+  "read_only": true,
+  "revision": 1,
+  "state": "Draft"
+}

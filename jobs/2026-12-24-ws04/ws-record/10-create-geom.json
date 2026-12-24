@@ -1,0 +1,75 @@
+{
+  "command": "packs",
+  "data": {
+    "event": 5,
+    "pack": {
+      "acceptance": "",
+      "assignment_reviews": [],
+      "branch": "",
+      "builder": "builder-a",
+      "checker": "checker-b",
+      "checks": [],
+      "core_designs": "WS v3.2",
+      "failure_cases": "open caps",
+      "file_permissions": "",
+      "fixtures": "",
+      "governing_rules": "",
+      "id": "GEOM-01",
+      "issuer": "c-prime",
+      "items": [
+        {
+          "description": "Generate both closed templates with correct dimensions and clockwise rings",
+          "id": "w01"
+        },
+        {
+          "description": "Preserve geometry and labels on round trip",
+          "id": "w02"
+        },
+        {
+          "description": "Reject open caps and reversed rings",
+          "id": "w03"
+        },
+        {
+          "description": "Deliver authoring panel and model interface",
+          "id": "w04"
+        },
+        {
+          "description": "Exercise the panel in a clean Blender host when available",
+          "id": "w05"
+        }
+      ],
+      "kind": "engineering",
+      "knowledge_ids": [],
+      "non_git": true,
+      "objective": "Closed template geometry with panel",
+      "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+      "paused": false,
+      "predecessor": "none",
+      "priority": "",
+      "project": "ws04-assignment-review",
+      "protected_baseline": {},
+      "questions": [],
+      "reason": "Concrete example from WS04 card",
+      "required_outputs": "",
+      "research": false,
+      "return_route": "",
+      "returns": [],
+      "revision": 1,
+      "starting_revision": "",
+      "state": "Draft",
+      "stop_conditions": "reversed rings",
+      "superseded": false,
+      "superseded_by": null,
+      "versions": [
+        {
+          "event": 5,
+          "kind": "create",
+          "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+          "revision": 1,
+          "unix": 1798132275
+        }
+      ]
+    }
+  },
+  "ok": true
+}

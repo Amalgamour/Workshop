@@ -1,0 +1,15 @@
+{
+  "created_unix": 1798132275,
+  "limits": {
+    "max_auto_retries": 0,
+    "max_events": 0,
+    "max_failed_attempts": 0,
+    "max_workers": 0,
+    "require_approval": ""
+  },
+  "next_event": 4,
+  "next_qid": 1,
+  "paused": false,
+  "project_name": "ws04-assignment-review",
+  "version": 1
+}

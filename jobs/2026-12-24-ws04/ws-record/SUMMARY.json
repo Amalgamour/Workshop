@@ -1,0 +1,16 @@
+{
+  "book": "/tmp/ws04-job-book (throwaway, outside repo)",
+  "event_kinds": {
+    "worker.register": 2,
+    "pack.create": 2,
+    "pack.assignment_review": 2,
+    "pack.issue": 2,
+    "pack.pull": 1
+  },
+  "next_event": 10,
+  "pack_ids": [
+    "GEOM-01",
+    "L100-DEMO"
+  ],
+  "events_sha256": "58f8ff452719ef45cb992208c318962c5debb6367422a14a0f0768af4982ee94"
+}

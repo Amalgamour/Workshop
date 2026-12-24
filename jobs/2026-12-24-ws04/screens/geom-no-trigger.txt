@@ -1,0 +1,45 @@
+{
+  "answered": null,
+  "ask_again": false,
+  "codes": [],
+  "far_view": "Far view: Given time, dependencies, permissions and remaining capacity, what related stage could the same worker finish before a human decision? What specifically requires stopping?",
+  "flags": [],
+  "host_evidence": "unverified",
+  "host_evidence_note": "Clerk does not understand unstructured attachments; missing host evidence stays unverified.",
+  "item_count": 5,
+  "items": [
+    {
+      "description": "Generate both closed templates with correct dimensions and clockwise rings",
+      "id": "w01"
+    },
+    {
+      "description": "Preserve geometry and labels on round trip",
+      "id": "w02"
+    },
+    {
+      "description": "Reject open caps and reversed rings",
+      "id": "w03"
+    },
+    {
+      "description": "Deliver authoring panel and model interface",
+      "id": "w04"
+    },
+    {
+      "description": "Exercise the panel in a clean Blender host when available",
+      "id": "w05"
+    }
+  ],
+  "message": "",
+  "near_view": "Near view: Can the worker fulfil every required outcome from these items? What evidence proves each result, and where could a fresh session resume?",
+  "needs_fresh_review": false,
+  "objective": "Closed template geometry with panel",
+  "options": [
+    "expand",
+    "split",
+    "retain"
+  ],
+  "pack_hash": "e468ff6534d4ef6d5fe04b99c382c2e3b737ba40fb86b3417c8fc8a32e16f308",
+  "pack_id": "GEOM-01",
+  "revision": 1,
+  "triggered": false
+}
