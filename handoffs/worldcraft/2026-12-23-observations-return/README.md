@@ -5,6 +5,8 @@
 **Date:** 2026-12-24  
 **Director:** Matthew (L0) — handoff via Prima, Dec 23, 2026  
 
+**Ask:** Findings, recommendations, limitations, and one smallest next step for five observation areas — detail stays in linked job studies.
+
 **Shape:** [WS03 return](https://github.com/Amalgamour/Workshop/blob/94ff43d3d53433235709cd0020c45cf2250227ac/handoffs/worldcraft/WS03/README.md) (evidence links, limits up front).  
 
 **Seated designs (Checker accepted):** [Workstation v3.2](https://github.com/Amalgamour/Workshop/blob/9a6af4c6ee2f7f9b10fa0c7e48db144047902114/docs/design/cores/workstation/Workstation%20Core%20Design.html) · [Layered Intelligence v2.1](https://github.com/Amalgamour/Workshop/blob/9a6af4c6ee2f7f9b10fa0c7e48db144047902114/docs/design/cores/layered-intelligence/Layered%20Intelligence%20Core%20Design.html) on `prima/build` @ `9a6af4c6`. This return does **not** seat anything new.
@@ -30,7 +32,7 @@
 - **Strong when log intact:** commit-before-return idempotency, check assign/submit, research guard (see WS03 return).
 - **Other defects:** duplicate `pack.pull` events; old points 1–2 used `--non-git` and overstated “recovery.”
 
-**Recommended improvement:** Crash-safe event publication: **full line durable via temp-file+rename (or equivalent) before** `meta.next_event` and view writes; on `open`, **quarantine** a parse-fail tail line only when `meta` and views never acknowledged that `n` (else **refuse** and restore from backup — never silent drop). Separate Director tools for unacknowledged torn tips vs acknowledged damaged tails ([REPORT §Point 5](https://github.com/Amalgamour/Workshop/blob/bde6a0f4de143a3daa2b916866a934b39e91897b/jobs/2026-12-23-interrupted-recovery/REPORT.md)). **Note:** “fsync after write, then update meta” alone does **not** fix a kill **during** `writeln` — fsync only persists finished bytes ([`append`](https://github.com/Amalgamour/Workshop/blob/fc3f249568558e8c403736544aa63f9ba15bf794/src/gate/store.rs) L245–268; [`read_events`](https://github.com/Amalgamour/Workshop/blob/fc3f249568558e8c403736544aa63f9ba15bf794/src/gate/store.rs) + [`assert_log_complete_vs_meta`](https://github.com/Amalgamour/Workshop/blob/fc3f249568558e8c403736544aa63f9ba15bf794/src/gate/store.rs)).
+**Recommended improvement:** Crash-safe event publication: **full line durable via temp-file+rename (or equivalent) before** `meta.next_event` and view writes; on `open`, **quarantine** a parse-fail tail line only when `meta` and views never acknowledged that `n` (else **refuse** and restore from backup — never silent drop). Separate Director tools for unacknowledged torn tips vs acknowledged damaged tails ([REPORT §Point 5](https://github.com/Amalgamour/Workshop/blob/bde6a0f4de143a3daa2b916866a934b39e91897b/jobs/2026-12-23-interrupted-recovery/REPORT.md)). **Correction vs REPORT:** “write line, sync, then meta” still allows a **partial** last line if the process dies **inside** the write; durable publication needs atomic line commit (or quarantine on open), not reorder alone ([`append`](https://github.com/Amalgamour/Workshop/blob/fc3f249568558e8c403736544aa63f9ba15bf794/src/gate/store.rs) L245–268; [`read_events`](https://github.com/Amalgamour/Workshop/blob/fc3f249568558e8c403736544aa63f9ba15bf794/src/gate/store.rs); [`assert_log_complete_vs_meta`](https://github.com/Amalgamour/Workshop/blob/fc3f249568558e8c403736544aa63f9ba15bf794/src/gate/store.rs)).
 
 **Limitations:** No Windows matrix; 1g does not prove completion parity with control; point 3 used an already-complete-looking one-liner.
 
