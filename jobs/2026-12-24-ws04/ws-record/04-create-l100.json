@@ -1,0 +1,67 @@
+{
+  "command": "packs",
+  "data": {
+    "event": 3,
+    "pack": {
+      "acceptance": "",
+      "assignment_reviews": [],
+      "branch": "",
+      "builder": "builder-a",
+      "checker": "checker-b",
+      "checks": [],
+      "core_designs": "WS v3.2",
+      "failure_cases": "miss",
+      "file_permissions": "",
+      "fixtures": "",
+      "governing_rules": "",
+      "id": "L100-DEMO",
+      "issuer": "c-prime",
+      "items": [
+        {
+          "description": "Verify pins and predict",
+          "id": "w01"
+        },
+        {
+          "description": "Implement and challenge",
+          "id": "w02"
+        },
+        {
+          "description": "Return evidence and limits",
+          "id": "w03"
+        }
+      ],
+      "kind": "engineering",
+      "knowledge_ids": [],
+      "non_git": true,
+      "objective": "Authoring panel research",
+      "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+      "paused": false,
+      "predecessor": "none",
+      "priority": "",
+      "project": "ws04-assignment-review",
+      "protected_baseline": {},
+      "questions": [],
+      "reason": "Worldcraft pattern replay for WS04",
+      "required_outputs": "",
+      "research": false,
+      "return_route": "",
+      "returns": [],
+      "revision": 1,
+      "starting_revision": "",
+      "state": "Draft",
+      "stop_conditions": "stop",
+      "superseded": false,
+      "superseded_by": null,
+      "versions": [
+        {
+          "event": 3,
+          "kind": "create",
+          "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+          "revision": 1,
+          "unix": 1798132275
+        }
+      ]
+    }
+  },
+  "ok": true
+}

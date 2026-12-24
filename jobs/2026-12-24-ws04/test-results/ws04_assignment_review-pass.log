@@ -1,0 +1,46 @@
+warning: Cargo.toml: file `/tmp/ws-ws04/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `workstation`
+  * `bin` target `ws`
+warning: `workstation` (manifest) generated 1 warning
+warning: field `kind` is never read
+  --> src/session/levels.rs:27:9
+   |
+26 | pub struct LevelCard {
+   |            --------- field in this struct
+27 |     pub kind: String,
+   |         ^^^^
+   |
+   = note: `LevelCard` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `size` is never read
+  --> src/work_item.rs:24:9
+   |
+17 | pub struct WorkItem {
+   |            -------- field in this struct
+...
+24 |     pub size: String,
+   |         ^^^^
+   |
+   = note: `WorkItem` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `strip_verbatim_path_str` is never used
+    --> src/gate/store.rs:5343:4
+     |
+5343 | fn strip_verbatim_path_str(raw: &str) -> String {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `workstation` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/ws04_assignment_review.rs (target/debug/build/workstation/d31c5cbb486a878a/out/ws04_assignment_review-d31c5cbb486a878a)
+
+running 6 tests
+test ws04_host_evidence_stays_unverified ... ok
+test ws04_changed_scope_asks_again ... ok
+test ws04_unattended_never_blocked ... ok
+test ws04_extra_cases ... ok
+test ws04_view_is_read_only ... ok
+test ws04_replay_23_historical_item_lists ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+

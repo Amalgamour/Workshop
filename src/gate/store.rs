@@ -1376,6 +1376,11 @@ impl Store {
             pack_hash = json!(hash_pack(&for_hash));
         }
         // Snapshot protected-path content hashes at assign (never silent later).
+        // WS04: never block issue on advisory; soft notice only.
+        let pre_review = super::enrich_with_prior_response(
+            super::assignment_review(&pack),
+            &pack,
+        );
         let protected_baseline = snapshot_protected_baseline(&self.root, &self.project);
         let ev = self.append(
             "pack.issue",
@@ -1389,7 +1394,12 @@ impl Store {
             }),
         )?;
         let pack = self.load_pack(id)?;
-        Ok(json!({ "pack": pack, "event": ev["n"] }))
+        Ok(json!({
+            "pack": pack,
+            "event": ev["n"],
+            "assignment_review": pre_review,
+            "assignment_review_blocked_issue": false,
+        }))
     }
 
     pub fn packs_pull(&mut self, root: &Path, actor: &str, id: &str) -> SRes<Value> {
@@ -1693,6 +1703,14 @@ impl Store {
             Some(id) => {
                 let mut pack = self.load_pack(id)?;
                 enrich_pack_check_scope(&mut pack);
+                // WS04: soft advisory on draft inspect; never writes.
+                if pack["state"].as_str() == Some("Draft") {
+                    let adv = super::enrich_with_prior_response(
+                        super::assignment_review(&pack),
+                        &pack,
+                    );
+                    pack["assignment_review"] = adv;
+                }
                 Ok(pack)
             }
             None => {
@@ -1754,6 +1772,11 @@ impl Store {
                 issues.join("; ")
             )));
         }
+        // WS04: advisory rides along; validate stays exit-0 when shape-ok (never blocks).
+        let assignment_review = super::enrich_with_prior_response(
+            super::assignment_review(&pack),
+            &pack,
+        );
         Ok(json!({
             "id": id,
             "valid": true,
@@ -1761,6 +1784,86 @@ impl Store {
             "state": pack["state"],
             "revision": pack["revision"],
             "pack_hash": pack["pack_hash"],
+            "assignment_review": assignment_review,
+        }))
+    }
+
+    /// WS04: read-only draft review. Same L2 advisory as validate; no events written.
+    pub fn packs_review(&self, id: &str) -> SRes<Value> {
+        let pack = self.load_pack(id)?;
+        let state = pack["state"].as_str().unwrap_or("");
+        if state != "Draft" && state != "Rejected" {
+            // Still show advisory for transparency; do not refuse (unattended-safe).
+        }
+        let assignment_review = super::enrich_with_prior_response(
+            super::assignment_review(&pack),
+            &pack,
+        );
+        Ok(json!({
+            "id": id,
+            "state": pack["state"],
+            "revision": pack["revision"],
+            "pack_hash": pack["pack_hash"],
+            "objective": pack["objective"],
+            "items": pack["items"],
+            "assignment_review": assignment_review,
+            "read_only": true,
+        }))
+    }
+
+    /// WS04: explicit Prime judgment recorded against id + revision + pack_hash.
+    pub fn packs_review_respond(
+        &mut self,
+        actor: &str,
+        id: &str,
+        decision: &str,
+        why: &str,
+    ) -> SRes<Value> {
+        self.ensure_project_active()?;
+        self.require_prime_actor(actor)?;
+        let decision = decision.trim().to_ascii_lowercase();
+        if !matches!(decision.as_str(), "expand" | "split" | "retain") {
+            return Err(StoreErr::Invalid(
+                "review-respond --decision must be expand, split, or retain".into(),
+            ));
+        }
+        if why.trim().is_empty() {
+            return Err(StoreErr::Invalid(
+                "review-respond needs non-empty --why".into(),
+            ));
+        }
+        let pack = self.load_pack(id)?;
+        let state = pack["state"].as_str().unwrap_or("");
+        if state != "Draft" && state != "Rejected" {
+            return Err(StoreErr::Refused(format!(
+                "pack {id} state is {state}; review-respond only on Draft or Rejected"
+            )));
+        }
+        let revision = pack["revision"].as_u64().unwrap_or(1);
+        let pack_hash = pack["pack_hash"].as_str().unwrap_or("").to_string();
+        let advisory = super::assignment_review(&pack);
+        let ev = self.append(
+            "pack.assignment_review",
+            actor,
+            json!({
+                "id": id,
+                "revision": revision,
+                "pack_hash": pack_hash,
+                "decision": decision,
+                "why": why,
+                "codes": advisory["codes"],
+                "triggered": advisory["triggered"],
+            }),
+        )?;
+        let pack = self.load_pack(id)?;
+        let assignment_review = super::enrich_with_prior_response(
+            super::assignment_review(&pack),
+            &pack,
+        );
+        Ok(json!({
+            "pack": pack,
+            "event": ev["n"],
+            "assignment_review": assignment_review,
         }))
     }
 
@@ -3443,6 +3546,7 @@ fn apply_event(
                 "knowledge_ids": [],
                 "pack_hash": hash.clone(),
                 "protected_baseline": {},
+                "assignment_reviews": [],
                 // Pass 12 / 5.22: revision history rebuilds from the log (WS-D6).
                 "versions": [{
                     "revision": rev,
@@ -3457,6 +3561,32 @@ fn apply_event(
                 obj.insert("kind".into(), json!(kind));
             }
             packs.insert(id, pack);
+        }
+        "pack.assignment_review" => {
+            // WS04: explicit Prime response; never inferred from viewing.
+            let id = body["id"].as_str().unwrap_or("");
+            let pack = packs.get_mut(id).ok_or_else(|| {
+                StoreErr::Other(format!(
+                    "malformed event n={}: pack.assignment_review unknown pack '{id}'",
+                    ev["n"]
+                ))
+            })?;
+            let mut reviews = pack["assignment_reviews"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+            reviews.push(json!({
+                "decision": body["decision"],
+                "why": body["why"],
+                "revision": body["revision"],
+                "pack_hash": body["pack_hash"],
+                "codes": body["codes"],
+                "triggered": body["triggered"],
+                "actor": actor,
+                "event": ev["n"],
+                "unix": unix,
+            }));
+            pack["assignment_reviews"] = json!(reviews);
         }
         "pack.supersede" => {
             let id = body["id"].as_str().unwrap_or("");

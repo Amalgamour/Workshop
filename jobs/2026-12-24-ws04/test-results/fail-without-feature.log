@@ -1,0 +1,79 @@
+warning: Cargo.toml: file `/tmp/ws-ws04-old/src/main.rs` found to be present in multiple build targets:
+  * `bin` target `workstation`
+  * `bin` target `ws`
+warning: `workstation` (manifest) generated 1 warning
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling generic-array v0.14.7
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling workstation v0.1.0 (/tmp/ws-ws04-old)
+warning: field `kind` is never read
+  --> src/session/levels.rs:27:9
+   |
+26 | pub struct LevelCard {
+   |            --------- field in this struct
+27 |     pub kind: String,
+   |         ^^^^
+   |
+   = note: `LevelCard` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `size` is never read
+  --> src/work_item.rs:24:9
+   |
+17 | pub struct WorkItem {
+   |            -------- field in this struct
+...
+24 |     pub size: String,
+   |         ^^^^
+   |
+   = note: `WorkItem` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `strip_verbatim_path_str` is never used
+    --> src/gate/store.rs:5213:4
+     |
+5213 | fn strip_verbatim_path_str(raw: &str) -> String {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `workstation` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.59s
+     Running tests/ws04_assignment_review.rs (target/debug/build/workstation/d31c5cbb486a878a/out/ws04_assignment_review-d31c5cbb486a878a)
+
+running 1 test
+test ws04_replay_23_historical_item_lists ... FAILED
+
+failures:
+
+---- ws04_replay_23_historical_item_lists stdout ----
+
+thread 'ws04_replay_23_historical_item_lists' (1722119) panicked at tests/ws04_assignment_review.rs:251:9:
+assertion `left == right` failed: review B01A: {
+  "code": "invalid",
+  "command": "packs",
+  "data": {},
+  "error": "unknown flag --id for packs review; check spelling (flags are not silently ignored)",
+  "exit_code": 4,
+  "ok": false
+}
+
+  left: 4
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ws04_replay_23_historical_item_lists
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test ws04_assignment_review`

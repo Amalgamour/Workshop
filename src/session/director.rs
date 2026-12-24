@@ -115,8 +115,22 @@ pub fn render_assignment(root: &Path, id: &str, actor: &str, role: &str) -> Res<
         out.push_str("Items:\n");
         for v in items {
             let iid = v["id"].as_str().unwrap_or("?");
-            let text = v["text"].as_str().unwrap_or("");
+            // Prefer description (create stores this); text was a TUI mismatch — reported under WS04.
+            let text = v["description"]
+                .as_str()
+                .or_else(|| v["text"].as_str())
+                .unwrap_or("");
             out.push_str(&format!("  {iid}: {text}\n"));
+        }
+    }
+    // WS04: show L2 assignment-review advisory when present (draft inspect).
+    if let Some(adv) = pack.get("assignment_review") {
+        if adv["triggered"].as_bool() == Some(true) {
+            out.push_str("\n— Assignment review (L2 advisory) —\n");
+            out.push_str(&crate::gate::format_human(adv));
+            out.push_str(
+                "Respond: packs review-respond --id <id> --decision expand|split|retain --why …\n",
+            );
         }
     }
     let qn = pack["questions"]

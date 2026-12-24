@@ -1,0 +1,138 @@
+{
+  "command": "packs",
+  "data": {
+    "assignment_review": {
+      "answered": {
+        "actor": "c-prime",
+        "codes": [
+          "short_list",
+          "generic_workflow"
+        ],
+        "decision": "retain",
+        "event": 4,
+        "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+        "revision": 1,
+        "triggered": true,
+        "unix": 1798132275,
+        "why": "Demo of historical pattern; candidate keeps retain for replay proof, not a release"
+      },
+      "ask_again": false,
+      "codes": [
+        "short_list",
+        "generic_workflow"
+      ],
+      "far_view": "Far view: Given time, dependencies, permissions and remaining capacity, what related stage could the same worker finish before a human decision? What specifically requires stopping?",
+      "flags": [
+        "short list",
+        "generic workflow steps"
+      ],
+      "host_evidence": "unverified",
+      "host_evidence_note": "Clerk does not understand unstructured attachments; missing host evidence stays unverified.",
+      "item_count": 3,
+      "items": [
+        {
+          "description": "Verify pins and predict",
+          "id": "w01"
+        },
+        {
+          "description": "Implement and challenge",
+          "id": "w02"
+        },
+        {
+          "description": "Return evidence and limits",
+          "id": "w03"
+        }
+      ],
+      "message": "Prime review for L100-DEMO (3 items, short list, generic workflow steps)\nObjective: Authoring panel research\nItems:\n  w01: Verify pins and predict\n  w02: Implement and challenge\n  w03: Return evidence and limits\nNear view: Can the worker fulfil every required outcome from these items? What evidence proves each result, and where could a fresh session resume?\nFar view: Given time, dependencies, permissions and remaining capacity, what related stage could the same worker finish before a human decision? What specifically requires stopping?\nOptions: expand, split, or retain with a brief reason. No minimum item count. Advisory only — does not block issue.\nClerk note: host/attachment evidence is not evaluated here; missing host proof stays unverified.\n",
+      "near_view": "Near view: Can the worker fulfil every required outcome from these items? What evidence proves each result, and where could a fresh session resume?",
+      "needs_fresh_review": false,
+      "objective": "Authoring panel research",
+      "options": [
+        "expand",
+        "split",
+        "retain"
+      ],
+      "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+      "pack_id": "L100-DEMO",
+      "revision": 1,
+      "triggered": true
+    },
+    "event": 4,
+    "pack": {
+      "acceptance": "",
+      "assignment_reviews": [
+        {
+          "actor": "c-prime",
+          "codes": [
+            "short_list",
+            "generic_workflow"
+          ],
+          "decision": "retain",
+          "event": 4,
+          "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+          "revision": 1,
+          "triggered": true,
+          "unix": 1798132275,
+          "why": "Demo of historical pattern; candidate keeps retain for replay proof, not a release"
+        }
+      ],
+      "branch": "",
+      "builder": "builder-a",
+      "checker": "checker-b",
+      "checks": [],
+      "core_designs": "WS v3.2",
+      "failure_cases": "miss",
+      "file_permissions": "",
+      "fixtures": "",
+      "governing_rules": "",
+      "id": "L100-DEMO",
+      "issuer": "c-prime",
+      "items": [
+        {
+          "description": "Verify pins and predict",
+          "id": "w01"
+        },
+        {
+          "description": "Implement and challenge",
+          "id": "w02"
+        },
+        {
+          "description": "Return evidence and limits",
+          "id": "w03"
+        }
+      ],
+      "kind": "engineering",
+      "knowledge_ids": [],
+      "non_git": true,
+      "objective": "Authoring panel research",
+      "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+      "paused": false,
+      "predecessor": "none",
+      "priority": "",
+      "project": "ws04-assignment-review",
+      "protected_baseline": {},
+      "questions": [],
+      "reason": "Worldcraft pattern replay for WS04",
+      "required_outputs": "",
+      "research": false,
+      "return_route": "",
+      "returns": [],
+      "revision": 1,
+      "starting_revision": "",
+      "state": "Draft",
+      "stop_conditions": "stop",
+      "superseded": false,
+      "superseded_by": null,
+      "versions": [
+        {
+          "event": 3,
+          "kind": "create",
+          "pack_hash": "948b0c9a0f88276b76c9fd370cf75cc1228e3d784db0484a7ab573cf98c8198d",
+          "revision": 1,
+          "unix": 1798132275
+        }
+      ]
+    }
+  },
+  "ok": true
+}
