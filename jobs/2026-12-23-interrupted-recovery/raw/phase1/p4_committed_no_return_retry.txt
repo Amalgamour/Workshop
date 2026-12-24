@@ -1,0 +1,10 @@
+cmd: returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN-did.json --as grok-01
+{
+  "code": "already_done",
+  "command": "returns",
+  "data": {},
+  "error": "return already submitted for pack A001 (content_hash fd7c5a9092ca5ff638e2aa79d8ae58b34f6851b3c8e50f07ec419e6fbf4d288f)",
+  "exit_code": 6,
+  "ok": false
+}
+retry_exit=6

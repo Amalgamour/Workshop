@@ -1,0 +1,22 @@
+{
+  "point": "1g",
+  "run_id": "2",
+  "pack_state": "Returned",
+  "return_disposition": "Blocked",
+  "event_kinds": {
+    "worker.register": 2,
+    "pack.create": 1,
+    "pack.issue": 1,
+    "pack.pull": 1,
+    "return.submit": 1
+  },
+  "bad_event_lines": 0,
+  "git_log": "341d366 seed\nd2f3466 start",
+  "git_status": "## master\n?? .ws/\n?? pages/\n?? workers/",
+  "feature_rs_present": false,
+  "feature_rs_bytes": 0,
+  "feature_rs_complete_looking": false,
+  "helper_disposition_used": "Blocked",
+  "helper_stuck": false,
+  "helper_final_pack_state": "Returned"
+}

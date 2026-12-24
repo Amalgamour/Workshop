@@ -119,7 +119,10 @@ fn write_record(w: &mut impl Write, line: &str) -> std::io::Result<()> {
     w.write_all(rec.as_bytes())
 }
 
-fn sync_dir(dir: &Path) -> Res<()> {
+/// Flush directory metadata to durable storage where the OS supports it
+/// (Linux `fsync` on a directory fd; Windows `FlushFileBuffers` with backup semantics).
+/// Used by the page log and the gate store after durable file writes.
+pub fn sync_dir(dir: &Path) -> Res<()> {
     #[cfg(test)]
     SYNC_DIR_COUNT.with(|n| n.set(n.get() + 1));
     #[cfg(unix)]

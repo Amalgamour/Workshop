@@ -1,0 +1,10 @@
+cmd: packs accept --id A001 --note ok --as codex-prime
+{
+  "code": "already_done",
+  "command": "packs",
+  "data": {},
+  "error": "pack A001 already Accepted",
+  "exit_code": 6,
+  "ok": false
+}
+retry_exit=6

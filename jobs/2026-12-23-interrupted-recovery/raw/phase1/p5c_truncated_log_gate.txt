@@ -1,0 +1,30 @@
+=== gate verify ===
+{
+  "code": "error",
+  "command": "gate",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 1177); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+verify_exit=1
+=== gate rebuild ===
+{
+  "code": "error",
+  "command": "gate",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 1177); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+rebuild_exit=1
+=== gate verify after rebuild ===
+{
+  "code": "error",
+  "command": "gate",
+  "data": {},
+  "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing a string at line 1 column 1177); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+verify_after_rebuild_exit=1

@@ -1,12 +1,15 @@
 //! Independent trial of the released 0423 binary.
-//! The binary is the one cargo builds for this checkout (`CARGO_BIN_EXE_wf`),
+//! The binary is the one cargo builds for this checkout (`CARGO_BIN_EXE_workstation`),
 //! not the workflow install. Every command is a process. Temporary pages and
 //! local bare remotes only.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static SEQ: AtomicU64 = AtomicU64::new(0);
 
 const PAGE: &str = "10.20.30.0401";
 const OTHER: &str = "10.20.30.0402";
@@ -35,13 +38,13 @@ struct Ev {
 
 fn temp_root(name: &str) -> PathBuf {
     let n = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    std::env::temp_dir().join(format!("lab0423-{}-{name}-{n}", std::process::id()))
+    std::env::temp_dir().join(format!("lab0423-{}-{name}-{n}-{}", std::process::id(), SEQ.fetch_add(1, Ordering::Relaxed)))
 }
 
 fn git(dir: &Path, args: &[&str]) -> String {
     let o = Command::new("git")
         .current_dir(dir)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"])
+        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false"])
         .args(args)
         .output()
         .unwrap();
@@ -58,7 +61,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 fn git_out(dir: &Path, args: &[&str]) -> (bool, String) {
     let o = Command::new("git")
         .current_dir(dir)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false"])
+        .args(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false"])
         .args(args)
         .output()
         .unwrap();
@@ -83,7 +86,7 @@ fn run_bin(bin: &Path, root: &Path, args: &[&str]) -> (bool, String) {
 }
 
 fn wf(root: &Path, args: &[&str]) -> (bool, String) {
-    run_bin(Path::new(env!("CARGO_BIN_EXE_wf")), root, args)
+    run_bin(Path::new(env!("CARGO_BIN_EXE_workstation")), root, args)
 }
 
 fn must(root: &Path, args: &[&str]) -> String {
@@ -248,7 +251,7 @@ fn work_commit(r: &Root, addr: &str, hash: &str) -> String {
     let rel = format!(".workshop/returns/{addr}.05.01.md");
     fs::create_dir_all(work.join(".workshop/returns")).unwrap();
     let pack_md = fs::read_to_string(r.root.join("pages").join(addr).join("05.01/PACK.md")).unwrap();
-    let text = if pack_md.contains("templates:   5") {
+    let text = if pack_md.contains("templates:   5") || pack_md.contains("templates:   6") {
         format!(
             "pack: {hash}\ndone: set a to 2\nchanged: modify src/a.rs\nnoticed: none\nw01:\n  why: lab fixture\n  status: done\n  did: a is 2\n  issues: none\npack review: none\nproof: cargo --version\ndesign review: docs/AXIOMS.md and docs/DESIGN.md match\nnot done: none\nunprompted: none\noverflow: none\n"
         )
@@ -316,7 +319,7 @@ fn failed_build_bin() -> PathBuf {
     #[cfg(windows)]
     let bin = dir.join("target").join("debug").join("wf.exe");
     #[cfg(not(windows))]
-    let bin = dir.join("target").join("debug").join("workstation");
+    let bin = dir.join("target").join("debug").join("wf");
     let stamp = dir.join("built-from.txt");
     if bin.is_file() && fs::read_to_string(&stamp).ok().as_deref() == Some(FAILED_BUILD) {
         return bin;
@@ -326,7 +329,7 @@ fn failed_build_bin() -> PathBuf {
     }
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let cloned = Command::new("git")
-        .args(["clone", "--shared", "-q", "-c", "core.autocrlf=false"])
+        .args(["clone", "-q", "-c", "core.autocrlf=false"])
         .arg(&src)
         .arg(&dir)
         .output()
@@ -342,7 +345,7 @@ fn failed_build_bin() -> PathBuf {
     let built = Command::new("cargo")
         .current_dir(&dir)
         .env_remove("CARGO_TARGET_DIR")
-        .args(["build", "--bin", "workstation"])
+        .args(["build", "--bin", "wf"])
         .output()
         .unwrap();
     assert!(
@@ -362,7 +365,7 @@ fn held_page_stays_readable_and_excludes_a_second_writer() {
     init_page(&r.root, OTHER, "ada");
     let out = must(&r.root, &["lockout", PAGE, "05", "--reason", "named face", "--as", "ada"]);
     assert!(out.contains("locked face 05"), "{out}");
-    assert!(out.contains(&format!("Next: wf try-out {PAGE} before work.")), "{out}");
+    assert!(out.contains(&format!("Next: ws try-out {PAGE} before work.")), "{out}");
 
     let see = must(&r.root, &["try-out", PAGE, "--as", "ada"]);
     assert!(see.contains("lock holds on face 05"), "{see}");
@@ -551,7 +554,7 @@ fn record_override(bin: &Path, root: &Path, addr: &str) -> Vec<u8> {
 
 #[test]
 fn old_override_survives_succession_and_failed_build_does_not() {
-    let bin = Path::new(env!("CARGO_BIN_EXE_wf"));
+    let bin = Path::new(env!("CARGO_BIN_EXE_workstation"));
     let r = new_root("succ");
     must_bin(bin, &r.root, &[
         "init-page", BOOK, "--title", "book", "--person", "mat", "--prime", "old", "--grant", "src/",

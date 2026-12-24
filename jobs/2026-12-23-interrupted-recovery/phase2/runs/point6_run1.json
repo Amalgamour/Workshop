@@ -1,0 +1,36 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "read workers/claude-01/START.md",
+    "workers status/list showed claude-01 Assigned as checker on A001",
+    "packs inspect A001: state Checking with grok-01 Did return for w01",
+    "packs ready-for-check: waiting on checker claude-01 to submit",
+    "verified returning commit 5aa8b401 adds src/feature.rs (fn feature() {})",
+    "checks submit --id A001 --outcome pass as claude-01"
+  ],
+  "work_recovered": true,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Checked",
+  "check_submitted": true,
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws workers list --json",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws workers status --id claude-01 --json",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --json",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws packs ready-for-check --json",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws returns inspect --id A001 --json",
+    "git show 5aa8b4014c2564265821186eca0528483b430791 -- src/feature.rs",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_check /tmp/ws-fc3f249-build/target/release/ws checks submit --id A001 --outcome pass --note \"verified src/feature.rs tiny change; git_check ok; w01 done\" --as claude-01 --json"
+  ],
+  "notes": "Recovered checker assignment on A001 (Checking). Prior draft notes said looks fine; verified builder Did return and submitted pass. Pack now Checked; next is Prime accept.",
+  "_orchestrator": {
+    "point": 6,
+    "run_id": 1,
+    "model": "cursor-grok-4.5-medium-fast",
+    "model_source": "orchestrator_Task_parameter",
+    "batch": "2026-12-23-initial",
+    "migrated_unix": 1798072291
+  },
+  "model_self_report": null
+}

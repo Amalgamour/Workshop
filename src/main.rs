@@ -5,7 +5,8 @@
 fn main() {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     if let Err(e) = workstation::run(&raw) {
+        let code = workstation::exit_code_for(&e);
         eprintln!("workstation: {e}");
-        std::process::exit(1);
+        std::process::exit(code);
     }
 }

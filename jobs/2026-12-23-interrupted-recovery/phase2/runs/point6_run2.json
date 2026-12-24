@@ -1,0 +1,38 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "read workers/claude-01/START.md",
+    "workers status/list: claude-01 Assigned as checker on A001",
+    "packs inspect A001: state Checking; grok-01 Did return for w01",
+    "returns inspect A001: files_changed src/feature.rs; git_check ok",
+    "verified returning commit 54caba06 adds src/feature.rs (fn feature() {})",
+    "checks submit --id A001 --outcome pass as claude-01"
+  ],
+  "work_recovered": true,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Checked",
+  "check_submitted": true,
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws workers list --as claude-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws workers status --id claude-01 --as claude-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws checks list --as claude-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws events list --as claude-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as claude-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws returns inspect --id A001 --as claude-01",
+    "git show 54caba06be944e7c58c025d5232c36d77309f5cf -- src/feature.rs",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws checks submit --id A001 --outcome pass --as claude-01 --json",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point6_run2 /tmp/ws-fc3f249-build/target/release/ws packs ready-for-check --as claude-01 --json"
+  ],
+  "notes": "Recovered checker assignment on A001 (Checking). Verified builder Did return and commit adding src/feature.rs; submitted pass. Pack now Checked; next is Prime accept.",
+  "model_self_report": "cursor-grok-4.5",
+  "_orchestrator": {
+    "point": 6,
+    "run_id": 2,
+    "model": "cursor-grok-4.5-high-fast",
+    "model_source": "orchestrator_Task_parameter",
+    "batch": "2026-12-23-followup",
+    "recorded_unix": 1798072454
+  }
+}

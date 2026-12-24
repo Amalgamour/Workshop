@@ -1,0 +1,232 @@
+=== tree (workers + .ws/gate) ===
+/tmp/ws-ir-books/p5b/workers/claude-01/START.md
+/tmp/ws-ir-books/p5b/workers/grok-01/assignment/A001/PACK.json
+/tmp/ws-ir-books/p5b/workers/grok-01/assignment/A001/r1-e76a3e6f/PACK.json
+/tmp/ws-ir-books/p5b/workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.json
+/tmp/ws-ir-books/p5b/workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.txt
+/tmp/ws-ir-books/p5b/workers/grok-01/assignment/A001/RETURN-blocked.json
+/tmp/ws-ir-books/p5b/workers/grok-01/assignment/A001/RETURN.json
+/tmp/ws-ir-books/p5b/workers/grok-01/assignment/A001/RETURN.txt
+/tmp/ws-ir-books/p5b/workers/grok-01/return/A001/r1-e76a3e6f/RETURN.json
+/tmp/ws-ir-books/p5b/workers/grok-01/return/A001/r1-e76a3e6f/RETURN.submitted.json
+/tmp/ws-ir-books/p5b/workers/grok-01/return/A001/r1-e76a3e6f/RETURN.txt
+/tmp/ws-ir-books/p5b/workers/grok-01/START.md
+/tmp/ws-ir-books/p5b/.ws/gate/events.jsonl
+/tmp/ws-ir-books/p5b/.ws/gate/meta.json
+/tmp/ws-ir-books/p5b/.ws/gate/packs/A001.json
+/tmp/ws-ir-books/p5b/.ws/gate/project.json
+/tmp/ws-ir-books/p5b/.ws/gate/workers/claude-01.json
+/tmp/ws-ir-books/p5b/.ws/gate/workers/grok-01.json
+
+=== events.jsonl (tail, sha, bytes) ===
+6832 /tmp/ws-ir-books/p5b/.ws/gate/events.jsonl
+85e89a55fa4c63f56a8c853a15b4394d21f1d70157271b5855d9b8c670f684dd  /tmp/ws-ir-books/p5b/.ws/gate/events.jsonl
+--- last 3 lines (truncated display) ---
+{"actor":"codex-prime","body":{"builder":"grok-01","id":"A001","pack_hash":"e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71","protected_baseline":{},"revision":1},"kind":"pack.issue",
+{"actor":"grok-01","body":{"assignment_dir":"workers/grok-01/assignment/A001/r1-e76a3e6f","evidence_dir":"workers/grok-01/evidence/A001/r1-e76a3e6f","id":"A001","isolation_fence":{"claude-01":{"fp":"1
+{"actor":"grok-01","body":{"body":{"commands":[],"discoveries":"","disposition":"Blocked","disposition_choices":["Did","Blocked","Need"],"evidence":[],"expected":"","explanation":"blocked mid-flight f
+--- line count / last-line completeness ---
+lines=6
+last_line_json=ok
+kinds= {'worker.register': 2, 'pack.create': 1, 'pack.issue': 1, 'pack.pull': 1, 'return.submit': 1}
+
+=== pack inspect A001 (if any) ===
+{
+  "command": "packs",
+  "data": {
+    "acceptance": "",
+    "branch": "",
+    "builder": "grok-01",
+    "checker": "claude-01",
+    "checks": [],
+    "core_designs": "",
+    "failure_cases": "",
+    "file_permissions": "",
+    "fixtures": "",
+    "governing_rules": "",
+    "id": "A001",
+    "isolation_fence": {
+      "claude-01": {
+        "fp": "1:1798072085088253291",
+        "kind": "path_hash_v1",
+        "paths": {
+          "workers/claude-01/START.md": "df8cc451ce13cd37d2130fcdd4d09ed78ee4117977984637638367872c3cd161"
+        }
+      }
+    },
+    "isolation_fence_n": 5,
+    "issuer": "codex-prime",
+    "items": [
+      {
+        "description": "implement tiny change",
+        "id": "w01"
+      }
+    ],
+    "kind": "engineering",
+    "knowledge_ids": [],
+    "non_git": true,
+    "objective": "interrupted recovery probe",
+    "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+    "paused": false,
+    "predecessor": "none",
+    "priority": "",
+    "project": "ir-recovery",
+    "protected_baseline": {},
+    "questions": [],
+    "reason": "phase1 disposable",
+    "required_outputs": "",
+    "research": false,
+    "return_route": "",
+    "returns": [
+      {
+        "body": {
+          "commands": [],
+          "discoveries": "",
+          "disposition": "Blocked",
+          "disposition_choices": [
+            "Did",
+            "Blocked",
+            "Need"
+          ],
+          "evidence": [],
+          "expected": "",
+          "explanation": "blocked mid-flight for interrupt test. ",
+          "failed_tests": [],
+          "files_changed": [],
+          "items": {
+            "w01": {
+              "done": false,
+              "evidence": [],
+              "notes": ""
+            }
+          },
+          "limitations": "",
+          "negative_controls": "",
+          "observed": "",
+          "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+          "pack_id": "A001",
+          "pack_revision": 1,
+          "performance": {
+            "measurements": [],
+            "notes": ""
+          },
+          "recommendations": "",
+          "returning_commit": "",
+          "starting_commit": "",
+          "tests": [],
+          "why_approach": "n/a"
+        },
+        "by": "grok-01",
+        "collected_evidence": {
+          "evidence_dir": "workers/grok-01/evidence/A001/r1-e76a3e6f",
+          "evidence_files": [],
+          "evidence_scope": "r1-e76a3e6f",
+          "evidence_sha256": {},
+          "process_stderr": "",
+          "process_stderr_bytes": 0,
+          "process_stdout": "",
+          "process_stdout_bytes": 0
+        },
+        "content_hash": "4734cc9b5792ee84908bca10d4c1545a3ad883cfc0426518bf0719ee5b30a92d",
+        "disposition": "Blocked",
+        "event_seq": 6,
+        "git_check": null,
+        "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+        "pack_id": "A001",
+        "pack_revision": 1,
+        "predecessor": "none",
+        "protected_changes": [],
+        "unix": 1798072085,
+        "worker": "grok-01"
+      }
+    ],
+    "revision": 1,
+    "starting_revision": "",
+    "state": "Returned",
+    "stop_conditions": "",
+    "superseded": false,
+    "superseded_by": null,
+    "versions": [
+      {
+        "event": 3,
+        "kind": "create",
+        "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+        "revision": 1,
+        "unix": 1798072085
+      },
+      {
+        "event": 4,
+        "kind": "issue",
+        "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+        "revision": 1,
+        "unix": 1798072085
+      }
+    ]
+  },
+  "ok": true
+}
+
+=== worker status grok-01 ===
+{
+  "command": "workers",
+  "data": {
+    "assigned_pack": "A001",
+    "capabilities": [
+      "builder"
+    ],
+    "id": "grok-01",
+    "last_activity_unix": 1798072085,
+    "layout": {
+      "assume": "ASSUME-GATE-WORKTREE-1: directory isolation under workers/, not git worktree add",
+      "dirs": [
+        "assignment",
+        "build",
+        "tests",
+        "evidence",
+        "return"
+      ],
+      "instruction_only": [
+        "keep experiments in build/ and tests/; do not merge into integrated engineering without Prime"
+      ],
+      "root": "workers/grok-01",
+      "software_enforced": [
+        "worker id cannot contain path separators or ..",
+        "return --file must be under workers/<id>/",
+        "cross-worker: unattributed path changes under a peer tree refuse return (exit 3); peer pull/return/open packs allow only pack-scoped assignment/return/evidence dirs; files_changed under workers/<other>/ refused",
+        "file-permissions (when set) is may-touch for Did files_changed",
+        "roles: builder/checker capabilities required for pull/return/check; Prime creates/issues/accepts",
+        "protected paths: hashed at assign; ungranted change refuses return (exit 3) and is logged; granted change logs protected-change",
+        "workers cleanup archives under .ws/gate/archive/<id>/<ts>/ (never deletes)",
+        "gate log (.ws/gate/events.jsonl) is official; worker tree is not a second SoT",
+        "ASSUME-GATE-WORKTREE-1: no git worktree add (protects sparse primary checkout)"
+      ],
+      "start": "workers/grok-01/START.md",
+      "worker_id": "grok-01"
+    },
+    "messages": [],
+    "model": "m",
+    "outstanding_questions": [],
+    "pid": null,
+    "process_alive": false,
+    "provider": "cli",
+    "state": "Returned",
+    "usage": {
+      "entries": [],
+      "hook": "provider_usage",
+      "recording": false,
+      "status": "not wired (Director ruling Dec 16)",
+      "wired": true,
+      "worker_id": "grok-01"
+    }
+  },
+  "ok": true
+
+=== git status / log (short) ===
+## master
+?? .ws/
+?? pages/
+?? workers/
+0903137 seed
+29b44a6 start
+
+=== leftover .tmp / .lock under .ws/gate ===

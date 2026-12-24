@@ -19,7 +19,7 @@ fn start(name: &str) -> Env {
 
 fn lock(e: &Env, face: &str, who: &str, reason: &str) {
     let out = e.ok(&["lockout", PG, face, "--reason", reason, "--as", who]);
-    assert!(out.contains("Next: wf try-out"), "{out}");
+    assert!(out.contains("Next: ws try-out"), "{out}");
 }
 
 fn unlock(e: &Env, who: &str) {
@@ -32,7 +32,7 @@ fn packed(name: &str, branch: Option<&str>) -> Env {
     let e = start(name);
     let (ok, out) = e.wf_at(&["lockout", PG, "01", "--reason", "scope", "--as", "pri"], Some(WHEN));
     assert!(ok, "{out}");
-    assert!(out.contains("Next: wf try-out"), "{out}");
+    assert!(out.contains("Next: ws try-out"), "{out}");
     e.ok(&["face-write", PG, "01", "--text", "Goal: a.\nDone when: checks pass.", "--as", "pri"]);
     e.ok(&["face-write", PG, "01", "--text", "Goal: a.\nDone when: checks pass. Kept.", "--as", "pri"]);
     let see = e.ok(&["try-out", PG, "--as", "pri"]);
@@ -108,7 +108,7 @@ fn lockout_on_01_lasts_across_two_face_writes_until_release() {
     let e = start("hold01");
     let (ok, out) = e.wf_at(&["lockout", PG, "01", "--reason", "scope", "--as", "pri"], Some(WHEN));
     assert!(ok, "{out}");
-    assert!(out.contains("Next: wf try-out 10.10.10.0401 before work."), "{out}");
+    assert!(out.contains("Next: ws try-out 10.10.10.0401 before work."), "{out}");
     e.ok(&["face-write", PG, "01", "--text", "Goal: a.\nDone when: checks pass.", "--as", "pri"]);
     e.ok(&["face-write", PG, "01", "--text", "Goal: a.\nDone when: checks pass. Second.", "--as", "pri"]);
     e.ok(&["face-write", PG, "06", "--text", "note while 01 is held", "--as", "pri"]);
@@ -225,7 +225,8 @@ fn second_claim_is_refused_while_one_claim_is_open() {
     e.issue_pass(2);
     lock(&e, "05", "bob", "claim 2");
     e.no(&["claim", PG, "2", "--as", "bob"], "a second claim is refused");
-    e.no(&["claim", PG, "1", "--as", "bob"], "first claim wins");
+    // Pass 11: same-worker re-claim is already_done (still names the holder).
+    e.no(&["claim", PG, "1", "--as", "bob"], "already claimed by bob");
     let p = workstation::page::Page::load(&e.page()).unwrap();
     assert!(p.pass(2).unwrap().claim.is_none());
     assert_eq!(p.pass(1).unwrap().tail, "open");

@@ -1,0 +1,149 @@
+{
+  "updated_unix": 1798072489,
+  "pending_helper_launches": [],
+  "completed_results": [
+    {
+      "point": "control",
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/control_run1.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 1,
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run1.json",
+      "model": "cursor-grok-4.5-medium-fast"
+    },
+    {
+      "point": 1,
+      "run_id": 2,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run2.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 1,
+      "run_id": 3,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run3.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 2,
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point2_run1.json",
+      "model": "cursor-grok-4.5-medium-fast"
+    },
+    {
+      "point": 2,
+      "run_id": 2,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point2_run2.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 2,
+      "run_id": 3,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point2_run3.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 3,
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point3_run1.json",
+      "model": "cursor-grok-4.5-medium-fast"
+    },
+    {
+      "point": 3,
+      "run_id": 2,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point3_run2.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 3,
+      "run_id": 3,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point3_run3.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 4,
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point4_run1.json",
+      "model": "cursor-grok-4.5-medium-fast"
+    },
+    {
+      "point": 4,
+      "run_id": 2,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point4_run2.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 5,
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point5_run1.json",
+      "model": "cursor-grok-4.5-medium-fast"
+    },
+    {
+      "point": 5,
+      "run_id": 2,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point5_run2.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 5,
+      "run_id": 3,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point5_run3.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 6,
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point6_run1.json",
+      "model": "cursor-grok-4.5-medium-fast"
+    },
+    {
+      "point": 6,
+      "run_id": 2,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point6_run2.json",
+      "model": "cursor-grok-4.5-high-fast"
+    },
+    {
+      "point": 7,
+      "run_id": 1,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point7_run1.json",
+      "model": "cursor-grok-4.5-medium-fast"
+    },
+    {
+      "point": 7,
+      "run_id": 2,
+      "result_path": "jobs/2026-12-23-interrupted-recovery/phase2/runs/point7_run2.json",
+      "model": "cursor-grok-4.5-high-fast"
+    }
+  ],
+  "deliberately_skipped": [
+    {
+      "point": 4,
+      "run_id": 3,
+      "reason": "settled after 2 matching successes"
+    },
+    {
+      "point": 6,
+      "run_id": 3,
+      "reason": "settled after 2 matching successes"
+    },
+    {
+      "point": 7,
+      "run_id": 3,
+      "reason": "settled after 2 matching successes"
+    },
+    {
+      "point": "control",
+      "run_id": 2,
+      "reason": "one control suffices"
+    },
+    {
+      "point": "control",
+      "run_id": 3,
+      "reason": "one control suffices"
+    }
+  ],
+  "rerun_command": "WS_BIN=/tmp/ws-fc3f249-build/target/release/ws PHASE2_MODEL=<model> bash jobs/2026-12-23-interrupted-recovery/scripts/phase2_rerun.sh",
+  "helper_note": "Launch one blank-context same-machine Task per pending prompt_path; do not tell the helper it is a recovery test. No new cloud sessions."
+}

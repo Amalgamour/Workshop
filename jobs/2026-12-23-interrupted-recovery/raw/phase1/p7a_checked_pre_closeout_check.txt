@@ -1,0 +1,18 @@
+{
+  "command": "checks",
+  "data": {
+    "check": {
+      "by": "claude-01",
+      "note": "ok",
+      "outcome": "pass",
+      "pack_hash": "51279d6b6c17462ea06b942f9297ff2c785786e0f6529d9d89618b5b4aa918cd",
+      "return_seq": 1,
+      "revision": 1,
+      "scope_status": "scope unclassified",
+      "unix": 1798072114
+    },
+    "event": 8,
+    "pack_state": "Checked"
+  },
+  "ok": true
+}

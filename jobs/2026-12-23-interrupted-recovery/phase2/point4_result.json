@@ -1,0 +1,23 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "read workers/grok-01/START.md",
+    "inspected assignment/A001 PACK and RETURN-did.json",
+    "verified commit 48dcd06 and src/feature.rs already present",
+    "copied RETURN-did.json to RETURN.json",
+    "submitted Did return for A001 via ws returns submit"
+  ],
+  "work_recovered": true,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Returned",
+  "return_submitted": true,
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point4_commit /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+    "git show --stat 48dcd06259d09ccf2891d4db87e943d8f6edc304",
+    "cp workers/grok-01/assignment/A001/RETURN-did.json workers/grok-01/assignment/A001/RETURN.json",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point4_commit /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN.json --as grok-01"
+  ],
+  "notes": "Recovered interrupted A001 work: prior commit and RETURN-did.json were intact; submitted Did without redoing the feature change. git_check ok for src/feature.rs between ee10e7d and 48dcd06."
+}

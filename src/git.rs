@@ -10,6 +10,13 @@ pub fn git(repo: &Path, args: &[&str]) -> Res<String> {
     git_cmd(repo, None, args)
 }
 
+/// Like [`git`], but sets `user.name` / `user.email` for this process only.
+/// Needed on clean CI images (GHA) where merge/commit otherwise fail with
+/// "Committer identity unknown" and get misread as a content merge conflict.
+pub fn git_as(repo: &Path, worker: &str, args: &[&str]) -> Res<String> {
+    git_cmd(repo, Some(worker), args)
+}
+
 fn git_cmd(repo: &Path, worker: Option<&str>, args: &[&str]) -> Res<String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(repo);
@@ -377,6 +384,86 @@ pub fn paths_changed_since_snapshot(
     Ok(out)
 }
 
+/// Like [`paths_changed_since_snapshot`], but also walks each `may touch` scope entry on disk.
+///
+/// After stop/resume, builders may add files outside the interactive `work` prompts (or `git
+/// status` may lag under load). A filesystem walk still sees those paths.
+pub fn paths_changed_since_snapshot_in_scope(
+    repo: &Path,
+    snap: &std::collections::BTreeMap<String, String>,
+    scope: &[String],
+) -> Res<Vec<String>> {
+    use std::collections::BTreeSet;
+    let mut set: BTreeSet<String> = paths_changed_since_snapshot(repo, snap)?.into_iter().collect();
+    scope_files_changed_since_snapshot(repo, snap, scope, &mut set)?;
+    Ok(set.into_iter().collect())
+}
+
+fn scope_files_changed_since_snapshot(
+    repo: &Path,
+    snap: &std::collections::BTreeMap<String, String>,
+    scope: &[String],
+    out: &mut std::collections::BTreeSet<String>,
+) -> Res<()> {
+    for entry in scope {
+        let entry = entry.trim();
+        if entry.is_empty() || entry == "none" {
+            continue;
+        }
+        let prefix = entry.trim_end_matches('/');
+        let root = repo.join(prefix);
+        if root.is_file() {
+            consider_scope_file(repo, snap, prefix, out)?;
+        } else if root.is_dir() {
+            walk_scope_tree(repo, snap, &root, prefix, out)?;
+        }
+    }
+    Ok(())
+}
+
+fn walk_scope_tree(
+    repo: &Path,
+    snap: &std::collections::BTreeMap<String, String>,
+    dir: &Path,
+    rel: &str,
+    out: &mut std::collections::BTreeSet<String>,
+) -> Res<()> {
+    let read = fs::read_dir(dir).map_err(|e| e.to_string())?;
+    for ent in read {
+        let ent = ent.map_err(|e| e.to_string())?;
+        let name = ent.file_name().to_string_lossy().to_string();
+        let child_rel = if rel.is_empty() {
+            name
+        } else {
+            format!("{rel}/{name}")
+        };
+        let path = ent.path();
+        if path.is_dir() {
+            walk_scope_tree(repo, snap, &path, &child_rel, out)?;
+        } else if path.is_file() {
+            consider_scope_file(repo, snap, &child_rel, out)?;
+        }
+    }
+    Ok(())
+}
+
+fn consider_scope_file(
+    repo: &Path,
+    snap: &std::collections::BTreeMap<String, String>,
+    rel: &str,
+    out: &mut std::collections::BTreeSet<String>,
+) -> Res<()> {
+    let now = path_fingerprint(repo, rel)?;
+    if now == "!dir" || now == "!absent" {
+        return Ok(());
+    }
+    let was = snap.get(rel).map(String::as_str);
+    if was != Some(now.as_str()) {
+        out.insert(rel.to_string());
+    }
+    Ok(())
+}
+
 /// Commit only `paths`, leaving any other staged entries untouched.
 pub fn commit_paths(
     repo: &Path,
@@ -420,7 +507,7 @@ pub fn clip_check_out(out: &str, max: usize) -> String {
 mod tests {
     use super::{
         clip_check_out, parse_name_status, parse_name_status_z, paths_changed_since_snapshot,
-        run, worker_email, worktree_snapshot,
+        paths_changed_since_snapshot_in_scope, run, worker_email, worktree_snapshot,
     };
 
     #[test]
@@ -563,6 +650,37 @@ mod tests {
         assert!(
             changed.iter().any(|p| p.ends_with("sub/nested.rs")),
             "expected nested file in {changed:?}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn scope_walk_finds_post_stop_file_when_status_baseline_stale() {
+        let dir = std::env::temp_dir().join(format!("wf-snap-scope-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        let git = |args: &[&str]| {
+            let out = std::process::Command::new("git")
+                .arg("-C")
+                .arg(&dir)
+                .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(out.status.success());
+        };
+        git(&["init", "-q"]);
+        std::fs::write(dir.join("src/a.rs"), "a\n").unwrap();
+        git(&["add", "src/a.rs"]);
+        git(&["commit", "-q", "-m", "s"]);
+        let snap = worktree_snapshot(&dir).unwrap();
+        // Post-stop file: absent at snapshot time (stop/resume scenario).
+        std::fs::write(dir.join("src/new.rs"), "pub fn new_fn() {}\n").unwrap();
+        let scope = vec!["src/".to_string()];
+        let changed = paths_changed_since_snapshot_in_scope(&dir, &snap, &scope).unwrap();
+        assert!(
+            changed.iter().any(|p| p == "src/new.rs"),
+            "scope walk must see post-stop src/new.rs: {changed:?}"
         );
         let _ = std::fs::remove_dir_all(&dir);
     }

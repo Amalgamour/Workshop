@@ -1,4 +1,4 @@
-//! wf work: interactive worker session (claim through return).
+//! ws work: interactive worker session (claim through return).
 
 use crate::cmd::{self, parse_return, why_first};
 use crate::cmd::why_first::Job as WhyJob;
@@ -59,7 +59,7 @@ pub fn run_with(root: &Path, pr: &mut dyn Prompter) -> Res<()> {
     let edited = render::edited(&page)?;
     if !edited.is_empty() {
         return Err(format!(
-            "refused: {}. Run wf verify {addr} --fix first.",
+            "refused: {}. Run ws verify {addr} --fix first.",
             edited.report()
         ));
     }
@@ -144,17 +144,29 @@ fn session_path(root: &Path, addr: &str, nn: u32) -> PathBuf {
 }
 
 fn save_session(root: &Path, state: &Value) -> Res<()> {
+    use std::io::Write;
     let dir = root.join(".workshop/work-sessions");
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let addr = s(state, "addr");
     let nn = state["nn"].as_u64().unwrap_or(0) as u32;
     let p = session_path(root, &addr, nn);
-    fs::write(
-        &p,
-        serde_json::to_string_pretty(state).map_err(|e| e.to_string())?,
-    )
-    .map_err(|e| e.to_string())?;
-    Ok(())
+    let text = serde_json::to_string_pretty(state).map_err(|e| e.to_string())?;
+    let tmp = p.with_extension("json.wf-tmp");
+    let _ = fs::remove_file(&tmp);
+    let write = (|| -> std::io::Result<()> {
+        let mut f = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)?;
+        f.write_all(text.as_bytes())?;
+        f.sync_all()?;
+        fs::rename(&tmp, &p)?;
+        Ok(())
+    })();
+    if write.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    write.map_err(|e| format!("cannot write session {}: {e}", p.display()))
 }
 
 fn load_session(root: &Path, addr: &str, nn: u32) -> Option<Value> {
@@ -217,7 +229,7 @@ fn run_session_inner(
                 name,
                 "worker",
                 "lockout",
-                json!({"face": "05", "reason": "wf work session"}),
+                json!({"face": "05", "reason": "ws work session", "wrap": true}),
             )?;
             render::write_after_append(page)?;
             *page = Page::load(dir)?;
@@ -242,7 +254,7 @@ fn run_session_inner(
                 name,
                 "worker",
                 "lockout",
-                json!({"face": "05", "reason": "wf work session resume"}),
+                json!({"face": "05", "reason": "ws work session resume", "wrap": true}),
             )?;
             render::write_after_append(page)?;
             *page = Page::load(dir)?;
@@ -283,6 +295,7 @@ fn run_session_inner(
         .and_then(|s| s.get("code_touched").cloned())
         .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default();
+    let is_resume = state.is_some();
     let session_has_snapshot = state
         .as_ref()
         .is_some_and(|s| s.get("tree_snapshot").is_some());
@@ -292,7 +305,13 @@ fn run_session_inner(
         .map(snap_from_value)
         .unwrap_or_default();
     if !session_has_snapshot {
-        tree_snapshot = git::worktree_snapshot(&repo)?;
+        if is_resume {
+            // Incomplete session restore: never baseline from the current tree (post-stop
+            // files would look unchanged). Empty snap => all in-scope diffs are staged.
+            tree_snapshot.clear();
+        } else {
+            tree_snapshot = git::worktree_snapshot(&repo)?;
+        }
     }
     let mut partial: JobPartial = state
         .as_ref()
@@ -305,7 +324,10 @@ fn run_session_inner(
         .unwrap_or(0) as usize;
 
     let total = items.len();
-    let ver5 = x.pack.as_ref().and_then(|p| p.get("templates")).and_then(|v| v.as_str()) == Some("5");
+    let ver5 = matches!(
+        x.pack.as_ref().and_then(|p| p.get("templates")).and_then(|v| v.as_str()),
+        Some("5") | Some("6")
+    );
     for (i, item) in items.iter().enumerate().skip(start_job) {
         for line in item.show_step(i + 1, total) {
             pr.say(&line);
@@ -330,8 +352,10 @@ fn run_session_inner(
                 NoteOutcome::Done => {
                     let job = note_as_job(&note_answers);
                     let pk = x.pack.as_ref();
-                    let ver5 =
-                        pk.and_then(|p| p.get("templates")).and_then(|v| v.as_str()) == Some("5");
+                    let ver5 = matches!(
+                        pk.and_then(|p| p.get("templates")).and_then(|v| v.as_str()),
+                        Some("5") | Some("6")
+                    );
                     let line = if ver5 {
                         format!(
                             "why: {}\nstatus: done\ndid: {}\nissues: {}\n",
@@ -573,7 +597,7 @@ fn run_session_inner(
             pr.say(line);
         }
         if ret_text.lines().count() > 40 {
-            pr.say("... (truncated; use wf show --full after filing)");
+            pr.say("... (truncated; use ws show --full after filing)");
         }
         match ask_file_it(pr)? {
             FileItAnswer::Yes => match file_return(
@@ -586,12 +610,14 @@ fn run_session_inner(
                 &x,
                 &ret_text,
                 &tree_snapshot,
+                &written_files,
+                &code_touched,
             ) {
                 Ok(()) => {
                     clear_session(root, &page.addr, nn);
                     release_session(page, name)?;
                     pr.say(&format!("DONE. 05.{nn:02} is now \"return\"."));
-                    pr.say(&format!("To see it: wf show {} 05.{nn:02}", page.addr));
+                    pr.say(&format!("To see it: ws show {} 05.{nn:02}", page.addr));
                     return Ok(());
                 }
                 Err(why) => {
@@ -720,7 +746,7 @@ fn save_exit(
     if let Ok(mut p) = Page::load(&dir) {
         let _ = release_if_holder(&mut p, name);
     }
-    println!("Stopped. Your answers are saved. Run wf work again on this page to resume.");
+    println!("Stopped. Your answers are saved. Run ws work again on this page to resume.");
     Ok(())
 }
 
@@ -1200,8 +1226,8 @@ fn build_return_text(
 ) -> Res<String> {
     let pk = x.pack.as_ref().ok_or("no pack")?;
     let hash = s(pk, "pack_hash");
-    let ver5 = pk.get("templates").and_then(|v| v.as_str()) == Some("5");
-    let ver4 = pk.get("templates").and_then(|v| v.as_str()) == Some("4") || ver5;
+    let ver5 = matches!(pk.get("templates").and_then(|v| v.as_str()), Some("5") | Some("6"));
+    let ver4 = matches!(pk.get("templates").and_then(|v| v.as_str()), Some("4")) || ver5;
     let g = |k: &str| {
         pack_answers
             .get(k)
@@ -1216,7 +1242,7 @@ fn build_return_text(
         format!(
             "changed: {}",
             if g("changed") == "none" {
-                "wf will fill from git".to_string()
+                "ws will fill from git".to_string()
             } else {
                 g("changed")
             }
@@ -1257,11 +1283,17 @@ fn return_commit_paths(
     rfile: &str,
     scope: &[String],
     snap: &BTreeMap<String, String>,
+    also: &[String],
 ) -> Res<(Vec<String>, Vec<String>)> {
-    let session_changed = git::paths_changed_since_snapshot(repo, snap)?;
+    let session_changed = git::paths_changed_since_snapshot_in_scope(repo, snap, scope)?;
     let mut paths: HashSet<String> = HashSet::new();
     paths.insert(rfile.to_string());
     let mut warnings = Vec::new();
+    for path in also {
+        if crate::page::inside(path, scope) {
+            paths.insert(path.clone());
+        }
+    }
     for path in session_changed {
         if path == rfile {
             continue;
@@ -1289,6 +1321,8 @@ fn file_return(
     x: &Pass,
     ret_text: &str,
     tree_snapshot: &BTreeMap<String, String>,
+    written_files: &[String],
+    code_touched: &[String],
 ) -> Res<()> {
     let pk = x.pack.clone().unwrap();
     let branch = s(&pk, "branch");
@@ -1301,7 +1335,13 @@ fn file_return(
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     fs::write(r.join(&rfile), ret_text).map_err(|e| e.to_string())?;
-    let (commit_paths, warnings) = return_commit_paths(&r, &rfile, &scope, tree_snapshot)?;
+    let mut also: Vec<String> = written_files.to_vec();
+    for p in code_touched {
+        if !also.iter().any(|q| q == p) {
+            also.push(p.clone());
+        }
+    }
+    let (commit_paths, warnings) = return_commit_paths(&r, &rfile, &scope, tree_snapshot, &also)?;
     for w in &warnings {
         pr.say(w);
     }
@@ -1343,7 +1383,7 @@ fn file_return(
         paths.push(rfile.clone());
     }
     parse_return(&fixed, x, &s(&pk, "pack_hash")).map_err(|e| e.to_string())?;
-    if let Err(why) = git::commit_paths(&r, name, "wf work return", &paths) {
+    if let Err(why) = git::commit_paths(&r, name, "ws work return", &paths) {
         return Err(format!("return commit failed: {why}"));
     }
     let sha_commit = git::git(&r, &["rev-parse", "HEAD"])?;

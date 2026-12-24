@@ -1,4 +1,4 @@
-//! One-line prompts for wf work (stdin or piped input in tests).
+//! One-line prompts for ws work (stdin or piped input in tests).
 
 use crate::log::Res;
 

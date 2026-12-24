@@ -1,0 +1,110 @@
+{
+  "command": "handoff",
+  "data": {
+    "accepted_baseline": null,
+    "cleanliness": {
+      "branch": "master",
+      "clean": false,
+      "dirty_paths": [
+        ".ws/",
+        "pages/",
+        "workers/"
+      ],
+      "git_repo": true,
+      "head": "5cdf632a8c939bdb1ac1d737d909783d14b1a457"
+    },
+    "counterexamples": [],
+    "decision_chain": [],
+    "events_count": 8,
+    "failed_assumptions": [],
+    "kind": "stage_closeout_manifest",
+    "next_actions": [
+      {
+        "next": "Prime may accept pack A001",
+        "pack_id": "A001",
+        "state": "Checked"
+      }
+    ],
+    "scoped_verdicts": [
+      {
+        "assessment": null,
+        "claim_counts": null,
+        "outcome": "pass",
+        "pack_id": "A001",
+        "scope_status": "scope unclassified"
+      }
+    ],
+    "supersedes": [],
+    "tested_revisions": [
+      {
+        "kind": "engineering",
+        "landed_commit": null,
+        "pack_hash": "51279d6b6c17462ea06b942f9297ff2c785786e0f6529d9d89618b5b4aa918cd",
+        "pack_id": "A001",
+        "returning_commit": "5cdf632a8c939bdb1ac1d737d909783d14b1a457",
+        "revision": 1,
+        "starting_revision": "c269d5e7289a2ddb855262bec076e1ac1f94fc49",
+        "state": "Checked"
+      }
+    ],
+    "unresolved_disagreements": [],
+    "workbook_route": "repo:local branch:master commit:5cdf632a8c939bdb1ac1d737d909783d14b1a457 path:.ws/gate/"
+  },
+  "ok": true
+}
+closeout_exit=0
+{
+  "command": "handoff",
+  "data": {
+    "accepted_baseline": null,
+    "cleanliness": {
+      "branch": "master",
+      "clean": false,
+      "dirty_paths": [
+        ".ws/",
+        "pages/",
+        "workers/"
+      ],
+      "git_repo": true,
+      "head": "5cdf632a8c939bdb1ac1d737d909783d14b1a457"
+    },
+    "counterexamples": [],
+    "decision_chain": [],
+    "events_count": 8,
+    "failed_assumptions": [],
+    "kind": "stage_closeout_manifest",
+    "next_actions": [
+      {
+        "next": "Prime may accept pack A001",
+        "pack_id": "A001",
+        "state": "Checked"
+      }
+    ],
+    "scoped_verdicts": [
+      {
+        "assessment": null,
+        "claim_counts": null,
+        "outcome": "pass",
+        "pack_id": "A001",
+        "scope_status": "scope unclassified"
+      }
+    ],
+    "supersedes": [],
+    "tested_revisions": [
+      {
+        "kind": "engineering",
+        "landed_commit": null,
+        "pack_hash": "51279d6b6c17462ea06b942f9297ff2c785786e0f6529d9d89618b5b4aa918cd",
+        "pack_id": "A001",
+        "returning_commit": "5cdf632a8c939bdb1ac1d737d909783d14b1a457",
+        "revision": 1,
+        "starting_revision": "c269d5e7289a2ddb855262bec076e1ac1f94fc49",
+        "state": "Checked"
+      }
+    ],
+    "unresolved_disagreements": [],
+    "workbook_route": "repo:local branch:master commit:5cdf632a8c939bdb1ac1d737d909783d14b1a457 path:.ws/gate/"
+  },
+  "ok": true
+}
+closeout_retry_exit=0

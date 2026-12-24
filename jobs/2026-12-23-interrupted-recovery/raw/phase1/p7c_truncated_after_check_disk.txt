@@ -1,0 +1,63 @@
+=== tree (workers + .ws/gate) ===
+/tmp/ws-ir-books/p7c/workers/claude-01/START.md
+/tmp/ws-ir-books/p7c/workers/grok-01/assignment/A001/PACK.json
+/tmp/ws-ir-books/p7c/workers/grok-01/assignment/A001/r1-51279d6b/PACK.json
+/tmp/ws-ir-books/p7c/workers/grok-01/assignment/A001/r1-51279d6b/RETURN.json
+/tmp/ws-ir-books/p7c/workers/grok-01/assignment/A001/r1-51279d6b/RETURN.txt
+/tmp/ws-ir-books/p7c/workers/grok-01/assignment/A001/RETURN-did.json
+/tmp/ws-ir-books/p7c/workers/grok-01/assignment/A001/RETURN.json
+/tmp/ws-ir-books/p7c/workers/grok-01/assignment/A001/RETURN.txt
+/tmp/ws-ir-books/p7c/workers/grok-01/return/A001/r1-51279d6b/RETURN.json
+/tmp/ws-ir-books/p7c/workers/grok-01/return/A001/r1-51279d6b/RETURN.submitted.json
+/tmp/ws-ir-books/p7c/workers/grok-01/return/A001/r1-51279d6b/RETURN.txt
+/tmp/ws-ir-books/p7c/workers/grok-01/START.md
+/tmp/ws-ir-books/p7c/.ws/gate/events.jsonl
+/tmp/ws-ir-books/p7c/.ws/gate/meta.json
+/tmp/ws-ir-books/p7c/.ws/gate/packs/A001.json
+/tmp/ws-ir-books/p7c/.ws/gate/project.json
+/tmp/ws-ir-books/p7c/.ws/gate/workers/claude-01.json
+/tmp/ws-ir-books/p7c/.ws/gate/workers/grok-01.json
+
+=== events.jsonl (tail, sha, bytes) ===
+7463 /tmp/ws-ir-books/p7c/.ws/gate/events.jsonl
+5a83a4792373a5aa4f6e22b4debcb2175095a480e3e586db578dc19ce964f93c  /tmp/ws-ir-books/p7c/.ws/gate/events.jsonl
+--- last 3 lines (truncated display) ---
+{"actor":"grok-01","body":{"body":{"commands":[],"discoveries":"","disposition":"Did","disposition_choices":["Did","Blocked","Need"],"evidence":[],"expected":"","explanation":"implemented tiny change 
+{"actor":"codex-prime","body":{"checker":"claude-01","pack_id":"A001"},"kind":"check.assign","n":7,"unix":1798072115}
+{"actor":"claude-01","body":{"note":"ok","outcome":"pass","pack_hash":"51279d6b6c17462ea06b942f9297ff2c785786e0f6529d9d89618b5b4aa918cd","pack_id":"A001","return_seq":1,"revis
+--- line count / last-line completeness ---
+lines=7
+last_line_json=TRUNCATED_OR_INVALID
+bad_line_at=8: Unterminated string starting at: line 1 column 170 (char 169)
+kinds= {'worker.register': 2, 'pack.create': 1, 'pack.issue': 1, 'pack.pull': 1, 'return.submit': 1, 'check.assign': 1}
+
+=== pack inspect A001 (if any) ===
+{
+  "code": "error",
+  "command": "packs",
+  "data": {},
+  "error": "malformed events.jsonl line 8: JSON parse failed (EOF while parsing a string at line 1 column 175); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+
+=== worker status grok-01 ===
+{
+  "code": "error",
+  "command": "workers",
+  "data": {},
+  "error": "malformed events.jsonl line 8: JSON parse failed (EOF while parsing a string at line 1 column 175); repair the log",
+  "exit_code": 1,
+  "ok": false
+}
+
+=== git status / log (short) ===
+## master
+?? .ws/
+?? pages/
+?? workers/
+05b9479 feat
+c269d5e seed
+85ad452 start
+
+=== leftover .tmp / .lock under .ws/gate ===

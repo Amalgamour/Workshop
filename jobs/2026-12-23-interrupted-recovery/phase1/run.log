@@ -1,0 +1,19 @@
+[phase1] WS_BIN=/tmp/ws-fc3f249-build/target/release/ws
+[phase1] pin=fc3f249568558e8c403736544aa63f9ba15bf794
+[phase1] sha256=7a4be5822b259ed0f48ea36bfc9f06ceae20250e17a146c20fa1b43511e43f2e
+[phase1] uname=Linux cursor 6.18.67+ #1 SMP PREEMPT_DYNAMIC Mon Dec  7 21:56:55 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+[phase1] === Point 1: after pull ===
+[phase1] point1 pack.pull events=2
+[phase1] === Point 2: during implementation ===
+[phase1] point2 dirty files present; no return.submit expected
+[phase1] === Point 3: written, no commit ===
+[phase1] point3 uncommitted; Did submit should refuse
+[phase1] === Point 4: committed, no return ===
+[phase1] point4 return.submit count=1 (expect 1 after first+retry)
+[phase1] === Point 5: during return submission ===
+[phase1] p5a_sigkill_large: killed=1 landed_in_write_window=1 pad_mb=8
+[phase1] p5b_sigkill_tiny: killed=1 landed_in_write_window=1 pad_mb=0
+[phase1] === Point 6: during checker review ===
+[phase1] === Point 7: after check, before closeout ===
+[phase1] Phase 1 complete. Summarizing...
+[phase1] Done. Digest at /tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase1/DIGEST.md

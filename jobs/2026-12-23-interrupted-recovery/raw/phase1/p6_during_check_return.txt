@@ -1,0 +1,77 @@
+{
+  "command": "returns",
+  "data": {
+    "event": 6,
+    "return": {
+      "body": {
+        "commands": [],
+        "discoveries": "",
+        "disposition": "Did",
+        "disposition_choices": [
+          "Did",
+          "Blocked",
+          "Need"
+        ],
+        "evidence": [],
+        "expected": "",
+        "explanation": "implemented tiny change for interrupt recovery probe",
+        "failed_tests": [],
+        "files_changed": [
+          "src/feature.rs"
+        ],
+        "items": {
+          "w01": {
+            "done": true,
+            "evidence": [],
+            "notes": ""
+          }
+        },
+        "limitations": "",
+        "negative_controls": "",
+        "observed": "",
+        "pack_hash": "51279d6b6c17462ea06b942f9297ff2c785786e0f6529d9d89618b5b4aa918cd",
+        "pack_id": "A001",
+        "pack_revision": 1,
+        "performance": {
+          "measurements": [],
+          "notes": ""
+        },
+        "recommendations": "",
+        "returning_commit": "5cdf632a8c939bdb1ac1d737d909783d14b1a457",
+        "starting_commit": "c269d5e7289a2ddb855262bec076e1ac1f94fc49",
+        "tests": [],
+        "why_approach": "smallest correct change"
+      },
+      "by": "grok-01",
+      "collected_evidence": {
+        "evidence_dir": "workers/grok-01/evidence/A001/r1-51279d6b",
+        "evidence_files": [],
+        "evidence_scope": "r1-51279d6b",
+        "evidence_sha256": {},
+        "process_stderr": "",
+        "process_stderr_bytes": 0,
+        "process_stdout": "",
+        "process_stdout_bytes": 0
+      },
+      "content_hash": "6167035900e35c87e1bf02856822d38bb336f2beb363b5cc8da3a4c632a2f88d",
+      "disposition": "Did",
+      "event_seq": 6,
+      "git_check": {
+        "files_changed": [
+          "src/feature.rs"
+        ],
+        "ok": true,
+        "returning_commit": "5cdf632a8c939bdb1ac1d737d909783d14b1a457",
+        "starting_commit": "c269d5e7289a2ddb855262bec076e1ac1f94fc49"
+      },
+      "pack_hash": "51279d6b6c17462ea06b942f9297ff2c785786e0f6529d9d89618b5b4aa918cd",
+      "pack_id": "A001",
+      "pack_revision": 1,
+      "predecessor": "none",
+      "protected_changes": [],
+      "unix": 1798072114,
+      "worker": "grok-01"
+    }
+  },
+  "ok": true
+}

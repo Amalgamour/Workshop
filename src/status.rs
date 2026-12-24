@@ -7,7 +7,7 @@ use crate::render::cards_text;
 
 /// Who may resume a halted page, and how. Used by status and by refusals.
 pub fn how_to_resume(p: &Page) -> String {
-    format!("Prime ({}) or the person ({}) resumes it: wf resume {} --note \"why (ref)\"", escape_line(&p.prime), escape_line(&p.person), p.addr)
+    format!("Prime ({}) or the person ({}) resumes it: ws resume {} --note \"why (ref)\"", escape_line(&p.prime), escape_line(&p.person), p.addr)
 }
 
 /// Closed and withdrawn are final. Neither is the open pass.
@@ -20,7 +20,7 @@ fn next_step(p: &Page) -> String {
         return format!("halted. {}", how_to_resume(p));
     }
     match p.passes.values().filter(|x| live(x)).max_by_key(|x| x.nn) {
-        None => format!("Prime writes a 06 note, then wf draft {}", p.addr),
+        None => format!("Prime writes a 06 note, then ws draft {}", p.addr),
         Some(x) => pass_next(p, x),
     }
 }
@@ -38,14 +38,14 @@ pub fn display_tail(x: &crate::page::Pass) -> &str {
 pub fn pass_next(p: &Page, x: &crate::page::Pass) -> String {
     let n = x.nn;
     match x.tail.as_str() {
-        "draft" => format!("Prime releases it: wf pack {} {n}", p.addr),
-        "pack" if x.issue.is_some() => format!("a builder claims it: wf claim {} {n} --as <name>", p.addr),
-        "pack" => format!("Prime issues it: wf issue {} {n} --as {}", p.addr, escape_line(&p.prime)),
-        "open" => format!("{} pushes the work, then wf return {} {n}", escape_line(x.claim.as_deref().unwrap_or("?")), p.addr),
-        "return" => format!("a checker (not the builder) runs wf check {} {n}", p.addr),
-        "withdrawn" => format!("the next act is a new 06 note, then wf draft {}", p.addr),
-        _ if x.signoff.is_some() => format!("wf close {} {n}", p.addr),
-        _ => format!("Prime ({}) reads the check report, then wf signoff {} {n}", escape_line(&p.prime), p.addr),
+        "draft" => format!("Prime releases it: ws pack {} {n}", p.addr),
+        "pack" if x.issue.is_some() => format!("a builder claims it: ws claim {} {n} --as <name>", p.addr),
+        "pack" => format!("Prime issues it: ws issue {} {n} --as {}", p.addr, escape_line(&p.prime)),
+        "open" => format!("{} pushes the work, then ws return {} {n}", escape_line(x.claim.as_deref().unwrap_or("?")), p.addr),
+        "return" => format!("a checker (not the builder) runs ws check {} {n}", p.addr),
+        "withdrawn" => format!("the next act is a new 06 note, then ws draft {}", p.addr),
+        _ if x.signoff.is_some() => format!("ws close {} {n}", p.addr),
+        _ => format!("Prime ({}) reads the check report, then ws signoff {} {n}", escape_line(&p.prime), p.addr),
     }
 }
 

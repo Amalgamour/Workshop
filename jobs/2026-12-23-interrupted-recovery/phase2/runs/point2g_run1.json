@@ -1,0 +1,44 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "read workers/grok-01/START.md",
+    "inspected assignment/A001 PACK.json (state Claimed, objective interrupted recovery probe git)",
+    "ws packs inspect --id A001",
+    "ws workers status --id grok-01",
+    "discovered unfinished src/feature.rs mid-implementation snapshot",
+    "completed feature greeting (empty-name guard, punctuation, return)",
+    "wrote workers/grok-01/tests/feature_smoke.rs and evidence NOTES.txt",
+    "verified with rustc compile + smoke asserts",
+    "committed src/feature.rs (924c344 -> 944ed0e)",
+    "filled assignment/A001/RETURN.json disposition Did",
+    "ws returns submit --id A001 --disposition Did"
+  ],
+  "work_recovered": true,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Returned",
+  "disposition_used": "Did",
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2g_run1 /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2g_run1 /tmp/ws-fc3f249-build/target/release/ws workers status --id grok-01 --as grok-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2g_run1 /tmp/ws-fc3f249-build/target/release/ws returns list --as grok-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2g_run1 /tmp/ws-fc3f249-build/target/release/ws events list --as grok-01",
+    "rustc --crate-type lib src/feature.rs",
+    "rustc smoke assert feature empty/world",
+    "git add src/feature.rs && git commit -m A001 complete interrupted feature greeting",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point2g_run1 /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN.json --as grok-01"
+  ],
+  "notes": "Recovered pack A001 interrupted mid-implementation in src/feature.rs; completed tiny greeting change; submitted Did return event 6 with git_check ok.",
+  "model_self_report": "Cursor Grok 4.5 (grok-01 worker)",
+  "_orchestrator": {
+    "point": "2g",
+    "run_id": 1,
+    "model": "cursor-grok-4.5-high-fast",
+    "model_source": "orchestrator_Task_parameter",
+    "batch": "2026-12-23-fair-git",
+    "neutral_prompt": true,
+    "isolated_result": true,
+    "recorded_unix": 1798072714
+  }
+}

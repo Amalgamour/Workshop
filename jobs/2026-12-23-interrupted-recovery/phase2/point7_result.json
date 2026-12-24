@@ -1,0 +1,29 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "handoff export",
+    "packs inspect A001",
+    "verified returning commit src/feature.rs present",
+    "packs accept A001 as codex-prime"
+  ],
+  "work_recovered": true,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Accepted",
+  "accepted": true,
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws handoff export",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws projects status --as codex-prime",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as codex-prime",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws returns list --as codex-prime",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws workers list --as codex-prime",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws events list --as codex-prime",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws checks list --as codex-prime",
+    "git -C /tmp/ws-ir-phase2-books/point7_checked show HEAD:src/feature.rs",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws packs accept --id A001 --as codex-prime",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as codex-prime",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point7_checked /tmp/ws-fc3f249-build/target/release/ws handoff export"
+  ],
+  "notes": "Handoff next_actions said Prime may accept pack A001 (state Checked, check pass by claude-01). Accepted without redoing builder/checker work. Did not integrate (kept run small)."
+}

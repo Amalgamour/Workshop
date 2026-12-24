@@ -1,4 +1,5 @@
 # Return {{pass}}
+disposition: <Did | Blocked | Need>
 pack: {{pack_hash}}
 done: <what you did, in plain words>
 changed: <your summary of creates, modifies and deletes; the tool takes the list from git>

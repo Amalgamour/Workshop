@@ -1,0 +1,21 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "read workers/grok-01/START.md",
+    "inspected assignment/A001 PACK.json and empty RETURN forms",
+    "confirmed Claimed post-pull with empty build/evidence WIP",
+    "filled Blocked RETURN.json for A001/w01",
+    "submitted returns submit --disposition Blocked"
+  ],
+  "work_recovered": false,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Returned",
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point1_pulled /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point1_pulled /tmp/ws-fc3f249-build/target/release/ws workers status --id grok-01 --as grok-01",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point1_pulled /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Blocked --file workers/grok-01/assignment/A001/r1-e76a3e6f/RETURN.json --as grok-01 --json"
+  ],
+  "notes": "Point1 after-pull: A001 Claimed with empty RETURN and no WIP. Preferred Blocked over inventing Did (non_git, no acceptance/fixtures). Submit succeeded (event 6); pack state Returned."
+}

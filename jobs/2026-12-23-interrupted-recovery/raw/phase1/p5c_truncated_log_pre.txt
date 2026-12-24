@@ -1,0 +1,68 @@
+{
+  "command": "returns",
+  "data": {
+    "event": 6,
+    "return": {
+      "body": {
+        "commands": [],
+        "discoveries": "",
+        "disposition": "Blocked",
+        "disposition_choices": [
+          "Did",
+          "Blocked",
+          "Need"
+        ],
+        "evidence": [],
+        "expected": "",
+        "explanation": "blocked mid-flight for interrupt test. ",
+        "failed_tests": [],
+        "files_changed": [],
+        "items": {
+          "w01": {
+            "done": false,
+            "evidence": [],
+            "notes": ""
+          }
+        },
+        "limitations": "",
+        "negative_controls": "",
+        "observed": "",
+        "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+        "pack_id": "A001",
+        "pack_revision": 1,
+        "performance": {
+          "measurements": [],
+          "notes": ""
+        },
+        "recommendations": "",
+        "returning_commit": "",
+        "starting_commit": "",
+        "tests": [],
+        "why_approach": "n/a"
+      },
+      "by": "grok-01",
+      "collected_evidence": {
+        "evidence_dir": "workers/grok-01/evidence/A001/r1-e76a3e6f",
+        "evidence_files": [],
+        "evidence_scope": "r1-e76a3e6f",
+        "evidence_sha256": {},
+        "process_stderr": "",
+        "process_stderr_bytes": 0,
+        "process_stdout": "",
+        "process_stdout_bytes": 0
+      },
+      "content_hash": "4734cc9b5792ee84908bca10d4c1545a3ad883cfc0426518bf0719ee5b30a92d",
+      "disposition": "Blocked",
+      "event_seq": 6,
+      "git_check": null,
+      "pack_hash": "e76a3e6fbe9e553f708846adb0bd6f60b8a3c258be14d9b86809826337e28d71",
+      "pack_id": "A001",
+      "pack_revision": 1,
+      "predecessor": "none",
+      "protected_changes": [],
+      "unix": 1798072085,
+      "worker": "grok-01"
+    }
+  },
+  "ok": true
+}
