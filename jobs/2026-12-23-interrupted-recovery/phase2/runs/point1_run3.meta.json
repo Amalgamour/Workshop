@@ -1,0 +1,12 @@
+{
+  "point": "1",
+  "run_id": 3,
+  "book_root": "/tmp/ws-ir-phase2-books/point1_run3",
+  "worker": "grok-01",
+  "role": "builder",
+  "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point1_run3.json",
+  "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point1_run3.txt",
+  "recommended_model": "cursor-grok-4.5-high-fast",
+  "ws_bin": "/tmp/ws-fc3f249-build/target/release/ws",
+  "prepared_unix": 1798072331
+}
