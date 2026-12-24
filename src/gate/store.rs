@@ -100,7 +100,8 @@ impl Store {
         let events = read_events(&gate.join(EVENTS))?;
         // Practice gate-hardening: refuse before rewriting views when the SoT looks
         // truncated, sequence-broken, or meta-deflated (Checker F-01/F-03/G-01..G-03).
-        assert_log_complete_vs_meta(&gate, &events)?;
+        // Pass A: exact one-behind + whole last line is recoverable (not a refuse).
+        let recover = check_meta_vs_log(&gate, &events)?;
         assert_event_sequence(&events)?;
         assert_views_not_ahead_of_log(&gate, &events)?;
         let mut store = Store {
@@ -114,6 +115,23 @@ impl Store {
         };
         store.replay().map_err(|e| format_replay_err(&e))?;
         store.write_views().map_err(|e| e.to_string())?;
+        if let MetaLogCheck::RecoverOneBehind {
+            meta_next,
+            log_next,
+        } = recover
+        {
+            store
+                .append(
+                    "gate.meta_recovered",
+                    "workstation",
+                    json!({
+                        "reason": "meta.next_event exactly one behind a whole valid last events.jsonl line",
+                        "previous_next_event": meta_next,
+                        "aligned_next_event": log_next,
+                    }),
+                )
+                .map_err(|e| e.to_string())?;
+        }
         Ok(store)
     }
 
@@ -168,7 +186,7 @@ impl Store {
         // Re-read events first; refuse before wiping views if the log looks truncated
         // (F-03) or unreplayable (F-04).
         let events = read_events(&gate.join(EVENTS)).map_err(StoreErr::Other)?;
-        assert_log_complete_vs_meta(&gate, &events).map_err(StoreErr::Other)?;
+        let recover = check_meta_vs_log(&gate, &events).map_err(StoreErr::Other)?;
         assert_event_sequence(&events).map_err(StoreErr::Other)?;
         assert_views_not_ahead_of_log(&gate, &events).map_err(StoreErr::Other)?;
         dry_replay_events(&events).map_err(|e| StoreErr::Other(format_replay_err(&e)))?;
@@ -183,6 +201,22 @@ impl Store {
         self.events = events;
         self.replay()?;
         self.write_views()?;
+        if let MetaLogCheck::RecoverOneBehind {
+            meta_next,
+            log_next,
+        } = recover
+        {
+            self.append(
+                "gate.meta_recovered",
+                "workstation",
+                json!({
+                    "reason": "meta.next_event exactly one behind a whole valid last events.jsonl line",
+                    "previous_next_event": meta_next,
+                    "aligned_next_event": log_next,
+                    "via": "rebuild",
+                }),
+            )?;
+        }
         Ok(json!({
             "ok": true,
             "rebuilt": true,
@@ -218,14 +252,17 @@ impl Store {
                 .map_err(StoreErr::Other)?;
         }
         write_json(&gate.join("project.json"), &self.project).map_err(StoreErr::Other)?;
-        write_json(&gate.join(META), &self.meta).map_err(StoreErr::Other)?;
+        // Pass A: meta.json only via temp + rename (never in-place truncate of the live file).
+        write_meta_atomic(&gate.join(META), &self.meta).map_err(StoreErr::Other)?;
         Ok(())
     }
 
     fn append(&mut self, kind: &str, actor: &str, body: Value) -> SRes<Value> {
         // Pass 17 / 10.15: resource use proxy — refuse mutations at max_events
         // (set-limits / resume always allowed so the Director can raise the ceiling).
-        if kind != "project.set_limits" && kind != "project.resume" {
+        // Recovery records must always be writable even at the ceiling.
+        if kind != "project.set_limits" && kind != "project.resume" && kind != "gate.meta_recovered"
+        {
             let max_ev = self.project["limits"]["max_events"].as_u64().unwrap_or(0);
             if max_ev > 0 && self.events.len() as u64 >= max_ev {
                 return Err(StoreErr::Refused(format!(
@@ -241,14 +278,25 @@ impl Store {
             "actor": actor,
             "body": body,
         });
-        let path = self.gate().join(EVENTS);
+        let gate = self.gate();
+        let path = gate.join(EVENTS);
         let mut f = OpenOptions::new()
             .create(true)
             .append(true)
             .open(&path)
             .map_err(|e| StoreErr::Other(e.to_string()))?;
         let line = serde_json::to_string(&ev).map_err(|e| StoreErr::Other(e.to_string()))?;
-        writeln!(f, "{line}").map_err(|e| StoreErr::Other(e.to_string()))?;
+        // One write for line+newline (same pattern as page log); then ask the OS to flush
+        // the log before meta/views advance (Pass A power-cut ordering).
+        let mut rec = String::with_capacity(line.len() + 1);
+        rec.push_str(&line);
+        rec.push('\n');
+        f.write_all(rec.as_bytes())
+            .map_err(|e| StoreErr::Other(e.to_string()))?;
+        f.sync_all()
+            .map_err(|e| StoreErr::Other(format!("events.jsonl sync_all: {e}")))?;
+        drop(f);
+        crate::log::sync_dir(&gate).map_err(StoreErr::Other)?;
         // Apply this event into memory (same path rebuild uses).
         let mut next_qid = self.meta["next_qid"].as_u64().unwrap_or(1);
         apply_event(
@@ -4122,6 +4170,8 @@ fn apply_event(
                 }
             }
         }
+        // Pass A: audit-only recovery record — SoT already holds the recovered event line.
+        "gate.meta_recovered" => {}
         other => {
             return Err(StoreErr::Other(format!("unknown event kind in log: {other}")));
         }
@@ -6301,6 +6351,41 @@ fn write_json(path: &Path, v: &Value) -> Result<(), String> {
     fs::write(path, t).map_err(|e| e.to_string())
 }
 
+/// Pass A: write `meta.json` only through a same-folder temp file + rename.
+/// Order: write temp → `File::sync_all` on temp → `sync_dir` → rename → `sync_dir`.
+/// This asks the OS to flush; it does not claim power-loss proof on every disk.
+fn write_meta_atomic(path: &Path, v: &Value) -> Result<(), String> {
+    let parent = path.parent().ok_or_else(|| format!("meta path has no parent: {}", path.display()))?;
+    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    let tmp = parent.join(format!("{META}.tmp"));
+    let t = serde_json::to_string_pretty(v).map_err(|e| e.to_string())?;
+    {
+        let mut f = fs::File::create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
+        f.write_all(t.as_bytes())
+            .map_err(|e| format!("{}: {e}", tmp.display()))?;
+        f.sync_all()
+            .map_err(|e| format!("{} sync_all: {e}", tmp.display()))?;
+    }
+    crate::log::sync_dir(parent)?;
+    fs::rename(&tmp, path).map_err(|e| {
+        format!(
+            "rename {} -> {}: {e}",
+            tmp.display(),
+            path.display()
+        )
+    })?;
+    crate::log::sync_dir(parent)?;
+    Ok(())
+}
+
+/// Result of comparing rebuildable `meta.json` to the events log.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MetaLogCheck {
+    Ok,
+    /// `meta.next_event + 1 == log_next` and the last log line is already parsed whole.
+    RecoverOneBehind { meta_next: u64, log_next: u64 },
+}
+
 fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     if !path.exists() {
         return Ok(vec![]);
@@ -6329,18 +6414,31 @@ fn read_events(path: &Path) -> Result<Vec<Value>, String> {
     Ok(out)
 }
 
-/// F-01/F-03/G-03: meta.next_event must equal last_n+1 (derived from the log).
-/// Ahead ⇒ truncated log; behind ⇒ deflated meta (Checker G-03). Exact match only.
-fn assert_log_complete_vs_meta(gate: &Path, events: &[Value]) -> Result<(), String> {
+/// F-01/F-03/G-03 + Pass A: compare meta.next_event to last_n+1 from the log.
+/// - Exact match → Ok
+/// - Exactly one behind a whole, already-parsed last line → RecoverOneBehind
+/// - Ahead, ≥2 behind, empty/unreadable meta → refuse
+fn check_meta_vs_log(gate: &Path, events: &[Value]) -> Result<MetaLogCheck, String> {
     let meta_path = gate.join(META);
     if !meta_path.is_file() {
-        return Ok(());
+        return Ok(MetaLogCheck::Ok);
     }
     let raw = fs::read_to_string(&meta_path).map_err(|e| e.to_string())?;
-    let meta: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    if raw.trim().is_empty() {
+        return Err(format!(
+            "{}: empty or unreadable meta.json; refuse to open (repair or restore meta)",
+            meta_path.display()
+        ));
+    }
+    let meta: Value = serde_json::from_str(&raw).map_err(|e| {
+        format!(
+            "{}: empty or unreadable meta.json ({e}); refuse to open (repair or restore meta)",
+            meta_path.display()
+        )
+    })?;
     let meta_next = meta["next_event"].as_u64().unwrap_or(0);
     if meta_next == 0 {
-        return Ok(());
+        return Ok(MetaLogCheck::Ok);
     }
     let log_next = events
         .last()
@@ -6353,11 +6451,18 @@ fn assert_log_complete_vs_meta(gate: &Path, events: &[Value]) -> Result<(), Stri
         ));
     }
     if meta_next < log_next {
+        // Pass A: recover only exact one-behind with a whole valid last line already in `events`.
+        if meta_next + 1 == log_next && events.last().is_some() {
+            return Ok(MetaLogCheck::RecoverOneBehind {
+                meta_next,
+                log_next,
+            });
+        }
         return Err(format!(
             "events.jsonl appears incomplete or meta deflated: meta next_event={meta_next} but log would next be {log_next}; restore meta from the log (refusing to open with a short next_event)"
         ));
     }
-    Ok(())
+    Ok(MetaLogCheck::Ok)
 }
 
 /// Same sequence rules as `gate verify` (Checker G-02): rebuild/open must refuse breaks.
