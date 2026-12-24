@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workstation Core Design</title>
+<meta name="claude:search" content="A starter page for Workshop core designs: a dark, diagram-first design document with a flow drawing, a screen example, decision cards and question cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one drafting sheet. Title block, the system drawing, the two books, the work-order view, the moves, then decisions and questions. */
+:root {
+  --bg: #f3f5f3;
+  --panel: #ffffff;
+  --fg: #1b2220;
+  --muted: #5a6560;
+  --line: #c4ccc8;
+  --soft: #e6ebe8;
+  --submit: #c2410c;
+  --write: #9f1239;
+  --issue: #1d4ed8;
+  --ident: #15803d;
+  --fix: #a16207;
+  --read: #6b7570;
+  --guard: #7c3aed;
+  --tmpl: #0f766e;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+    --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #9aa49f; --line: #34403b; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #8f9a95; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.sheet { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.titleblock { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status { color: var(--fg); border: 1px solid var(--fg); padding: 0 6px; border-radius: 3px; }
+section { display: grid; gap: 14px; min-width: 0; }
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll svg { display: block; width: 100%; min-width: 880px; height: auto; color: var(--fg); }
+.scroll.strip svg { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* SVG styling */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.box-actor { fill: var(--soft); stroke: var(--line); }
+.box-wms { fill: var(--soft); stroke: var(--fg); stroke-width: 1.5; }
+.box-clerk { fill: var(--soft); stroke: var(--fg); stroke-width: 2.2; }
+.box-inner { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.box-guard { fill: var(--panel); stroke: var(--guard); stroke-width: 2.2; }
+.box-store { fill: var(--panel); stroke: var(--write); stroke-width: 1.5; }
+.box-tmpl { fill: var(--panel); stroke: var(--tmpl); stroke-width: 2.2; }
+.chip { fill: var(--soft); stroke: none; }
+.host { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.t-title { font-family: var(--f-display); font-weight: 600; font-size: 15px; fill: var(--fg); }
+.t-sub { font-family: var(--f-body); font-size: 11.5px; fill: var(--muted); }
+.t-chip { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); }
+.t-zone { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--muted); }
+.t-edge { font-family: var(--f-mono); font-size: 11px; }
+.t-guard { fill: var(--guard); } .t-tmpl { fill: var(--tmpl); }
+.e { fill: none; stroke-width: 2; }
+.e-submit { stroke: var(--submit); } .l-submit { fill: var(--submit); }
+.e-write { stroke: var(--write); stroke-width: 3; } .l-write { fill: var(--write); }
+.e-issue { stroke: var(--issue); } .l-issue { fill: var(--issue); }
+.e-ident { stroke: var(--ident); } .l-ident { fill: var(--ident); }
+.e-fix { stroke: var(--fix); stroke-dasharray: 6 4; } .l-fix { fill: var(--fix); }
+.e-read { stroke: var(--read); } .l-read { fill: var(--read); }
+.e-tmpl { stroke: var(--tmpl); stroke-width: 2.2; } .l-tmpl { fill: var(--tmpl); }
+.m-submit { fill: var(--submit); } .m-write { fill: var(--write); } .m-issue { fill: var(--issue); }
+.m-ident { fill: var(--ident); } .m-fix { fill: var(--fix); } .m-read { fill: var(--read); } .m-tmpl { fill: var(--tmpl); }
+.g-dot { fill: var(--guard); } .g-txt { font-family: var(--f-mono); font-size: 10px; font-weight: 500; fill: var(--panel); }
+
+/* Legend */
+.legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; font-size: 14px; min-width: 0; }
+.legend svg { width: 44px; height: 14px; margin-top: 4px; }
+.legend b { font-weight: 600; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+.tablewrap.narrow table { min-width: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--soft); }
+td code, p code, li code { font-family: var(--f-mono); font-size: 0.9em; }
+.mv { font-family: var(--f-mono); white-space: nowrap; }
+.gcell { color: var(--guard); }
+th.rowhead, td.rowhead { font-family: var(--f-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col-tmpl { border-top: 3px solid var(--tmpl); }
+.col-work { border-top: 3px solid var(--write); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.two > * { min-width: 0; }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.fixnote { border-left: 3px solid var(--fix); background: var(--panel); padding: 12px 14px; font-family: var(--f-mono); font-size: 13px; border-radius: 0 6px 6px 0; }
+.fixnote span { color: var(--muted); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 84ch; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; }
+.part .tag { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tmpl); }
+.part ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Work-order view mock */
+.app { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden; display: grid; }
+.app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+.app-bar h3 { font-size: 17px; }
+.app-bar .meta { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.example { margin-left: auto; font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--muted); padding: 2px 6px; border-radius: 3px; }
+.app-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; }
+.pane { padding: 14px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; border-right: 1px solid var(--line); }
+.pane:last-child { border-right: none; }
+.pane-h { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.faces { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.faces li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; padding: 7px 8px; border-radius: 4px; font-size: 13.5px; }
+.faces li .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.faces li .s { grid-column: 2; font-size: 12px; color: var(--muted); }
+.faces li.sel { background: var(--soft); outline: 2px solid var(--guard); outline-offset: -2px; }
+.checks { width: 100%; min-width: 0; font-size: 13px; }
+.checks td, .checks th { padding: 7px 8px; }
+.checks td.v { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; border: 1px solid currentColor; }
+.p-pass { color: var(--ident); } .p-fix { color: var(--fix); } .p-live { color: var(--guard); } .p-wait { color: var(--muted); } .p-ref { color: var(--write); }
+.runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.runs li { display: grid; grid-template-columns: 46px 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.runs li:last-child { border-bottom: none; }
+.runs .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runs .d { min-width: 0; }
+.conn { border-top: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 8px; }
+.conn .scroll { border: none; background: transparent; }
+.conn .scroll svg { min-width: 760px; }
+@media (max-width: 900px) {
+  .app-grid { grid-template-columns: 1fr; }
+  .pane { border-right: none; border-bottom: 1px solid var(--line); }
+  .example { margin-left: 0; }
+}
+.note { border-left: 3px solid var(--muted); padding: 8px 12px; color: var(--muted); font-size: 14px; max-width: 84ch; }
+
+/* Always dark: Matthew prefers the dark core design look */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --bg: #121614; --panel: #1a1f1d; --fg: #e4eae7; --muted: #a9b3ae; --line: #3a4742; --soft: #222926;
+  --submit: #fb923c; --write: #fb7185; --issue: #7aa7ff; --ident: #4ade80; --fix: #facc15; --read: #9aa5a0; --guard: #c4a5ff; --tmpl: #2dd4bf;
+  color-scheme: dark;
+}
+body { margin: 0; font-size: 16px; }
+.lead { font-size: 18px; }
+.t-sub.big { font-size: 13.5px; }
+.t-title { font-size: 16px; }
+.big2 { font-size: 18px; }
+.t-chipl { font-family: var(--f-body); font-size: 13.5px; fill: var(--fg); }
+.t-who { font-family: var(--f-body); font-size: 14px; fill: var(--muted); font-style: italic; }
+.t-who-l { font-family: var(--f-display); font-weight: 600; font-size: 15px; }
+.t-key { font-family: var(--f-mono); font-size: 13.5px; fill: var(--muted); }
+.t-val { font-family: var(--f-body); font-size: 14.5px; fill: var(--fg); }
+.box-note { fill: var(--panel); stroke: var(--ident); stroke-width: 2; }
+.box-b { fill: var(--panel); stroke: var(--issue); stroke-width: 2; }
+.chip-b { fill: var(--soft); stroke: var(--issue); stroke-width: 1.4; }
+.chip-p { fill: var(--soft); stroke: var(--submit); stroke-width: 1.4; }
+.chip-j { fill: var(--soft); stroke: var(--guard); stroke-width: 1.4; }
+.chip-n { fill: var(--soft); stroke: var(--ident); stroke-width: 1.4; }
+.tx-build { fill: var(--issue); font-weight: 600; } .tx-prove { fill: var(--submit); font-weight: 600; }
+.tx-judge { fill: var(--guard); font-weight: 600; } .tx-note { fill: var(--ident); }
+.m-guard { fill: var(--guard); }
+.frame-card { background: var(--panel); border: 2px solid var(--tmpl); border-radius: 10px; padding: 16px 18px; display: grid; gap: 12px; }
+.fc-h { font-family: var(--f-display); font-weight: 600; font-size: 17px; }
+.tx-tmplc { color: var(--tmpl); }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; }
+.fc-grid div { display: grid; gap: 2px; }
+.fc-grid b { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.card h4, .q h4 { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 600; }
+.card p, .q p { margin: 0; font-size: 15px; }
+.card p b { color: var(--muted); font-weight: 500; font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-right: 6px; }
+.ch { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.vb { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; }
+.k-build { --c: var(--issue); } .k-prove { --c: var(--submit); } .k-judge { --c: var(--guard); } .k-note { --c: var(--ident); }
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.qn { font-family: var(--f-mono); color: var(--guard); font-size: 13px; }
+.pa { color: var(--ident); }
+
+.flow .t-sub { font-size: 12.5px; }
+.flow .t-title { font-size: 16px; }
+.flow .t-chip { font-size: 12.5px; }
+.lane { fill: var(--soft); stroke: var(--line); }
+.screen { margin: 0; background: #0c0f0e; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font-family: var(--f-mono); font-size: 14px; line-height: 1.65; white-space: pre; overflow-x: auto; color: var(--fg); }
+.screen .w { color: var(--tmpl); } .screen .dim { color: var(--muted); } .screen .ok { color: var(--ident); }
+.screen b { color: var(--fix); font-weight: 500; }
+.vb-b { color: var(--issue); font-weight: 600; } .vb-n { color: var(--ident); font-weight: 600; }
+.q.first { border-color: var(--issue); } .q.warn { border-color: var(--fix); } .q.done { border-color: var(--ident); } .q.now { border-color: var(--guard); border-width: 2px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v3.1 · seated 2026-12-23</div>
+    <h1>Workstation Core Design</h1>
+    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop (t849u): a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. <b>v3.0</b> finishes the <b>turn from wf to ws</b> as design: what today’s <b>wf</b> already does, what the station adds, what stays, the turn steps, and how that supports layered intelligence and Draft 02. Design name stays <b>ws</b>; <b>wstat</b> is an open name opinion (t867u), not a rename. Branch <b>wf</b> stays the download—unchanged tonight. Framing first. No locks-first sprawl (t813u). Matthew is never a gear (t816u).</p>
+    <div class="titleblock">
+      <span>From: v2.2 + wf tip c5be1ad7 + LI core 7e165e6d + Draft 02</span>
+      <span>v3.0 · 2026-12-10</span>
+      <span class="status">Status: seated 2026-12-23</span>
+    </div>
+  </header>
+
+
+  <section id="cleanup-rulings">
+    <div class="eyebrow">0a · Dec 16–21 rulings (gate book)</div>
+    <h2>Research packs, transport, closeout</h2>
+    <p class="para"><b>Research packs</b> are marked at <b>creation</b>. They must finish via <code>packs close-evidence</code> → <code>Retained</code> (not code integration). <code>packs integrate</code> <b>refuses</b> research packs. For flagged research packs, <code>packs accept</code> never moves <code>project.accepted_baseline</code> off the <b>code baseline</b>. Evidence-only <code>Retained</code> close preserves the code baseline across <code>gate rebuild</code> (WS02 Prima assessment §8).</p>
+    <p class="para"><b>Transport, approval, integration</b> stay strictly distinct: <b>issue · pull · return · check · accept · integrate</b> — each step has its own gate; a valid return does not integrate by itself.</p>
+    <p class="para"><b>Stage closeout:</b> <code>L2</code> Clerk deterministic validation, then <code>L1</code> intelligent curation → permanent compact closeout manifest linked to the curated workbook; never rewrite historical inputs. Level labels use <code>L0</code>–<code>L4</code> per Layered Intelligence core (§0a there).</p>
+    <p class="para"><b>L0</b> (Director) holds authority and responsibility for outcomes inside approved passes.</p>
+  </section>
+
+
+  <section>
+    <div class="eyebrow">0 · The turn (wf → workstation)</div>
+    <h2>What we keep, what we add, how we turn</h2>
+    <div class="fixnote"><span>Historical context · not seated gate law</span>
+This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> turn). Seated gate-book rules for the built binary are in <b>§0a</b> and <b>§4b</b> only.</div>
+    <div class="qs">
+      <div class="q done"><div class="qn">TODAY · wf</div><h4>What branch wf already is</h4><p class="pa"><b>Pre-gate context.</b> Pin/read tip <b>c5be1ad7</b> on branch <b>wf</b> (read-only). Log is truth (<code>pages/&lt;page&gt;/log.jsonl</code>). Commands people and models run: init-page, grant, draft, pack, issue, claim, return, check, signoff, close, board, status, publish-pack, intake, builder-prompt, plus session helpers (<code>work</code> / <code>build</code>). Packs seal prompts; returns record branch/commit/file; compute owns publish and intake. Repo metadata under <b>.workshop/</b>. Binary name still <b>wf</b> until a later rebuild (WS-O6 / OP-WS-2).</p></div>
+      <div class="q done"><div class="qn">ADDS · ws</div><h4>What the station adds on top</h4><p class="pa"><b>Guided work</b> in an assigned worker folder: rebuildable folder-view, local sign-in (no punch clock), full-hand first screen, why-first job walk, <b>stop</b>/<b>resume</b> with compact context, RETURN-TEMPLATE field list, local outbox return + PUSH-STUB (compute delivers). Demo proof: <code>demo/workstation/ws.py</code>. Interactive words stay (t828u). Punch clock gone in ws behavior (t849u / WS-D8).</p></div>
+      <div class="q done"><div class="qn">SAME</div><h4>What does not change in the turn</h4><p class="pa">Append-only page log; pack seal / issue / claim / check / signoff / close authority; grants and may-touch; other-view check; Prime close; compute push/intake outside the model chat (t400u); Matthew never runs shell as a gear (t816u); branch <b>wf</b> download left alone until Matthew seats a rebuild. Stage 2 / 0427 pages not edited by this core (WS-O2).</p></div>
+    </div>
+    <div class="qs">
+      <div class="q warn"><div class="qn">STEPS · Turn</div><h4>Design sequence (not executed tonight)</h4><p class="pa"><b>1.</b> Core design (this drawing v3.0 + v2.2 loop).<br><b>2.</b> Hold demo beside wf; keep proving the guided loop.<br><b>3.</b> When Matthew rules: rebuild / rename product so the station binary replaces “workflow” naming—still without making Matthew a gear.<br><b>4.</b> Fold search/guardian twins from layered-intelligence core as they seat (LI-O1…LI-O7 cited; not rebuilt here).<br><b>5.</b> Later: update other stage cores once the layered workshop workstation is complete (t865u)—<b>not tonight</b>.</p></div>
+      <div class="q warn"><div class="qn">LAYERS · Draft 02</div><h4>How ws serves layered intelligence</h4><p class="pa">Draft 02 (§3): the workstation is where <code>L0</code>–<code>L4</code> meet—search locates, compute verifies and presents, the larger model walks with whys, checker judges, person directs. This core keeps <code>L2</code> refined deterministic compute (ws / Clerk guidance); <code>L4</code> hashes/fills; <code>L1</code> builder LLM; <code>L0</code> person / Director. Clay recognition stays with the person (candidate address)—see layered core v1.1 and clay improved doc. Proof plan (researcher) marks search twin / multi-view as <b>not proved tonight</b>; design cites them without claiming proof.</p></div>
+      <div class="q now"><div class="qn">NAME · ws</div><h4>Public name stays ws</h4><p class="pa">Design, demo, and docs say <b>ws</b>. Matthew suggested <b>wstat</b> for clarity (t867u)—recorded as <b>OP-WS-1</b> only. No file, command, or branch rename in this pass.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">1 · One guided loop</div>
+    <h2>Framing order for the first proof</h2>
+    <figure class="flow">
+      <div class="scroll">
+        <svg viewBox="0 0 1180 560" role="img" aria-label="Seven steps of the workstation guided loop from folder setup through filing; delivery sits outside the conversation.">
+          <defs>
+            <marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="tn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t-zone" x="590" y="22" text-anchor="middle">WORKER FOLDER · ONE PASS · INTERACTIVE CLI</text>
+          <rect class="box-clerk" x="360" y="34" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="55" text-anchor="middle">1 · Folder layout</text>
+          <text class="t-sub" x="590" y="73" text-anchor="middle">config, packs clone, work checkout, standing prompts</text>
+          <line class="e e-issue" x1="590" y1="82" x2="590" y2="100" marker-end="url(#t1)"/>
+          <rect class="box-store" x="360" y="102" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="123" text-anchor="middle">2 · Pull published pack</text>
+          <text class="t-sub" x="590" y="141" text-anchor="middle">match pack identity to pass log · pin ref for this hand</text>
+          <line class="e e-issue" x1="590" y1="150" x2="590" y2="168" marker-end="url(#t1)"/>
+          <rect class="box-store" x="360" y="170" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="191" text-anchor="middle">3 · Folder view</text>
+          <text class="t-sub" x="590" y="209" text-anchor="middle">rebuild scan · ready pack for this worker</text>
+          <line class="e e-issue" x1="590" y1="218" x2="590" y2="236" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="238" width="460" height="48" rx="6"/>
+          <text class="t-title t-ident" x="590" y="259" text-anchor="middle">4 · Sign-in</text>
+          <text class="t-sub" x="590" y="277" text-anchor="middle">show who and where · confirm yes / no</text>
+          <line class="e e-issue" x1="590" y1="286" x2="590" y2="304" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="306" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="327" text-anchor="middle">5 · Hand the piece</text>
+          <text class="t-sub" x="590" y="345" text-anchor="middle">hand-out + hand-back + links · default full pack</text>
+          <line class="e e-issue" x1="590" y1="354" x2="590" y2="372" marker-end="url(#t1)"/>
+          <rect class="box-clerk" x="360" y="374" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="395" text-anchor="middle">6 · Walk answers · file return</text>
+          <text class="t-sub" x="590" y="413" text-anchor="middle">why first · checks · local commit and outbox</text>
+          <line class="e e-dashed" x1="590" y1="422" x2="590" y2="448" marker-end="url(#tn)"/>
+          <text class="t-sub" x="270" y="404" text-anchor="end">Show before</text>
+          <text class="t-sub" x="270" y="421" text-anchor="end">first ask.</text>
+          <text class="t-zone" x="590" y="446" text-anchor="middle">OUTSIDE THE GUIDED CONVERSATION</text>
+          <rect class="box" x="360" y="456" width="460" height="48" rx="6"/>
+          <text class="t-title" x="590" y="477" text-anchor="middle">7 · Compute delivers</text>
+          <text class="t-sub" x="590" y="495" text-anchor="middle">push filed return · verify remote · Matthew off routine path</text>
+        </svg>
+      </div>
+      <figcaption>Orange arrows are the loop inside ws. Green tint is identity. Grey store boxes are rebuildable views and records. Dashed step 7 is compute delivery—not an interactive ws command in this framing pass.</figcaption>
+    </figure>
+    <p class="para">Practice proved the skeleton (t847u): pull, sign in, read links, ask job by job, return, push. The gap is guidance—finding work, sizing the hand, context on screen, and resuming. This drawing closes one loop with that substance; cross-host locks, Prime-only close proofs, and distributed enforcement stay out of scope until Matthew seats a later pass.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2 · On screen</div>
+    <h2>First screen after sign-in (proposal)</h2>
+<pre class="screen">$ ws
+<span class="w">ws:</span> You are <b>Grok-3</b>, builder, in D:\Git\grok3. Right? <span class="dim">yes / no</span>
+&gt; yes
+
+<span class="w">ws:</span> <span class="ok">Pack ready.</span> Page 10.10.10.9091 · pass 2 · hand: <b>full pack</b>
+     Goal: …
+     Done when: …
+     May touch: … · Must not: … · Stop if: …
+     Job 1 of 2: …  (why first for every job)
+     Links: PROMPT.md — why it matters · AGENTS.md — …
+     Hand-back (RETURN-TEMPLATE fields):
+       pack <span class="dim">compute</span> · worker <span class="dim">compute</span> · filed_at <span class="dim">compute</span>
+       w01 status + did · w02 status + did · each with why in session
+       did · issues · <span class="dim">overflow optional</span>
+     Commands: help · show pack · show links · show job · answers · stop
+
+<span class="w">ws:</span> Job 1 — why are you taking this job?
+&gt; …
+<span class="dim">(between jobs, line starting with a command word is a command—e.g. stop—not a why)</span>
+&gt; stop
+<span class="w">ws:</span> Stopped. Session saved.
+
+<span class="w">ws:</span> <span class="ok">Resume.</span> Page 10.10.10.9091 · pass 05.01 · hand: full pack
+     Jobs done: w01 (done)
+     Next: Job 2 of 2 w02 — …
+     Goal / done-when / grant: <span class="dim">one line each</span>
+     Commands: help · show pack · show links · show job · answers · stop
+<span class="w">ws:</span> Job 2 — why are you taking this job?
+&gt; …</pre>
+    <p class="para">Released PROMPT and AGENTS text prints exactly as published; navigation and coaching sit outside that text (t373u, t378u). Refusals use one shape: reason, valid form, example, and one next action (collab §18). After <b>stop</b>, the next start prints the <b>compact resume block</b> (not only a job number). Sign-in confirm still runs each start (WS-O8).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">3 · Decided so far</div>
+    <h2>Matthew rulings and agreed collab items</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">WS-D1 · NAME</div><h4>Workstation, not workflow</h4><p>"Its not workflow anymore it should be workstation."</p><p class="pa">The tool is <b>ws</b> (workstation): where the model sits to do its work—a station in the Workshop. Design and docs use ws; repo binary may still read wf until a later rebuild step. t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided CLI is the next milestone</h4><p>"The next milestone is a workstation that acts as a guided CLI for the models to do work in the workshop."</p><p class="pa">Interactive command words and a living terminal session stay in force (t828u). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D3 · FRAMING</div><h4>Framing first</h4><p>"So be careful when you design for me. Getting the framing right is key to the whole design."</p><p class="pa">One worker, one assigned pass for the first proof. Locks, guards, and hardening before framing is complete are out of this drawing. t813u; collab §10.</p></div>
+      <div class="q done"><div class="qn">WS-D4 · ORDER</div><h4>Framing order</h4><p>"Your framing order is correct."</p><p class="pa">Steps 1–7 in section 1 match the agreed sequence: layout → pull/intake → folder view → sign-in → hand → file → compute push outside the loop. Collab §10.</p></div>
+      <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Default to the whole pack when context allows; split only at meaningful boundaries when budget requires. Demo and v2 assumptions pin sizing for the min build (WS-O5). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D6 · SAVE</div><h4>Save is the first search</h4><p>"Keep the save scan as the first search. Not the only search."</p><p class="pa">Rebuildable folder view; official pass state stays in the log, not duplicated as another work list. t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D7 · SIGN-IN</div><h4>Manual sign-in for dev</h4><p>"I can manually sign in is important too as a dev ability for testing and such."</p><p class="pa">Config-driven sign-in for real runs; explicit manual path for test workspaces. t849u; Lab 0705 cited in collab §13.</p></div>
+      <div class="q done"><div class="qn">WS-D8 · PUNCH</div><h4>Punch clock gone</h4><p>"The punch clock is gone and we will stay that way."</p><p class="pa">ws does not implement a punch clock. Stage 2 page text is untouched; design assumption WS-O2 records how we proceed without editing those pages. t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D9 · PUSH</div><h4>Compute pushes</h4><p>"the compute pushes it"</p><p class="pa">Delivery to Git is compute-owned on the routine path; the model files locally inside the loop. t400u; tension with casual "model will push" wording noted in collab §19—ruling stands.</p></div>
+      <div class="q done"><div class="qn">WS-D10 · COMMANDS</div><h4>First command set</h4><p>Agreed set: help, show pack, show links, show job, answers, stop.</p><p class="pa">Every refusal names the accepted form and a valid next action. Collab §18 [AGREED]. <b>stop</b> is a command between jobs, not a why string (v2.2). Extra commands (find, show prompt, show return) remain optional for the min proof.</p></div>
+      <div class="q done"><div class="qn">WS-D11 · LOOP</div><h4>Skeleton loop proved</h4><p>Substance recorded at t847u.</p><p class="pa">Guided ws must add finding work, useful hand size, screen context, and resume—without Matthew hand-holding the page URL. Collab §11.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">4 · Design proposal</div>
+    <h2>Collab synthesis for step 2 build (not seated)</h2>
+    <div class="qs">
+      <div class="q warn"><div class="qn">WS-P1 · LAYOUT</div><h4>Worker folder</h4><p class="pa">Assigned Git root; <b>.ws/config.json</b> (name, role, packs path); packs tree at configured path; optional <b>work/</b> checkout; <b>.ws/folder-view.json</b> (rebuildable scan); <b>.ws/sessions/</b> resume; <b>.ws/outbox/</b> filed returns and push stub. Prefix <b>.ws/</b> per assumption WS-O3. wf’s existing <b>.workshop/</b> at repo root stays compute-owned on branch wf.</p></div>
+      <div class="q warn"><div class="qn">WS-P2 · INTAKE</div><h4>Land pack at printed path</h4><p class="pa">Read published page at issued ref; land under <b>pages/&lt;page&gt;/05.NN/</b> relative to packs checkout; resolve shared AGENTS as printed. Identity comes from pass log + seal kit already in compute—first screen shows expected vs observed on mismatch without inventing new guard rails in this pass.</p></div>
+      <div class="q warn"><div class="qn">WS-P3 · FIND</div><h4>Deeper search levels</h4><p class="pa">(1) Refresh scan / pull packs. (2) Read-only scan other roster folders on machine. (3) Plain "cannot find" with what was searched + <b>need</b>. (4) Later: compute internal search. All three returns accept this ladder; <b>find</b> command optional in v1 proof.</p></div>
+      <div class="q warn"><div class="qn">WS-P4 · SESSION</div><h4>Runner + records</h4><p class="pa">Keep fixed Cursor session across jobs in the roster (t840u). ws never times out. <b>stop</b> saves session between jobs when typed as a <b>command</b> (empty prompt or command line—not as job why). Resume reloads session and prints compact context: page, pass, jobs done, next job, one-line goal/done-when/grant, then commands. Fresh model recovers from session file + folder view, not ws memory alone.</p></div>
+      <div class="q warn"><div class="qn">WS-P7 · FIRST SCREEN</div><h4>Hand-back field list</h4><p class="pa">First hand prints every RETURN-TEMPLATE field name with who fills it (compute vs worker). Not a single vague “hand-back” line. Matches practice pack 10.10.10.9091 layout.</p></div>
+      <div class="q warn"><div class="qn">WS-P5 · RETURN</div><h4>Who fills what</h4><p class="pa">Compute: page, pass, hashes, refs, branch, template version, worker, timestamps, changed paths, check results. Worker: whys, statuses, judgments, pack assessment, overflow notes. Grant/override stay person fields. Kit <b>templates/vN</b> now; single presentation path until Book 00.00.02 is seated (CD-D34).</p></div>
+      <div class="q warn"><div class="qn">WS-P6 · PROOF</div><h4>Smallest loop</h4><p class="pa">One local worker; one real two-card pack in a scratch book; land pack → sign-in → full hand → why-first answers → local file → one <b>stop</b>/resume → compute push; fresh checker traces diff and both whys. No rename in this step.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">5 · Build assumptions</div>
+    <h2>OPINION NEEDED — we built on these until you say otherwise</h2>
+    <p class="para">Reverse of a question card: the assumption is already in the min demo at <b>demo/workstation/</b>. These do not override [RULING] or [AGREED].</p>
+    <div class="qs">
+      <div class="q now"><div class="qn">WS-O1 · OPINION NEEDED</div><h4>Paste a filled return inside the session</h4><p><b>Assumed:</b> No. The model answers job-by-job in the interactive CLI. The compute may assemble a filled return file after the walk; the model does not paste one blob to skip questions.</p><p class="pa"><b>Safe for min test:</b> Matches t828u. Honors t849u “fully filled return” as compute output, not a bypass. <b>Your opinion:</b> allow optional <code>paste return</code> that keeps the session open?</p></div>
+      <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. <b>Do not edit</b> Stage 2 core pages or page 0427 punch material. Manager later reads ws + page events; punch clock stays gone in ws behavior (t849u). Tension with D145–D150 remains listed for Prima; design does not pick a side on seated pages.</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock and without reopening seated Stage 2 / 0427 text tonight. <b>Prima C-WS1:</b> keep this assumption. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire when you rule.</p></div>
+      <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
+      <div class="q now"><div class="qn">WS-O4 · OPINION NEEDED</div><h4>Hash or seal mismatch at intake</h4><p><b>Assumed:</b> Compare meta hash to disk; on mismatch print expected vs observed and withhold pack from ready list. No remote lock (t813u).</p><p class="pa"><b>Safe for min test:</b> Exact print without cross-host guards. <b>Your opinion:</b> warn but still hand practice packs?</p></div>
+      <div class="q now"><div class="qn">WS-O5 · OPINION NEEDED</div><h4>Default context budget</h4><p><b>Assumed:</b> Full pack for 10.10.10.9091 (two jobs). Split only above <b>40 000</b> estimated tokens later; demo never splits.</p><p class="pa"><b>Safe for min test:</b> Exercises full-hand default. <b>Your opinion:</b> default budget per runner profile?</p></div>
+      <div class="q now"><div class="qn">WS-O6 · OPINION NEEDED</div><h4>When wf becomes ws in the repo</h4><p><b>Assumed:</b> <b>demo/workstation/ws.py</b> proves the station beside wf; branch <b>wf</b> and download unchanged until Matthew seats the product turn (see OP-WS-2 / §0 steps).</p><p class="pa"><b>Safe for min test:</b> t851u order. <b>Your opinion:</b> earlier product rename after which proof?</p></div>
+      <div class="q now"><div class="qn">WS-O7 · OPINION NEEDED</div><h4>Demo delivery without live Git push</h4><p><b>Assumed:</b> <b>.ws/outbox/PUSH-STUB.json</b> after local return file; compute or builder pushes later (t400u, t816u).</p><p class="pa"><b>Safe for min test:</b> Loop test without network. <b>Your opinion:</b> call <code>wf return</code> when wf is on PATH?</p></div>
+      <div class="q now"><div class="qn">WS-O8 · OPINION NEEDED</div><h4>Sign-in confirm on every run</h4><p><b>Assumed:</b> Every ws start—including resume after <b>stop</b>—shows “You are … Right? yes / no” before work. No silent fast path tonight.</p><p class="pa"><b>Safe for min test:</b> Identity is obvious in logs; fresh terminal or model always re-confirms. <b>Prima C-WS2:</b> keep as assumption; do not block on Matthew tonight. <b>Your opinion:</b> skip confirm when session worker matches config?</p></div>
+      <div class="q now"><div class="qn">OP-WS-1 · OPINION NEEDED</div><h4>Public name: ws vs wstat</h4><p><b>Assumed:</b> Design and demo keep the name <b>ws</b>. Matthew’s clearer suggestion <b>wstat</b> (t867u) is recorded only—no rename of files, commands, or branches until he rules.</p><p class="pa"><b>Safe:</b> Avoids churn while the turn design finishes. <b>Your opinion:</b> seat <code>wstat</code> as the public CLI name later?</p></div>
+      <div class="q now"><div class="qn">OP-WS-2 · OPINION NEEDED</div><h4>When the product binary turns</h4><p><b>Assumed:</b> Tonight = design + existing min demo beside wf. Product rebuild that makes the download speak “workstation” waits for Matthew (extends WS-O6 / t851u step 3). Branch <b>wf</b> untouched.</p><p class="pa"><b>Safe:</b> t849u goal without premature rename. <b>Your opinion:</b> trigger rebuild after which proof?</p></div>
+      <div class="q now"><div class="qn">OP-WS-3 · OPINION NEEDED</div><h4>Stage cores after layered ws</h4><p><b>Assumed:</b> Do <b>not</b> update Stage 2–9 core drawings in this pass (t865u). They will need a pass once layered workshop workstation is complete.</p><p class="pa"><b>Safe:</b> Avoids thrashing stage docs. <b>Your opinion:</b> order of stage redraws after ws seats?</p></div>
+    </div>
+  </section>
+
+
+  <section id="gate-transport">
+    <div class="eyebrow">4b · Gate transport chain</div>
+    <h2>Issue, pull, return, check, accept, integrate</h2>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Step</th><th>Role</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">issue</td><td>Prime / gate</td><td>Frozen pack offered to a worker; checker named at create.</td></tr>
+        <tr><td class="mv">pull</td><td>Worker (<code>L1</code>)</td><td>Pack (+ empty return scaffold) landed in worker book; identity pinned.</td></tr>
+        <tr><td class="mv">return</td><td>Worker</td><td>Structured return filed; Git-checked evidence; does not advance accept/integrate alone.</td></tr>
+        <tr><td class="mv">check</td><td>Clerk / <code>L2</code></td><td>Deterministic validation — hashes, linkage, template shape, refusal receipts.</td></tr>
+        <tr><td class="mv">check</td><td>Checker / <code>L1</code></td><td>Named checker judgment (LLM) — per-claim verdicts; may pass with mixed scope.</td></tr>
+        <tr><td class="mv">accept</td><td>Prime / <code>L0</code></td><td>Approval of checked work; research packs must not move code <code>accepted_baseline</code>.</td></tr>
+        <tr><td class="mv">integrate</td><td>Gate / Git</td><td>Separate integrate step verifies landed commit contains return — distinct from return validity.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="qs">
+      <div class="q done"><div class="qn">WS-G2 · RESEARCH</div><h4>Research pack flag</h4><p class="pa">At <code>packs create</code>, mark research packs. They close only with <code>packs close-evidence</code> → <code>Retained</code>. <code>packs integrate</code> refuses them. <code>packs accept</code> does not promote them to the project code <code>accepted_baseline</code>. Code baseline stays unchanged across <code>gate rebuild</code>.</p></div>
+      <div class="q done"><div class="qn">WS-G3 · CLOSEOUT</div><h4>Stage closeout manifest</h4><p class="pa"><code>L2</code> Clerk validation then <code>L1</code> curation → compact manifest + link to curated workbook; originals preserved (redraft-safe).</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">5b · Conflicts recorded</div>
+    <h2>Not overridden</h2>
+    <div class="qs">
+      <div class="q warn"><div class="qn">C-WS-TURN-1</div><h4>Workshop-core-layered “v17” label</h4><p class="pa">Branch <code>cursor/workshop-core-layered-2026-12-10</code> @ a52b9b42 is labeled v17 but Matthew’s Dec 1 v17 overview is a different seated object. <b>Treat as proposal only</b>; do not edit v17 overview files; do not merge labels.</p></div>
+      <div class="q warn"><div class="qn">C-WS-TURN-2</div><h4>Punch / Stage 2 vs t849u</h4><p class="pa">Same tension as WS-O2 / C-WS1 / C-LI8: keep sign-in log only; no Stage 2 or 0427 edits; punch gone in ws. Prima already held WS-O2.</p></div>
+      <div class="q warn"><div class="qn">C-WS-TURN-3</div><h4>Draft 02 proof ceiling</h4><p class="pa">Researcher proof plan: search twin, guardian twin, multi-view equivalence, full wf→ws rebuild are <b>not proved tonight</b>. This core cites them as design targets, not evidence.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">6 · Minimum demo</div>
+    <h2>What we built to test this drawing</h2>
+    <div class="fixnote"><span>Historical context · not seated gate law</span>
+§6 describes the Dec 10 <code>demo/workstation/ws.py</code> harness beside <code>wf</code> — pre-gate turn proof. It is <b>not</b> the seated gate-book product. See <b>§0a</b> / <b>§4b</b> for current rules.</div>
+    <p class="para">Path: <b>demo/workstation/</b>. Run from <b>demo/workstation/sample-worker/</b>: <code>python3 ../ws.py</code>. Fixture pack 10.10.10.9091 · 05.01. Transcript and notes in this folder.</p>
+    <div class="qs">
+      <div class="q warn"><div class="qn">Demo ↔ design</div><h4>Min demo stands beside wf</h4><p class="pa">v2.2 loop is implemented in <code>demo/workstation/ws.py</code> (resume, stop-as-command, hand-back fields). v3.0 adds the turn map only—no product rewrite tonight. Demo remains the test harness for the station until OP-WS-2 rebuild.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Changes by version</div>
+    <div class="qs">
+      <div class="q now"><div class="qn">v3.1 · 2026-12-21 · seated 2026-12-23</div><p>Candidate cleanup: gate transport §4b, research baseline WS-G2, closeout WS-G3, <code>L0</code>–<code>L4</code> labels; WS02 assessment folded. Base <code>prima/build</code> @ <code>4909b3ee</code>.</p></div>
+      <div class="q"><div class="qn">v3.0 · 2026-12-10</div><p>t867u sub-prime: §0 turn wf→ws (today / adds / same / steps); Draft 02 + layered core cited; OP-WS-1…3 (wstat name, rebuild timing, stage cores later); conflicts C-WS-TURN-1…3. Design only; branch wf untouched.</p></div>
+      <div class="q"><div class="qn">v2.2 · 2026-12-10</div><p>Team wave 1: demo learnings → §2 screen, WS-P4/P7, WS-D10; WS-O8 confirm-every-run; Prima C-WS1/C-WS2. No Stage 2 / 0427 edits.</p></div>
+      <div class="q"><div class="qn">v2.1 · 2026-12-10</div><p>After demo: resume context + explicit stop command noted in §6. Transcript and DEMO-NOTES.md added.</p></div>
+      <div class="q"><div class="qn">v2 · 2026-12-10</div><p>t855u: OPINION NEEDED assumptions; min demo beside wf; no Stage 2/3 core edits.</p></div>
+      <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First drawing from collab inputs and three returns.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

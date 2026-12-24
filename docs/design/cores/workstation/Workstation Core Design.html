@@ -210,47 +210,87 @@ body { margin: 0; font-size: 16px; }
 <body>
 <main class="sheet">
   <header>
-    <div class="eyebrow">Amalgamour Workshop · Workstation core · v3.1 · seated 2026-12-23</div>
+    <div class="eyebrow">Amalgamour Workshop · Workstation core · v3.2 · official · seated 2026-12-23</div>
     <h1>Workstation Core Design</h1>
-    <p class="lead">The workstation (<b>ws</b>) is the model’s station in the Workshop (t849u): a guided CLI where a worker opens its assigned folder, sees context before reporting, takes a full piece of work, and files a return. <b>v3.0</b> finishes the <b>turn from wf to ws</b> as design: what today’s <b>wf</b> already does, what the station adds, what stays, the turn steps, and how that supports layered intelligence and Draft 02. Design name stays <b>ws</b>; <b>wstat</b> is an open name opinion (t867u), not a rename. Branch <b>wf</b> stays the download—unchanged tonight. Framing first. No locks-first sprawl (t813u). Matthew is never a gear (t816u).</p>
+    <div class="fixnote"><span>Changelog · v2.3 · 2026-12-15 (t944u)</span>Guided <b>TUI</b> (not “guided CLI”) per t917u–t918u—shape like Grok Build CLI: Matthew types <code>workstation</code> in a shell and stays in one session; same for a model on stdin/stdout. Ruling cards t918u, t939u, t944u. Intelligence levels spec page <code>90.50.10.1801</code> (design only). Board-only ids (e.g. t0001) rejected—address work by page / pass <code>05.NN</code> / item <code>wNN</code>. Director Dec 15 (draft-02): pack-at-once hand + empty return form; queue after sign-in; workstation name / ws short command; interactive guided TUI (not full-screen board). Loop-1 proof used grammar walk @ 3a7c43e8 (M08).</div>
+    <p class="lead"><b>workstation</b> (D168) is the product name; <code>ws</code> is the short command (M01/M02). It is the model’s station on branch <b>workstation</b> (D166): an <b>interactive guided TUI</b>—plain text a model can drive (M06)—not the PR #66 full-screen board. Matthew or a model runs <code>workstation</code> or <code>ws</code> with <b>no args</b> in a worker folder (t939u). After sign-in the worker sees its <b>queue</b> (assigned packs and how to access them), then works the pack as <b>one chunk</b>—not line-by-line hand waste (M03/M05). <b>Pull</b> delivers the pack plus an <b>empty return</b> built from that pack’s own <code>wNN</code> items (M04); project <code>grammar_pack</code> / template (D169) builds both; the pass record pins the issued pack version so <code>check.py</code> proves the filled return matches what was handed (M07). The worker completes the fillable return; the computer verifies. Pack-at-once aligns WS-D5; tg-0.1 grammar and D162–D169 still govern return fields. <b>stop</b>/<b>resume</b> via <code>.ws/sessions/</code> (WS-O12). Loop 1 proof on the real <code>workstation</code> binary @ <code>3a7c43e8</code> (M08/M09). No locks, guards, or cross-host hardening (t813u).</p>
     <div class="titleblock">
-      <span>From: v2.2 + wf tip c5be1ad7 + LI core 7e165e6d + Draft 02</span>
-      <span>v3.0 · 2026-12-10</span>
-      <span class="status">Status: seated 2026-12-23</span>
+      <span>From: D162–D169 + t918u / t939u / t944u (<code>docs/design/DECISION-REVIEW-2026-12-12.md</code> @ prima/recovery)</span>
+      <span>v3.2 · 2026-12-23 · combine A @ 3e31c717 + B @ 9c56d30d</span>
+      <span>Template grammar: <code>docs/design/template-grammar/</code></span>
+      <span class="status">Status: official · seated 2026-12-23</span>
     </div>
   </header>
 
 
-  <section id="cleanup-rulings">
-    <div class="eyebrow">0a · Dec 16–21 rulings (gate book)</div>
-    <h2>Research packs, transport, closeout</h2>
+  <section id="director-rulings">
+    <div class="eyebrow">0a · Director &amp; gate rulings</div>
+    <h2>Dec 15 conflict rulings + Dec 16–21 gate book</h2>
+    <h3>Dec 15 · M01–M09 (quote, do not soften)</h3>
+    <div class="fixnote"><span>Ruling 1 · guided session shape</span>
+“Workers and models drive it through a plain-text guided session (a model can drive it), not the full-screen board.”</div>
+    <div class="fixnote"><span>Ruling 2 · workbook</span>
+“The workbook is the shared intelligence pool. It has two versions: a PRIVATE workbook with all details, which the Prime has access to and assigns work from, and a PUBLIC stripped version for access.”</div>
+    <div class="fixnote"><span>Ruling 3 · Level 0</span>
+Level 0 (the Director) holds authority and responsibility for outcomes.</div>
+    <div class="fixnote"><span>Ruling 4 · naming (M01/M02)</span>
+“workstation” is the name; “ws” is the short command.</div>
+    <div class="fixnote"><span>Ruling 5 · queue and pack work (M03/M05)</span>
+After sign-in the worker sees its queue: the packs assigned to it and how to access them, and starts running the jobs in order. If unsure, help should be useful and explain its work. Work is never handed line by line (that is very wasteful); it is handed a chunk of work: a pack should be handable to a model to run at one time. The return is a fillable form it completes, verified by the computer.</div>
+    <div class="fixnote"><span>Ruling 6 · pull shape (M04)</span>
+Pull = the pack plus an EMPTY RETURN, so the worker fills it and hands it back. The empty return has the places where the model adds its work, and it is BUILT FROM THAT PACK ITSELF. It must adapt: one pack may have w01-w10, another w01-w03, so the return has exactly the pack’s own work items.</div>
+    <div class="fixnote"><span>Ruling 7 · TUI aim (M06)</span>
+An interactive guided TUI is the aim (plain text a model can drive; not the PR #66 full-screen board).</div>
+    <div class="fixnote"><span>Ruling 8 · template + pin (M07)</span>
+Use both: the pack template (set in the project config, D169) builds the pack and its empty return; the pass/work record pins the exact pack version handed out, so the computer can prove a return matches the pack the worker got.</div>
+
+    <h3 id="gate-book">Dec 16–21 · Levels, transport, research, closeout</h3>
+    <p class="para"><b>Intelligence levels</b> use <code>L0</code>–<code>L4</code> only (no hyphen; no <code>L5</code>): <code>L0</code> = the person (Director), who holds <b>authority and responsibility (accountability)</b> for outcomes; <code>L1</code> = LLM (builder / checker judgment); <code>L2</code> = refined deterministic compute, including the Clerk’s validation and <code>ws</code> procedures; <code>L3</code> = SLM — a specialized language model for small focused tasks (search, guardian, or assistant to <code>L2</code>); <code>L4</code> = basic compute. Aligns with Layered Intelligence core §0.</p>
     <p class="para"><b>Research packs</b> are marked at <b>creation</b>. They must finish via <code>packs close-evidence</code> → <code>Retained</code> (not code integration). <code>packs integrate</code> <b>refuses</b> research packs. For flagged research packs, <code>packs accept</code> never moves <code>project.accepted_baseline</code> off the <b>code baseline</b>. Evidence-only <code>Retained</code> close preserves the code baseline across <code>gate rebuild</code> (WS02 Prima assessment §8).</p>
-    <p class="para"><b>Transport, approval, integration</b> stay strictly distinct: <b>issue · pull · return · check · accept · integrate</b> — each step has its own gate; a valid return does not integrate by itself.</p>
-    <p class="para"><b>Stage closeout:</b> <code>L2</code> Clerk deterministic validation, then <code>L1</code> intelligent curation → permanent compact closeout manifest linked to the curated workbook; never rewrite historical inputs. Level labels use <code>L0</code>–<code>L4</code> per Layered Intelligence core (§0a there).</p>
-    <p class="para"><b>L0</b> (Director) holds authority and responsibility for outcomes inside approved passes.</p>
+    <p class="para"><b>Transport, approval, integration</b> stay strictly distinct: <b>issue · pull · return · check · accept · integrate</b> — each step has its own gate; a valid return does not integrate by itself (detail in §4b).</p>
+    <p class="para"><b>Stage closeout:</b> <code>L2</code> Clerk deterministic validation, then <code>L1</code> intelligent curation → permanent compact closeout manifest linked to the curated workbook; never rewrite historical inputs.</p>
+
+    <p class="para">Aligns with <code>docs/plans/PLAN-ws-local-loop-mvp.md</code> @ <code>853339327</code>: plain-text <code>workstation</code> on WHITE01; <code>workstation book</code> rebuilds one readable record from logs; full-screen ratatui board out of MVP scope.</p>
   </section>
 
-
   <section>
-    <div class="eyebrow">0 · The turn (wf → workstation)</div>
+    <div class="eyebrow">0 · How to test the loop</div>
+    <h2>Plain steps (loop 1 proved this way)</h2>
+    <p class="note"><b>Target UX (M03–M05):</b> queue after sign-in, pack + empty return hand, fillable return verified by computer. <b>Loop 1 (M08):</b> steps below used the grammar-walk implementation as proof—it is not the seated line-by-line product shape.</p>
+    <ul class="plain">
+      <li>Check out branch <code>workstation</code> and build: <code>cargo build -q</code> (binary name <code>workstation</code>).</li>
+      <li>Use a worker folder with <code>.ws/config.json</code>: <code>grammar_pack</code> points at a tg-0.1 JSON pack; optional <code>packs_root</code> + <code>face05</code> <code>{page, pass}</code> files a real tail <code>FF.return</code> under <code>pages/&lt;page&gt;/05.NN/</code> (no new faced page).</li>
+      <li>Reference layout: <code>demo/workstation/loop-worker/</code> (pack <code>demo/workstation/templates/loop-01/pack.tg.json</code>).</li>
+      <li>Run (primary): <code>cd demo/workstation/loop-worker &amp;&amp; WORKSTATION_ROOT=. ../../../target/debug/workstation</code> — no args, stay in the TUI (t918u). Alias: <code>workstation walk</code> or <code>work</code>.</li>
+      <li>At sign-in, confirm identity. <b>Loop-1 proof only:</b> the grammar-walk binary prints the pack then prompts per item (not the seated pack-at-once UI in §2). For each work item, answer the prompt. If you completed the item (D163), answer <b>yes</b>—no <code>requests</code> line. If not, use <code>need</code> / <code>blocked</code> / <code>gap</code> (D164) / <code>face</code> (D169) with worker why (D162). Optional <code>reason</code> or <code>issue</code> (D165). Seated path: fill the <b>empty return</b> form for the whole pack (M04/M05).</li>
+      <li>Confirm outputs: <code>.ws/outbox/return.tg.json</code>, <code>.ws/outbox/PUSH-STUB.json</code>, <code>.ws/folder-view.json</code>, <code>.ws/sign-in.log</code>, and when configured <code>…/05.NN/FF.return</code> + pass <code>log.jsonl</code>.</li>
+      <li>Validate: <code>python3 docs/design/template-grammar/check.py --pack demo/workstation/templates/loop-01/pack.tg.json --return demo/workstation/loop-worker/.ws/outbox/return.tg.json</code> (repeat for the face 05 path if set). Expect checker OK.</li>
+      <li>Builder note pattern: <code>demo/workstation/loop-runs/</code> (recorded on loop branches <code>cursor/work-1</code> / <code>cursor/work-2</code>). Python mirror: <code>demo/workstation/ws-grammar.py</code>. Old page session: <code>work-legacy</code> only—not the proof target.</li>
+    </ul>
+    <p class="note">Assumption <b>WS-O11</b>: automated loop-1 notes stay on separate push branches; only design and code land on <code>workstation</code> unless Matthew wants notes merged in-tree.</p>
+  </section>
+
+<section>
+    <div class="eyebrow">0b · The turn (wf → workstation)</div>
     <h2>What we keep, what we add, how we turn</h2>
     <div class="fixnote"><span>Historical context · not seated gate law</span>
-This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> turn). Seated gate-book rules for the built binary are in <b>§0a</b> and <b>§4b</b> only.</div>
+§0b is <b>pre-gate</b> turn design from Dec 10 (<code>wf → ws</code>). Seated gate-book rules for transport and research are in <b>§0a</b> (gate book) and <b>§4b</b> only.</div>
     <div class="qs">
-      <div class="q done"><div class="qn">TODAY · wf</div><h4>What branch wf already is</h4><p class="pa"><b>Pre-gate context.</b> Pin/read tip <b>c5be1ad7</b> on branch <b>wf</b> (read-only). Log is truth (<code>pages/&lt;page&gt;/log.jsonl</code>). Commands people and models run: init-page, grant, draft, pack, issue, claim, return, check, signoff, close, board, status, publish-pack, intake, builder-prompt, plus session helpers (<code>work</code> / <code>build</code>). Packs seal prompts; returns record branch/commit/file; compute owns publish and intake. Repo metadata under <b>.workshop/</b>. Binary name still <b>wf</b> until a later rebuild (WS-O6 / OP-WS-2).</p></div>
-      <div class="q done"><div class="qn">ADDS · ws</div><h4>What the station adds on top</h4><p class="pa"><b>Guided work</b> in an assigned worker folder: rebuildable folder-view, local sign-in (no punch clock), full-hand first screen, why-first job walk, <b>stop</b>/<b>resume</b> with compact context, RETURN-TEMPLATE field list, local outbox return + PUSH-STUB (compute delivers). Demo proof: <code>demo/workstation/ws.py</code>. Interactive words stay (t828u). Punch clock gone in ws behavior (t849u / WS-D8).</p></div>
+      <div class="q done"><div class="qn">TODAY · wf</div><h4>What branch wf already is</h4><p class="pa"><b>Pre-gate context.</b> Pin/read tip <b>c5be1ad7</b> on branch <b>wf</b> (read-only). Log is truth (<code>pages/&lt;page&gt;/log.jsonl</code>). Commands people and models run: init-page, grant, draft, pack, issue, claim, return, check, signoff, close, board, status, publish-pack, intake, builder-prompt, plus session helpers (<code>work</code> / <code>build</code>). Packs seal prompts; returns record branch/commit/file; compute owns publish and intake. Repo metadata under <b>.workshop/</b>. Engine branch <b>wf</b> stays read-only for page law; product binary is <b>workstation</b> on branch <code>workstation</code> (M09).</p></div>
+      <div class="q done"><div class="qn">ADDS · ws</div><h4>What the station adds on top</h4><p class="pa"><b>Guided work</b> in an assigned worker folder: rebuildable folder-view, local sign-in (no punch clock), guided queue, pack + empty return hand, <b>stop</b>/<b>resume</b> with compact context, RETURN-TEMPLATE field list, local outbox return + PUSH-STUB (compute delivers). Demo proof: <code>demo/workstation/ws.py</code>. Interactive words stay (t828u). Punch clock gone in ws behavior (t849u / WS-D8).</p></div>
       <div class="q done"><div class="qn">SAME</div><h4>What does not change in the turn</h4><p class="pa">Append-only page log; pack seal / issue / claim / check / signoff / close authority; grants and may-touch; other-view check; Prime close; compute push/intake outside the model chat (t400u); Matthew never runs shell as a gear (t816u); branch <b>wf</b> download left alone until Matthew seats a rebuild. Stage 2 / 0427 pages not edited by this core (WS-O2).</p></div>
     </div>
     <div class="qs">
       <div class="q warn"><div class="qn">STEPS · Turn</div><h4>Design sequence (not executed tonight)</h4><p class="pa"><b>1.</b> Core design (this drawing v3.0 + v2.2 loop).<br><b>2.</b> Hold demo beside wf; keep proving the guided loop.<br><b>3.</b> When Matthew rules: rebuild / rename product so the station binary replaces “workflow” naming—still without making Matthew a gear.<br><b>4.</b> Fold search/guardian twins from layered-intelligence core as they seat (LI-O1…LI-O7 cited; not rebuilt here).<br><b>5.</b> Later: update other stage cores once the layered workshop workstation is complete (t865u)—<b>not tonight</b>.</p></div>
-      <div class="q warn"><div class="qn">LAYERS · Draft 02</div><h4>How ws serves layered intelligence</h4><p class="pa">Draft 02 (§3): the workstation is where <code>L0</code>–<code>L4</code> meet—search locates, compute verifies and presents, the larger model walks with whys, checker judges, person directs. This core keeps <code>L2</code> refined deterministic compute (ws / Clerk guidance); <code>L4</code> hashes/fills; <code>L1</code> builder LLM; <code>L0</code> person / Director. Clay recognition stays with the person (candidate address)—see layered core v1.1 and clay improved doc. Proof plan (researcher) marks search twin / multi-view as <b>not proved tonight</b>; design cites them without claiming proof.</p></div>
-      <div class="q now"><div class="qn">NAME · ws</div><h4>Public name stays ws</h4><p class="pa">Design, demo, and docs say <b>ws</b>. Matthew suggested <b>wstat</b> for clarity (t867u)—recorded as <b>OP-WS-1</b> only. No file, command, or branch rename in this pass.</p></div>
+      <div class="q warn"><div class="qn">LAYERS · Draft 02</div><h4>How ws serves layered intelligence</h4><p class="pa">Draft 02 (§3): the workstation is where <code>L0</code>–<code>L4</code> meet—search locates, compute verifies and presents, the larger model walks with whys, checker judges, person directs. This core keeps <code>L2</code> refined deterministic compute (<code>ws</code> / Clerk guidance); <code>L4</code> hashes/fills; <code>L1</code> builder LLM; <code>L0</code> person / Director. Clay recognition stays with the person (candidate address)—see layered core v1.1 and clay improved doc. Proof plan (researcher) marks search twin / multi-view as <b>not proved tonight</b>; design cites them without claiming proof.</p></div>
+      <div class="q done"><div class="qn">NAME · M01/M02</div><h4>workstation + ws</h4><p class="pa">“workstation” is the name; “ws” is the short command. Binary: <code>workstation</code>; prompt may show <code>workstation:</code> or <code>ws:</code>. <b>wstat</b> (t867u) not adopted.</p></div>
     </div>
   </section>
 
   <section>
     <div class="eyebrow">1 · One guided loop</div>
     <h2>Framing order for the first proof</h2>
+    <p class="note">Director Dec 15 (M06): an interactive guided TUI is the aim—plain text a model can drive—not the PR #66 full-screen ratatui board. This drawing describes that session shape (interactive TUI / CLI), out of MVP scope per <code>PLAN-ws-local-loop-mvp.md</code>.</p>
     <figure class="flow">
       <div class="scroll">
         <svg viewBox="0 0 1180 560" role="img" aria-label="Seven steps of the workstation guided loop from folder setup through filing; delivery sits outside the conversation.">
@@ -258,18 +298,18 @@ This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> tu
             <marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-issue" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="tn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-fix" d="M0,0 L10,5 L0,10 z"/></marker>
           </defs>
-          <text class="t-zone" x="590" y="22" text-anchor="middle">WORKER FOLDER · ONE PASS · INTERACTIVE CLI</text>
+          <text class="t-zone" x="590" y="22" text-anchor="middle">WORKER FOLDER · ONE PASS · INTERACTIVE TUI</text>
           <rect class="box-clerk" x="360" y="34" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="55" text-anchor="middle">1 · Folder layout</text>
           <text class="t-sub" x="590" y="73" text-anchor="middle">config, packs clone, work checkout, standing prompts</text>
           <line class="e e-issue" x1="590" y1="82" x2="590" y2="100" marker-end="url(#t1)"/>
           <rect class="box-store" x="360" y="102" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="123" text-anchor="middle">2 · Pull published pack</text>
-          <text class="t-sub" x="590" y="141" text-anchor="middle">match pack identity to pass log · pin ref for this hand</text>
+          <text class="t-sub" x="590" y="141" text-anchor="middle">D169 template builds pack + empty return · pass pins issued ref (M07)</text>
           <line class="e e-issue" x1="590" y1="150" x2="590" y2="168" marker-end="url(#t1)"/>
           <rect class="box-store" x="360" y="170" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="191" text-anchor="middle">3 · Folder view</text>
-          <text class="t-sub" x="590" y="209" text-anchor="middle">rebuild scan · ready pack for this worker</text>
+          <text class="t-sub" x="590" y="209" text-anchor="middle">rebuild scan · queue: packs assigned + access paths (M03)</text>
           <line class="e e-issue" x1="590" y1="218" x2="590" y2="236" marker-end="url(#t1)"/>
           <rect class="box-clerk" x="360" y="238" width="460" height="48" rx="6"/>
           <text class="t-title t-ident" x="590" y="259" text-anchor="middle">4 · Sign-in</text>
@@ -277,11 +317,11 @@ This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> tu
           <line class="e e-issue" x1="590" y1="286" x2="590" y2="304" marker-end="url(#t1)"/>
           <rect class="box-clerk" x="360" y="306" width="460" height="48" rx="6"/>
           <text class="t-title" x="590" y="327" text-anchor="middle">5 · Hand the piece</text>
-          <text class="t-sub" x="590" y="345" text-anchor="middle">hand-out + hand-back + links · default full pack</text>
+          <text class="t-sub" x="590" y="345" text-anchor="middle">pack + empty return shell · full pack handable at once (M04)</text>
           <line class="e e-issue" x1="590" y1="354" x2="590" y2="372" marker-end="url(#t1)"/>
           <rect class="box-clerk" x="360" y="374" width="460" height="48" rx="6"/>
-          <text class="t-title" x="590" y="395" text-anchor="middle">6 · Walk answers · file return</text>
-          <text class="t-sub" x="590" y="413" text-anchor="middle">why first · checks · local commit and outbox</text>
+          <text class="t-title" x="590" y="395" text-anchor="middle">6 · Fill return · jobs in order</text>
+          <text class="t-sub" x="590" y="413" text-anchor="middle">complete fillable form · check.py verifies · outbox + FF.return (M05)</text>
           <line class="e e-dashed" x1="590" y1="422" x2="590" y2="448" marker-end="url(#tn)"/>
           <text class="t-sub" x="270" y="404" text-anchor="end">Show before</text>
           <text class="t-sub" x="270" y="421" text-anchor="end">first ask.</text>
@@ -291,55 +331,151 @@ This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> tu
           <text class="t-sub" x="590" y="495" text-anchor="middle">push filed return · verify remote · Matthew off routine path</text>
         </svg>
       </div>
-      <figcaption>Orange arrows are the loop inside ws. Green tint is identity. Grey store boxes are rebuildable views and records. Dashed step 7 is compute delivery—not an interactive ws command in this framing pass.</figcaption>
+      <figcaption>Orange arrows are the seated loop inside <code>workstation</code> (queue → pack hand → fillable return). Green tint is sign-in. Grey boxes are rebuildable views. Dashed step 7 is compute delivery—not part of the interactive TUI in this pass (M06).</figcaption>
     </figure>
-    <p class="para">Practice proved the skeleton (t847u): pull, sign in, read links, ask job by job, return, push. The gap is guidance—finding work, sizing the hand, context on screen, and resuming. This drawing closes one loop with that substance; cross-host locks, Prime-only close proofs, and distributed enforcement stay out of scope until Matthew seats a later pass.</p>
+    <p class="para">Loop 1 validated the grammar walk on <code>workstation</code> @ <code>3a7c43e8</code> (M08): build binary, walk <code>w01–w03</code>, file return, checker OK on outbox and face 05 path. That proof used an item prompt path; the <b>seated design</b> is pack-at-once plus empty return form (M03–M05). Grammar-walk code includes <b>stop</b>/<b>resume</b>, full <code>.ws/</code> layout, and face 05 <code>FF.return</code> tails. Compute push remains outside the interactive loop (PUSH-STUB).</p>
   </section>
 
   <section>
     <div class="eyebrow">2 · On screen</div>
-    <h2>First screen after sign-in (proposal)</h2>
+    <h2>After sign-in: queue, pack hand, fillable return (target TUI)</h2>
+    <p class="para">Director M03/M05: the worker sees its <b>queue</b> (packs assigned and how to access them), opens a pack as <b>one chunk</b>, runs jobs in order, and completes a <b>fillable return</b> the computer verifies—not a wasteful line-by-line hand. M04: pull delivers pack + <b>empty return</b> scaffold built from that pack’s <code>wNN</code> list. From v3.0 B proposal (appendix): kept pack summary, lead whys, links, and explicit hand-back field list; <b>dropped</b> mandatory per-job “why are you taking this job?” interview before work.</p>
 <pre class="screen">$ ws
-<span class="w">ws:</span> You are <b>Grok-3</b>, builder, in D:\Git\grok3. Right? <span class="dim">yes / no</span>
+<span class="w">ws:</span> You are <b>builder-a</b>, builder, in <span class="dim">D:\Git\my-project</span>. Right? <span class="dim">yes / no</span>
 &gt; yes
 
-<span class="w">ws:</span> <span class="ok">Pack ready.</span> Page 10.10.10.9091 · pass 2 · hand: <b>full pack</b>
+<span class="w">ws:</span> <span class="ok">Your queue</span> (assigned packs — run in order):
+     1. Page 10.10.10.9091 · pass 05.01 · pack sealed @ <span class="dim">abc123…</span>  <span class="dim">(pinned in pass record — M07)</span>
+        Access: <span class="dim">pages/10.10.10.9091/05.01/</span> under packs checkout
+     Commands: help · show queue · pull · show pack · show links · stop
+
+<span class="w">ws:</span> <span class="ok">Pulled.</span> Hand: <b>full pack</b> (one chunk — M03/M05) + <b>empty return</b> (built from this pack’s w01–w03)
      Goal: …
      Done when: …
      May touch: … · Must not: … · Stop if: …
-     Job 1 of 2: …  (why first for every job)
+     Work items (lead why on pack — run in order):
+       w01: … · lead why: …
+       w02: … · lead why: …
+       w03: … · lead why: …
      Links: PROMPT.md — why it matters · AGENTS.md — …
-     Hand-back (RETURN-TEMPLATE fields):
+     Empty return (fillable form — your fields marked <span class="dim">worker</span>):
        pack <span class="dim">compute</span> · worker <span class="dim">compute</span> · filed_at <span class="dim">compute</span>
-       w01 status + did · w02 status + did · each with why in session
-       did · issues · <span class="dim">overflow optional</span>
-     Commands: help · show pack · show links · show job · answers · stop
+       w01 status + did + requests/insights · w02 … · w03 …
+       did · issues · overflow optional
+     <span class="dim">Work the pack; edit the return file or use answers when seated in TUI. check.py verifies against pinned pack.</span>
+     Commands: help · show pack · show links · show return · answers · stop
 
-<span class="w">ws:</span> Job 1 — why are you taking this job?
-&gt; …
-<span class="dim">(between jobs, line starting with a command word is a command—e.g. stop—not a why)</span>
-&gt; stop
-<span class="w">ws:</span> Stopped. Session saved.
+<span class="w">ws:</span> <span class="dim">(help explains queue, grants, and what “fillable return” means for this pack.)</span>
 
-<span class="w">ws:</span> <span class="ok">Resume.</span> Page 10.10.10.9091 · pass 05.01 · hand: full pack
-     Jobs done: w01 (done)
-     Next: Job 2 of 2 w02 — …
-     Goal / done-when / grant: <span class="dim">one line each</span>
-     Commands: help · show pack · show links · show job · answers · stop
-<span class="w">ws:</span> Job 2 — why are you taking this job?
-&gt; …</pre>
-    <p class="para">Released PROMPT and AGENTS text prints exactly as published; navigation and coaching sit outside that text (t373u, t378u). Refusals use one shape: reason, valid form, example, and one next action (collab §18). After <b>stop</b>, the next start prints the <b>compact resume block</b> (not only a job number). Sign-in confirm still runs each start (WS-O8).</p>
+<span class="w">ws:</span> <span class="ok">Return filed.</span> <code>.ws/outbox/return.tg.json</code> · checker OK · PUSH-STUB
+<span class="dim">(type stop to pause; resume restores queue context — WS-O12)</span></pre>
+    <p class="para">M06: interactive guided TUI—plain stdin/stdout transcript (t918u, t939u). WS-D10 commands include <b>help</b> that must explain the worker’s queue and pack (M03). Loop-1 binary still implements a grammar-walk path in <code>src/grammar.rs</code> (WS-B1); MVP build migrates hand UI toward this screen while keeping tg-0.1 verification.</p>
+    <p class="para">B appendix <b>kept:</b> full-pack summary, goal/done-when/grant lines, per-item listing with lead context, link list, RETURN-TEMPLATE / hand-back field names (compute vs worker). <b>Dropped:</b> opening every job with “Job N — why are you taking this job?” as the hand mechanism (conflicts with pack-at-once M05).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">2b · Pack and return (tg-0.1)</div>
+    <h2>What the template and walk enforce</h2>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Rule</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">Lead (why)</td><td>On each <code>wNN</code> in the pack—prose “because …”; optional axiom on the <b>lead</b> side when it narrows the problem.</td></tr>
+        <tr><td class="mv">Success (D163)</td><td>Completed item → <b>no</b> <code>requests</code> array on that item.</td></tr>
+        <tr><td class="mv">Request kinds</td><td><code>need</code> / <code>blocked</code> when the worker cannot finish or needs authority; <code>gap</code> = known gap outside the task frame (D164); <code>face</code> = ask for face 01 (or other) without turning face 05 into a new faced page (D169).</td></tr>
+        <tr><td class="mv">Worker (why)</td><td>Only inside <code>requests[].why</code>; axiom by <b>number</b> only if it changes the outcome (D162).</td></tr>
+        <tr><td class="mv">Insights (D165)</td><td><code>reason</code> = plain explanation (no axiom); <code>issue</code> = problem found even when the job succeeded.</td></tr>
+        <tr><td class="mv">Pack source (D169)</td><td>Project config template builds the <b>pack</b> and matching <b>empty return</b> skeleton (one row per <code>wNN</code> in that pack—M04). Pass/work record pins issued pack ref (M07). Results return to face <b>05</b> as tail <code>FF.return</code> (plus <code>return</code> log line).</td></tr>
+        <tr><td class="mv">Report (t894u)</td><td>On a <code>blocked</code> or bad/incomplete refusal: <code>report</code> on the same <code>wNN</code> in the return tail—<code>attempted</code>, <code>verdict</code>, <code>body</code>—not a new page. Worker (why) stays on <code>requests[].why</code>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="worker-report">
+    <div class="eyebrow">2c · Worker report</div>
+    <h2>Standard report format (t894u · framing only)</h2>
+    <p class="para"><b>Standing rule (Matthew, Nov 29, 2026; updated Dec 11):</b> If a builder judges a task <b>bad</b> or <b>incomplete</b>, it writes a <b>report</b> on that pack item instead of forcing work it expects to fail. The report says whether it attempted the task and why it moves on. The builder continues the walk. Prime or the Director may <b>override</b> on the page log. This replaces bench <b>ASSUME-FAIL-1</b> (failure narrative stuffed only into <code>requests[].blocked</code>).</p>
+    <div class="frame-card">
+      <div class="fc-h">When a report is required</div>
+      <div class="fc-grid">
+        <div><b>Not required</b><span>Successful item (D163): no <code>requests</code>, no <code>report</code>.</span></div>
+        <div><b>Not required</b><span><code>gap</code> (D164) or <code>face</code> (D169): request + why carry the meaning.</span></div>
+        <div><b>Optional</b><span><code>need</code> when the worker only needs permission or an asset (ASSUME-REPORT-1).</span></div>
+        <div><b>Required</b><span>Request kind <code>blocked</code>, or refusal of a bad/incomplete task (verdict <code>bad_task</code> or <code>incomplete</code> with <code>blocked</code> request — ASSUME-REPORT-2).</span></div>
+      </div>
+    </div>
+    <h3>Fields on <code>items[wNN].report</code></h3>
+    <div class="tablewrap narrow">
+    <table>
+      <thead><tr><th>Field</th><th>Values</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="mv">attempted</td><td><code>yes</code> | <code>no</code> | <code>partial</code></td><td>Did the worker try the task before stopping?</td></tr>
+        <tr><td class="mv">verdict</td><td><code>blocked</code> | <code>bad_task</code> | <code>incomplete</code></td><td>Environmental block vs judgment that the task is wrong vs could not finish.</td></tr>
+        <tr><td class="mv">body</td><td>prose</td><td>Plain account: what happened, whether the task was done, why moving on. No axiom (D165-style).</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="para"><b>Link to request:</b> same <code>wNN</code>. When <code>report</code> is required, include exactly one <code>requests[]</code> entry with <code>kind: "blocked"</code>. Put worker <b>(why)</b> on <code>requests[0].why</code> (D162). Keep <code>blocked</code> as a <b>one-line label</b>; put the narrative in <code>report.body</code>.</p>
+    <p class="para"><b>Where filed:</b> inside the tg-0.1 return JSON that becomes <code>.ws/outbox/return.tg.json</code> and the face <b>05</b> tail <code>FF.return</code> (plus <code>log.jsonl</code> <code>return</code> line)—never a new faced page (D169).</p>
+    <h3>Override (Prime or Director)</h3>
+    <p class="para">Overrides are <b>not</b> inside the return file. After intake, append a pass <code>log.jsonl</code> line referencing <code>item</code> (e.g. <code>w01</code>) and the worker report. Framing shape (ASSUME-REPORT-3): kind <code>report-override</code>, fields <code>pass</code>, <code>item</code>, <code>decision</code> (<code>accept_report</code> | <code>reject_and_reopen</code> | <code>redirect</code>), <code>note</code>, <code>override: true</code>, and <code>basis</code> per existing wf override rules. Binary does not implement this yet (t813u).</p>
+    <h3>Examples (tg-0.1)</h3>
+<pre class="screen"><span class="dim">Blocked job (environmental) — excerpt items.w01</span>
+  "response": "Stopped before paddle code; grant not writable.",
+  "requests": [{
+    "kind": "blocked",
+    "blocked": "cannot write under grant",
+    "why": { "reasoning": "Grant omits the path paddle code must use.", "axiom": "6" }
+  }],
+  "report": {
+    "attempted": "partial",
+    "verdict": "blocked",
+    "body": "I started layout only. I did not finish w01 because granted paths are not writable. Moving on for Prime to fix grant—not forcing a bad commit."
+  }
+
+<span class="dim">Bad task judgment — excerpt items.w01</span>
+  "requests": [{
+    "kind": "blocked",
+    "blocked": "task bad as written",
+    "why": { "reasoning": "Pack goals require a menu shell with no court; paddle work would be throwaway." }
+  }],
+  "report": {
+    "attempted": "no",
+    "verdict": "bad_task",
+    "body": "I did not attempt paddles. The item contradicts pack goals. Moving on; Prime or Director may override and reissue w01."
+  }</pre>
+    <p class="para">Full files: <code>docs/design/template-grammar/examples/pong/return-blocked-report.tg.json</code>, <code>return-bad-task-report.tg.json</code>. Grammar detail: <code>TEMPLATE-GRAMMAR.md</code> §10. <b>Built:</b> walk prompts for report fields; <code>check.py</code> enforces them; <code>workstation report-override</code> appends the pass log line (framing, t813u).</p>
+  </section>
+
+  <section id="workbook">
+    <div class="eyebrow">2d · Workbook (shared intelligence pool)</div>
+    <h2>Private record vs public strip (plan step 5)</h2>
+    <p class="para"><b>PRIVATE workbook</b> — Prime reads the full condensate: goals, core designs, stages, jobs, returns, checks, signoffs, and every <code>noticed</code> / <code>unprompted</code> / <code>overflow</code> / <code>insight</code> line from worker returns, tagged by level and worker. Prime assigns work from this view. Log remains truth; <code>workstation book</code> rebuilds the file from logs only.</p>
+    <p class="para"><b>PUBLIC workbook</b> — Stripped twin for broader access: same spine without private assignment detail or fields the Director has not approved for export. Redraft cycle applies when the public twin changes (per Prime / redraft cores).</p>
+    <p class="para">Fits layered-intelligence “pool” language and Pack/Prime hand-off: workers complete fillable tg-0.1 returns verified by the computer; Prime checks and signs off; Director reads the condensed book—not routine shell as a gear.</p>
   </section>
 
   <section>
     <div class="eyebrow">3 · Decided so far</div>
     <h2>Matthew rulings and agreed collab items</h2>
     <div class="qs">
-      <div class="q done"><div class="qn">WS-D1 · NAME</div><h4>Workstation, not workflow</h4><p>"Its not workflow anymore it should be workstation."</p><p class="pa">The tool is <b>ws</b> (workstation): where the model sits to do its work—a station in the Workshop. Design and docs use ws; repo binary may still read wf until a later rebuild step. t849u.</p></div>
-      <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided CLI is the next milestone</h4><p>"The next milestone is a workstation that acts as a guided CLI for the models to do work in the workshop."</p><p class="pa">Interactive command words and a living terminal session stay in force (t828u). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D1 · NAME</div><h4>Workstation, not workflow</h4><p>t849u; reaffirmed D168.</p><p class="pa">Product name <b>workstation</b>; short command <b>ws</b> (M01/M02). Binary on branch <code>workstation</code> (D168, M09).</p></div>
+      <div class="q done"><div class="qn">D162 · AXIOM CITE</div><h4>When to cite an axiom</h4><p>Cite by axiom number only when it <b>changes the outcome</b>; optional thinking aid—not required on every why.</p></div>
+      <div class="q done"><div class="qn">D163 · REQUESTS</div><h4>Skip requests on success</h4><p>Successful work items have <b>no</b> requests line. A request exists only when the worker cannot complete the task or needs more permission/authority.</p></div>
+      <div class="q done"><div class="qn">D164 · GAP</div><h4>Known gap outside frame</h4><p><code>gap</code> = missing on purpose outside the task frame; optional note for which stage should finish it later.</p></div>
+      <div class="q done"><div class="qn">D165 · REASON / ISSUE</div><h4>Insights after the item</h4><p><code>reason</code> needs no axiom. <code>issue</code> can appear on a successful job.</p></div>
+      <div class="q done"><div class="qn">D166 · BRANCH</div><h4>workstation branch</h4><p>New version lives on branch <code>workstation</code> (cut from wf). See WS-O10 if the tip was meant differently.</p></div>
+      <div class="q done"><div class="qn">D167 · PROGRAM</div><h4>Pack-at-once TUI (amended Dec 15)</h4><p>Interactive <b>guided TUI</b> (M06): queue after sign-in, pack handed as one chunk, <b>empty return</b> filled and verified (M03–M05). Not line-by-line hand; not a “job why” interview before each item. tg-0.1 remains the return grammar; loop-1 used grammar-walk prompts as proof only (M08).</p></div>
+      <div class="q done"><div class="qn">D168 · PRODUCT NAME</div><h4>workstation now</h4><p>Product name <code>workstation</code>; short command <code>ws</code>; TUI prompt <code>workstation:</code> or <code>ws:</code> (M01/M02).</p></div>
+      <div class="q done"><div class="qn">t918u · 2026-12-14</div><h4>Guided TUI (model-usable)</h4><p>Workstation is a <b>guided TUI</b> that a <b>model can use</b>—same session, same plain-text prompts and answers as Matthew typing in the shell. Modeled on <b>Grok Build CLI</b>. Replaces “guided CLI” label; seated shape is pack + fillable return (M03–M05).</p></div>
+      <div class="q done"><div class="qn">t939u · 2026-12-15</div><h4>Dual user, one log</h4><p>The TUI is <b>dually made</b>: a person and a model use the <b>same commands</b>, get the <b>same answers</b>, and both write to the <b>same log</b>. A model must be able to <b>open a pack and do work inside workstation</b>—not a side API only Matthew can see.</p></div>
+      <div class="q done"><div class="qn">t944u · 2026-12-15</div><h4>Work addressing (no board-only ids)</h4><p>Board-only task ids such as <code>t0001</code> were <b>never approved</b> and are <b>removed</b> from design. Address work by existing <b>page</b> / pass <code>05.NN</code> / pack item <code>wNN</code>—not invented step labels on a shop board.</p></div>
+      <div class="q done"><div class="qn">D169 · PACK / FACE</div><h4>Template pack; face 01 on request</h4><p>Pack from the template the ws runs; face 01 only via <code>face</code> request; returns to face 05 via tails—never a new faced page; no field-line-to-face map.</p></div>
+      <div class="q done"><div class="qn">WS-D2 · MILESTONE</div><h4>Guided station for models (wording amended t918u)</h4><p>Historical: “guided CLI for the models to do work in the workshop.” (t828u, t849u.)</p><p class="pa"><b>Now:</b> guided <b>TUI</b>—interactive command words and one living terminal session; a model reads stdout and types the same tokens. WS-D2 substance unchanged; label matches t918u.</p></div>
       <div class="q done"><div class="qn">WS-D3 · FRAMING</div><h4>Framing first</h4><p>"So be careful when you design for me. Getting the framing right is key to the whole design."</p><p class="pa">One worker, one assigned pass for the first proof. Locks, guards, and hardening before framing is complete are out of this drawing. t813u; collab §10.</p></div>
       <div class="q done"><div class="qn">WS-D4 · ORDER</div><h4>Framing order</h4><p>"Your framing order is correct."</p><p class="pa">Steps 1–7 in section 1 match the agreed sequence: layout → pull/intake → folder view → sign-in → hand → file → compute push outside the loop. Collab §10.</p></div>
-      <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Default to the whole pack when context allows; split only at meaningful boundaries when budget requires. Demo and v2 assumptions pin sizing for the min build (WS-O5). t849u.</p></div>
+      <div class="q done"><div class="qn">WS-D5 · HAND SIZE</div><h4>Full pieces by default</h4><p>"A worker should be handed a full piece of work."</p><p class="pa">Director M03/M05: a pack is handable to a model <b>at one time</b>; split only when budget requires (WS-O5). t849u.</p></div>
       <div class="q done"><div class="qn">WS-D6 · SAVE</div><h4>Save is the first search</h4><p>"Keep the save scan as the first search. Not the only search."</p><p class="pa">Rebuildable folder view; official pass state stays in the log, not duplicated as another work list. t849u.</p></div>
       <div class="q done"><div class="qn">WS-D7 · SIGN-IN</div><h4>Manual sign-in for dev</h4><p>"I can manually sign in is important too as a dev ability for testing and such."</p><p class="pa">Config-driven sign-in for real runs; explicit manual path for test workspaces. t849u; Lab 0705 cited in collab §13.</p></div>
       <div class="q done"><div class="qn">WS-D8 · PUNCH</div><h4>Punch clock gone</h4><p>"The punch clock is gone and we will stay that way."</p><p class="pa">ws does not implement a punch clock. Stage 2 page text is untouched; design assumption WS-O2 records how we proceed without editing those pages. t849u.</p></div>
@@ -350,38 +486,31 @@ This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> tu
   </section>
 
   <section>
+    <div class="eyebrow">4 · Built now vs framing next</div>
+    <h2>What is in the tree on branch workstation</h2>
+    <div class="qs">
+      <div class="q done"><div class="qn">WS-B1 · BINARY</div><h4>Loop-1 proof (grammar walk)</h4><p class="pa"><code>src/grammar.rs</code> @ loop 1 (M08): sign-in, pack print, per-item prompts, D163/D169 paths, <code>return.tg.json</code>, <code>face05_return</code>. <b>Next:</b> queue + empty-return hand per §2 (M03–M05). Commands: <code>workstation</code> / <code>ws</code>; <code>walk</code>/<code>work</code> aliases. <code>work-legacy</code> = old page session.</p></div>
+      <div class="q done"><div class="qn">WS-B2 · CONFIG</div><h4>.ws/ layout</h4><p class="pa"><code>config.json</code> (<code>worker</code>, <code>role</code>, <code>grammar_pack</code>, optional <code>packs_root</code> + <code>face05</code>), <code>folder-view.json</code>, <code>sessions/</code>, <code>outbox/</code> (+ <code>PUSH-STUB.json</code>), <code>sign-in.log</code>, <code>prompts/</code>, optional <code>work/</code>. Root via <code>WORKSTATION_ROOT</code> or cwd.</p></div>
+      <div class="q done"><div class="qn">WS-B3 · DEMO</div><h4>loop-01</h4><p class="pa"><code>demo/workstation/templates/loop-01/pack.tg.json</code>, <code>loop-worker/</code>, <code>loop-face05/pages/…/05.01/FF.return</code>; <code>demo/workstation/README.md</code>.</p></div>
+      <div class="q done"><div class="qn">WS-P1 · LAYOUT</div><h4>Full worker folder</h4><p class="pa">Seated for framing: packs path, folder-view scan, sessions, outbox + push stub, sign-in log (WS-O3 keeps <code>.ws/</code> name).</p></div>
+      <div class="q done"><div class="qn">WS-P4 · SESSION</div><h4>stop / resume</h4><p class="pa">Grammar walk: type <b>stop</b> at any <code>&gt;</code>; session under <code>.ws/sessions/</code>; next run offers resume (WS-O12). Sign-in confirm still every start (WS-O8).</p></div>
+      <div class="q done"><div class="qn">WS-P6 · FACE05</div><h4>FF.return tail</h4><p class="pa">Face 05 return is <code>FF.return</code> under the pass folder + <code>log.jsonl</code> kind <code>return</code> — replaces plain path copy (ASSUME-FACE05-1 → ASSUME-FACE05-2). Never a new faced page (D169).</p></div>
+    </div>
+  </section>
+
+<section>
     <div class="eyebrow">4 · Design proposal</div>
     <h2>Collab synthesis for step 2 build (not seated)</h2>
     <div class="qs">
       <div class="q warn"><div class="qn">WS-P1 · LAYOUT</div><h4>Worker folder</h4><p class="pa">Assigned Git root; <b>.ws/config.json</b> (name, role, packs path); packs tree at configured path; optional <b>work/</b> checkout; <b>.ws/folder-view.json</b> (rebuildable scan); <b>.ws/sessions/</b> resume; <b>.ws/outbox/</b> filed returns and push stub. Prefix <b>.ws/</b> per assumption WS-O3. wf’s existing <b>.workshop/</b> at repo root stays compute-owned on branch wf.</p></div>
-      <div class="q warn"><div class="qn">WS-P2 · INTAKE</div><h4>Land pack at printed path</h4><p class="pa">Read published page at issued ref; land under <b>pages/&lt;page&gt;/05.NN/</b> relative to packs checkout; resolve shared AGENTS as printed. Identity comes from pass log + seal kit already in compute—first screen shows expected vs observed on mismatch without inventing new guard rails in this pass.</p></div>
+      <div class="q warn"><div class="qn">WS-P2 · INTAKE / PULL</div><h4>Pack + empty return</h4><p class="pa"><b>Pull (M04):</b> published pack at issued ref under <code>pages/&lt;page&gt;/05.NN/</code> <b>plus</b> empty return built from that pack’s items. <b>M07:</b> template (D169) generates shapes; pass log pins exact version handed; mismatch prints expected vs observed.</p></div>
       <div class="q warn"><div class="qn">WS-P3 · FIND</div><h4>Deeper search levels</h4><p class="pa">(1) Refresh scan / pull packs. (2) Read-only scan other roster folders on machine. (3) Plain "cannot find" with what was searched + <b>need</b>. (4) Later: compute internal search. All three returns accept this ladder; <b>find</b> command optional in v1 proof.</p></div>
       <div class="q warn"><div class="qn">WS-P4 · SESSION</div><h4>Runner + records</h4><p class="pa">Keep fixed Cursor session across jobs in the roster (t840u). ws never times out. <b>stop</b> saves session between jobs when typed as a <b>command</b> (empty prompt or command line—not as job why). Resume reloads session and prints compact context: page, pass, jobs done, next job, one-line goal/done-when/grant, then commands. Fresh model recovers from session file + folder view, not ws memory alone.</p></div>
-      <div class="q warn"><div class="qn">WS-P7 · FIRST SCREEN</div><h4>Hand-back field list</h4><p class="pa">First hand prints every RETURN-TEMPLATE field name with who fills it (compute vs worker). Not a single vague “hand-back” line. Matches practice pack 10.10.10.9091 layout.</p></div>
+      <div class="q warn"><div class="qn">WS-P7 · HAND SCREEN</div><h4>Queue then pack + empty return</h4><p class="pa">After sign-in: <b>queue</b> (M03). On pull: full pack summary + <b>empty return</b> scaffold and hand-back field list (compute vs worker)—from B proposal, without job-why gate.</p></div>
       <div class="q warn"><div class="qn">WS-P5 · RETURN</div><h4>Who fills what</h4><p class="pa">Compute: page, pass, hashes, refs, branch, template version, worker, timestamps, changed paths, check results. Worker: whys, statuses, judgments, pack assessment, overflow notes. Grant/override stay person fields. Kit <b>templates/vN</b> now; single presentation path until Book 00.00.02 is seated (CD-D34).</p></div>
-      <div class="q warn"><div class="qn">WS-P6 · PROOF</div><h4>Smallest loop</h4><p class="pa">One local worker; one real two-card pack in a scratch book; land pack → sign-in → full hand → why-first answers → local file → one <b>stop</b>/resume → compute push; fresh checker traces diff and both whys. No rename in this step.</p></div>
+      <div class="q warn"><div class="qn">WS-P6 · PROOF</div><h4>Smallest loop</h4><p class="pa">One local worker; one real two-card pack in a scratch book; pull pack + empty return → sign-in → queue → pack-at-once work → filled return → one <b>stop</b>/resume → compute push; fresh checker traces diff and both whys. No rename in this step.</p></div>
     </div>
   </section>
-
-  <section>
-    <div class="eyebrow">5 · Build assumptions</div>
-    <h2>OPINION NEEDED — we built on these until you say otherwise</h2>
-    <p class="para">Reverse of a question card: the assumption is already in the min demo at <b>demo/workstation/</b>. These do not override [RULING] or [AGREED].</p>
-    <div class="qs">
-      <div class="q now"><div class="qn">WS-O1 · OPINION NEEDED</div><h4>Paste a filled return inside the session</h4><p><b>Assumed:</b> No. The model answers job-by-job in the interactive CLI. The compute may assemble a filled return file after the walk; the model does not paste one blob to skip questions.</p><p class="pa"><b>Safe for min test:</b> Matches t828u. Honors t849u “fully filled return” as compute output, not a bypass. <b>Your opinion:</b> allow optional <code>paste return</code> that keeps the session open?</p></div>
-      <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. <b>Do not edit</b> Stage 2 core pages or page 0427 punch material. Manager later reads ws + page events; punch clock stays gone in ws behavior (t849u). Tension with D145–D150 remains listed for Prima; design does not pick a side on seated pages.</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock and without reopening seated Stage 2 / 0427 text tonight. <b>Prima C-WS1:</b> keep this assumption. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire when you rule.</p></div>
-      <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
-      <div class="q now"><div class="qn">WS-O4 · OPINION NEEDED</div><h4>Hash or seal mismatch at intake</h4><p><b>Assumed:</b> Compare meta hash to disk; on mismatch print expected vs observed and withhold pack from ready list. No remote lock (t813u).</p><p class="pa"><b>Safe for min test:</b> Exact print without cross-host guards. <b>Your opinion:</b> warn but still hand practice packs?</p></div>
-      <div class="q now"><div class="qn">WS-O5 · OPINION NEEDED</div><h4>Default context budget</h4><p><b>Assumed:</b> Full pack for 10.10.10.9091 (two jobs). Split only above <b>40 000</b> estimated tokens later; demo never splits.</p><p class="pa"><b>Safe for min test:</b> Exercises full-hand default. <b>Your opinion:</b> default budget per runner profile?</p></div>
-      <div class="q now"><div class="qn">WS-O6 · OPINION NEEDED</div><h4>When wf becomes ws in the repo</h4><p><b>Assumed:</b> <b>demo/workstation/ws.py</b> proves the station beside wf; branch <b>wf</b> and download unchanged until Matthew seats the product turn (see OP-WS-2 / §0 steps).</p><p class="pa"><b>Safe for min test:</b> t851u order. <b>Your opinion:</b> earlier product rename after which proof?</p></div>
-      <div class="q now"><div class="qn">WS-O7 · OPINION NEEDED</div><h4>Demo delivery without live Git push</h4><p><b>Assumed:</b> <b>.ws/outbox/PUSH-STUB.json</b> after local return file; compute or builder pushes later (t400u, t816u).</p><p class="pa"><b>Safe for min test:</b> Loop test without network. <b>Your opinion:</b> call <code>wf return</code> when wf is on PATH?</p></div>
-      <div class="q now"><div class="qn">WS-O8 · OPINION NEEDED</div><h4>Sign-in confirm on every run</h4><p><b>Assumed:</b> Every ws start—including resume after <b>stop</b>—shows “You are … Right? yes / no” before work. No silent fast path tonight.</p><p class="pa"><b>Safe for min test:</b> Identity is obvious in logs; fresh terminal or model always re-confirms. <b>Prima C-WS2:</b> keep as assumption; do not block on Matthew tonight. <b>Your opinion:</b> skip confirm when session worker matches config?</p></div>
-      <div class="q now"><div class="qn">OP-WS-1 · OPINION NEEDED</div><h4>Public name: ws vs wstat</h4><p><b>Assumed:</b> Design and demo keep the name <b>ws</b>. Matthew’s clearer suggestion <b>wstat</b> (t867u) is recorded only—no rename of files, commands, or branches until he rules.</p><p class="pa"><b>Safe:</b> Avoids churn while the turn design finishes. <b>Your opinion:</b> seat <code>wstat</code> as the public CLI name later?</p></div>
-      <div class="q now"><div class="qn">OP-WS-2 · OPINION NEEDED</div><h4>When the product binary turns</h4><p><b>Assumed:</b> Tonight = design + existing min demo beside wf. Product rebuild that makes the download speak “workstation” waits for Matthew (extends WS-O6 / t851u step 3). Branch <b>wf</b> untouched.</p><p class="pa"><b>Safe:</b> t849u goal without premature rename. <b>Your opinion:</b> trigger rebuild after which proof?</p></div>
-      <div class="q now"><div class="qn">OP-WS-3 · OPINION NEEDED</div><h4>Stage cores after layered ws</h4><p><b>Assumed:</b> Do <b>not</b> update Stage 2–9 core drawings in this pass (t865u). They will need a pass once layered workshop workstation is complete.</p><p class="pa"><b>Safe:</b> Avoids thrashing stage docs. <b>Your opinion:</b> order of stage redraws after ws seats?</p></div>
-    </div>
-  </section>
-
 
   <section id="gate-transport">
     <div class="eyebrow">4b · Gate transport chain</div>
@@ -391,9 +520,9 @@ This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> tu
       <thead><tr><th>Step</th><th>Role</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><td class="mv">issue</td><td>Prime / gate</td><td>Frozen pack offered to a worker; checker named at create.</td></tr>
-        <tr><td class="mv">pull</td><td>Worker (<code>L1</code>)</td><td>Pack (+ empty return scaffold) landed in worker book; identity pinned.</td></tr>
+        <tr><td class="mv">pull</td><td>Worker (<code>L1</code>)</td><td>Pack (+ empty return scaffold) landed in worker book; identity pinned (M04/M07).</td></tr>
         <tr><td class="mv">return</td><td>Worker</td><td>Structured return filed; Git-checked evidence; does not advance accept/integrate alone.</td></tr>
-        <tr><td class="mv">check</td><td>Clerk / <code>L2</code></td><td>Deterministic validation — hashes, linkage, template shape, refusal receipts.</td></tr>
+        <tr><td class="mv">check</td><td>Clerk / <code>L2</code></td><td>Deterministic validation — hashes, linkage, template shape, refusal receipts (<code>check.py</code>).</td></tr>
         <tr><td class="mv">check</td><td>Checker / <code>L1</code></td><td>Named checker judgment (LLM) — per-claim verdicts; may pass with mixed scope.</td></tr>
         <tr><td class="mv">accept</td><td>Prime / <code>L0</code></td><td>Approval of checked work; research packs must not move code <code>accepted_baseline</code>.</td></tr>
         <tr><td class="mv">integrate</td><td>Gate / Git</td><td>Separate integrate step verifies landed commit contains return — distinct from return validity.</td></tr>
@@ -407,6 +536,34 @@ This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> tu
   </section>
 
   <section>
+    <div class="eyebrow">5 · Build assumptions</div>
+    <h2>OPINION NEEDED — we built on these until you say otherwise</h2>
+    <p class="para">Reverse of a question card: assumptions carry the build forward where D162–D169 are silent. They do not override settled rulings.</p>
+    <div class="qs">
+      <div class="q now"><div class="qn">WS-O13 · OPINION NEEDED</div><h4>ASSUME-REPORT-1 — report on <code>need</code></h4><p><b>Assumed:</b> A plain <code>need</code> request (permission or asset) does <b>not</b> require <code>report</code>; only <code>blocked</code> / bad-task / incomplete refusal does.</p><p class="pa"><b>Your opinion:</b> require a short report on every non-success item?</p></div>
+      <div class="q now"><div class="qn">WS-O14 · OPINION NEEDED</div><h4>ASSUME-REPORT-2 — no new request kind</h4><p><b>Assumed:</b> <code>bad_task</code> and <code>incomplete</code> judgments still use request kind <code>blocked</code>; <code>verdict</code> on <code>report</code> carries the distinction.</p><p class="pa"><b>Your opinion:</b> add <code>declined</code> or <code>bad_task</code> as a request kind?</p></div>
+      <div class="q now"><div class="qn">WS-O15 · OPINION NEEDED</div><h4>ASSUME-REPORT-3 — override log shape</h4><p><b>Assumed:</b> New log kind <code>report-override</code> on the pass <code>log.jsonl</code> with <code>item</code>, <code>decision</code>, <code>note</code>, <code>override</code>, <code>basis</code>—not embedded in <code>FF.return</code>.</p><p class="pa"><b>Your opinion:</b> reuse <code>answer</code> / <code>signoff</code> instead?</p></div>
+      <div class="q now"><div class="qn">WS-O16 · OPINION NEEDED</div><h4>ASSUME-REPORT-4 — who may override</h4><p><b>Assumed:</b> Prime and person on the page may override a worker report; Director uses Prime authority unless seated otherwise.</p><p class="pa"><b>Your opinion:</b> separate Director-only override path?</p></div>
+      <div class="q now"><div class="qn">WS-O9 · OPINION NEEDED</div><h4>ASSUME-TG-GAP-1 (from decision review)</h4><p><b>Assumed:</b> A “your why missed Y” critique is <b>not</b> a <code>gap</code>; it becomes a <code>need</code> / <code>blocked</code> request or a plain note—not <code>gap</code> (known gap outside frame).</p><p class="pa"><b>Your opinion:</b> confirm or retarget gap semantics for review feedback.</p></div>
+      <div class="q now"><div class="qn">WS-O10 · OPINION NEEDED</div><h4>ASSUME-WS-1 — branch tip</h4><p><b>Assumed:</b> Branch <code>workstation</code> kept from wf cut <code>c5be1ad7</code> (D166) and is the integration line for the grammar build @ <code>3a7c43e8</code>.</p><p class="pa"><b>Your opinion:</b> if you meant a fresh branch name or different parent tip, say which ref should be canonical.</p></div>
+      <div class="q now"><div class="qn">WS-O11 · OPINION NEEDED</div><h4>Loop run notes in repo</h4><p><b>Assumed:</b> LOOP-1 notes live on builder push branches; <code>demo/workstation/loop-runs/</code> may stay empty on <code>workstation</code> until you want in-tree proof artifacts.</p><p class="pa"><b>Your opinion:</b> merge LOOP-1-NOTE/CHECK into <code>workstation</code>?</p></div>
+      <div class="q done"><div class="qn">WS-O12 · SETTLED (framing)</div><h4>stop / resume on grammar walk</h4><p><b>Built:</b> <b>stop</b>/<b>resume</b> on the grammar walk via <code>.ws/sessions/</code> (t892u). Command menu extras and RETURN-TEMPLATE preview remain optional later.</p><p class="pa">Director: finish framing stop/resume on workstation (t892u–t893u).</p></div>
+      <div class="q now"><div class="qn">WS-O1 · OPINION NEEDED</div><h4>Paste a filled return inside the session</h4><p><b>Assumed:</b> No paste bypass. Worker completes the <b>fillable return</b> (M05); computer verifies with <code>check.py</code>.</p><p class="pa"><b>Your opinion:</b> allow optional <code>paste return</code>?</p></div>
+      <div class="q now"><div class="qn">WS-O2 · OPINION NEEDED</div><h4>Stage 2 goal 3 and punch-clock text</h4><p><b>Assumed:</b> ws appends sign-in to <b>.ws/sign-in.log</b>. <b>Do not edit</b> Stage 2 core pages or page 0427 punch material. Manager later reads ws + page events; punch clock stays gone in ws behavior (t849u). Tension with D145–D150 remains listed for Prima; design does not pick a side on seated pages.</p><p class="pa"><b>Safe for min test:</b> Local sign-in without punch clock and without reopening seated Stage 2 / 0427 text tonight. <b>Prima C-WS1:</b> keep this assumption. <b>Your opinion:</b> confirm goal 3 remap and which D145–D150 lines to retire when you rule.</p></div>
+      <div class="q now"><div class="qn">WS-O3 · OPINION NEEDED</div><h4>Metadata directory name</h4><p><b>Assumed:</b> Station files under <b>.ws/</b>. wf keeps repo <b>.workshop/</b> on branch wf.</p><p class="pa"><b>Safe for min test:</b> No clash with wf download. <b>Your opinion:</b> use <b>.workshop/workspace-scan.json</b> for scan instead?</p></div>
+      <div class="q now"><div class="qn">WS-O4 · OPINION NEEDED</div><h4>Hash or seal mismatch at intake</h4><p><b>Assumed:</b> Compare meta hash to disk; on mismatch print expected vs observed and withhold pack from ready list. No remote lock (t813u).</p><p class="pa"><b>Safe for min test:</b> Exact print without cross-host guards. <b>Your opinion:</b> warn but still hand practice packs?</p></div>
+      <div class="q now"><div class="qn">WS-O5 · OPINION NEEDED</div><h4>Default context budget</h4><p><b>Assumed:</b> Full pack for 10.10.10.9091 (two jobs). Split only above <b>40 000</b> estimated tokens later; demo never splits.</p><p class="pa"><b>Safe for min test:</b> Exercises full-hand default. <b>Your opinion:</b> default budget per runner profile?</p></div>
+      <div class="q done"><div class="qn">WS-O6 · SETTLED</div><h4>Binary name (M09)</h4><p><b>D168 / M09:</b> Product is the <code>workstation</code> binary on branch <code>workstation</code>. Short command <code>ws</code> (M01/M02). Legacy <code>demo/workstation/ws.py</code> and <code>work-legacy</code> for comparison only.</p></div>
+      <div class="q now"><div class="qn">WS-O7 · OPINION NEEDED</div><h4>Demo delivery without live Git push</h4><p><b>Assumed:</b> <b>.ws/outbox/PUSH-STUB.json</b> after local return file; compute or builder pushes later (t400u, t816u).</p><p class="pa"><b>Safe for min test:</b> Loop test without network. <b>Your opinion:</b> call <code>wf return</code> when wf is on PATH?</p></div>
+
+      <div class="q done"><div class="qn">OP-WS-1 · SETTLED</div><h4>Naming</h4><p><b>M01/M02:</b> “workstation” is the name; “ws” is the short command. <b>wstat</b> not seated.</p></div>
+      <div class="q done"><div class="qn">OP-WS-2 · SETTLED</div><h4>Product binary</h4><p><b>M09:</b> <code>workstation</code> binary on branch <code>workstation</code> is the product. <code>demo/workstation/ws.py</code> is legacy comparison only.</p></div>
+      <div class="q now"><div class="qn">OP-WS-3 · OPINION NEEDED</div><h4>Stage cores after layered ws</h4><p><b>Assumed (v3.0 B):</b> No Stage 2–9 redraw in this pass (t865u).</p><p class="pa"><b>Your opinion:</b> order after ws seats?</p></div>
+      <div class="q now"><div class="qn">WS-O8 · OPINION NEEDED</div><h4>Sign-in confirm on every run</h4><p><b>Assumed:</b> Every ws start—including resume after <b>stop</b>—shows “You are … Right? yes / no” before work. No silent fast path tonight.</p><p class="pa"><b>Safe for min test:</b> Identity is obvious in logs; fresh terminal or model always re-confirms. <b>Prima C-WS2:</b> keep as assumption; do not block on Matthew tonight. <b>Your opinion:</b> skip confirm when session worker matches config?</p></div>
+    </div>
+  </section>
+
+<section>
     <div class="eyebrow">5b · Conflicts recorded</div>
     <h2>Not overridden</h2>
     <div class="qs">
@@ -417,25 +574,42 @@ This entire §0 is <b>pre-gate</b> design from Dec 10 (<code>wf → ws</code> tu
   </section>
 
   <section>
+    <div class="eyebrow">6 · Pointers</div>
+    <h2>Code and docs beside this drawing</h2>
+    <ul class="plain">
+      <li><code>demo/workstation/README.md</code> — run binary or Python reference walk.</li>
+      <li><code>docs/design/template-grammar/</code> — tg-0.1 grammar, <code>check.py</code>, examples.</li>
+      <li><code>src/grammar.rs</code> — loop-1 grammar-walk proof (M08); target hand UI §2 (M03–M05).</li>
+      <li><b>Intelligence levels (design, not seated):</b> seqaddr page <code>90.50.10.1801</code> planned for in-session <code>levels</code> / <code>climb</code> copy; spec in <code>docs/design/INT-LEVEL-TEST-DESIGN.md</code> on branch <code>design/int-levels</code> @ <code>369ba33663601f39fd906810668ce64d499a6cef</code> (§6 guided TUI). <b>ASSUME-WS-LEVELS-1:</b> page bytes not on <code>workstation</code> branch until seated.</li>
+      <li>Prior Dec 10 workstation drawing: branch <code>cursor/workstation-team-2026-12-10</code> (unchanged); layered workshop copy @ <code>cursor/workshop-core-layered-2026-12-10</code> @ <code>1534052c</code>.</li>
+    </ul>
+  </section>
+
+<section>
     <div class="eyebrow">6 · Minimum demo</div>
     <h2>What we built to test this drawing</h2>
     <div class="fixnote"><span>Historical context · not seated gate law</span>
-§6 describes the Dec 10 <code>demo/workstation/ws.py</code> harness beside <code>wf</code> — pre-gate turn proof. It is <b>not</b> the seated gate-book product. See <b>§0a</b> / <b>§4b</b> for current rules.</div>
+§6 describes the Dec 10 <code>demo/workstation/ws.py</code> harness beside <code>wf</code> — pre-gate turn proof. It is <b>not</b> the seated gate-book product. Product binary is <code>workstation</code> (M09). See <b>§0a</b> / <b>§4b</b> for current rules.</div>
     <p class="para">Path: <b>demo/workstation/</b>. Run from <b>demo/workstation/sample-worker/</b>: <code>python3 ../ws.py</code>. Fixture pack 10.10.10.9091 · 05.01. Transcript and notes in this folder.</p>
     <div class="qs">
-      <div class="q warn"><div class="qn">Demo ↔ design</div><h4>Min demo stands beside wf</h4><p class="pa">v2.2 loop is implemented in <code>demo/workstation/ws.py</code> (resume, stop-as-command, hand-back fields). v3.0 adds the turn map only—no product rewrite tonight. Demo remains the test harness for the station until OP-WS-2 rebuild.</p></div>
+      <div class="q warn"><div class="qn">Demo ↔ design</div><h4>Min demo stands beside wf</h4><p class="pa">v2.2 loop is implemented in <code>demo/workstation/ws.py</code> (resume, stop-as-command, hand-back fields). v3.0 adds the turn map only—no product rewrite tonight. Product binary is <code>workstation</code> (M09); <code>ws.py</code> is historical harness only.</p></div>
     </div>
   </section>
 
   <section>
-    <div class="eyebrow">Changes by version</div>
+    <div class="eyebrow">Document history</div>
     <div class="qs">
-      <div class="q now"><div class="qn">v3.1 · 2026-12-21 · seated 2026-12-23</div><p>Candidate cleanup: gate transport §4b, research baseline WS-G2, closeout WS-G3, <code>L0</code>–<code>L4</code> labels; WS02 assessment folded. Base <code>prima/build</code> @ <code>4909b3ee</code>.</p></div>
-      <div class="q"><div class="qn">v3.0 · 2026-12-10</div><p>t867u sub-prime: §0 turn wf→ws (today / adds / same / steps); Draft 02 + layered core cited; OP-WS-1…3 (wstat name, rebuild timing, stage cores later); conflicts C-WS-TURN-1…3. Design only; branch wf untouched.</p></div>
-      <div class="q"><div class="qn">v2.2 · 2026-12-10</div><p>Team wave 1: demo learnings → §2 screen, WS-P4/P7, WS-D10; WS-O8 confirm-every-run; Prima C-WS1/C-WS2. No Stage 2 / 0427 edits.</p></div>
-      <div class="q"><div class="qn">v2.1 · 2026-12-10</div><p>After demo: resume context + explicit stop command noted in §6. Transcript and DEMO-NOTES.md added.</p></div>
-      <div class="q"><div class="qn">v2 · 2026-12-10</div><p>t855u: OPINION NEEDED assumptions; min demo beside wf; no Stage 2/3 core edits.</p></div>
-      <div class="q"><div class="qn">v1 · 2026-12-10</div><p>First drawing from collab inputs and three returns.</p></div>
+      <div class="q now"><div class="qn">v3.2 · 2026-12-23 · combined draft</div><p>Combined for Checker: parent <b>A</b> <code>jobs/2026-12-15-ws-design-merge/Workstation Core Design - merged draft 02.html</code> @ <code>3e31c717233bc8a6657f812fe4a319e12700f0ba</code> + parent <b>B</b> <code>docs/design/cores/workstation/Workstation Core Design.html</code> (v3.1) @ <code>9c56d30d5fb4533e1dd5b9a04673501c2d87d413</code>. Integrated B v3.0→v3.1 gate book (§0a tail, §4b, WS-G2/G3, level labels, pre-gate banners). Director approved Dec 23, 2026.</p></div>
+      <div class="q"><div class="qn">v3.1 · 2026-12-21 · seated 2026-12-23 (B)</div><p>Candidate cleanup on prima/build: gate transport §4b, research baseline WS-G2, closeout WS-G3, <code>L0</code>–<code>L4</code> labels; WS02 assessment folded. Base <code>prima/build</code> @ <code>4909b3ee</code>.</p></div>
+      <div class="q"><div class="qn">v3.1-draft-02 · 2026-12-15 (A)</div><p>Director conflict rulings M01–M09; §2 queue/pack/empty-return screen; CONFLICTS.md all resolved.</p></div>
+      <div class="q"><div class="qn">v3.1-draft · 2026-12-15</div><p>Merge job: copy-forward base <b>A</b> (v2.3 @ 28f7ec4) + integrated <b>B</b> (v3.0 @ ad206772) sections §0 turn, §4 proposal, §5b, §6 demo; Director rulings §0a; workbook §2d; plan alignment. Conflicts in <code>CONFLICTS.md</code>.</p></div>
+      <div class="q warn"><div class="qn">v2.3 · 2026-12-15 (t944u)</div><p>Guided <b>TUI</b> rulings t917u–t918u, t939u (dual user / same log), t944u (addressing); WS-D2 and D167 amended labels only; §6 levels spec pointer. See changelog block under title.</p></div>
+      <div class="q"><div class="qn">v2.2-line · 2026-12-12 (t894u)</div><p>§<a href="#worker-report">2c</a> worker report format (tg-0.1); replaces ASSUME-FAIL-1 stuffing. Prior: t892u stop/resume + FF.return; t889u D162–D169.</p></div>
+      <div class="q"><div class="qn">Earlier · 2026-12-12</div><p>t889u: aligned to D162–D169 and grammar loop on <code>workstation</code>; added §0 test steps.</p></div>
+      <div class="q"><div class="qn">v3.0 · 2026-12-10 (B)</div><p>t867u: §0 turn wf→ws; Draft 02 + layered core cited; OP-WS-1…3; C-WS-TURN-1…3. Design only; branch wf untouched.</p></div>
+      <div class="q"><div class="qn">v2.2 · 2026-12-10 (B)</div><p>Team wave 1: demo learnings → §2 screen proposal, WS-P4/P7, WS-D10; WS-O8; Prima C-WS1/C-WS2.</p></div>
+      <div class="q"><div class="qn">v2.1 · 2026-12-10 (B)</div><p>After demo: resume context + explicit stop command in §6 transcript notes.</p></div>
+      <div class="q"><div class="qn">Dec 10 lineage</div><p>v2/v1 first drawings from collab inputs; v2.2 team drawing (resume/stop/hand-back list) on branch <code>cursor/workstation-team-2026-12-10</code>.</p></div>
     </div>
   </section>
 </main>
