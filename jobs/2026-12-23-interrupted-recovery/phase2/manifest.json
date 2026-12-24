@@ -1,8 +1,46 @@
 {
-  "updated_unix": 1798072331,
-  "prepared_this_invocation": 2,
+  "updated_unix": 1798072370,
+  "prepared_this_invocation": 4,
   "skipped_existing": 0,
   "pending_helper_launches": [
+    {
+      "point": "2",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point2_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point2_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point2_run2",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "2",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point2_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point2_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point2_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "3",
+      "run_id": 2,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point3_run2.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point3_run2.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point3_run2",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    },
+    {
+      "point": "3",
+      "run_id": 3,
+      "prompt_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/prompts/point3_run3.txt",
+      "result_path": "/tmp/ws-worldcraft/jobs/2026-12-23-interrupted-recovery/phase2/runs/point3_run3.json",
+      "book_root": "/tmp/ws-ir-phase2-books/point3_run3",
+      "recommended_model": "cursor-grok-4.5-high-fast",
+      "role": "builder"
+    }
+  ],
+  "completed_results": [
     {
       "point": "1",
       "run_id": 2,
@@ -20,9 +58,7 @@
       "book_root": "/tmp/ws-ir-phase2-books/point1_run3",
       "recommended_model": "cursor-grok-4.5-high-fast",
       "role": "builder"
-    }
-  ],
-  "completed_results": [
+    },
     {
       "point": "5",
       "run_id": 2,
