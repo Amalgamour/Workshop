@@ -362,7 +362,7 @@ def main() -> int:
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print(f"PASS {path} ({len(parse_matrix_rows(path.read_text()))} rows)")
+    print(f"PASS {path} ({len(parse_matrix_rows(path.read_text(encoding='utf-8')))} rows)")
     return 0
 
 
