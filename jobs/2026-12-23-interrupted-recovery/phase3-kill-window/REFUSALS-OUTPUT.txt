@@ -1,0 +1,30 @@
+# refusals.py output — pinned ws @ fc3f249568558e8c403736544aa63f9ba15bf794
+# WS_BIN=/tmp/prime-core/target/release/ws
+# PK_BASE=/tmp/ws-pk-ref/base
+# recorded 2026-12-24T00:54:58Z
+
+Expected on fc3f249 today: every case verify exit != 0 (refuse).
+After authorized patch: hand_added_whole_line recovers; others still refuse (SIM via sweep.py).
+
+record_cut_short: verify_exit=1 refused=True
+  {   "code": "error",   "command": "gate",   "data": {},   "error": "malformed events.jsonl line 6: JSON parse failed (EOF while parsing an object at line 1 column 1197); repair the log",   "exit_code": 1,   "ok": false }
+
+meta_json_ahead_of_log: verify_exit=1 refused=True
+  {   "code": "error",   "command": "gate",   "data": {},   "error": "events.jsonl appears truncated or incomplete: meta next_event=9 but log would next be 7; restore the log from backup (refusing to sync views from a short SoT)",   "exit_code": 1,   "ok": false }
+
+meta_json_two_or_more_behind: verify_exit=1 refused=True
+  {   "code": "error",   "command": "gate",   "data": {},   "error": "events.jsonl appears incomplete or meta deflated: meta next_event=5 but log would next be 7; restore meta from the log (refusing to open with a short next_event)",   "exit_code": 1,   "ok": false }
+
+event_numbering_break: verify_exit=1 refused=True
+  {   "code": "error",   "command": "gate",   "data": {},   "error": "event sequence break: after 6 got 6; repair events.jsonl",   "exit_code": 1,   "ok": false }
+
+malformed_last_line: verify_exit=1 refused=True
+  {   "code": "error",   "command": "gate",   "data": {},   "error": "malformed events.jsonl line 6: JSON parse failed (expected `,` or `}` at line 1 column 1214); repair the log",   "exit_code": 1,   "ok": false }
+
+empty_meta_json: verify_exit=1 refused=True
+  {   "code": "error",   "command": "gate",   "data": {},   "error": "EOF while parsing a value at line 1 column 0",   "exit_code": 1,   "ok": false }
+
+hand_added_whole_line: verify_exit=1 refused=True
+  {   "code": "error",   "command": "gate",   "data": {},   "error": "events.jsonl appears incomplete or meta deflated: meta next_event=7 but log would next be 8; restore meta from the log (refusing to open with a short next_event)",   "exit_code": 1,   "ok": false }
+
+PASS: all cases refused on pinned build.

@@ -23,4 +23,4 @@ python3 jobs/2026-12-23-interrupted-recovery/phase3-kill-window/sweep.py
 python3 jobs/2026-12-23-interrupted-recovery/phase3-kill-window/more.py
 ```
 
-Recorded Prima counts: [`PRIMA-RUN.md`](PRIMA-RUN.md).
+Recorded Prima counts: [`PRIMA-RUN.md`](PRIMA-RUN.md). Checker replay: [`CURSOR-RUN.md`](CURSOR-RUN.md). Tamper baseline: `python3 refusals.py` → [`REFUSALS-OUTPUT.txt`](REFUSALS-OUTPUT.txt).

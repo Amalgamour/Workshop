@@ -37,7 +37,11 @@
 
 - **Simulated lag:** rewrite `meta.json` to pre-submit value after successful submit → verify/rebuild/retry all refuse (lock).
 - **Delete `meta.json` by hand:** verify → rebuild → verify exit 0; pack `Returned` with one return; retry exit 6. **Observation only** — skips meta integrity checks.
-- **Empty `meta.json`:** open/verify/rebuild/retry exit 1, EOF parse error — not seen on real kill.
+- **Empty `meta.json`:** open/verify/rebuild/retry exit 1, EOF parse error — reproduced by **hand** in this note’s manual bullet; Prima’s random submit table did not count that bucket separately.
+
+## Checker note (2026-12-24 UTC)
+
+Prima’s line above said empty `meta.json` was “not seen on real kill.” Independent replay in [`CURSOR-RUN.md`](CURSOR-RUN.md) (same pin, 250 random kills during `returns submit`) saw **5** trials with **zero-byte** `meta.json` and the same EOF refusal. **This file’s outcome table is unchanged** — only the manual observation is clarified.
 
 ## Limits
 
