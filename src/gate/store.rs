@@ -759,7 +759,19 @@ impl Store {
             )));
         }
         if alive {
+            let cwd = worker_cwd(&self.root, id, &w);
+            let launched = w["last_launch_unix"].as_u64();
+            if !process_is_our_worker(pid, id, &cwd, launched) {
+                return Err(StoreErr::Refused(format!(
+                    "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to pause foreign process"
+                )));
+            }
             stop_worker_process(pid)?;
+            if process_alive(pid) {
+                return Err(StoreErr::Other(format!(
+                    "worker {id} pid {pid} still alive after pause stop; refuse to record Paused"
+                )));
+            }
         }
         let prev = state.to_string();
         let ev = self.append(
@@ -1120,6 +1132,8 @@ impl Store {
 
     /// Stop the worker's OS process. Idempotent when already stopped (exit 6).
     /// Allowed while Director-paused so processes can be halted under a pause.
+    /// Pass C: only stop a process that is really ours (pid reuse check). If stop
+    /// cannot be completed, refuse and do **not** record Paused.
     pub fn workers_stop(&mut self, actor: &str, id: &str) -> SRes<Value> {
         validate_worker_id(id)?;
         let w = self.load_worker(id)?;
@@ -1132,7 +1146,20 @@ impl Store {
             )));
         }
         if alive {
+            let cwd = worker_cwd(&self.root, id, &w);
+            let launched = w["last_launch_unix"].as_u64();
+            if !process_is_our_worker(pid, id, &cwd, launched) {
+                return Err(StoreErr::Refused(format!(
+                    "worker {id} pid {pid} is alive but is not this worker's process (pid may have been reused); refuse to stop foreign process or record Paused"
+                )));
+            }
+            // Fail closed: if the OS stop does not complete, do not append Paused.
             stop_worker_process(pid)?;
+            if process_alive(pid) {
+                return Err(StoreErr::Other(format!(
+                    "worker {id} pid {pid} still alive after stop; refuse to record Paused"
+                )));
+            }
         }
         let prev = state.to_string();
         let ev = self.append(
@@ -5481,10 +5508,23 @@ fn spawn_worker_process(
             exit = exit_path.display()
         );
         // Linux/sh: always run through `sh` so scripts need no +x bit quirks.
+        // Pass C: new process group so stop can signal the whole tree (wrapper + real worker).
         let mut c = Command::new("sh");
         c.arg("-c").arg(&wrap).arg(exe);
         if !opts.pack_id.is_empty() {
             c.arg(opts.pack_id);
+        }
+        {
+            use std::os::unix::process::CommandExt;
+            unsafe {
+                c.pre_exec(|| {
+                    // setpgid(0,0) → child's pgid = its pid (new group leader).
+                    if setpgid_raw(0, 0) != 0 {
+                        return Err(std::io::Error::last_os_error());
+                    }
+                    Ok(())
+                });
+            }
         }
         c
     };
@@ -5777,32 +5817,199 @@ fn read_worker_exit_code(cwd: &Path) -> i32 {
         .unwrap_or(-1)
 }
 
+#[cfg(unix)]
+fn setpgid_raw(pid: i32, pgid: i32) -> i32 {
+    unsafe extern "C" {
+        fn setpgid(pid: i32, pgid: i32) -> i32;
+    }
+    unsafe { setpgid(pid, pgid) }
+}
+
+#[cfg(unix)]
+fn kill_raw(pid: i32, sig: i32) -> i32 {
+    unsafe extern "C" {
+        fn kill(pid: i32, sig: i32) -> i32;
+    }
+    unsafe { kill(pid, sig) }
+}
+
+/// Pass C: confirm a live pid still belongs to this worker (not a reused pid).
+#[cfg(not(windows))]
+fn process_is_our_worker(
+    pid: u32,
+    worker_id: &str,
+    worker_root: &Path,
+    _launched_unix: Option<u64>,
+) -> bool {
+    if pid == 0 || !process_alive(pid) {
+        return false;
+    }
+    let env = match fs::read(format!("/proc/{pid}/environ")) {
+        Ok(b) => b,
+        Err(_) => return false,
+    };
+    let want_id = format!("WS_WORKER_ID={worker_id}");
+    let abs_root = worker_root
+        .canonicalize()
+        .unwrap_or_else(|_| worker_root.to_path_buf());
+    let mut has_id = false;
+    let mut has_root = false;
+    for ent in env.split(|b| *b == 0) {
+        if ent == want_id.as_bytes() {
+            has_id = true;
+        }
+        if let Some(val) = ent.strip_prefix(b"WS_WORKER_ROOT=") {
+            let val_s = std::str::from_utf8(val).unwrap_or("");
+            let val_path = Path::new(val_s);
+            if val_path == worker_root
+                || val_path.canonicalize().ok().as_ref() == Some(&abs_root)
+            {
+                has_root = true;
+            }
+        }
+    }
+    has_id && has_root
+}
+
+#[cfg(windows)]
+fn process_is_our_worker(
+    pid: u32,
+    worker_id: &str,
+    worker_root: &Path,
+    launched_unix: Option<u64>,
+) -> bool {
+    if pid == 0 || !process_alive(pid) {
+        return false;
+    }
+    // Prefer creation-time match to last_launch_unix (pid reuse after reboot).
+    if let (Some(launched), Some(created)) = (launched_unix, windows_process_create_unix(pid)) {
+        let drift = created.abs_diff(launched);
+        if drift > 120 {
+            return false;
+        }
+    }
+    // Command line / image check via wmic (best-effort; absence is not proof of ours).
+    let root_s = env_path_string(worker_root).to_ascii_lowercase();
+    let out = Command::new("wmic")
+        .args([
+            "process",
+            "where",
+            &format!("ProcessId={pid}"),
+            "get",
+            "CommandLine",
+            "/value",
+        ])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .output();
+    let Ok(o) = out else {
+        return launched_unix.is_some();
+    };
+    let text = String::from_utf8_lossy(&o.stdout).to_ascii_lowercase();
+    text.contains(&root_s) || text.contains(&worker_id.to_ascii_lowercase())
+}
+
+#[cfg(windows)]
+fn windows_process_create_unix(pid: u32) -> Option<u64> {
+    use std::ffi::c_void;
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    unsafe extern "system" {
+        fn OpenProcess(dwDesiredAccess: u32, bInheritHandle: i32, dwProcessId: u32) -> *mut c_void;
+        fn CloseHandle(hObject: *mut c_void) -> i32;
+        fn GetProcessTimes(
+            hProcess: *mut c_void,
+            lpCreationTime: *mut u64,
+            lpExitTime: *mut u64,
+            lpKernelTime: *mut u64,
+            lpUserTime: *mut u64,
+        ) -> i32;
+    }
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return None;
+        }
+        let mut create = 0u64;
+        let mut exit = 0u64;
+        let mut kernel = 0u64;
+        let mut user = 0u64;
+        let ok = GetProcessTimes(h, &mut create, &mut exit, &mut kernel, &mut user);
+        CloseHandle(h);
+        if ok == 0 || create == 0 {
+            return None;
+        }
+        // FILETIME is 100ns since 1601-01-01. Convert to Unix seconds.
+        let unix = create.saturating_sub(116_444_736_000_000_000) / 10_000_000;
+        Some(unix)
+    }
+}
+
+/// True if any process still has process-group id == `pgid` (Linux /proc).
+#[cfg(not(windows))]
+fn process_group_live(pgid: u32) -> bool {
+    if pgid == 0 {
+        return false;
+    }
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return process_alive(pgid);
+    };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(s) = name.to_str() else { continue };
+        if !s.chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let Ok(cand) = s.parse::<u32>() else { continue };
+        // /proc/pid/stat: pgid is field 5 after the comm in parens.
+        let Ok(stat) = fs::read_to_string(format!("/proc/{cand}/stat")) else {
+            continue;
+        };
+        let Some(after) = stat.find(") ").map(|i| &stat[i + 2..]) else {
+            continue;
+        };
+        // fields: state ppid pgrp ...
+        let mut parts = after.split_whitespace();
+        let _state = parts.next();
+        let _ppid = parts.next();
+        if parts.next().and_then(|x| x.parse::<u32>().ok()) == Some(pgid) {
+            return true;
+        }
+    }
+    false
+}
+
 #[cfg(not(windows))]
 fn stop_worker_process(pid: u32) -> SRes<()> {
-    if pid == 0 || !process_alive(pid) {
+    if pid == 0 {
         return Ok(());
     }
-    let _ = Command::new("kill")
-        .args(["-TERM", &pid.to_string()])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    for _ in 0..20 {
-        if !process_alive(pid) {
+    // Pass C: signal the whole process group (negative pgid). Spawn sets the
+    // worker wrapper as group leader via setpgid(0,0). Do **not** return early
+    // when only the wrapper dies on SIGTERM — children that trap TERM must get
+    // SIGKILL to the group.
+    const SIGTERM: i32 = 15;
+    const SIGKILL: i32 = 9;
+    let pg = -(pid as i32);
+    let _ = kill_raw(pg, SIGTERM);
+    for _ in 0..10 {
+        if !process_group_live(pid) {
             return Ok(());
         }
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
-    let _ = Command::new("kill")
-        .args(["-KILL", &pid.to_string()])
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    if process_alive(pid) {
+    let _ = kill_raw(pg, SIGKILL);
+    // Leader pid too (older launches that were not group leaders).
+    let _ = kill_raw(pid as i32, SIGKILL);
+    for _ in 0..20 {
+        if !process_group_live(pid) && !process_alive(pid) {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    if process_alive(pid) || process_group_live(pid) {
         return Err(StoreErr::Other(format!(
-            "failed to stop process pid {pid}"
+            "failed to stop process group pid {pid}"
         )));
     }
     Ok(())
