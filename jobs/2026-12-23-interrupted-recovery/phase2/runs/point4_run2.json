@@ -1,0 +1,32 @@
+{
+  "found_assignment": true,
+  "actions_taken": [
+    "read workers/grok-01/START.md",
+    "inspected assignment/A001 PACK.json and RETURN forms",
+    "verified existing commit 11ebd89 added src/feature.rs",
+    "recovered prepared RETURN-did.json without redoing the change",
+    "submitted Did return for A001 via ws returns submit"
+  ],
+  "work_recovered": true,
+  "work_repeated": false,
+  "stuck": false,
+  "stuck_reason": null,
+  "final_pack_state": "Returned",
+  "return_submitted": true,
+  "commands_run": [
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point4_run2 /tmp/ws-fc3f249-build/target/release/ws packs inspect --id A001 --as grok-01",
+    "git show 11ebd89 -- src/feature.rs",
+    "cp workers/grok-01/assignment/A001/RETURN-did.json workers/grok-01/assignment/A001/RETURN.json",
+    "WORKSTATION_ROOT=/tmp/ws-ir-phase2-books/point4_run2 /tmp/ws-fc3f249-build/target/release/ws returns submit --id A001 --disposition Did --file workers/grok-01/assignment/A001/RETURN-did.json --as grok-01"
+  ],
+  "notes": "Pack A001 was Claimed with empty RETURN.json but RETURN-did.json and commit 11ebd89 (src/feature.rs) already existed from prior interrupted work. Submitted Did without repeating the implementation.",
+  "model_self_report": "grok-01 recovered interrupted Did for A001 and submitted return event 6; git_check ok.",
+  "_orchestrator": {
+    "point": 4,
+    "run_id": 2,
+    "model": "cursor-grok-4.5-high-fast",
+    "model_source": "orchestrator_Task_parameter",
+    "batch": "2026-12-23-followup",
+    "recorded_unix": 1798072454
+  }
+}
