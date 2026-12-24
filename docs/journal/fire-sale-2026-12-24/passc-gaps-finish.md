@@ -2,14 +2,23 @@
 
 **Branch:** `practice/2026-12-24-lockup-and-stop`  
 **Prior tip:** `1a10b321ce7a230bb4e62a60c8c5c68c225333d1`  
-**This tip:** `3cbf623020fe19d0c2efeb1e8584d01ac1bd53f8`  
+**Gaps code tip:** `3cbf623020fe19d0c2efeb1e8584d01ac1bd53f8`  
+**Tip checked:** `29ccd9d95a9beea6fe4174d2c2c5f871240ba048`  
 **Base / old product:** `60662a298c4cba89055dc7998b07c09e5780c08c`  
 **Date:** 2026-12-24 (America/Chicago)  
 **Cores (read-only):** Workstation v3.2 + LI v2.1 on `prima/build` via `docs/design/cores/INDEX.md`
 
+## Checker and Windows (tip `29ccd9d95a9beea6fe4174d2c2c5f871240ba048`)
+
+The Checker passed all 7 card items at this tip, with its own runs. No code faults.
+
+Windows job: https://github.com/Amalgamour/Workshop/actions/runs/51634299679/job/159601052195 — **success**, 594 passed, 0 failed.
+
+Windows ran only **2 of the 4** worker-stop tests. `passc_stop_old_style_launch_without_setpgid` and `passc_stop_when_wrapper_dead_but_orphan_worker_alive` are Linux only (`#[cfg(not(windows))]` in `tests/pass_c_worker_stop.rs`), so those two cases are unproven on Windows. The Checker’s report says 4 passed on Windows; the test file and the job log show 2.
+
 ## What Matthew needs
 
-After `workers stop`, the OS agrees the worker tree is gone, or Workstation refuses and says plainly why (including pid-reuse). Lock-up recovery from Pass A/B is unchanged and still wants an independent Checker. Windows must be quoted from the windows-latest job Prima starts.
+After `workers stop`, the OS agrees the worker tree is gone, or Workstation refuses and says plainly why (including pid-reuse). Lock-up recovery from Pass A/B is unchanged. The Checker has now passed this tip. Windows is quoted from the windows-latest job above.
 
 ## Done / why
 
@@ -27,10 +36,11 @@ Also: original `passc_stop_kills_real_worker_and_resume_is_single` still PASS on
 
 | Item | Why |
 | --- | --- |
-| Windows job quoted | Prima starts `workstation-os.yml`; agent cannot dispatch (403) |
+| Windows job quoted | Done — job URL and 594/0 above |
+| Linux-only worker-stop cases on Windows | `passc_stop_old_style_launch_without_setpgid` and `passc_stop_when_wrapper_dead_but_orphan_worker_alive` did not run on Windows |
 | Real power-cut | Forbidden; we only ask the OS to flush / stop processes |
 | Command lock (two ws at once) | Waiting on Matthew; not fixed |
-| PR #74 merge | Independent Checker first |
+| PR #74 merge | Matthew decides; Checker passed this tip |
 
 ## Proposed checklist rows (not written into matrix)
 
@@ -60,7 +70,7 @@ From: C-Prime
 To: fixed Checker session (via Prima)
 Branch: practice/2026-12-24-lockup-and-stop
 Prior tip checked by Prima: 1a10b321ce7a230bb4e62a60c8c5c68c225333d1
-This tip: (see report header)
+This tip: 29ccd9d95a9beea6fe4174d2c2c5f871240ba048
 
 You must not have built any of this. Independently verify:
 

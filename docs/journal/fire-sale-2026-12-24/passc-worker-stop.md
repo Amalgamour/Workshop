@@ -15,12 +15,12 @@
 | Item | Status | Why |
 | --- | --- | --- |
 | Process-group stop (Linux) | **Done** | `spawn_worker_process` `pre_exec` `setpgid(0,0)`; `stop_worker_process` signals `kill(-pgid, SIGTERM)` then **always** escalates to `SIGKILL` on the group while `process_group_live` (do not return early when only the sh wrapper dies). |
-| Ownership before kill / Paused | **Done** | `process_is_our_worker`: Linux `/proc/pid/environ` must carry matching `WS_WORKER_ID` + `WS_WORKER_ROOT`; Windows creation-time vs `last_launch_unix` plus wmic command-line best-effort. Foreign live pid → refuse; **no** `worker.stop` / Paused append. |
+| Ownership before kill / Paused | **Done** | `process_is_our_worker`: Linux `/proc/pid/environ` must carry matching `WS_WORKER_ID` + `WS_WORKER_ROOT`; Windows creation-time vs `last_launch_unix` plus wmic command-line best-effort. **Replaced** at the gaps tip: Windows ownership uses `.ws-ownership.json` written at spawn plus process create-time within 2 seconds (no wmic). See `passc-gaps-finish.md`. Foreign live pid → refuse; **no** `worker.stop` / Paused append. |
 | Fail closed if stop incomplete | **Done** | `stop_worker_process` Err or wrapper still alive → do not append Paused (`workers_stop` / `workers_pause`). |
 | OS-level regression test | **Done** | `tests/pass_c_worker_stop.rs`: asks OS (`kill -0` / tasklist), not status alone; TERM-ignoring worker + writing child; output file stops growing; resume → old wrapper dead, new pid live, file grows again. |
 | Fail-on-old (Linux) | **Done** | Same test on `60662a29` + test-only branch fails: `child pid … must be gone after stop`. |
 | Old-code practice branch | **Done** | `practice/2026-12-24-passc-old-code` pushed for Prima’s Windows A/B. |
-| Windows stop tree | **Coded** | `taskkill /PID /T /F` + ownership via create-time/wmic. |
+| Windows stop tree | **Coded** | `taskkill /PID /T /F` + ownership via create-time/wmic. **Replaced** at the gaps tip: tree-kill stays `taskkill /PID /T /F`; ownership is the spawn file plus process create-time within 2 seconds. See `passc-gaps-finish.md`. |
 
 ## Not done / why
 
